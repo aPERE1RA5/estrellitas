@@ -1,2 +1,215 @@
-# estrellitas
-Juegos educativos 
+# ⭐ Estrellitas
+
+Juegos educativos para 2º de Educación Infantil (4 años), hechos para usarse en
+una tablet. Es una PWA: se instala como una app y funciona sin conexión.
+
+- HTML, CSS y JavaScript con módulos ES. Sin frameworks, sin dependencias y sin paso de compilación.
+- Todo en español y sin texto que haya que leer: iconos grandes y frases en voz alta.
+- Sin servidores, cuentas, analíticas, anuncios ni enlaces externos. El progreso
+  se guarda **solo en la tablet** (IndexedDB) y no se sube a ningún sitio.
+
+## Cómo funciona (para la niña)
+
+1. Toca la estrella grande para empezar (así el navegador deja sonar la voz).
+2. En el inicio elige una asignatura (AEI, MPS, 123, 🎨) o ✨ para el **repaso inteligente**.
+3. Cada sesión tiene unas 5 preguntas. Se oye la pregunta (🔊 para repetirla) y se toca la respuesta.
+   - Si acierta a la primera, gana una ⭐.
+   - Si falla, nunca hay castigo: «Casi, prueba otra vez». La opción se aparta y vuelve a oír la pregunta.
+4. Tocando su avatar entra en la tienda, donde gasta las estrellas en peinados, ropa, lazo, gafas, sombrero o corona.
+
+La pantalla **Familia** (👪, arriba a la derecha) está protegida con una multiplicación.
+Incluye el porcentaje por asignatura, lo que más le cuesta (y con qué lo confunde),
+los ajustes, la lista de frases para grabar y la copia de seguridad (exportar, importar y borrar).
+
+## Ejecutar en local
+
+Hace falta un servidor web estático, porque los módulos ES no funcionan abriendo el archivo con doble clic:
+
+```sh
+python3 -m http.server 8000
+# o: npx http-server -p 8000
+```
+
+y abrir <http://localhost:8000>.
+
+- En `localhost` el service worker está desactivado para que veas los cambios al momento.
+  Para probar el modo sin conexión abre <http://localhost:8000/?sw>.
+- Para probar en la tablet con la misma wifi, abre `http://<IP-del-ordenador>:8000`.
+  Instalar la app y usarla sin conexión requiere HTTPS, así que eso solo se puede probar ya publicada.
+
+Herramientas (necesitan [Node.js](https://nodejs.org/) 20 o superior; no instalan nada):
+
+```sh
+node tools/comprobar.mjs        # valida los JSON de contenido y los imports del código
+node tools/pruebas.mjs          # pruebas del repaso adaptativo y de las frases
+node tools/listar-frases.mjs    # frases para grabar y su nombre de archivo
+node tools/preparar-publicacion.mjs _site   # genera la carpeta que se publica
+```
+
+## Estructura
+
+```
+index.html, app.js        Entrada y navegación entre pantallas
+manifest.webmanifest      Datos de la PWA (nombre, iconos, orientación)
+sw.js                     Service worker (uso sin conexión)
+content/                  CONTENIDO: un JSON por asignatura (+ indice.json y comun.json)
+games/                    Un módulo por tipo de juego, todos con la misma interfaz
+  indice.js               Registro de juegos y descripción de la interfaz
+  elegir.js               ✅ Elegir la opción correcta
+  trazar.js, contar.js, memoria.js   ⏳ Pendientes
+core/                     Lógica sin interfaz
+  db.js                   IndexedDB (con respaldo en memoria)
+  progreso.js             Aciertos y fallos por ítem
+  repaso.js               Repetición espaciada (cajas de Leitner)
+  planificador.js         Qué se pregunta en cada sesión
+  avatar.js               Avatar SVG por capas y catálogo de elementos
+  tienda.js               Estrellas y desbloqueos
+  audio.js                Grabaciones /audio/<id>.mp3 o voz del navegador
+  sonidos.js              Efectos sintetizados con Web Audio (sin archivos)
+  ajustes.js, copia.js, frases.js, contenido.js
+ui/                       Pantallas: inicio, sesión, avatar/tienda, familia
+styles/app.css            Estilos
+icons/                    Iconos de la app (icono.svg es el original)
+audio/                    Grabaciones con tu voz (ver docs/GRABAR-AUDIO.md)
+tools/                    Herramientas para el ordenador (no se publican)
+.github/workflows/        Publicación automática en GitHub Pages
+```
+
+## Progreso y repaso adaptativo
+
+Por cada ítem (por ejemplo, `vocales/a`) se guarda: aciertos a la primera, fallos,
+resultado y fecha del último intento, caja de repaso, fecha del próximo repaso y
+con qué otros ítems se confunde.
+
+El repaso usa **cajas de Leitner**. Cada ítem está en una caja del 0 al 6, que
+fija cuántos días esperar hasta volver a preguntarlo: 0, 1, 2, 4, 7, 15 y 30 días.
+
+- Si acierta a la primera cuando toca repasarlo, sube una caja. Si acierta el mismo ítem varias veces el mismo día, no sube más.
+- Si falla, vuelve a la caja 0 y se pregunta pronto.
+- Al preparar la sesión, primero entra lo que toca repasar y más falla, después lo nuevo y
+  de vez en cuando algo ya dominado para que se sienta capaz.
+- «Dominado» quiere decir caja 3 o más: lo ha acertado en repasos de al menos 3 días distintos.
+
+El **repaso inteligente** (✨) mezcla ítems de todas las asignaturas con ese mismo criterio.
+
+## Añadir una asignatura nueva
+
+1. Crea `content/<id>.json`. El `id` tiene que coincidir con el nombre del archivo.
+2. Añade el `id` a `content/indice.json`, en el orden en que quieras que salga.
+3. Ejecuta `node tools/comprobar.mjs` y pruébala en local.
+4. Mientras esté a medias, deja `"estado": "preparada"`: así no se ve en la app.
+
+### Formato del JSON
+
+```jsonc
+{
+  "id": "vocales",                       // = nombre del archivo
+  "titulo": "Vocales",                   // solo lo ven los adultos (pantalla Familia)
+  "estado": "activa",                    // "activa" se ve; "preparada" queda oculta
+  "icono": { "tipo": "texto", "valor": "AEI" },   // un "visual" (ver abajo)
+  "color": "#ff8a65",                    // color de la baldosa
+  "idioma": "es-ES",                     // idioma de la voz ("en-GB" en inglés)
+  "juegos": ["elegir", "trazar"],        // juegos que la usan (solo salen los disponibles)
+  "presentacion": "¡Vamos a jugar con las vocales!",   // se dice al empezar
+  "emojisContar": ["🍎", "⭐"],          // (opcional) emojis para el visual "cantidad"
+
+  "elegir": {                            // configuración del juego «elegir»
+    "opciones": 3,                       // cuántas opciones se ven
+    "modos": [                           // tipos de pregunta; se elige uno al azar
+      { "id": "donde", "decir": "¿Dónde está la {decir}?", "opcion": "texto" },
+      { "id": "empieza", "decir": "¿Con qué letra empieza {ejemplo.palabra}?",
+        "estimulo": "ejemplo.emoji", "opcion": "texto" }
+    ]
+  },
+
+  "items": [                             // lo que se aprende y se mide
+    {
+      "id": "a",                         // único en la asignatura; no lo cambies o se pierde su progreso
+      "texto": "A",                      // lo que se ve
+      "decir": "a",                      // cómo se dice
+      "ejemplos": [ { "emoji": "🐝", "palabra": "abeja" } ]
+      // otros campos opcionales: "emoji", "color", "forma", "cantidad"…
+      // o los que inventes ("animal", "sonido") para usarlos en las frases
+    }
+  ]
+}
+```
+
+**Modos del juego «elegir»**
+
+- `decir`: la frase que se dice. `{campo}` se sustituye por ese campo del ítem y
+  `{ejemplo.campo}` por el de uno de sus `ejemplos` elegido al azar.
+- `estimulo` (opcional): lo que se enseña en grande encima de la pregunta.
+- `opcion`: lo que aparece en cada botón. Los distractores salen de otros ítems de la misma asignatura.
+- Cada modo solo se usa con los ítems que tienen todos los campos que nombra. Así
+  se pueden mezclar colores y formas en la misma asignatura (ver `formas-colores.json`).
+
+**Visuales** (`estimulo`, `opcion`, `icono`): el valor es el nombre de un campo
+del ítem, o `ejemplo.<campo>`. El tipo de visual depende del nombre del campo:
+
+| Campo                  | Se ve como                                                  |
+| ---------------------- | ----------------------------------------------------------- |
+| `texto` / `palabra`    | letras o números grandes                                    |
+| `emoji`                | un emoji                                                    |
+| `color`                | un círculo de ese color (`"#e53935"`)                       |
+| `forma`                | `circulo`, `cuadrado`, `triangulo`, `rectangulo`, `estrella`, `corazon`, `rombo`, `ovalo` |
+| `cantidad`             | ese número de emojis (de `emojisContar`)                    |
+
+**Frases comunes** (felicitaciones, ánimos…) en `content/comun.json`. Si una
+clave tiene una lista, se elige una frase al azar.
+
+### Añadir un juego nuevo
+
+Crea `games/<juego>.js` siguiendo la interfaz que se describe en `games/indice.js`:
+`admite(asignatura)` y `jugar(ctx)`, que devuelve `[{ item, acierto, intentos, confusiones }]`.
+Después regístralo en `JUEGOS` y añade su id a `"juegos"` en los JSON que lo usen.
+De guardar el progreso, dar las estrellas y mostrar la barra de puntos se encarga la sesión (`ui/sesion.js`).
+
+## Audio
+
+- Las frases se reproducen desde `audio/<id>.mp3` si existe. Si no, se usa la voz del
+  navegador (en Android con los datos de voz de Google en español descargados y en iPad funciona sin conexión).
+- Los efectos de sonido se sintetizan con Web Audio, así que no hay archivos que descargar.
+- Cómo grabar y nombrar las frases con tu voz: **[docs/GRABAR-AUDIO.md](docs/GRABAR-AUDIO.md)**.
+
+## Publicar en GitHub Pages
+
+1. En GitHub: **Settings → Pages → Build and deployment → Source: «GitHub Actions»**.
+2. Sube los cambios a la rama `main`. El workflow `.github/workflows/publicar.yml`
+   valida el contenido, pasa las pruebas, prepara la carpeta y la publica.
+   También se puede lanzar a mano desde **Actions → Publicar en GitHub Pages → Run workflow**.
+3. La app queda en `https://<tu-usuario>.github.io/estrellitas/`.
+4. En la tablet, abre esa dirección y:
+   - **Android (Chrome)**: menú ⋮ → «Instalar aplicación» o «Añadir a pantalla de inicio».
+   - **iPad (Safari)**: botón Compartir → «Añadir a pantalla de inicio».
+5. Ábrela una vez con internet. A partir de ahí funciona sin conexión.
+   Cuando publiques cambios, la tablet los descarga sola la próxima vez que abra
+   la app con conexión, y se ven al abrirla la vez siguiente.
+
+> En las cuentas gratuitas de GitHub, Pages exige que el repositorio sea público.
+> En el repositorio solo está el código, el contenido y, si las subes, tus grabaciones.
+> El progreso de la niña nunca sale de la tablet.
+
+## Privacidad y copias de seguridad
+
+- Los datos están en el almacenamiento del navegador de la tablet. La app pide al
+  navegador que no los borre, pero **si se borran los datos del navegador o se
+  desinstala la app, se pierden**.
+- Haz copias de vez en cuando: Familia → «Exportar copia» descarga un `.json`.
+  Para restaurarla (o pasarla a otra tablet): «Importar copia».
+- Las copias exportadas no se deben subir al repositorio (`.gitignore` ya las excluye).
+
+## Pendiente
+
+- [ ] Juego **trazar** letras y números con el dedo (`games/trazar.js`): plantillas de trazo por ítem y tolerancia.
+- [ ] Juego **contar** arrastrando objetos a una cesta (`games/contar.js`).
+- [ ] Juego **memoria** de parejas (`games/memoria.js`): por ejemplo, letra con dibujo o color con objeto.
+- [ ] Contenido de **nociones espaciales**: hacen falta imágenes de escenas (nuevo visual `imagen`).
+- [ ] Revisar y activar **cuerpo y emociones**, **animales y estaciones** e **inglés básico**
+      (ya tienen ítems y modos; falta revisarlos y poner `"estado": "activa"`).
+- [ ] Grabar las frases con voz propia (docs/GRABAR-AUDIO.md).
+- [ ] Opción de mayúsculas, minúsculas o letra ligada en las letras.
+- [ ] Más elementos para el avatar y premios especiales (por ejemplo, al dominar una asignatura).
+- [ ] Límite de tiempo de juego diario configurable desde Familia.
+- [ ] Gráfica de evolución en el tiempo en la pantalla Familia.
+- [ ] Probar a fondo en el iPad o la tablet Android reales (voces disponibles, tamaño, instalación).

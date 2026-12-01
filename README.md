@@ -14,7 +14,8 @@ una tablet. Es una PWA: se instala como una app y funciona sin conexión.
    elige piel, peinado, color de pelo y ropa entre opciones gratuitas (hay peinados cortos, largos, con coletas…
    y ropa de camiseta o vestido, sin etiquetas de «chico» o «chica»). Después lo puede cambiar en la tienda.
 2. En el inicio elige una asignatura (AEI, MPS, 123, 🎨) o ✨ para el **repaso inteligente**.
-   Si la asignatura tiene varios juegos, elige uno con iconos grandes: 👆 elegir, 🧺 contar o 🃏 memoria.
+   Si la asignatura tiene varios juegos, elige uno con iconos grandes (👆 elegir, 🎈 globos, 🧺 contar, 🃏 memoria,
+   📦 clasificar, ✏️ trazar, 🌀 laberinto, 🔢 unir puntos, 🔤 palabras).
    En el repaso, el juego se elige al azar entre los que sirven, para que haya variedad.
 3. Juegos (cada sesión dura unas 5 preguntas o parejas):
    - **👆 Elegir.** Se oye la pregunta (🔊 para repetirla) y se toca la respuesta.
@@ -26,6 +27,26 @@ una tablet. Es una PWA: se instala como una app y funciona sin conexión.
    - **🃏 Memoria** (vocales, letras, números, colores). Parejas de letra y dibujo, número y cantidad, color y objeto.
      Al girar una carta se dice su nombre; si no son pareja, se vuelven a tapar sin ningún aviso de error; tras varios
      fallos seguidos, se asoma una pareja como ayuda.
+   - **🎈 Globos** (vocales, letras, números, colores y formas). «¡Revienta los globos de la eme!»: los globos flotan
+     sin prisa (no se escapan, no hay cronómetro) y toca los tres que llevan lo pedido; hacen «pop», sueltan confeti y
+     se dice su nombre. Un globo equivocado solo se menea. Tras dos fallos, los correctos laten en dorado.
+   - **📦 Clasificar** (vocales, letras, colores). Arrastra cada dibujo a la caja de su letra o de su color (2 o 3 cajas
+     por ronda). Si va a otra caja, vuelve a la mesa sin castigo; tras dos intentos, su caja late en dorado.
+     Lo que confunde se apunta para el repaso.
+   - **✏️ Trazar** (Trazos y laberintos). Lleva a la princesa, el conejito o el hada por un camino punteado hasta su
+     meta (castillo, zanahoria…), con el dedo o el **S Pen**: rectas, curvas, zigzag, olas, bucles, círculo, espiral,
+     escalera, almenas, corona, corazón, estrella y cruces. Es prelectoescritura: cuando lleguen las fotos de su clase,
+     el mismo juego servirá para las letras, con su orden de trazo. Si se sale del camino, el personaje espera donde iba;
+     el lápiz admite un camino más estrecho que el dedo y se ignora la palma apoyada.
+   - **🌀 Laberinto** (Trazos y laberintos). Laberintos de verdad, **distintos cada vez** y con muchas vueltas (de 4×3 a
+     9×7, y la dificultad adaptativa los hace una casilla más grandes o pequeños). La ficha sigue al lápiz solo por los
+     pasillos: no atraviesa paredes. Si lleva mucho rato atascada, el camino se ilumina un poco.
+   - **🔢 Unir puntos** (Trazos y laberintos). Une los puntos en orden (1, 2, 3… hasta 20, o A, B, C…): arrastrando de uno
+     a otro o tocándolos. Cada punto se dice en voz alta y al final se rellena el dibujo sorpresa («¡Es una corona!»).
+     Si toca un punto que no es, el siguiente late en dorado y se dice cuál es.
+   - **🔤 Palabras** (Primeras palabras). Bajo un dibujo hay huecos vacíos, uno por letra, y abajo letras sueltas:
+     arrastrarlas (o tocarlas) a su hueco. Cada letra se dice en voz alta y al final, la palabra entera. Hay 39 palabras
+     de 3 a 6 letras, y la dificultad adaptativa elige las más cortas o largas.
    Con cualquier juego:
    - Si acierta a la primera, gana una ⭐.
    - Si falla, nunca hay castigo: «Casi, prueba otra vez». La opción se aparta y vuelve a oír la pregunta.
@@ -152,7 +173,12 @@ games/                    Un módulo por tipo de juego, todos con la misma inter
   elegir.js               ✅ Elegir la opción correcta
   contar.js               ✅ Arrastrar objetos a la cesta contando
   memoria.js              ✅ Memoria de parejas
-  trazar.js               ⏳ Pendiente
+  globos.js               ✅ Tocar los globos pedidos
+  clasificar.js           ✅ Arrastrar dibujos a su caja
+  trazar.js               ✅ Seguir caminos con el dedo o el S Pen
+  laberinto.js            ✅ Laberintos generados al momento
+  unir-puntos.js          ✅ Unir puntos y descubrir el dibujo
+  palabras.js             ✅ Formar palabras con letras
 core/                     Lógica sin interfaz
   db.js                   IndexedDB (con respaldo en memoria)
   progreso.js             Aciertos y fallos por ítem
@@ -161,12 +187,14 @@ core/                     Lógica sin interfaz
   avatar.js               Avatar SVG por capas y catálogo de elementos
   tienda.js               Estrellas y desbloqueos
   imagenes.js             Dibujos propios guardados en la tablet (y su uso en los juegos)
+  geometria.js            Seguir trazos, remuestrear caminos (para trazar y unir puntos)
   audio.js                Grabaciones /audio/<id>.mp3 o voz del navegador
   sonidos.js              Efectos sintetizados con Web Audio (sin archivos)
   (ui/efectos.js          Confeti, lluvia de estrellas, destellos: solo transform/opacity y se limpian solos)
   ajustes.js, copia.js, frases.js, contenido.js
 ui/                       Pantallas: inicio, sesión, avatar/tienda, familia, mis imágenes
   recortar.js             Recortador táctil y «aclarar papel»
+  lapiz.js, arrastrar.js  Dedo o S Pen (se ignora la palma) y arrastre común de los juegos
 styles/app.css            Estilos
 icons/                    Iconos de la app (icono.svg es el original)
 audio/                    Grabaciones con tu voz (ver docs/GRABAR-AUDIO.md)
@@ -278,6 +306,47 @@ porque el español cambia el género y el plural. Si no hay un objeto de la list
 Solo juegan los ítems que tienen los dos campos (la Ñ, sin dibujo de ejemplo, se queda fuera). Se juega con hasta 6 parejas.
 Cada asignatura lista sus juegos en `"juegos"`; `node tools/comprobar.mjs` avisa si un juego listado no puede jugarse.
 
+**Juego «globos»**: modos como los de «elegir» (`decir` con `{campos}` y `globo`, lo que lleva cada globo):
+
+```jsonc
+"globos": { "modos": [
+  { "id": "letra", "decir": "¡Revienta los globos de la {decir}!", "globo": "texto" },
+  { "id": "color", "decir": "¡Revienta los globos de color {decir}!", "globo": "color" }   // con "color", el globo es de ese color
+] }
+```
+
+**Juego «clasificar»**: cada ítem es una caja y sus `ejemplos` (con `emoji`) son los dibujos que se arrastran:
+
+```jsonc
+"clasificar": { "caja": "texto", "objeto": "ejemplo.emoji", "decir": "Mete cada dibujo en la caja de su letra." }
+```
+
+**Juegos con lápiz** (asignatura `trazos`). Los ítems de cada juego tienen su propio campo:
+
+```jsonc
+"trazar":    { "parejas": [ { "personaje": "👸", "meta": "🏰", "frase": "Lleva a la princesa hasta el castillo." } ] },
+"laberinto": { "parejas": [ { "personaje": "🐰", "meta": "🥕", "frase": "Busca el camino del conejito hasta la zanahoria." } ] },
+"items": [
+  // Trazar: "trazos" = lista ordenada de trazos; cada trazo, lista de puntos [x, y] en una caja de 0 a 100.
+  { "id": "zigzag", "decir": "el zigzag", "trazos": [ [[10, 72], [26, 28], [42, 72], [58, 28]] ] },
+  // Laberinto: solo el tamaño; el laberinto se genera al jugar.
+  { "id": "laberinto-3", "decir": "un laberinto mediano", "laberinto": { "cols": 6, "filas": 5 } },
+  // Unir puntos: puntos en orden (mínimo 9 de separación, entre 3 y 97), con el dibujo que sale al final.
+  { "id": "puntos-corona", "decir": "una corona", "emoji": "👑", "color": "#ffca28", "puntos": [[14, 80], [14, 38], [32, 58]] },
+  // Con "etiquetas": "letras" los puntos son A, B, C… en vez de 1, 2, 3…; "emojiPos"/"emojiTam" colocan el dibujo final.
+]
+```
+
+**Juego «palabras»** (asignatura `palabras`): cada ítem es una palabra, con su dibujo; `distractores` son las letras de más que sobran.
+
+```jsonc
+"palabras": { "distractores": 2 },
+"items": [ { "id": "sol", "texto": "SOL", "decir": "sol", "emoji": "☀️" } ]   // texto en MAYÚSCULAS, sin tildes
+```
+
+`node tools/comprobar.mjs` valida todo esto (puntos demasiado juntos, trazos fuera de la caja, palabras con tildes…).
+Para añadir trazos con un dibujo nuevo o laberintos más grandes basta con ampliar la lista de ítems.
+
 **Visuales** (`estimulo`, `opcion`, `icono`): el valor es el nombre de un campo
 del ítem, o `ejemplo.<campo>`. El tipo de visual depende del nombre del campo:
 
@@ -340,13 +409,15 @@ De guardar el progreso, dar las estrellas y mostrar la barra de puntos se encarg
 ## Pendiente
 
 - [ ] **Publicar**: pasar los cambios a `main` y activar GitHub Pages (ver arriba).
-- [ ] Juego **trazar** letras y números con dedo o lápiz (`games/trazar.js`), con el orden de trazo
-      de su clase (esperando fotos) y adaptado a su tablet y lápiz (esperando modelo).
+- [ ] **Trazar las letras y los números** con el orden de su clase: el juego ya existe, solo faltan los `trazos` de cada letra
+      (esperando las fotos de cómo las trazan en clase).
 - [ ] **Minilecciones animadas** («Aprende» antes de «Practica»), empezando por números y primeras sumas.
 - [ ] **Colección** de animales y objetos al dominar temas (aprobada) y **mapa de aventura** (aprobado; sin limitar la elección libre).
 - [ ] Contenido de **Infantil 5 años** y **1º de Primaria**.
-- [ ] **Más juegos interactivos** (los de «elegir» se quedan cortos, según las pruebas): trazar con S Pen, memoria para dos
-      por turnos y con sus dibujos favoritos, cocina (recetas para contar y ordenar), salón de belleza (colores), pintar.
+- [ ] **Más juegos interactivos**: **pintar** (libre con el S Pen y colorear con toque; le gusta mucho), memoria para dos
+      por turnos, cocina (recetas para contar y ordenar), salón de belleza (colores), **construir con bloques** (encajar
+      piezas y estructuras, como hace en casa), ordenar secuencias y patrones, palmear sílabas, nociones espaciales arrastrando.
+- [ ] Más **laberintos** (con trampas de color, llaves y puertas) y dibujos para **unir puntos** (con princesas y animales).
 - [ ] Contenido de **nociones espaciales**: hacen falta imágenes de escenas (el visual `imagen` ya existe).
 - [ ] Ilustraciones propias de la app (SVG) para sustituir a los emojis por defecto, con un estilo único.
 - [ ] Elementos del avatar desbloqueables hechos a partir de sus dibujos (pegatinas, fondo).
@@ -360,7 +431,8 @@ De guardar el progreso, dar las estrellas y mostrar la barra de puntos se encarg
 - [ ] Gráfica de evolución en el tiempo en la pantalla Familia.
 - [ ] Probar a fondo en la Galaxy Tab S6 Lite (voces disponibles, tamaño, instalación, S Pen).
 
-Hecho recientemente: crear su personaje al empezar, canjear premio al terminar, juegos «contar» y «memoria»,
+Hecho recientemente: **cinco juegos nuevos** (globos, clasificar, trazar con S Pen, laberintos y unir puntos, palabras) y
+animaciones; antes: crear su personaje al empezar, canjear premio al terminar, juegos «contar» y «memoria»,
 límite de tiempo diario, ayudas progresivas, dificultad adaptativa,
 repaso de confusiones, abecedario completo, números hasta el 20 con marcos de diez,
 selector de voz y aviso de copia de seguridad.

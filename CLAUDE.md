@@ -31,6 +31,10 @@ Léela entera antes de cambiar nada. Está pensada para que cualquier sesión de
 - La familia quiere **actividades fuera de la pantalla** (misiones en casa) y poder **subir fotos de lo
   conseguido** para integrarlo en la app (fotos solo en la tablet, como Mis imágenes).
 - Quiere un **resumen semanal** en Familia con ideas para practicar fuera.
+- **En casa** juega con laberintos «algo complicados» en papel, plastilina, recortar con tijera, construcciones
+  con bloques y memoria de parejas en físico (se le da muy bien). **Le gusta pintar** y los juegos de todo tipo.
+  → Laberintos de verdad (no triviales), juegos de construir y de pintar; la plastilina y las tijeras encajan
+  como **misiones fuera de la pantalla** («haz una M con plastilina», «recorta una estrella»).
 
 ## Principios pedagógicos (no negociables)
 
@@ -70,12 +74,15 @@ content/indice.json              cursos y sus asignaturas, en orden
 content/<curso>/<asignatura>.json  contenido (formato en README.md)
 content/comun.json               frases comunes (felicitaciones, «casi»…)
 games/indice.js                  interfaz común de los juegos y registro
-games/<juego>.js                 un juego (elegir, contar, memoria = hechos; trazar = pendiente)
+games/<juego>.js                 un juego (elegir, globos, contar, memoria, clasificar, trazar, laberinto,
+                                 unir-puntos, palabras = hechos)
 core/                            lógica sin interfaz: db, progreso, repaso, planificador, audio,
                                  sonidos, ajustes, avatar, tienda, imagenes, copia, frases, contenido,
                                  dificultad (opciones adaptativas), tiempo (límite diario),
                                  modo-prueba (datos aparte, notas y herramientas para el adulto), numeros
-ui/                              pantallas: inicio, sesion, avatar, crear-avatar, familia, imagenes, recortar, dormir, prueba, visual, dom
+                                 (nombres de los números y de las letras), geometria (seguir trazos)
+ui/                              pantallas: inicio, sesion, avatar, crear-avatar, familia, imagenes, recortar, dormir, prueba, visual, dom,
+                                 efectos (animaciones), lapiz (dedo/S Pen y palma), arrastrar (arrastre común)
 tools/                           comprobar, pruebas, prueba-navegador, preparar-publicacion, listar-frases
 ```
 
@@ -125,17 +132,26 @@ Añádelo a `content/indice.json` (`{ "id": "primaria-1", "titulo": "1º de Prim
 y crea la carpeta `content/<id>/`. El curso actual se elige en Familia → Ajustes.
 
 ### Nuevo juego
+Mira cualquiera de los existentes como modelo (`games/globos.js` es el más corto). Útil saber:
+- `ctx` trae `opciones` (nivel 2 a 4, para escalar la dificultad), `celebrar(elemento)` (confeti + el personaje celebra),
+  `decir`, `sonar`, `senal` (abortar) y `alResultado`. Un juego puede declarar `itemsValidos(asignatura, { opciones })`,
+  `admiteItems`, `unicos` y `maxItems` para que la sesión le dé solo ítems que sirvan.
+- Arrastrar: usa `ui/arrastrar.js` (`arrastrable`, `dentroDe`). Dibujar con lápiz: SVG con `aUnidades` (convierte el puntero
+  al `viewBox`), `touch-action: none` y `ui/lapiz.js` (`esPalma`). Nada de `transform` en contenedores con hijos `fixed`.
+- Pon atributos `data-*` en lo que la prueba automática deba encontrar (como `data-objetivo` o `data-dueno`).
 1. `games/<id>.js` con la interfaz de `games/indice.js`; regístralo en `JUEGOS`.
 2. Su configuración va en el JSON de la asignatura bajo una clave con el mismo nombre que el juego (como `"elegir"`).
 3. Implementa `frases(asignatura)` para que sus frases salgan en la lista de grabaciones.
 4. Pon `disponible: true` solo cuando funcione, y añade su paso a la prueba en navegador.
 
 ### Trazado de letras (cuando lleguen las fotos de clase)
-- Plan: cada ítem tendrá `"trazos"`: una lista ordenada de trazos, cada uno una lista de puntos
+- **El juego `trazar` ya existe** (trazos básicos en la asignatura `trazos`). Para las letras: añade `"trazos"` a cada ítem de
+  `letras`/`vocales`/`numeros`, un bloque `"trazar": { "parejas": […] }` en esa asignatura y `"trazar"` en su lista `"juegos"`.
+- Formato: cada ítem tendrá `"trazos"`: una lista ordenada de trazos, cada uno una lista de puntos
   `[x, y]` en una caja de 0 a 100, en el **orden y la dirección en que se enseñan en su clase**.
 - El juego mostrará el punto de inicio y la flecha de cada trazo, y aceptará dedo o lápiz
   (Pointer Events: `pointerType === 'pen'`, presión, ignorar la palma mientras hay lápiz).
-- Pendiente de saber la marca y el modelo de la tablet y del lápiz.
+- Tablet y lápiz: Galaxy Tab S6 Lite con S Pen (ya sabido). El juego ya admite dedo o lápiz y ignora la palma.
 
 ### Recompensas
 Hoy: estrellas (acertar a la primera) que se gastan en el avatar. Cualquier sistema nuevo debe
@@ -181,7 +197,12 @@ Fase 1b (tras las primeras pruebas en la tablet):
 
 Fase 2 (motivación; **siguiente**): mapa de aventura + colección (temática de reino de princesas, animales, cocina, belleza), celebraciones al dominar una asignatura.
 
-Fase 3: juego de trazar con S Pen; memoria de parejas (también **para dos**, por turnos: ya juegan en físico y se le da muy bien); juegos manipulativos de números; rincón de creación (pintar).
+Fase 3 (juegos): 
+- [x] Juegos hechos: **globos**, **clasificar**, **trazar** (S Pen; trazos básicos), **laberinto** (generado, hasta 9×7),
+      **unir puntos** (números y letras), **palabras** (formar palabras con letras).
+- [ ] Trazar **letras y números** con el orden de su clase (el motor ya existe; faltan los `trazos` y las fotos).
+- [ ] **Pintar** (libre con el S Pen y colorear con toque): le gusta mucho. **Construir con bloques**. Memoria para dos.
+- [ ] Cocina y salón de belleza como escenarios; secuencias y patrones; palmear sílabas; nociones espaciales arrastrando.
 
 Fase 4: minilecciones «Aprende»; cuentos interactivos; misiones en casa con foto; resumen semanal en Familia;
 ilustraciones propias en SVG para sustituir a los emojis (la familia lo prefiere).

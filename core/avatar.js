@@ -134,8 +134,8 @@ function cara(dormido) {
   const ojos = dormido
     ? `<g stroke="#3b2a20" stroke-width="3" fill="none" stroke-linecap="round">
         <path d="M78 92 Q84 97 90 92"/><path d="M110 92 Q116 97 122 92"/></g>`
-    : `<circle cx="84" cy="92" r="5.5" fill="#3b2a20"/><circle cx="116" cy="92" r="5.5" fill="#3b2a20"/>
-  <circle cx="86" cy="90" r="1.8" fill="#fff"/><circle cx="118" cy="90" r="1.8" fill="#fff"/>`;
+    : `<g class="ojos"><circle cx="84" cy="92" r="5.5" fill="#3b2a20"/><circle cx="116" cy="92" r="5.5" fill="#3b2a20"/>
+  <circle cx="86" cy="90" r="1.8" fill="#fff"/><circle cx="118" cy="90" r="1.8" fill="#fff"/></g>`;
   return `
   ${ojos}
   <ellipse cx="73" cy="106" rx="8" ry="5" fill="#ff8fa3" opacity="0.55"/>

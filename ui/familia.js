@@ -118,8 +118,11 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
 
   // --- Ajustes
   const aj = ajustes();
-  const casilla = (clave, texto) => el('label.ajuste', {},
-    el('input', { type: 'checkbox', checked: aj[clave], onchange: (e) => guardarAjustes({ [clave]: e.target.checked }) }),
+  const casilla = (clave, texto, alCambiar) => el('label.ajuste', {},
+    el('input', {
+      type: 'checkbox', checked: aj[clave] !== false,
+      onchange: (e) => { guardarAjustes({ [clave]: e.target.checked }); alCambiar?.(e.target.checked); },
+    }),
     texto);
   const deslizador = (clave, texto, min, max, paso) => el('label.ajuste', {}, texto,
     el('input', { type: 'range', min, max, step: paso, value: aj[clave], onchange: (e) => guardarAjustes({ [clave]: Number(e.target.value) }) }));
@@ -143,6 +146,8 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
     el('label.ajuste', {}, 'Curso ', selectorCurso),
     casilla('sonidos', 'Efectos de sonido'),
     casilla('voz', 'Voz'),
+    casilla('animaciones', 'Animaciones y efectos (confeti, destellos…)',
+      (si) => document.body.classList.toggle('sin-animaciones', !si)),
     el('label.ajuste', {}, 'Voz en español ', selectorVoz),
     deslizador('velocidadVoz', 'Velocidad de la voz del navegador', 0.6, 1.2, 0.05),
     deslizador('volumen', 'Volumen', 0, 1, 0.1),

@@ -43,6 +43,7 @@ html, body {
     max(var(--hueco), env(safe-area-inset-bottom)) max(var(--hueco), env(safe-area-inset-left));
   gap: var(--hueco);
   overflow: hidden;
+  animation: aparece 0.35s ease-out;
 }
 
 .cargando, .error, .bienvenida {
@@ -410,6 +411,61 @@ details.tarjeta summary { cursor: pointer; min-height: 48px; }
 .premio-vista { width: 96px; height: 96px; border-radius: 50%; background: #e8f4ff; overflow: hidden; flex: none; }
 .progreso-premio { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; max-width: 380px; font-size: 26px; font-family: var(--emoji); }
 .latiendo { animation: latido 1.4s ease-in-out infinite; }
+
+/* ---------- Animaciones y efectos (ver ui/efectos.js) ---------- */
+/* Se usan las propiedades translate/scale/rotate (no transform) para no pisar los efectos al pulsar. */
+@keyframes aparece { from { opacity: 0; translate: 0 14px; } to { opacity: 1; translate: 0 0; } }
+@keyframes aparece-suave { from { opacity: 0; } to { opacity: 1; } }
+.juego-contar, .juego-memoria { animation: aparece-suave 0.35s ease-out; }
+
+#efectos { position: fixed; inset: 0; pointer-events: none; z-index: 60; overflow: hidden; }
+.particula { position: absolute; font-family: var(--emoji); line-height: 1; will-change: transform, opacity; animation: estalla var(--t, 900ms) cubic-bezier(0.2, 0.7, 0.3, 1) forwards; }
+.particula.cae { animation: cae var(--t, 3000ms) linear forwards; }
+.destello { position: absolute; font-family: var(--emoji); font-size: 28px; line-height: 1; animation: destello 0.6s ease-out forwards; }
+@keyframes estalla {
+  0% { transform: translate(-50%, -50%) scale(0.3); opacity: 1; }
+  35% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(calc(var(--giro) * 0.4)) scale(1.15); opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy) + 160px)) rotate(var(--giro)) scale(0.8); opacity: 0; }
+}
+@keyframes cae {
+  0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+  10% { opacity: 1; }
+  100% { transform: translateY(115vh) rotate(var(--giro)); opacity: 0.9; }
+}
+@keyframes destello {
+  0% { transform: translate(-50%, -50%) scale(0.3); opacity: 1; }
+  100% { transform: translate(-50%, -150%) scale(1.3); opacity: 0; }
+}
+
+/* El personaje está vivo: respira y parpadea (solo el grande y el compañero, no las miniaturas de la tienda). */
+.avatar-grande svg, .avatar-companero svg { animation: respirar-avatar 5s ease-in-out infinite; transform-origin: 50% 100%; }
+.avatar-grande .ojos, .avatar-companero .ojos { transform-box: fill-box; transform-origin: center; animation: parpadeo-ojos 5s infinite; }
+@keyframes respirar-avatar { 0%, 100% { scale: 1; } 50% { scale: 1.025; } }
+@keyframes parpadeo-ojos { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.08); } }
+
+/* Compañero en la barra de la sesión: celebra con ella y se anima si falla. */
+.derecha { display: flex; align-items: center; gap: 12px; }
+.avatar-companero { width: 72px; height: 72px; border-radius: 50%; background: #e8f4ff; overflow: hidden; flex: none; box-shadow: var(--sombra); }
+.ladea { animation: ladea 0.6s ease; }
+@keyframes ladea { 0%, 100% { rotate: 0deg; } 30% { rotate: -9deg; } 65% { rotate: 7deg; } }
+.baila { animation: baile 1.3s ease-in-out infinite; }
+@keyframes baile {
+  0%, 100% { rotate: -4deg; translate: 0 0; }
+  25% { rotate: 0deg; translate: 0 -16px; }
+  50% { rotate: 4deg; translate: 0 0; }
+  75% { rotate: 0deg; translate: 0 -16px; }
+}
+
+/* Pequeños gestos: baldosas que flotan, cesta que rebota, número que salta, regalo que late. */
+.baldosa { animation: flota 5s ease-in-out infinite; animation-delay: calc(var(--i, 0) * -0.9s); }
+@keyframes flota { 0%, 100% { translate: 0 0; } 50% { translate: 0 -7px; } }
+.bota { animation: bota 0.3s ease-out; }
+@keyframes bota { 0% { scale: 1; } 40% { scale: 1.03; } 100% { scale: 1; } }
+.cuenta.salta { animation: salto 0.35s ease; }
+.contador-estrellas.salta { animation: salto 0.45s ease; }
+
+/* Sin animaciones (Familia → Ajustes): todo queda quieto. */
+.sin-animaciones *, .sin-animaciones *::before, .sin-animaciones *::after { animation: none !important; transition: none !important; }
 
 /* ---------- A dormir (fin del tiempo de hoy) ---------- */
 .dormir { position: relative; background: linear-gradient(#1f1b4d, #3b3480 70%, #574aa8); color: #fff; }

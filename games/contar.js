@@ -13,7 +13,8 @@
 //   "contar": { "objetos": [ { "emoji": "🍓", "uno": "una fresa", "varios": "fresas" } ] }
 // Los ítems usan su campo "cantidad" (de 1 a 20). Si se han subido dibujos favoritos
 // (Familia → Mis imágenes), a veces se cuenta con ellos.
-import { el, boton, esperar, azar } from '../ui/dom.js';
+import { el, boton, esperar, azar, animar } from '../ui/dom.js';
+import { mover } from '../ui/efectos.js';
 import { favoritos } from '../core/imagenes.js';
 import { NUMEROS } from '../core/numeros.js';
 
@@ -121,6 +122,10 @@ function ronda(ctx, item) {
       obj.classList.add('en-cesta');
       ctx.sonar('toque');
       actualizarCuenta();
+      // Cae a la cesta con un saltito; la cesta rebota y el número salta.
+      mover(obj, [{ translate: '0 -40px', scale: '1.3' }, { translate: '0 0', scale: '1' }], { duration: 300 });
+      animar(cesta, 'bota');
+      animar(cuenta, 'salta');
       if (cuantos() <= MAX) ctx.decir(NUMEROS[cuantos() - 1], { idioma: asignatura.idioma });
     }
 
@@ -209,6 +214,11 @@ function ronda(ctx, item) {
         ctx.callar();
         ctx.sonar('acierto');
         cesta.classList.add('bien');
+        ctx.celebrar?.(cesta, { cantidad: 20 });
+        // Ola de saltitos por todos los objetos de la cesta.
+        [...contenidoCesta.children].forEach((o, i) => {
+          mover(o, [{ translate: '0 0' }, { translate: '0 -28px' }, { translate: '0 0' }], { duration: 500, delay: i * 60 });
+        });
         await ctx.decir(azar(intentos === 1 ? comun.acierto : comun.aciertoTarde));
         await esperar(350, senal);
         resolver({ item: item.id, acierto: intentos === 1, intentos, confusiones: [], modo: 'contar' });

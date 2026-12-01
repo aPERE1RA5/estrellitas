@@ -1,7 +1,8 @@
 // Primera vez que se abre la app: crear su personaje desde cero.
 // Solo hay opciones gratuitas (piel, peinado, color de pelo y ropa). Más adelante se
 // pueden cambiar y conseguir más cosas en la tienda del avatar.
-import { el, boton, animar } from './dom.js';
+import { el, boton, animar, esperar } from './dom.js';
+import { confeti } from './efectos.js';
 import { CATALOGO, dibujarAvatar, AVATAR_INICIAL } from '../core/avatar.js';
 import { guardarAvatar, marcarAvatarCreado } from '../core/tienda.js';
 import { sonar } from '../core/sonidos.js';
@@ -37,6 +38,8 @@ export function pantallaCrearAvatar(raiz, { comun, terminado }) {
     await guardarAvatar(config);
     await marcarAvatarCreado();
     sonar('compra');
+    confeti(vista, { cantidad: 24 });
+    await esperar(800); // se ve la fiesta antes de pasar al inicio
     terminado();
   }
 

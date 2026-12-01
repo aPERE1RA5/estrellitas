@@ -15,6 +15,7 @@ export async function pantallaInicio(raiz, { asignaturas, abrirAsignatura, abrir
     b.style.setProperty('--color', a.color || '#90caf9');
     return b;
   });
+  baldosas.forEach((b, i) => b.style.setProperty('--i', i + 1)); // cada una flota a su ritmo
 
   const repaso = boton(crearVisual({ tipo: 'emoji', valor: '✨' }), abrirRepaso, {
     clase: 'baldosa repaso',

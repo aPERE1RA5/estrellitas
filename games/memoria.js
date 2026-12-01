@@ -122,6 +122,8 @@ export default {
           a.hecha = b.hecha = true;
           a.el.classList.add('pareja');
           b.el.classList.add('pareja');
+          ctx.celebrar?.(a.el, { cantidad: 6 });
+          ctx.celebrar?.(b.el, { cantidad: 6 });
           await esperar(500, senal);
           ctx.sonar('acierto');
           const intentos = 1 + (fallos.get(a.item.id) || 0);

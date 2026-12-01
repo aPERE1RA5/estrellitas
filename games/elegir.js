@@ -205,6 +205,7 @@ async function pregunta(ctx, item) {
           ctx.sonar('acierto');
           b.classList.add('bien');
           zonaOpciones.classList.add('resuelto');
+          ctx.celebrar?.(b);
           await ctx.decir(azar(intentos === 1 ? comun.acierto : comun.aciertoTarde));
           await esperar(350, senal);
           resolver({ item: item.id, acierto: intentos === 1, intentos, confusiones, modo: modo.id });

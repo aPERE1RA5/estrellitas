@@ -19,6 +19,7 @@ import { pantallaFamilia, retoAdulto } from './ui/familia.js';
 import { pantallaImagenes } from './ui/imagenes.js';
 import { pantallaDormir } from './ui/dormir.js';
 import { iniciarModoPrueba } from './ui/prueba.js';
+import { destello } from './ui/efectos.js';
 import { cargarTiempo, iniciarContador, agotado } from './core/tiempo.js';
 
 const raiz = document.getElementById('app');
@@ -31,6 +32,7 @@ async function arrancar() {
   registrarServiceWorker();
   pedirPersistencia();
   await cargarAjustes();
+  document.body.classList.toggle('sin-animaciones', ajustes().animaciones === false);
   await cargarTiempo();
   await iniciarModoPrueba(); // solo hace algo si un adulto lo activó en Familia
   // El tiempo de juego cuenta en todas las pantallas de la niña, no en las de adultos.
@@ -172,6 +174,12 @@ function registrarServiceWorker() {
   if (local && !new URLSearchParams(location.search).has('sw')) return;
   navigator.serviceWorker.register('sw.js').catch((e) => console.warn('Service worker', e));
 }
+
+// Un destello pequeño donde toca la pantalla (no en las pantallas de adultos ni al dormir).
+document.addEventListener('pointerdown', (e) => {
+  if (e.target.closest('.familia, .reto, .recortador, .dialogo-nota, .dormir, .franja-prueba')) return;
+  destello(e.clientX, e.clientY);
+});
 
 // Evita gestos del navegador que molestan a una niña pequeña (menú al mantener pulsado).
 document.addEventListener('contextmenu', (e) => {

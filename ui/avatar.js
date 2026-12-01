@@ -4,6 +4,7 @@ import { CATALOGO, CAPAS, dibujarAvatar } from '../core/avatar.js';
 import { estrellas, desbloqueados, comprar, avatarGuardado, guardarAvatar } from '../core/tienda.js';
 import { sonar } from '../core/sonidos.js';
 import { decir } from '../core/audio.js';
+import { confeti } from './efectos.js';
 
 /** preseleccion: { capa, id } para llegar con un elemento ya puesto (p. ej. el premio al terminar). */
 export async function pantallaAvatar(raiz, { comun, volver, preseleccion }) {
@@ -77,6 +78,7 @@ export async function pantallaAvatar(raiz, { comun, volver, preseleccion }) {
       guardado = { ...prueba };
       await guardarAvatar(guardado);
       sonar('compra');
+      confeti(vista, { cantidad: 24 });
       decir(comun.comprado);
       pintar();
       animar(vista, 'salta');

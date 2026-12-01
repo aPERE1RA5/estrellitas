@@ -8,6 +8,7 @@ import { JUEGOS, juegosDe } from '../games/indice.js';
 import { modoValido } from '../games/elegir.js';
 import { todasLasFrases, idAudio } from '../core/frases.js';
 import { huecos } from '../core/imagenes.js';
+import { ABECEDARIO } from '../core/numeros.js';
 
 const errores = [];
 const avisos = [];
@@ -80,6 +81,44 @@ for (const a of asignaturas) {
     if (!o.emoji || !o.uno || !o.varios) error(`${donde}: cada objeto de «contar» necesita «emoji», «uno» y «varios».`);
   }
   if (a.memoria && (!a.memoria.a || !a.memoria.b)) error(`${donde}: «memoria» necesita «a» y «b» (qué se ve en cada carta).`);
+  // Parejas de personaje y meta (trazar y laberinto), modos de globos y configuración de clasificar.
+  for (const juego of ['trazar', 'laberinto']) {
+    for (const par of a[juego]?.parejas || []) {
+      if (!par.personaje || !par.meta || !par.frase) error(`${donde}: cada pareja de «${juego}» necesita «personaje», «meta» y «frase».`);
+    }
+  }
+  for (const m of a.globos?.modos || []) {
+    if (!m.id || !m.decir || !m.globo) error(`${donde}: cada modo de «globos» necesita «id», «decir» y «globo».`);
+  }
+  if (a.clasificar && (!a.clasificar.caja || !a.clasificar.objeto || !a.clasificar.decir)) {
+    error(`${donde}: «clasificar» necesita «caja», «objeto» y «decir».`);
+  }
+  // Ítems con dibujos para trazar, laberintos, puntos o palabras: que estén bien formados.
+  const letrasValidas = new Set(ABECEDARIO.map((l) => l.letra));
+  for (const it of a.items) {
+    for (const tr of it.trazos || []) {
+      if (!Array.isArray(tr) || tr.length < 2 || tr.some((p) => !(p[0] >= 0 && p[0] <= 100 && p[1] >= 0 && p[1] <= 100))) {
+        error(`${donde}: el ítem «${it.id}» tiene un trazo con menos de 2 puntos o fuera de la caja de 0 a 100.`);
+      }
+    }
+    if (it.laberinto && !(Number.isInteger(it.laberinto.cols) && Number.isInteger(it.laberinto.filas)
+        && it.laberinto.cols >= 3 && it.laberinto.filas >= 3 && it.laberinto.cols <= 12 && it.laberinto.filas <= 12)) {
+      error(`${donde}: el laberinto «${it.id}» necesita «cols» y «filas» enteros entre 3 y 12.`);
+    }
+    if (it.puntos) {
+      const p = it.puntos;
+      const max = it.etiquetas === 'letras' ? ABECEDARIO.length : 20;
+      if (p.length < 4 || p.length > max) error(`${donde}: «${it.id}» tiene ${p.length} puntos (entre 4 y ${max}).`);
+      const juntos = p.some((x, i) => p.slice(i + 1).some((y) => Math.hypot(x[0] - y[0], x[1] - y[1]) < 9));
+      if (juntos) error(`${donde}: en «${it.id}» hay dos puntos a menos de 9 de distancia (se taparían entre sí).`);
+      if (p.some((x) => x[0] < 3 || x[0] > 97 || x[1] < 3 || x[1] > 97)) error(`${donde}: «${it.id}» tiene puntos pegados al borde (entre 3 y 97).`);
+    }
+    if (it.texto && (a.juegos || []).includes('palabras')) {
+      if (![...it.texto].every((c) => letrasValidas.has(c))) error(`${donde}: la palabra «${it.id}» solo puede tener letras mayúsculas del abecedario (sin tildes).`);
+      if (!it.emoji) error(`${donde}: la palabra «${it.id}» necesita un «emoji» (su dibujo).`);
+      if (it.texto.toLowerCase() !== it.id) aviso(`${donde}: el id «${it.id}» debería ser el texto en minúsculas.`);
+    }
+  }
   if (a.estado === 'activa' && !juegosDe(a).length) error(`${donde}: está activa pero ningún juego disponible la admite.`);
 }
 
@@ -87,7 +126,7 @@ for (const a of asignaturas) {
 const porId = new Map();
 for (const a of asignaturas) {
   for (const j of JUEGOS) {
-    if (!j.frases || !(a.juegos || []).includes(j.id)) continue;
+    if (!j.frases || !(a.juegos || []).includes(j.id) || !j.admite(a)) continue;
     for (const t of j.frases(a)) {
       const id = idAudio(t);
       if (porId.has(id) && porId.get(id) !== t) aviso(`Las frases "${porId.get(id)}" y "${t}" comparten archivo ${id}.mp3.`);

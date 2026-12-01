@@ -115,7 +115,10 @@ premiar **aprender** (dominar un tema, practicar), nunca castigar, y no depender
 Decidido por la familia (pendiente de hacer):
 - **Colección** (aprobada): álbum de animales, objetos y personajes **originales** que se consiguen
   al dominar temas o al practicar. Se mantiene el avatar con estrellas.
-- **Mapa de aventura**: explicado a la familia, pendiente de que confirme.
+- **Mapa de aventura** (aprobado): asignaturas como lugares, temas como paradas que se iluminan al
+  dominarlos y donde viven los elementos de la colección. **Condición de la familia: nunca limita la
+  elección.** Todo se puede tocar en cualquier momento (las «nubes» de lo no explorado se abren al tocarlas,
+  no hay que desbloquear nada en orden) y el camino solo *sugiere* qué toca.
 
 ## Recordatorios para la familia (recuérdaselos mientras sigan pendientes)
 
@@ -124,4 +127,4 @@ Decidido por la familia (pendiente de hacer):
 - [ ] Decir la **marca y el modelo de la tablet y del lápiz** (para el juego de trazar).
 - [ ] Enviar **fotos del orden de trazado de las letras** que usan en su clase.
 - [x] Colección de animales y objetos: aprobada.
-- [ ] Confirmar el **mapa de aventura** (ya explicado).
+- [x] Mapa de aventura: aprobado, sin limitar la elección libre.

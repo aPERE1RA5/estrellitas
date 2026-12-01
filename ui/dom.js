@@ -68,3 +68,24 @@ export function animar(nodo, clase) {
   void nodo.offsetWidth;
   nodo.classList.add(clase);
 }
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+/** Crea un elemento SVG: svg('circle', { cx: 5, cy: 5, r: 3 }, hijos…). Los textos pasan a ser nodos de texto. */
+export function svg(etiqueta, atributos = {}, ...hijos) {
+  const nodo = document.createElementNS(SVG_NS, etiqueta);
+  for (const [k, v] of Object.entries(atributos)) if (v != null && v !== false) nodo.setAttribute(k, v);
+  for (const h of hijos.flat()) if (h != null && h !== false) nodo.append(h);
+  return nodo;
+}
+
+/** Convierte las coordenadas de un evento a las del sistema de coordenadas (viewBox) de un SVG. */
+export function aUnidades(lienzo, ev) {
+  const m = lienzo.getScreenCTM();
+  if (!m) return [0, 0];
+  const p = lienzo.createSVGPoint();
+  p.x = ev.clientX;
+  p.y = ev.clientY;
+  const q = p.matrixTransform(m.inverse());
+  return [q.x, q.y];
+}

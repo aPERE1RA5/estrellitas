@@ -15,6 +15,7 @@
 // (Familia → Mis imágenes), a veces se cuenta con ellos.
 import { el, boton, esperar, azar, animar } from '../ui/dom.js';
 import { mover } from '../ui/efectos.js';
+import { arrastrable, dentroDe } from '../ui/arrastrar.js';
 import { favoritos } from '../core/imagenes.js';
 import { NUMEROS } from '../core/numeros.js';
 
@@ -137,37 +138,9 @@ function ronda(ctx, item) {
     }
 
     // Arrastrar con el dedo o con el lápiz (o solo tocar: también va a la cesta).
-    function alPulsar(obj, e) {
-      if (terminado || bloqueado || enCesta(obj)) return;
-      e.preventDefault();
-      obj.setPointerCapture(e.pointerId);
-      const r = obj.getBoundingClientRect();
-      const dx = e.clientX - r.left;
-      const dy = e.clientY - r.top;
-      const [x0, y0] = [e.clientX, e.clientY];
-      let movido = false;
-      obj.classList.add('arrastrando');
-      Object.assign(obj.style, { width: `${r.width}px`, height: `${r.height}px`, left: `${r.left}px`, top: `${r.top}px` });
-
-      const mover = (ev) => {
-        movido ||= Math.hypot(ev.clientX - x0, ev.clientY - y0) > 8;
-        obj.style.left = `${ev.clientX - dx}px`;
-        obj.style.top = `${ev.clientY - dy}px`;
-      };
-      const soltar = (ev) => {
-        obj.removeEventListener('pointermove', mover);
-        obj.removeEventListener('pointerup', soltar);
-        obj.removeEventListener('pointercancel', soltar);
-        obj.classList.remove('arrastrando');
-        obj.style.cssText = '';
-        soltado = { obj, t: ev.timeStamp };
-        const c = cesta.getBoundingClientRect();
-        const dentro = ev.clientX >= c.left && ev.clientX <= c.right && ev.clientY >= c.top && ev.clientY <= c.bottom;
-        if (dentro || !movido) ponerEnCesta(obj);
-      };
-      obj.addEventListener('pointermove', mover);
-      obj.addEventListener('pointerup', soltar);
-      obj.addEventListener('pointercancel', soltar);
+    function alSoltar(obj, ev, { movido }) {
+      soltado = { obj, t: ev.timeStamp };
+      if (dentroDe(ev, cesta) || !movido) ponerEnCesta(obj);
     }
 
     for (let i = 0; i < total; i++) {
@@ -176,7 +149,7 @@ function ronda(ctx, item) {
         : el('div.objeto', objeto.emoji);
       const hueco = el('div.hueco-mesa', obj);
       obj._hueco = hueco;
-      obj.addEventListener('pointerdown', (e) => alPulsar(obj, e));
+      arrastrable(obj, { puede: () => !terminado && !bloqueado && !enCesta(obj), alSoltar: (ev, o) => alSoltar(obj, ev, o) });
       obj.addEventListener('click', (ev) => {
         // Un objeto de la cesta, al tocarlo, vuelve a la mesa. Se ignora solo el clic que el navegador
         // envía justo al soltar (llega en menos de 40 ms); un segundo toque, aunque sea rápido, sí cuenta.

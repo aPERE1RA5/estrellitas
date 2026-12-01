@@ -70,12 +70,12 @@ content/indice.json              cursos y sus asignaturas, en orden
 content/<curso>/<asignatura>.json  contenido (formato en README.md)
 content/comun.json               frases comunes (felicitaciones, «casi»…)
 games/indice.js                  interfaz común de los juegos y registro
-games/<juego>.js                 un juego (elegir = hecho; trazar, contar, memoria = pendientes)
+games/<juego>.js                 un juego (elegir, contar, memoria = hechos; trazar = pendiente)
 core/                            lógica sin interfaz: db, progreso, repaso, planificador, audio,
                                  sonidos, ajustes, avatar, tienda, imagenes, copia, frases, contenido,
                                  dificultad (opciones adaptativas), tiempo (límite diario),
-                                 modo-prueba (datos aparte, notas y herramientas para el adulto)
-ui/                              pantallas: inicio, sesion, avatar, familia, imagenes, recortar, dormir, prueba, visual, dom
+                                 modo-prueba (datos aparte, notas y herramientas para el adulto), numeros
+ui/                              pantallas: inicio, sesion, avatar, crear-avatar, familia, imagenes, recortar, dormir, prueba, visual, dom
 tools/                           comprobar, pruebas, prueba-navegador, preparar-publicacion, listar-frases
 ```
 
@@ -149,6 +149,20 @@ Decidido por la familia (pendiente de hacer):
   elección.** Todo se puede tocar en cualquier momento (las «nubes» de lo no explorado se abren al tocarlas,
   no hay que desbloquear nada en orden) y el camino solo *sugiere* qué toca.
 
+## Resultado de las primeras pruebas en la tablet (modo prueba, versión publicada 197014c)
+
+La familia probó la app publicada y anotó:
+1. El personaje debe **crearse desde cero la primera vez** (elegir cómo es y la ropa inicial) → hecho
+   (`ui/crear-avatar.js`; los peinados y la ropa gratis cubren cualquier aspecto, sin etiquetas de sexo).
+2. Las **baldosas del inicio son básicas** → se resuelve con el **mapa de aventura** (aprobado; es lo siguiente).
+3. **Los juegos eran básicos** («solo elegir entre opciones, nada divertido o interactivo») → **prioridad alta**:
+   más juegos interactivos. Hechos `contar` (arrastrar a la cesta) y `memoria`; siguen trazar con S Pen,
+   memoria para dos, cocina, salón de belleza, pintar. Cada asignatura debería tener juegos de varios tipos.
+4. Al terminar un juego, **dar opción de canjear premio** → hecho (premio al que se acerca + 🎁).
+
+Regla que sale de aquí: **antes de dar por buena una asignatura, que tenga al menos un juego que no sea «elegir»**
+(arrastrar, tocar, emparejar, trazar…).
+
 ## Plan aprobado por la familia (en este orden)
 
 Fase 1 (mejorar lo que hay):
@@ -160,7 +174,12 @@ Fase 1 (mejorar lo que hay):
 - [x] Selector de la mejor voz en español disponible.
 - [x] Recordatorio de copia de seguridad en Familia.
 
-Fase 2 (motivación): mapa de aventura + colección (temática de reino de princesas, animales, cocina, belleza), celebraciones al dominar una asignatura.
+Fase 1b (tras las primeras pruebas en la tablet):
+- [x] Crear el personaje la primera vez.
+- [x] Canjear premio al terminar una sesión.
+- [x] Juegos interactivos: contar (arrastrar a la cesta) y memoria de parejas.
+
+Fase 2 (motivación; **siguiente**): mapa de aventura + colección (temática de reino de princesas, animales, cocina, belleza), celebraciones al dominar una asignatura.
 
 Fase 3: juego de trazar con S Pen; memoria de parejas (también **para dos**, por turnos: ya juegan en físico y se le da muy bien); juegos manipulativos de números; rincón de creación (pintar).
 
@@ -171,8 +190,8 @@ Descartado: canciones y rimas.
 
 ## Recordatorios para la familia (recuérdaselos mientras sigan pendientes)
 
-- [ ] **Publicar**: Pages ya activado y pull request #1 creado; falta que la familia lo fusione («Merge pull request»). Antes: pasar los cambios a `main` (pull request) y activar GitHub Pages
-      (Settings → Pages → Source: «GitHub Actions»). Hasta entonces no está en la tablet.
+- [x] Publicar: Pages activado y pull request #1 fusionado; la app está en https://apere1ra5.github.io/estrellitas/
+      (cada cambio nuevo llega a la tablet al fusionar su pull request a `main`).
 - [x] Tablet y lápiz: Galaxy Tab S6 Lite con S Pen.
 - [ ] Enviar **fotos del orden de trazado de las letras** que usan en su clase.
 - [x] Colección de animales y objetos: aprobada.

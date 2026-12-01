@@ -10,9 +10,23 @@ una tablet. Es una PWA: se instala como una app y funciona sin conexión.
 
 ## Cómo funciona (para la niña)
 
-1. Toca la estrella grande para empezar (así el navegador deja sonar la voz).
+1. Toca la estrella grande para empezar (así el navegador deja sonar la voz). **La primera vez crea su personaje**:
+   elige piel, peinado, color de pelo y ropa entre opciones gratuitas (hay peinados cortos, largos, con coletas…
+   y ropa de camiseta o vestido, sin etiquetas de «chico» o «chica»). Después lo puede cambiar en la tienda.
 2. En el inicio elige una asignatura (AEI, MPS, 123, 🎨) o ✨ para el **repaso inteligente**.
-3. Cada sesión tiene unas 5 preguntas. Se oye la pregunta (🔊 para repetirla) y se toca la respuesta.
+   Si la asignatura tiene varios juegos, elige uno con iconos grandes: 👆 elegir, 🧺 contar o 🃏 memoria.
+   En el repaso, el juego se elige al azar entre los que sirven, para que haya variedad.
+3. Juegos (cada sesión dura unas 5 preguntas o parejas):
+   - **👆 Elegir.** Se oye la pregunta (🔊 para repetirla) y se toca la respuesta.
+   - **🧺 Contar** (números). «Pon cuatro fresas en la cesta»: arrastra (con el dedo o el S Pen) objetos a la cesta;
+     cada uno se cuenta en voz alta y un número grande muestra cuántos hay. Cuando cree que ya están, pulsa ✓:
+     así practica saber cuándo parar. Si no coincide, se cuentan en voz alta y se dice si faltan o sobran; a la segunda
+     aparece el número que se pedía. También vale tocar un objeto para meterlo (y tocarlo dentro para sacarlo).
+     Si hay dibujos favoritos subidos, a veces se cuenta con ellos.
+   - **🃏 Memoria** (vocales, letras, números, colores). Parejas de letra y dibujo, número y cantidad, color y objeto.
+     Al girar una carta se dice su nombre; si no son pareja, se vuelven a tapar sin ningún aviso de error; tras varios
+     fallos seguidos, se asoma una pareja como ayuda.
+   Con cualquier juego:
    - Si acierta a la primera, gana una ⭐.
    - Si falla, nunca hay castigo: «Casi, prueba otra vez». La opción se aparta y vuelve a oír la pregunta.
    - **Ayudas progresivas**: si vuelve a fallar, la respuesta brilla en dorado y se le explica
@@ -22,6 +36,9 @@ una tablet. Es una PWA: se instala como una app y funciona sin conexión.
    - **Confusiones**: si suele confundir dos cosas (el 6 y el 9, la M y la N), se ponen juntas
      como opciones para que aprenda a distinguirlas.
 4. Tocando su avatar entra en la tienda, donde gasta las estrellas en peinados, ropa, lazo, gafas, sombrero o corona.
+   **Al terminar cada sesión** se ve el premio al que se acerca, puesto en su personaje y con una fila de estrellas
+   (llenas = las que tiene). Cuando ya le alcanza, aparece un 🎁 que la lleva a la tienda con el premio ya puesto,
+   listo para desbloquear.
 5. Si habéis subido sus dibujos favoritos, salen en los juegos y uno aparece como premio al terminar.
 6. Cuando se acaba el **tiempo de hoy**, la sesión termina con normalidad y las estrellitas
    «se van a dormir» hasta mañana: una despedida tranquila, no un castigo.
@@ -124,7 +141,9 @@ content/                  CONTENIDO (separado del código)
 games/                    Un módulo por tipo de juego, todos con la misma interfaz
   indice.js               Registro de juegos y descripción de la interfaz
   elegir.js               ✅ Elegir la opción correcta
-  trazar.js, contar.js, memoria.js   ⏳ Pendientes
+  contar.js               ✅ Arrastrar objetos a la cesta contando
+  memoria.js              ✅ Memoria de parejas
+  trazar.js               ⏳ Pendiente
 core/                     Lógica sin interfaz
   db.js                   IndexedDB (con respaldo en memoria)
   progreso.js             Aciertos y fallos por ítem
@@ -229,6 +248,26 @@ El **repaso inteligente** (✨) mezcla ítems de todas las asignaturas con ese m
 - Cada modo solo se usa con los ítems que tienen todos los campos que nombra. Así
   se pueden mezclar colores y formas en la misma asignatura (ver `formas-colores.json`).
 
+**Juego «contar»** (para asignaturas con ítems que tengan `cantidad` de 1 a 20):
+
+```jsonc
+"contar": { "objetos": [ { "emoji": "🍓", "uno": "una fresa", "varios": "fresas" } ] }
+```
+
+Se dice «Pon {número} {varios} en la cesta» (o «Pon {uno} en la cesta» si es 1). Hacen falta `uno` y `varios`
+porque el español cambia el género y el plural. Si no hay un objeto de la lista, se usan los favoritos de «Mis imágenes».
+
+**Juego «memoria»**: qué se ve en cada carta de la pareja, con los mismos nombres que los visuales:
+
+```jsonc
+"memoria": { "a": "texto", "b": "ejemplo.emoji" }   // letra y dibujo (usa el primer ejemplo del ítem)
+"memoria": { "a": "texto", "b": "cantidad" }        // número y cantidad
+"memoria": { "a": "color", "b": "ejemplo.emoji" }   // color y objeto de ese color
+```
+
+Solo juegan los ítems que tienen los dos campos (la Ñ, sin dibujo de ejemplo, se queda fuera). Se juega con hasta 6 parejas.
+Cada asignatura lista sus juegos en `"juegos"`; `node tools/comprobar.mjs` avisa si un juego listado no puede jugarse.
+
 **Visuales** (`estimulo`, `opcion`, `icono`): el valor es el nombre de un campo
 del ítem, o `ejemplo.<campo>`. El tipo de visual depende del nombre del campo:
 
@@ -296,8 +335,8 @@ De guardar el progreso, dar las estrellas y mostrar la barra de puntos se encarg
 - [ ] **Minilecciones animadas** («Aprende» antes de «Practica»), empezando por números y primeras sumas.
 - [ ] **Colección** de animales y objetos al dominar temas (aprobada) y **mapa de aventura** (aprobado; sin limitar la elección libre).
 - [ ] Contenido de **Infantil 5 años** y **1º de Primaria**.
-- [ ] Juego **contar** arrastrando objetos a una cesta (`games/contar.js`).
-- [ ] Juego **memoria** de parejas (`games/memoria.js`): por ejemplo, letra con dibujo o color con objeto, y parejas con sus dibujos favoritos.
+- [ ] **Más juegos interactivos** (los de «elegir» se quedan cortos, según las pruebas): trazar con S Pen, memoria para dos
+      por turnos y con sus dibujos favoritos, cocina (recetas para contar y ordenar), salón de belleza (colores), pintar.
 - [ ] Contenido de **nociones espaciales**: hacen falta imágenes de escenas (el visual `imagen` ya existe).
 - [ ] Ilustraciones propias de la app (SVG) para sustituir a los emojis por defecto, con un estilo único.
 - [ ] Elementos del avatar desbloqueables hechos a partir de sus dibujos (pegatinas, fondo).
@@ -311,6 +350,7 @@ De guardar el progreso, dar las estrellas y mostrar la barra de puntos se encarg
 - [ ] Gráfica de evolución en el tiempo en la pantalla Familia.
 - [ ] Probar a fondo en la Galaxy Tab S6 Lite (voces disponibles, tamaño, instalación, S Pen).
 
-Hecho recientemente: límite de tiempo diario, ayudas progresivas, dificultad adaptativa,
+Hecho recientemente: crear su personaje al empezar, canjear premio al terminar, juegos «contar» y «memoria»,
+límite de tiempo diario, ayudas progresivas, dificultad adaptativa,
 repaso de confusiones, abecedario completo, números hasta el 20 con marcos de diez,
 selector de voz y aviso de copia de seguridad.

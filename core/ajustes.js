@@ -1,0 +1,28 @@
+// Ajustes de la app (se cambian desde la pantalla Familia).
+import * as bd from './db.js';
+
+export const AJUSTES_POR_DEFECTO = {
+  sonidos: true, // efectos de sonido
+  voz: true, // frases habladas (grabaciones o voz del navegador)
+  velocidadVoz: 0.9, // 0.6 – 1.2
+  volumen: 0.8, // 0 – 1, para efectos y grabaciones
+  preguntasPorSesion: 5,
+};
+
+let actuales = { ...AJUSTES_POR_DEFECTO };
+
+export async function cargarAjustes() {
+  const guardados = await bd.leer('estado', 'ajustes');
+  actuales = { ...AJUSTES_POR_DEFECTO, ...(guardados || {}) };
+  return actuales;
+}
+
+export function ajustes() {
+  return actuales;
+}
+
+export async function guardarAjustes(cambios) {
+  actuales = { ...actuales, ...cambios };
+  await bd.escribir('estado', actuales, 'ajustes');
+  return actuales;
+}

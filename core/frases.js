@@ -1,0 +1,50 @@
+// Utilidades para las frases que se dicen en voz alta.
+// Cada frase tiene un identificador de audio: el nombre del archivo en /audio
+// sin la extensión. Se calcula a partir del texto (o se indica con "audio" en el JSON).
+//   "¿Dónde está la a?"  ->  audio/donde-esta-la-a.mp3
+
+export function idAudio(texto) {
+  return String(texto)
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '') // quita tildes (la ñ pasa a n)
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+/** Sustituye {campo} o {campo.subcampo} con valores de `datos`. */
+export function rellenar(plantilla, datos) {
+  return plantilla.replace(/\{([\w.]+)\}/g, (_, ruta) => {
+    const v = leerRuta(datos, ruta);
+    return v == null ? '' : String(v);
+  });
+}
+
+export function leerRuta(obj, ruta) {
+  return ruta.split('.').reduce((o, k) => (o == null ? undefined : o[k]), obj);
+}
+
+/**
+ * Lista de todas las frases que puede decir la app, sin repetir.
+ * juegos: lista de módulos de juego (cada uno puede tener frases(asignatura)).
+ * Devuelve [{ id, texto, idioma, origen }]
+ */
+export function todasLasFrases(asignaturas, comun, juegos) {
+  const vistas = new Map();
+  const anadir = (texto, idioma, origen) => {
+    if (!texto) return;
+    const id = idAudio(texto);
+    if (!vistas.has(id)) vistas.set(id, { id, texto, idioma, origen });
+  };
+  for (const valor of Object.values(comun)) {
+    for (const t of [].concat(valor)) anadir(t, 'es-ES', 'comunes');
+  }
+  for (const a of asignaturas) {
+    anadir(a.presentacion, a.idioma || 'es-ES', a.titulo);
+    for (const j of juegos) {
+      if (!j.frases || !(a.juegos || []).includes(j.id)) continue;
+      for (const t of j.frases(a)) anadir(t, a.idioma || 'es-ES', a.titulo);
+    }
+  }
+  return [...vistas.values()];
+}

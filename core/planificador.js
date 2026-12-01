@@ -1,0 +1,28 @@
+// Decide qué ítems se preguntan en una sesión, usando el repaso adaptativo.
+import { elegir } from './repaso.js';
+import { idRegistro } from './progreso.js';
+
+const candidatosDe = (asignatura, regs) =>
+  asignatura.items.map((item) => ({ asignatura, item, reg: regs.get(idRegistro(asignatura.id, item.id)) }));
+
+/** Sesión de una asignatura: n preguntas priorizando lo que toca repasar. */
+export function planAsignatura(asignatura, regs, n) {
+  return elegir(candidatosDe(asignatura, regs), n).map(({ asignatura, item }) => ({ asignatura, item }));
+}
+
+/**
+ * "Repaso inteligente": mezcla ítems ya vistos de todas las asignaturas
+ * (lo que más falla y lo que toca repasar). Si aún hay poco visto,
+ * completa con ítems nuevos de la primera asignatura.
+ */
+export function planRepaso(asignaturas, regs, n) {
+  const todos = asignaturas.flatMap((a) => candidatosDe(a, regs));
+  let candidatos = todos.filter((c) => c.reg);
+  if (candidatos.length < n && asignaturas.length) {
+    candidatos = [...candidatos, ...candidatosDe(asignaturas[0], regs).filter((c) => !c.reg)];
+  }
+  const plan = elegir(candidatos, n).map(({ asignatura, item }) => ({ asignatura, item }));
+  // Agrupar por asignatura (cada grupo lo juega un mismo juego), manteniendo variedad.
+  const orden = [...new Set(plan.map((p) => p.asignatura.id))];
+  return orden.flatMap((id) => plan.filter((p) => p.asignatura.id === id));
+}

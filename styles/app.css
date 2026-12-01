@@ -212,6 +212,19 @@ html, body {
   padding: 0;
 }
 .opcion.descartada { opacity: 0.35; transform: scale(0.88); box-shadow: none; }
+/* Ayuda: la respuesta brilla suavemente (en dorado, nunca en rojo) */
+.opcion.pista { box-shadow: 0 0 0 10px rgba(255, 201, 40, 0.8), var(--sombra); animation: brillo 1.4s ease-in-out infinite; }
+.contado { transform: scale(1.35); filter: drop-shadow(0 0 6px var(--amarillo)); transition: transform 0.2s; }
+/* Marcos de diez para cantidades mayores que 10 */
+.v-cantidad.marcos { flex-direction: column; flex-wrap: nowrap; gap: 0.08em; font-size: 0.26em; }
+.estimulo .v-cantidad.marcos { font-size: 0.2em; }
+.marco-diez {
+  display: grid; grid-template-columns: repeat(5, 1.25em); grid-auto-rows: 1.25em; gap: 0.08em;
+  padding: 0.1em; border: 0.06em solid #c9c1e8; border-radius: 0.2em; background: #faf8ff;
+}
+.marco-diez > * { display: flex; align-items: center; justify-content: center; width: 1.25em; height: 1.25em; }
+.marco-diez .hueco-vacio { border: 0.05em dashed #d8d2ec; border-radius: 50%; width: 0.9em; height: 0.9em; margin: auto; }
+.marco-diez img { width: 1.1em; height: 1.1em; border-radius: 22%; }
 .opcion.bien { background: #d9fbe6; box-shadow: 0 0 0 8px var(--verde), var(--sombra); animation: salto 0.5s ease; }
 .resuelto .opcion:not(.bien) { opacity: 0.2; }
 .casi { animation: menear 0.45s ease; }
@@ -286,6 +299,7 @@ html, body {
   font-size: 17px;
 }
 .tarjeta { background: var(--tarjeta); border-radius: 20px; padding: 18px 20px; box-shadow: var(--sombra); }
+.tarjeta.aviso { background: #fff6d6; box-shadow: 0 0 0 3px var(--amarillo), var(--sombra); }
 .tarjeta h2 { margin: 0 0 8px; font-size: 21px; display: inline; }
 details.tarjeta summary { cursor: pointer; min-height: 48px; }
 .ayuda { color: var(--suave); font-size: 15px; margin: 8px 0 12px; }
@@ -312,6 +326,18 @@ details.tarjeta summary { cursor: pointer; min-height: 48px; }
 .reto-respuesta { font-size: 40px; min-height: 56px; letter-spacing: 0.1em; }
 .teclado { display: grid; grid-template-columns: repeat(3, 80px); gap: 12px; }
 .tecla { width: 80px; height: 72px; font-size: 30px; border-radius: 20px; }
+
+/* ---------- A dormir (fin del tiempo de hoy) ---------- */
+.dormir { position: relative; background: linear-gradient(#1f1b4d, #3b3480 70%, #574aa8); color: #fff; }
+.cielo { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.estrellita-cielo { position: absolute; color: #fff6c2; font-size: 22px; animation: parpadeo 2.4s ease-in-out infinite; }
+.dormir-cuerpo { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; }
+.luna { font-size: clamp(80px, 18vmin, 160px); font-family: var(--emoji); filter: drop-shadow(0 0 30px rgba(255, 246, 194, 0.6)); }
+.dormido { width: clamp(160px, 36vmin, 320px); background: rgba(255, 255, 255, 0.12); border-radius: 50%; overflow: hidden; animation: respirar 4s ease-in-out infinite; }
+.zzz { font-size: 40px; font-weight: 800; letter-spacing: 0.3em; opacity: 0.8; animation: flotar 3s ease-in-out infinite; }
+@keyframes parpadeo { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+@keyframes respirar { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+@keyframes flotar { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 
 /* ---------- Mis imágenes ---------- */
 .familia-cuerpo.una-columna { grid-template-columns: 1fr; }
@@ -348,6 +374,10 @@ div.hueco { border-radius: var(--radio); box-shadow: var(--sombra); }
 @keyframes entra { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
 @keyframes salto { 0%, 100% { transform: scale(1); } 40% { transform: scale(1.12); } 70% { transform: scale(0.96); } }
 @keyframes menear { 0%, 100% { transform: translateX(0) scale(0.88); } 25% { transform: translateX(-10px) scale(0.88); } 75% { transform: translateX(10px) scale(0.88); } }
+@keyframes brillo {
+  0%, 100% { box-shadow: 0 0 0 4px rgba(255, 201, 40, 0.5), var(--sombra); transform: scale(1); }
+  50% { box-shadow: 0 0 0 12px rgba(255, 201, 40, 0.85), var(--sombra); transform: scale(1.04); }
+}
 @keyframes latido { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
 @keyframes vuela {
   0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0; }

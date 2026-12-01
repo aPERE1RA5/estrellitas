@@ -28,6 +28,15 @@ export async function descargarCopia() {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 5000);
+  await bd.escribir('estado', datos.fecha, 'ultimaCopia');
+}
+
+export const DIAS_AVISO_COPIA = 30;
+
+/** Días desde la última copia exportada (null si nunca se ha hecho). */
+export async function diasDesdeUltimaCopia(ahora = Date.now()) {
+  const fecha = await bd.leer('estado', 'ultimaCopia');
+  return fecha ? Math.floor((ahora - Date.parse(fecha)) / 864e5) : null;
 }
 
 /** Sustituye todos los datos por los de la copia. Lanza un error si el archivo no es válido. */

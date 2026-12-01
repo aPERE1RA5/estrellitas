@@ -81,15 +81,31 @@ function reproducir(url) {
   });
 }
 
-function elegirVoz(idioma) {
-  const voces = speechSynthesis.getVoices();
+const normalizarIdioma = (lang) => lang.replace('_', '-');
+
+/** Voces del navegador para un idioma ("es" = cualquier español), de mejor a peor. */
+export function listarVoces(idioma = 'es-ES') {
+  if (!('speechSynthesis' in self)) return [];
   const base = idioma.slice(0, 2);
-  return (
-    voces.find((v) => v.lang === idioma && v.localService) ||
-    voces.find((v) => v.lang === idioma) ||
-    voces.find((v) => v.lang.replace('_', '-').startsWith(base)) ||
-    null
-  );
+  const puntos = (v) => {
+    const lang = normalizarIdioma(v.lang);
+    let p = 0;
+    if (lang === idioma) p += 4; // español de España antes que otros
+    if (v.localService) p += 2; // funciona sin conexión
+    if (/enhanced|premium|neural|natural|mejorad/i.test(v.name)) p += 3; // voces de más calidad
+    if (/google|samsung/i.test(v.name)) p += 1; // las habituales en la Galaxy Tab
+    return p;
+  };
+  return speechSynthesis.getVoices()
+    .filter((v) => normalizarIdioma(v.lang).startsWith(base))
+    .sort((a, b) => puntos(b) - puntos(a));
+}
+
+function elegirVoz(idioma) {
+  const voces = listarVoces(idioma);
+  // La voz elegida en Familia (solo para español: el inglés usa su propia voz).
+  const elegida = idioma.startsWith('es') && ajustes().vozNombre;
+  return (elegida && voces.find((v) => v.voiceURI === elegida)) || voces[0] || null;
 }
 
 function hablar(texto, idioma) {

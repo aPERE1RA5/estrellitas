@@ -9,6 +9,7 @@ import { modoValido } from '../games/elegir.js';
 import { todasLasFrases, idAudio } from '../core/frases.js';
 import { huecos } from '../core/imagenes.js';
 import { ABECEDARIO } from '../core/numeros.js';
+import { EMOJI, claveEmoji } from '../core/emoji.js';
 
 const errores = [];
 const avisos = [];
@@ -153,6 +154,16 @@ for (const f of archivos.filter((f) => f.endsWith('.js'))) {
     const destino = path.posix.normalize(path.posix.join(path.posix.dirname(f), ruta));
     if (!(await existe(destino))) error(`${f}: importa "${ruta}", que no existe.`);
   }
+}
+// 3b. Ilustraciones: cada emoji usado debe tener su dibujo en imagenes/emoji/.
+{
+  const usados = new Set();
+  for (const f of archivos.filter((f) => /\.(json|js|css|html)$/.test(f) && !f.startsWith('imagenes/'))) {
+    for (const m of (await readFile(path.join(RAIZ, f), 'utf8')).matchAll(EMOJI)) usados.add(m[0]);
+  }
+  const sin = [];
+  for (const e of usados) if (!(await existe(`imagenes/emoji/${claveEmoji(e)}.svg`))) sin.push(e);
+  if (sin.length) aviso(`Emojis sin ilustración (${sin.join(' ')}): se verán con la fuente del sistema. Ejecuta tools/generar-ilustraciones.mjs.`);
 }
 for (const f of ['icons/icono-192.png', 'icons/icono-512.png', 'icons/icono-maskable-512.png']) {
   if (!(await existe(f))) error(`Falta ${f} (node tools/generar-iconos.mjs).`);

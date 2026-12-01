@@ -209,6 +209,10 @@ ilustraciones propias en SVG para sustituir a los emojis (la familia lo prefiere
 
 Descartado: canciones y rimas.
 
+## Ilustraciones (sustituyen a los emojis)
+Los emojis del contenido se dibujan como SVG de `imagenes/emoji/` (`ui/ilustraciones.js`, automático). Si añades un emoji nuevo,
+ejecuta `tools/generar-ilustraciones.mjs` (ver README). En SVG de juegos usa `svgEmoji()`. Mascota: `ui/mascota.js` (`crearMascota`, `alegrar`).
+
 ## Animaciones (`ui/efectos.js` y `styles/app.css`)
 
 La familia pidió que la app tenga **animaciones dinámicas** al usarla, ganar e interactuar. Reglas:

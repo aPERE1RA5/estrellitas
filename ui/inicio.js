@@ -3,6 +3,8 @@ import { el, boton } from './dom.js';
 import { crearVisual } from './visual.js';
 import { dibujarAvatar } from '../core/avatar.js';
 import { estrellas, avatarGuardado } from '../core/tienda.js';
+import { crearMascota, alegrar } from './mascota.js';
+import { sonar } from '../core/sonidos.js';
 
 export async function pantallaInicio(raiz, { asignaturas, abrirAsignatura, abrirRepaso, abrirAvatar, abrirFamilia }) {
   const [n, avatar] = await Promise.all([estrellas(), avatarGuardado()]);
@@ -22,12 +24,20 @@ export async function pantallaInicio(raiz, { asignaturas, abrirAsignatura, abrir
     etiqueta: 'Repaso inteligente',
   });
 
+  // Estrellita saluda en una casilla más; si se la toca, salta contenta.
+  const mascota = crearMascota({ estado: 'saluda' });
+  const rincon = el('div.rincon-mascota', mascota);
+  rincon.addEventListener('click', () => {
+    sonar('estrella');
+    alegrar(mascota);
+  });
+
   raiz.replaceChildren(el('div.pantalla.inicio',
     el('header.barra',
       boton(el('span.avatar-mini', { html: dibujarAvatar(avatar) }), abrirAvatar, { clase: 'redondo avatar-boton', etiqueta: 'Mi avatar' }),
       el('span.contador-estrellas', {}, '⭐ ', el('b', {}, String(n))),
       boton('👪', abrirFamilia, { clase: 'redondo discreto', etiqueta: 'Familia (adultos)' })),
-    el('main.baldosas', repaso, ...baldosas)));
+    el('main.baldosas', repaso, ...baldosas, rincon)));
 }
 
 /** Si una asignatura tiene varios juegos, se elige con iconos grandes. */

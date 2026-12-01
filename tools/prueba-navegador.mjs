@@ -338,7 +338,8 @@ await paso('laberinto: la ficha sigue el lápiz por los pasillos, no atraviesa p
       await p.mouse.move(pantalla.at(-1)[0], pantalla.at(-1)[1], { steps: 12 });
       await p.mouse.up();
       const casillas = (await p.getAttribute('.lab-rastro', 'points')).trim().split(/\s+/).length;
-      comprobar(casillas <= 3, `la ficha atravesó paredes (${casillas} casillas recorridas)`);
+      // (si el principio del camino es recto, avanzar unas casillas en línea recta es legítimo)
+      comprobar(casillas < camino.length && casillas <= 5, `la ficha atravesó paredes (${casillas} de ${camino.length} casillas recorridas)`);
     }
     await trazarPor(pantalla, { pasos: 4 });
     await p.waitForFunction((c) => document.querySelector('.fin') || document.querySelector('.juego-laberinto')?.dataset.camino !== c,
@@ -625,6 +626,22 @@ await paso('números grandes con marcos de diez', async () => {
     return [v.querySelectorAll('.marco-diez').length, v.querySelectorAll('.marco-diez > span:not(.hueco-vacio)').length];
   });
   comprobar(marcos[0] === 2 && marcos[1] === 14, `marcos ${marcos}`);
+});
+
+await paso('ilustraciones y mascota: los emojis se dibujan con imágenes y Estrellita aparece', async () => {
+  await p.setViewportSize({ width: 1180, height: 820 });
+  await p.reload();
+  await p.waitForSelector('.empezar .mascota');
+  await p.click('.empezar');
+  await p.waitForSelector('.baldosa');
+  await p.waitForSelector('.rincon-mascota .mascota');
+  await p.waitForFunction(() => document.querySelectorAll('img.emoji-img').length > 0);
+  await p.waitForTimeout(500);
+  const r = await p.evaluate(() => {
+    const imgs = [...document.querySelectorAll('img.emoji-img')];
+    return { total: imgs.length, rotas: imgs.filter((i) => i.complete && i.naturalWidth === 0).length };
+  });
+  comprobar(r.total > 0 && r.rotas === 0, `ilustraciones: ${JSON.stringify(r)}`);
 });
 
 await paso('funciona sin conexión (service worker)', async () => {

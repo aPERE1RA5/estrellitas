@@ -1,6 +1,7 @@
 // Ejecuta una sesión corta (unas 5 preguntas): barra superior, juego y pantalla final.
 import { el, boton, esperar, azar, animar } from './dom.js';
 import { confeti, lluvia } from './efectos.js';
+import { crearMascota } from './mascota.js';
 import { dibujarAvatar } from '../core/avatar.js';
 import { juegosDe, juegoPorId } from '../games/indice.js';
 import { decir, callar } from '../core/audio.js';
@@ -143,7 +144,8 @@ export async function pantallaFin(raiz, { ganadas, avatarSVG, favorito, premio, 
     el('div.fin-premio',
       el('div.avatar-grande.baila', { html: avatarSVG }),
       // Si hay dibujos favoritos, uno aparece como premio junto al avatar.
-      favorito ? el('div.favorito-premio.salta', el('img', { src: favorito, alt: '' })) : null),
+      favorito ? el('div.favorito-premio.salta', el('img', { src: favorito, alt: '' })) : null,
+      el('div.mascota-fin', crearMascota({ estado: 'feliz', tam: 'clamp(110px, 22vmin, 220px)' }))),
     estrellasGanadas,
     bloquePremio,
     el('div.acciones',

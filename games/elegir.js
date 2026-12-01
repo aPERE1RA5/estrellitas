@@ -224,6 +224,8 @@ async function pregunta(ctx, item) {
           }
         }
       }, { clase: 'opcion' });
+      b.classList.add('rebota');
+      b.style.setProperty('--i', zonaOpciones.childElementCount);
       if (op === correcta) {
         botonCorrecto = b;
         b.dataset.respuesta = ''; // invisible; lo usa la prueba automática (tools/prueba-navegador.mjs)

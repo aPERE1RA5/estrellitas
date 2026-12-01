@@ -13,6 +13,7 @@
 // Configuración en el JSON de la asignatura:
 //   "trazar": { "parejas": [ { "personaje": "👸", "meta": "🏰", "frase": "Lleva a la princesa hasta el castillo." } ] }
 import { el, boton, esperar, azar, animar, svg, aUnidades } from '../ui/dom.js';
+import { svgEmoji } from '../ui/ilustraciones.js';
 import { remuestrear, distancia, seguir } from '../core/geometria.js';
 import { esPalma } from '../ui/lapiz.js';
 
@@ -74,18 +75,13 @@ function ronda(ctx, item) {
   const guias = trazos.map((t) => svg('polyline', { class: 'guia', points: puntosTexto(t) }));
   const progresos = trazos.map(() => svg('polyline', { class: 'progreso', points: '' }));
   const inicios = trazos.map((t) => svg('circle', { class: 'inicio', cx: t[0][0], cy: t[0][1], r: 2.4 }));
-  const texto = (clase, emoji) => svg('text', {
-    class: clase, 'font-size': 13, 'text-anchor': 'middle', 'dominant-baseline': 'central',
-  }, emoji);
-  const ficha = texto('ficha', pareja.personaje);
-  const meta = texto('meta', pareja.meta);
   const flecha = svg('path', { class: 'flecha', d: 'M-3.2 -3.6 L3.8 0 L-3.2 3.6 Z' });
   const ultimo = trazos.at(-1).at(-1);
-  meta.setAttribute('x', ultimo[0]);
-  meta.setAttribute('y', ultimo[1]);
+  const ficha = svgEmoji(pareja.personaje, trazos[0][0][0], trazos[0][0][1], 15, 'ficha'); // el personaje que se lleva
+  const meta = svgEmoji(pareja.meta, ultimo[0], ultimo[1], 15, 'meta');
 
   const lienzo = svg('svg', { class: 'lienzo-trazo', viewBox: '0 0 100 100', 'aria-hidden': 'true' },
-    caminos, guias, progresos, inicios, flecha, meta, ficha);
+    caminos, guias, progresos, inicios, flecha, meta.nodo, ficha.nodo);
 
   const hablar = () => ctx.decir(pareja.frase, { idioma: asignatura.idioma });
   const pantalla = el('div.juego-trazar',
@@ -105,12 +101,17 @@ function ronda(ctx, item) {
     senal.addEventListener('abort', () => resolver(null), { once: true });
 
     const trazo = () => trazos[s];
+    let pasos = null;
+    const caminar = () => { // el personaje da saltitos mientras avanza
+      ficha.nodo.classList.add('camina');
+      clearTimeout(pasos);
+      pasos = setTimeout(() => ficha.nodo.classList.remove('camina'), 280);
+    };
 
     function pintar() {
       const t = trazo();
       progresos[s].setAttribute('points', puntosTexto(t.slice(0, i + 1)));
-      ficha.setAttribute('x', t[i][0]);
-      ficha.setAttribute('y', t[i][1]);
+      ficha.mover(t[i][0], t[i][1]);
     }
 
     /** La flechita de «por aquí se empieza», en el inicio del trazo actual. */
@@ -149,7 +150,7 @@ function ronda(ctx, item) {
         if (!fuera) {
           fuera = true;
           salidas++;
-          animar(ficha, 'pulso'); // el personaje espera: se vuelve a poner el dedo junto a él
+          animar(ficha.nodo, 'pulso'); // el personaje espera: se vuelve a poner el dedo junto a él
           if (salidas > SALIDAS_SIN_AYUDA) guias[s].classList.add('ayuda');
         }
         return;
@@ -160,6 +161,7 @@ function ronda(ctx, item) {
         i = indice;
         if (i > 4) flecha.style.display = 'none';
         pintar();
+        caminar();
         if (Math.floor(i / 15) > Math.floor(antes / 15)) ctx.sonar('toque');
         if (i >= trazo().length - 3) terminarTrazo();
       }
@@ -173,7 +175,7 @@ function ronda(ctx, item) {
       const q = aUnidades(lienzo, e);
       // Hay que volver a empezar junto al personaje, donde se quedó.
       if (distancia(q, trazo()[i]) > tol * 2.4) {
-        animar(ficha, 'pulso');
+        animar(ficha.nodo, 'pulso');
         return;
       }
       dibujando = true;
@@ -194,8 +196,8 @@ function ronda(ctx, item) {
       guias.forEach((g) => g.classList.add('ganado'));
       flecha.style.display = 'none';
       ctx.sonar('acierto');
-      ctx.celebrar?.(meta, { cantidad: 18 });
-      animar(meta, 'pulso');
+      ctx.celebrar?.(meta.nodo, { cantidad: 18 });
+      animar(meta.nodo, 'pulso');
       await ctx.decir(azar(salidas <= SALIDAS_SIN_AYUDA ? comun.acierto : comun.aciertoTarde));
       await esperar(400, senal);
       resolver({

@@ -12,6 +12,7 @@
 // Configuración en el JSON de la asignatura (ítems con "laberinto": { "cols": 6, "filas": 5 }):
 //   "laberinto": { "parejas": [ { "personaje": "👸", "meta": "🏰", "frase": "Busca el camino de la princesa hasta el castillo." } ] }
 import { el, boton, esperar, azar, animar, svg, aUnidades } from '../ui/dom.js';
+import { svgEmoji } from '../ui/ilustraciones.js';
 import { distancia } from '../core/geometria.js';
 import { esPalma } from '../ui/lapiz.js';
 
@@ -172,19 +173,19 @@ function ronda(ctx, item) {
     return `M${x1} ${y1}L${x2} ${y2}`;
   }).join('');
 
-  const texto = (clase, emoji, celda) => {
+  const dibujo = (clase, emoji, celda) => {
     const [x, y] = centroDe(celda);
-    return svg('text', { class: clase, x, y, 'font-size': 7.6, 'text-anchor': 'middle', 'dominant-baseline': 'central' }, emoji);
+    return svgEmoji(emoji, x, y, 8.6, clase);
   };
   const rastro = svg('polyline', { class: 'lab-rastro', points: '' });
   const pista = svg('polyline', { class: 'lab-pista', points: '' });
-  const ficha = texto('ficha', pareja.personaje, salida);
+  const ficha = dibujo('ficha', pareja.personaje, salida);
   const lienzo = svg('svg', {
     class: 'lienzo-laberinto', viewBox: `0 0 ${cols * CELDA} ${filas * CELDA}`, 'aria-hidden': 'true',
   },
   svg('rect', { class: 'lab-fondo', width: cols * CELDA, height: filas * CELDA, rx: 3 }),
   svg('path', { class: 'lab-pasillos', d: pasillos }),
-  pista, rastro, texto('meta', pareja.meta, meta), ficha);
+  pista, rastro, dibujo('meta', pareja.meta, meta).nodo, ficha.nodo);
   lienzo.style.setProperty('--p', cols / filas); // proporción del lienzo (ver .lienzo-laberinto en el CSS)
 
   const hablar = () => ctx.decir(pareja.frase, { idioma: asignatura.idioma });
@@ -213,9 +214,7 @@ function ronda(ctx, item) {
 
     function pintar() {
       rastro.setAttribute('points', puntos(recorrido));
-      const [x, y] = centroDe(actual);
-      ficha.setAttribute('x', x);
-      ficha.setAttribute('y', y);
+      ficha.mover(...centroDe(actual));
     }
 
     function armarPista() {
@@ -229,16 +228,24 @@ function ronda(ctx, item) {
       const camino = caminoEntre(lab, actual, meta);
       pista.setAttribute('points', puntos(camino.slice(0, 7)));
       ayudas++;
-      animar(ficha, 'pulso');
+      animar(ficha.nodo, 'pulso');
       ctx.decir(comun.pista);
       temporizador = setTimeout(darPista, SEGUNDOS_PISTA * 1000);
     }
+
+    let pasos = null;
+    const caminar = () => { // el personaje da saltitos mientras avanza
+      ficha.nodo.classList.add('camina');
+      clearTimeout(pasos);
+      pasos = setTimeout(() => ficha.nodo.classList.remove('camina'), 280);
+    };
 
     function paso(celda) {
       if (recorrido.length >= 2 && recorrido.at(-2) === celda) recorrido.pop();
       else recorrido.push(celda);
       actual = celda;
       pintar();
+      caminar();
       armarPista();
       if (actual === meta) ganar();
     }
@@ -248,7 +255,7 @@ function ronda(ctx, item) {
       if (ahora - ultimoGolpe < 600) return;
       ultimoGolpe = ahora;
       ctx.sonar('casi');
-      animar(ficha, 'pulso');
+      animar(ficha.nodo, 'pulso');
     }
 
     /** Lleva al personaje hacia la casilla donde está el puntero, siguiendo los pasillos (nunca atraviesa paredes). */
@@ -273,7 +280,7 @@ function ronda(ctx, item) {
       e.preventDefault();
       // Hay que coger al personaje (o ponerse muy cerca de él) para llevarlo.
       if (distancia(aUnidades(lienzo, e), centroDe(actual)) > CELDA * 1.7) {
-        animar(ficha, 'pulso');
+        animar(ficha.nodo, 'pulso');
         return;
       }
       arrastrando = true;
@@ -297,7 +304,7 @@ function ronda(ctx, item) {
       pista.setAttribute('points', '');
       rastro.classList.add('ganado');
       ctx.sonar('acierto');
-      ctx.celebrar?.(ficha, { cantidad: 22 });
+      ctx.celebrar?.(ficha.nodo, { cantidad: 22 });
       await ctx.decir(azar(ayudas === 0 ? comun.acierto : comun.aciertoTarde));
       await esperar(400, senal);
       resolver({ item: item.id, acierto: ayudas === 0, intentos: 1 + ayudas, confusiones: [], modo: 'laberinto' });

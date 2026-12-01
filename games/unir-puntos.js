@@ -14,6 +14,7 @@
 //     "emojiPos": [50, 76], "emojiTam": 20,   // opcional: dónde y de qué tamaño sale el dibujo final
 //     "puntos": [[14, 80], [14, 38], …] }   // en orden, en una caja de 0 a 100 (mínimo 9 de separación)
 import { el, boton, esperar, azar, svg, aUnidades } from '../ui/dom.js';
+import { svgEmoji } from '../ui/ilustraciones.js';
 import { distancia, puntoCercano, centro } from '../core/geometria.js';
 import { esPalma } from '../ui/lapiz.js';
 import { NUMEROS, ABECEDARIO } from '../core/numeros.js';
@@ -84,16 +85,14 @@ function ronda(ctx, item) {
   const lineas = svg('g', { class: 'pt-lineas' });
   const goma = svg('line', { class: 'pt-goma', x1: 0, y1: 0, x2: 0, y2: 0, style: 'display:none' });
   const [cx, cy] = item.emojiPos || centro(puntos); // dónde aparece el dibujo final (por defecto, el centro)
-  const emoji = svg('text', {
-    class: 'pt-emoji', x: cx, y: cy, 'font-size': item.emojiTam || 22, 'text-anchor': 'middle', 'dominant-baseline': 'central',
-  }, item.emoji || '⭐');
+  const emoji = svgEmoji(item.emoji || '⭐', cx, cy, (item.emojiTam || 22) * 1.15, 'pt-emoji'); // el dibujo que aparece al final
   const bolas = puntos.map(([x, y], k) => svg('g', { class: 'pt-punto', 'data-n': k + 1 },
     svg('circle', { class: 'pt-bola', cx: x, cy: y, r: RADIO_PUNTO }),
     svg('text', {
       class: 'pt-etiqueta', x, y, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': letras ? 5.6 : 5,
     }, etiqueta(k))));
   const lienzo = svg('svg', { class: 'lienzo-puntos', viewBox: '0 0 100 100', 'aria-hidden': 'true' },
-    relleno, lineas, goma, emoji, bolas);
+    relleno, lineas, goma, emoji.nodo, bolas);
 
   const hablar = () => ctx.decir(comun.puntosIntro, { idioma: asignatura.idioma });
   const pantalla = el('div.juego-puntos',
@@ -198,7 +197,7 @@ function ronda(ctx, item) {
       clearTimeout(temporizador);
       if (item.cerrado !== false) lineas.append(linea(n - 1, 0));
       relleno.classList.add('visible');
-      emoji.classList.add('visible');
+      emoji.nodo.classList.add('visible');
       ctx.sonar('acierto');
       ctx.celebrar?.(lienzo, { cantidad: 24 });
       await ctx.decir(`¡Es ${item.decir}!`, { idioma: asignatura.idioma });

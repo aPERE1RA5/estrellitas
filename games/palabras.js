@@ -82,6 +82,10 @@ function ronda(ctx, item) {
     return f;
   });
 
+  fichas.forEach((f, k) => {
+    f.classList.add('rebota');
+    f.style.setProperty('--i', k);
+  });
   const frase = fraseForma(item);
   const hablar = () => ctx.decir(frase, { idioma: asignatura.idioma });
   const dibujo = el('div.estimulo', crearVisual(visualDe('emoji', item, undefined, { asignatura: asignatura.id })));

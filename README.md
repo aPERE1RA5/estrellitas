@@ -406,6 +406,18 @@ De guardar el progreso, dar las estrellas y mostrar la barra de puntos se encarg
   Para restaurarla (o pasarla a otra tablet): «Importar copia».
 - Las copias exportadas no se deben subir al repositorio (`.gitignore` ya las excluye).
 
+## Ilustraciones y mascota
+
+Los emojis del contenido **no se muestran con la fuente del sistema**: `ui/ilustraciones.js` los sustituye
+automáticamente por dibujos vectoriales guardados en `imagenes/emoji/<código>.svg` (estilo Fluent Emoji «con relieve»,
+licencia MIT; ver `LICENCIAS.md`, que también se muestra en Familia). Si falta un dibujo, se ve el emoji normal.
+- Al añadir un emoji nuevo al contenido: `npm install --no-save @iconify-json/fluent-emoji @iconify-json/twemoji @iconify-json/noto svgo`
+  y `node tools/generar-ilustraciones.mjs` (`npm run comprobar` avisa si falta alguno).
+- Cambiar de estilo: `node tools/generar-ilustraciones.mjs --estilo twemoji` (o `noto`, `openmoji`, `fluent-emoji-flat`).
+- Los juegos con SVG usan `svgEmoji()` de `ui/ilustraciones.js`. Las imágenes propias de la familia siguen teniendo prioridad.
+- **Estrellita** (`ui/mascota.js`) es la mascota animada (estados: idle, saluda, feliz, pensando). Sale en la bienvenida,
+  el inicio y el final de cada sesión; se apaga con «Animaciones» o «reducir movimiento».
+
 ## Pendiente
 
 - [ ] **Publicar**: pasar los cambios a `main` y activar GitHub Pages (ver arriba).

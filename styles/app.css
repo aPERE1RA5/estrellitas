@@ -83,12 +83,13 @@ html, body {
 .peligro { background: #ffe3e3; color: #a12a2a; }
 
 .empezar {
-  width: 45vmin; height: 45vmin;
+  width: 52vmin; height: 52vmin;
   border-radius: 50%;
   font-size: 26vmin;
-  background: radial-gradient(circle at 35% 30%, #fff3c4, var(--amarillo));
-  animation: latido 1.6s ease-in-out infinite;
+  background: none; box-shadow: none; /* el botón es la mascota */
 }
+.empezar:active { transform: scale(0.96); box-shadow: none; }
+.empezar .mascota { --m: 100%; }
 
 /* ---------- Barra superior ---------- */
 .barra {
@@ -171,7 +172,7 @@ html, body {
 .punto.actual { background: var(--primario); transform: scale(1.2); }
 .punto.hecho { background: #b9b0e3; }
 .punto.estrella { background: transparent; }
-.punto.estrella::after { content: "⭐"; font-family: var(--emoji); }
+.punto.estrella::after { content: ''; width: 100%; height: 100%; background: url(../imagenes/emoji/2b50.svg) center / contain no-repeat; }
 
 .zona-juego { flex: 1; display: flex; min-height: 0; }
 
@@ -413,6 +414,12 @@ details.tarjeta summary { cursor: pointer; min-height: 48px; }
 .progreso-premio { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; max-width: 380px; font-size: 26px; font-family: var(--emoji); }
 .latiendo { animation: latido 1.4s ease-in-out infinite; }
 
+/* ---------- Ilustraciones en lugar de emojis (ver ui/ilustraciones.js) ---------- */
+/* Miden lo mismo que el emoji al que sustituyen (1em), así que valen en cualquier tamaño de letra. */
+.emoji-img { width: 1em; height: 1em; vertical-align: -0.14em; display: inline-block; object-fit: contain; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+.v-emoji .emoji-img, .objeto .emoji-img, .pieza .emoji-img, .globo-visual .emoji-img { vertical-align: middle; }
+.baldosa .emoji-img { width: 1.3em; height: 1.3em; vertical-align: middle; } /* las ilustraciones de las baldosas, un poco mayores */
+
 /* ---------- Animaciones y efectos (ver ui/efectos.js) ---------- */
 /* Se usan las propiedades translate/scale/rotate (no transform) para no pisar los efectos al pulsar. */
 @keyframes aparece { from { opacity: 0; translate: 0 14px; } to { opacity: 1; translate: 0 0; } }
@@ -464,6 +471,45 @@ details.tarjeta summary { cursor: pointer; min-height: 48px; }
 @keyframes bota { 0% { scale: 1; } 40% { scale: 1.03; } 100% { scale: 1; } }
 .cuenta.salta { animation: salto 0.35s ease; }
 .contador-estrellas.salta { animation: salto 0.45s ease; }
+
+/* Estrellita, la mascota (ui/mascota.js) */
+.mascota { display: inline-block; width: var(--m, 160px); aspect-ratio: 1; line-height: 0; }
+.mascota svg { width: 100%; height: 100%; overflow: visible; }
+.m-cuerpo { transform-origin: 100px 172px; animation: m-flota 3.4s ease-in-out infinite; }
+.m-ojos { transform-box: fill-box; transform-origin: center; animation: m-parpadeo 4.5s infinite; }
+.m-boca-feliz, .m-boca-pensando, .m-brillos { opacity: 0; }
+.m-brazo-d { transform-origin: 134px 124px; }
+.m-brazo-i { transform-origin: 66px 124px; }
+.mascota.saluda .m-brazo-d { animation: m-saluda 0.9s ease-in-out infinite; }
+.mascota.feliz .m-boca, .mascota.pensando .m-boca { opacity: 0; }
+.mascota.feliz .m-boca-feliz, .mascota.pensando .m-boca-pensando, .mascota.feliz .m-brillos { opacity: 1; }
+.mascota.feliz .m-cuerpo { animation: m-salta 0.7s ease-in-out 2; }
+.mascota.feliz .m-brazo { animation: m-hurra 0.35s ease-in-out 4; }
+.mascota.feliz .m-sombra { animation: m-sombra 0.7s ease-in-out 2; transform-origin: 100px 186px; }
+.mascota.feliz .m-brillos path { animation: m-brillo 0.7s ease-in-out 2; transform-box: fill-box; transform-origin: center; }
+.mascota.pensando .m-cuerpo { animation: m-piensa 2.4s ease-in-out infinite; }
+@keyframes m-flota { 0%, 100% { translate: 0 0; rotate: -1.5deg; } 50% { translate: 0 -7px; rotate: 1.5deg; } }
+@keyframes m-parpadeo { 0%, 93%, 100% { scale: 1 1; } 96% { scale: 1 0.08; } }
+@keyframes m-saluda { 0%, 100% { rotate: 0deg; } 50% { rotate: -38deg; } }
+@keyframes m-hurra { 0%, 100% { rotate: 0deg; } 50% { rotate: -22deg; } }
+@keyframes m-salta {
+  0%, 100% { translate: 0 0; scale: 1.08 0.92; }
+  15% { scale: 0.94 1.08; }
+  50% { translate: 0 -34px; scale: 0.96 1.06; }
+  85% { translate: 0 0; scale: 1.1 0.9; }
+}
+@keyframes m-sombra { 0%, 100% { scale: 1; } 50% { scale: 0.65; } }
+@keyframes m-brillo { 0%, 100% { scale: 0.4; opacity: 0.4; } 50% { scale: 1.2; opacity: 1; } }
+@keyframes m-piensa { 0%, 100% { rotate: -5deg; } 50% { rotate: 5deg; } }
+.rincon-mascota { display: flex; align-items: center; justify-content: center; width: 100%; max-width: 300px; aspect-ratio: 1; }
+.rincon-mascota .mascota { --m: min(100%, 260px); }
+.mascota-fin { display: flex; align-items: flex-end; }
+
+/* Entrada con rebote (cada opción, pieza o letra entra un instante después que la anterior) y personajes que caminan. */
+.rebota { animation: rebota-entra 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) backwards; animation-delay: calc(var(--i, 0) * 70ms); }
+@keyframes rebota-entra { 0% { scale: 0.3; opacity: 0; } 100% { scale: 1; opacity: 1; } }
+.ficha.camina { animation: camina 0.32s ease-in-out infinite; }
+@keyframes camina { 0%, 100% { translate: 0 0; rotate: -4deg; } 50% { translate: 0 -1.6px; rotate: 4deg; } }
 
 /* Sin animaciones (Familia → Ajustes): todo queda quieto. */
 .sin-animaciones *, .sin-animaciones *::before, .sin-animaciones *::after { animation: none !important; transition: none !important; }

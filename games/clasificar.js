@@ -98,6 +98,10 @@ function ronda(ctx, grupo) {
     return { item, ejemplo, nodo };
   })));
 
+  piezas.forEach((p, k) => {
+    p.nodo.classList.add('rebota');
+    p.nodo.style.setProperty('--i', k);
+  });
   const hablar = () => ctx.decir(cfg.decir, { idioma: asignatura.idioma });
   const zonaCajas = el('div.cajas-clasif', cajas.map((c) => c.nodo));
   const mesa = el('div.mesa-clasif', piezas.map((p) => p.nodo));

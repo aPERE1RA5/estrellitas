@@ -50,7 +50,7 @@ export function pantallaImagenes(raiz, { asignaturas, volver }) {
       ...clavesFavoritos().map((clave) =>
         el('div.hueco.con-imagen',
           el('img', { src: urlImagen(clave), alt: '' }),
-          boton('🗑', async () => {
+          boton('🗑️', async () => {
             if (!confirm('¿Quitar este favorito?')) return;
             await borrarImagen(clave);
             pintarFavoritos();

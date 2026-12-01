@@ -14,6 +14,7 @@ import palabras from '../games/palabras.js';
 import globos from '../games/globos.js';
 import { remuestrear, longitud, seguir, puntoCercano } from '../core/geometria.js';
 import { ABECEDARIO, nombreDeLetra } from '../core/numeros.js';
+import { claveEmoji, emojisDe } from '../core/emoji.js';
 import memoria from '../games/memoria.js';
 import { planAsignatura } from '../core/planificador.js';
 import { segundosRestantes, hoy } from '../core/tiempo.js';
@@ -248,6 +249,17 @@ await prueba('globos y clasificar: admitidos donde toca y con frases bien rellen
   assert.ok(globos.frases(num).includes('¡Revienta los globos del cinco!'));
   assert.ok(!clasificar.admite(num), 'los números no se clasifican en cajas');
   for (const f of ['vocales', 'letras', 'formas-colores']) assert.ok(clasificar.admite(await leerJSON(`content/infantil-4/${f}.json`)), f);
+});
+
+await prueba('emojis: se reconocen, se nombran por sus códigos y existe la ilustración de cada uno', async () => {
+  assert.equal(claveEmoji('🐻'), '1f43b');
+  assert.equal(claveEmoji('☀️'), '2600', 'sin el selector de variación');
+  assert.equal(claveEmoji('1️⃣'), '31-20e3');
+  assert.deepEqual(emojisDe('hola 🐻 y ☀️, 1️⃣ ✓ ©'), ['🐻', '☀️', '1️⃣']);
+  const indice = await leerJSON('imagenes/emoji/indice.json');
+  assert.ok(indice.claves.length > 100);
+  for (const e of ['👸', '🏰', '🍓', '⭐', '🐰', '🦄', '🧚']) assert.ok(indice.claves.includes(claveEmoji(e)), `falta la ilustración de ${e}`);
+  assert.ok(indice.creditos.every((c) => c.nombre && c.autor && c.licencia), 'faltan créditos de las ilustraciones');
 });
 
 console.log(`\n${ok} pruebas correctas.`);

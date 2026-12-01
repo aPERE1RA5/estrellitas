@@ -1,5 +1,6 @@
 // Punto de entrada: carga datos y navega entre pantallas.
-import { el, boton, azar } from './ui/dom.js';
+import { el, boton, azar, esperar } from './ui/dom.js';
+import { crearMascota, alegrar } from './ui/mascota.js';
 import { pedirPersistencia } from './core/db.js';
 import { cargarAjustes, ajustes } from './core/ajustes.js';
 import { cargarTodas, cargarCursos, cargarComun, esActiva } from './core/contenido.js';
@@ -21,6 +22,7 @@ import { pantallaImagenes } from './ui/imagenes.js';
 import { pantallaDormir } from './ui/dormir.js';
 import { iniciarModoPrueba } from './ui/prueba.js';
 import { destello } from './ui/efectos.js';
+import { iniciarIlustraciones } from './ui/ilustraciones.js';
 import { cargarTiempo, iniciarContador, agotado } from './core/tiempo.js';
 
 const raiz = document.getElementById('app');
@@ -33,6 +35,7 @@ async function arrancar() {
   registrarServiceWorker();
   pedirPersistencia();
   await cargarAjustes();
+  await iniciarIlustraciones(); // los dibujos que sustituyen a los emojis (si faltan, se ven los emojis)
   document.body.classList.toggle('sin-animaciones', ajustes().animaciones === false);
   await cargarTiempo();
   await iniciarModoPrueba(); // solo hace algo si un adulto lo activó en Familia
@@ -48,13 +51,19 @@ async function arrancar() {
 
 // La primera pantalla pide un toque: así el navegador permite el sonido y la voz.
 function pantallaBienvenida() {
+  const mascota = crearMascota({ estado: 'saluda', tam: '100%' });
   raiz.replaceChildren(el('div.pantalla.bienvenida',
-    boton('⭐', async () => {
+    boton(mascota, async () => {
       desbloquearSonido();
       sonar('estrella');
+      alegrar(mascota); // salta contenta un momento antes de pasar
       // La primera vez, antes de jugar, crea su personaje.
-      if (!(await avatarCreado())) return irCrearAvatar();
+      if (!(await avatarCreado())) {
+        await esperar(700);
+        return irCrearAvatar();
+      }
       decir(comun.bienvenida);
+      await esperar(700);
       irInicio();
     }, { clase: 'empezar', etiqueta: 'Empezar' })));
 }

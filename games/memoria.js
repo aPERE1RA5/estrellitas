@@ -102,6 +102,8 @@ export default {
             el('span.cara.dorso', { 'aria-hidden': 'true' }, '⭐'),
             el('span.cara.frente', crearVisual(carta.visual))));
         carta.el.dataset.par = carta.item.id; // lo usa la prueba automática
+        carta.el.classList.add('rebota');
+        carta.el.style.setProperty('--i', tablero.childElementCount);
         carta.el.addEventListener('click', () => alPulsar(carta));
         tablero.append(carta.el);
       }

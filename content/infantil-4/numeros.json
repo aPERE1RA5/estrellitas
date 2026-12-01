@@ -1,6 +1,6 @@
 {
   "id": "numeros",
-  "titulo": "Números del 1 al 10",
+  "titulo": "Números del 1 al 20",
   "estado": "activa",
   "icono": {
     "tipo": "texto",
@@ -28,18 +28,21 @@
       {
         "id": "donde",
         "decir": "¿Dónde está el {decir}?",
-        "opcion": "texto"
+        "opcion": "texto",
+        "explicar": "Este es el {decir}."
       },
       {
         "id": "cuantos",
         "decir": "¿Cuántos hay?",
         "estimulo": "cantidad",
-        "opcion": "texto"
+        "opcion": "texto",
+        "explicar": "Hay {decir}. ¡Vamos a contarlos!"
       },
       {
         "id": "donde-hay",
         "decir": "¿Dónde hay {decir}?",
-        "opcion": "cantidad"
+        "opcion": "cantidad",
+        "explicar": "Aquí hay {decir}. ¡Vamos a contarlos!"
       }
     ]
   },
@@ -103,6 +106,66 @@
       "texto": "10",
       "decir": "diez",
       "cantidad": 10
+    },
+    {
+      "id": "11",
+      "texto": "11",
+      "decir": "once",
+      "cantidad": 11
+    },
+    {
+      "id": "12",
+      "texto": "12",
+      "decir": "doce",
+      "cantidad": 12
+    },
+    {
+      "id": "13",
+      "texto": "13",
+      "decir": "trece",
+      "cantidad": 13
+    },
+    {
+      "id": "14",
+      "texto": "14",
+      "decir": "catorce",
+      "cantidad": 14
+    },
+    {
+      "id": "15",
+      "texto": "15",
+      "decir": "quince",
+      "cantidad": 15
+    },
+    {
+      "id": "16",
+      "texto": "16",
+      "decir": "dieciséis",
+      "cantidad": 16
+    },
+    {
+      "id": "17",
+      "texto": "17",
+      "decir": "diecisiete",
+      "cantidad": 17
+    },
+    {
+      "id": "18",
+      "texto": "18",
+      "decir": "dieciocho",
+      "cantidad": 18
+    },
+    {
+      "id": "19",
+      "texto": "19",
+      "decir": "diecinueve",
+      "cantidad": 19
+    },
+    {
+      "id": "20",
+      "texto": "20",
+      "decir": "veinte",
+      "cantidad": 20
     }
   ]
 }

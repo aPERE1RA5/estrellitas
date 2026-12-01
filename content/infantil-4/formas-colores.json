@@ -2,41 +2,191 @@
   "id": "formas-colores",
   "titulo": "Formas y colores",
   "estado": "activa",
-  "icono": { "tipo": "emoji", "valor": "🎨" },
+  "icono": {
+    "tipo": "emoji",
+    "valor": "🎨"
+  },
   "color": "#ba68c8",
   "idioma": "es-ES",
-  "juegos": ["elegir", "memoria"],
+  "juegos": [
+    "elegir",
+    "memoria"
+  ],
   "presentacion": "¡Vamos a jugar con las formas y los colores!",
   "elegir": {
     "opciones": 3,
     "modos": [
-      { "id": "color", "decir": "¿Dónde está el color {decir}?", "opcion": "color" },
-      { "id": "color-de", "decir": "¿De qué color es {ejemplo.palabra}?", "estimulo": "ejemplo.emoji", "opcion": "color" },
-      { "id": "forma", "decir": "¿Dónde está {decir}?", "opcion": "forma" }
+      {
+        "id": "color",
+        "decir": "¿Dónde está el color {decir}?",
+        "opcion": "color",
+        "explicar": "Este es el color {decir}."
+      },
+      {
+        "id": "color-de",
+        "decir": "¿De qué color es {ejemplo.palabra}?",
+        "estimulo": "ejemplo.emoji",
+        "opcion": "color",
+        "explicar": "{ejemplo.palabra} es de color {decir}."
+      },
+      {
+        "id": "forma",
+        "decir": "¿Dónde está {decir}?",
+        "opcion": "forma",
+        "explicar": "Este es {decir}."
+      }
     ]
   },
   "items": [
-    { "id": "rojo", "decir": "rojo", "color": "#e53935",
-      "ejemplos": [{ "emoji": "🍓", "palabra": "la fresa" }, { "emoji": "🍅", "palabra": "el tomate" }] },
-    { "id": "amarillo", "decir": "amarillo", "color": "#fdd835",
-      "ejemplos": [{ "emoji": "🍌", "palabra": "el plátano" }, { "emoji": "🐥", "palabra": "el pollito" }] },
-    { "id": "azul", "decir": "azul", "color": "#1e88e5",
-      "ejemplos": [{ "emoji": "🐳", "palabra": "la ballena" }, { "emoji": "🫐", "palabra": "el arándano" }] },
-    { "id": "verde", "decir": "verde", "color": "#43a047",
-      "ejemplos": [{ "emoji": "🐸", "palabra": "la rana" }, { "emoji": "🥦", "palabra": "el brócoli" }] },
-    { "id": "naranja", "decir": "naranja", "color": "#fb8c00",
-      "ejemplos": [{ "emoji": "🍊", "palabra": "la naranja" }, { "emoji": "🥕", "palabra": "la zanahoria" }] },
-    { "id": "rosa", "decir": "rosa", "color": "#f48fb1",
-      "ejemplos": [{ "emoji": "🐷", "palabra": "el cerdito" }, { "emoji": "🌸", "palabra": "la flor" }] },
-    { "id": "morado", "decir": "morado", "color": "#8e24aa",
-      "ejemplos": [{ "emoji": "🍇", "palabra": "las uvas" }, { "emoji": "🍆", "palabra": "la berenjena" }] },
-    { "id": "marron", "decir": "marrón", "color": "#795548",
-      "ejemplos": [{ "emoji": "🐻", "palabra": "el oso" }, { "emoji": "🌰", "palabra": "la castaña" }] },
-    { "id": "circulo", "decir": "el círculo", "forma": "circulo" },
-    { "id": "cuadrado", "decir": "el cuadrado", "forma": "cuadrado" },
-    { "id": "triangulo", "decir": "el triángulo", "forma": "triangulo" },
-    { "id": "rectangulo", "decir": "el rectángulo", "forma": "rectangulo" },
-    { "id": "estrella", "decir": "la estrella", "forma": "estrella" },
-    { "id": "corazon", "decir": "el corazón", "forma": "corazon" }
+    {
+      "id": "rojo",
+      "decir": "rojo",
+      "color": "#e53935",
+      "ejemplos": [
+        {
+          "emoji": "🍓",
+          "palabra": "la fresa"
+        },
+        {
+          "emoji": "🍅",
+          "palabra": "el tomate"
+        }
+      ]
+    },
+    {
+      "id": "amarillo",
+      "decir": "amarillo",
+      "color": "#fdd835",
+      "ejemplos": [
+        {
+          "emoji": "🍌",
+          "palabra": "el plátano"
+        },
+        {
+          "emoji": "🐥",
+          "palabra": "el pollito"
+        }
+      ]
+    },
+    {
+      "id": "azul",
+      "decir": "azul",
+      "color": "#1e88e5",
+      "ejemplos": [
+        {
+          "emoji": "🐳",
+          "palabra": "la ballena"
+        },
+        {
+          "emoji": "🫐",
+          "palabra": "el arándano"
+        }
+      ]
+    },
+    {
+      "id": "verde",
+      "decir": "verde",
+      "color": "#43a047",
+      "ejemplos": [
+        {
+          "emoji": "🐸",
+          "palabra": "la rana"
+        },
+        {
+          "emoji": "🥦",
+          "palabra": "el brócoli"
+        }
+      ]
+    },
+    {
+      "id": "naranja",
+      "decir": "naranja",
+      "color": "#fb8c00",
+      "ejemplos": [
+        {
+          "emoji": "🍊",
+          "palabra": "la naranja"
+        },
+        {
+          "emoji": "🥕",
+          "palabra": "la zanahoria"
+        }
+      ]
+    },
+    {
+      "id": "rosa",
+      "decir": "rosa",
+      "color": "#f48fb1",
+      "ejemplos": [
+        {
+          "emoji": "🐷",
+          "palabra": "el cerdito"
+        },
+        {
+          "emoji": "🌸",
+          "palabra": "la flor"
+        }
+      ]
+    },
+    {
+      "id": "morado",
+      "decir": "morado",
+      "color": "#8e24aa",
+      "ejemplos": [
+        {
+          "emoji": "🍇",
+          "palabra": "las uvas"
+        },
+        {
+          "emoji": "🍆",
+          "palabra": "la berenjena"
+        }
+      ]
+    },
+    {
+      "id": "marron",
+      "decir": "marrón",
+      "color": "#795548",
+      "ejemplos": [
+        {
+          "emoji": "🐻",
+          "palabra": "el oso"
+        },
+        {
+          "emoji": "🌰",
+          "palabra": "la castaña"
+        }
+      ]
+    },
+    {
+      "id": "circulo",
+      "decir": "el círculo",
+      "forma": "circulo"
+    },
+    {
+      "id": "cuadrado",
+      "decir": "el cuadrado",
+      "forma": "cuadrado"
+    },
+    {
+      "id": "triangulo",
+      "decir": "el triángulo",
+      "forma": "triangulo"
+    },
+    {
+      "id": "rectangulo",
+      "decir": "el rectángulo",
+      "forma": "rectangulo"
+    },
+    {
+      "id": "estrella",
+      "decir": "la estrella",
+      "forma": "estrella"
+    },
+    {
+      "id": "corazon",
+      "decir": "el corazón",
+      "forma": "corazon"
+    }
   ]
 }

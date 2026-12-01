@@ -6,8 +6,9 @@
 export function idAudio(texto) {
   return String(texto)
     .toLowerCase()
+    .replace(/ñ/g, 'ny') // «eñe» y «ene» no pueden dar el mismo archivo
     .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '') // quita tildes (la ñ pasa a n)
+    .replace(/\p{Diacritic}/gu, '') // quita tildes
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '');
 }

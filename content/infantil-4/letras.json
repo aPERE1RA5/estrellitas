@@ -1,64 +1,466 @@
 {
   "id": "letras",
-  "titulo": "Primeras letras",
+  "titulo": "Letras",
   "estado": "activa",
-  "icono": { "tipo": "texto", "valor": "MPS" },
+  "icono": {
+    "tipo": "texto",
+    "valor": "MPS"
+  },
   "color": "#4fc3f7",
   "idioma": "es-ES",
-  "juegos": ["elegir", "trazar"],
+  "juegos": [
+    "elegir",
+    "trazar"
+  ],
   "presentacion": "¡Vamos a jugar con las letras!",
   "elegir": {
     "opciones": 3,
     "modos": [
-      { "id": "donde", "decir": "¿Dónde está la {decir}?", "opcion": "texto" },
-      { "id": "empieza", "decir": "¿Con qué letra empieza {ejemplo.palabra}?", "estimulo": "ejemplo.emoji", "opcion": "texto" },
-      { "id": "que-empieza", "decir": "¿Qué empieza por la {decir}?", "estimulo": "texto", "opcion": "ejemplo.emoji" }
+      {
+        "id": "donde",
+        "decir": "¿Dónde está la {decir}?",
+        "opcion": "texto",
+        "explicar": "Esta es la {decir}."
+      },
+      {
+        "id": "empieza",
+        "decir": "¿Con qué letra empieza {ejemplo.palabra}?",
+        "estimulo": "ejemplo.emoji",
+        "opcion": "texto",
+        "explicar": "{ejemplo.palabra} empieza por la {decir}."
+      },
+      {
+        "id": "que-empieza",
+        "decir": "¿Qué empieza por la {decir}?",
+        "estimulo": "texto",
+        "opcion": "ejemplo.emoji",
+        "explicar": "{ejemplo.palabra} empieza por la {decir}."
+      }
     ]
   },
   "items": [
     {
-      "id": "m", "texto": "M", "decir": "eme",
+      "id": "b",
+      "texto": "B",
+      "decir": "be",
       "ejemplos": [
-        { "emoji": "🐒", "palabra": "mono" },
-        { "emoji": "🍎", "palabra": "manzana" },
-        { "emoji": "🦋", "palabra": "mariposa" },
-        { "emoji": "✋", "palabra": "mano" }
+        {
+          "emoji": "🚢",
+          "palabra": "barco"
+        },
+        {
+          "emoji": "👶",
+          "palabra": "bebé"
+        },
+        {
+          "emoji": "👢",
+          "palabra": "bota"
+        },
+        {
+          "emoji": "🦉",
+          "palabra": "búho"
+        }
       ]
     },
     {
-      "id": "p", "texto": "P", "decir": "pe",
+      "id": "c",
+      "texto": "C",
+      "decir": "ce",
       "ejemplos": [
-        { "emoji": "🦆", "palabra": "pato" },
-        { "emoji": "🐶", "palabra": "perro" },
-        { "emoji": "🍐", "palabra": "pera" },
-        { "emoji": "🐟", "palabra": "pez" }
+        {
+          "emoji": "🏠",
+          "palabra": "casa"
+        },
+        {
+          "emoji": "🚗",
+          "palabra": "coche"
+        },
+        {
+          "emoji": "🐰",
+          "palabra": "conejo"
+        },
+        {
+          "emoji": "🛏️",
+          "palabra": "cama"
+        }
       ]
     },
     {
-      "id": "s", "texto": "S", "decir": "ese",
+      "id": "d",
+      "texto": "D",
+      "decir": "de",
       "ejemplos": [
-        { "emoji": "☀️", "palabra": "sol" },
-        { "emoji": "🐸", "palabra": "sapo" },
-        { "emoji": "🍄", "palabra": "seta" },
-        { "emoji": "🐍", "palabra": "serpiente" }
+        {
+          "emoji": "🎲",
+          "palabra": "dado"
+        },
+        {
+          "emoji": "🐬",
+          "palabra": "delfín"
+        },
+        {
+          "emoji": "🦷",
+          "palabra": "diente"
+        },
+        {
+          "emoji": "🦕",
+          "palabra": "dinosaurio"
+        }
       ]
     },
     {
-      "id": "l", "texto": "L", "decir": "ele",
+      "id": "f",
+      "texto": "F",
+      "decir": "efe",
       "ejemplos": [
-        { "emoji": "🌙", "palabra": "luna" },
-        { "emoji": "🦁", "palabra": "león" },
-        { "emoji": "🍋", "palabra": "limón" },
-        { "emoji": "✏️", "palabra": "lápiz" }
+        {
+          "emoji": "🦭",
+          "palabra": "foca"
+        },
+        {
+          "emoji": "🌸",
+          "palabra": "flor"
+        },
+        {
+          "emoji": "🍓",
+          "palabra": "fresa"
+        },
+        {
+          "emoji": "🔥",
+          "palabra": "fuego"
+        }
       ]
     },
     {
-      "id": "t", "texto": "T", "decir": "te",
+      "id": "g",
+      "texto": "G",
+      "decir": "ge",
       "ejemplos": [
-        { "emoji": "🍅", "palabra": "tomate" },
-        { "emoji": "🐢", "palabra": "tortuga" },
-        { "emoji": "🚂", "palabra": "tren" },
-        { "emoji": "🐯", "palabra": "tigre" }
+        {
+          "emoji": "🐱",
+          "palabra": "gato"
+        },
+        {
+          "emoji": "🐔",
+          "palabra": "gallina"
+        },
+        {
+          "emoji": "👓",
+          "palabra": "gafas"
+        },
+        {
+          "emoji": "🎈",
+          "palabra": "globo"
+        }
+      ]
+    },
+    {
+      "id": "h",
+      "texto": "H",
+      "decir": "hache",
+      "ejemplos": [
+        {
+          "emoji": "🍦",
+          "palabra": "helado"
+        },
+        {
+          "emoji": "🍃",
+          "palabra": "hoja"
+        },
+        {
+          "emoji": "🥚",
+          "palabra": "huevo"
+        },
+        {
+          "emoji": "🐜",
+          "palabra": "hormiga"
+        }
+      ]
+    },
+    {
+      "id": "j",
+      "texto": "J",
+      "decir": "jota",
+      "ejemplos": [
+        {
+          "emoji": "🦒",
+          "palabra": "jirafa"
+        },
+        {
+          "emoji": "🧼",
+          "palabra": "jabón"
+        },
+        {
+          "emoji": "🧸",
+          "palabra": "juguete"
+        }
+      ]
+    },
+    {
+      "id": "k",
+      "texto": "K",
+      "decir": "ka",
+      "ejemplos": [
+        {
+          "emoji": "🥝",
+          "palabra": "kiwi"
+        },
+        {
+          "emoji": "🐨",
+          "palabra": "koala"
+        },
+        {
+          "emoji": "🥋",
+          "palabra": "kárate"
+        }
+      ]
+    },
+    {
+      "id": "l",
+      "texto": "L",
+      "decir": "ele",
+      "ejemplos": [
+        {
+          "emoji": "🌙",
+          "palabra": "luna"
+        },
+        {
+          "emoji": "🦁",
+          "palabra": "león"
+        },
+        {
+          "emoji": "🍋",
+          "palabra": "limón"
+        },
+        {
+          "emoji": "✏️",
+          "palabra": "lápiz"
+        }
+      ]
+    },
+    {
+      "id": "m",
+      "texto": "M",
+      "decir": "eme",
+      "ejemplos": [
+        {
+          "emoji": "🐒",
+          "palabra": "mono"
+        },
+        {
+          "emoji": "🍎",
+          "palabra": "manzana"
+        },
+        {
+          "emoji": "🦋",
+          "palabra": "mariposa"
+        },
+        {
+          "emoji": "✋",
+          "palabra": "mano"
+        }
+      ]
+    },
+    {
+      "id": "n",
+      "texto": "N",
+      "decir": "ene",
+      "ejemplos": [
+        {
+          "emoji": "☁️",
+          "palabra": "nube"
+        },
+        {
+          "emoji": "👃",
+          "palabra": "nariz"
+        },
+        {
+          "emoji": "🍊",
+          "palabra": "naranja"
+        },
+        {
+          "emoji": "❄️",
+          "palabra": "nieve"
+        }
+      ]
+    },
+    {
+      "id": "enye",
+      "texto": "Ñ",
+      "decir": "eñe"
+    },
+    {
+      "id": "p",
+      "texto": "P",
+      "decir": "pe",
+      "ejemplos": [
+        {
+          "emoji": "🦆",
+          "palabra": "pato"
+        },
+        {
+          "emoji": "🐶",
+          "palabra": "perro"
+        },
+        {
+          "emoji": "🍐",
+          "palabra": "pera"
+        },
+        {
+          "emoji": "🐟",
+          "palabra": "pez"
+        }
+      ]
+    },
+    {
+      "id": "q",
+      "texto": "Q",
+      "decir": "cu",
+      "ejemplos": [
+        {
+          "emoji": "🧀",
+          "palabra": "queso"
+        }
+      ]
+    },
+    {
+      "id": "r",
+      "texto": "R",
+      "decir": "erre",
+      "ejemplos": [
+        {
+          "emoji": "🐭",
+          "palabra": "ratón"
+        },
+        {
+          "emoji": "🌹",
+          "palabra": "rosa"
+        },
+        {
+          "emoji": "🎁",
+          "palabra": "regalo"
+        },
+        {
+          "emoji": "⌚",
+          "palabra": "reloj"
+        }
+      ]
+    },
+    {
+      "id": "s",
+      "texto": "S",
+      "decir": "ese",
+      "ejemplos": [
+        {
+          "emoji": "☀️",
+          "palabra": "sol"
+        },
+        {
+          "emoji": "🐸",
+          "palabra": "sapo"
+        },
+        {
+          "emoji": "🍄",
+          "palabra": "seta"
+        },
+        {
+          "emoji": "🐍",
+          "palabra": "serpiente"
+        }
+      ]
+    },
+    {
+      "id": "t",
+      "texto": "T",
+      "decir": "te",
+      "ejemplos": [
+        {
+          "emoji": "🍅",
+          "palabra": "tomate"
+        },
+        {
+          "emoji": "🐢",
+          "palabra": "tortuga"
+        },
+        {
+          "emoji": "🚂",
+          "palabra": "tren"
+        },
+        {
+          "emoji": "🐯",
+          "palabra": "tigre"
+        }
+      ]
+    },
+    {
+      "id": "v",
+      "texto": "V",
+      "decir": "uve",
+      "ejemplos": [
+        {
+          "emoji": "🐄",
+          "palabra": "vaca"
+        },
+        {
+          "emoji": "🥛",
+          "palabra": "vaso"
+        },
+        {
+          "emoji": "🌋",
+          "palabra": "volcán"
+        },
+        {
+          "emoji": "🎻",
+          "palabra": "violín"
+        }
+      ]
+    },
+    {
+      "id": "w",
+      "texto": "W",
+      "decir": "uve doble"
+    },
+    {
+      "id": "x",
+      "texto": "X",
+      "decir": "equis"
+    },
+    {
+      "id": "y",
+      "texto": "Y",
+      "decir": "ye",
+      "ejemplos": [
+        {
+          "emoji": "🪀",
+          "palabra": "yoyó"
+        },
+        {
+          "emoji": "🛥️",
+          "palabra": "yate"
+        }
+      ]
+    },
+    {
+      "id": "z",
+      "texto": "Z",
+      "decir": "zeta",
+      "ejemplos": [
+        {
+          "emoji": "👞",
+          "palabra": "zapato"
+        },
+        {
+          "emoji": "🥕",
+          "palabra": "zanahoria"
+        },
+        {
+          "emoji": "🦊",
+          "palabra": "zorro"
+        },
+        {
+          "emoji": "🧃",
+          "palabra": "zumo"
+        }
       ]
     }
   ]

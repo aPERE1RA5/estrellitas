@@ -2,7 +2,7 @@
 import { el, boton, azar } from './ui/dom.js';
 import { pedirPersistencia } from './core/db.js';
 import { cargarAjustes, ajustes } from './core/ajustes.js';
-import { cargarTodas, cargarComun, esActiva } from './core/contenido.js';
+import { cargarTodas, cargarCursos, cargarComun, esActiva } from './core/contenido.js';
 import { iniciarAudio, decir, callar } from './core/audio.js';
 import { desbloquearSonido, sonar } from './core/sonidos.js';
 import { mapa } from './core/progreso.js';
@@ -19,14 +19,17 @@ import { pantallaImagenes } from './ui/imagenes.js';
 
 const raiz = document.getElementById('app');
 let asignaturas = [];
-let jugables = []; // activas y con algún juego disponible
+let cursos = [];
+let jugables = []; // activas y con algún juego disponible (de todos los cursos)
 let comun = {};
 
 async function arrancar() {
   registrarServiceWorker();
   pedirPersistencia();
   await cargarAjustes();
-  [asignaturas, comun] = await Promise.all([cargarTodas(), cargarComun(), cargarImagenes().catch((e) => console.warn('Imágenes', e))]);
+  [asignaturas, cursos, comun] = await Promise.all([
+    cargarTodas(), cargarCursos(), cargarComun(), cargarImagenes().catch((e) => console.warn('Imágenes', e)),
+  ]);
   jugables = asignaturas.filter((a) => esActiva(a) && juegosDe(a).length);
   iniciarAudio();
   pantallaBienvenida();
@@ -43,10 +46,19 @@ function pantallaBienvenida() {
     }, { clase: 'empezar', etiqueta: 'Empezar' })));
 }
 
+/** Curso elegido en Familia; si no hay, el primero que tenga algo para jugar. */
+function cursoActual() {
+  const conJuegos = (id) => jugables.some((a) => a.curso === id);
+  const elegido = ajustes().curso;
+  return cursos.find((c) => c.id === elegido && conJuegos(c.id)) || cursos.find((c) => conJuegos(c.id));
+}
+
 function irInicio() {
   callar();
+  const curso = cursoActual();
   pantallaInicio(raiz, {
-    asignaturas: jugables,
+    // En el inicio, las asignaturas de su curso. El repaso ✨ mezcla todas las ya vistas.
+    asignaturas: jugables.filter((a) => a.curso === curso?.id),
     abrirAsignatura,
     abrirRepaso,
     abrirAvatar: () => pantallaAvatar(raiz, { comun, volver: irInicio }),
@@ -58,6 +70,7 @@ function irFamilia() {
   callar();
   pantallaFamilia(raiz, {
     asignaturas,
+    cursos,
     comun,
     volver: irInicio,
     recargar: () => location.reload(),

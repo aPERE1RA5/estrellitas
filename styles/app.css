@@ -290,6 +290,7 @@ html, body {
 details.tarjeta summary { cursor: pointer; min-height: 48px; }
 .ayuda { color: var(--suave); font-size: 15px; margin: 8px 0 12px; }
 .fila-progreso { margin: 12px 0; }
+.titulo-curso { margin: 16px 0 4px; font-size: 16px; color: var(--primario); }
 .fila-titulo { display: flex; justify-content: space-between; }
 .barra-progreso { height: 14px; background: #eeeaf8; border-radius: 99px; overflow: hidden; margin: 6px 0; }
 .barra-progreso span { display: block; height: 100%; border-radius: 99px; }

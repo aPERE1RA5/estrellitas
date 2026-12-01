@@ -39,7 +39,7 @@ export function retoAdulto(raiz, { superado, volver }) {
       el('div.teclado', teclas))));
 }
 
-export async function pantallaFamilia(raiz, { asignaturas, comun, volver, recargar, abrirImagenes }) {
+export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, volver, recargar, abrirImagenes }) {
   const regs = await mapa();
   const activas = asignaturas.filter(esActiva);
   const porId = new Map(asignaturas.map((a) => [a.id, a]));
@@ -53,14 +53,19 @@ export async function pantallaFamilia(raiz, { asignaturas, comun, volver, recarg
   const progreso = el('section.tarjeta',
     el('h2', {}, 'Progreso'),
     el('p.ayuda', {}, 'Porcentaje de ítems dominados: acertados a la primera en repasos de al menos 3 días distintos, sin fallos entre medias.'),
-    ...activas.map((a) => {
-      const r = resumenAsignatura(a, regs);
-      return el('div.fila-progreso',
-        el('div.fila-titulo', {}, el('span', {}, a.titulo), el('b', {}, `${r.porcentaje} %`)),
-        el('div.barra-progreso', {}, el('span', { style: { width: `${r.porcentaje}%`, background: a.color } })),
-        el('small', {}, `${r.dominados} de ${r.total} dominados · ${r.vistos} vistos` +
-          (r.acierto != null ? ` · ${r.acierto} % a la primera` : '')));
-    }));
+    ...cursos.filter((c) => activas.some((a) => a.curso === c.id)).flatMap((c) => [
+      el('h3.titulo-curso', {}, c.titulo),
+      ...activas.filter((a) => a.curso === c.id).map((a) => filaProgreso(a)),
+    ]));
+
+  function filaProgreso(a) {
+    const r = resumenAsignatura(a, regs);
+    return el('div.fila-progreso',
+      el('div.fila-titulo', {}, el('span', {}, a.titulo), el('b', {}, `${r.porcentaje} %`)),
+      el('div.barra-progreso', {}, el('span', { style: { width: `${r.porcentaje}%`, background: a.color } })),
+      el('small', {}, `${r.dominados} de ${r.total} dominados · ${r.vistos} vistos` +
+        (r.acierto != null ? ` · ${r.acierto} % a la primera` : '')));
+  }
 
   // --- Lo que más cuesta
   const dificiles = masDificiles(regs);
@@ -86,8 +91,12 @@ export async function pantallaFamilia(raiz, { asignaturas, comun, volver, recarg
     el('input', { type: 'range', min, max, step: paso, value: aj[clave], onchange: (e) => guardarAjustes({ [clave]: Number(e.target.value) }) }));
   const selectorPreguntas = el('select', { onchange: (e) => guardarAjustes({ preguntasPorSesion: Number(e.target.value) }) },
     ...[3, 5, 8, 10].map((n) => el('option', { value: n, selected: aj.preguntasPorSesion === n }, String(n))));
+  const cursosConContenido = cursos.filter((c) => activas.some((a) => a.curso === c.id));
+  const selectorCurso = el('select', { onchange: (e) => guardarAjustes({ curso: e.target.value }) },
+    ...cursosConContenido.map((c) => el('option', { value: c.id, selected: (aj.curso || cursosConContenido[0]?.id) === c.id }, c.titulo)));
   const ajustesUI = el('section.tarjeta',
     el('h2', {}, 'Ajustes'),
+    el('label.ajuste', {}, 'Curso ', selectorCurso),
     casilla('sonidos', 'Efectos de sonido'),
     casilla('voz', 'Voz'),
     deslizador('velocidadVoz', 'Velocidad de la voz del navegador', 0.6, 1.2, 0.05),

@@ -1,6 +1,12 @@
-// Carga del contenido de las asignaturas (/content/*.json).
-// El contenido está separado del código: para añadir o cambiar preguntas
-// solo hay que tocar los JSON (ver README).
+// Carga del contenido (/content). El contenido está separado del código:
+// para añadir o cambiar preguntas solo hay que tocar los JSON (ver README y CLAUDE.md).
+//
+// content/indice.json        cursos y, en cada uno, sus asignaturas en orden
+// content/<curso>/<id>.json  una asignatura
+// content/comun.json         frases comunes (felicitaciones, ánimos…)
+//
+// El id de cada asignatura es único en TODOS los cursos: el progreso se guarda
+// como "<asignatura>/<item>", así que mover una asignatura de curso no lo pierde.
 
 const cache = new Map();
 
@@ -20,23 +26,25 @@ export function cargarComun() {
   return cargarJSON('content/comun.json');
 }
 
-/** Lista de ids de asignaturas en el orden en que se muestran. */
-export async function cargarIndice() {
+/** Cursos: [{ id, titulo, asignaturas: [ids] }] en orden. */
+export async function cargarCursos() {
   const indice = await cargarJSON('content/indice.json');
-  return indice.asignaturas;
+  return indice.cursos;
 }
 
-export async function cargarAsignatura(id) {
-  const a = await cargarJSON(`content/${id}.json`);
+export async function cargarAsignatura(curso, id) {
+  const a = await cargarJSON(`content/${curso}/${id}.json`);
+  a.curso = curso;
   a.idioma ??= 'es-ES';
   a.items ??= [];
   return a;
 }
 
-/** Carga todas las asignaturas del índice (activas y preparadas). */
+/** Carga todas las asignaturas de todos los cursos (activas y preparadas). */
 export async function cargarTodas() {
-  const ids = await cargarIndice();
-  const res = await Promise.allSettled(ids.map(cargarAsignatura));
+  const cursos = await cargarCursos();
+  const pares = cursos.flatMap((c) => c.asignaturas.map((id) => [c.id, id]));
+  const res = await Promise.allSettled(pares.map(([c, id]) => cargarAsignatura(c, id)));
   return res
     .filter((r) => {
       if (r.status === 'rejected') console.error(r.reason);

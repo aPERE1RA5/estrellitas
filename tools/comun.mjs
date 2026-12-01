@@ -41,13 +41,16 @@ export async function grabaciones() {
 
 /** Carga todo el contenido como lo hace la app. */
 export async function cargarContenido() {
-  const { asignaturas: ids } = await leerJSON('content/indice.json');
+  const { cursos } = await leerJSON('content/indice.json');
   const asignaturas = [];
-  for (const id of ids) {
-    const a = await leerJSON(`content/${id}.json`);
-    a.idioma ??= 'es-ES';
-    a.items ??= [];
-    asignaturas.push(a);
+  for (const curso of cursos) {
+    for (const id of curso.asignaturas) {
+      const a = await leerJSON(`content/${curso.id}/${id}.json`);
+      a.curso = curso.id;
+      a.idioma ??= 'es-ES';
+      a.items ??= [];
+      asignaturas.push(a);
+    }
   }
-  return { ids, asignaturas, comun: await leerJSON('content/comun.json') };
+  return { cursos, asignaturas, comun: await leerJSON('content/comun.json') };
 }

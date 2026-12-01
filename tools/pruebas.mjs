@@ -62,7 +62,7 @@ await prueba('las plantillas se rellenan con campos del ítem y del ejemplo', ()
 });
 
 await prueba('un modo solo vale para ítems con los campos que usa', async () => {
-  const a = await leerJSON('content/formas-colores.json');
+  const a = await leerJSON('content/infantil-4/formas-colores.json');
   const [color, , forma] = a.elegir.modos;
   const rojo = a.items.find((i) => i.id === 'rojo');
   const circulo = a.items.find((i) => i.id === 'circulo');
@@ -72,7 +72,7 @@ await prueba('un modo solo vale para ítems con los campos que usa', async () =>
 });
 
 await prueba('cada emoji del contenido es un hueco para un dibujo propio, con clave estable', async () => {
-  const a = await leerJSON('content/vocales.json');
+  const a = await leerJSON('content/infantil-4/vocales.json');
   const h = huecos(a);
   const total = a.items.reduce((n, it) => n + (it.ejemplos || []).length, 0);
   assert.equal(h.length, total);
@@ -82,7 +82,7 @@ await prueba('cada emoji del contenido es un hueco para un dibujo propio, con cl
 });
 
 await prueba('sin dibujo propio se usa el emoji de la app', async () => {
-  const a = await leerJSON('content/vocales.json');
+  const a = await leerJSON('content/infantil-4/vocales.json');
   const item = a.items[0];
   assert.equal(urlImagen('vocales/a/abeja'), null);
   assert.deepEqual(visualDe('ejemplo.emoji', item, item.ejemplos[0], { asignatura: 'vocales' }), { tipo: 'emoji', valor: '🐝' });

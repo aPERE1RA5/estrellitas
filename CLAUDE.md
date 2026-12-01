@@ -22,7 +22,10 @@ Léela entera antes de cambiar nada. Está pensada para que cualquier sesión de
   por nombre («eme») o por sonido («mmm»), ni el método o editorial.
 - **No ha usado tablet ni móvil**: la familia solo lo permite por ser didáctico y **poco tiempo al día**.
   Prioridad: límite diario con final amable y nada que enganche de forma artificial.
-- Solo la usa **en la tablet**. Es hija única (un único perfil).
+- Solo la usa **en la tablet: Samsung Galaxy Tab S6 Lite (Android, Chrome) con S Pen**.
+  El S Pen llega a Chrome como Pointer Events con `pointerType === 'pen'` y presión.
+  Pantalla de 10,4" (2000×1200): probar también en tamaños pequeños de tablet (1024×640 y 640×1024).
+  Es hija única (un único perfil).
 - **No habrá grabaciones de voz de la familia** (no quieren subir sus voces): la voz del navegador debe
   sonar lo mejor posible (elegir la mejor voz en español disponible).
 - La familia quiere **actividades fuera de la pantalla** (misiones en casa) y poder **subir fotos de lo
@@ -138,11 +141,31 @@ Decidido por la familia (pendiente de hacer):
   elección.** Todo se puede tocar en cualquier momento (las «nubes» de lo no explorado se abren al tocarlas,
   no hay que desbloquear nada en orden) y el camino solo *sugiere* qué toca.
 
+## Plan aprobado por la familia (en este orden)
+
+Fase 1 (mejorar lo que hay):
+- [ ] Límite de tiempo diario con final amable (configurable en Familia).
+- [ ] Ayudas progresivas al fallar (pista al 2.º intento, explicación al 3.º).
+- [ ] Dificultad adaptativa (más o menos opciones según cómo vaya), **sin adelantar contenidos de cursos posteriores**.
+- [ ] Repaso de confusiones (p. ej. 6/9, b/d): preguntas que comparan los dos.
+- [ ] Contenido ampliado a su nivel: abecedario completo (mayúsculas) y números hasta el 20.
+- [ ] Selector de la mejor voz en español disponible.
+- [ ] Recordatorio de copia de seguridad en Familia.
+
+Fase 2 (motivación): mapa de aventura + colección (temática de reino de princesas, animales, cocina, belleza), celebraciones al dominar una asignatura.
+
+Fase 3: juego de trazar con S Pen; memoria de parejas (también **para dos**, por turnos: ya juegan en físico y se le da muy bien); juegos manipulativos de números; rincón de creación (pintar).
+
+Fase 4: minilecciones «Aprende»; cuentos interactivos; misiones en casa con foto; resumen semanal en Familia;
+ilustraciones propias en SVG para sustituir a los emojis (la familia lo prefiere).
+
+Descartado: canciones y rimas.
+
 ## Recordatorios para la familia (recuérdaselos mientras sigan pendientes)
 
 - [ ] **Publicar**: pasar los cambios a `main` (pull request) y activar GitHub Pages
       (Settings → Pages → Source: «GitHub Actions»). Hasta entonces no está en la tablet.
-- [ ] Decir la **marca y el modelo de la tablet y del lápiz** (para el juego de trazar).
+- [x] Tablet y lápiz: Galaxy Tab S6 Lite con S Pen.
 - [ ] Enviar **fotos del orden de trazado de las letras** que usan en su clase.
 - [x] Colección de animales y objetos: aprobada.
 - [x] Mapa de aventura: aprobado, sin limitar la elección libre.

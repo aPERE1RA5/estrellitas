@@ -11,6 +11,24 @@ Léela entera antes de cambiar nada. Está pensada para que cualquier sesión de
 - Todo lo que ve la niña está en español (salvo la asignatura de inglés). Mientras no sepa leer:
   **sin texto que haya que leer**, todo con iconos, imágenes y voz.
 
+## Lo que sabemos de la niña (para diseñar; sin datos que la identifiquen)
+
+- **Le gustan**: princesas, animales, juegos de cocina y de maquillaje. Usar estos temas en el mapa,
+  la colección, el avatar y los enunciados (contar ingredientes, colores de maquillaje, animales…).
+- **Nivel (4 años)**: reconoce casi todas las letras; escribe e identifica su nombre; escribe letras
+  con errores; cuenta hasta 20 o más; probablemente escribe los números hasta el 10.
+  → El contenido inicial (vocales, 5 letras, 1-10) se le queda corto: ampliar y adaptar la dificultad.
+- En clase usan **sobre todo mayúsculas** (por confirmar). No se sabe aún si las letras se nombran
+  por nombre («eme») o por sonido («mmm»), ni el método o editorial.
+- **No ha usado tablet ni móvil**: la familia solo lo permite por ser didáctico y **poco tiempo al día**.
+  Prioridad: límite diario con final amable y nada que enganche de forma artificial.
+- Solo la usa **en la tablet**. Es hija única (un único perfil).
+- **No habrá grabaciones de voz de la familia** (no quieren subir sus voces): la voz del navegador debe
+  sonar lo mejor posible (elegir la mejor voz en español disponible).
+- La familia quiere **actividades fuera de la pantalla** (misiones en casa) y poder **subir fotos de lo
+  conseguido** para integrarlo en la app (fotos solo en la tablet, como Mis imágenes).
+- Quiere un **resumen semanal** en Familia con ideas para practicar fuera.
+
 ## Principios pedagógicos (no negociables)
 
 1. **Nunca castigar.** Un fallo es «casi, prueba otra vez»: sin rojo, sin cruces, sin vidas, sin perder estrellas.

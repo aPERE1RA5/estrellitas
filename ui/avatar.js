@@ -5,10 +5,12 @@ import { estrellas, desbloqueados, comprar, avatarGuardado, guardarAvatar } from
 import { sonar } from '../core/sonidos.js';
 import { decir } from '../core/audio.js';
 
-export async function pantallaAvatar(raiz, { comun, volver }) {
+/** preseleccion: { capa, id } para llegar con un elemento ya puesto (p. ej. el premio al terminar). */
+export async function pantallaAvatar(raiz, { comun, volver, preseleccion }) {
   let guardado = await avatarGuardado();
   let prueba = { ...guardado }; // lo que se ve (puede incluir algo aún sin comprar)
-  let capa = 'peloEstilo';
+  let capa = preseleccion?.capa || 'peloEstilo';
+  if (preseleccion) prueba = { ...prueba, [preseleccion.capa]: preseleccion.id };
   let tengo = await desbloqueados();
   let saldo = await estrellas();
 

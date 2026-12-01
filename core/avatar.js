@@ -18,6 +18,8 @@ export const CATALOGO = {
     opciones: [
       { id: 'pelo-corto', valor: 'corto', precio: 0 },
       { id: 'pelo-largo', valor: 'largo', precio: 0 },
+      { id: 'pelo-melena', valor: 'melena', precio: 0 },
+      { id: 'pelo-pincho', valor: 'pincho', precio: 0 },
       { id: 'pelo-coletas', valor: 'coletas', precio: 5 },
       { id: 'pelo-mono', valor: 'mono', precio: 6 },
       { id: 'pelo-rizado', valor: 'rizado', precio: 8 },
@@ -41,8 +43,10 @@ export const CATALOGO = {
       { id: 'ropa-roja', valor: { tipo: 'camiseta', color: '#ef5350' }, precio: 0 },
       { id: 'ropa-azul', valor: { tipo: 'camiseta', color: '#42a5f5' }, precio: 0 },
       { id: 'ropa-verde', valor: { tipo: 'camiseta', color: '#66bb6a' }, precio: 0 },
+      { id: 'ropa-rosa', valor: { tipo: 'camiseta', color: '#f48fb1' }, precio: 0 },
+      { id: 'ropa-amarilla', valor: { tipo: 'camiseta', color: '#ffd54f' }, precio: 0 },
       { id: 'ropa-rayas', valor: { tipo: 'rayas', color: '#ffffff', color2: '#7e57c2' }, precio: 6 },
-      { id: 'ropa-vestido', valor: { tipo: 'vestido', color: '#ec407a', color2: '#ffffff' }, precio: 8 },
+      { id: 'ropa-vestido', valor: { tipo: 'vestido', color: '#ec407a', color2: '#ffffff' }, precio: 0 },
       { id: 'ropa-capa', valor: { tipo: 'capa', color: '#3f51b5', color2: '#ffca28', capa: '#e53935' }, precio: 12 },
     ],
   },
@@ -148,6 +152,8 @@ function peloTrasero(estilo, color) {
         <circle cx="62" cy="90" r="6" fill="#ff5fa2"/><circle cx="138" cy="90" r="6" fill="#ff5fa2"/>`;
     case 'mono':
       return `<circle cx="100" cy="36" r="20" fill="${color}"/>`;
+    case 'melena':
+      return `<path d="M52 88 C50 40 150 40 148 88 L146 130 Q100 142 54 130 Z" fill="${color}"/>`;
     case 'rizado': {
       let s = '';
       for (let a = -180; a <= 0; a += 22.5) {
@@ -162,6 +168,10 @@ function peloTrasero(estilo, color) {
 }
 
 function peloDelantero(estilo, color) {
+  if (estilo === 'pincho') {
+    return `<polygon points="58,72 66,40 80,58 92,30 104,56 118,32 126,58 140,42 142,76" fill="${color}"/>
+      <path d="M56 92 C54 66 76 56 100 56 C124 56 146 66 144 92 C136 78 126 72 114 70 C104 76 92 76 84 70 C72 72 62 80 56 92 Z" fill="${color}"/>`;
+  }
   if (estilo === 'rizado') {
     return `<path d="M56 86 C54 48 78 38 100 38 C122 38 146 48 144 86 C136 70 124 66 112 66 C104 74 94 74 86 66 C74 66 62 72 56 86 Z" fill="${color}"/>`;
   }

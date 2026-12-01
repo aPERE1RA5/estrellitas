@@ -56,3 +56,26 @@ export async function avatarGuardado() {
 export async function guardarAvatar(config) {
   await bd.escribir('estado', config, 'avatar');
 }
+
+/** ¿Ya ha creado su personaje? (la primera vez que se abre la app se le pide crearlo) */
+export async function avatarCreado() {
+  return !!(await bd.leer('estado', 'avatarCreado')) || !!(await bd.leer('estado', 'avatar'));
+}
+
+export async function marcarAvatarCreado() {
+  await bd.escribir('estado', true, 'avatarCreado');
+}
+
+/**
+ * El premio al que se acerca: el elemento más barato que aún no tiene.
+ * Devuelve { id, capa, precio, saldo, puedeCanjear } o null si ya lo tiene todo.
+ */
+export async function proximoPremio() {
+  const [tengo, saldo] = await Promise.all([desbloqueados(), estrellas()]);
+  const pendientes = Object.entries(CATALOGO)
+    .flatMap(([capa, c]) => c.opciones.map((o) => ({ id: o.id, capa, precio: o.precio })))
+    .filter((o) => !tengo.has(o.id))
+    .sort((a, b) => a.precio - b.precio);
+  if (!pendientes.length) return null;
+  return { ...pendientes[0], saldo, puedeCanjear: saldo >= pendientes[0].precio };
+}

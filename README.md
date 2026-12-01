@@ -67,7 +67,17 @@ node tools/comprobar.mjs        # valida los JSON de contenido y los imports del
 node tools/pruebas.mjs          # pruebas del repaso adaptativo y de las frases
 node tools/listar-frases.mjs    # frases para grabar y su nombre de archivo
 node tools/preparar-publicacion.mjs _site   # genera la carpeta que se publica
+node tools/prueba-navegador.mjs _site       # prueba la app en un navegador real (necesita Playwright)
+npm run todo                    # todo lo anterior seguido
 ```
+
+**Red de seguridad:** cada subida a GitHub pasa estas comprobaciones automáticamente
+(workflow `comprobar.yml` en cualquier rama y `publicar.yml` en `main`). La prueba en navegador
+recorre la app como lo haría la niña (todas las asignaturas, una sesión completa, repaso, avatar)
+y como un adulto (Familia, Mis imágenes, copia de seguridad, uso sin conexión). **Si algo falla,
+no se publica** y la tablet sigue con la última versión buena.
+
+Las normas del proyecto y las recetas para ampliarlo están en **[CLAUDE.md](CLAUDE.md)**.
 
 ## Estructura
 
@@ -75,7 +85,10 @@ node tools/preparar-publicacion.mjs _site   # genera la carpeta que se publica
 index.html, app.js        Entrada y navegación entre pantallas
 manifest.webmanifest      Datos de la PWA (nombre, iconos, orientación)
 sw.js                     Service worker (uso sin conexión)
-content/                  CONTENIDO: un JSON por asignatura (+ indice.json y comun.json)
+content/                  CONTENIDO (separado del código)
+  indice.json             Cursos y sus asignaturas, en orden
+  infantil-4/             Un JSON por asignatura del curso (vocales.json, numeros.json…)
+  comun.json              Frases comunes
 games/                    Un módulo por tipo de juego, todos con la misma interfaz
   indice.js               Registro de juegos y descripción de la interfaz
   elegir.js               ✅ Elegir la opción correcta
@@ -97,8 +110,19 @@ styles/app.css            Estilos
 icons/                    Iconos de la app (icono.svg es el original)
 audio/                    Grabaciones con tu voz (ver docs/GRABAR-AUDIO.md)
 tools/                    Herramientas para el ordenador (no se publican)
-.github/workflows/        Publicación automática en GitHub Pages
+.github/workflows/        Comprobación de cada cambio y publicación automática en GitHub Pages
+CLAUDE.md                 Normas del proyecto y recetas para ampliarlo
 ```
+
+## Cursos
+
+El contenido se organiza por cursos en `content/indice.json`. Ya están creados
+**Infantil 4 años** (con contenido), **Infantil 5 años** y **1º de Primaria** (vacíos, listos para llenarse).
+
+- El curso actual se elige en Familia → Ajustes. El inicio muestra las asignaturas de ese curso.
+- El repaso inteligente (✨) sigue mezclando todo lo ya aprendido, también de cursos anteriores.
+- El progreso no se pierde al cambiar de curso ni al mover una asignatura de curso:
+  se guarda por id de asignatura, que es único en todos los cursos.
 
 ## Progreso y repaso adaptativo
 
@@ -119,8 +143,9 @@ El **repaso inteligente** (✨) mezcla ítems de todas las asignaturas con ese m
 
 ## Añadir una asignatura nueva
 
-1. Crea `content/<id>.json`. El `id` tiene que coincidir con el nombre del archivo.
-2. Añade el `id` a `content/indice.json`, en el orden en que quieras que salga.
+1. Crea `content/<curso>/<id>.json`. El `id` tiene que coincidir con el nombre del archivo,
+   ir en minúsculas con guiones y no repetirse en ningún otro curso.
+2. Añade el `id` a la lista `asignaturas` de su curso en `content/indice.json`, en el orden en que quieras que salga.
 3. Ejecuta `node tools/comprobar.mjs` y pruébala en local.
 4. Mientras esté a medias, deja `"estado": "preparada"`: así no se ve en la app.
 
@@ -205,7 +230,7 @@ De guardar el progreso, dar las estrellas y mostrar la barra de puntos se encarg
 
 1. En GitHub: **Settings → Pages → Build and deployment → Source: «GitHub Actions»**.
 2. Sube los cambios a la rama `main`. El workflow `.github/workflows/publicar.yml`
-   valida el contenido, pasa las pruebas, prepara la carpeta y la publica.
+   valida el contenido, pasa las pruebas, prueba la app en un navegador y, solo si todo va bien, la publica.
    También se puede lanzar a mano desde **Actions → Publicar en GitHub Pages → Run workflow**.
 3. La app queda en `https://<tu-usuario>.github.io/estrellitas/`.
 4. En la tablet, abre esa dirección y:
@@ -230,7 +255,12 @@ De guardar el progreso, dar las estrellas y mostrar la barra de puntos se encarg
 
 ## Pendiente
 
-- [ ] Juego **trazar** letras y números con el dedo (`games/trazar.js`): plantillas de trazo por ítem y tolerancia.
+- [ ] **Publicar**: pasar los cambios a `main` y activar GitHub Pages (ver arriba).
+- [ ] Juego **trazar** letras y números con dedo o lápiz (`games/trazar.js`), con el orden de trazo
+      de su clase (esperando fotos) y adaptado a su tablet y lápiz (esperando modelo).
+- [ ] **Minilecciones animadas** («Aprende» antes de «Practica»), empezando por números y primeras sumas.
+- [ ] Sistema de **recompensas por aprender**: álbum de colección y mapa de aventura (propuesta pendiente de decidir).
+- [ ] Contenido de **Infantil 5 años** y **1º de Primaria**.
 - [ ] Juego **contar** arrastrando objetos a una cesta (`games/contar.js`).
 - [ ] Juego **memoria** de parejas (`games/memoria.js`): por ejemplo, letra con dibujo o color con objeto, y parejas con sus dibujos favoritos.
 - [ ] Contenido de **nociones espaciales**: hacen falta imágenes de escenas (el visual `imagen` ya existe).

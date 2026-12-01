@@ -1,0 +1,121 @@
+# Estrellitas: guía para trabajar en el proyecto
+
+Léela entera antes de cambiar nada. Está pensada para que cualquier sesión de Claude
+(o cualquier persona) pueda añadir conceptos, imágenes, juegos o cursos **sin romper la base**.
+
+## Qué es y para quién
+
+- PWA educativa para **una niña de 4 años (2º de Educación Infantil, España)** que crecerá con ella
+  por cursos (Infantil → Primaria). Se usa en una tablet, horizontal y vertical, a veces con lápiz óptico.
+- Quien pide los cambios es su padre o madre (habla en español). Responde siempre en **español**.
+- Todo lo que ve la niña está en español (salvo la asignatura de inglés). Mientras no sepa leer:
+  **sin texto que haya que leer**, todo con iconos, imágenes y voz.
+
+## Principios pedagógicos (no negociables)
+
+1. **Nunca castigar.** Un fallo es «casi, prueba otra vez»: sin rojo, sin cruces, sin vidas, sin perder estrellas.
+2. **Sesiones cortas** (unas 5 preguntas) que **terminen siempre bien**.
+3. **Premiar el aprendizaje, no la velocidad.** Sin cronómetros ni rachas que castiguen no jugar un día.
+4. **Aprender, no solo jugar.** Cada tema debería tener *Aprende* (explicación animada con voz),
+   *Practica* (juegos con ayudas) y *Repasa* (repetición espaciada, que ya existe).
+5. **Material manipulativo antes que abstracto** (sobre todo en matemáticas): primero objetos
+   y animaciones, después números y símbolos.
+6. Seguir el **currículo español (LOMLOE)** y lo que hacen en su clase (la familia pasará fotos de sus libros
+   y de cómo trazan las letras: respetar ese método por encima de cualquier otro).
+
+## Reglas técnicas (no romper)
+
+- **Sin frameworks, sin dependencias en la app y sin paso de compilación.** HTML, CSS y JS con módulos ES.
+  `package.json` y `tools/` son solo herramientas para el ordenador y la integración continua.
+- **Sin servidores, cuentas, analíticas, anuncios ni enlaces externos** en la app.
+- **Nada personal en el repositorio** (es público): ni fotos de la niña, ni su nombre, ni sus datos,
+  ni fotos de sus libros, ni imágenes con derechos de autor. Las fotos de libros se usan solo para
+  *leer* el concepto y pasarlo al JSON; las imágenes de la familia van en la tablet (Mis imágenes).
+- **El progreso guardado es sagrado.** Se guarda en IndexedDB como `"<asignatura>/<item>"`:
+  - No cambies el `id` de una asignatura ni de un ítem existentes (se perdería su progreso).
+  - Los ids de asignatura son **únicos en todos los cursos** (`tools/comprobar.mjs` lo verifica).
+  - Las claves de las imágenes propias salen de `asignatura/item/palabra-del-ejemplo`: cambiar la
+    `palabra` de un ejemplo hace que su dibujo propio deje de usarse.
+- **Cambios en la base de datos** (`core/db.js`): solo añadir almacenes o campos, subiendo `VERSION_BD`
+  y creándolos en `onupgradeneeded` sin borrar nada. Si cambia el formato de la copia de seguridad,
+  sube `VERSION` en `core/copia.js` y **sigue aceptando las copias antiguas**.
+- Botones de al menos **64 px**; probar en horizontal y vertical.
+- El service worker se rellena solo al publicar (`tools/preparar-publicacion.mjs`): no hay que mantener listas de archivos.
+
+## Mapa del código
+
+```
+content/indice.json              cursos y sus asignaturas, en orden
+content/<curso>/<asignatura>.json  contenido (formato en README.md)
+content/comun.json               frases comunes (felicitaciones, «casi»…)
+games/indice.js                  interfaz común de los juegos y registro
+games/<juego>.js                 un juego (elegir = hecho; trazar, contar, memoria = pendientes)
+core/                            lógica sin interfaz: db, progreso, repaso, planificador, audio,
+                                 sonidos, ajustes, avatar, tienda, imagenes, copia, frases, contenido
+ui/                              pantallas: inicio, sesion, avatar, familia, imagenes, recortar, visual, dom
+tools/                           comprobar, pruebas, prueba-navegador, preparar-publicacion, listar-frases
+```
+
+Ideas clave:
+- **Juego = módulo con `admite(asignatura)` y `jugar(ctx)`**, que devuelve `[{ item, acierto, intentos, confusiones }]`.
+  La sesión (`ui/sesion.js`) guarda el progreso, da estrellas y muestra los puntos. Los juegos no tocan la base de datos.
+- **Visual** (`ui/visual.js`): lo que se dibuja en una pregunta u opción (`texto`, `emoji`, `color`, `forma`,
+  `cantidad`, `imagen`). Cualquier `emoji` del contenido puede sustituirse por un dibujo de la familia.
+- **Repaso** (`core/repaso.js`): cajas de Leitner. Es lógica pura y tiene pruebas en `tools/pruebas.mjs`.
+
+## Antes de dar un cambio por terminado
+
+```sh
+npm run todo     # comprobar contenido + pruebas + prueba en navegador real
+```
+
+(La prueba en navegador necesita Playwright; en esta máquina: `mkdir -p node_modules && ln -sfn "$(npm root -g)/playwright" node_modules/playwright`.)
+
+- Si añades una función, **añade su paso a `tools/prueba-navegador.mjs`** y, si es lógica, una prueba en `tools/pruebas.mjs`.
+- Mira capturas de pantalla de lo que cambies (tablet 1180×820 y 820×1180).
+- Actualiza el README (formato del contenido y lista **Pendiente**).
+- Commits pequeños y claros, en español.
+
+## Recetas
+
+### «Te paso fotos de su libro / un concepto nuevo»
+1. Lee la foto y decide **curso y asignatura**. Si no existe la asignatura, créala (receta siguiente).
+2. Pasa el concepto a ítems y modos del JSON: qué se aprende (ítems), cómo se pregunta (modos de `elegir`
+   u otro juego) y qué frases se dicen. Respeta el vocabulario y el método del libro.
+3. Usa emojis como dibujos por defecto (la familia puede cambiarlos por los suyos desde la tablet).
+4. **No subas la foto del libro al repositorio.**
+5. `npm run todo`, mira una captura de la pregunta nueva y resume a la familia qué se ha añadido.
+
+### Nueva asignatura
+1. Crea `content/<curso>/<id>.json` (id en minúsculas con guiones, único en todos los cursos).
+2. Añádela a `content/indice.json` en su curso. Déjala con `"estado": "preparada"` hasta que esté revisada.
+3. `node tools/comprobar.mjs` explica cualquier error del JSON.
+
+### Nuevo curso
+Añádelo a `content/indice.json` (`{ "id": "primaria-1", "titulo": "1º de Primaria", "asignaturas": [] }`)
+y crea la carpeta `content/<id>/`. El curso actual se elige en Familia → Ajustes.
+
+### Nuevo juego
+1. `games/<id>.js` con la interfaz de `games/indice.js`; regístralo en `JUEGOS`.
+2. Su configuración va en el JSON de la asignatura bajo una clave con el mismo nombre que el juego (como `"elegir"`).
+3. Implementa `frases(asignatura)` para que sus frases salgan en la lista de grabaciones.
+4. Pon `disponible: true` solo cuando funcione, y añade su paso a la prueba en navegador.
+
+### Trazado de letras (cuando lleguen las fotos de clase)
+- Plan: cada ítem tendrá `"trazos"`: una lista ordenada de trazos, cada uno una lista de puntos
+  `[x, y]` en una caja de 0 a 100, en el **orden y la dirección en que se enseñan en su clase**.
+- El juego mostrará el punto de inicio y la flecha de cada trazo, y aceptará dedo o lápiz
+  (Pointer Events: `pointerType === 'pen'`, presión, ignorar la palma mientras hay lápiz).
+- Pendiente de saber la marca y el modelo de la tablet y del lápiz.
+
+### Recompensas
+Hoy: estrellas (acertar a la primera) que se gastan en el avatar. Cualquier sistema nuevo debe
+premiar **aprender** (dominar un tema, practicar), nunca castigar, y no depender de la velocidad.
+
+## Recordatorios para la familia (recuérdaselos mientras sigan pendientes)
+
+- [ ] **Publicar**: pasar los cambios a `main` (pull request) y activar GitHub Pages
+      (Settings → Pages → Source: «GitHub Actions»). Hasta entonces no está en la tablet.
+- [ ] Decir la **marca y el modelo de la tablet y del lápiz** (para el juego de trazar).
+- [ ] Enviar **fotos del orden de trazado de las letras** que usan en su clase.
+- [ ] Decidir el sistema de **recompensas** propuesto (álbum de colección y mapa de aventura).

@@ -1,0 +1,73 @@
+// Pruebas rápidas de la lógica (sin navegador).   node tools/pruebas.mjs
+import assert from 'node:assert/strict';
+import { registroNuevo, actualizar, dominado, elegir } from '../core/repaso.js';
+import { idAudio, rellenar } from '../core/frases.js';
+import { modoValido } from '../games/elegir.js';
+import { leerJSON } from './comun.mjs';
+
+const DIA = 864e5;
+const t0 = Date.parse('2026-01-01T10:00:00Z');
+let ok = 0;
+const prueba = async (nombre, fn) => { await fn(); ok++; console.log("✔", nombre); };
+
+await prueba('acertar varias veces el mismo día no domina un ítem', () => {
+  const r = registroNuevo('vocales', 'a');
+  for (let i = 0; i < 5; i++) actualizar(r, true, t0 + i * 1000);
+  assert.equal(r.caja, 1);
+  assert.equal(dominado(r), false);
+  assert.equal(r.aciertos, 5);
+});
+
+await prueba('acertar en días distintos sube de caja hasta dominarlo', () => {
+  const r = registroNuevo('vocales', 'a');
+  actualizar(r, true, t0);
+  actualizar(r, true, t0 + 1 * DIA);
+  actualizar(r, true, t0 + 3 * DIA);
+  assert.equal(r.caja, 3);
+  assert.ok(dominado(r));
+});
+
+await prueba('un fallo devuelve el ítem a la caja 0 y toca repasarlo ya', () => {
+  const r = registroNuevo('vocales', 'a');
+  actualizar(r, true, t0);
+  actualizar(r, false, t0 + 2 * DIA);
+  assert.equal(r.caja, 0);
+  assert.equal(r.fallos, 1);
+  assert.ok(Date.parse(r.proximo) <= t0 + 2 * DIA);
+});
+
+await prueba('el repaso siempre incluye lo que se acaba de fallar', () => {
+  const fallado = registroNuevo('v', 'a');
+  actualizar(fallado, false, t0);
+  const candidatos = ['a', 'e', 'i', 'o', 'u', 'm'].map((item) => ({ asignatura: 'v', item, reg: item === 'a' ? fallado : undefined }));
+  for (let i = 0; i < 200; i++) assert.ok(elegir(candidatos, 3, { ahora: t0 }).some((c) => c.item === 'a'));
+});
+
+await prueba('si hay menos ítems que preguntas, se repiten sin ir seguidos', () => {
+  const candidatos = ['a', 'e'].map((item) => ({ asignatura: 'v', item }));
+  const plan = elegir(candidatos, 5, { ahora: t0 });
+  assert.equal(plan.length, 5);
+  for (let i = 1; i < plan.length; i++) assert.notEqual(plan[i].item, plan[i - 1].item);
+});
+
+await prueba('los nombres de audio quitan tildes y signos', () => {
+  assert.equal(idAudio('¿Dónde está la a?'), 'donde-esta-la-a');
+  assert.equal(idAudio('¡Uy, casi! Prueba otra vez.'), 'uy-casi-prueba-otra-vez');
+  assert.equal(idAudio('¿De qué color es el plátano?'), 'de-que-color-es-el-platano');
+});
+
+await prueba('las plantillas se rellenan con campos del ítem y del ejemplo', () => {
+  assert.equal(rellenar('¿Con qué letra empieza {ejemplo.palabra}?', { ejemplo: { palabra: 'oso' } }), '¿Con qué letra empieza oso?');
+});
+
+await prueba('un modo solo vale para ítems con los campos que usa', async () => {
+  const a = await leerJSON('content/formas-colores.json');
+  const [color, , forma] = a.elegir.modos;
+  const rojo = a.items.find((i) => i.id === 'rojo');
+  const circulo = a.items.find((i) => i.id === 'circulo');
+  assert.ok(modoValido(color, rojo));
+  assert.ok(!modoValido(color, circulo));
+  assert.ok(modoValido(forma, circulo));
+});
+
+console.log(`\n${ok} pruebas correctas.`);

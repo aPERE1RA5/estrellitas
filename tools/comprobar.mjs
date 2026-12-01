@@ -1,0 +1,85 @@
+// Comprueba que el contenido y el código están bien antes de publicar.
+//   node tools/comprobar.mjs
+// Sale con error (código 1) si encuentra problemas graves.
+import { readFile, readdir } from 'node:fs/promises';
+import path from 'node:path';
+import { RAIZ, PUBLICOS, listar, existe, cargarContenido } from './comun.mjs';
+import { JUEGOS, juegosDe } from '../games/indice.js';
+import { modoValido } from '../games/elegir.js';
+import { todasLasFrases, idAudio } from '../core/frases.js';
+
+const errores = [];
+const avisos = [];
+const error = (m) => errores.push(m);
+const aviso = (m) => avisos.push(m);
+
+// 1. Contenido
+const { ids, asignaturas, comun } = await cargarContenido().catch((e) => {
+  console.error('✖ No se pudo leer el contenido:', e.message);
+  process.exit(1);
+});
+
+const enCarpeta = (await readdir(path.join(RAIZ, 'content'))).filter((f) => f.endsWith('.json') && !['indice.json', 'comun.json'].includes(f));
+for (const f of enCarpeta) if (!ids.includes(f.slice(0, -5))) aviso(`content/${f} no está en content/indice.json (no se mostrará).`);
+
+for (const k of ['acierto', 'aciertoTarde', 'casi', 'fin', 'bienvenida', 'repaso']) {
+  if (!comun[k]) error(`content/comun.json: falta "${k}".`);
+}
+
+const idsJuegos = new Set(JUEGOS.map((j) => j.id));
+for (const a of asignaturas) {
+  const donde = `content/${a.id}.json`;
+  if (!ids.includes(a.id)) error(`${donde}: el "id" no coincide con el nombre del archivo.`);
+  if (!a.titulo) error(`${donde}: falta "titulo".`);
+  if (!['activa', 'preparada'].includes(a.estado)) error(`${donde}: "estado" debe ser "activa" o "preparada".`);
+  const vistos = new Set();
+  for (const it of a.items) {
+    if (!it.id) error(`${donde}: hay un ítem sin "id".`);
+    if (vistos.has(it.id)) error(`${donde}: ítem repetido "${it.id}".`);
+    vistos.add(it.id);
+    if (!it.decir) aviso(`${donde}: el ítem "${it.id}" no tiene "decir".`);
+  }
+  for (const j of a.juegos || []) if (!idsJuegos.has(j)) error(`${donde}: juego desconocido "${j}".`);
+  for (const m of a.elegir?.modos || []) {
+    if (!m.decir || !m.opcion) error(`${donde}: el modo "${m.id}" necesita "decir" y "opcion".`);
+    else if (a.items.filter((it) => modoValido(m, it)).length < 2) aviso(`${donde}: el modo "${m.id}" no sirve para al menos 2 ítems.`);
+  }
+  if (a.estado === 'activa' && !juegosDe(a).length) error(`${donde}: está activa pero ningún juego disponible la admite.`);
+}
+
+// 2. Frases: dos textos distintos no deben dar el mismo nombre de archivo.
+const porId = new Map();
+for (const a of asignaturas) {
+  for (const j of JUEGOS) {
+    if (!j.frases || !(a.juegos || []).includes(j.id)) continue;
+    for (const t of j.frases(a)) {
+      const id = idAudio(t);
+      if (porId.has(id) && porId.get(id) !== t) aviso(`Las frases "${porId.get(id)}" y "${t}" comparten archivo ${id}.mp3.`);
+      porId.set(id, t);
+    }
+  }
+}
+const frases = todasLasFrases(asignaturas, comun, JUEGOS);
+
+// 3. Código: que todos los imports relativos existan.
+const archivos = (await Promise.all(PUBLICOS.map(listar))).flat();
+for (const f of archivos.filter((f) => f.endsWith('.js'))) {
+  const codigo = await readFile(path.join(RAIZ, f), 'utf8');
+  for (const [, ruta] of codigo.matchAll(/(?:from|import)\s*\(?\s*['"](\.{1,2}\/[^'"]+)['"]/g)) {
+    const destino = path.posix.normalize(path.posix.join(path.posix.dirname(f), ruta));
+    if (!(await existe(destino))) error(`${f}: importa "${ruta}", que no existe.`);
+  }
+}
+for (const f of ['icons/icono-192.png', 'icons/icono-512.png', 'icons/icono-maskable-512.png']) {
+  if (!(await existe(f))) error(`Falta ${f} (node tools/generar-iconos.mjs).`);
+}
+
+// Resultado
+for (const a of avisos) console.log('⚠', a);
+for (const e of errores) console.log('✖', e);
+console.log(`\n${asignaturas.length} asignaturas (${asignaturas.filter((a) => a.estado === 'activa').length} activas), ${frases.length} frases, ${archivos.length} archivos.`);
+if (errores.length) {
+  console.log(`✖ ${errores.length} error(es).`);
+  process.exit(1);
+}
+console.log('✔ Todo correcto.');

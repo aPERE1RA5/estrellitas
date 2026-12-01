@@ -46,7 +46,7 @@ for (const entrada of await readdir(path.join(RAIZ, 'content'), { withFileTypes:
 const repetidos = ids.filter((id, i) => ids.indexOf(id) !== i);
 for (const id of new Set(repetidos)) error(`La asignatura "${id}" está en más de un curso: los ids deben ser únicos en todos los cursos.`);
 
-for (const k of ['acierto', 'aciertoTarde', 'casi', 'fin', 'bienvenida', 'repaso']) {
+for (const k of ['acierto', 'aciertoTarde', 'casi', 'pista', 'fin', 'bienvenida', 'repaso', 'dormir']) {
   if (!comun[k]) error(`content/comun.json: falta "${k}".`);
 }
 

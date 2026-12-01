@@ -4,6 +4,8 @@ import { registroNuevo, actualizar, dominado, elegir } from '../core/repaso.js';
 import { idAudio, rellenar } from '../core/frases.js';
 import { modoValido, visualDe } from '../games/elegir.js';
 import { huecos, claveEjemplo, urlImagen } from '../core/imagenes.js';
+import { siguienteNivel } from '../core/dificultad.js';
+import { segundosRestantes, hoy } from '../core/tiempo.js';
 import { leerJSON } from './comun.mjs';
 
 const DIA = 864e5;
@@ -86,6 +88,37 @@ await prueba('sin dibujo propio se usa el emoji de la app', async () => {
   const item = a.items[0];
   assert.equal(urlImagen('vocales/a/abeja'), null);
   assert.deepEqual(visualDe('ejemplo.emoji', item, item.ejemplos[0], { asignatura: 'vocales' }), { tipo: 'emoji', valor: '🐝' });
+});
+
+await prueba('dificultad: sube si acierta casi todo, baja si le cuesta, sin salirse de 2–4', () => {
+  const r = (aciertos, total) => Array.from({ length: total }, (_, i) => ({ acierto: i < aciertos }));
+  assert.equal(siguienteNivel(3, r(5, 5)), 4);
+  assert.equal(siguienteNivel(4, r(5, 5)), 4);
+  assert.equal(siguienteNivel(3, r(1, 5)), 2);
+  assert.equal(siguienteNivel(2, r(0, 5)), 2);
+  assert.equal(siguienteNivel(3, r(3, 5)), 3);
+  assert.equal(siguienteNivel(3, r(2, 2)), 3, 'con menos de 3 preguntas no cambia');
+});
+
+await prueba('tiempo: el límite diario y los minutos extra', () => {
+  assert.equal(segundosRestantes({ segundos: 0 }, 0), Infinity);
+  assert.equal(segundosRestantes({ segundos: 600 }, 15), 300);
+  assert.equal(segundosRestantes({ segundos: 900 }, 15), 0);
+  assert.equal(segundosRestantes({ segundos: 900, extraMinutos: 10 }, 15), 600);
+  assert.equal(hoy(new Date(2026, 0, 5, 23, 59)), '2026-01-05');
+});
+
+await prueba('la ñ no choca con la n en los nombres de audio', () => {
+  assert.notEqual(idAudio('¿Dónde está la eñe?'), idAudio('¿Dónde está la ene?'));
+});
+
+await prueba('las ayudas explican con frases rellenadas y cuentan en voz alta', async () => {
+  const n = await leerJSON('content/infantil-4/numeros.json');
+  const juego = (await import('../games/elegir.js')).default;
+  const frases = juego.frases(n);
+  assert.ok(frases.includes('Hay tres. ¡Vamos a contarlos!'));
+  assert.ok(frases.includes('uno') && frases.includes('diez'));
+  assert.ok(n.items.some((i) => i.id === '20' && i.cantidad === 20));
 });
 
 console.log(`\n${ok} pruebas correctas.`);

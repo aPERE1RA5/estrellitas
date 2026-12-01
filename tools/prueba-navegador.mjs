@@ -72,14 +72,17 @@ async function paso(nombre, fn) {
 const comprobar = (cond, mensaje) => { if (!cond) throw new Error(mensaje); };
 
 async function responderPregunta() {
+  // Responde bien a la primera (la respuesta lleva un atributo invisible solo para esta prueba).
   await p.waitForSelector('.opcion:not(.descartada)', { timeout: 20000 });
-  for (const o of await p.$$('.opcion')) {
-    await o.tap();
-    await p.waitForTimeout(100);
-    if (await p.$('.opcion.bien')) break;
-  }
+  await p.tap('.opcion[data-respuesta]');
   await p.waitForFunction(() => !document.querySelector('.opcion.bien') || document.querySelector('.fin'), null, { timeout: 30000 });
 }
+
+/** Guarda en la base de datos de la tablet un valor de "estado" (para preparar situaciones). */
+const escribirEstado = (clave, valor) => p.evaluate(([k, v]) => new Promise((r) => {
+  const q = indexedDB.open('estrellitas');
+  q.onsuccess = () => { const t = q.result.transaction('estado', 'readwrite'); t.objectStore('estado').put(v, k); t.oncomplete = r; };
+}), [clave, valor]);
 
 async function entrarFamilia() {
   await p.click('[aria-label="Familia (adultos)"]');
@@ -131,6 +134,20 @@ await paso('una sesión completa guarda el progreso y da estrellas', async () =>
   await p.click('[aria-label="Inicio"]');
 });
 
+await paso('ayudas: tras fallar, la respuesta brilla y nunca se marca nada en rojo', async () => {
+  await p.click(`[aria-label="${asignaturas[0]}"]`);
+  if (await p.$('.elegir-juego')) await p.click('.elegir-juego .baldosa >> nth=0');
+  await p.waitForSelector('.opcion:not(.descartada)');
+  for (let i = 0; i < 2 && !(await p.$('.opcion.pista')); i++) {
+    await p.tap('.opcion:not([data-respuesta]):not(.descartada)');
+    await p.waitForTimeout(300);
+  }
+  await p.waitForSelector('.opcion.pista[data-respuesta]', { timeout: 20000 });
+  const rojo = await p.$$eval('.opcion', (bs) => bs.some((b) => /rgb\(2[0-5]\d, [0-9]{1,2}, [0-9]{1,2}\)/.test(getComputedStyle(b).backgroundColor)));
+  comprobar(!rojo, 'alguna opción se ha puesto roja');
+  await p.click('[aria-label="Inicio"]');
+});
+
 await paso('el repaso inteligente funciona', async () => {
   await p.click('[aria-label="Repaso inteligente"]');
   await responderPregunta();
@@ -144,9 +161,12 @@ await paso('la tienda del avatar se abre y cambia de pestaña', async () => {
   await p.click('[aria-label="Inicio"]');
 });
 
-await paso('Familia: reto de adultos y pantalla con progreso', async () => {
+await paso('Familia: reto de adultos, progreso, tiempo de juego, voz y aviso de copia', async () => {
   await entrarFamilia();
   comprobar(await p.$('.fila-progreso'), 'no hay filas de progreso');
+  comprobar(await p.$('text=Tiempo de juego'), 'falta el tiempo de juego');
+  comprobar(await p.$('label:has-text("Voz en español") select'), 'falta el selector de voz');
+  comprobar(await p.$('text=Haz una copia de seguridad'), 'falta el aviso de copia');
 });
 
 await paso('Mis imágenes: subir, recortar y guardar un favorito', async () => {
@@ -173,6 +193,30 @@ await paso('la copia de seguridad incluye progreso e imágenes', async () => {
   const copia = JSON.parse(await readFile(await descarga.path(), 'utf8'));
   comprobar(copia.progreso.length > 0 && copia.imagenes.length === 1, 'copia incompleta');
   await p.click('[aria-label="Inicio"]');
+});
+
+await paso('límite diario: al acabarse el tiempo «se van a dormir» y un adulto puede dar más', async () => {
+  const d = new Date();
+  const fecha = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  await escribirEstado('tiempo', { fecha, segundos: 24 * 3600, extraMinutos: 0 });
+  await p.goto(`${URL_APP}?sw`);
+  await p.click('.empezar');
+  await p.waitForSelector('.dormir');
+  comprobar(!(await p.$('.baldosa')), 'con el tiempo agotado no debería poder jugar');
+  await entrarFamilia();
+  // Quitar el límite (más rápido que sumar minutos a un día entero) y volver.
+  await p.selectOption('label:has-text("Límite al día") select', '0');
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.baldosa');
+});
+
+await paso('números grandes con marcos de diez', async () => {
+  const marcos = await p.evaluate(async () => {
+    const { crearVisual } = await import('./ui/visual.js');
+    const v = crearVisual({ tipo: 'cantidad', valor: 14, emoji: '🍎' });
+    return [v.querySelectorAll('.marco-diez').length, v.querySelectorAll('.marco-diez > span:not(.hueco-vacio)').length];
+  });
+  comprobar(marcos[0] === 2 && marcos[1] === 14, `marcos ${marcos}`);
 });
 
 await paso('funciona sin conexión (service worker)', async () => {

@@ -1,0 +1,28 @@
+{
+  "cursos": [
+    {
+      "id": "infantil-4",
+      "titulo": "Infantil 4 años (2º)",
+      "asignaturas": [
+        "vocales",
+        "letras",
+        "numeros",
+        "formas-colores",
+        "nociones-espaciales",
+        "cuerpo-emociones",
+        "animales-estaciones",
+        "ingles"
+      ]
+    },
+    {
+      "id": "infantil-5",
+      "titulo": "Infantil 5 años (3º)",
+      "asignaturas": []
+    },
+    {
+      "id": "primaria-1",
+      "titulo": "1º de Primaria",
+      "asignaturas": []
+    }
+  ]
+}

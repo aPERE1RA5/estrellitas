@@ -1,0 +1,93 @@
+{
+  "id": "ingles",
+  "titulo": "Inglés básico",
+  "estado": "preparada",
+  "icono": {
+    "tipo": "texto",
+    "valor": "Hi!"
+  },
+  "color": "#7986cb",
+  "idioma": "en-GB",
+  "juegos": [
+    "elegir",
+    "memoria"
+  ],
+  "emojisContar": [
+    "🍎",
+    "⭐",
+    "🎈"
+  ],
+  "presentacion": "Let's play!",
+  "elegir": {
+    "opciones": 3,
+    "modos": [
+      {
+        "id": "color",
+        "decir": "{decir}",
+        "opcion": "color"
+      },
+      {
+        "id": "numero",
+        "decir": "{decir}",
+        "opcion": "cantidad"
+      },
+      {
+        "id": "animal",
+        "decir": "{decir}",
+        "opcion": "emoji"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "red",
+      "decir": "Red",
+      "color": "#e53935"
+    },
+    {
+      "id": "blue",
+      "decir": "Blue",
+      "color": "#1e88e5"
+    },
+    {
+      "id": "yellow",
+      "decir": "Yellow",
+      "color": "#fdd835"
+    },
+    {
+      "id": "green",
+      "decir": "Green",
+      "color": "#43a047"
+    },
+    {
+      "id": "one",
+      "decir": "One",
+      "cantidad": 1
+    },
+    {
+      "id": "two",
+      "decir": "Two",
+      "cantidad": 2
+    },
+    {
+      "id": "three",
+      "decir": "Three",
+      "cantidad": 3
+    },
+    {
+      "id": "dog",
+      "decir": "Dog",
+      "emoji": "🐶"
+    },
+    {
+      "id": "cat",
+      "decir": "Cat",
+      "emoji": "🐱"
+    },
+    {
+      "id": "fish",
+      "decir": "Fish",
+      "emoji": "🐟"
+    }
+  ]
+}

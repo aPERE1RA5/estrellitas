@@ -1,0 +1,220 @@
+// Pantalla "Familia" (para adultos): progreso, lo que más cuesta, ajustes,
+// frases para grabar y copia de seguridad. Protegida con un pequeño reto.
+import { el, boton } from './dom.js';
+import { mapa, resumenAsignatura, masDificiles } from '../core/progreso.js';
+import { ajustes, guardarAjustes } from '../core/ajustes.js';
+import { descargarCopia, importar, borrarTodo, diasDesdeUltimaCopia, DIAS_AVISO_COPIA } from '../core/copia.js';
+import { niveles, OPCIONES_INICIALES } from '../core/dificultad.js';
+import { minutosHoy, restante, darMasTiempo } from '../core/tiempo.js';
+import { todasLasFrases } from '../core/frases.js';
+import { decir, hayGrabacion, listarVoces } from '../core/audio.js';
+import { esActiva } from '../core/contenido.js';
+import { JUEGOS } from '../games/indice.js';
+import { seccionModoPrueba } from './prueba.js';
+import { enPrueba } from '../core/modo-prueba.js';
+
+/** Reto para adultos: una multiplicación con teclado numérico. */
+export function retoAdulto(raiz, { superado, volver }) {
+  const a = 3 + Math.floor(Math.random() * 7);
+  const b = 3 + Math.floor(Math.random() * 7);
+  let respuesta = '';
+  let fallos = 0;
+  const pantallaNum = el('div.reto-respuesta', {}, '_');
+  const teclas = [1, 2, 3, 4, 5, 6, 7, 8, 9, '⌫', 0, '✓'].map((t) =>
+    boton(String(t), () => pulsar(t), { clase: 'tecla' }));
+
+  function pulsar(t) {
+    if (t === '⌫') respuesta = respuesta.slice(0, -1);
+    else if (t === '✓') {
+      if (Number(respuesta) === a * b) return superado();
+      fallos++;
+      respuesta = '';
+      if (fallos >= 3) return volver();
+    } else if (respuesta.length < 3) respuesta += t;
+    pantallaNum.textContent = respuesta || '_';
+  }
+
+  raiz.replaceChildren(el('div.pantalla.reto',
+    el('header.barra', boton('🏠', volver, { clase: 'redondo', etiqueta: 'Inicio' })),
+    el('main.reto-cuerpo',
+      el('p.reto-texto', {}, 'Zona para adultos'),
+      el('p.reto-pregunta', {}, `¿Cuánto es ${a} × ${b}?`),
+      pantallaNum,
+      el('div.teclado', teclas))));
+}
+
+export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, volver, recargar, irDormir, abrirImagenes }) {
+  const [regs, nivelesAsig, diasCopia] = await Promise.all([mapa(), niveles(), diasDesdeUltimaCopia()]);
+  const activas = asignaturas.filter(esActiva);
+  const porId = new Map(asignaturas.map((a) => [a.id, a]));
+
+  const textoItem = (asigId, itemId) => {
+    const it = porId.get(asigId)?.items.find((i) => i.id === itemId);
+    return it ? (it.texto || it.emoji || it.decir || it.id) : itemId;
+  };
+
+  // --- Progreso por asignatura
+  const progreso = el('section.tarjeta',
+    el('h2', {}, 'Progreso'),
+    el('p.ayuda', {}, 'Porcentaje de ítems dominados: acertados a la primera en repasos de al menos 3 días distintos, sin fallos entre medias.'),
+    ...cursos.filter((c) => activas.some((a) => a.curso === c.id)).flatMap((c) => [
+      el('h3.titulo-curso', {}, c.titulo),
+      ...activas.filter((a) => a.curso === c.id).map((a) => filaProgreso(a)),
+    ]));
+
+  function filaProgreso(a) {
+    const r = resumenAsignatura(a, regs);
+    return el('div.fila-progreso',
+      el('div.fila-titulo', {}, el('span', {}, a.titulo), el('b', {}, `${r.porcentaje} %`)),
+      el('div.barra-progreso', {}, el('span', { style: { width: `${r.porcentaje}%`, background: a.color } })),
+      el('small', {}, `${r.dominados} de ${r.total} dominados · ${r.vistos} vistos` +
+        (r.acierto != null ? ` · ${r.acierto} % a la primera` : '') +
+        ` · dificultad: ${nivelesAsig[a.id] ?? OPCIONES_INICIALES} opciones`));
+  }
+
+  // --- Aviso de copia de seguridad (si nunca se ha hecho o hace más de un mes)
+  const avisoCopia = regs.size && (diasCopia == null || diasCopia > DIAS_AVISO_COPIA)
+    ? el('section.tarjeta.aviso',
+        el('h2', {}, '💾 Haz una copia de seguridad'),
+        el('p.ayuda', {}, diasCopia == null
+          ? 'Todavía no has guardado ninguna copia. Si se borran los datos del navegador, se perdería su progreso.'
+          : `La última copia es de hace ${diasCopia} días.`),
+        boton('Exportar copia ahora', async () => { await descargarCopia(); avisoCopia.remove(); }, { clase: 'normal verde' }))
+    : null;
+
+  // --- Tiempo de juego
+  const textoHoy = el('p.ayuda');
+  const pintarHoy = () => {
+    const quedan = restante();
+    textoHoy.textContent = `Hoy ha jugado ${minutosHoy()} min` +
+      (Number.isFinite(quedan) ? ` · le quedan ${Math.ceil(quedan / 60)} min` : ' · sin límite');
+  };
+  pintarHoy();
+  const selectorMinutos = el('select', {
+    onchange: async (e) => { await guardarAjustes({ minutosDiarios: Number(e.target.value) }); pintarHoy(); },
+  }, ...[10, 15, 20, 30, 45, 0].map((n) =>
+    el('option', { value: n, selected: (ajustes().minutosDiarios ?? 15) === n }, n ? `${n} minutos` : 'Sin límite')));
+  const tiempo = el('section.tarjeta',
+    el('h2', {}, '⏰ Tiempo de juego'),
+    el('p.ayuda', {}, 'Al llegar al límite, termina la sesión que esté haciendo y las estrellitas «se van a dormir» hasta mañana.'),
+    el('label.ajuste', {}, 'Límite al día ', selectorMinutos),
+    textoHoy,
+    boton('Dar 10 minutos más hoy', async () => { await darMasTiempo(10); pintarHoy(); }, { clase: 'normal' }));
+
+  // --- Lo que más cuesta
+  const dificiles = masDificiles(regs);
+  const cuesta = el('section.tarjeta',
+    el('h2', {}, 'Lo que más cuesta'),
+    dificiles.length
+      ? el('ul.lista-dificiles', {}, ...dificiles.map((r) => {
+          const confusiones = Object.entries(r.confusiones || {}).sort((x, y) => y[1] - x[1]).slice(0, 3)
+            .map(([id]) => textoItem(r.asignatura, id));
+          return el('li', {},
+            el('span.item-dificil', {}, textoItem(r.asignatura, r.item)),
+            el('span', {}, `${porId.get(r.asignatura)?.titulo || r.asignatura} · ${r.fallos} fallos de ${r.aciertos + r.fallos}` +
+              (confusiones.length ? ` · lo confunde con ${confusiones.join(', ')}` : '')));
+        }))
+      : el('p.ayuda', {}, 'Todavía no hay datos suficientes.'));
+
+  // --- Ajustes
+  const aj = ajustes();
+  const casilla = (clave, texto) => el('label.ajuste', {},
+    el('input', { type: 'checkbox', checked: aj[clave], onchange: (e) => guardarAjustes({ [clave]: e.target.checked }) }),
+    texto);
+  const deslizador = (clave, texto, min, max, paso) => el('label.ajuste', {}, texto,
+    el('input', { type: 'range', min, max, step: paso, value: aj[clave], onchange: (e) => guardarAjustes({ [clave]: Number(e.target.value) }) }));
+  const selectorPreguntas = el('select', { onchange: (e) => guardarAjustes({ preguntasPorSesion: Number(e.target.value) }) },
+    ...[3, 5, 8, 10].map((n) => el('option', { value: n, selected: aj.preguntasPorSesion === n }, String(n))));
+  const cursosConContenido = cursos.filter((c) => activas.some((a) => a.curso === c.id));
+  const selectorCurso = el('select', { onchange: (e) => guardarAjustes({ curso: e.target.value }) },
+    ...cursosConContenido.map((c) => el('option', { value: c.id, selected: (aj.curso || cursosConContenido[0]?.id) === c.id }, c.titulo)));
+  // Voces en español de la tablet, de mejor a peor (se cargan de forma asíncrona).
+  const selectorVoz = el('select', { onchange: (e) => guardarAjustes({ vozNombre: e.target.value || null }) });
+  const pintarVoces = () => {
+    selectorVoz.replaceChildren(
+      el('option', { value: '' }, 'Automática (la mejor)'),
+      ...listarVoces('es-ES').map((v) =>
+        el('option', { value: v.voiceURI, selected: ajustes().vozNombre === v.voiceURI }, `${v.name} (${v.lang})`)));
+  };
+  pintarVoces();
+  if ('speechSynthesis' in self) speechSynthesis.addEventListener('voiceschanged', pintarVoces);
+  const ajustesUI = el('section.tarjeta',
+    el('h2', {}, 'Ajustes'),
+    el('label.ajuste', {}, 'Curso ', selectorCurso),
+    casilla('sonidos', 'Efectos de sonido'),
+    casilla('voz', 'Voz'),
+    el('label.ajuste', {}, 'Voz en español ', selectorVoz),
+    deslizador('velocidadVoz', 'Velocidad de la voz del navegador', 0.6, 1.2, 0.05),
+    deslizador('volumen', 'Volumen', 0, 1, 0.1),
+    el('label.ajuste', {}, 'Preguntas por sesión ', selectorPreguntas),
+    boton('Probar voz', () => decir('¡Hola! ¿A qué jugamos?'), { clase: 'normal' }));
+
+  // --- Frases para grabar
+  const frases = todasLasFrases(asignaturas, comun, JUEGOS);
+  const listaFrases = el('ol.lista-frases');
+  const detalles = el('details.tarjeta', {
+    ontoggle: async (e) => {
+      if (!e.target.open || listaFrases.childElementCount) return;
+      for (const f of frases) {
+        const marca = el('span.marca', {}, '…');
+        listaFrases.append(el('li', {},
+          marca,
+          el('code', {}, `${f.id}.mp3`),
+          el('span', {}, ` ${f.texto} `),
+          el('small', {}, `(${f.origen})`),
+          boton('▶️', () => decir(f.texto, { idioma: f.idioma }), { clase: 'mini', etiqueta: 'Escuchar' })));
+        hayGrabacion(f.id).then((si) => (marca.textContent = si ? '✅' : '⬜'));
+      }
+    },
+  },
+  el('summary', {}, el('h2', {}, `Frases para grabar (${frases.length})`)),
+  el('p.ayuda', {}, '✅ = ya hay grabación en /audio. ⬜ = se usa la voz del navegador. Ver docs/GRABAR-AUDIO.md.'),
+  listaFrases);
+
+  // --- Copia de seguridad
+  const entradaArchivo = el('input', {
+    type: 'file', accept: 'application/json,.json', hidden: true,
+    onchange: async (e) => {
+      const archivo = e.target.files[0];
+      if (!archivo) return;
+      try {
+        const r = await importar(JSON.parse(await archivo.text()));
+        alert(`Copia importada: ${r.progreso} ítems de progreso` + (r.imagenes != null ? ` y ${r.imagenes} imágenes.` : '.'));
+        recargar();
+      } catch (err) {
+        alert(`No se pudo importar: ${err.message}`);
+      }
+    },
+  });
+  const copia = el('section.tarjeta',
+    el('h2', {}, 'Copia de seguridad'),
+    el('p.ayuda', {}, 'Los datos y las imágenes solo se guardan en esta tablet. Exporta una copia de vez en cuando (incluye las imágenes).'),
+    el('div.acciones-familia',
+      boton('Exportar copia', () => descargarCopia(), { clase: 'normal' }),
+      boton('Importar copia', () => entradaArchivo.click(), { clase: 'normal' }),
+      boton('Borrar progreso', async () => {
+        if (!confirm('¿Borrar todo el progreso, las estrellas y el avatar? Los ajustes y las imágenes se conservan.')) return;
+        if (!confirm('Esta acción no se puede deshacer. ¿Seguro?')) return;
+        await borrarTodo();
+        recargar();
+      }, { clase: 'normal peligro' })),
+    entradaArchivo);
+
+  const imagenes = el('section.tarjeta',
+    el('h2', {}, '🖼️ Mis imágenes'),
+    el('p.ayuda', {}, 'Sube desde la tablet los dibujos que le gustan: se recortan, se optimizan y se usan en los juegos. Se quedan solo en esta tablet.'),
+    boton('Abrir mis imágenes', abrirImagenes, { clase: 'normal verde' }));
+
+  const prueba = await seccionModoPrueba({ recargar, irDormir });
+
+  const preparadas = asignaturas.filter((a) => !esActiva(a));
+  const pendientes = preparadas.length
+    ? el('section.tarjeta', el('h2', {}, 'Asignaturas preparadas (aún ocultas)'),
+        el('p.ayuda', {}, preparadas.map((a) => a.titulo).join(' · ')))
+    : null;
+
+  raiz.replaceChildren(el('div.pantalla.familia',
+    el('header.barra', boton('🏠', volver, { clase: 'redondo', etiqueta: 'Inicio' }), el('h1', {}, 'Familia')),
+    el('main.familia-cuerpo', enPrueba() ? prueba : null, avisoCopia, imagenes, tiempo, progreso, cuesta, ajustesUI, detalles, copia,
+      enPrueba() ? null : prueba, pendientes)));
+}

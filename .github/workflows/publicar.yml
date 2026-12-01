@@ -1,0 +1,60 @@
+# Publica Estrellitas en GitHub Pages cada vez que se sube algo a la rama main.
+# Antes de publicar comprueba el contenido, pasa las pruebas y prueba la app en un navegador:
+# si algo falla, NO se publica y la tablet sigue con la última versión buena.
+name: Publicar en GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # permite publicar a mano desde la pestaña Actions
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  preparar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Comprobar contenido y código
+        run: node tools/comprobar.mjs
+      - name: Pruebas
+        run: node tools/pruebas.mjs
+      - name: Preparar carpeta de publicación
+        run: node tools/preparar-publicacion.mjs _site
+      - name: Instalar navegador de pruebas
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Probar la app en el navegador (si falla, no se publica)
+        run: node tools/prueba-navegador.mjs _site
+      - name: Guardar capturas si la prueba falla
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas-del-fallo
+          path: fallo-*.png
+          if-no-files-found: ignore
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  publicar:
+    needs: preparar
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - id: despliegue
+        uses: actions/deploy-pages@v4

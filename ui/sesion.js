@@ -1,0 +1,128 @@
+// Ejecuta una sesión corta (unas 5 preguntas): barra superior, juego y pantalla final.
+import { el, boton, esperar, azar } from './dom.js';
+import { juegosDe, juegoPorId } from '../games/indice.js';
+import { decir, callar } from '../core/audio.js';
+import { sonar } from '../core/sonidos.js';
+import { registrar, mapa, idRegistro } from '../core/progreso.js';
+import { nivelDe, actualizarNivel } from '../core/dificultad.js';
+import { sumarEstrellas, estrellas, alCambiarEstrellas } from '../core/tienda.js';
+
+/**
+ * plan: [{ asignatura, item }] (los de una misma asignatura, seguidos)
+ * Devuelve { resultados, ganadas, completa }
+ */
+export async function ejecutarSesion(raiz, { plan, juegoId, comun, alSalir, presentacion }) {
+  const control = new AbortController();
+  const senal = control.signal;
+
+  const puntos = plan.map(() => el('span.punto'));
+  const contador = el('span.contador-estrellas', {}, '⭐ ', el('b', {}, String(await estrellas())));
+  const quitarOyente = alCambiarEstrellas((n) => (contador.querySelector('b').textContent = n));
+  const salir = boton('🏠', () => {
+    control.abort();
+    callar();
+    alSalir();
+  }, { clase: 'redondo', etiqueta: 'Inicio' });
+
+  const zona = el('main.zona-juego');
+  raiz.replaceChildren(el('div.pantalla.sesion',
+    el('header.barra', salir, el('div.puntos', puntos), contador),
+    zona));
+
+  const resultados = [];
+  let ganadas = 0;
+  puntos[0]?.classList.add('actual');
+
+  const alResultado = (r) => {
+    const i = resultados.length;
+    resultados.push(r);
+    const p = puntos[i];
+    p.classList.remove('actual');
+    p.classList.add(r.acierto ? 'estrella' : 'hecho');
+    puntos[i + 1]?.classList.add('actual');
+    const { asignatura, item } = plan[i];
+    registrar({ asignatura: asignatura.id, item: item.id, acierto: r.acierto, confusiones: r.confusiones })
+      .catch((e) => console.error('No se pudo guardar el progreso', e));
+    if (r.acierto) {
+      ganadas++;
+      sumarEstrellas(1);
+      sonar('estrella');
+      estrellaVoladora(zona, contador);
+    }
+  };
+
+  try {
+    const regs = await mapa();
+    if (presentacion?.texto) await decir(presentacion.texto, { idioma: presentacion.idioma });
+    // Jugar por grupos de la misma asignatura.
+    let i = 0;
+    while (i < plan.length && !senal.aborted) {
+      const asignatura = plan[i].asignatura;
+      let j = i;
+      while (j < plan.length && plan[j].asignatura === asignatura) j++;
+      const juego = (juegoId && juegoPorId(juegoId)) || juegosDe(asignatura)[0];
+      if (!juego) {
+        i = j;
+        continue;
+      }
+      // Lo que suele confundir cada ítem, de más a menos veces (solo lectura para el juego).
+      const confusionesDe = (itemId) => {
+        const reg = regs.get(idRegistro(asignatura.id, itemId));
+        return Object.entries(reg?.confusiones || {}).sort((a, b) => b[1] - a[1]).map(([id]) => id);
+      };
+      const resultadosGrupo = await juego.jugar({
+        contenedor: zona,
+        asignatura,
+        items: plan.slice(i, j).map((p) => p.item),
+        comun,
+        decir,
+        callar,
+        sonar,
+        senal,
+        alResultado,
+        opciones: await nivelDe(asignatura.id),
+        confusionesDe,
+      });
+      if (!senal.aborted) await actualizarNivel(asignatura.id, resultadosGrupo || []);
+      i = j;
+    }
+  } finally {
+    quitarOyente();
+  }
+  return { resultados, ganadas, completa: !senal.aborted && resultados.length === plan.length };
+}
+
+function estrellaVoladora(zona, destino) {
+  const estrella = el('div.estrella-vuela', {}, '⭐');
+  const z = zona.getBoundingClientRect();
+  const d = destino.getBoundingClientRect();
+  estrella.style.left = `${z.left + z.width / 2}px`;
+  estrella.style.top = `${z.top + z.height / 2}px`;
+  estrella.style.setProperty('--dx', `${d.left + d.width / 2 - (z.left + z.width / 2)}px`);
+  estrella.style.setProperty('--dy', `${d.top + d.height / 2 - (z.top + z.height / 2)}px`);
+  document.body.append(estrella);
+  estrella.addEventListener('animationend', () => estrella.remove());
+  setTimeout(() => estrella.remove(), 2000);
+}
+
+/** Pantalla de final de sesión: celebra lo conseguido. */
+export async function pantallaFin(raiz, { ganadas, avatarSVG, favorito, comun, otraVez, inicio }) {
+  const estrellasGanadas = el('div.ganadas');
+  raiz.replaceChildren(el('div.pantalla.fin',
+    el('div.fin-premio',
+      el('div.avatar-grande.salta', { html: avatarSVG }),
+      // Si hay dibujos favoritos, uno aparece como premio junto al avatar.
+      favorito ? el('div.favorito-premio.salta', el('img', { src: favorito, alt: '' })) : null),
+    estrellasGanadas,
+    el('div.acciones',
+      otraVez ? boton('🔁', otraVez, { clase: 'grande verde', etiqueta: 'Otra vez' }) : null,
+      boton('🏠', inicio, { clase: 'grande', etiqueta: 'Inicio' }))));
+  sonar('fin');
+  decir(azar(comun.fin));
+  for (let i = 0; i < ganadas; i++) {
+    await esperar(220);
+    estrellasGanadas.append(el('span.estrella-fin', {}, '⭐'));
+    sonar('toque');
+  }
+  if (!ganadas) estrellasGanadas.append(el('span.estrella-fin', {}, '😊'));
+}

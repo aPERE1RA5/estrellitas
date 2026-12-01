@@ -1,0 +1,31 @@
+{
+  "bienvenida": "¡Hola! ¿A qué jugamos?",
+  "repaso": "¡Vamos a repasar!",
+  "acierto": [
+    "¡Muy bien!",
+    "¡Genial!",
+    "¡Bravo!",
+    "¡Fenomenal!",
+    "¡Lo has conseguido!"
+  ],
+  "aciertoTarde": [
+    "¡Eso es!",
+    "¡Bien!"
+  ],
+  "casi": [
+    "Casi. Prueba otra vez.",
+    "¡Uy, casi! Prueba otra vez."
+  ],
+  "fin": [
+    "¡Qué bien lo has hecho!",
+    "¡Has terminado! ¡Muy bien!"
+  ],
+  "tienda": "¡Elige cómo quieres ser!",
+  "faltanEstrellas": "Necesitas más estrellas. ¡Sigue jugando!",
+  "comprado": "¡Ya es tuyo!",
+  "pista": [
+    "Mira, ¡es la que brilla!",
+    "Fíjate en la que brilla."
+  ],
+  "dormir": "¡Las estrellitas se van a dormir! Mañana jugamos más."
+}

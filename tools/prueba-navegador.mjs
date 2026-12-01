@@ -281,10 +281,16 @@ await paso('canjear premio: con estrellas, el regalo lleva a la tienda y se desb
 
 await paso('voz encendida de nuevo', () => conVoz(true));
 
-await paso('el repaso inteligente funciona', async () => {
-  await p.click('[aria-label="Repaso inteligente"]');
-  await responderPregunta();
-  await p.click('[aria-label="Inicio"]');
+await paso('el repaso inteligente funciona (con el juego que le toque: elegir, contar o memoria)', async () => {
+  const vistos = new Set();
+  for (let vez = 0; vez < 6; vez++) {
+    await p.click('[aria-label="Repaso inteligente"]');
+    await p.waitForSelector('.opcion, .juego-contar, .tablero', { timeout: 20000 });
+    vistos.add((await p.$('.juego-contar')) ? 'contar' : (await p.$('.tablero')) ? 'memoria' : 'elegir');
+    await p.click('[aria-label="Inicio"]');
+    await p.waitForSelector('.inicio');
+  }
+  console.log(`   (en 6 repasos salieron: ${[...vistos].join(', ')})`);
 });
 
 await paso('la tienda del avatar se abre y cambia de pestaña', async () => {

@@ -112,10 +112,16 @@ y crea la carpeta `content/<id>/`. El curso actual se elige en Familia → Ajust
 Hoy: estrellas (acertar a la primera) que se gastan en el avatar. Cualquier sistema nuevo debe
 premiar **aprender** (dominar un tema, practicar), nunca castigar, y no depender de la velocidad.
 
+Decidido por la familia (pendiente de hacer):
+- **Colección** (aprobada): álbum de animales, objetos y personajes **originales** que se consiguen
+  al dominar temas o al practicar. Se mantiene el avatar con estrellas.
+- **Mapa de aventura**: explicado a la familia, pendiente de que confirme.
+
 ## Recordatorios para la familia (recuérdaselos mientras sigan pendientes)
 
 - [ ] **Publicar**: pasar los cambios a `main` (pull request) y activar GitHub Pages
       (Settings → Pages → Source: «GitHub Actions»). Hasta entonces no está en la tablet.
 - [ ] Decir la **marca y el modelo de la tablet y del lápiz** (para el juego de trazar).
 - [ ] Enviar **fotos del orden de trazado de las letras** que usan en su clase.
-- [ ] Decidir el sistema de **recompensas** propuesto (álbum de colección y mapa de aventura).
+- [x] Colección de animales y objetos: aprobada.
+- [ ] Confirmar el **mapa de aventura** (ya explicado).

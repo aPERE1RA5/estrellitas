@@ -259,7 +259,7 @@ De guardar el progreso, dar las estrellas y mostrar la barra de puntos se encarg
 - [ ] Juego **trazar** letras y números con dedo o lápiz (`games/trazar.js`), con el orden de trazo
       de su clase (esperando fotos) y adaptado a su tablet y lápiz (esperando modelo).
 - [ ] **Minilecciones animadas** («Aprende» antes de «Practica»), empezando por números y primeras sumas.
-- [ ] Sistema de **recompensas por aprender**: álbum de colección y mapa de aventura (propuesta pendiente de decidir).
+- [ ] **Colección** de animales y objetos al dominar temas (aprobada) y **mapa de aventura** (pendiente de confirmar).
 - [ ] Contenido de **Infantil 5 años** y **1º de Primaria**.
 - [ ] Juego **contar** arrastrando objetos a una cesta (`games/contar.js`).
 - [ ] Juego **memoria** de parejas (`games/memoria.js`): por ejemplo, letra con dibujo o color con objeto, y parejas con sus dibujos favoritos.

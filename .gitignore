@@ -4,3 +4,4 @@ node_modules/
 .DS_Store
 # Copias de seguridad exportadas desde la app: contienen el progreso, no se suben.
 estrellitas-copia-*.json
+fallo-*.png

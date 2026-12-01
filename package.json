@@ -8,6 +8,8 @@
     "comprobar": "node tools/comprobar.mjs",
     "frases": "node tools/listar-frases.mjs",
     "pruebas": "node tools/pruebas.mjs",
-    "publicacion": "node tools/preparar-publicacion.mjs _site"
+    "publicacion": "node tools/preparar-publicacion.mjs _site",
+    "navegador": "node tools/preparar-publicacion.mjs _site && node tools/prueba-navegador.mjs _site",
+    "todo": "node tools/comprobar.mjs && node tools/pruebas.mjs && node tools/preparar-publicacion.mjs _site && node tools/prueba-navegador.mjs _site"
   }
 }

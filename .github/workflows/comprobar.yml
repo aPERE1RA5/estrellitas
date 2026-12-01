@@ -1,0 +1,39 @@
+# Comprueba cada cambio (en cualquier rama y en los pull requests) sin publicar nada.
+# Así los fallos se ven antes de llegar a main.
+name: Comprobar
+
+on:
+  push:
+    branches-ignore: [main] # main ya se comprueba en el workflow de publicación
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  comprobar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Comprobar contenido y código
+        run: node tools/comprobar.mjs
+      - name: Pruebas
+        run: node tools/pruebas.mjs
+      - name: Preparar carpeta de publicación
+        run: node tools/preparar-publicacion.mjs _site
+      - name: Instalar navegador de pruebas
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Probar la app en el navegador
+        run: node tools/prueba-navegador.mjs _site
+      - name: Guardar capturas si la prueba falla
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas-del-fallo
+          path: fallo-*.png
+          if-no-files-found: ignore

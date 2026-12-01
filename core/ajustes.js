@@ -16,7 +16,9 @@ let actuales = { ...AJUSTES_POR_DEFECTO };
 
 export async function cargarAjustes() {
   const guardados = await bd.leer('estado', 'ajustes');
-  actuales = { ...AJUSTES_POR_DEFECTO, ...(guardados || {}) };
+  // En modo prueba no hay límite de tiempo salvo que el adulto lo ponga (para poder probarlo todo).
+  const porDefecto = bd.MODO_PRUEBA ? { ...AJUSTES_POR_DEFECTO, minutosDiarios: 0 } : AJUSTES_POR_DEFECTO;
+  actuales = { ...porDefecto, ...(guardados || {}) };
   return actuales;
 }
 

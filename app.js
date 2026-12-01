@@ -17,6 +17,7 @@ import { pantallaAvatar } from './ui/avatar.js';
 import { pantallaFamilia, retoAdulto } from './ui/familia.js';
 import { pantallaImagenes } from './ui/imagenes.js';
 import { pantallaDormir } from './ui/dormir.js';
+import { iniciarModoPrueba } from './ui/prueba.js';
 import { cargarTiempo, iniciarContador, agotado } from './core/tiempo.js';
 
 const raiz = document.getElementById('app');
@@ -30,6 +31,7 @@ async function arrancar() {
   pedirPersistencia();
   await cargarAjustes();
   await cargarTiempo();
+  await iniciarModoPrueba(); // solo hace algo si un adulto lo activó en Familia
   // El tiempo de juego cuenta en todas las pantallas de la niña, no en las de adultos.
   iniciarContador(() => !raiz.querySelector('.familia, .reto, .bienvenida, .dormir'));
   [asignaturas, cursos, comun] = await Promise.all([
@@ -89,6 +91,7 @@ function irFamilia() {
     comun,
     volver: irInicio,
     recargar: () => location.reload(),
+    irDormir,
     abrirImagenes: () => pantallaImagenes(raiz, { asignaturas, volver: irFamilia }),
   });
 }

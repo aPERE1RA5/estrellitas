@@ -54,6 +54,28 @@ y viajan dentro de la copia de seguridad. «Borrar progreso» no las borra.
 Aun así, ten en cuenta que usar imágenes de personajes con derechos de autor solo está cubierto,
 como mucho, para un uso estrictamente privado en casa: no las compartas ni las publiques.
 
+## Modo prueba (para revisar la app tú)
+
+Familia → **Entrar en modo prueba**. La app se reinicia con una franja amarilla «🧪 Prueba» abajo a la izquierda.
+
+- Usa **datos aparte**: puedes jugar, comprar en la tienda, subir imágenes o cambiar ajustes
+  sin tocar nada de tu hija. Al salir, todo vuelve a estar como lo dejó ella.
+- Botón **📝** en cualquier pantalla: escribe lo que has visto (un fallo, algo confuso, una idea).
+  Se guarda con la pantalla y la pregunta en la que estabas. **Los errores técnicos se apuntan solos.**
+- En Familia (con el modo activo): **marcar la respuesta correcta** para ir rápido, **darte 50 ⭐**,
+  ver la **pantalla de «a dormir»**, **adelantar un día** (para probar el repaso espaciado),
+  **copiar las notas** para pegárselas a Claude, empezar de cero o salir.
+- En modo prueba no hay límite de tiempo, salvo que lo pongas para probarlo.
+
+Qué conviene revisar en la tablet:
+1. ¿Se oye bien la voz? Prueba varias en Ajustes → «Voz en español».
+2. ¿Los botones se tocan bien con el dedo y no hay nada demasiado pequeño, en horizontal y en vertical?
+3. ¿Se entienden las preguntas solo de oído, sin leer?
+4. ¿Las palabras y los dibujos de ejemplo son los que usaríais vosotros?
+5. Falla a propósito: ¿la ayuda es clara y amable?
+6. Sube una foto de un dibujo en «Mis imágenes»: ¿queda bien recortada y con el papel blanco?
+7. Pon un límite de 10 minutos y comprueba que el final es tranquilo.
+
 ## Ejecutar en local
 
 Hace falta un servidor web estático, porque los módulos ES no funcionan abriendo el archivo con doble clic:

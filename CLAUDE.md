@@ -73,8 +73,9 @@ games/indice.js                  interfaz común de los juegos y registro
 games/<juego>.js                 un juego (elegir = hecho; trazar, contar, memoria = pendientes)
 core/                            lógica sin interfaz: db, progreso, repaso, planificador, audio,
                                  sonidos, ajustes, avatar, tienda, imagenes, copia, frases, contenido,
-                                 dificultad (opciones adaptativas), tiempo (límite diario)
-ui/                              pantallas: inicio, sesion, avatar, familia, imagenes, recortar, dormir, visual, dom
+                                 dificultad (opciones adaptativas), tiempo (límite diario),
+                                 modo-prueba (datos aparte, notas y herramientas para el adulto)
+ui/                              pantallas: inicio, sesion, avatar, familia, imagenes, recortar, dormir, prueba, visual, dom
 tools/                           comprobar, pruebas, prueba-navegador, preparar-publicacion, listar-frases
 ```
 
@@ -99,6 +100,12 @@ npm run todo     # comprobar contenido + pruebas + prueba en navegador real
 - Commits pequeños y claros, en español.
 
 ## Recetas
+
+### «Te pego notas del modo prueba»
+La familia prueba la app en la tablet en **modo prueba** (Familia → Entrar en modo prueba: base de datos
+aparte `estrellitas-prueba`) y copia sus notas: cada una lleva pantalla, pregunta, tamaño y versión.
+Trata cada nota como un informe de fallo o una sugerencia: reprodúcela, corrígela, añade su caso a
+`tools/prueba-navegador.mjs` si es un fallo, y responde nota por nota qué se ha hecho.
 
 ### «Te paso fotos de su libro / un concepto nuevo»
 1. Lee la foto y decide **curso y asignatura**. Si no existe la asignatura, créala (receta siguiente).

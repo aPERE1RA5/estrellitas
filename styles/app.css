@@ -339,6 +339,28 @@ details.tarjeta summary { cursor: pointer; min-height: 48px; }
 @keyframes respirar { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
 @keyframes flotar { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 
+/* ---------- Modo prueba (solo adultos) ---------- */
+.franja-prueba {
+  position: fixed; left: 12px; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 15;
+  display: flex; align-items: center; gap: 8px; padding: 4px 4px 4px 14px;
+  background: repeating-linear-gradient(45deg, #fff1a8, #fff1a8 10px, #ffe57a 10px, #ffe57a 20px);
+  border-radius: 999px; box-shadow: var(--sombra); font-weight: 800; font-size: 15px;
+}
+.franja-prueba .redondo { width: 64px; height: 64px; font-size: 28px; }
+.ver-respuesta .opcion[data-respuesta] { outline: 5px dashed var(--verde); outline-offset: -12px; }
+.modo-prueba .pantalla { padding-bottom: 92px; } /* que la franja no tape nada */
+.tarjeta.prueba-activa { box-shadow: 0 0 0 3px #ffe57a, var(--sombra); grid-column: 1 / -1; }
+.dialogo-nota {
+  position: fixed; inset: 0; z-index: 30; background: rgba(43, 37, 64, 0.6);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+  -webkit-user-select: text; user-select: text;
+}
+.dialogo-nota .tarjeta { width: min(100%, 560px); display: flex; flex-direction: column; gap: 10px; }
+.nota-texto { width: 100%; font: inherit; font-size: 18px; padding: 10px; border-radius: 12px; border: 2px solid #d9d3ee; }
+.lista-notas { padding-left: 22px; margin: 6px 0 12px; }
+.lista-notas li { padding: 4px 0; }
+.lista-notas small { color: var(--suave); }
+
 /* ---------- Mis imágenes ---------- */
 .familia-cuerpo.una-columna { grid-template-columns: 1fr; }
 .rejilla-imagenes { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 14px; margin-top: 12px; }

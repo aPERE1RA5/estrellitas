@@ -10,6 +10,8 @@ import { todasLasFrases } from '../core/frases.js';
 import { decir, hayGrabacion, listarVoces } from '../core/audio.js';
 import { esActiva } from '../core/contenido.js';
 import { JUEGOS } from '../games/indice.js';
+import { seccionModoPrueba } from './prueba.js';
+import { enPrueba } from '../core/modo-prueba.js';
 
 /** Reto para adultos: una multiplicación con teclado numérico. */
 export function retoAdulto(raiz, { superado, volver }) {
@@ -41,7 +43,7 @@ export function retoAdulto(raiz, { superado, volver }) {
       el('div.teclado', teclas))));
 }
 
-export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, volver, recargar, abrirImagenes }) {
+export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, volver, recargar, irDormir, abrirImagenes }) {
   const [regs, nivelesAsig, diasCopia] = await Promise.all([mapa(), niveles(), diasDesdeUltimaCopia()]);
   const activas = asignaturas.filter(esActiva);
   const porId = new Map(asignaturas.map((a) => [a.id, a]));
@@ -203,6 +205,8 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
     el('p.ayuda', {}, 'Sube desde la tablet los dibujos que le gustan: se recortan, se optimizan y se usan en los juegos. Se quedan solo en esta tablet.'),
     boton('Abrir mis imágenes', abrirImagenes, { clase: 'normal verde' }));
 
+  const prueba = await seccionModoPrueba({ recargar, irDormir });
+
   const preparadas = asignaturas.filter((a) => !esActiva(a));
   const pendientes = preparadas.length
     ? el('section.tarjeta', el('h2', {}, 'Asignaturas preparadas (aún ocultas)'),
@@ -211,5 +215,6 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
 
   raiz.replaceChildren(el('div.pantalla.familia',
     el('header.barra', boton('🏠', volver, { clase: 'redondo', etiqueta: 'Inicio' }), el('h1', {}, 'Familia')),
-    el('main.familia-cuerpo', avisoCopia, imagenes, tiempo, progreso, cuesta, ajustesUI, detalles, copia, pendientes)));
+    el('main.familia-cuerpo', enPrueba() ? prueba : null, avisoCopia, imagenes, tiempo, progreso, cuesta, ajustesUI, detalles, copia,
+      enPrueba() ? null : prueba, pendientes)));
 }

@@ -3,7 +3,21 @@
 // Si IndexedDB no está disponible (p. ej. navegación privada), se usa memoria
 // para que la app siga funcionando, aunque sin guardar entre sesiones.
 
-const NOMBRE_BD = 'estrellitas';
+// Modo prueba (para adultos): usa una base de datos APARTE, así se puede probar todo
+// sin tocar el progreso, las estrellas ni las imágenes de la niña. Se activa desde Familia
+// y se recuerda en este navegador (localStorage) hasta que se desactiva.
+export const CLAVE_MODO_PRUEBA = 'estrellitas-modo-prueba';
+export const MODO_PRUEBA = (() => {
+  try {
+    return localStorage.getItem(CLAVE_MODO_PRUEBA) === '1';
+  } catch {
+    return false;
+  }
+})();
+
+export const NOMBRE_BD_REAL = 'estrellitas';
+export const NOMBRE_BD_PRUEBA = 'estrellitas-prueba';
+const NOMBRE_BD = MODO_PRUEBA ? NOMBRE_BD_PRUEBA : NOMBRE_BD_REAL;
 const VERSION_BD = 2; // 2: almacén de imágenes
 
 // Almacenes:
@@ -104,6 +118,13 @@ export async function vaciar(nombre) {
   const a = await almacen(nombre, 'readwrite');
   if (!a) return memoria[nombre].clear();
   await aPromesa(a.clear());
+}
+
+/** Cierra la conexión (necesario antes de borrar la base de datos entera). */
+export async function cerrar() {
+  const bd = await promesaBD;
+  bd?.close();
+  promesaBD = null;
 }
 
 /** Pide al navegador que no borre los datos si falta espacio. */

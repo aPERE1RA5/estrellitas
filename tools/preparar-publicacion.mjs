@@ -23,7 +23,7 @@ for (const id of audios) await cp(path.join(RAIZ, 'audio', `${id}.mp3`), path.jo
 await writeFile(path.join(destino, 'audio', 'indice.json'), JSON.stringify({ archivos: audios }) + '\n');
 
 const version = (process.env.GITHUB_SHA || '').slice(0, 8) || new Date().toISOString().replace(/\D/g, '').slice(0, 14);
-const enCache = archivos.filter((f) => f !== 'sw.js');
+const enCache = [...archivos.filter((f) => f !== 'sw.js'), 'version.json'];
 const rutaSW = path.join(destino, 'sw.js');
 let sw = await readFile(rutaSW, 'utf8');
 sw = sw
@@ -31,5 +31,7 @@ sw = sw
   .replace(/const ARCHIVOS = \[\];/, `const ARCHIVOS = ${JSON.stringify(enCache, null, 2)};`);
 if (!sw.includes(version)) throw new Error('No se pudo escribir la versión en sw.js');
 await writeFile(rutaSW, sw);
+// La versión también se puede consultar desde la app (se ve en las notas del modo prueba).
+await writeFile(path.join(destino, 'version.json'), JSON.stringify({ version }) + '\n');
 
 console.log(`✔ ${archivos.length} archivos y ${audios.length} grabaciones en ${destino} (versión ${version}).`);

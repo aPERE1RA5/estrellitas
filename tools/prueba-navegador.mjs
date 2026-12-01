@@ -62,7 +62,8 @@ async function paso(nombre, fn) {
     console.log('✔', nombre);
   } catch (e) {
     fallos++;
-    console.log('✖', nombre, '\n   ', e.message.split('\n')[0]);
+    const esperando = e.message.split('\n').find((l) => l.includes('waiting for'));
+    console.log('✖', nombre, '\n   ', e.message.split('\n')[0], esperando ? `\n    ${esperando.trim()}` : '');
     await p.screenshot({ path: path.join(RAIZ, `fallo-${fallos}.png`) }).catch(() => {});
     // Volver al inicio para que el siguiente paso empiece limpio.
     await p.goto(`${URL_APP}?sw`).catch(() => {});
@@ -193,6 +194,43 @@ await paso('la copia de seguridad incluye progreso e imágenes', async () => {
   const copia = JSON.parse(await readFile(await descarga.path(), 'utf8'));
   comprobar(copia.progreso.length > 0 && copia.imagenes.length === 1, 'copia incompleta');
   await p.click('[aria-label="Inicio"]');
+});
+
+await paso('modo prueba: datos aparte, notas y salida sin tocar los datos reales', async () => {
+  const contar = (nombreBD) => p.evaluate((n) => new Promise((r) => {
+    const q = indexedDB.open(n);
+    q.onsuccess = () => {
+      const bd = q.result;
+      if (!bd.objectStoreNames.contains('progreso')) { bd.close(); return r(0); }
+      const g = bd.transaction('progreso').objectStore('progreso').count();
+      g.onsuccess = () => { bd.close(); r(g.result); };
+    };
+  }), nombreBD);
+  await p.waitForSelector('.inicio'); // el paso anterior termina volviendo al inicio
+  await entrarFamilia();
+  const realesAntes = await contar('estrellitas');
+  await p.click('text=Entrar en modo prueba');
+  await p.waitForSelector('.empezar');
+  await p.click('.empezar');
+  await p.waitForSelector('.franja-prueba');
+  // Jugar una pregunta en modo prueba
+  await p.click(`[aria-label="${asignaturas[0]}"]`);
+  if (await p.$('.elegir-juego')) await p.click('.elegir-juego .baldosa >> nth=0');
+  await responderPregunta();
+  // Apuntar una nota
+  await p.click('[aria-label="Anotar"]');
+  await p.fill('.dialogo-nota textarea', 'Nota de prueba automática');
+  await p.click('text=Guardar nota');
+  await p.click('[aria-label="Inicio"]');
+  comprobar(await contar('estrellitas') === realesAntes, 'el modo prueba ha cambiado los datos reales');
+  comprobar(await contar('estrellitas-prueba') >= 1, 'el modo prueba no guarda su propio progreso');
+  await entrarFamilia();
+  comprobar(await p.$('.lista-notas >> text=Nota de prueba automática'), 'la nota no aparece en Familia');
+  await p.click('text=Salir del modo prueba');
+  await p.waitForSelector('.empezar');
+  await p.click('.empezar');
+  await p.waitForSelector('.baldosa');
+  comprobar(!(await p.$('.franja-prueba')), 'sigue la franja de prueba tras salir');
 });
 
 await paso('límite diario: al acabarse el tiempo «se van a dormir» y un adulto puede dar más', async () => {

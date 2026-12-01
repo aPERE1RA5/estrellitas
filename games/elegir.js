@@ -167,6 +167,7 @@ async function pregunta(ctx, item) {
   const pantalla = el('div.juego-elegir',
     el('div.enunciado', estimulo ? el('div.estimulo', crearVisual(estimulo)) : null, altavoz),
     zonaOpciones);
+  pantalla.dataset.frase = frase; // para las notas del modo prueba
   contenedor.replaceChildren(pantalla);
 
   const explicacion = modo.explicar ? rellenar(modo.explicar, { ...item, ejemplo }) : azar(comun.pista || comun.casi);

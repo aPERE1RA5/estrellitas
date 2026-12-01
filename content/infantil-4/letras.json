@@ -10,8 +10,9 @@
   "idioma": "es-ES",
   "juegos": [
     "elegir",
+    "globos",
     "memoria",
-    "trazar"
+    "clasificar"
   ],
   "presentacion": "¡Vamos a jugar con las letras!",
   "elegir": {
@@ -42,6 +43,20 @@
   "memoria": {
     "a": "texto",
     "b": "ejemplo.emoji"
+  },
+  "clasificar": {
+    "caja": "texto",
+    "objeto": "ejemplo.emoji",
+    "decir": "Mete cada dibujo en la caja de su letra."
+  },
+  "globos": {
+    "modos": [
+      {
+        "id": "letra",
+        "decir": "¡Revienta los globos de la {decir}!",
+        "globo": "texto"
+      }
+    ]
   },
   "items": [
     {

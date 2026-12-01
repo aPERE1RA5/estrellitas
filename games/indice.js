@@ -7,7 +7,8 @@
 //     admite(asignatura) {...}, // ¿tiene la asignatura lo que este juego necesita?
 //     async jugar(ctx) {...},   // juega y devuelve los resultados por ítem
 //     frases(asignatura) {...}, // (opcional) frases que dirá, para la lista de grabaciones
-//     itemsValidos(asignatura) {...}, // (opcional) ítems con los que puede jugar (si no, todos)
+//     itemsValidos(asignatura, { opciones }) {...}, // (opcional) ítems con los que puede jugar (si no, todos);
+//                                    `opciones` es el nivel de dificultad (2 a 4) por si filtra por dificultad
 //     admiteItems(asignatura, items) {...}, // (opcional) ¿sirve para estos ítems? (repaso mezclado)
 //     unicos: true, maxItems: 6,  // (opcional) cada ítem una sola vez y como máximo 6 por sesión
 //   }
@@ -30,8 +31,13 @@ import elegir from './elegir.js';
 import trazar from './trazar.js';
 import contar from './contar.js';
 import memoria from './memoria.js';
+import laberinto from './laberinto.js';
+import unirPuntos from './unir-puntos.js';
+import clasificar from './clasificar.js';
+import palabras from './palabras.js';
+import globos from './globos.js';
 
-export const JUEGOS = [elegir, trazar, contar, memoria];
+export const JUEGOS = [elegir, globos, contar, memoria, clasificar, trazar, laberinto, unirPuntos, palabras];
 
 export const juegoPorId = (id) => JUEGOS.find((j) => j.id === id);
 

@@ -40,5 +40,9 @@
     "¡Qué bien!"
   ],
   "memoriaCasi": "No son iguales. ¡Sigue buscando!",
-  "creado": "¡Ya tienes tu personaje! ¡A jugar!"
+  "creado": "¡Ya tienes tu personaje! ¡A jugar!",
+  "puntosIntro": "Une los puntos en orden.",
+  "clasificarCasi": "Ahí no va. ¡Prueba en otra caja!",
+  "globosCasi": "Ese no. ¡Busca otro!",
+  "palabrasCasi": "Esa letra no va ahí. ¡Prueba otra!"
 }

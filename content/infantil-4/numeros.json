@@ -10,9 +10,9 @@
   "idioma": "es-ES",
   "juegos": [
     "elegir",
+    "globos",
     "contar",
-    "memoria",
-    "trazar"
+    "memoria"
   ],
   "presentacion": "¡Vamos a jugar con los números!",
   "emojisContar": [
@@ -104,6 +104,20 @@
   "memoria": {
     "a": "texto",
     "b": "cantidad"
+  },
+  "globos": {
+    "modos": [
+      {
+        "id": "numero",
+        "decir": "¡Revienta los globos del {decir}!",
+        "globo": "texto"
+      },
+      {
+        "id": "cantidad",
+        "decir": "¡Revienta los globos del {decir}!",
+        "globo": "cantidad"
+      }
+    ]
   },
   "items": [
     {

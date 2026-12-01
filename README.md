@@ -40,7 +40,16 @@ una tablet. Es una PWA: se instala como una app y funciona sin conexión.
    (llenas = las que tiene). Cuando ya le alcanza, aparece un 🎁 que la lleva a la tienda con el premio ya puesto,
    listo para desbloquear.
 5. Si habéis subido sus dibujos favoritos, salen en los juegos y uno aparece como premio al terminar.
-6. Cuando se acaba el **tiempo de hoy**, la sesión termina con normalidad y las estrellitas
+6. **Animaciones que reaccionan a lo que hace** (ligeras, sin parpadeos bruscos):
+   - Al acertar, **confeti** de estrellas, lazos, corazones, coronas y unicornios sale de la respuesta; en «contar»
+     los objetos de la cesta hacen una ola de saltitos, y en «memoria» las parejas encontradas estallan en confeti.
+   - Su **personaje aparece en la barra** durante la sesión: salta cuando acierta y ladea la cabeza para animarla
+     cuando falla (nunca se enfada). Además respira y parpadea.
+   - Un **destello ✨** donde toca la pantalla, las baldosas del inicio **flotan** suavemente y las pantallas aparecen con fundido.
+   - Al terminar la sesión, su personaje **baila** bajo una lluvia de estrellas; al canjear un premio, confeti.
+   - En Familia → Ajustes se pueden **apagar** («Animaciones y efectos»). También se apagan solas si el sistema
+     de la tablet pide «reducir movimiento».
+7. Cuando se acaba el **tiempo de hoy**, la sesión termina con normalidad y las estrellitas
    «se van a dormir» hasta mañana: una despedida tranquila, no un castigo.
 
 La pantalla **Familia** (👪, arriba a la derecha) está protegida con una multiplicación. Incluye:
@@ -154,6 +163,7 @@ core/                     Lógica sin interfaz
   imagenes.js             Dibujos propios guardados en la tablet (y su uso en los juegos)
   audio.js                Grabaciones /audio/<id>.mp3 o voz del navegador
   sonidos.js              Efectos sintetizados con Web Audio (sin archivos)
+  (ui/efectos.js          Confeti, lluvia de estrellas, destellos: solo transform/opacity y se limpian solos)
   ajustes.js, copia.js, frases.js, contenido.js
 ui/                       Pantallas: inicio, sesión, avatar/tienda, familia, mis imágenes
   recortar.js             Recortador táctil y «aclarar papel»

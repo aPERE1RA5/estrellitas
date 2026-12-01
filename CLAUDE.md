@@ -188,6 +188,18 @@ ilustraciones propias en SVG para sustituir a los emojis (la familia lo prefiere
 
 Descartado: canciones y rimas.
 
+## Animaciones (`ui/efectos.js` y `styles/app.css`)
+
+La familia pidió que la app tenga **animaciones dinámicas** al usarla, ganar e interactuar. Reglas:
+- **Ligeras** (la tablet es modesta): solo `transform`/`opacity`/`translate`/`scale`/`rotate`; tope de partículas;
+  todo se limpia solo. Para animar un elemento desde un juego, usa `mover()` o `ctx.celebrar(elemento)`.
+- **Suaves**: nada que parpadee de golpe (nada de destellos rápidos), ninguna animación de más de unos 4 s.
+- **Nunca castigan**: al fallar el personaje «ladea la cabeza» y la opción se aparta; no hay rojo ni sacudidas fuertes.
+- **Se pueden apagar**: ajuste `animaciones` (Familia) y `prefers-reduced-motion`; cualquier efecto nuevo debe comprobar
+  `hayEfectos()` (JS) y funcionar sin animar (CSS `.sin-animaciones`).
+- No uses `transform` en un contenedor que tenga hijos `position: fixed` (rompe el arrastre de «contar»): usa `translate`,
+  `scale` o `rotate`, y no dejes `animation-fill-mode: forwards` en contenedores.
+
 ## Recordatorios para la familia (recuérdaselos mientras sigan pendientes)
 
 - [x] Publicar: Pages activado y pull request #1 fusionado; la app está en https://apere1ra5.github.io/estrellitas/

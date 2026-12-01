@@ -281,6 +281,43 @@ await paso('canjear premio: con estrellas, el regalo lleva a la tienda y se desb
 
 await paso('voz encendida de nuevo', () => conVoz(true));
 
+await paso('animaciones: destello al tocar, confeti al acertar, se limpian solas y se pueden apagar', async () => {
+  // El resto de la prueba va con «reducir movimiento»; aquí se prueban los efectos de verdad.
+  await p.emulateMedia({ reducedMotion: 'no-preference' });
+  const jugarYAcertar = async () => {
+    await p.click(`[aria-label="${asignaturas[0]}"]`, { force: true });
+    if (await p.$('.elegir-juego')) await p.click('.elegir-juego .baldosa >> nth=0', { force: true });
+    await p.waitForSelector('.opcion');
+    await p.tap('.opcion[data-respuesta]');
+  };
+  try {
+    await p.goto(`${URL_APP}?sw`);
+    await p.click('.empezar', { force: true });
+    await p.waitForSelector('.baldosa');
+    await jugarYAcertar();
+    await p.waitForSelector('.destello', { timeout: 2000 }); // por el toque a la asignatura
+    comprobar(await p.$('.avatar-companero'), 'falta el personaje compañero en la sesión');
+    await p.waitForSelector('.particula', { timeout: 3000 });
+    await p.waitForFunction(() => document.querySelectorAll('.particula').length === 0, null, { timeout: 6000 });
+    // Apagarlas desde Familia: ya no salen partículas.
+    await p.click('[aria-label="Inicio"]');
+    await entrarFamilia();
+    await p.getByLabel('Animaciones y efectos', { exact: false }).setChecked(false);
+    comprobar(await p.evaluate(() => document.body.classList.contains('sin-animaciones')), 'no se apagaron las animaciones');
+    await p.click('[aria-label="Inicio"]');
+    await jugarYAcertar();
+    await p.waitForSelector('.opcion.bien');
+    await p.waitForTimeout(600);
+    comprobar((await p.locator('.particula').count()) === 0, 'salen partículas con las animaciones apagadas');
+    await p.click('[aria-label="Inicio"]');
+    await entrarFamilia();
+    await p.getByLabel('Animaciones y efectos', { exact: false }).setChecked(true);
+    await p.click('[aria-label="Inicio"]');
+  } finally {
+    await p.emulateMedia({ reducedMotion: 'reduce' });
+  }
+});
+
 await paso('el repaso inteligente funciona (con el juego que le toque: elegir, contar o memoria)', async () => {
   const vistos = new Set();
   for (let vez = 0; vez < 6; vez++) {

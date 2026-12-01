@@ -1,0 +1,22 @@
+{
+  "id": "nociones-espaciales",
+  "titulo": "Nociones espaciales",
+  "estado": "preparada",
+  "icono": { "tipo": "emoji", "valor": "↕️" },
+  "color": "#ffb74d",
+  "idioma": "es-ES",
+  "juegos": ["elegir"],
+  "notas": "Pendiente: necesita imágenes de escenas (p. ej. un gato encima / debajo de una mesa). Cada ítem tendrá un campo 'imagen' con la ruta a /content/img/... y un modo con opcion 'imagen'.",
+  "presentacion": "¡Vamos a jugar a arriba y abajo!",
+  "elegir": { "opciones": 2, "modos": [] },
+  "items": [
+    { "id": "arriba", "decir": "arriba" },
+    { "id": "abajo", "decir": "abajo" },
+    { "id": "dentro", "decir": "dentro" },
+    { "id": "fuera", "decir": "fuera" },
+    { "id": "cerca", "decir": "cerca" },
+    { "id": "lejos", "decir": "lejos" },
+    { "id": "delante", "decir": "delante" },
+    { "id": "detras", "decir": "detrás" }
+  ]
+}

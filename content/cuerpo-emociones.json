@@ -1,0 +1,30 @@
+{
+  "id": "cuerpo-emociones",
+  "titulo": "Cuerpo y emociones",
+  "estado": "preparada",
+  "icono": { "tipo": "emoji", "valor": "😊" },
+  "color": "#f06292",
+  "idioma": "es-ES",
+  "juegos": ["elegir", "memoria"],
+  "presentacion": "¡Vamos a jugar con el cuerpo y las caritas!",
+  "elegir": {
+    "opciones": 3,
+    "modos": [
+      { "id": "parte", "decir": "¿Dónde está {parte}?", "opcion": "emoji" },
+      { "id": "carita", "decir": "¿Qué carita está {carita}?", "opcion": "emoji" }
+    ]
+  },
+  "items": [
+    { "id": "ojo", "parte": "el ojo", "decir": "el ojo", "emoji": "👁️" },
+    { "id": "nariz", "parte": "la nariz", "decir": "la nariz", "emoji": "👃" },
+    { "id": "boca", "parte": "la boca", "decir": "la boca", "emoji": "👄" },
+    { "id": "oreja", "parte": "la oreja", "decir": "la oreja", "emoji": "👂" },
+    { "id": "mano", "parte": "la mano", "decir": "la mano", "emoji": "✋" },
+    { "id": "pie", "parte": "el pie", "decir": "el pie", "emoji": "🦶" },
+    { "id": "contenta", "carita": "contenta", "decir": "contenta", "emoji": "😀" },
+    { "id": "triste", "carita": "triste", "decir": "triste", "emoji": "😢" },
+    { "id": "enfadada", "carita": "enfadada", "decir": "enfadada", "emoji": "😠" },
+    { "id": "asustada", "carita": "asustada", "decir": "asustada", "emoji": "😨" },
+    { "id": "sorprendida", "carita": "sorprendida", "decir": "sorprendida", "emoji": "😮" }
+  ]
+}

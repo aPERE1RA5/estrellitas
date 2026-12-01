@@ -1,0 +1,65 @@
+{
+  "id": "letras",
+  "titulo": "Primeras letras",
+  "estado": "activa",
+  "icono": { "tipo": "texto", "valor": "MPS" },
+  "color": "#4fc3f7",
+  "idioma": "es-ES",
+  "juegos": ["elegir", "trazar"],
+  "presentacion": "¡Vamos a jugar con las letras!",
+  "elegir": {
+    "opciones": 3,
+    "modos": [
+      { "id": "donde", "decir": "¿Dónde está la {decir}?", "opcion": "texto" },
+      { "id": "empieza", "decir": "¿Con qué letra empieza {ejemplo.palabra}?", "estimulo": "ejemplo.emoji", "opcion": "texto" },
+      { "id": "que-empieza", "decir": "¿Qué empieza por la {decir}?", "estimulo": "texto", "opcion": "ejemplo.emoji" }
+    ]
+  },
+  "items": [
+    {
+      "id": "m", "texto": "M", "decir": "eme",
+      "ejemplos": [
+        { "emoji": "🐒", "palabra": "mono" },
+        { "emoji": "🍎", "palabra": "manzana" },
+        { "emoji": "🦋", "palabra": "mariposa" },
+        { "emoji": "✋", "palabra": "mano" }
+      ]
+    },
+    {
+      "id": "p", "texto": "P", "decir": "pe",
+      "ejemplos": [
+        { "emoji": "🦆", "palabra": "pato" },
+        { "emoji": "🐶", "palabra": "perro" },
+        { "emoji": "🍐", "palabra": "pera" },
+        { "emoji": "🐟", "palabra": "pez" }
+      ]
+    },
+    {
+      "id": "s", "texto": "S", "decir": "ese",
+      "ejemplos": [
+        { "emoji": "☀️", "palabra": "sol" },
+        { "emoji": "🐸", "palabra": "sapo" },
+        { "emoji": "🍄", "palabra": "seta" },
+        { "emoji": "🐍", "palabra": "serpiente" }
+      ]
+    },
+    {
+      "id": "l", "texto": "L", "decir": "ele",
+      "ejemplos": [
+        { "emoji": "🌙", "palabra": "luna" },
+        { "emoji": "🦁", "palabra": "león" },
+        { "emoji": "🍋", "palabra": "limón" },
+        { "emoji": "✏️", "palabra": "lápiz" }
+      ]
+    },
+    {
+      "id": "t", "texto": "T", "decir": "te",
+      "ejemplos": [
+        { "emoji": "🍅", "palabra": "tomate" },
+        { "emoji": "🐢", "palabra": "tortuga" },
+        { "emoji": "🚂", "palabra": "tren" },
+        { "emoji": "🐯", "palabra": "tigre" }
+      ]
+    }
+  ]
+}

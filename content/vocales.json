@@ -1,0 +1,64 @@
+{
+  "id": "vocales",
+  "titulo": "Vocales",
+  "estado": "activa",
+  "icono": { "tipo": "texto", "valor": "AEI" },
+  "color": "#ff8a65",
+  "idioma": "es-ES",
+  "juegos": ["elegir", "trazar"],
+  "presentacion": "¡Vamos a jugar con las vocales!",
+  "elegir": {
+    "opciones": 3,
+    "modos": [
+      { "id": "donde", "decir": "¿Dónde está la {decir}?", "opcion": "texto" },
+      { "id": "empieza", "decir": "¿Con qué letra empieza {ejemplo.palabra}?", "estimulo": "ejemplo.emoji", "opcion": "texto" },
+      { "id": "que-empieza", "decir": "¿Qué empieza por la {decir}?", "estimulo": "texto", "opcion": "ejemplo.emoji" }
+    ]
+  },
+  "items": [
+    {
+      "id": "a", "texto": "A", "decir": "a",
+      "ejemplos": [
+        { "emoji": "🐝", "palabra": "abeja" },
+        { "emoji": "🌳", "palabra": "árbol" },
+        { "emoji": "✈️", "palabra": "avión" },
+        { "emoji": "🐿️", "palabra": "ardilla" }
+      ]
+    },
+    {
+      "id": "e", "texto": "E", "decir": "e",
+      "ejemplos": [
+        { "emoji": "🐘", "palabra": "elefante" },
+        { "emoji": "⭐", "palabra": "estrella" },
+        { "emoji": "🦔", "palabra": "erizo" },
+        { "emoji": "🧹", "palabra": "escoba" }
+      ]
+    },
+    {
+      "id": "i", "texto": "I", "decir": "i",
+      "ejemplos": [
+        { "emoji": "🏝️", "palabra": "isla" },
+        { "emoji": "🧲", "palabra": "imán" },
+        { "emoji": "🦎", "palabra": "iguana" },
+        { "emoji": "⛪", "palabra": "iglesia" }
+      ]
+    },
+    {
+      "id": "o", "texto": "O", "decir": "o",
+      "ejemplos": [
+        { "emoji": "🐻", "palabra": "oso" },
+        { "emoji": "🐑", "palabra": "oveja" },
+        { "emoji": "👂", "palabra": "oreja" },
+        { "emoji": "🌊", "palabra": "ola" }
+      ]
+    },
+    {
+      "id": "u", "texto": "U", "decir": "u",
+      "ejemplos": [
+        { "emoji": "🍇", "palabra": "uvas" },
+        { "emoji": "🦄", "palabra": "unicornio" },
+        { "emoji": "1️⃣", "palabra": "uno" }
+      ]
+    }
+  ]
+}

@@ -19,7 +19,12 @@ export function el(selector, atributos = {}, ...hijos) {
   for (const [k, v] of Object.entries(atributos || {})) {
     if (v == null || v === false) continue;
     if (k.startsWith('on')) nodo.addEventListener(k.slice(2), v);
-    else if (k === 'style' && typeof v === 'object') Object.assign(nodo.style, v);
+    else if (k === 'style' && typeof v === 'object') {
+      for (const [prop, valor] of Object.entries(v)) {
+        if (prop.startsWith('--')) nodo.style.setProperty(prop, valor);
+        else nodo.style[prop] = valor;
+      }
+    }
     else if (k === 'html') nodo.innerHTML = v;
     else nodo.setAttribute(k, v === true ? '' : v);
   }
@@ -34,6 +39,7 @@ export function boton(contenido, alPulsar, { clase = '', etiqueta } = {}) {
     'aria-label': etiqueta,
   });
   if (typeof contenido === 'string') b.textContent = contenido;
+  else if (Array.isArray(contenido)) b.append(...contenido.filter((h) => h != null && h !== false));
   else b.append(contenido);
   b.addEventListener('click', (e) => {
     e.preventDefault();

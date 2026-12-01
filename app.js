@@ -6,7 +6,9 @@ import { cargarAjustes, ajustes } from './core/ajustes.js';
 import { cargarTodas, cargarCursos, cargarComun, esActiva } from './core/contenido.js';
 import { iniciarAudio, decir, callar } from './core/audio.js';
 import { desbloquearSonido, sonar } from './core/sonidos.js';
-import { mapa } from './core/progreso.js';
+import { mapa, resumenAsignatura } from './core/progreso.js';
+import { dominado } from './core/repaso.js';
+import { premiarSesion } from './core/coleccion.js';
 import { nivelDe } from './core/dificultad.js';
 import { planAsignatura, planRepaso } from './core/planificador.js';
 import { avatarGuardado, avatarCreado, proximoPremio } from './core/tienda.js';
@@ -14,6 +16,8 @@ import { dibujarAvatar } from './core/avatar.js';
 import { cargarImagenes, favoritos } from './core/imagenes.js';
 import { juegosDe } from './games/indice.js';
 import { pantallaInicio, pantallaElegirJuego } from './ui/inicio.js';
+import { pantallaAlbum } from './ui/album.js';
+import { pantallaTaller } from './ui/taller.js';
 import { ejecutarSesion, pantallaFin } from './ui/sesion.js';
 import { pantallaAvatar } from './ui/avatar.js';
 import { pantallaCrearAvatar } from './ui/crear-avatar.js';
@@ -85,18 +89,36 @@ function cursoActual() {
   return cursos.find((c) => c.id === elegido && conJuegos(c.id)) || cursos.find((c) => conJuegos(c.id));
 }
 
-function irInicio() {
+async function irInicio() {
   callar();
   if (agotado()) return irDormir();
   const curso = cursoActual();
+  // En el mapa, las asignaturas de su curso. El repaso ✨ mezcla todas las ya vistas.
+  const delCurso = jugables.filter((a) => a.curso === curso?.id);
+  const regs = await mapa();
   pantallaInicio(raiz, {
-    // En el inicio, las asignaturas de su curso. El repaso ✨ mezcla todas las ya vistas.
-    asignaturas: jugables.filter((a) => a.curso === curso?.id),
+    asignaturas: delCurso,
+    resumenes: delCurso.map((a) => resumenAsignatura(a, regs)),
     abrirAsignatura,
+    abrirAlbum: () => irAlbum(),
+    abrirTaller: () => irTaller(),
     abrirRepaso,
     abrirAvatar: () => pantallaAvatar(raiz, { comun, volver: irInicio }),
     abrirFamilia: () => retoAdulto(raiz, { superado: irFamilia, volver: irInicio }),
   });
+}
+
+function irAlbum(pagina) {
+  callar();
+  sonar('toque');
+  pantallaAlbum(raiz, { comun, volver: irInicio, pagina });
+}
+
+function irTaller() {
+  if (agotado()) return irInicio();
+  callar();
+  sonar('toque');
+  pantallaTaller(raiz, { comun, volver: irInicio, alGuardar: () => irAlbum('cuadros') });
 }
 
 // Se acabó el tiempo de hoy: despedida amable. Solo un adulto puede dar más tiempo (Familia).
@@ -157,6 +179,10 @@ async function jugarSesion(opciones, otraVez) {
   const { ganadas, completa } = await ejecutarSesion(raiz, { ...opciones, comun, alSalir: irInicio });
   if (!completa) return;
   const avatar = await avatarGuardado();
+  // Pegatinas para el álbum: por los temas que ha llegado a dominar y por practicar (ver core/coleccion.js).
+  const regs = await mapa();
+  const dominados = jugables.reduce((n, a) => n + a.items.filter((it) => dominado(regs.get(`${a.id}/${it.id}`))).length, 0);
+  const pegatinas = await premiarSesion({ dominados }).catch((e) => { console.error(e); return []; });
   // El premio al que se acerca (o que ya puede canjear): se ve con el personaje puesto.
   const p = await proximoPremio();
   const premio = p && {
@@ -170,6 +196,8 @@ async function jugarSesion(opciones, otraVez) {
     ganadas,
     comun,
     premio,
+    pegatinas,
+    abrirAlbum: irAlbum,
     avatarSVG: dibujarAvatar(avatar),
     favorito: favoritos().length ? azar(favoritos()) : null,
     // Si se acabó el tiempo, la sesión termina igual de bien, pero sin «otra vez».

@@ -1,43 +1,151 @@
-// Pantalla de inicio: avatar, estrellas y una baldosa grande por asignatura.
-import { el, boton } from './dom.js';
+// Pantalla de inicio: el MAPA DE AVENTURA.
+//
+// Cada asignatura es un lugar del mapa, unidos por un camino. Debajo de cada lugar, cinco estrellitas se
+// encienden según los temas que domina. Los lugares que aún no ha visitado están tapados por una nube que se
+// aparta al tocarla: SE ABREN AL MOMENTO, no hay nada bloqueado ni que desbloquear en orden (condición de la
+// familia). Su personaje espera junto al lugar que se SUGIERE (el siguiente sin explorar o el que menos domina),
+// pero puede tocar cualquier otro.
+// Al principio del camino está la fuente del repaso ✨; al final, el taller (pintar y construir). Arriba, el álbum.
+import { el, boton, esperar, svg } from './dom.js';
 import { crearVisual } from './visual.js';
+import { hayEfectos } from './efectos.js';
 import { dibujarAvatar } from '../core/avatar.js';
 import { estrellas, avatarGuardado } from '../core/tienda.js';
+import { coleccion } from '../core/coleccion.js';
 import { crearMascota, alegrar } from './mascota.js';
 import { sonar } from '../core/sonidos.js';
 
-export async function pantallaInicio(raiz, { asignaturas, abrirAsignatura, abrirRepaso, abrirAvatar, abrirFamilia }) {
-  const [n, avatar] = await Promise.all([estrellas(), avatarGuardado()]);
+/** Lugar sugerido (puro): el primero sin visitar; si no, el de menor porcentaje dominado. */
+export function lugarSugerido(resumenes) {
+  if (!resumenes.length) return -1;
+  const sinVisitar = resumenes.findIndex((r) => !r.vistos);
+  if (sinVisitar >= 0) return sinVisitar;
+  let mejor = 0;
+  resumenes.forEach((r, i) => { if (r.porcentaje < resumenes[mejor].porcentaje) mejor = i; });
+  return mejor;
+}
 
-  const baldosas = asignaturas.map((a) => {
-    const b = boton(crearVisual(a.icono || { tipo: 'texto', valor: a.titulo[0] }), () => abrirAsignatura(a), {
-      clase: 'baldosa',
-      etiqueta: a.titulo,
-    });
+/** Posiciones (en %) de n lugares en zigzag a lo largo del mapa (en horizontal, de izquierda a derecha;
+ *  en vertical, de arriba abajo). Puro. */
+export function posicionesMapa(n, horizontal) {
+  return Array.from({ length: n }, (_, i) => {
+    const avance = n > 1 ? 9 + (i * 82) / (n - 1) : 50;
+    const lado = i % 2 ? 71 : 29;
+    return horizontal ? [avance, lado] : [lado, avance];
+  });
+}
+
+/** Camino suave (Catmull-Rom → Bézier) que pasa por los puntos. */
+function caminoSuave(p) {
+  if (p.length < 2) return '';
+  let d = `M${p[0][0]} ${p[0][1]}`;
+  for (let i = 0; i < p.length - 1; i++) {
+    const [a, b, c, e] = [p[i - 1] || p[i], p[i], p[i + 1], p[i + 2] || p[i + 1]];
+    const c1 = [b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6];
+    const c2 = [c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6];
+    d += `C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${c[0].toFixed(1)} ${c[1].toFixed(1)}`;
+  }
+  return d;
+}
+
+const DECORADO = [
+  ['🌳', 3, 92, 1], ['🌷', 97, 94, 0.7], ['🏰', 95, 6, 0.9], ['🌈', 4, 6, 0.8], ['🌸', 50, 97, 0.6], ['🦋', 60, 4, 0.55],
+];
+
+export async function pantallaInicio(raiz, {
+  asignaturas, resumenes = [], abrirAsignatura, abrirRepaso, abrirAvatar, abrirFamilia, abrirAlbum, abrirTaller,
+}) {
+  const [n, avatar, col] = await Promise.all([estrellas(), avatarGuardado(), coleccion()]);
+  const sugerida = lugarSugerido(resumenes);
+
+  const lugares = [];
+  const repaso = boton(el('span.isla', crearVisual({ tipo: 'emoji', valor: '✨' })), abrirRepaso, {
+    clase: 'lugar baldosa repaso', etiqueta: 'Repaso inteligente',
+  });
+  lugares.push(repaso);
+
+  asignaturas.forEach((a, i) => {
+    const r = resumenes[i] || { vistos: 0, porcentaje: 0 };
+    const encendidas = Math.round(r.porcentaje / 20);
+    const nube = !r.vistos ? el('span.nube', { 'aria-hidden': 'true' }, '☁️') : null;
+    const b = boton([
+      el('span.isla', crearVisual(a.icono || { tipo: 'texto', valor: a.titulo[0] })),
+      el('span.estrellas-lugar', { 'aria-hidden': 'true' },
+        ...Array.from({ length: 5 }, (_, k) => el(`span${k < encendidas ? '.encendida' : ''}`, {}, '⭐'))),
+      nube,
+    ], async () => {
+      if (b.classList.contains('nublado')) {
+        // La nube se aparta (nunca bloquea: se abre igual, solo es una pequeña sorpresa).
+        b.classList.remove('nublado');
+        b.classList.add('despejando');
+        sonar('estrella');
+        if (hayEfectos()) await esperar(450);
+      }
+      abrirAsignatura(a);
+    }, { clase: `lugar baldosa${nube ? ' nublado' : ''}`, etiqueta: a.titulo });
     b.style.setProperty('--color', a.color || '#90caf9');
-    return b;
+    b.dataset.dominado = r.porcentaje; // lo usa la prueba automática
+    if (i === sugerida) {
+      b.classList.add('sugerida');
+      b.append(el('span.pin-avatar', { 'aria-hidden': 'true', html: dibujarAvatar(avatar) }));
+    }
+    lugares.push(b);
   });
-  baldosas.forEach((b, i) => b.style.setProperty('--i', i + 1)); // cada una flota a su ritmo
 
-  const repaso = boton(crearVisual({ tipo: 'emoji', valor: '✨' }), abrirRepaso, {
-    clase: 'baldosa repaso',
-    etiqueta: 'Repaso inteligente',
+  const taller = boton(el('span.isla', crearVisual({ tipo: 'emoji', valor: '🖍️' })), abrirTaller, {
+    clase: 'lugar taller', etiqueta: 'Taller de pintar y construir',
   });
+  lugares.push(taller);
+  lugares.forEach((b, i) => b.style.setProperty('--i', i + 1));
 
-  // Estrellita saluda en una casilla más; si se la toca, salta contenta.
-  const mascota = crearMascota({ estado: 'saluda' });
+  const camino = svg('svg', { class: 'camino-mapa', viewBox: '0 0 100 100', preserveAspectRatio: 'none', 'aria-hidden': 'true' });
+  const mapa = el('main.mapa',
+    camino,
+    ...DECORADO.map(([e, x, y, s]) => el('span.decorado', { 'aria-hidden': 'true', style: { left: `${x}%`, top: `${y}%`, '--s': s } }, e)),
+    ...lugares);
+
+  function colocar() {
+    const r = mapa.getBoundingClientRect();
+    const horizontal = r.width >= r.height;
+    const pos = posicionesMapa(lugares.length, horizontal);
+    // Tamaño de cada lugar: que no choque con el siguiente de su fila ni con el de enfrente.
+    const largoPx = horizontal ? r.width : r.height;
+    const anchoPx = horizontal ? r.height : r.width;
+    const paso = (largoPx * 0.82) / Math.max(lugares.length - 1, 1);
+    const tam = Math.max(72, Math.min(2 * paso * 0.78, anchoPx * 0.42 * 0.78, 180));
+    mapa.style.setProperty('--tam', `${Math.round(tam)}px`);
+    lugares.forEach((b, i) => {
+      b.style.left = `${pos[i][0]}%`;
+      b.style.top = `${pos[i][1]}%`;
+    });
+    camino.innerHTML = `<path class="camino-borde" d="${caminoSuave(pos)}"/><path class="camino-tierra" d="${caminoSuave(pos)}"/>`
+      + `<path class="camino-puntos" d="${caminoSuave(pos)}"/>`;
+  }
+
+  // Estrellita saluda junto al contador; si se la toca, salta contenta.
+  const mascota = crearMascota({ estado: 'saluda', tam: '72px' });
   const rincon = el('div.rincon-mascota', mascota);
   rincon.addEventListener('click', () => {
     sonar('estrella');
     alegrar(mascota);
   });
 
+  const album = boton(['📖', col.pegatinas.length ? el('span.globo-cuenta', {}, String(col.pegatinas.length)) : null],
+    abrirAlbum, { clase: 'redondo album-boton', etiqueta: 'Mi álbum' });
+
   raiz.replaceChildren(el('div.pantalla.inicio',
     el('header.barra',
       boton(el('span.avatar-mini', { html: dibujarAvatar(avatar) }), abrirAvatar, { clase: 'redondo avatar-boton', etiqueta: 'Mi avatar' }),
-      el('span.contador-estrellas', {}, '⭐ ', el('b', {}, String(n))),
-      boton('👪', abrirFamilia, { clase: 'redondo discreto', etiqueta: 'Familia (adultos)' })),
-    el('main.baldosas', repaso, ...baldosas, rincon)));
+      el('div.centro-barra', rincon, el('span.contador-estrellas', {}, '⭐ ', el('b', {}, String(n)))),
+      el('div.derecha', album, boton('👪', abrirFamilia, { clase: 'redondo discreto', etiqueta: 'Familia (adultos)' }))),
+    mapa));
+  colocar();
+  const vigia = new ResizeObserver(() => colocar());
+  vigia.observe(mapa);
+  // Al cambiar de pantalla, el mapa desaparece del documento: se deja de vigilar.
+  new MutationObserver((_, obs) => {
+    if (!mapa.isConnected) { vigia.disconnect(); obs.disconnect(); }
+  }).observe(raiz, { childList: true });
 }
 
 /** Si una asignatura tiene varios juegos, se elige con iconos grandes. */

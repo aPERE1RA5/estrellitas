@@ -12,8 +12,13 @@
     "elegir",
     "globos",
     "memoria",
-    "clasificar"
+    "clasificar",
+    "colorear",
+    "construir"
   ],
+  "construir": {
+    "modo": "copiar"
+  },
   "presentacion": "¡Vamos a jugar con las formas y los colores!",
   "elegir": {
     "opciones": 3,

@@ -129,7 +129,7 @@ function estrellaVoladora(zona, destino) {
 }
 
 /** Pantalla de final de sesión: celebra lo conseguido. */
-export async function pantallaFin(raiz, { ganadas, avatarSVG, favorito, premio, comun, otraVez, inicio }) {
+export async function pantallaFin(raiz, { ganadas, avatarSVG, favorito, premio, pegatinas = [], comun, otraVez, inicio, abrirAlbum }) {
   const estrellasGanadas = el('div.ganadas');
   // Premio al que se acerca: se ve puesto en el personaje, con una fila de estrellas
   // (llenas = las que tiene). Si ya le alcanza, aparece el regalo 🎁 para canjearlo.
@@ -147,6 +147,13 @@ export async function pantallaFin(raiz, { ganadas, avatarSVG, favorito, premio, 
       favorito ? el('div.favorito-premio.salta', el('img', { src: favorito, alt: '' })) : null,
       el('div.mascota-fin', crearMascota({ estado: 'feliz', tam: 'clamp(110px, 22vmin, 220px)' }))),
     estrellasGanadas,
+    // Pegatinas nuevas para el álbum (por dominar temas o por practicar): al tocarlas se abre el álbum.
+    pegatinas.length ? el('div.pegatinas-nuevas',
+      ...pegatinas.map((x, i) => {
+        const b = boton(x.emoji, () => abrirAlbum?.(x.pagina), { clase: 'pegatina-nueva', etiqueta: `Pegatina nueva: ${x.nombre}` });
+        b.style.setProperty('--i', i);
+        return b;
+      })) : null,
     bloquePremio,
     el('div.acciones',
       otraVez ? boton('🔁', otraVez, { clase: 'grande verde', etiqueta: 'Otra vez' }) : null,
@@ -156,6 +163,10 @@ export async function pantallaFin(raiz, { ganadas, avatarSVG, favorito, premio, 
   lluvia();
   (async () => {
     await decir(azar(comun.fin));
+    if (pegatinas.length) {
+      await decir(azar(comun.pegatinaNueva));
+      for (const x of pegatinas) await decir(x.nombre);
+    }
     if (premio?.puedeCanjear) await decir(comun.canjear);
   })();
   for (let i = 0; i < ganadas; i++) {

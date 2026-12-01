@@ -30,6 +30,7 @@ Léela entera antes de cambiar nada. Está pensada para que cualquier sesión de
   sonar lo mejor posible (elegir la mejor voz en español disponible).
 - La familia quiere **actividades fuera de la pantalla** (misiones en casa) y poder **subir fotos de lo
   conseguido** para integrarlo en la app (fotos solo en la tablet, como Mis imágenes).
+- La familia encuentra los emojis «básicos»: subirá **fotos propias** para los dibujos (ver receta «Te paso fotos para los juegos»).
 - Quiere un **resumen semanal** en Familia con ideas para practicar fuera.
 - **En casa** juega con laberintos «algo complicados» en papel, plastilina, recortar con tijera, construcciones
   con bloques y memoria de parejas en físico (se le da muy bien). **Le gusta pintar** y los juegos de todo tipo.
@@ -75,13 +76,15 @@ content/<curso>/<asignatura>.json  contenido (formato en README.md)
 content/comun.json               frases comunes (felicitaciones, «casi»…)
 games/indice.js                  interfaz común de los juegos y registro
 games/<juego>.js                 un juego (elegir, globos, contar, memoria, clasificar, trazar, laberinto,
-                                 unir-puntos, palabras = hechos)
+                                 unir-puntos, palabras, colorear, construir = hechos)
 core/                            lógica sin interfaz: db, progreso, repaso, planificador, audio,
                                  sonidos, ajustes, avatar, tienda, imagenes, copia, frases, contenido,
                                  dificultad (opciones adaptativas), tiempo (límite diario),
                                  modo-prueba (datos aparte, notas y herramientas para el adulto), numeros
-                                 (nombres de los números y de las letras), geometria (seguir trazos)
-ui/                              pantallas: inicio, sesion, avatar, crear-avatar, familia, imagenes, recortar, dormir, prueba, visual, dom,
+                                 (nombres de los números y de las letras), geometria (seguir trazos),
+                                 coleccion (pegatinas del álbum), emoji (códigos de emoji)
+ui/                              pantallas: inicio (= mapa de aventura), album, taller, pintar, colorear + laminas,
+                                 bloques, ilustraciones, mascota, sesion, avatar, crear-avatar, familia, imagenes, recortar, dormir, prueba, visual, dom,
                                  efectos (animaciones), lapiz (dedo/S Pen y palma), arrastrar (arrastre común)
 tools/                           comprobar, pruebas, prueba-navegador, preparar-publicacion, listar-frases
 ```
@@ -113,6 +116,12 @@ La familia prueba la app en la tablet en **modo prueba** (Familia → Entrar en 
 aparte `estrellitas-prueba`) y copia sus notas: cada una lleva pantalla, pregunta, tamaño y versión.
 Trata cada nota como un informe de fallo o una sugerencia: reprodúcela, corrígela, añade su caso a
 `tools/prueba-navegador.mjs` si es un fallo, y responde nota por nota qué se ha hecho.
+
+### «Te paso fotos para los juegos» (fotos de cosas, no de libros)
+- Si son **personales** (la niña, la casa, personajes con derechos): no van al repositorio. Explica cómo ponerlas en la
+  tablet: Familia → Mis imágenes → Fotos para toda la app (varias a la vez si cada archivo se llama como el dibujo).
+- Si son fotos propias de **cosas corrientes**: `node tools/anadir-fotos.mjs <carpeta>` (el nombre del archivo es la palabra
+  del contenido: «gato.jpg»; si no la reconoce, lo dice). Mira una captura y `npm run todo`.
 
 ### «Te paso fotos de su libro / un concepto nuevo»
 1. Lee la foto y decide **curso y asignatura**. Si no existe la asignatura, créala (receta siguiente).
@@ -195,13 +204,17 @@ Fase 1b (tras las primeras pruebas en la tablet):
 - [x] Canjear premio al terminar una sesión.
 - [x] Juegos interactivos: contar (arrastrar a la cesta) y memoria de parejas.
 
-Fase 2 (motivación; **siguiente**): mapa de aventura + colección (temática de reino de princesas, animales, cocina, belleza), celebraciones al dominar una asignatura.
+Fase 2 (motivación):
+- [x] Mapa de aventura (`ui/inicio.js`): nubes que se abren al tocarlas, nada bloqueado, el personaje solo sugiere.
+- [x] Colección / álbum (`core/coleccion.js`, `ui/album.js`): reino, animales, cocina, belleza; por dominar temas y practicar.
+- [ ] Celebración especial al dominar una asignatura entera.
 
 Fase 3 (juegos): 
 - [x] Juegos hechos: **globos**, **clasificar**, **trazar** (S Pen; trazos básicos), **laberinto** (generado, hasta 9×7),
       **unir puntos** (números y letras), **palabras** (formar palabras con letras).
 - [ ] Trazar **letras y números** con el orden de su clase (el motor ya existe; faltan los `trazos` y las fotos).
-- [ ] **Pintar** (libre con el S Pen y colorear con toque): le gusta mucho. **Construir con bloques**. Memoria para dos.
+- [x] **Pintar** (taller: libre con S Pen y sellos; colorear láminas) y juego **colorear**; **construir** (torres, copiar, libre).
+- [ ] Memoria para dos.
 - [ ] Cocina y salón de belleza como escenarios; secuencias y patrones; palmear sílabas; nociones espaciales arrastrando.
 
 Fase 4: minilecciones «Aprende»; cuentos interactivos; misiones en casa con foto; resumen semanal en Familia;

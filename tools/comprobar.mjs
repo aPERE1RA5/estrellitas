@@ -163,6 +163,10 @@ for (const f of archivos.filter((f) => f.endsWith('.js'))) {
   }
   const sin = [];
   for (const e of usados) if (!(await existe(`imagenes/emoji/${claveEmoji(e)}.svg`))) sin.push(e);
+  const fotos = JSON.parse(await readFile(path.join(RAIZ, 'imagenes/fotos/indice.json'), 'utf8').catch(() => '{}')).fotos || {};
+  for (const [k, f] of Object.entries(fotos)) {
+    if (!(await existe(`imagenes/fotos/${f}`))) error(`imagenes/fotos/indice.json: falta el archivo ${f} (de ${k}).`);
+  }
   if (sin.length) aviso(`Emojis sin ilustración (${sin.join(' ')}): se verán con la fuente del sistema. Ejecuta tools/generar-ilustraciones.mjs.`);
 }
 for (const f of ['icons/icono-192.png', 'icons/icono-512.png', 'icons/icono-maskable-512.png']) {

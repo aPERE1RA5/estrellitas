@@ -12,8 +12,12 @@
     "elegir",
     "globos",
     "contar",
-    "memoria"
+    "memoria",
+    "construir"
   ],
+  "construir": {
+    "modo": "torre"
+  },
   "presentacion": "¡Vamos a jugar con los números!",
   "emojisContar": [
     "🍎",

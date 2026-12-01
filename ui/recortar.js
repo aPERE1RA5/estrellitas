@@ -163,7 +163,20 @@ export function pareceFotoDePapel(canvas) {
   return sinColor / n > 0.65 && brillo > 100 && brillo < 236;
 }
 
-function aBlob(canvas) {
+/** Recorte automático, sin pantalla: el cuadrado central de la foto, a TAM_SALIDA (para subir varias a la vez). */
+export async function recorteCentrado(archivo) {
+  const bmp = await createImageBitmap(archivo);
+  const lado = Math.min(bmp.width, bmp.height);
+  const c = document.createElement('canvas');
+  c.width = c.height = TAM_SALIDA;
+  const g = c.getContext('2d');
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(bmp, (bmp.width - lado) / 2, (bmp.height - lado) / 2, lado, lado, 0, 0, TAM_SALIDA, TAM_SALIDA);
+  bmp.close?.();
+  return aBlob(c);
+}
+
+export function aBlob(canvas) {
   return new Promise((resolver) => {
     canvas.toBlob((b) => {
       // Safari no sabe crear WebP y devuelve PNG (pesa mucho): en ese caso, JPEG.

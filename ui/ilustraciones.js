@@ -8,11 +8,17 @@
 //
 // En dibujos SVG (juegos de trazar, laberinto y unir puntos) no se puede meter una <img> dentro de un
 // <text>: allí se usa `svgEmoji()`, que crea una <image> o, si no hay ilustración, un <text>.
+//
+// Orden de preferencia para cada dibujo: 1) la foto que la familia puso en la tablet para ese dibujo (Mis imágenes),
+// 2) una foto del repositorio (imagenes/fotos/, ver tools/anadir-fotos.mjs), 3) la ilustración, 4) el emoji de texto.
 import { EMOJI, claveEmoji } from '../core/emoji.js';
+import { urlDibujo } from '../core/imagenes.js';
 import { svg } from './dom.js';
 
 const BASE = 'imagenes/emoji/';
+const BASE_FOTOS = 'imagenes/fotos/';
 let disponibles = new Set();
+let fotos = new Map(); // clave -> archivo
 let creditos = [];
 const fallidas = new Set(); // ilustraciones que no han cargado: se vuelve al emoji de texto
 
@@ -28,7 +34,12 @@ export async function iniciarIlustraciones() {
   } catch {
     /* sin ilustraciones: se ven los emojis del sistema */
   }
-  if (!disponibles.size) return;
+  try {
+    const r = await fetch(`${BASE_FOTOS}indice.json`);
+    if (r.ok) fotos = new Map(Object.entries((await r.json()).fotos || {}));
+  } catch {
+    /* sin fotos en el repositorio */
+  }
   parsear(document.body);
   new MutationObserver(alCambiar).observe(document.body, { childList: true, subtree: true, characterData: true });
 }
@@ -39,18 +50,27 @@ export const creditosIlustraciones = () => creditos;
 /** Dirección de la ilustración de un emoji, o null si no la hay. */
 export function urlIlustracion(emoji) {
   const clave = claveEmoji(emoji);
-  return disponibles.has(clave) && !fallidas.has(clave) ? `${BASE}${clave}.svg` : null;
+  const candidatas = [
+    urlDibujo(emoji),
+    fotos.has(clave) ? BASE_FOTOS + fotos.get(clave) : null,
+    disponibles.has(clave) ? `${BASE}${clave}.svg` : null,
+  ];
+  return candidatas.find((u) => u && !fallidas.has(u)) || null;
 }
+
+/** ¿Es una foto (y no una ilustración)? Las fotos se recortan redondeadas. */
+export const esFoto = (url) => !!url && !url.endsWith('.svg');
 
 function imagen(emoji, url) {
   const img = document.createElement('img');
-  img.className = 'emoji-img';
+  img.className = esFoto(url) ? 'emoji-img foto' : 'emoji-img';
   img.src = url;
   img.alt = emoji;
   img.draggable = false;
   img.addEventListener('error', () => {
-    fallidas.add(claveEmoji(emoji));
-    img.replaceWith(document.createTextNode(emoji));
+    fallidas.add(url);
+    const otra = urlIlustracion(emoji); // si falla una foto, se intenta con la ilustración
+    img.replaceWith(otra ? imagen(emoji, otra) : document.createTextNode(emoji));
   }, { once: true });
   return img;
 }
@@ -105,7 +125,7 @@ function alCambiar(cambios) {
 export function svgEmoji(emoji, x, y, tam, clase = '') {
   const url = urlIlustracion(emoji);
   const nodo = url
-    ? svg('image', { href: url, width: tam, height: tam, class: clase })
+    ? svg('image', { href: url, width: tam, height: tam, class: clase, preserveAspectRatio: 'xMidYMid slice' })
     : svg('text', { class: clase, 'font-size': tam, 'text-anchor': 'middle', 'dominant-baseline': 'central' }, emoji);
   const mover = (nx, ny) => {
     nodo.setAttribute('x', url ? nx - tam / 2 : nx);

@@ -44,5 +44,17 @@
   "puntosIntro": "Une los puntos en orden.",
   "clasificarCasi": "Ahí no va. ¡Prueba en otra caja!",
   "globosCasi": "Ese no. ¡Busca otro!",
-  "palabrasCasi": "Esa letra no va ahí. ¡Prueba otra!"
+  "palabrasCasi": "Esa letra no va ahí. ¡Prueba otra!",
+  "album": "¡Mira tu álbum!",
+  "albumFalta": "Esta todavía no la tienes. ¡Aprendiendo la conseguirás!",
+  "pegatinaNueva": [
+    "¡Una pegatina nueva para tu álbum!",
+    "¡Mira, una pegatina nueva!"
+  ],
+  "nube": "¡Un sitio nuevo!",
+  "colorearElige": "Primero elige un color.",
+  "colorearCasi": "Ese es el {elegido}. ¡Busca el {decir}!",
+  "tallerIntro": "¡Bienvenida al taller! ¿Qué quieres hacer?",
+  "pintarGuardado": "¡Qué bonito! Lo guardo en tu álbum.",
+  "borrarOtraVez": "¿Lo borramos? Toca otra vez la papelera."
 }

@@ -3,7 +3,8 @@ import { el, boton, esperar, azar } from './dom.js';
 import { juegosDe, juegoPorId } from '../games/indice.js';
 import { decir, callar } from '../core/audio.js';
 import { sonar } from '../core/sonidos.js';
-import { registrar } from '../core/progreso.js';
+import { registrar, mapa, idRegistro } from '../core/progreso.js';
+import { nivelDe, actualizarNivel } from '../core/dificultad.js';
 import { sumarEstrellas, estrellas, alCambiarEstrellas } from '../core/tienda.js';
 
 /**
@@ -51,6 +52,7 @@ export async function ejecutarSesion(raiz, { plan, juegoId, comun, alSalir, pres
   };
 
   try {
+    const regs = await mapa();
     if (presentacion?.texto) await decir(presentacion.texto, { idioma: presentacion.idioma });
     // Jugar por grupos de la misma asignatura.
     let i = 0;
@@ -63,7 +65,12 @@ export async function ejecutarSesion(raiz, { plan, juegoId, comun, alSalir, pres
         i = j;
         continue;
       }
-      await juego.jugar({
+      // Lo que suele confundir cada ítem, de más a menos veces (solo lectura para el juego).
+      const confusionesDe = (itemId) => {
+        const reg = regs.get(idRegistro(asignatura.id, itemId));
+        return Object.entries(reg?.confusiones || {}).sort((a, b) => b[1] - a[1]).map(([id]) => id);
+      };
+      const resultadosGrupo = await juego.jugar({
         contenedor: zona,
         asignatura,
         items: plan.slice(i, j).map((p) => p.item),
@@ -73,7 +80,10 @@ export async function ejecutarSesion(raiz, { plan, juegoId, comun, alSalir, pres
         sonar,
         senal,
         alResultado,
+        opciones: await nivelDe(asignatura.id),
+        confusionesDe,
       });
+      if (!senal.aborted) await actualizarNivel(asignatura.id, resultadosGrupo || []);
       i = j;
     }
   } finally {
@@ -105,7 +115,7 @@ export async function pantallaFin(raiz, { ganadas, avatarSVG, favorito, comun, o
       favorito ? el('div.favorito-premio.salta', el('img', { src: favorito, alt: '' })) : null),
     estrellasGanadas,
     el('div.acciones',
-      boton('🔁', otraVez, { clase: 'grande verde', etiqueta: 'Otra vez' }),
+      otraVez ? boton('🔁', otraVez, { clase: 'grande verde', etiqueta: 'Otra vez' }) : null,
       boton('🏠', inicio, { clase: 'grande', etiqueta: 'Inicio' }))));
   sonar('fin');
   decir(azar(comun.fin));

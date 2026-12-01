@@ -35,12 +35,19 @@ export function crearVisual(v) {
       return el('span.visual.v-imagen', el('img', { src: v.valor, alt: '', draggable: 'false' }));
     case 'cantidad': {
       const n = Number(v.valor) || 0;
-      const caja = el(`span.visual.v-cantidad.n${Math.min(n, 10)}${v.imagen ? '.con-imagen' : ''}`);
-      for (let i = 0; i < n; i++) {
-        caja.append(v.imagen
-          ? el('img', { src: v.imagen, alt: '', draggable: 'false' })
-          : el('span', { 'aria-hidden': 'true' }, v.emoji || '⭐'));
+      const objeto = () => (v.imagen
+        ? el('img', { src: v.imagen, alt: '', draggable: 'false' })
+        : el('span', { 'aria-hidden': 'true' }, v.emoji || '⭐'));
+      if (n > 10) {
+        // Marcos de diez: uno lleno y otro con el resto (con huecos vacíos), como en clase.
+        const marco = (llenos) => el('span.marco-diez',
+          ...Array.from({ length: 10 }, (_, i) => (i < llenos ? objeto() : el('span.hueco-vacio'))));
+        const caja = el(`span.visual.v-cantidad.marcos${v.imagen ? '.con-imagen' : ''}`);
+        for (let resto = n; resto > 0; resto -= 10) caja.append(marco(Math.min(resto, 10)));
+        return caja;
       }
+      const caja = el(`span.visual.v-cantidad.n${n}${v.imagen ? '.con-imagen' : ''}`);
+      for (let i = 0; i < n; i++) caja.append(objeto());
       return caja;
     }
     default:

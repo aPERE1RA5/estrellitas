@@ -171,7 +171,7 @@ Descartado: canciones y rimas.
 
 ## Recordatorios para la familia (recuérdaselos mientras sigan pendientes)
 
-- [ ] **Publicar**: pasar los cambios a `main` (pull request) y activar GitHub Pages
+- [ ] **Publicar**: Pages ya activado y pull request #1 creado; falta que la familia lo fusione («Merge pull request»). Antes: pasar los cambios a `main` (pull request) y activar GitHub Pages
       (Settings → Pages → Source: «GitHub Actions»). Hasta entonces no está en la tablet.
 - [x] Tablet y lápiz: Galaxy Tab S6 Lite con S Pen.
 - [ ] Enviar **fotos del orden de trazado de las letras** que usan en su clase.

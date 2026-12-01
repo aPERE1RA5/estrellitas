@@ -1,0 +1,111 @@
+// Punto de entrada: carga datos y navega entre pantallas.
+import { el, boton } from './ui/dom.js';
+import { pedirPersistencia } from './core/db.js';
+import { cargarAjustes, ajustes } from './core/ajustes.js';
+import { cargarTodas, cargarComun, esActiva } from './core/contenido.js';
+import { iniciarAudio, decir, callar } from './core/audio.js';
+import { desbloquearSonido, sonar } from './core/sonidos.js';
+import { mapa } from './core/progreso.js';
+import { planAsignatura, planRepaso } from './core/planificador.js';
+import { avatarGuardado } from './core/tienda.js';
+import { dibujarAvatar } from './core/avatar.js';
+import { juegosDe } from './games/indice.js';
+import { pantallaInicio, pantallaElegirJuego } from './ui/inicio.js';
+import { ejecutarSesion, pantallaFin } from './ui/sesion.js';
+import { pantallaAvatar } from './ui/avatar.js';
+import { pantallaFamilia, retoAdulto } from './ui/familia.js';
+
+const raiz = document.getElementById('app');
+let asignaturas = [];
+let jugables = []; // activas y con algún juego disponible
+let comun = {};
+
+async function arrancar() {
+  registrarServiceWorker();
+  pedirPersistencia();
+  await cargarAjustes();
+  [asignaturas, comun] = await Promise.all([cargarTodas(), cargarComun()]);
+  jugables = asignaturas.filter((a) => esActiva(a) && juegosDe(a).length);
+  iniciarAudio();
+  pantallaBienvenida();
+}
+
+// La primera pantalla pide un toque: así el navegador permite el sonido y la voz.
+function pantallaBienvenida() {
+  raiz.replaceChildren(el('div.pantalla.bienvenida',
+    boton('⭐', () => {
+      desbloquearSonido();
+      sonar('estrella');
+      decir(comun.bienvenida);
+      irInicio();
+    }, { clase: 'empezar', etiqueta: 'Empezar' })));
+}
+
+function irInicio() {
+  callar();
+  pantallaInicio(raiz, {
+    asignaturas: jugables,
+    abrirAsignatura,
+    abrirRepaso,
+    abrirAvatar: () => pantallaAvatar(raiz, { comun, volver: irInicio }),
+    abrirFamilia: () => retoAdulto(raiz, {
+      superado: () => pantallaFamilia(raiz, { asignaturas, comun, volver: irInicio, recargar: () => location.reload() }),
+      volver: irInicio,
+    }),
+  });
+}
+
+function abrirAsignatura(asignatura) {
+  sonar('toque');
+  const juegos = juegosDe(asignatura);
+  if (juegos.length === 1) return sesionAsignatura(asignatura, juegos[0].id);
+  pantallaElegirJuego(raiz, {
+    asignatura,
+    juegos,
+    elegir: (j) => sesionAsignatura(asignatura, j.id),
+    volver: irInicio,
+  });
+}
+
+async function sesionAsignatura(asignatura, juegoId) {
+  const plan = planAsignatura(asignatura, await mapa(), ajustes().preguntasPorSesion);
+  jugarSesion({ plan, juegoId, presentacion: { texto: asignatura.presentacion, idioma: asignatura.idioma } },
+    () => sesionAsignatura(asignatura, juegoId));
+}
+
+async function abrirRepaso() {
+  sonar('toque');
+  const plan = planRepaso(jugables, await mapa(), ajustes().preguntasPorSesion);
+  jugarSesion({ plan, presentacion: { texto: comun.repaso } }, abrirRepaso);
+}
+
+async function jugarSesion(opciones, otraVez) {
+  if (!opciones.plan.length) return irInicio();
+  const { ganadas, completa } = await ejecutarSesion(raiz, { ...opciones, comun, alSalir: irInicio });
+  if (!completa) return;
+  pantallaFin(raiz, {
+    ganadas,
+    comun,
+    avatarSVG: dibujarAvatar(await avatarGuardado()),
+    otraVez,
+    inicio: irInicio,
+  });
+}
+
+function registrarServiceWorker() {
+  if (!('serviceWorker' in navigator)) return;
+  // En local (localhost) no se usa, para ver los cambios al momento. Añade ?sw a la URL para probarlo.
+  const local = ['localhost', '127.0.0.1'].includes(location.hostname);
+  if (local && !new URLSearchParams(location.search).has('sw')) return;
+  navigator.serviceWorker.register('sw.js').catch((e) => console.warn('Service worker', e));
+}
+
+// Evita gestos del navegador que molestan a una niña pequeña (menú al mantener pulsado).
+document.addEventListener('contextmenu', (e) => {
+  if (!e.target.closest('.familia')) e.preventDefault();
+});
+
+arrancar().catch((e) => {
+  console.error(e);
+  raiz.replaceChildren(el('div.pantalla.error', {}, el('p', {}, '😿'), el('small', {}, String(e.message || e))));
+});

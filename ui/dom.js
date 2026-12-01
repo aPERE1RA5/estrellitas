@@ -1,0 +1,70 @@
+// Pequeñas utilidades para crear elementos sin frameworks.
+
+/**
+ * el('button.grande', { onclick, 'aria-label': 'Inicio' }, 'texto', otroNodo)
+ * El primer argumento admite "etiqueta.clase1.clase2#id".
+ */
+export function el(selector, atributos = {}, ...hijos) {
+  const [, etiqueta = 'div', resto = ''] = selector.match(/^([a-z0-9-]*)(.*)$/i);
+  // Los atributos son opcionales: el('div', hijo1, hijo2) también vale.
+  if (atributos == null || typeof atributos !== 'object' || atributos instanceof Node || Array.isArray(atributos)) {
+    hijos.unshift(atributos);
+    atributos = {};
+  }
+  const nodo = document.createElement(etiqueta || 'div');
+  for (const parte of resto.match(/[.#][^.#]+/g) || []) {
+    if (parte[0] === '.') nodo.classList.add(parte.slice(1));
+    else nodo.id = parte.slice(1);
+  }
+  for (const [k, v] of Object.entries(atributos || {})) {
+    if (v == null || v === false) continue;
+    if (k.startsWith('on')) nodo.addEventListener(k.slice(2), v);
+    else if (k === 'style' && typeof v === 'object') Object.assign(nodo.style, v);
+    else if (k === 'html') nodo.innerHTML = v;
+    else nodo.setAttribute(k, v === true ? '' : v);
+  }
+  for (const h of hijos.flat()) if (h != null && h !== false) nodo.append(h);
+  return nodo;
+}
+
+/** Botón grande de icono. Se activa al levantar el dedo (pointerup) para ir rápido en tablet. */
+export function boton(contenido, alPulsar, { clase = '', etiqueta } = {}) {
+  const b = el(`button.boton${clase ? '.' + clase.split(' ').join('.') : ''}`, {
+    type: 'button',
+    'aria-label': etiqueta,
+  });
+  if (typeof contenido === 'string') b.textContent = contenido;
+  else b.append(contenido);
+  b.addEventListener('click', (e) => {
+    e.preventDefault();
+    alPulsar?.(e);
+  });
+  return b;
+}
+
+export const esperar = (ms, senal) =>
+  new Promise((resolver) => {
+    const t = setTimeout(resolver, ms);
+    senal?.addEventListener('abort', () => {
+      clearTimeout(t);
+      resolver();
+    }, { once: true });
+  });
+
+export const azar = (lista) => lista[Math.floor(Math.random() * lista.length)];
+
+export function barajar(lista) {
+  const a = [...lista];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+/** Reinicia una animación CSS en un elemento. */
+export function animar(nodo, clase) {
+  nodo.classList.remove(clase);
+  void nodo.offsetWidth;
+  nodo.classList.add(clase);
+}

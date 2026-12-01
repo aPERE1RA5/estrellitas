@@ -15,12 +15,22 @@ una tablet. Es una PWA: se instala como una app y funciona sin conexión.
 3. Cada sesión tiene unas 5 preguntas. Se oye la pregunta (🔊 para repetirla) y se toca la respuesta.
    - Si acierta a la primera, gana una ⭐.
    - Si falla, nunca hay castigo: «Casi, prueba otra vez». La opción se aparta y vuelve a oír la pregunta.
+   - **Ayudas progresivas**: si vuelve a fallar, la respuesta brilla en dorado y se le explica
+     («Oso empieza por la O»). En los números, se cuentan en voz alta señalando cada objeto.
+   - **Dificultad adaptativa**: si acierta casi todo, la próxima vez hay una opción más (hasta 4);
+     si le cuesta, una menos (mínimo 2). Nunca se adelantan contenidos de otros cursos.
+   - **Confusiones**: si suele confundir dos cosas (el 6 y el 9, la M y la N), se ponen juntas
+     como opciones para que aprenda a distinguirlas.
 4. Tocando su avatar entra en la tienda, donde gasta las estrellas en peinados, ropa, lazo, gafas, sombrero o corona.
 5. Si habéis subido sus dibujos favoritos, salen en los juegos y uno aparece como premio al terminar.
+6. Cuando se acaba el **tiempo de hoy**, la sesión termina con normalidad y las estrellitas
+   «se van a dormir» hasta mañana: una despedida tranquila, no un castigo.
 
-La pantalla **Familia** (👪, arriba a la derecha) está protegida con una multiplicación.
-Incluye **Mis imágenes** (subir sus dibujos favoritos, ver abajo), el porcentaje por asignatura, lo que más le cuesta (y con qué lo confunde),
-los ajustes, la lista de frases para grabar y la copia de seguridad (exportar, importar y borrar).
+La pantalla **Familia** (👪, arriba a la derecha) está protegida con una multiplicación. Incluye:
+**Mis imágenes** (ver abajo); **tiempo de juego** (límite diario, minutos de hoy y «dar 10 minutos más»);
+progreso por asignatura y su dificultad actual; lo que más le cuesta (y con qué lo confunde); ajustes
+(curso, sonidos, **voz en español**: la mejor se elige sola, pero puedes escoger otra); la lista de frases;
+y la copia de seguridad (exportar, importar y borrar), con **aviso** si hace más de un mes que no la haces.
 
 ## Tus imágenes: los dibujos que le gustan
 
@@ -191,6 +201,9 @@ El **repaso inteligente** (✨) mezcla ítems de todas las asignaturas con ese m
   `{ejemplo.campo}` por el de uno de sus `ejemplos` elegido al azar.
 - `estimulo` (opcional): lo que se enseña en grande encima de la pregunta.
 - `opcion`: lo que aparece en cada botón. Los distractores salen de otros ítems de la misma asignatura.
+- `explicar` (opcional): la frase de la ayuda cuando le cuesta, con los mismos `{campos}`
+  (por ejemplo, `"{ejemplo.palabra} empieza por la {decir}."`). Si no hay, se usa una pista común.
+- El número de opciones lo decide la dificultad adaptativa (de 2 a 4); `opciones` solo es el valor de partida.
 - Cada modo solo se usa con los ítems que tienen todos los campos que nombra. Así
   se pueden mezclar colores y formas en la misma asignatura (ver `formas-colores.json`).
 
@@ -268,9 +281,14 @@ De guardar el progreso, dar las estrellas y mostrar la barra de puntos se encarg
 - [ ] Elementos del avatar desbloqueables hechos a partir de sus dibujos (pegatinas, fondo).
 - [ ] Revisar y activar **cuerpo y emociones**, **animales y estaciones** e **inglés básico**
       (ya tienen ítems y modos; falta revisarlos y poner `"estado": "activa"`).
-- [ ] Grabar las frases con voz propia (docs/GRABAR-AUDIO.md).
+- [ ] (Opcional; la familia ha decidido no grabar por ahora) Grabar las frases con voz propia (docs/GRABAR-AUDIO.md).
 - [ ] Opción de mayúsculas, minúsculas o letra ligada en las letras.
-- [ ] Más elementos para el avatar y premios especiales (por ejemplo, al dominar una asignatura).
-- [ ] Límite de tiempo de juego diario configurable desde Familia.
+- [ ] Más elementos para el avatar (temática de princesas, cocina y belleza) y premios al dominar una asignatura.
+- [ ] Misiones en casa con foto y resumen semanal en Familia.
+- [ ] Juegos sobre su nombre (el nombre se guardaría solo en la tablet).
 - [ ] Gráfica de evolución en el tiempo en la pantalla Familia.
-- [ ] Probar a fondo en el iPad o la tablet Android reales (voces disponibles, tamaño, instalación).
+- [ ] Probar a fondo en la Galaxy Tab S6 Lite (voces disponibles, tamaño, instalación, S Pen).
+
+Hecho recientemente: límite de tiempo diario, ayudas progresivas, dificultad adaptativa,
+repaso de confusiones, abecedario completo, números hasta el 20 con marcos de diez,
+selector de voz y aviso de copia de seguridad.

@@ -7,7 +7,7 @@ grabarlas poco a poco: las que falten seguirán sonando con la voz del navegador
 ## 1. Saber qué grabar y cómo se llama cada archivo
 
 Cada frase tiene un nombre de archivo que sale de su texto: en minúsculas, sin
-tildes ni signos y con guiones en lugar de espacios.
+tildes ni signos, con guiones en lugar de espacios y la ñ escrita como «ny» (eñe → enye).
 
 | Frase                              | Archivo                                |
 | ---------------------------------- | -------------------------------------- |

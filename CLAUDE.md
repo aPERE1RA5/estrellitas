@@ -72,8 +72,9 @@ content/comun.json               frases comunes (felicitaciones, «casi»…)
 games/indice.js                  interfaz común de los juegos y registro
 games/<juego>.js                 un juego (elegir = hecho; trazar, contar, memoria = pendientes)
 core/                            lógica sin interfaz: db, progreso, repaso, planificador, audio,
-                                 sonidos, ajustes, avatar, tienda, imagenes, copia, frases, contenido
-ui/                              pantallas: inicio, sesion, avatar, familia, imagenes, recortar, visual, dom
+                                 sonidos, ajustes, avatar, tienda, imagenes, copia, frases, contenido,
+                                 dificultad (opciones adaptativas), tiempo (límite diario)
+ui/                              pantallas: inicio, sesion, avatar, familia, imagenes, recortar, dormir, visual, dom
 tools/                           comprobar, pruebas, prueba-navegador, preparar-publicacion, listar-frases
 ```
 
@@ -144,13 +145,13 @@ Decidido por la familia (pendiente de hacer):
 ## Plan aprobado por la familia (en este orden)
 
 Fase 1 (mejorar lo que hay):
-- [ ] Límite de tiempo diario con final amable (configurable en Familia).
-- [ ] Ayudas progresivas al fallar (pista al 2.º intento, explicación al 3.º).
-- [ ] Dificultad adaptativa (más o menos opciones según cómo vaya), **sin adelantar contenidos de cursos posteriores**.
-- [ ] Repaso de confusiones (p. ej. 6/9, b/d): preguntas que comparan los dos.
-- [ ] Contenido ampliado a su nivel: abecedario completo (mayúsculas) y números hasta el 20.
-- [ ] Selector de la mejor voz en español disponible.
-- [ ] Recordatorio de copia de seguridad en Familia.
+- [x] Límite de tiempo diario con final amable (configurable en Familia).
+- [x] Ayudas progresivas al fallar (1.er fallo: ánimo y repetir; 2.º: la respuesta brilla, se explica y las cantidades se cuentan en voz alta).
+- [x] Dificultad adaptativa (más o menos opciones según cómo vaya), **sin adelantar contenidos de cursos posteriores**.
+- [x] Repaso de confusiones (p. ej. 6/9, b/d): preguntas que comparan los dos.
+- [x] Contenido ampliado a su nivel: abecedario completo (mayúsculas) y números hasta el 20.
+- [x] Selector de la mejor voz en español disponible.
+- [x] Recordatorio de copia de seguridad en Familia.
 
 Fase 2 (motivación): mapa de aventura + colección (temática de reino de princesas, animales, cocina, belleza), celebraciones al dominar una asignatura.
 

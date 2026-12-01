@@ -37,6 +37,10 @@
       }
     ]
   },
+  "memoria": {
+    "a": "color",
+    "b": "ejemplo.emoji"
+  },
   "items": [
     {
       "id": "rojo",

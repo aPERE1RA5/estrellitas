@@ -10,6 +10,7 @@
   "idioma": "es-ES",
   "juegos": [
     "elegir",
+    "memoria",
     "trazar"
   ],
   "presentacion": "¡Vamos a jugar con las letras!",
@@ -37,6 +38,10 @@
         "explicar": "{ejemplo.palabra} empieza por la {decir}."
       }
     ]
+  },
+  "memoria": {
+    "a": "texto",
+    "b": "ejemplo.emoji"
   },
   "items": [
     {

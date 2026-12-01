@@ -7,6 +7,9 @@
 //     admite(asignatura) {...}, // ¿tiene la asignatura lo que este juego necesita?
 //     async jugar(ctx) {...},   // juega y devuelve los resultados por ítem
 //     frases(asignatura) {...}, // (opcional) frases que dirá, para la lista de grabaciones
+//     itemsValidos(asignatura) {...}, // (opcional) ítems con los que puede jugar (si no, todos)
+//     admiteItems(asignatura, items) {...}, // (opcional) ¿sirve para estos ítems? (repaso mezclado)
+//     unicos: true, maxItems: 6,  // (opcional) cada ítem una sola vez y como máximo 6 por sesión
 //   }
 //
 // ctx (lo prepara ui/sesion.js):

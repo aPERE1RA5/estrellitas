@@ -327,6 +327,90 @@ details.tarjeta summary { cursor: pointer; min-height: 48px; }
 .teclado { display: grid; grid-template-columns: repeat(3, 80px); gap: 12px; }
 .tecla { width: 80px; height: 72px; font-size: 30px; border-radius: 20px; }
 
+/* ---------- Juego «contar»: arrastrar a la cesta ---------- */
+.juego-contar { flex: 1; display: flex; flex-direction: column; align-items: center; gap: var(--hueco); min-height: 0; width: 100%; }
+.contar-cuerpo { flex: 1; display: flex; gap: var(--hueco); width: 100%; min-height: 0; }
+.mesa {
+  flex: 1.3; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 8px; padding: 12px;
+  background: repeating-linear-gradient(45deg, #fff4d6, #fff4d6 16px, #ffefc4 16px, #ffefc4 32px);
+  border-radius: 32px; overflow: hidden;
+}
+.hueco-mesa { width: var(--tam); height: var(--tam); border-radius: 50%; background: rgba(61, 53, 87, 0.05); flex: none; }
+.objeto {
+  width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+  font-size: calc(var(--tam) * 0.72); line-height: 1; font-family: var(--emoji);
+  touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none;
+}
+.objeto.con-img img { width: 88%; height: 88%; object-fit: cover; border-radius: 22%; pointer-events: none; -webkit-user-drag: none; }
+.objeto.arrastrando { position: fixed; z-index: 40; cursor: grabbing; transform: scale(1.15); filter: drop-shadow(0 10px 8px rgba(0, 0, 0, 0.25)); }
+.objeto.contado { transform: scale(1.3); filter: drop-shadow(0 0 8px var(--amarillo)); transition: transform 0.2s; }
+.cesta { flex: 1; position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.cesta::before { /* asa de la cesta */
+  content: ''; position: absolute; left: 18%; right: 18%; top: -10px; height: 38px;
+  border: 10px solid #b9803f; border-bottom: 0; border-radius: 80px 80px 0 0;
+}
+.cesta-contenido {
+  flex: 1; display: flex; flex-wrap: wrap; align-content: flex-end; justify-content: center; gap: 6px; padding: 18px 14px 6px;
+  background: #fff9ec; border: 8px solid #c58b4e; border-bottom: 0; border-radius: 26px 26px 0 0; min-height: 0; overflow: hidden;
+}
+.cesta-contenido .objeto { width: calc(var(--tam) * 0.85); height: calc(var(--tam) * 0.85); font-size: calc(var(--tam) * 0.62); cursor: pointer; flex: none; }
+.cesta-tejido {
+  height: 64px; flex: none; border-radius: 0 0 48px 48px; border: 8px solid #c58b4e;
+  background: repeating-linear-gradient(90deg, #e3b16b 0 18px, #d19a55 18px 36px);
+}
+.cesta.bien .cesta-contenido { background: #d9fbe6; box-shadow: inset 0 0 0 6px var(--verde); }
+.cuenta {
+  position: absolute; top: 12px; right: 14px; z-index: 2; min-width: 76px; height: 76px; padding: 0 12px; border-radius: 999px;
+  background: #fff; box-shadow: var(--sombra); display: flex; align-items: center; justify-content: center;
+  font-size: 46px; font-weight: 900; color: var(--primario);
+}
+.cuenta.vacia { display: none; }
+.objetivo {
+  font-size: 60px; font-weight: 900; line-height: 1; padding: 6px 26px; border-radius: 28px;
+  background: #fff6d6; box-shadow: 0 0 0 4px var(--amarillo), var(--sombra); animation: salto 0.5s ease;
+}
+@media (orientation: portrait) {
+  .contar-cuerpo { flex-direction: column; }
+  .mesa { flex: 1.1; }
+}
+
+/* ---------- Juego «memoria» ---------- */
+.juego-memoria { flex: 1; display: flex; width: 100%; min-height: 0; }
+.tablero {
+  flex: 1; display: grid; gap: var(--hueco); min-height: 0;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--filas), minmax(0, 1fr));
+}
+@media (orientation: portrait) {
+  .tablero { grid-template-columns: repeat(var(--cols-v), minmax(0, 1fr)); grid-template-rows: repeat(var(--filas-v), minmax(0, 1fr)); }
+}
+.carta { all: unset; box-sizing: border-box; cursor: pointer; perspective: 800px; min-width: 64px; min-height: 64px; touch-action: manipulation; }
+.carta:focus-visible { outline: 4px solid var(--primario); outline-offset: 3px; border-radius: 28px; }
+.carta-interior { position: relative; display: block; width: 100%; height: 100%; transition: transform 0.45s; transform-style: preserve-3d; }
+.carta.volteada .carta-interior { transform: rotateY(180deg); }
+.cara {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border-radius: 28px;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: var(--sombra); overflow: hidden;
+  font-size: clamp(56px, 16vmin, 140px);
+}
+.dorso { background: linear-gradient(135deg, #8e7bff, #5b4bd6); color: #ffe27a; }
+.frente { background: #fff; transform: rotateY(180deg); }
+.frente .visual { width: 100%; height: 100%; }
+.frente .v-texto { font-size: 1em; }
+.carta.pareja { animation: salto 0.6s ease; }
+.carta.pareja .frente { background: #d9fbe6; box-shadow: 0 0 0 6px var(--verde), var(--sombra); }
+.carta.asoma .frente { box-shadow: 0 0 0 8px var(--amarillo), var(--sombra); }
+
+/* ---------- Crear personaje y premio al terminar ---------- */
+.crear-avatar .barra { min-height: 12px; }
+.premio {
+  display: flex; align-items: center; justify-content: center; gap: 18px; flex-wrap: wrap;
+  background: #fff; border-radius: 28px; padding: 10px 22px; box-shadow: var(--sombra);
+}
+.premio.listo { box-shadow: 0 0 0 5px var(--amarillo), var(--sombra); animation: brillo 1.6s ease-in-out infinite; }
+.premio-vista { width: 96px; height: 96px; border-radius: 50%; background: #e8f4ff; overflow: hidden; flex: none; }
+.progreso-premio { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; max-width: 380px; font-size: 26px; font-family: var(--emoji); }
+.latiendo { animation: latido 1.4s ease-in-out infinite; }
+
 /* ---------- A dormir (fin del tiempo de hoy) ---------- */
 .dormir { position: relative; background: linear-gradient(#1f1b4d, #3b3480 70%, #574aa8); color: #fff; }
 .cielo { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }

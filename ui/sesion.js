@@ -41,7 +41,8 @@ export async function ejecutarSesion(raiz, { plan, juegoId, comun, alSalir, pres
     p.classList.add(r.acierto ? 'estrella' : 'hecho');
     puntos[i + 1]?.classList.add('actual');
     const { asignatura, item } = plan[i];
-    registrar({ asignatura: asignatura.id, item: item.id, acierto: r.acierto, confusiones: r.confusiones })
+    // El resultado dice de qué ítem es: así un juego puede resolverlos en cualquier orden (memoria).
+    registrar({ asignatura: asignatura.id, item: r.item || item.id, acierto: r.acierto, confusiones: r.confusiones })
       .catch((e) => console.error('No se pudo guardar el progreso', e));
     if (r.acierto) {
       ganadas++;
@@ -60,7 +61,10 @@ export async function ejecutarSesion(raiz, { plan, juegoId, comun, alSalir, pres
       const asignatura = plan[i].asignatura;
       let j = i;
       while (j < plan.length && plan[j].asignatura === asignatura) j++;
-      const juego = (juegoId && juegoPorId(juegoId)) || juegosDe(asignatura)[0];
+      const itemsGrupo = plan.slice(i, j).map((p) => p.item);
+      // Si no se ha elegido juego (repaso mezclado), uno al azar de los que sirven para estos ítems.
+      const sirven = juegosDe(asignatura).filter((jg) => !jg.admiteItems || jg.admiteItems(asignatura, itemsGrupo));
+      const juego = (juegoId && juegoPorId(juegoId)) || azar(sirven);
       if (!juego) {
         i = j;
         continue;
@@ -73,7 +77,7 @@ export async function ejecutarSesion(raiz, { plan, juegoId, comun, alSalir, pres
       const resultadosGrupo = await juego.jugar({
         contenedor: zona,
         asignatura,
-        items: plan.slice(i, j).map((p) => p.item),
+        items: itemsGrupo,
         comun,
         decir,
         callar,
@@ -106,19 +110,32 @@ function estrellaVoladora(zona, destino) {
 }
 
 /** Pantalla de final de sesión: celebra lo conseguido. */
-export async function pantallaFin(raiz, { ganadas, avatarSVG, favorito, comun, otraVez, inicio }) {
+export async function pantallaFin(raiz, { ganadas, avatarSVG, favorito, premio, comun, otraVez, inicio }) {
   const estrellasGanadas = el('div.ganadas');
+  // Premio al que se acerca: se ve puesto en el personaje, con una fila de estrellas
+  // (llenas = las que tiene). Si ya le alcanza, aparece el regalo 🎁 para canjearlo.
+  const bloquePremio = premio && el(`div.premio${premio.puedeCanjear ? '.listo' : ''}`,
+    el('span.avatar-mini.premio-vista', { html: premio.svg }),
+    el('div.progreso-premio', { 'aria-hidden': 'true' },
+      ...Array.from({ length: premio.precio }, (_, i) => el('span', {}, i < premio.saldo ? '⭐' : '☆'))),
+    premio.puedeCanjear
+      ? boton('🎁', premio.canjear, { clase: 'grande verde latiendo', etiqueta: 'Canjear premio' })
+      : null);
   raiz.replaceChildren(el('div.pantalla.fin',
     el('div.fin-premio',
       el('div.avatar-grande.salta', { html: avatarSVG }),
       // Si hay dibujos favoritos, uno aparece como premio junto al avatar.
       favorito ? el('div.favorito-premio.salta', el('img', { src: favorito, alt: '' })) : null),
     estrellasGanadas,
+    bloquePremio,
     el('div.acciones',
       otraVez ? boton('🔁', otraVez, { clase: 'grande verde', etiqueta: 'Otra vez' }) : null,
       boton('🏠', inicio, { clase: 'grande', etiqueta: 'Inicio' }))));
   sonar('fin');
-  decir(azar(comun.fin));
+  (async () => {
+    await decir(azar(comun.fin));
+    if (premio?.puedeCanjear) await decir(comun.canjear);
+  })();
   for (let i = 0; i < ganadas; i++) {
     await esperar(220);
     estrellasGanadas.append(el('span.estrella-fin', {}, '⭐'));

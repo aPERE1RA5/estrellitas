@@ -11,6 +11,7 @@
   "juegos": [
     "elegir",
     "contar",
+    "memoria",
     "trazar"
   ],
   "presentacion": "¡Vamos a jugar con los números!",
@@ -45,6 +46,64 @@
         "explicar": "Aquí hay {decir}. ¡Vamos a contarlos!"
       }
     ]
+  },
+  "contar": {
+    "objetos": [
+      {
+        "emoji": "🍓",
+        "uno": "una fresa",
+        "varios": "fresas"
+      },
+      {
+        "emoji": "🧁",
+        "uno": "una magdalena",
+        "varios": "magdalenas"
+      },
+      {
+        "emoji": "🍪",
+        "uno": "una galleta",
+        "varios": "galletas"
+      },
+      {
+        "emoji": "👑",
+        "uno": "una corona",
+        "varios": "coronas"
+      },
+      {
+        "emoji": "🎀",
+        "uno": "un lazo",
+        "varios": "lazos"
+      },
+      {
+        "emoji": "🐰",
+        "uno": "un conejito",
+        "varios": "conejitos"
+      },
+      {
+        "emoji": "🌸",
+        "uno": "una flor",
+        "varios": "flores"
+      },
+      {
+        "emoji": "💄",
+        "uno": "un pintalabios",
+        "varios": "pintalabios"
+      },
+      {
+        "emoji": "🥕",
+        "uno": "una zanahoria",
+        "varios": "zanahorias"
+      },
+      {
+        "emoji": "💎",
+        "uno": "un diamante",
+        "varios": "diamantes"
+      }
+    ]
+  },
+  "memoria": {
+    "a": "texto",
+    "b": "cantidad"
   },
   "items": [
     {

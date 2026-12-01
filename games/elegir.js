@@ -29,6 +29,7 @@ import { el, boton, esperar, azar, barajar, animar } from '../ui/dom.js';
 import { crearVisual } from '../ui/visual.js';
 import { rellenar, leerRuta } from '../core/frases.js';
 import { urlImagen, claveItem, claveEjemplo, favoritos } from '../core/imagenes.js';
+import { NUMEROS } from '../core/numeros.js';
 
 const TIPO_DE_CAMPO = { palabra: 'texto', texto: 'texto', emoji: 'emoji', color: 'color', forma: 'forma', cantidad: 'cantidad' };
 
@@ -61,8 +62,8 @@ function usaEjemplo(modo) {
   return [modo.decir, modo.estimulo || '', modo.opcion, modo.explicar || ''].some((t) => t.includes('ejemplo.'));
 }
 
-// Para contar en voz alta en las ayudas.
-export const NUMEROS = ['uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez'];
+// Para contar en voz alta en las ayudas (hasta veinte).
+export { NUMEROS };
 
 /** ¿Se puede usar este modo con este ítem? */
 export function modoValido(modo, item) {

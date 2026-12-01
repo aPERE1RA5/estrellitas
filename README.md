@@ -16,10 +16,33 @@ una tablet. Es una PWA: se instala como una app y funciona sin conexión.
    - Si acierta a la primera, gana una ⭐.
    - Si falla, nunca hay castigo: «Casi, prueba otra vez». La opción se aparta y vuelve a oír la pregunta.
 4. Tocando su avatar entra en la tienda, donde gasta las estrellas en peinados, ropa, lazo, gafas, sombrero o corona.
+5. Si habéis subido sus dibujos favoritos, salen en los juegos y uno aparece como premio al terminar.
 
 La pantalla **Familia** (👪, arriba a la derecha) está protegida con una multiplicación.
-Incluye el porcentaje por asignatura, lo que más le cuesta (y con qué lo confunde),
+Incluye **Mis imágenes** (subir sus dibujos favoritos, ver abajo), el porcentaje por asignatura, lo que más le cuesta (y con qué lo confunde),
 los ajustes, la lista de frases para grabar y la copia de seguridad (exportar, importar y borrar).
+
+## Tus imágenes: los dibujos que le gustan
+
+En Familia → **Mis imágenes** puedes poner dibujos propios en la app desde la propia tablet:
+
+- **Favoritos** ⭐: dibujos que le encantan. Aparecen al contar en los números
+  (en lugar de manzanas o estrellas, a veces cuenta sus dibujos) y como premio junto al avatar al terminar cada sesión.
+- **Por asignatura**: cada dibujo de la app (los emojis del contenido: la abeja, el oso, la fresa…)
+  se puede cambiar por uno vuestro. Por ejemplo, su dibujo de un sol en «¿Con qué letra empieza sol?».
+  Donde no pongas ninguno se sigue usando el de la app, y con ↩️ vuelves al de la app.
+
+Al elegir una foto (de la galería o haciéndola con la cámara) se abre el **recortador**:
+
+- Un dedo mueve el dibujo; dos dedos (o ➖ ➕) lo amplían; ⟳ lo gira.
+- ✨ deja **blanco el papel** de un dibujo fotografiado y quita sombras y luz amarilla.
+  Se activa solo cuando la foto parece un papel; púlsalo para quitarlo o ponerlo.
+- ✓ guarda un cuadrado de 512×512 px comprimido en WebP (o JPEG en Safari): ocupa unos 10–60 KB.
+
+Las imágenes **se guardan solo en la tablet** (IndexedDB), nunca se suben a GitHub ni a internet,
+y viajan dentro de la copia de seguridad. «Borrar progreso» no las borra.
+Aun así, ten en cuenta que usar imágenes de personajes con derechos de autor solo está cubierto,
+como mucho, para un uso estrictamente privado en casa: no las compartas ni las publiques.
 
 ## Ejecutar en local
 
@@ -64,10 +87,12 @@ core/                     Lógica sin interfaz
   planificador.js         Qué se pregunta en cada sesión
   avatar.js               Avatar SVG por capas y catálogo de elementos
   tienda.js               Estrellas y desbloqueos
+  imagenes.js             Dibujos propios guardados en la tablet (y su uso en los juegos)
   audio.js                Grabaciones /audio/<id>.mp3 o voz del navegador
   sonidos.js              Efectos sintetizados con Web Audio (sin archivos)
   ajustes.js, copia.js, frases.js, contenido.js
-ui/                       Pantallas: inicio, sesión, avatar/tienda, familia
+ui/                       Pantallas: inicio, sesión, avatar/tienda, familia, mis imágenes
+  recortar.js             Recortador táctil y «aclarar papel»
 styles/app.css            Estilos
 icons/                    Iconos de la app (icono.svg es el original)
 audio/                    Grabaciones con tu voz (ver docs/GRABAR-AUDIO.md)
@@ -153,7 +178,11 @@ del ítem, o `ejemplo.<campo>`. El tipo de visual depende del nombre del campo:
 | `emoji`                | un emoji                                                    |
 | `color`                | un círculo de ese color (`"#e53935"`)                       |
 | `forma`                | `circulo`, `cuadrado`, `triangulo`, `rectangulo`, `estrella`, `corazon`, `rombo`, `ovalo` |
-| `cantidad`             | ese número de emojis (de `emojisContar`)                    |
+| `cantidad`             | ese número de emojis (de `emojisContar`) o de dibujos favoritos |
+
+Cualquier `emoji` del contenido (de un ítem o de un ejemplo) es un hueco donde la familia
+puede poner su propio dibujo desde la tablet. La clave del hueco sale de la palabra del ejemplo
+(`vocales/a/abeja`): si cambias la palabra en el JSON, ese dibujo deja de usarse.
 
 **Frases comunes** (felicitaciones, ánimos…) en `content/comun.json`. Si una
 clave tiene una lista, se elige una frase al azar.
@@ -192,10 +221,10 @@ De guardar el progreso, dar las estrellas y mostrar la barra de puntos se encarg
 
 ## Privacidad y copias de seguridad
 
-- Los datos están en el almacenamiento del navegador de la tablet. La app pide al
+- Los datos y las imágenes propias están en el almacenamiento del navegador de la tablet. La app pide al
   navegador que no los borre, pero **si se borran los datos del navegador o se
   desinstala la app, se pierden**.
-- Haz copias de vez en cuando: Familia → «Exportar copia» descarga un `.json`.
+- Haz copias de vez en cuando: Familia → «Exportar copia» descarga un `.json` (incluye las imágenes).
   Para restaurarla (o pasarla a otra tablet): «Importar copia».
 - Las copias exportadas no se deben subir al repositorio (`.gitignore` ya las excluye).
 
@@ -203,8 +232,10 @@ De guardar el progreso, dar las estrellas y mostrar la barra de puntos se encarg
 
 - [ ] Juego **trazar** letras y números con el dedo (`games/trazar.js`): plantillas de trazo por ítem y tolerancia.
 - [ ] Juego **contar** arrastrando objetos a una cesta (`games/contar.js`).
-- [ ] Juego **memoria** de parejas (`games/memoria.js`): por ejemplo, letra con dibujo o color con objeto.
-- [ ] Contenido de **nociones espaciales**: hacen falta imágenes de escenas (nuevo visual `imagen`).
+- [ ] Juego **memoria** de parejas (`games/memoria.js`): por ejemplo, letra con dibujo o color con objeto, y parejas con sus dibujos favoritos.
+- [ ] Contenido de **nociones espaciales**: hacen falta imágenes de escenas (el visual `imagen` ya existe).
+- [ ] Ilustraciones propias de la app (SVG) para sustituir a los emojis por defecto, con un estilo único.
+- [ ] Elementos del avatar desbloqueables hechos a partir de sus dibujos (pegatinas, fondo).
 - [ ] Revisar y activar **cuerpo y emociones**, **animales y estaciones** e **inglés básico**
       (ya tienen ítems y modos; falta revisarlos y poner `"estado": "activa"`).
 - [ ] Grabar las frases con voz propia (docs/GRABAR-AUDIO.md).

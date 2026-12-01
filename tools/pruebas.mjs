@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import { registroNuevo, actualizar, dominado, elegir } from '../core/repaso.js';
 import { idAudio, rellenar } from '../core/frases.js';
-import { modoValido } from '../games/elegir.js';
+import { modoValido, visualDe } from '../games/elegir.js';
+import { huecos, claveEjemplo, urlImagen } from '../core/imagenes.js';
 import { leerJSON } from './comun.mjs';
 
 const DIA = 864e5;
@@ -68,6 +69,23 @@ await prueba('un modo solo vale para ítems con los campos que usa', async () =>
   assert.ok(modoValido(color, rojo));
   assert.ok(!modoValido(color, circulo));
   assert.ok(modoValido(forma, circulo));
+});
+
+await prueba('cada emoji del contenido es un hueco para un dibujo propio, con clave estable', async () => {
+  const a = await leerJSON('content/vocales.json');
+  const h = huecos(a);
+  const total = a.items.reduce((n, it) => n + (it.ejemplos || []).length, 0);
+  assert.equal(h.length, total);
+  assert.ok(h.some((x) => x.clave === 'vocales/a/abeja' && x.emoji === '🐝'));
+  assert.equal(claveEjemplo('vocales', 'a', { emoji: '🌳', palabra: 'árbol' }), 'vocales/a/arbol');
+  assert.equal(new Set(h.map((x) => x.clave)).size, h.length, 'claves repetidas');
+});
+
+await prueba('sin dibujo propio se usa el emoji de la app', async () => {
+  const a = await leerJSON('content/vocales.json');
+  const item = a.items[0];
+  assert.equal(urlImagen('vocales/a/abeja'), null);
+  assert.deepEqual(visualDe('ejemplo.emoji', item, item.ejemplos[0], { asignatura: 'vocales' }), { tipo: 'emoji', valor: '🐝' });
 });
 
 console.log(`\n${ok} pruebas correctas.`);

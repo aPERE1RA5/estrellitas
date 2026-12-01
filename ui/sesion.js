@@ -96,10 +96,13 @@ function estrellaVoladora(zona, destino) {
 }
 
 /** Pantalla de final de sesión: celebra lo conseguido. */
-export async function pantallaFin(raiz, { ganadas, avatarSVG, comun, otraVez, inicio }) {
+export async function pantallaFin(raiz, { ganadas, avatarSVG, favorito, comun, otraVez, inicio }) {
   const estrellasGanadas = el('div.ganadas');
   raiz.replaceChildren(el('div.pantalla.fin',
-    el('div.avatar-grande.salta', { html: avatarSVG }),
+    el('div.fin-premio',
+      el('div.avatar-grande.salta', { html: avatarSVG }),
+      // Si hay dibujos favoritos, uno aparece como premio junto al avatar.
+      favorito ? el('div.favorito-premio.salta', el('img', { src: favorito, alt: '' })) : null),
     estrellasGanadas,
     el('div.acciones',
       boton('🔁', otraVez, { clase: 'grande verde', etiqueta: 'Otra vez' }),

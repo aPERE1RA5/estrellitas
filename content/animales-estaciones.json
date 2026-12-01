@@ -2,33 +2,144 @@
   "id": "animales-estaciones",
   "titulo": "Animales y estaciones",
   "estado": "preparada",
-  "icono": { "tipo": "emoji", "valor": "🐮" },
+  "icono": {
+    "tipo": "emoji",
+    "valor": "🐮"
+  },
   "color": "#a1887f",
   "idioma": "es-ES",
-  "juegos": ["elegir", "memoria"],
+  "juegos": [
+    "elegir",
+    "memoria"
+  ],
   "presentacion": "¡Vamos a jugar con los animales!",
   "elegir": {
     "opciones": 3,
     "modos": [
-      { "id": "animal", "decir": "¿Dónde está {animal}?", "opcion": "emoji" },
-      { "id": "sonido", "decir": "¿Quién hace {sonido}?", "opcion": "emoji" },
-      { "id": "estacion", "decir": "¿Qué pasa en {estacion}?", "estimulo": "texto", "opcion": "ejemplo.emoji" }
+      {
+        "id": "animal",
+        "decir": "¿Dónde está {animal}?",
+        "opcion": "emoji"
+      },
+      {
+        "id": "sonido",
+        "decir": "¿Quién hace {sonido}?",
+        "opcion": "emoji"
+      },
+      {
+        "id": "estacion",
+        "decir": "¿Qué pasa en {estacion}?",
+        "estimulo": "texto",
+        "opcion": "ejemplo.emoji"
+      }
     ]
   },
   "items": [
-    { "id": "vaca", "animal": "la vaca", "sonido": "muuu", "decir": "la vaca", "emoji": "🐄" },
-    { "id": "perro", "animal": "el perro", "sonido": "guau guau", "decir": "el perro", "emoji": "🐶" },
-    { "id": "gato", "animal": "el gato", "sonido": "miau", "decir": "el gato", "emoji": "🐱" },
-    { "id": "cerdo", "animal": "el cerdo", "sonido": "oinc oinc", "decir": "el cerdo", "emoji": "🐷" },
-    { "id": "oveja", "animal": "la oveja", "sonido": "beee", "decir": "la oveja", "emoji": "🐑" },
-    { "id": "pato", "animal": "el pato", "sonido": "cuac cuac", "decir": "el pato", "emoji": "🦆" },
-    { "id": "primavera", "estacion": "primavera", "decir": "primavera", "texto": "🌸",
-      "ejemplos": [{ "emoji": "🌷" }, { "emoji": "🐝" }] },
-    { "id": "verano", "estacion": "verano", "decir": "verano", "texto": "☀️",
-      "ejemplos": [{ "emoji": "🏖️" }, { "emoji": "🍦" }] },
-    { "id": "otono", "estacion": "otoño", "decir": "otoño", "texto": "🍂",
-      "ejemplos": [{ "emoji": "🍄" }, { "emoji": "☂️" }] },
-    { "id": "invierno", "estacion": "invierno", "decir": "invierno", "texto": "❄️",
-      "ejemplos": [{ "emoji": "⛄" }, { "emoji": "🧣" }] }
+    {
+      "id": "vaca",
+      "animal": "la vaca",
+      "sonido": "muuu",
+      "decir": "la vaca",
+      "emoji": "🐄"
+    },
+    {
+      "id": "perro",
+      "animal": "el perro",
+      "sonido": "guau guau",
+      "decir": "el perro",
+      "emoji": "🐶"
+    },
+    {
+      "id": "gato",
+      "animal": "el gato",
+      "sonido": "miau",
+      "decir": "el gato",
+      "emoji": "🐱"
+    },
+    {
+      "id": "cerdo",
+      "animal": "el cerdo",
+      "sonido": "oinc oinc",
+      "decir": "el cerdo",
+      "emoji": "🐷"
+    },
+    {
+      "id": "oveja",
+      "animal": "la oveja",
+      "sonido": "beee",
+      "decir": "la oveja",
+      "emoji": "🐑"
+    },
+    {
+      "id": "pato",
+      "animal": "el pato",
+      "sonido": "cuac cuac",
+      "decir": "el pato",
+      "emoji": "🦆"
+    },
+    {
+      "id": "primavera",
+      "estacion": "primavera",
+      "decir": "primavera",
+      "texto": "🌸",
+      "ejemplos": [
+        {
+          "emoji": "🌷",
+          "palabra": "el tulipán"
+        },
+        {
+          "emoji": "🐝",
+          "palabra": "la abeja"
+        }
+      ]
+    },
+    {
+      "id": "verano",
+      "estacion": "verano",
+      "decir": "verano",
+      "texto": "☀️",
+      "ejemplos": [
+        {
+          "emoji": "🏖️",
+          "palabra": "la playa"
+        },
+        {
+          "emoji": "🍦",
+          "palabra": "el helado"
+        }
+      ]
+    },
+    {
+      "id": "otono",
+      "estacion": "otoño",
+      "decir": "otoño",
+      "texto": "🍂",
+      "ejemplos": [
+        {
+          "emoji": "🍄",
+          "palabra": "la seta"
+        },
+        {
+          "emoji": "☂️",
+          "palabra": "el paraguas"
+        }
+      ]
+    },
+    {
+      "id": "invierno",
+      "estacion": "invierno",
+      "decir": "invierno",
+      "texto": "❄️",
+      "ejemplos": [
+        {
+          "emoji": "⛄",
+          "palabra": "el muñeco de nieve"
+        },
+        {
+          "emoji": "🧣",
+          "palabra": "la bufanda"
+        }
+      ]
+    }
   ]
 }

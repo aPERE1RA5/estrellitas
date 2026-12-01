@@ -39,7 +39,7 @@ export function retoAdulto(raiz, { superado, volver }) {
       el('div.teclado', teclas))));
 }
 
-export async function pantallaFamilia(raiz, { asignaturas, comun, volver, recargar }) {
+export async function pantallaFamilia(raiz, { asignaturas, comun, volver, recargar, abrirImagenes }) {
   const regs = await mapa();
   const activas = asignaturas.filter(esActiva);
   const porId = new Map(asignaturas.map((a) => [a.id, a]));
@@ -124,8 +124,8 @@ export async function pantallaFamilia(raiz, { asignaturas, comun, volver, recarg
       const archivo = e.target.files[0];
       if (!archivo) return;
       try {
-        const n = await importar(JSON.parse(await archivo.text()));
-        alert(`Copia importada: ${n} ítems de progreso.`);
+        const r = await importar(JSON.parse(await archivo.text()));
+        alert(`Copia importada: ${r.progreso} ítems de progreso` + (r.imagenes != null ? ` y ${r.imagenes} imágenes.` : '.'));
         recargar();
       } catch (err) {
         alert(`No se pudo importar: ${err.message}`);
@@ -134,17 +134,22 @@ export async function pantallaFamilia(raiz, { asignaturas, comun, volver, recarg
   });
   const copia = el('section.tarjeta',
     el('h2', {}, 'Copia de seguridad'),
-    el('p.ayuda', {}, 'Los datos solo se guardan en esta tablet. Exporta una copia de vez en cuando.'),
+    el('p.ayuda', {}, 'Los datos y las imágenes solo se guardan en esta tablet. Exporta una copia de vez en cuando (incluye las imágenes).'),
     el('div.acciones-familia',
       boton('Exportar copia', () => descargarCopia(), { clase: 'normal' }),
       boton('Importar copia', () => entradaArchivo.click(), { clase: 'normal' }),
       boton('Borrar progreso', async () => {
-        if (!confirm('¿Borrar todo el progreso, las estrellas y el avatar? Los ajustes se conservan.')) return;
+        if (!confirm('¿Borrar todo el progreso, las estrellas y el avatar? Los ajustes y las imágenes se conservan.')) return;
         if (!confirm('Esta acción no se puede deshacer. ¿Seguro?')) return;
         await borrarTodo();
         recargar();
       }, { clase: 'normal peligro' })),
     entradaArchivo);
+
+  const imagenes = el('section.tarjeta',
+    el('h2', {}, '🖼️ Mis imágenes'),
+    el('p.ayuda', {}, 'Sube desde la tablet los dibujos que le gustan: se recortan, se optimizan y se usan en los juegos. Se quedan solo en esta tablet.'),
+    boton('Abrir mis imágenes', abrirImagenes, { clase: 'normal verde' }));
 
   const preparadas = asignaturas.filter((a) => !esActiva(a));
   const pendientes = preparadas.length
@@ -154,5 +159,5 @@ export async function pantallaFamilia(raiz, { asignaturas, comun, volver, recarg
 
   raiz.replaceChildren(el('div.pantalla.familia',
     el('header.barra', boton('🏠', volver, { clase: 'redondo', etiqueta: 'Inicio' }), el('h1', {}, 'Familia')),
-    el('main.familia-cuerpo', progreso, cuesta, ajustesUI, detalles, copia, pendientes)));
+    el('main.familia-cuerpo', imagenes, progreso, cuesta, ajustesUI, detalles, copia, pendientes)));
 }

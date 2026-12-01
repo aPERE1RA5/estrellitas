@@ -1,8 +1,9 @@
 // Copia de seguridad: exportar e importar todo lo guardado en un archivo JSON.
 import * as bd from './db.js';
+import { exportarImagenes, importarImagenes } from './imagenes.js';
 
 const FORMATO = 'estrellitas-copia';
-const VERSION = 1;
+const VERSION = 2; // 2: incluye las imágenes propias
 
 export async function exportar() {
   return {
@@ -11,6 +12,7 @@ export async function exportar() {
     fecha: new Date().toISOString(),
     progreso: await bd.todos('progreso'),
     estado: Object.fromEntries(await bd.entradas('estado')),
+    imagenes: await exportarImagenes(),
   };
 }
 
@@ -39,10 +41,12 @@ export async function importar(datos) {
   await bd.vaciar('estado');
   for (const r of validos) await bd.escribir('progreso', r);
   for (const [k, v] of Object.entries(datos.estado)) await bd.escribir('estado', v, k);
-  return validos.length;
+  // Las copias antiguas (versión 1) no traen imágenes: se conservan las que haya.
+  const imagenes = Array.isArray(datos.imagenes) ? await importarImagenes(datos.imagenes) : null;
+  return { progreso: validos.length, imagenes };
 }
 
-/** Borra progreso, estrellas, avatar y desbloqueos (los ajustes se conservan). */
+/** Borra progreso, estrellas, avatar y desbloqueos (los ajustes y las imágenes se conservan). */
 export async function borrarTodo() {
   const ajustes = await bd.leer('estado', 'ajustes');
   await bd.vaciar('progreso');

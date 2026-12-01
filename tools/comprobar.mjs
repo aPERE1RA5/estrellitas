@@ -7,6 +7,7 @@ import { RAIZ, PUBLICOS, listar, existe, cargarContenido } from './comun.mjs';
 import { JUEGOS, juegosDe } from '../games/indice.js';
 import { modoValido } from '../games/elegir.js';
 import { todasLasFrases, idAudio } from '../core/frases.js';
+import { huecos } from '../core/imagenes.js';
 
 const errores = [];
 const avisos = [];
@@ -60,6 +61,15 @@ for (const a of asignaturas) {
   }
 }
 const frases = todasLasFrases(asignaturas, comun, JUEGOS);
+
+// 2b. Huecos para dibujos propios: cada clave debe ser única (si no, un dibujo saldría en dos sitios).
+for (const a of asignaturas) {
+  const vistas = new Set();
+  for (const h of huecos(a)) {
+    if (vistas.has(h.clave)) aviso(`content/${a.id}.json: dos ejemplos comparten el hueco de imagen "${h.clave}" (usa palabras distintas).`);
+    vistas.add(h.clave);
+  }
+}
 
 // 3. Código: que todos los imports relativos existan.
 const archivos = (await Promise.all(PUBLICOS.map(listar))).flat();

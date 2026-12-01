@@ -19,17 +19,31 @@
 import { el, boton, esperar, azar, barajar, animar } from '../ui/dom.js';
 import { crearVisual } from '../ui/visual.js';
 import { rellenar, leerRuta } from '../core/frases.js';
+import { urlImagen, claveItem, claveEjemplo, favoritos } from '../core/imagenes.js';
 
 const TIPO_DE_CAMPO = { palabra: 'texto', texto: 'texto', emoji: 'emoji', color: 'color', forma: 'forma', cantidad: 'cantidad' };
 
-function visualDe(ruta, item, ejemplo, emojiContar) {
+/**
+ * Convierte una ruta del JSON ("texto", "ejemplo.emoji"…) en un visual.
+ * Si la familia ha subido un dibujo para ese emoji, se usa el dibujo;
+ * si no, el emoji de la app.
+ * extra: { asignatura (id), contar: { emoji } | { imagen } }
+ */
+export function visualDe(ruta, item, ejemplo, extra = {}) {
   if (!ruta) return null;
   const partes = ruta.split('.');
-  const fuente = partes[0] === 'ejemplo' ? ejemplo : item;
+  const deEjemplo = partes[0] === 'ejemplo';
+  const fuente = deEjemplo ? ejemplo : item;
   const campo = partes.at(-1);
   const valor = fuente?.[campo];
   if (valor == null || valor === '') return null;
-  return { tipo: TIPO_DE_CAMPO[campo] || 'texto', valor, emoji: emojiContar };
+  if (campo === 'emoji' && extra.asignatura) {
+    const url = urlImagen(deEjemplo ? claveEjemplo(extra.asignatura, item.id, ejemplo) : claveItem(extra.asignatura, item.id));
+    if (url) return { tipo: 'imagen', valor: url, clave: `emoji:${valor}` };
+  }
+  const v = { tipo: TIPO_DE_CAMPO[campo] || 'texto', valor };
+  if (v.tipo === 'cantidad') Object.assign(v, extra.contar || { emoji: '⭐' });
+  return v;
 }
 
 const camposPlantilla = (plantilla) => [...plantilla.matchAll(/\{([\w.]+)\}/g)].map((m) => m[1]);
@@ -48,7 +62,8 @@ export function modoValido(modo, item) {
   return !!visualDe(modo.opcion, item, ejemplo);
 }
 
-const clave = (v) => `${v.tipo}:${v.valor}`;
+// Dos opciones no pueden verse iguales (un dibujo propio cuenta como su emoji).
+const clave = (v) => v.clave || `${v.tipo}:${v.valor}`;
 
 export default {
   id: 'elegir',
@@ -99,17 +114,22 @@ async function pregunta(ctx, item) {
   const { m: modo, otros } = azar(candidatos);
 
   const ejemplo = item.ejemplos?.length ? azar(item.ejemplos) : undefined;
-  const emojiContar = item.emojiContar || (asignatura.emojisContar ? azar(asignatura.emojisContar) : '⭐');
+  // Para contar: a veces con sus dibujos favoritos, si hay; si no, con emojis.
+  const favs = favoritos();
+  const contar = favs.length && Math.random() < 0.6
+    ? { imagen: azar(favs) }
+    : { emoji: item.emojiContar || (asignatura.emojisContar ? azar(asignatura.emojisContar) : '⭐') };
+  const extra = { asignatura: asignatura.id, contar };
 
   // 2. Opciones: la correcta y distractores distintos a la vista.
-  const correcta = { item, visual: visualDe(modo.opcion, item, ejemplo, emojiContar) };
+  const correcta = { item, visual: visualDe(modo.opcion, item, ejemplo, extra) };
   const usados = new Set([clave(correcta.visual)]);
   const opciones = [correcta];
   const total = Math.min(modo.opciones || config.opciones || 3, otros.length + 1);
   for (const o of barajar(otros)) {
     if (opciones.length >= total) break;
     const ej = o.ejemplos?.length ? azar(o.ejemplos) : undefined;
-    const v = visualDe(modo.opcion, o, ej, emojiContar);
+    const v = visualDe(modo.opcion, o, ej, extra);
     if (!v || usados.has(clave(v))) continue;
     usados.add(clave(v));
     opciones.push({ item: o, visual: v });
@@ -119,7 +139,7 @@ async function pregunta(ctx, item) {
   const frase = rellenar(modo.decir, { ...item, ejemplo });
   const hablar = () => ctx.decir(frase, { idioma: asignatura.idioma });
   const altavoz = boton('🔊', () => hablar(), { clase: 'altavoz', etiqueta: 'Repetir' });
-  const estimulo = modo.estimulo ? visualDe(modo.estimulo, item, ejemplo, emojiContar) : null;
+  const estimulo = modo.estimulo ? visualDe(modo.estimulo, item, ejemplo, extra) : null;
 
   const zonaOpciones = el(`div.opciones.n${opciones.length}`);
   const pantalla = el('div.juego-elegir',

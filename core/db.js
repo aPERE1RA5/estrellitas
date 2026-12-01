@@ -4,12 +4,13 @@
 // para que la app siga funcionando, aunque sin guardar entre sesiones.
 
 const NOMBRE_BD = 'estrellitas';
-const VERSION_BD = 1;
+const VERSION_BD = 2; // 2: almacén de imágenes
 
 // Almacenes:
 //  - progreso: un registro por ítem ({ id: 'vocales/a', ... })
 //  - estado:   pares clave-valor (ajustes, estrellas, avatar, desbloqueos)
-export const ALMACENES = ['progreso', 'estado'];
+//  - imagenes: dibujos subidos por la familia ({ clave: 'vocales/a/abeja', blob, fecha })
+export const ALMACENES = ['progreso', 'estado', 'imagenes'];
 
 let promesaBD = null;
 let memoria = null; // respaldo en memoria
@@ -31,6 +32,7 @@ function abrir() {
         p.createIndex('asignatura', 'asignatura');
       }
       if (!bd.objectStoreNames.contains('estado')) bd.createObjectStore('estado');
+      if (!bd.objectStoreNames.contains('imagenes')) bd.createObjectStore('imagenes', { keyPath: 'clave' });
     };
     peticion.onsuccess = () => resolver(peticion.result);
     peticion.onerror = () => resolver(null);
@@ -38,7 +40,7 @@ function abrir() {
   }).then((bd) => {
     if (!bd) {
       console.warn('IndexedDB no disponible: el progreso solo se guardará en memoria.');
-      memoria = { progreso: new Map(), estado: new Map() };
+      memoria = { progreso: new Map(), estado: new Map(), imagenes: new Map() };
     }
     return bd;
   });
@@ -69,7 +71,7 @@ export async function leer(nombre, clave) {
 export async function escribir(nombre, valor, clave) {
   const a = await almacen(nombre, 'readwrite');
   if (!a) {
-    memoria[nombre].set(clave ?? valor.id, structuredClone(valor));
+    memoria[nombre].set(clave ?? valor.id ?? valor.clave, structuredClone(valor));
     return;
   }
   await aPromesa(clave === undefined ? a.put(valor) : a.put(valor, clave));
@@ -88,6 +90,13 @@ export async function entradas(nombre) {
   if (!a) return [...memoria[nombre].entries()].map(([k, v]) => [k, structuredClone(v)]);
   const [claves, valores] = await Promise.all([aPromesa(a.getAllKeys()), aPromesa(a.getAll())]);
   return claves.map((k, i) => [k, valores[i]]);
+}
+
+/** Borra un valor. */
+export async function borrar(nombre, clave) {
+  const a = await almacen(nombre, 'readwrite');
+  if (!a) return memoria[nombre].delete(clave);
+  await aPromesa(a.delete(clave));
 }
 
 /** Vacía un almacén por completo. */

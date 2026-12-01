@@ -1,6 +1,6 @@
 // Dibuja un "visual": lo que se enseña en una pregunta o en una opción.
-// Tipos: texto (letras, números), emoji, color, forma, cantidad.
-// Para añadir un tipo nuevo (p. ej. "imagen"), añade un caso aquí.
+// Tipos: texto (letras, números), emoji, color, forma, cantidad, imagen.
+// Para añadir un tipo nuevo, añade un caso aquí.
 import { el } from './dom.js';
 
 const FORMAS = {
@@ -30,10 +30,17 @@ export function crearVisual(v) {
         html: `<svg viewBox="0 0 100 100" fill="${color}">${FORMAS[v.valor] || FORMAS.circulo}</svg>`,
       });
     }
+    case 'imagen':
+      // Dibujo propio subido desde la tablet (v.valor es una URL blob:).
+      return el('span.visual.v-imagen', el('img', { src: v.valor, alt: '', draggable: 'false' }));
     case 'cantidad': {
       const n = Number(v.valor) || 0;
-      const caja = el(`span.visual.v-cantidad.n${Math.min(n, 10)}`);
-      for (let i = 0; i < n; i++) caja.append(el('span', { 'aria-hidden': 'true' }, v.emoji || '⭐'));
+      const caja = el(`span.visual.v-cantidad.n${Math.min(n, 10)}${v.imagen ? '.con-imagen' : ''}`);
+      for (let i = 0; i < n; i++) {
+        caja.append(v.imagen
+          ? el('img', { src: v.imagen, alt: '', draggable: 'false' })
+          : el('span', { 'aria-hidden': 'true' }, v.emoji || '⭐'));
+      }
       return caja;
     }
     default:
@@ -41,4 +48,4 @@ export function crearVisual(v) {
   }
 }
 
-export const TIPOS_VISUAL = ['texto', 'emoji', 'color', 'forma', 'cantidad'];
+export const TIPOS_VISUAL = ['texto', 'emoji', 'color', 'forma', 'cantidad', 'imagen'];

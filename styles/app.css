@@ -152,6 +152,13 @@ html, body {
 .v-cantidad.n2, .v-cantidad.n3, .v-cantidad.n4 { font-size: 0.55em; }
 .v-cantidad.n7, .v-cantidad.n8, .v-cantidad.n9, .v-cantidad.n10 { font-size: 0.34em; }
 .v-cantidad span { flex: 0 0 auto; }
+/* Dibujos propios dentro de los juegos */
+.v-imagen { width: 84%; height: 84%; }
+.v-imagen img, .v-cantidad img {
+  width: 100%; height: 100%; object-fit: contain; border-radius: 18%;
+  pointer-events: none; -webkit-user-drag: none;
+}
+.v-cantidad.con-imagen img { width: 1.15em; height: 1.15em; border-radius: 22%; }
 
 /* ---------- Sesión ---------- */
 .puntos { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
@@ -227,6 +234,12 @@ html, body {
 
 /* ---------- Final ---------- */
 .fin { align-items: center; justify-content: center; }
+.fin-premio { display: flex; align-items: center; justify-content: center; gap: var(--hueco); }
+.favorito-premio {
+  width: clamp(120px, 28vmin, 260px); aspect-ratio: 1; background: #fff; border-radius: 28px;
+  padding: 10px; box-shadow: var(--sombra); transform: rotate(4deg);
+}
+.favorito-premio img { width: 100%; height: 100%; object-fit: contain; border-radius: 18px; }
 .avatar-grande { width: clamp(160px, 40vmin, 360px); aspect-ratio: 1; }
 .ganadas { min-height: 90px; font-size: 72px; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .estrella-fin { font-family: var(--emoji); animation: salto 0.45s ease; }
@@ -298,6 +311,35 @@ details.tarjeta summary { cursor: pointer; min-height: 48px; }
 .reto-respuesta { font-size: 40px; min-height: 56px; letter-spacing: 0.1em; }
 .teclado { display: grid; grid-template-columns: repeat(3, 80px); gap: 12px; }
 .tecla { width: 80px; height: 72px; font-size: 30px; border-radius: 20px; }
+
+/* ---------- Mis imágenes ---------- */
+.familia-cuerpo.una-columna { grid-template-columns: 1fr; }
+.rejilla-imagenes { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 14px; margin-top: 12px; }
+.hueco-celda { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.hueco-celda small { font-size: 14px; color: var(--suave); }
+.hueco { position: relative; width: 100%; aspect-ratio: 1; font-size: 56px; padding: 0; overflow: hidden; background: #f6f3ff; }
+.hueco img { width: 100%; height: 100%; object-fit: cover; }
+.hueco.anadir { font-size: 44px; background: #e9fbef; }
+div.hueco { border-radius: var(--radio); box-shadow: var(--sombra); }
+.hueco .quitar {
+  position: absolute; right: 4px; top: 4px; min-width: 48px; min-height: 48px; width: 48px; height: 48px;
+  font-size: 22px; border-radius: 50%; background: rgba(255, 255, 255, 0.92);
+}
+.boton.activo { background: var(--amarillo); }
+
+/* Recortador a pantalla completa */
+.recortador {
+  position: fixed; inset: 0; z-index: 20; background: #2b2540;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  color: #fff; touch-action: none;
+}
+.recorte-ayuda { margin: 0; font-size: 17px; opacity: 0.85; text-align: center; }
+.recorte-marco { border-radius: 24px; overflow: hidden; box-shadow: 0 0 0 4px #fff, 0 12px 40px rgba(0, 0, 0, 0.5); }
+.recorte-lienzo { display: block; touch-action: none; cursor: grab; background: #fff; }
+.recorte-botones { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.recorte-botones .boton { color: var(--texto); }
+.recorte-botones .verde { color: #fff; }
 
 /* ---------- Animaciones ---------- */
 .entra { animation: entra 0.35s ease; }

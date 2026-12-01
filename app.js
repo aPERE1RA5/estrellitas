@@ -1,5 +1,5 @@
 // Punto de entrada: carga datos y navega entre pantallas.
-import { el, boton } from './ui/dom.js';
+import { el, boton, azar } from './ui/dom.js';
 import { pedirPersistencia } from './core/db.js';
 import { cargarAjustes, ajustes } from './core/ajustes.js';
 import { cargarTodas, cargarComun, esActiva } from './core/contenido.js';
@@ -9,11 +9,13 @@ import { mapa } from './core/progreso.js';
 import { planAsignatura, planRepaso } from './core/planificador.js';
 import { avatarGuardado } from './core/tienda.js';
 import { dibujarAvatar } from './core/avatar.js';
+import { cargarImagenes, favoritos } from './core/imagenes.js';
 import { juegosDe } from './games/indice.js';
 import { pantallaInicio, pantallaElegirJuego } from './ui/inicio.js';
 import { ejecutarSesion, pantallaFin } from './ui/sesion.js';
 import { pantallaAvatar } from './ui/avatar.js';
 import { pantallaFamilia, retoAdulto } from './ui/familia.js';
+import { pantallaImagenes } from './ui/imagenes.js';
 
 const raiz = document.getElementById('app');
 let asignaturas = [];
@@ -24,7 +26,7 @@ async function arrancar() {
   registrarServiceWorker();
   pedirPersistencia();
   await cargarAjustes();
-  [asignaturas, comun] = await Promise.all([cargarTodas(), cargarComun()]);
+  [asignaturas, comun] = await Promise.all([cargarTodas(), cargarComun(), cargarImagenes().catch((e) => console.warn('Imágenes', e))]);
   jugables = asignaturas.filter((a) => esActiva(a) && juegosDe(a).length);
   iniciarAudio();
   pantallaBienvenida();
@@ -48,10 +50,18 @@ function irInicio() {
     abrirAsignatura,
     abrirRepaso,
     abrirAvatar: () => pantallaAvatar(raiz, { comun, volver: irInicio }),
-    abrirFamilia: () => retoAdulto(raiz, {
-      superado: () => pantallaFamilia(raiz, { asignaturas, comun, volver: irInicio, recargar: () => location.reload() }),
-      volver: irInicio,
-    }),
+    abrirFamilia: () => retoAdulto(raiz, { superado: irFamilia, volver: irInicio }),
+  });
+}
+
+function irFamilia() {
+  callar();
+  pantallaFamilia(raiz, {
+    asignaturas,
+    comun,
+    volver: irInicio,
+    recargar: () => location.reload(),
+    abrirImagenes: () => pantallaImagenes(raiz, { asignaturas, volver: irFamilia }),
   });
 }
 
@@ -87,6 +97,7 @@ async function jugarSesion(opciones, otraVez) {
     ganadas,
     comun,
     avatarSVG: dibujarAvatar(await avatarGuardado()),
+    favorito: favoritos().length ? azar(favoritos()) : null,
     otraVez,
     inicio: irInicio,
   });

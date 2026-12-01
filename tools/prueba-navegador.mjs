@@ -85,6 +85,33 @@ const escribirEstado = (clave, valor) => p.evaluate(([k, v]) => new Promise((r) 
   q.onsuccess = () => { const t = q.result.transaction('estado', 'readwrite'); t.objectStore('estado').put(v, k); t.oncomplete = r; };
 }), [clave, valor]);
 
+/** Toca la estrella de inicio; si es la primera vez, también crea el personaje. */
+async function empezar() {
+  await p.click('.empezar');
+  await p.waitForSelector('.crear-avatar, .baldosa, .dormir');
+  if (await p.$('.crear-avatar')) await p.click('[aria-label="Listo"]');
+}
+
+/** Enciende o apaga la voz desde Familia (apagada, las pruebas de juegos van mucho más rápido). */
+async function conVoz(activa) {
+  await entrarFamilia();
+  await p.getByLabel('Voz', { exact: true }).setChecked(activa);
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.inicio');
+}
+
+/** Arrastra objetos de la mesa a la cesta hasta que haya n (con el ratón: genera pointer events). */
+async function llenarCesta(n) {
+  const cesta = await p.locator('.cesta').boundingBox();
+  while ((await p.locator('.cesta-contenido .objeto').count()) < n) {
+    const o = await p.locator('.mesa .objeto:not(.en-cesta)').first().boundingBox();
+    await p.mouse.move(o.x + o.width / 2, o.y + o.height / 2);
+    await p.mouse.down();
+    await p.mouse.move(cesta.x + cesta.width / 2, cesta.y + cesta.height / 2, { steps: 5 });
+    await p.mouse.up();
+  }
+}
+
 async function entrarFamilia() {
   await p.click('[aria-label="Familia (adultos)"]');
   const [a, b] = (await p.textContent('.reto-pregunta')).match(/\d+/g).map(Number);
@@ -98,8 +125,30 @@ const leerBD = (almacen) => p.evaluate((a) => new Promise((r) => {
   q.onsuccess = () => { const t = q.result.transaction(a); const g = t.objectStore(a).getAll(); t.oncomplete = () => r(g.result); };
 }), almacen);
 
-await paso('arranca y muestra el inicio', async () => {
+await paso('primera vez: crea su personaje desde cero y entra', async () => {
   await p.goto(`${URL_APP}?sw`);
+  await p.click('.empezar');
+  await p.waitForSelector('.crear-avatar');
+  comprobar((await p.$$('.crear-avatar .pestana')).length === 4, 'faltan las pestañas de creación');
+  comprobar(!(await p.$('.crear-avatar .precio')), 'al crear el personaje no debe haber precios');
+  await p.click('.pestana >> nth=1'); // peinado
+  await p.click('.elemento >> nth=3');
+  await p.click('.pestana >> nth=3'); // ropa
+  await p.click('.elemento >> nth=2');
+  await p.click('[aria-label="Listo"]');
+  await p.waitForSelector('.baldosa');
+  const [avatar, creado] = await p.evaluate(() => new Promise((r) => {
+    const q = indexedDB.open('estrellitas');
+    q.onsuccess = () => {
+      const t = q.result.transaction('estado');
+      const a = t.objectStore('estado').get('avatar');
+      const c = t.objectStore('estado').get('avatarCreado');
+      t.oncomplete = () => r([a.result, c.result]);
+    };
+  }));
+  comprobar(creado === true && avatar?.peloEstilo, 'no se ha guardado el personaje');
+  // La segunda vez ya no se pide crearlo.
+  await p.reload();
   await p.click('.empezar');
   await p.waitForSelector('.baldosa');
 });
@@ -135,6 +184,14 @@ await paso('una sesión completa guarda el progreso y da estrellas', async () =>
   await p.click('[aria-label="Inicio"]');
 });
 
+await paso('al terminar una sesión se ve el premio al que se acerca', async () => {
+  await p.click(`[aria-label="${asignaturas[0]}"]`);
+  if (await p.$('.elegir-juego')) await p.click('.elegir-juego .baldosa >> nth=0');
+  while (!(await p.$('.fin'))) await responderPregunta();
+  await p.waitForSelector('.premio .progreso-premio');
+  await p.click('[aria-label="Inicio"]');
+});
+
 await paso('ayudas: tras fallar, la respuesta brilla y nunca se marca nada en rojo', async () => {
   await p.click(`[aria-label="${asignaturas[0]}"]`);
   if (await p.$('.elegir-juego')) await p.click('.elegir-juego .baldosa >> nth=0');
@@ -148,6 +205,81 @@ await paso('ayudas: tras fallar, la respuesta brilla y nunca se marca nada en ro
   comprobar(!rojo, 'alguna opción se ha puesto roja');
   await p.click('[aria-label="Inicio"]');
 });
+
+await paso('voz apagada para acelerar las pruebas de los juegos', () => conVoz(false));
+
+await paso('contar: arrastrar a la cesta, con ayuda si no coincide', async () => {
+  await p.click('[aria-label="Números del 1 al 20"]');
+  await p.click('[aria-label="contar"]');
+  for (let q = 0; !(await p.$('.fin')); q++) {
+    await p.waitForSelector('.juego-contar');
+    const n = Number(await p.getAttribute('.juego-contar', 'data-objetivo'));
+    if (q === 0) {
+      // Pulsar «ya está» sin nada en la cesta: se ayuda, sin castigo, y la 2.ª vez aparece el número.
+      await p.click('[aria-label="Ya está"]');
+      await p.waitForTimeout(500);
+      await p.click('[aria-label="Ya está"]');
+      await p.waitForSelector('.objetivo:not([hidden])', { timeout: 10000 });
+      comprobar((await p.textContent('.objetivo')) === String(n), 'el número de la ayuda no coincide con lo pedido');
+    }
+    if (q === 1) {
+      // Tocar un objeto lo mete en la cesta; tocarlo dentro, lo devuelve.
+      await p.click('.mesa .objeto >> nth=0');
+      comprobar((await p.locator('.cesta-contenido .objeto').count()) === 1, 'tocar no mete el objeto en la cesta');
+      await p.waitForTimeout(120); // un segundo toque, aunque sea rápido
+      await p.click('.cesta-contenido .objeto');
+      comprobar((await p.locator('.cesta-contenido .objeto').count()) === 0, 'tocar dentro no lo devuelve');
+    }
+    await llenarCesta(n);
+    comprobar((await p.textContent('.cuenta')) === String(n), 'el número grande no coincide con lo que hay en la cesta');
+    await p.click('[aria-label="Ya está"]');
+    await p.waitForSelector('.cesta.bien');
+    await p.waitForFunction(() => !document.querySelector('.cesta.bien') || document.querySelector('.fin'), null, { timeout: 15000 });
+  }
+  await p.waitForSelector('.estrella-fin');
+  await p.click('[aria-label="Inicio"]');
+});
+
+await paso('memoria: un fallo a propósito, las cartas se vuelven a tapar y se completan las parejas', async () => {
+  await p.click('[aria-label="Letras"]');
+  await p.click('[aria-label="memoria"]');
+  await p.waitForSelector('.tablero');
+  const pares = await p.$$eval('.carta', (c) => c.map((x) => x.dataset.par));
+  const ids = [...new Set(pares)];
+  comprobar(ids.length >= 2 && ids.length * 2 === pares.length, 'cada ítem debe tener exactamente dos cartas');
+  const indices = (id) => pares.flatMap((v, i) => (v === id ? [i] : []));
+  await p.locator('.carta').nth(indices(ids[0])[0]).click();
+  await p.locator('.carta').nth(indices(ids[1])[0]).click();
+  await p.waitForSelector('.carta.volteada');
+  await p.waitForFunction(() => !document.querySelector('.carta.volteada'), null, { timeout: 6000 });
+  for (const id of ids) {
+    const [a, b] = indices(id);
+    await p.locator('.carta').nth(a).click();
+    await p.locator('.carta').nth(b).click();
+    await p.waitForSelector(`.carta.pareja[data-par="${id}"]`);
+    await p.waitForTimeout(900);
+  }
+  await p.waitForSelector('.fin', { timeout: 20000 });
+  await p.click('[aria-label="Inicio"]');
+});
+
+await paso('canjear premio: con estrellas, el regalo lleva a la tienda y se desbloquea', async () => {
+  await escribirEstado('estrellas', 30);
+  await p.goto(`${URL_APP}?sw`);
+  await p.click('.empezar');
+  await p.waitForSelector('.baldosa');
+  await p.click(`[aria-label="${asignaturas[0]}"]`);
+  if (await p.$('.elegir-juego')) await p.click('.elegir-juego .baldosa >> nth=0');
+  while (!(await p.$('.fin'))) await responderPregunta();
+  await p.waitForSelector('.premio.listo');
+  await p.click('[aria-label="Canjear premio"]');
+  await p.waitForSelector('.tienda .comprar');
+  await p.click('.tienda .comprar');
+  await p.waitForSelector('.tienda .comprar', { state: 'detached', timeout: 5000 }); // la compra termina y desaparece
+  await p.click('[aria-label="Inicio"]');
+});
+
+await paso('voz encendida de nuevo', () => conVoz(true));
 
 await paso('el repaso inteligente funciona', async () => {
   await p.click('[aria-label="Repaso inteligente"]');
@@ -212,6 +344,8 @@ await paso('modo prueba: datos aparte, notas y salida sin tocar los datos reales
   await p.click('text=Entrar en modo prueba');
   await p.waitForSelector('.empezar');
   await p.click('.empezar');
+  await p.waitForSelector('.crear-avatar'); // los datos de prueba empiezan de cero
+  await p.click('[aria-label="Listo"]');
   await p.waitForSelector('.franja-prueba');
   // Jugar una pregunta en modo prueba
   await p.click(`[aria-label="${asignaturas[0]}"]`);

@@ -5,6 +5,9 @@ import { idAudio, rellenar } from '../core/frases.js';
 import { modoValido, visualDe } from '../games/elegir.js';
 import { huecos, claveEjemplo, urlImagen } from '../core/imagenes.js';
 import { siguienteNivel } from '../core/dificultad.js';
+import contar, { fraseContar } from '../games/contar.js';
+import memoria from '../games/memoria.js';
+import { planAsignatura } from '../core/planificador.js';
 import { segundosRestantes, hoy } from '../core/tiempo.js';
 import { leerJSON } from './comun.mjs';
 
@@ -119,6 +122,42 @@ await prueba('las ayudas explican con frases rellenadas y cuentan en voz alta', 
   assert.ok(frases.includes('Hay tres. ¡Vamos a contarlos!'));
   assert.ok(frases.includes('uno') && frases.includes('diez'));
   assert.ok(n.items.some((i) => i.id === '20' && i.cantidad === 20));
+});
+
+await prueba('contar: frases con singular/plural y solo ítems con cantidad', async () => {
+  const n = await leerJSON('content/infantil-4/numeros.json');
+  const fresa = n.contar.objetos[0];
+  const item = (id) => n.items.find((i) => i.id === id);
+  assert.equal(fraseContar(item('1'), fresa), 'Pon una fresa en la cesta.');
+  assert.equal(fraseContar(item('4'), fresa), 'Pon cuatro fresas en la cesta.');
+  assert.equal(fraseContar(item('20'), fresa), 'Pon veinte fresas en la cesta.');
+  assert.ok(contar.admite(n));
+  assert.equal(contar.itemsValidos(n).length, 20);
+  const letras = await leerJSON('content/infantil-4/letras.json');
+  assert.ok(!contar.admite(letras), 'las letras no se cuentan');
+});
+
+await prueba('memoria: parejas válidas, sin repetidos y con máximo', async () => {
+  const letras = await leerJSON('content/infantil-4/letras.json');
+  assert.ok(memoria.admite(letras));
+  const validos = memoria.itemsValidos(letras);
+  assert.ok(validos.length > 10 && !validos.some((i) => i.id === 'enye'), 'la Ñ no tiene dibujo: no es válida');
+  assert.ok(memoria.admiteItems(letras, validos.slice(0, 4)));
+  assert.ok(!memoria.admiteItems(letras, [validos[0], validos[0]]), 'sin ítems repetidos');
+  assert.ok(!memoria.admiteItems(letras, validos.slice(0, 1)), 'hacen falta al menos 2 parejas');
+  const plan = planAsignatura(letras, new Map(), 8, { solo: new Set(validos.map((i) => i.id)), unicos: true });
+  assert.equal(new Set(plan.map((p) => p.item.id)).size, plan.length, 'plan con ítems repetidos');
+  const pocos = planAsignatura(letras, new Map(), 8, { solo: new Set(['m', 'p', 's']), unicos: true });
+  assert.equal(pocos.length, 3, 'n no pasa del número de ítems válidos');
+});
+
+await prueba('el catálogo del avatar tiene de todo gratis para crear su personaje', async () => {
+  const { CATALOGO } = await import('../core/avatar.js');
+  for (const capa of ['piel', 'peloEstilo', 'peloColor', 'ropa']) {
+    assert.ok(CATALOGO[capa].opciones.filter((o) => !o.precio).length >= 3, `pocas opciones gratis en ${capa}`);
+  }
+  const ids = Object.values(CATALOGO).flatMap((c) => c.opciones.map((o) => o.id));
+  assert.equal(new Set(ids).size, ids.length, 'ids de avatar repetidos');
 });
 
 console.log(`\n${ok} pruebas correctas.`);

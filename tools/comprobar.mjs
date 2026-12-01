@@ -70,6 +70,16 @@ for (const a of asignaturas) {
     if (!m.decir || !m.opcion) error(`${donde}: el modo "${m.id}" necesita "decir" y "opcion".`);
     else if (a.items.filter((it) => modoValido(m, it)).length < 2) aviso(`${donde}: el modo "${m.id}" no sirve para al menos 2 ítems.`);
   }
+  // Un juego listado en la asignatura pero que no puede jugarse suele ser una configuración que falta o está mal.
+  for (const j of JUEGOS) {
+    if (a.estado === 'activa' && j.disponible && (a.juegos || []).includes(j.id) && !j.admite(a)) {
+      aviso(`${donde}: lista el juego «${j.id}», pero no se puede jugar (¿falta su configuración o hay pocos ítems?).`);
+    }
+  }
+  for (const o of a.contar?.objetos || []) {
+    if (!o.emoji || !o.uno || !o.varios) error(`${donde}: cada objeto de «contar» necesita «emoji», «uno» y «varios».`);
+  }
+  if (a.memoria && (!a.memoria.a || !a.memoria.b)) error(`${donde}: «memoria» necesita «a» y «b» (qué se ve en cada carta).`);
   if (a.estado === 'activa' && !juegosDe(a).length) error(`${donde}: está activa pero ningún juego disponible la admite.`);
 }
 

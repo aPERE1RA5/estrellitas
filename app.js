@@ -16,6 +16,8 @@ import { ejecutarSesion, pantallaFin } from './ui/sesion.js';
 import { pantallaAvatar } from './ui/avatar.js';
 import { pantallaFamilia, retoAdulto } from './ui/familia.js';
 import { pantallaImagenes } from './ui/imagenes.js';
+import { pantallaDormir } from './ui/dormir.js';
+import { cargarTiempo, iniciarContador, agotado } from './core/tiempo.js';
 
 const raiz = document.getElementById('app');
 let asignaturas = [];
@@ -27,6 +29,9 @@ async function arrancar() {
   registrarServiceWorker();
   pedirPersistencia();
   await cargarAjustes();
+  await cargarTiempo();
+  // El tiempo de juego cuenta en todas las pantallas de la niña, no en las de adultos.
+  iniciarContador(() => !raiz.querySelector('.familia, .reto, .bienvenida, .dormir'));
   [asignaturas, cursos, comun] = await Promise.all([
     cargarTodas(), cargarCursos(), cargarComun(), cargarImagenes().catch((e) => console.warn('Imágenes', e)),
   ]);
@@ -55,6 +60,7 @@ function cursoActual() {
 
 function irInicio() {
   callar();
+  if (agotado()) return irDormir();
   const curso = cursoActual();
   pantallaInicio(raiz, {
     // En el inicio, las asignaturas de su curso. El repaso ✨ mezcla todas las ya vistas.
@@ -62,6 +68,15 @@ function irInicio() {
     abrirAsignatura,
     abrirRepaso,
     abrirAvatar: () => pantallaAvatar(raiz, { comun, volver: irInicio }),
+    abrirFamilia: () => retoAdulto(raiz, { superado: irFamilia, volver: irInicio }),
+  });
+}
+
+// Se acabó el tiempo de hoy: despedida amable. Solo un adulto puede dar más tiempo (Familia).
+async function irDormir() {
+  pantallaDormir(raiz, {
+    comun,
+    avatar: await avatarGuardado(),
     abrirFamilia: () => retoAdulto(raiz, { superado: irFamilia, volver: irInicio }),
   });
 }
@@ -79,6 +94,7 @@ function irFamilia() {
 }
 
 function abrirAsignatura(asignatura) {
+  if (agotado()) return irInicio();
   sonar('toque');
   const juegos = juegosDe(asignatura);
   if (juegos.length === 1) return sesionAsignatura(asignatura, juegos[0].id);
@@ -97,6 +113,7 @@ async function sesionAsignatura(asignatura, juegoId) {
 }
 
 async function abrirRepaso() {
+  if (agotado()) return irInicio();
   sonar('toque');
   const plan = planRepaso(jugables, await mapa(), ajustes().preguntasPorSesion);
   jugarSesion({ plan, presentacion: { texto: comun.repaso } }, abrirRepaso);
@@ -111,7 +128,8 @@ async function jugarSesion(opciones, otraVez) {
     comun,
     avatarSVG: dibujarAvatar(await avatarGuardado()),
     favorito: favoritos().length ? azar(favoritos()) : null,
-    otraVez,
+    // Si se acabó el tiempo, la sesión termina igual de bien, pero sin «otra vez».
+    otraVez: agotado() ? null : otraVez,
     inicio: irInicio,
   });
 }

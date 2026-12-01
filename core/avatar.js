@@ -74,7 +74,7 @@ const valor = (capa, id) =>
 let contador = 0;
 
 /** Devuelve el SVG (como texto) del avatar con la configuración dada. */
-export function dibujarAvatar(config = AVATAR_INICIAL) {
+export function dibujarAvatar(config = AVATAR_INICIAL, { dormido = false } = {}) {
   const c = { ...AVATAR_INICIAL, ...config };
   const piel = valor('piel', c.piel);
   const estilo = valor('peloEstilo', c.peloEstilo);
@@ -98,7 +98,7 @@ export function dibujarAvatar(config = AVATAR_INICIAL) {
   <rect x="90" y="122" width="20" height="22" rx="6" fill="${piel}"/>
   <circle cx="57" cy="92" r="9" fill="${piel}"/><circle cx="143" cy="92" r="9" fill="${piel}"/>
   <circle cx="100" cy="88" r="44" fill="${piel}"/>
-  ${cara()}
+  ${cara(dormido)}
   ${peloDelantero(estilo, pelo)}
   ${complemento(comp)}
 </svg>`;
@@ -126,10 +126,14 @@ function cuerpo(ropa, piel, uid) {
   }
 }
 
-function cara() {
+function cara(dormido) {
+  const ojos = dormido
+    ? `<g stroke="#3b2a20" stroke-width="3" fill="none" stroke-linecap="round">
+        <path d="M78 92 Q84 97 90 92"/><path d="M110 92 Q116 97 122 92"/></g>`
+    : `<circle cx="84" cy="92" r="5.5" fill="#3b2a20"/><circle cx="116" cy="92" r="5.5" fill="#3b2a20"/>
+  <circle cx="86" cy="90" r="1.8" fill="#fff"/><circle cx="118" cy="90" r="1.8" fill="#fff"/>`;
   return `
-  <circle cx="84" cy="92" r="5.5" fill="#3b2a20"/><circle cx="116" cy="92" r="5.5" fill="#3b2a20"/>
-  <circle cx="86" cy="90" r="1.8" fill="#fff"/><circle cx="118" cy="90" r="1.8" fill="#fff"/>
+  ${ojos}
   <ellipse cx="73" cy="106" rx="8" ry="5" fill="#ff8fa3" opacity="0.55"/>
   <ellipse cx="127" cy="106" rx="8" ry="5" fill="#ff8fa3" opacity="0.55"/>
   <path d="M90 108 Q100 118 110 108" stroke="#6b3a2a" stroke-width="3" fill="none" stroke-linecap="round"/>`;

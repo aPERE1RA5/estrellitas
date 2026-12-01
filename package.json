@@ -1,0 +1,13 @@
+{
+  "name": "estrellitas",
+  "private": true,
+  "type": "module",
+  "description": "App educativa para Educación Infantil (PWA sin dependencias). package.json solo sirve para las herramientas de tools/.",
+  "scripts": {
+    "servir": "python3 -m http.server 8000",
+    "comprobar": "node tools/comprobar.mjs",
+    "frases": "node tools/listar-frases.mjs",
+    "pruebas": "node tools/pruebas.mjs",
+    "publicacion": "node tools/preparar-publicacion.mjs _site"
+  }
+}

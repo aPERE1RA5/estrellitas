@@ -890,3 +890,51 @@ div.hueco { border-radius: var(--radio); box-shadow: var(--sombra); }
 .fin:has(.pegatinas-nuevas) .mascota-fin .mascota { --m: clamp(90px, 16vmin, 160px) !important; }
 .fin { overflow-y: auto; }
 .sellos .herramienta img { width: 48px; height: 48px; object-fit: contain; pointer-events: none; }
+
+/* ---------- Lógica: serie, sombras y ruta ---------- */
+.juego-serie, .juego-sombras, .juego-ruta { flex: 1; display: flex; flex-direction: column; align-items: center; gap: var(--hueco); min-height: 0; width: 100%; animation: aparece-suave 0.35s ease-out; }
+.fila-serie { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; align-items: center; }
+.celda-serie { width: clamp(48px, min(11vmin, 9vw), 104px); aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: clamp(44px, 7.4vmin, 72px); background: #fff; border-radius: 22px; box-shadow: var(--sombra); font-family: var(--emoji); }
+.celda-serie .visual { width: 100%; height: 100%; }
+.hueco-serie { background: #f6f3ff; border: 6px dashed #b9b0e3; box-shadow: none; }
+.hueco-serie.lleno { border-style: solid; border-color: var(--verde); background: #d9fbe6; }
+.hueco-serie.pista, .ficha-serie.pista { animation: brillo 1.4s ease-in-out infinite; box-shadow: 0 0 0 8px rgba(255, 201, 40, 0.8), var(--sombra); }
+.opciones-serie { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; margin-top: 14px; }
+.ficha-serie { width: 110px; height: 110px; display: flex; align-items: center; justify-content: center; font-size: 78px; background: #fff; border-radius: 28px; box-shadow: var(--sombra); touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; font-family: var(--emoji); }
+.ficha-serie .visual { width: 100%; height: 100%; }
+.ficha-serie.arrastrando { z-index: 50; }
+
+.fila-sombras { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--hueco); width: 100%; }
+.sombra { width: clamp(110px, 18vmin, 170px); aspect-ratio: 1; background: #f6f3ff; border: 6px dashed #b9b0e3; border-radius: 28px; display: flex; align-items: center; justify-content: center; }
+.silueta { width: 80%; height: 80%; display: flex; align-items: center; justify-content: center; font-size: clamp(56px, 10vmin, 96px); line-height: 1; font-family: var(--emoji); }
+.silueta > .visual { width: 100%; height: 100%; filter: brightness(0) opacity(0.78); pointer-events: none; }
+.sombra.completa { border-style: solid; border-color: var(--verde); background: #d9fbe6; }
+.sombra.completa .silueta > .pieza { width: 100%; height: 100%; box-shadow: none; background: transparent; }
+.sombra.pista { animation: brillo 1.4s ease-in-out infinite; box-shadow: 0 0 0 10px rgba(255, 201, 40, 0.8); }
+
+.zona-ruta { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; container-type: size; }
+.tablero-ruta {
+  --lado: min(100cqw / var(--cols), 100cqh / var(--filas), 180px);
+  position: relative; display: grid; grid-template-columns: repeat(var(--cols), var(--lado)); grid-template-rows: repeat(var(--filas), var(--lado));
+  gap: 0; border-radius: 22px; overflow: hidden; box-shadow: var(--sombra); background: #cfeeb8;
+}
+.celda-ruta { display: flex; align-items: center; justify-content: center; font-size: calc(var(--lado) * 0.62); line-height: 1; font-family: var(--emoji); border: 2px solid rgba(255, 255, 255, 0.55); background: #bfe6a4; }
+.celda-ruta:nth-child(even) { background: #c9ecb2; }
+.celda-ruta .visual { width: 88%; height: 88%; }
+.celda-ruta.meta { background: #ffe9a8; }
+.tablero-ruta.con-guia .celda-ruta[data-guia] { background: repeating-linear-gradient(45deg, #ffe08a, #ffe08a 8px, #fff1c4 8px, #fff1c4 16px); }
+.personaje-ruta {
+  position: absolute; left: calc(var(--c) * var(--lado)); top: calc(var(--f) * var(--lado)); width: var(--lado); height: var(--lado);
+  display: flex; align-items: center; justify-content: center; font-size: calc(var(--lado) * 0.62); transition: left 0.34s ease, top 0.34s ease; pointer-events: none; font-family: var(--emoji);
+}
+.personaje-ruta .visual { width: 88%; height: 88%; }
+.programa-ruta { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; min-height: 76px; }
+.paso-ruta { width: 68px; height: 68px; border: 5px dashed #b9b0e3; border-radius: 18px; background: #f6f3ff; display: flex; align-items: center; justify-content: center; font-size: 40px; font-family: var(--emoji); }
+.paso-ruta .visual { width: 100%; height: 100%; }
+.paso-ruta.con-flecha { border-style: solid; border-color: #6c5ce7; background: #fff; }
+.mandos-ruta { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; align-items: center; }
+.flecha-ruta, .herramienta-ruta { width: 84px; height: 84px; border-radius: 24px; font-size: 44px; padding: 0; }
+.flecha-ruta .visual, .herramienta-ruta .visual { width: 70%; height: 70%; }
+.ir-ruta { width: 112px; height: 84px; border-radius: 24px; font-size: 44px; padding: 0; }
+.juego-ruta.corriendo .mandos-ruta { opacity: 0.45; pointer-events: none; }
+.sombra.completa .silueta > .pieza.colocada { font-size: clamp(56px, 10vmin, 96px); border-radius: 0; }

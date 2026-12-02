@@ -20,6 +20,9 @@ import { calcularPremios, elegirPegatinas, TODAS, PAGINAS, MAX_POR_SESION } from
 import { lugarSugerido, posicionesMapa } from '../ui/inicio.js';
 import colorear from '../games/colorear.js';
 import construir from '../games/construir.js';
+import serie, { serieDe, letrasDe } from '../games/serie.js';
+import sombras from '../games/sombras.js';
+import ruta, { rutaMasCorta, ejecutar } from '../games/ruta.js';
 import { LAMINAS, partesConNombreUnico } from '../ui/laminas.js';
 import { planAsignatura } from '../core/planificador.js';
 import { segundosRestantes, hoy } from '../core/tiempo.js';
@@ -330,6 +333,42 @@ await prueba('colorear y construir: láminas válidas, ítems y frases', async (
   assert.ok(construir.itemsValidos(numeros).every((it) => it.cantidad <= 10));
   assert.ok(construir.frases(numeros).includes('Construye una torre de cinco bloques.'));
   assert.ok(!construir.admite({ items: formas.items }), 'sin "construir.modo" no se juega');
+});
+
+await prueba('lógica: series bien formadas, sombras válidas y rutas con solución', async () => {
+  const lg = await leerJSON('content/infantil-4/logica.json');
+  assert.ok(serie.admite(lg) && sombras.admite(lg) && ruta.admite(lg));
+  // Series: dos vueltas completas más una letra, y el hueco se deduce del patrón.
+  assert.deepEqual(serieDe('AB'), ['A', 'B', 'A', 'B', 'A']);
+  assert.equal(serieDe('AAB').join(''), 'AABAABA');
+  assert.deepEqual(letrasDe('ABAC'), ['A', 'B', 'C']);
+  for (const it of serie.itemsValidos(lg)) {
+    const sec = serieDe(it.serie.patron);
+    assert.ok(sec.length >= it.serie.patron.length * 2, `${it.id}: pocas vueltas`);
+    assert.equal(sec.at(-1), it.serie.patron[(sec.length - 1) % it.serie.patron.length]);
+  }
+  assert.ok(serie.itemsValidos(lg, { opciones: 2 }).length >= 3, 'en el nivel más bajo debe haber 3 series para jugar');
+  assert.ok(serie.itemsValidos(lg, { opciones: 2 }).length < serie.itemsValidos(lg, { opciones: 4 }).length);
+  assert.ok(lg.serie.conjuntos.every((c) => c.length >= 6 && new Set(c).size === c.length));
+  // Sombras: emojis distintos.
+  const its = sombras.itemsValidos(lg);
+  assert.ok(its.length >= 8 && new Set(its.map((i) => i.emoji)).size === its.length);
+  // Rutas: todas tienen solución corta, y ejecutar() la sigue sin chocar.
+  for (const it of ruta.itemsValidos(lg)) {
+    const sol = rutaMasCorta(it.ruta);
+    assert.ok(sol && sol.length >= 2 && sol.length <= 8, `${it.id}: solución ${sol}`);
+    const r = ejecutar(it.ruta, sol);
+    assert.ok(r.llega && !r.bloqueado && r.pasos.length === sol.length);
+  }
+  assert.equal(ruta.itemsValidos(lg).length, lg.items.filter((i) => i.ruta).length, 'todas las rutas deben ser válidas');
+  assert.ok(ruta.itemsValidos(lg, { opciones: 2 }).length >= 3, 'en el nivel más bajo debe haber 3 rutas');
+  const mapa = { cols: 3, filas: 3, salida: [0, 1], meta: [2, 1], obstaculos: [[1, 1]] };
+  assert.equal(rutaMasCorta(mapa).length, 4);
+  assert.deepEqual(ejecutar(mapa, 'DD'), { pasos: [], llega: false, bloqueado: true }, 'chocar con un árbol');
+  assert.equal(ejecutar(mapa, 'III').bloqueado, true, 'salirse del tablero');
+  assert.equal(ejecutar(mapa, 'AD').llega, false, 'quedarse a medias no es llegar');
+  assert.equal(rutaMasCorta({ ...mapa, obstaculos: [[1, 0], [1, 1], [1, 2]] }), null, 'sin solución');
+  assert.ok(!ruta.admiteItems(lg, [{ id: 'x', ruta: { cols: 3, filas: 3, salida: [0, 0], meta: [0, 0] } }]), 'salida y meta en el mismo sitio');
 });
 
 console.log(`\n${ok} pruebas correctas.`);

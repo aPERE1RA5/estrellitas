@@ -79,10 +79,22 @@ export async function ejecutarSesion(raiz, { plan, juegoId, comun, alSalir, pres
       const asignatura = plan[i].asignatura;
       let j = i;
       while (j < plan.length && plan[j].asignatura === asignatura) j++;
-      const itemsGrupo = plan.slice(i, j).map((p) => p.item);
+      let itemsGrupo = plan.slice(i, j).map((p) => p.item);
       // Si no se ha elegido juego (repaso mezclado), uno al azar de los que sirven para estos ítems.
-      const sirven = juegosDe(asignatura).filter((jg) => !jg.admiteItems || jg.admiteItems(asignatura, itemsGrupo));
-      const juego = (juegoId && juegoPorId(juegoId)) || azar(sirven);
+      const admite = (jg, items) => !jg.admiteItems || jg.admiteItems(asignatura, items);
+      const sirven = juegosDe(asignatura).filter((jg) => admite(jg, itemsGrupo));
+      let juego = (juegoId && juegoPorId(juegoId)) || azar(sirven);
+      if (!juego) {
+        // Ítems de varios tipos (p. ej. series y rutas en «Lógica»): se juega primero con el juego que sirve
+        // para el primero y todos los que le siguen de su mismo tipo; los demás vienen en la vuelta siguiente.
+        juego = azar(juegosDe(asignatura).filter((jg) => admite(jg, [itemsGrupo[0]])));
+        if (juego) {
+          let n = 1;
+          while (n < itemsGrupo.length && admite(juego, [itemsGrupo[n]])) n++;
+          itemsGrupo = itemsGrupo.slice(0, n);
+          j = i + n;
+        }
+      }
       if (!juego) {
         i = j;
         continue;

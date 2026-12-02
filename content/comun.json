@@ -56,5 +56,9 @@
   "colorearCasi": "Ese es el {elegido}. ¡Busca el {decir}!",
   "tallerIntro": "¡Bienvenida al taller! ¿Qué quieres hacer?",
   "pintarGuardado": "¡Qué bonito! Lo guardo en tu álbum.",
-  "borrarOtraVez": "¿Lo borramos? Toca otra vez la papelera."
+  "borrarOtraVez": "¿Lo borramos? Toca otra vez la papelera.",
+  "serieCasi": "Mira bien la serie. ¡Prueba otra vez!",
+  "sombrasCasi": "Esa no es su sombra. ¡Prueba otra!",
+  "rutaCasi": "Casi. ¡Vamos a probar otro camino!",
+  "rutaVacio": "Pon primero las flechas."
 }

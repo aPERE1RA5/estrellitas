@@ -19,7 +19,8 @@ una tablet. Es una PWA: se instala como una app y funciona sin conexión.
    (el siguiente sin explorar o el que menos domina), pero puede tocar cualquiera. Al principio del camino está ✨ el
    **repaso inteligente**; al final, 🖍️ el **taller** (pintar, colorear y construir libremente). Arriba, 📖 su **álbum**.
    Si la asignatura tiene varios juegos, elige uno con iconos grandes (👆 elegir, 🎈 globos, 🧺 contar, 🃏 memoria,
-   📦 clasificar, ✏️ trazar, 🌀 laberinto, 🔢 unir puntos, 🔤 palabras, 🖍️ colorear, 🧱 construir).
+   📦 clasificar, ✏️ trazar, 🌀 laberinto, 🔢 unir puntos, 🔤 palabras, 🖍️ colorear, 🧱 construir,
+   🔁 serie, 🌓 sombras, 🧭 ruta).
    En el repaso, el juego se elige al azar entre los que sirven, para que haya variedad.
 3. Juegos (cada sesión dura unas 5 preguntas o parejas):
    - **👆 Elegir.** Se oye la pregunta (🔊 para repetirla) y se toca la respuesta.
@@ -44,6 +45,15 @@ una tablet. Es una PWA: se instala como una app y funciona sin conexión.
    - **🧱 Construir** con bloques. En números: «Construye una torre de cinco bloques»; cada bloque se cuenta en voz alta y
      pulsa ✅ cuando cree que está (si sobran, toca el de arriba para quitarlo; a la segunda aparecen los huecos de la
      torre). En colores: copiar una torre modelo de abajo arriba; un bloque de otro color no se queda.
+   - **🧩 Lógica** (asignatura nueva, 3 juegos):
+     - **🔁 Serie**: «¿Qué viene después?». Una fila de dibujos que se repite (🍓🍌🍓🍌…) con un hueco; arrastra o toca el que sigue.
+       Patrones AB, AAB, ABB, ABC, AABB, ABAC, ABCC con dibujos al azar (frutas, animales, reino, cocina, colores, belleza).
+       La dificultad adaptativa decide qué patrones salen, cuántas opciones hay (2 a 4) y, al final, 2 huecos.
+     - **🌓 Sombras**: arrastra cada dibujo (gato, elefante, castillo…) a su silueta negra (3 a 5 por ronda). Con una foto
+       transparente subida desde Familia, la sombra sale con su silueta.
+     - **🧭 Ruta** (primeros pasos para programar): pon flechas ⬆️⬇️⬅️➡️ y pulsa ▶️; la princesa las sigue hasta su castillo,
+       esquivando árboles. Si no llega, vuelve al inicio y la fila de flechas se queda como estaba (↩️ quita la última);
+       tras dos intentos aparece el camino punteado. 8 mapas de 2 a 6 pasos.
    - **✏️ Trazar** (Trazos y laberintos). Lleva a la princesa, el conejito o el hada por un camino punteado hasta su
      meta (castillo, zanahoria…), con el dedo o el **S Pen**: rectas, curvas, zigzag, olas, bucles, círculo, espiral,
      escalera, almenas, corona, corazón, estrella y cruces. Es prelectoescritura: cuando lleguen las fotos de su clase,
@@ -345,6 +355,12 @@ porque el español cambia el género y el plural. Si no hay un objeto de la list
 
 Solo juegan los ítems que tienen los dos campos (la Ñ, sin dibujo de ejemplo, se queda fuera). Se juega con hasta 6 parejas.
 Cada asignatura lista sus juegos en `"juegos"`; `node tools/comprobar.mjs` avisa si un juego listado no puede jugarse.
+
+**Juegos de «Lógica»** (`content/infantil-4/logica.json`; los tres comparten asignatura y filtran sus ítems):
+- «serie»: ítems `{ "serie": { "patron": "AAB", "nivel": 2 } }` y `"serie": { "conjuntos": [[6+ emojis], …] }`.
+- «sombras»: ítems `{ "sombra": true, "emoji": "🐱", "decir": "el gato" }`.
+- «ruta»: ítems `{ "ruta": { "cols": 4, "filas": 4, "salida": [0,3], "meta": [3,0], "obstaculos": [[1,2]] } }` (columna, fila desde 0).
+  `tools/pruebas.mjs` comprueba que todos los mapas tienen solución de 2 a 8 pasos.
 
 **Juego «colorear»**: usa los ítems con `color` (y `decir`). Opcional: `"colorear": { "decir": "Pinta {parte} de color {decir}." }`.
 Las láminas están en `ui/laminas.js` (partes con nombre para la voz).

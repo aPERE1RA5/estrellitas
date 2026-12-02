@@ -1,0 +1,142 @@
+// Juego «sombras»: cada dibujo (un gato, un unicornio, un castillo…) se arrastra a su sombra negra.
+//
+// En cada ronda hay 3 sombras (de 3 a 5 según la dificultad adaptativa) y los dibujos están revueltos en la mesa.
+// Al soltar un dibujo en su sombra, se queda encajado y se dice su nombre. Si se suelta en otra, vuelve a la mesa con un
+// «casi» (sin castigo); tras dos intentos con el mismo dibujo, su sombra late en dorado. Un toque dice el nombre.
+// Cada ítem es un dibujo: { "id": "gato", "sombra": true, "emoji": "🐱", "decir": "el gato" }. Funciona con cualquier emoji
+// de la app, así que si la familia sube una foto con fondo transparente para ese dibujo, la sombra sale con su silueta.
+//
+// Configuración en la asignatura: "sombras": { "decir": "Pon cada uno en su sombra." }
+import { el, boton, esperar, azar, barajar, animar } from '../ui/dom.js';
+import { crearVisual } from '../ui/visual.js';
+import { arrastrable, dentroDe } from '../ui/arrastrar.js';
+import { trocear } from './clasificar.js';
+
+const DECIR = 'Pon cada uno en su sombra.';
+const POR_RONDA = { 2: 3, 3: 4, 4: 5 };
+const valida = (it) => it.sombra === true && !!it.emoji && !!it.decir;
+
+export default {
+  id: 'sombras',
+  icono: '🌓',
+  disponible: true,
+  unicos: true,
+  maxItems: 6,
+
+  itemsValidos(asignatura) {
+    return asignatura.items.filter(valida);
+  },
+
+  admite(asignatura) {
+    return this.itemsValidos(asignatura).length >= 4;
+  },
+
+  admiteItems(asignatura, items) {
+    return items.length >= 2 && new Set(items.map((i) => i.id)).size === items.length && items.every(valida);
+  },
+
+  frases(asignatura) {
+    return [asignatura.sombras?.decir || DECIR, ...this.itemsValidos(asignatura).map((it) => it.decir)];
+  },
+
+  async jugar(ctx) {
+    const items = [...new Map(ctx.items.map((i) => [i.id, i])).values()].filter(valida);
+    const porRonda = POR_RONDA[ctx.opciones] ?? 3;
+    const resultados = [];
+    let desde = 0;
+    for (const tam of items.length >= 2 ? trocear(items.length, porRonda) : []) {
+      if (ctx.senal.aborted) break;
+      const rs = await ronda(ctx, items.slice(desde, desde + tam));
+      desde += tam;
+      if (!rs) break;
+      resultados.push(...rs);
+    }
+    return resultados;
+  },
+};
+
+function ronda(ctx, grupo) {
+  const { asignatura, contenedor, comun, senal } = ctx;
+  const visual = (it) => crearVisual({ tipo: 'emoji', valor: it.emoji });
+
+  const sombras = barajar(grupo).map((item) => {
+    const nodo = el('div.sombra', el('div.silueta', visual(item)));
+    nodo.dataset.sombra = item.id; // lo usa la prueba automática
+    return { item, nodo };
+  });
+  const piezas = barajar(grupo).map((item, k) => {
+    const nodo = el('div.pieza.rebota', visual(item));
+    nodo.dataset.dueno = item.id; // lo usa la prueba automática
+    nodo.style.setProperty('--i', k);
+    return { item, nodo };
+  });
+
+  const frase = asignatura.sombras?.decir || DECIR;
+  const hablar = () => ctx.decir(frase, { idioma: asignatura.idioma });
+  const zonaSombras = el('div.fila-sombras', sombras.map((s) => s.nodo));
+  const pantalla = el('div.juego-sombras',
+    el('div.enunciado', boton('🔊', hablar, { clase: 'altavoz', etiqueta: 'Repetir' })),
+    zonaSombras,
+    el('div.mesa-clasif', piezas.map((p) => p.nodo)));
+  pantalla.dataset.frase = frase; // para las notas del modo prueba
+  contenedor.replaceChildren(pantalla);
+
+  return new Promise((resolver) => {
+    const fallos = new Map();
+    const confusiones = new Map();
+    let colocadas = 0;
+    senal.addEventListener('abort', () => resolver(null), { once: true });
+
+    function colocar(pieza, sombra) {
+      sombra.nodo.classList.add('completa');
+      sombra.nodo.querySelector('.silueta').replaceChildren(pieza.nodo);
+      pieza.nodo.classList.add('colocada');
+      sombras.forEach((s) => s.nodo.classList.remove('pista'));
+      ctx.sonar('toque');
+      ctx.decir(pieza.item.decir, { idioma: asignatura.idioma });
+      if (++colocadas === piezas.length) terminar();
+    }
+
+    function equivocar(pieza, sombra) {
+      const id = pieza.item.id;
+      fallos.set(id, (fallos.get(id) || 0) + 1);
+      confusiones.set(id, new Set([...(confusiones.get(id) || []), sombra.item.id]));
+      ctx.sonar('casi');
+      animar(pieza.nodo, 'casi');
+      if (fallos.get(id) >= 2) {
+        sombras.find((s) => s.item.id === id).nodo.classList.add('pista');
+        ctx.decir(azar(comun.pista));
+      } else {
+        ctx.decir(comun.sombrasCasi);
+      }
+    }
+
+    for (const pieza of piezas) {
+      arrastrable(pieza.nodo, {
+        puede: () => !pieza.nodo.classList.contains('colocada'),
+        alSoltar: (ev, { movido }) => {
+          if (!movido) return ctx.decir(pieza.item.decir, { idioma: asignatura.idioma });
+          const sombra = sombras.find((s) => !s.nodo.classList.contains('completa') && dentroDe(ev, s.nodo, 12));
+          if (!sombra) return;
+          if (sombra.item.id === pieza.item.id) colocar(pieza, sombra);
+          else equivocar(pieza, sombra);
+        },
+      });
+    }
+
+    async function terminar() {
+      ctx.sonar('acierto');
+      ctx.celebrar?.(zonaSombras, { cantidad: 18 });
+      await ctx.decir(azar(comun.acierto));
+      await esperar(350, senal);
+      const resultados = grupo.map((item) => {
+        const f = fallos.get(item.id) || 0;
+        return { item: item.id, acierto: f <= 1, intentos: 1 + f, confusiones: [...(confusiones.get(item.id) || [])], modo: 'sombras' };
+      });
+      resultados.forEach((r) => ctx.alResultado(r));
+      resolver(resultados);
+    }
+
+    hablar();
+  });
+}

@@ -157,7 +157,7 @@ const asignaturas = await p.$$eval('.baldosa:not(.repaso)', (bs) => bs.map((b) =
 await paso(`hay asignaturas en el inicio (${asignaturas.join(', ')})`, async () => comprobar(asignaturas.length > 0, 'ninguna'));
 
 // Lo que aparece al empezar cualquiera de los juegos (para comprobar que arrancan sin tener que jugarlos).
-const RAIZ_JUEGO = '.opcion, .juego-contar, .tablero, .juego-trazar, .juego-laberinto, .juego-puntos, .juego-clasificar, .juego-palabras, .juego-globos, .juego-colorear, .juego-construir';
+const RAIZ_JUEGO = '.opcion, .juego-contar, .tablero, .juego-trazar, .juego-laberinto, .juego-puntos, .juego-clasificar, .juego-palabras, .juego-globos, .juego-colorear, .juego-construir, .juego-serie, .juego-sombras, .juego-ruta';
 
 for (const nombre of asignaturas) {
   await paso(`«${nombre}» abre y arranca su primer juego`, async () => {
@@ -601,6 +601,84 @@ await paso('taller: pintar con el lápiz y guardar, colorear una lámina y const
   await p.click('[aria-label="Mis cuadros"]');
   await p.waitForSelector('.cuadro img');
   comprobar((await p.$$('.cuadro')).length === 2, 'en «Mis cuadros» debería haber 2 cuadros');
+  await p.click('[aria-label="Inicio"]');
+});
+
+await paso('serie: una pieza equivocada no se queda en el hueco, la buena sí, y se completa', async () => {
+  await abrirJuego('Lógica', 'serie');
+  let fallado = false;
+  while (!(await p.$('.fin'))) {
+    await p.waitForSelector('.fin, .hueco-serie:not(.lleno)', { timeout: 15000 });
+    if (await p.$('.fin')) break;
+    while (await p.$('.hueco-serie:not(.lleno)')) {
+      const esperado = await p.$eval('.hueco-serie:not(.lleno)', (h) => h.dataset.esperado);
+      if (!fallado) {
+        fallado = true;
+        const mala = await p.$(`.ficha-serie:not([data-elemento="${esperado}"])`);
+        if (mala) {
+          await mala.click();
+          comprobar(!(await p.$('.hueco-serie.lleno')), 'una pieza equivocada se quedó en el hueco');
+        }
+      }
+      await p.click(`.ficha-serie[data-elemento="${esperado}"]`);
+      await p.waitForTimeout(60);
+    }
+    await p.waitForFunction(() => document.querySelector('.fin') || document.querySelector('.hueco-serie:not(.lleno)'), null, { timeout: 15000 });
+  }
+  await p.waitForSelector('.estrella-fin');
+  await p.click('[aria-label="Inicio"]');
+});
+
+await paso('sombras: un dibujo en otra sombra vuelve a la mesa y todos acaban en la suya', async () => {
+  await abrirJuego('Lógica', 'sombras');
+  let fallado = false;
+  while (!(await p.$('.fin'))) {
+    if (!(await p.$('.juego-sombras .pieza:not(.colocada)'))) {
+      await p.waitForTimeout(100);
+      continue;
+    }
+    const pieza = p.locator('.juego-sombras .pieza:not(.colocada)').first();
+    const dueno = await pieza.getAttribute('data-dueno');
+    const sombrasLibres = await p.$$eval('.sombra:not(.completa)', (c) => c.map((x) => x.dataset.sombra));
+    const antes = await p.locator('.juego-sombras .pieza:not(.colocada)').count();
+    const destino = fallado ? dueno : sombrasLibres.find((c) => c !== dueno);
+    const b = await pieza.boundingBox();
+    const sombra = await p.locator(`.sombra[data-sombra="${destino}"]`).boundingBox();
+    await trazarPor([[b.x + b.width / 2, b.y + b.height / 2], [sombra.x + sombra.width / 2, sombra.y + sombra.height / 2]], { pasos: 8 });
+    await p.waitForTimeout(120);
+    if (!fallado) {
+      comprobar((await p.locator('.juego-sombras .pieza:not(.colocada)').count()) === antes, 'un dibujo se quedó en una sombra equivocada');
+      fallado = true;
+    }
+  }
+  await p.waitForSelector('.estrella-fin');
+  await p.click('[aria-label="Inicio"]');
+});
+
+await paso('ruta: sin flechas no pasa nada, a medias vuelve al inicio sin borrar la fila, y con el camino llega', async () => {
+  await abrirJuego('Lógica', 'ruta');
+  let fallado = false;
+  while (!(await p.$('.fin'))) {
+    await p.waitForSelector('.fin, .juego-ruta', { timeout: 15000 });
+    if (await p.$('.fin')) break;
+    const { sol, mapa } = await p.$eval('.juego-ruta', (n) => ({ sol: n.dataset.solucion, mapa: n.dataset.mapa }));
+    if (!fallado) {
+      fallado = true;
+      await p.click('.ir-ruta'); // sin flechas: no hace nada
+      comprobar((await p.$$('.paso-ruta.con-flecha')).length === 0, 'la fila debería estar vacía');
+      await p.click(`.flecha-ruta[data-dir="${sol[0]}"]`);
+      await p.click('.ir-ruta');
+      await p.waitForSelector('.juego-ruta:not(.corriendo)', { timeout: 10000 });
+      comprobar((await p.$$('.paso-ruta.con-flecha')).length === 1, 'tras no llegar, la fila debería quedarse como estaba');
+      comprobar(!(await p.$('.fin')), 'con un solo paso no debería terminar');
+      for (const letra of sol.slice(1)) await p.click(`.flecha-ruta[data-dir="${letra}"]`);
+    } else {
+      for (const letra of sol) await p.click(`.flecha-ruta[data-dir="${letra}"]`);
+    }
+    await p.click('.ir-ruta');
+    await p.waitForFunction((m) => document.querySelector('.fin') || document.querySelector('.juego-ruta')?.dataset.mapa !== m, mapa, { timeout: 20000 });
+  }
+  await p.waitForSelector('.estrella-fin');
   await p.click('[aria-label="Inicio"]');
 });
 

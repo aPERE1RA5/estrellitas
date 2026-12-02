@@ -8,3 +8,6 @@ fallo-*.png
 
 # Imágenes de terceros sin licencia comprobada: solo para uso privado, nunca al repositorio.
 fotos-privadas/
+
+# Voces de Piper descargadas (pesan mucho; no se suben).
+voces/

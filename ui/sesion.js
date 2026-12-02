@@ -2,6 +2,7 @@
 import { el, boton, esperar, azar, animar } from './dom.js';
 import { confeti, lluvia } from './efectos.js';
 import { crearMascota } from './mascota.js';
+import { aplicarFondo } from './fondos.js';
 import { dibujarAvatar } from '../core/avatar.js';
 import { juegosDe, juegoPorId } from '../games/indice.js';
 import { decir, callar } from '../core/audio.js';
@@ -15,6 +16,8 @@ import { sumarEstrellas, estrellas, alCambiarEstrellas, avatarGuardado } from '.
  * Devuelve { resultados, ganadas, completa }
  */
 export async function ejecutarSesion(raiz, { plan, juegoId, comun, alSalir, presentacion }) {
+  const temas = new Set(plan.map((p) => p.asignatura.id));
+  aplicarFondo(temas.size === 1 ? [...temas][0] : 'repaso'); // repaso mezclado: su propio fondo
   const control = new AbortController();
   const senal = control.signal;
 
@@ -79,10 +82,22 @@ export async function ejecutarSesion(raiz, { plan, juegoId, comun, alSalir, pres
       const asignatura = plan[i].asignatura;
       let j = i;
       while (j < plan.length && plan[j].asignatura === asignatura) j++;
-      const itemsGrupo = plan.slice(i, j).map((p) => p.item);
+      let itemsGrupo = plan.slice(i, j).map((p) => p.item);
       // Si no se ha elegido juego (repaso mezclado), uno al azar de los que sirven para estos ítems.
-      const sirven = juegosDe(asignatura).filter((jg) => !jg.admiteItems || jg.admiteItems(asignatura, itemsGrupo));
-      const juego = (juegoId && juegoPorId(juegoId)) || azar(sirven);
+      const admite = (jg, items) => !jg.admiteItems || jg.admiteItems(asignatura, items);
+      const sirven = juegosDe(asignatura).filter((jg) => admite(jg, itemsGrupo));
+      let juego = (juegoId && juegoPorId(juegoId)) || azar(sirven);
+      if (!juego) {
+        // Ítems de varios tipos (p. ej. series y rutas en «Lógica»): se juega primero con el juego que sirve
+        // para el primero y todos los que le siguen de su mismo tipo; los demás vienen en la vuelta siguiente.
+        juego = azar(juegosDe(asignatura).filter((jg) => admite(jg, [itemsGrupo[0]])));
+        if (juego) {
+          let n = 1;
+          while (n < itemsGrupo.length && admite(juego, [itemsGrupo[n]])) n++;
+          itemsGrupo = itemsGrupo.slice(0, n);
+          j = i + n;
+        }
+      }
       if (!juego) {
         i = j;
         continue;
@@ -130,6 +145,7 @@ function estrellaVoladora(zona, destino) {
 
 /** Pantalla de final de sesión: celebra lo conseguido. */
 export async function pantallaFin(raiz, { ganadas, avatarSVG, favorito, premio, pegatinas = [], comun, otraVez, inicio, abrirAlbum }) {
+  aplicarFondo('fin');
   const estrellasGanadas = el('div.ganadas');
   // Premio al que se acerca: se ve puesto en el personaje, con una fila de estrellas
   // (llenas = las que tiene). Si ya le alcanza, aparece el regalo 🎁 para canjearlo.

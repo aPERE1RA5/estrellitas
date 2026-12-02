@@ -1,22 +1,110 @@
 {
   "id": "nociones-espaciales",
   "titulo": "Nociones espaciales",
-  "estado": "preparada",
-  "icono": { "tipo": "emoji", "valor": "↕️" },
+  "estado": "activa",
+  "icono": {
+    "tipo": "emoji",
+    "valor": "↕️"
+  },
   "color": "#ffb74d",
   "idioma": "es-ES",
-  "juegos": ["elegir"],
-  "notas": "Pendiente: necesita imágenes de escenas (p. ej. un gato encima / debajo de una mesa). Cada ítem tendrá un campo 'imagen' con la ruta a /content/img/... y un modo con opcion 'imagen'.",
+  "juegos": [
+    "lugar"
+  ],
   "presentacion": "¡Vamos a jugar a arriba y abajo!",
-  "elegir": { "opciones": 2, "modos": [] },
+  "elegir": {
+    "opciones": 2,
+    "modos": []
+  },
   "items": [
-    { "id": "arriba", "decir": "arriba" },
-    { "id": "abajo", "decir": "abajo" },
-    { "id": "dentro", "decir": "dentro" },
-    { "id": "fuera", "decir": "fuera" },
-    { "id": "cerca", "decir": "cerca" },
-    { "id": "lejos", "decir": "lejos" },
-    { "id": "delante", "decir": "delante" },
-    { "id": "detras", "decir": "detrás" }
-  ]
+    {
+      "id": "arriba",
+      "decir": "arriba",
+      "lugar": {
+        "zona": "arriba",
+        "frase": "encima de"
+      }
+    },
+    {
+      "id": "abajo",
+      "decir": "abajo",
+      "lugar": {
+        "zona": "abajo",
+        "frase": "debajo de"
+      }
+    },
+    {
+      "id": "dentro",
+      "decir": "dentro",
+      "lugar": {
+        "zona": "dentro",
+        "frase": "dentro de"
+      }
+    },
+    {
+      "id": "fuera",
+      "decir": "fuera"
+    },
+    {
+      "id": "cerca",
+      "decir": "cerca"
+    },
+    {
+      "id": "lejos",
+      "decir": "lejos"
+    },
+    {
+      "id": "delante",
+      "decir": "delante"
+    },
+    {
+      "id": "detras",
+      "decir": "detrás"
+    },
+    {
+      "id": "izquierda",
+      "decir": "izquierda",
+      "lugar": {
+        "zona": "izquierda",
+        "frase": "a la izquierda de"
+      }
+    },
+    {
+      "id": "derecha",
+      "decir": "derecha",
+      "lugar": {
+        "zona": "derecha",
+        "frase": "a la derecha de"
+      }
+    }
+  ],
+  "lugar": {
+    "ancla": "📦",
+    "animales": [
+      {
+        "emoji": "🐱",
+        "nombre": "el gato"
+      },
+      {
+        "emoji": "🐶",
+        "nombre": "el perro"
+      },
+      {
+        "emoji": "🐰",
+        "nombre": "el conejo"
+      },
+      {
+        "emoji": "🐥",
+        "nombre": "el pollito"
+      },
+      {
+        "emoji": "🐸",
+        "nombre": "la rana"
+      },
+      {
+        "emoji": "🐻",
+        "nombre": "el oso"
+      }
+    ]
+  }
 }

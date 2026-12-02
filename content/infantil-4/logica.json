@@ -1,0 +1,568 @@
+{
+  "id": "logica",
+  "titulo": "Lógica",
+  "estado": "activa",
+  "icono": {
+    "tipo": "emoji",
+    "valor": "🧩"
+  },
+  "color": "#f48fb1",
+  "idioma": "es-ES",
+  "juegos": [
+    "serie",
+    "sombras",
+    "ruta",
+    "ordenar",
+    "intruso"
+  ],
+  "presentacion": "¡Vamos a pensar!",
+  "serie": {
+    "decir": "¿Qué viene después?",
+    "conjuntos": [
+      [
+        "🍓",
+        "🍌",
+        "🍇",
+        "🍊",
+        "🍒",
+        "🍎"
+      ],
+      [
+        "🐱",
+        "🐶",
+        "🐰",
+        "🐸",
+        "🐥",
+        "🦊"
+      ],
+      [
+        "👑",
+        "🏰",
+        "🦄",
+        "⭐",
+        "💎",
+        "🎀"
+      ],
+      [
+        "🧁",
+        "🍪",
+        "🍩",
+        "🍰",
+        "🍕",
+        "🍦"
+      ],
+      [
+        "🔴",
+        "🔵",
+        "🟢",
+        "🟡",
+        "🟣",
+        "🟠"
+      ],
+      [
+        "💄",
+        "💅",
+        "🎀",
+        "👗",
+        "👠",
+        "💍"
+      ]
+    ]
+  },
+  "sombras": {
+    "decir": "Pon cada uno en su sombra."
+  },
+  "ruta": {
+    "decir": "Lleva a la princesa hasta el castillo.",
+    "personaje": "👸",
+    "meta": "🏰",
+    "obstaculo": "🌳"
+  },
+  "items": [
+    {
+      "id": "serie-ab",
+      "decir": "serie",
+      "serie": {
+        "patron": "AB",
+        "nivel": 2
+      }
+    },
+    {
+      "id": "serie-aab",
+      "decir": "serie",
+      "serie": {
+        "patron": "AAB",
+        "nivel": 2
+      }
+    },
+    {
+      "id": "serie-abb",
+      "decir": "serie",
+      "serie": {
+        "patron": "ABB",
+        "nivel": 2
+      }
+    },
+    {
+      "id": "serie-abc",
+      "decir": "serie",
+      "serie": {
+        "patron": "ABC",
+        "nivel": 3
+      }
+    },
+    {
+      "id": "serie-aabb",
+      "decir": "serie",
+      "serie": {
+        "patron": "AABB",
+        "nivel": 3
+      }
+    },
+    {
+      "id": "serie-abac",
+      "decir": "serie",
+      "serie": {
+        "patron": "ABAC",
+        "nivel": 4
+      }
+    },
+    {
+      "id": "serie-abcc",
+      "decir": "serie",
+      "serie": {
+        "patron": "ABCC",
+        "nivel": 4
+      }
+    },
+    {
+      "id": "sombra-gato",
+      "sombra": true,
+      "emoji": "🐱",
+      "decir": "el gato"
+    },
+    {
+      "id": "sombra-elefante",
+      "sombra": true,
+      "emoji": "🐘",
+      "decir": "el elefante"
+    },
+    {
+      "id": "sombra-mariposa",
+      "sombra": true,
+      "emoji": "🦋",
+      "decir": "la mariposa"
+    },
+    {
+      "id": "sombra-castillo",
+      "sombra": true,
+      "emoji": "🏰",
+      "decir": "el castillo"
+    },
+    {
+      "id": "sombra-corona",
+      "sombra": true,
+      "emoji": "👑",
+      "decir": "la corona"
+    },
+    {
+      "id": "sombra-unicornio",
+      "sombra": true,
+      "emoji": "🦄",
+      "decir": "el unicornio"
+    },
+    {
+      "id": "sombra-jirafa",
+      "sombra": true,
+      "emoji": "🦒",
+      "decir": "la jirafa"
+    },
+    {
+      "id": "sombra-pez",
+      "sombra": true,
+      "emoji": "🐟",
+      "decir": "el pez"
+    },
+    {
+      "id": "sombra-helado",
+      "sombra": true,
+      "emoji": "🍦",
+      "decir": "el helado"
+    },
+    {
+      "id": "sombra-tortuga",
+      "sombra": true,
+      "emoji": "🐢",
+      "decir": "la tortuga"
+    },
+    {
+      "id": "sombra-conejo",
+      "sombra": true,
+      "emoji": "🐰",
+      "decir": "el conejo"
+    },
+    {
+      "id": "sombra-abeja",
+      "sombra": true,
+      "emoji": "🐝",
+      "decir": "la abeja"
+    },
+    {
+      "id": "ruta-recta",
+      "decir": "ruta",
+      "ruta": {
+        "cols": 3,
+        "filas": 3,
+        "salida": [
+          0,
+          1
+        ],
+        "meta": [
+          2,
+          1
+        ],
+        "obstaculos": []
+      }
+    },
+    {
+      "id": "ruta-abajo",
+      "decir": "ruta",
+      "ruta": {
+        "cols": 3,
+        "filas": 3,
+        "salida": [
+          1,
+          0
+        ],
+        "meta": [
+          1,
+          2
+        ],
+        "obstaculos": []
+      }
+    },
+    {
+      "id": "ruta-esquina",
+      "decir": "ruta",
+      "ruta": {
+        "cols": 3,
+        "filas": 3,
+        "salida": [
+          0,
+          2
+        ],
+        "meta": [
+          2,
+          0
+        ],
+        "obstaculos": []
+      }
+    },
+    {
+      "id": "ruta-arbol",
+      "decir": "ruta",
+      "ruta": {
+        "cols": 3,
+        "filas": 3,
+        "salida": [
+          0,
+          1
+        ],
+        "meta": [
+          2,
+          1
+        ],
+        "obstaculos": [
+          [
+            1,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "ruta-rodeo",
+      "decir": "ruta",
+      "ruta": {
+        "cols": 4,
+        "filas": 3,
+        "salida": [
+          0,
+          2
+        ],
+        "meta": [
+          3,
+          0
+        ],
+        "obstaculos": [
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "ruta-jardin",
+      "decir": "ruta",
+      "ruta": {
+        "cols": 4,
+        "filas": 4,
+        "salida": [
+          0,
+          3
+        ],
+        "meta": [
+          3,
+          0
+        ],
+        "obstaculos": [
+          [
+            1,
+            3
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            1
+          ]
+        ]
+      }
+    },
+    {
+      "id": "ruta-zigzag",
+      "decir": "ruta",
+      "ruta": {
+        "cols": 4,
+        "filas": 4,
+        "salida": [
+          0,
+          0
+        ],
+        "meta": [
+          3,
+          3
+        ],
+        "obstaculos": [
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            3,
+            2
+          ]
+        ]
+      }
+    },
+    {
+      "id": "ruta-bosque",
+      "decir": "ruta",
+      "ruta": {
+        "cols": 4,
+        "filas": 4,
+        "salida": [
+          3,
+          3
+        ],
+        "meta": [
+          0,
+          0
+        ],
+        "obstaculos": [
+          [
+            2,
+            3
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            1,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "orden-3-menor",
+      "decir": "orden",
+      "ordenar": {
+        "n": 3,
+        "sentido": "menor"
+      }
+    },
+    {
+      "id": "orden-4-menor",
+      "decir": "orden",
+      "ordenar": {
+        "n": 4,
+        "sentido": "menor"
+      }
+    },
+    {
+      "id": "orden-5-menor",
+      "decir": "orden",
+      "ordenar": {
+        "n": 5,
+        "sentido": "menor"
+      }
+    },
+    {
+      "id": "orden-3-mayor",
+      "decir": "orden",
+      "ordenar": {
+        "n": 3,
+        "sentido": "mayor"
+      }
+    },
+    {
+      "id": "orden-4-mayor",
+      "decir": "orden",
+      "ordenar": {
+        "n": 4,
+        "sentido": "mayor"
+      }
+    },
+    {
+      "id": "intruso-1",
+      "decir": "intruso",
+      "intruso": true
+    },
+    {
+      "id": "intruso-2",
+      "decir": "intruso",
+      "intruso": true
+    },
+    {
+      "id": "intruso-3",
+      "decir": "intruso",
+      "intruso": true
+    },
+    {
+      "id": "intruso-4",
+      "decir": "intruso",
+      "intruso": true
+    },
+    {
+      "id": "intruso-5",
+      "decir": "intruso",
+      "intruso": true
+    },
+    {
+      "id": "intruso-6",
+      "decir": "intruso",
+      "intruso": true
+    }
+  ],
+  "ordenar": {
+    "objetos": [
+      "🐻",
+      "🦆",
+      "🧁",
+      "🍓",
+      "🦄",
+      "🐱"
+    ]
+  },
+  "intruso": {
+    "grupos": [
+      {
+        "id": "animales",
+        "todos": "Todos son animales.",
+        "este": "Este no es un animal.",
+        "elementos": [
+          "🐶",
+          "🐱",
+          "🐰",
+          "🐥",
+          "🐷",
+          "🐮",
+          "🐸"
+        ]
+      },
+      {
+        "id": "frutas",
+        "todos": "Todos son frutas.",
+        "este": "Este no es una fruta.",
+        "elementos": [
+          "🍓",
+          "🍌",
+          "🍇",
+          "🍊",
+          "🍒",
+          "🍎",
+          "🍐"
+        ]
+      },
+      {
+        "id": "vehiculos",
+        "todos": "Todos son vehículos.",
+        "este": "Este no es un vehículo.",
+        "elementos": [
+          "🚗",
+          "🚂",
+          "✈️",
+          "🚢",
+          "🚌",
+          "🚲"
+        ]
+      },
+      {
+        "id": "princesas",
+        "todos": "Todos son cosas de princesas.",
+        "este": "Este no es de princesas.",
+        "elementos": [
+          "👑",
+          "🏰",
+          "🦄",
+          "💎",
+          "👸",
+          "🧚"
+        ]
+      },
+      {
+        "id": "ropa",
+        "todos": "Todos son ropa.",
+        "este": "Este no es ropa.",
+        "elementos": [
+          "👗",
+          "👒",
+          "👠",
+          "👖",
+          "🧣",
+          "👢"
+        ]
+      },
+      {
+        "id": "cocina",
+        "todos": "Todos son cosas de cocina.",
+        "este": "Este no es de cocina.",
+        "elementos": [
+          "🍳",
+          "🍴",
+          "🥄",
+          "🍽️",
+          "🥣",
+          "🧁"
+        ]
+      }
+    ]
+  }
+}

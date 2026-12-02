@@ -8,16 +8,23 @@
 //   vocales/a/abeja   -> el ejemplo "abeja" del ítem "a" de vocales
 //   animales/vaca     -> el propio ítem (su campo "emoji")
 //   favoritos/xxxx    -> favoritos: se usan para contar y como premio al terminar
+//   dibujo/1f431      -> una foto que sustituye a ese dibujo (aquí, el gato 🐱) EN TODA LA APP
+//   dibujos/xxxx      -> lo que ella pinta en el taller de pintura («Mis cuadros»)
 import * as bd from './db.js';
 import { idAudio } from './frases.js';
+import { claveEmoji } from './emoji.js';
 
 export const PREFIJO_FAVORITOS = 'favoritos/';
+export const PREFIJO_DIBUJO = 'dibujo/';
+export const PREFIJO_CUADROS = 'dibujos/';
 
 const urls = new Map(); // clave -> objectURL (en memoria, para dibujar sin esperas)
 
 export const claveItem = (asignatura, item) => `${asignatura}/${item}`;
 // Si el ejemplo no tiene palabra, se usa el código del emoji (p. ej. "1f337").
-const codigoEmoji = (e = '') => [...e].map((c) => c.codePointAt(0).toString(16)).filter((h) => h !== 'fe0f').join('-');
+const codigoEmoji = (e = '') => claveEmoji(e);
+/** Clave de la foto que sustituye a un dibujo (emoji) en toda la app. */
+export const claveDibujo = (emoji) => PREFIJO_DIBUJO + claveEmoji(emoji);
 export const claveEjemplo = (asignatura, item, ejemplo) =>
   `${asignatura}/${item}/${(ejemplo.palabra && idAudio(ejemplo.palabra)) || codigoEmoji(ejemplo.emoji)}`;
 
@@ -34,6 +41,62 @@ export async function cargarImagenes() {
 /** URL de la imagen propia para esa clave, o null si no hay (se usará la de la app). */
 export function urlImagen(clave) {
   return urls.get(clave) || null;
+}
+
+/** Foto propia que sustituye a este dibujo en toda la app, o null. */
+export const urlDibujo = (emoji) => urls.get(claveDibujo(emoji)) || null;
+
+/** Claves de lo que ha pintado ella (de lo más nuevo a lo más antiguo). */
+export const clavesCuadros = () => [...urls.keys()].filter((k) => k.startsWith(PREFIJO_CUADROS)).sort().reverse();
+
+export async function nuevoCuadro(blob) {
+  const clave = PREFIJO_CUADROS + Date.now().toString(36);
+  await guardarImagen(clave, blob);
+  return clave;
+}
+
+/** Quita artículos, tildes y signos: «El Plátano» → «platano». Sirve para reconocer fotos por su nombre. */
+export function normalizar(texto) {
+  return String(texto).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/\.[a-z0-9]+$/, '') // extensión del archivo
+    .replace(/[^a-zñ0-9]+/g, ' ').trim()
+    .replace(/^(el|la|los|las|un|una|unos|unas) /, '')
+    .replace(/ /g, '-');
+}
+
+/**
+ * Todos los dibujos (emojis) del contenido, sin repetir: [{ emoji, nombre, nombres: Set }].
+ * `nombres` son las palabras con las que se puede reconocer una foto por el nombre de su archivo.
+ */
+export function dibujosDelContenido(asignaturas) {
+  const porClave = new Map();
+  const anotar = (emoji, nombre) => {
+    if (!emoji) return;
+    const k = claveEmoji(emoji);
+    if (!porClave.has(k)) porClave.set(k, { emoji, nombre: nombre || '', nombres: new Set() });
+    const d = porClave.get(k);
+    if (nombre) {
+      if (!d.nombre) d.nombre = nombre;
+      d.nombres.add(normalizar(nombre));
+    }
+  };
+  for (const a of asignaturas) {
+    if (a.idioma && !a.idioma.startsWith('es')) continue; // los nombres en inglés no sirven para reconocer archivos
+    for (const it of a.items || []) {
+      anotar(it.emoji, it.decir);
+      for (const ej of it.ejemplos || []) anotar(ej.emoji, ej.palabra);
+    }
+  }
+  return [...porClave.values()];
+}
+
+/** Busca el dibujo que corresponde a un nombre de archivo («gato.jpg», «La fresa.png»). */
+export function dibujoPorNombre(dibujos, archivo) {
+  const n = normalizar(archivo);
+  if (!n) return null;
+  return dibujos.find((d) => d.nombres.has(n))
+    || dibujos.find((d) => [...d.nombres].some((x) => x.replace(/-/g, '') === n.replace(/-/g, '')))
+    || null;
 }
 
 /** URLs de los favoritos. */

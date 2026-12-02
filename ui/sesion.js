@@ -1,11 +1,14 @@
 // Ejecuta una sesión corta (unas 5 preguntas): barra superior, juego y pantalla final.
-import { el, boton, esperar, azar } from './dom.js';
+import { el, boton, esperar, azar, animar } from './dom.js';
+import { confeti, lluvia } from './efectos.js';
+import { crearMascota } from './mascota.js';
+import { dibujarAvatar } from '../core/avatar.js';
 import { juegosDe, juegoPorId } from '../games/indice.js';
 import { decir, callar } from '../core/audio.js';
 import { sonar } from '../core/sonidos.js';
 import { registrar, mapa, idRegistro } from '../core/progreso.js';
 import { nivelDe, actualizarNivel } from '../core/dificultad.js';
-import { sumarEstrellas, estrellas, alCambiarEstrellas } from '../core/tienda.js';
+import { sumarEstrellas, estrellas, alCambiarEstrellas, avatarGuardado } from '../core/tienda.js';
 
 /**
  * plan: [{ asignatura, item }] (los de una misma asignatura, seguidos)
@@ -17,7 +20,22 @@ export async function ejecutarSesion(raiz, { plan, juegoId, comun, alSalir, pres
 
   const puntos = plan.map(() => el('span.punto'));
   const contador = el('span.contador-estrellas', {}, '⭐ ', el('b', {}, String(await estrellas())));
-  const quitarOyente = alCambiarEstrellas((n) => (contador.querySelector('b').textContent = n));
+  const quitarOyente = alCambiarEstrellas((n) => {
+    contador.querySelector('b').textContent = n;
+    animar(contador, 'salta');
+  });
+  // Su personaje, en la barra, celebra con ella y se anima si falla (nunca se enfada).
+  const companero = el('span.avatar-companero', { html: dibujarAvatar(await avatarGuardado()) });
+  const reaccionar = (tipo) => animar(companero, tipo === 'bien' ? 'salta' : 'ladea');
+  const sonarYReaccionar = (nombre) => {
+    sonar(nombre);
+    if (nombre === 'acierto') reaccionar('bien');
+    else if (nombre === 'casi') reaccionar('casi');
+  };
+  const celebrar = (origen, opciones) => {
+    confeti(origen, opciones);
+    reaccionar('bien');
+  };
   const salir = boton('🏠', () => {
     control.abort();
     callar();
@@ -26,7 +44,7 @@ export async function ejecutarSesion(raiz, { plan, juegoId, comun, alSalir, pres
 
   const zona = el('main.zona-juego');
   raiz.replaceChildren(el('div.pantalla.sesion',
-    el('header.barra', salir, el('div.puntos', puntos), contador),
+    el('header.barra', salir, el('div.puntos', puntos), el('div.derecha', companero, contador)),
     zona));
 
   const resultados = [];
@@ -41,7 +59,8 @@ export async function ejecutarSesion(raiz, { plan, juegoId, comun, alSalir, pres
     p.classList.add(r.acierto ? 'estrella' : 'hecho');
     puntos[i + 1]?.classList.add('actual');
     const { asignatura, item } = plan[i];
-    registrar({ asignatura: asignatura.id, item: item.id, acierto: r.acierto, confusiones: r.confusiones })
+    // El resultado dice de qué ítem es: así un juego puede resolverlos en cualquier orden (memoria).
+    registrar({ asignatura: asignatura.id, item: r.item || item.id, acierto: r.acierto, confusiones: r.confusiones })
       .catch((e) => console.error('No se pudo guardar el progreso', e));
     if (r.acierto) {
       ganadas++;
@@ -60,7 +79,10 @@ export async function ejecutarSesion(raiz, { plan, juegoId, comun, alSalir, pres
       const asignatura = plan[i].asignatura;
       let j = i;
       while (j < plan.length && plan[j].asignatura === asignatura) j++;
-      const juego = (juegoId && juegoPorId(juegoId)) || juegosDe(asignatura)[0];
+      const itemsGrupo = plan.slice(i, j).map((p) => p.item);
+      // Si no se ha elegido juego (repaso mezclado), uno al azar de los que sirven para estos ítems.
+      const sirven = juegosDe(asignatura).filter((jg) => !jg.admiteItems || jg.admiteItems(asignatura, itemsGrupo));
+      const juego = (juegoId && juegoPorId(juegoId)) || azar(sirven);
       if (!juego) {
         i = j;
         continue;
@@ -73,11 +95,12 @@ export async function ejecutarSesion(raiz, { plan, juegoId, comun, alSalir, pres
       const resultadosGrupo = await juego.jugar({
         contenedor: zona,
         asignatura,
-        items: plan.slice(i, j).map((p) => p.item),
+        items: itemsGrupo,
         comun,
         decir,
         callar,
-        sonar,
+        sonar: sonarYReaccionar,
+        celebrar, // celebrar(elemento, { cantidad }): confeti desde ese elemento
         senal,
         alResultado,
         opciones: await nivelDe(asignatura.id),
@@ -106,19 +129,46 @@ function estrellaVoladora(zona, destino) {
 }
 
 /** Pantalla de final de sesión: celebra lo conseguido. */
-export async function pantallaFin(raiz, { ganadas, avatarSVG, favorito, comun, otraVez, inicio }) {
+export async function pantallaFin(raiz, { ganadas, avatarSVG, favorito, premio, pegatinas = [], comun, otraVez, inicio, abrirAlbum }) {
   const estrellasGanadas = el('div.ganadas');
+  // Premio al que se acerca: se ve puesto en el personaje, con una fila de estrellas
+  // (llenas = las que tiene). Si ya le alcanza, aparece el regalo 🎁 para canjearlo.
+  const bloquePremio = premio && el(`div.premio${premio.puedeCanjear ? '.listo' : ''}`,
+    el('span.avatar-mini.premio-vista', { html: premio.svg }),
+    el('div.progreso-premio', { 'aria-hidden': 'true' },
+      ...Array.from({ length: premio.precio }, (_, i) => el('span', {}, i < premio.saldo ? '⭐' : '☆'))),
+    premio.puedeCanjear
+      ? boton('🎁', premio.canjear, { clase: 'grande verde latiendo', etiqueta: 'Canjear premio' })
+      : null);
   raiz.replaceChildren(el('div.pantalla.fin',
     el('div.fin-premio',
-      el('div.avatar-grande.salta', { html: avatarSVG }),
+      el('div.avatar-grande.baila', { html: avatarSVG }),
       // Si hay dibujos favoritos, uno aparece como premio junto al avatar.
-      favorito ? el('div.favorito-premio.salta', el('img', { src: favorito, alt: '' })) : null),
+      favorito ? el('div.favorito-premio.salta', el('img', { src: favorito, alt: '' })) : null,
+      el('div.mascota-fin', crearMascota({ estado: 'feliz', tam: 'clamp(110px, 22vmin, 220px)' }))),
     estrellasGanadas,
+    // Pegatinas nuevas para el álbum (por dominar temas o por practicar): al tocarlas se abre el álbum.
+    pegatinas.length ? el('div.pegatinas-nuevas',
+      ...pegatinas.map((x, i) => {
+        const b = boton(x.emoji, () => abrirAlbum?.(x.pagina), { clase: 'pegatina-nueva', etiqueta: `Pegatina nueva: ${x.nombre}` });
+        b.style.setProperty('--i', i);
+        return b;
+      })) : null,
+    bloquePremio,
     el('div.acciones',
       otraVez ? boton('🔁', otraVez, { clase: 'grande verde', etiqueta: 'Otra vez' }) : null,
       boton('🏠', inicio, { clase: 'grande', etiqueta: 'Inicio' }))));
   sonar('fin');
-  decir(azar(comun.fin));
+  confeti(raiz.querySelector('.avatar-grande'), { cantidad: 26 });
+  lluvia();
+  (async () => {
+    await decir(azar(comun.fin));
+    if (pegatinas.length) {
+      await decir(azar(comun.pegatinaNueva));
+      for (const x of pegatinas) await decir(x.nombre);
+    }
+    if (premio?.puedeCanjear) await decir(comun.canjear);
+  })();
   for (let i = 0; i < ganadas; i++) {
     await esperar(220);
     estrellasGanadas.append(el('span.estrella-fin', {}, '⭐'));

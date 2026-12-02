@@ -85,6 +85,33 @@ const escribirEstado = (clave, valor) => p.evaluate(([k, v]) => new Promise((r) 
   q.onsuccess = () => { const t = q.result.transaction('estado', 'readwrite'); t.objectStore('estado').put(v, k); t.oncomplete = r; };
 }), [clave, valor]);
 
+/** Toca la estrella de inicio; si es la primera vez, también crea el personaje. */
+async function empezar() {
+  await p.click('.empezar');
+  await p.waitForSelector('.crear-avatar, .baldosa, .dormir');
+  if (await p.$('.crear-avatar')) await p.click('[aria-label="Listo"]');
+}
+
+/** Enciende o apaga la voz desde Familia (apagada, las pruebas de juegos van mucho más rápido). */
+async function conVoz(activa) {
+  await entrarFamilia();
+  await p.getByLabel('Voz', { exact: true }).setChecked(activa);
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.inicio');
+}
+
+/** Arrastra objetos de la mesa a la cesta hasta que haya n (con el ratón: genera pointer events). */
+async function llenarCesta(n) {
+  const cesta = await p.locator('.cesta').boundingBox();
+  while ((await p.locator('.cesta-contenido .objeto').count()) < n) {
+    const o = await p.locator('.mesa .objeto:not(.en-cesta)').first().boundingBox();
+    await p.mouse.move(o.x + o.width / 2, o.y + o.height / 2);
+    await p.mouse.down();
+    await p.mouse.move(cesta.x + cesta.width / 2, cesta.y + cesta.height / 2, { steps: 5 });
+    await p.mouse.up();
+  }
+}
+
 async function entrarFamilia() {
   await p.click('[aria-label="Familia (adultos)"]');
   const [a, b] = (await p.textContent('.reto-pregunta')).match(/\d+/g).map(Number);
@@ -98,8 +125,30 @@ const leerBD = (almacen) => p.evaluate((a) => new Promise((r) => {
   q.onsuccess = () => { const t = q.result.transaction(a); const g = t.objectStore(a).getAll(); t.oncomplete = () => r(g.result); };
 }), almacen);
 
-await paso('arranca y muestra el inicio', async () => {
+await paso('primera vez: crea su personaje desde cero y entra', async () => {
   await p.goto(`${URL_APP}?sw`);
+  await p.click('.empezar');
+  await p.waitForSelector('.crear-avatar');
+  comprobar((await p.$$('.crear-avatar .pestana')).length === 4, 'faltan las pestañas de creación');
+  comprobar(!(await p.$('.crear-avatar .precio')), 'al crear el personaje no debe haber precios');
+  await p.click('.pestana >> nth=1'); // peinado
+  await p.click('.elemento >> nth=3');
+  await p.click('.pestana >> nth=3'); // ropa
+  await p.click('.elemento >> nth=2');
+  await p.click('[aria-label="Listo"]');
+  await p.waitForSelector('.baldosa');
+  const [avatar, creado] = await p.evaluate(() => new Promise((r) => {
+    const q = indexedDB.open('estrellitas');
+    q.onsuccess = () => {
+      const t = q.result.transaction('estado');
+      const a = t.objectStore('estado').get('avatar');
+      const c = t.objectStore('estado').get('avatarCreado');
+      t.oncomplete = () => r([a.result, c.result]);
+    };
+  }));
+  comprobar(creado === true && avatar?.peloEstilo, 'no se ha guardado el personaje');
+  // La segunda vez ya no se pide crearlo.
+  await p.reload();
   await p.click('.empezar');
   await p.waitForSelector('.baldosa');
 });
@@ -107,11 +156,14 @@ await paso('arranca y muestra el inicio', async () => {
 const asignaturas = await p.$$eval('.baldosa:not(.repaso)', (bs) => bs.map((b) => b.getAttribute('aria-label')));
 await paso(`hay asignaturas en el inicio (${asignaturas.join(', ')})`, async () => comprobar(asignaturas.length > 0, 'ninguna'));
 
+// Lo que aparece al empezar cualquiera de los juegos (para comprobar que arrancan sin tener que jugarlos).
+const RAIZ_JUEGO = '.opcion, .juego-contar, .tablero, .juego-trazar, .juego-laberinto, .juego-puntos, .juego-clasificar, .juego-palabras, .juego-globos, .juego-colorear, .juego-construir';
+
 for (const nombre of asignaturas) {
-  await paso(`«${nombre}» abre y se puede responder`, async () => {
+  await paso(`«${nombre}» abre y arranca su primer juego`, async () => {
     await p.click(`[aria-label="${nombre}"]`);
     if (await p.$('.elegir-juego')) await p.click('.elegir-juego .baldosa >> nth=0');
-    await responderPregunta();
+    await p.waitForSelector(RAIZ_JUEGO, { timeout: 20000 });
     await p.click('[aria-label="Inicio"]');
     await p.waitForSelector('.inicio');
   });
@@ -135,6 +187,14 @@ await paso('una sesión completa guarda el progreso y da estrellas', async () =>
   await p.click('[aria-label="Inicio"]');
 });
 
+await paso('al terminar una sesión se ve el premio al que se acerca', async () => {
+  await p.click(`[aria-label="${asignaturas[0]}"]`);
+  if (await p.$('.elegir-juego')) await p.click('.elegir-juego .baldosa >> nth=0');
+  while (!(await p.$('.fin'))) await responderPregunta();
+  await p.waitForSelector('.premio .progreso-premio');
+  await p.click('[aria-label="Inicio"]');
+});
+
 await paso('ayudas: tras fallar, la respuesta brilla y nunca se marca nada en rojo', async () => {
   await p.click(`[aria-label="${asignaturas[0]}"]`);
   if (await p.$('.elegir-juego')) await p.click('.elegir-juego .baldosa >> nth=0');
@@ -149,10 +209,469 @@ await paso('ayudas: tras fallar, la respuesta brilla y nunca se marca nada en ro
   await p.click('[aria-label="Inicio"]');
 });
 
-await paso('el repaso inteligente funciona', async () => {
-  await p.click('[aria-label="Repaso inteligente"]');
-  await responderPregunta();
+await paso('voz apagada para acelerar las pruebas de los juegos', () => conVoz(false));
+
+await paso('contar: arrastrar a la cesta, con ayuda si no coincide', async () => {
+  await p.click('[aria-label="Números del 1 al 20"]');
+  await p.click('[aria-label="contar"]');
+  for (let q = 0; !(await p.$('.fin')); q++) {
+    await p.waitForSelector('.juego-contar');
+    const n = Number(await p.getAttribute('.juego-contar', 'data-objetivo'));
+    if (q === 0) {
+      // Pulsar «ya está» sin nada en la cesta: se ayuda, sin castigo, y la 2.ª vez aparece el número.
+      await p.click('[aria-label="Ya está"]');
+      await p.waitForTimeout(500);
+      await p.click('[aria-label="Ya está"]');
+      await p.waitForSelector('.objetivo:not([hidden])', { timeout: 10000 });
+      comprobar((await p.textContent('.objetivo')) === String(n), 'el número de la ayuda no coincide con lo pedido');
+    }
+    if (q === 1) {
+      // Tocar un objeto lo mete en la cesta; tocarlo dentro, lo devuelve.
+      await p.click('.mesa .objeto >> nth=0');
+      comprobar((await p.locator('.cesta-contenido .objeto').count()) === 1, 'tocar no mete el objeto en la cesta');
+      await p.waitForTimeout(120); // un segundo toque, aunque sea rápido
+      await p.click('.cesta-contenido .objeto');
+      comprobar((await p.locator('.cesta-contenido .objeto').count()) === 0, 'tocar dentro no lo devuelve');
+    }
+    await llenarCesta(n);
+    comprobar((await p.textContent('.cuenta')) === String(n), 'el número grande no coincide con lo que hay en la cesta');
+    await p.click('[aria-label="Ya está"]');
+    await p.waitForSelector('.cesta.bien');
+    await p.waitForFunction(() => !document.querySelector('.cesta.bien') || document.querySelector('.fin'), null, { timeout: 15000 });
+  }
+  await p.waitForSelector('.estrella-fin');
   await p.click('[aria-label="Inicio"]');
+});
+
+await paso('memoria: un fallo a propósito, las cartas se vuelven a tapar y se completan las parejas', async () => {
+  await p.click('[aria-label="Letras"]');
+  await p.click('[aria-label="memoria"]');
+  await p.waitForSelector('.tablero');
+  const pares = await p.$$eval('.carta', (c) => c.map((x) => x.dataset.par));
+  const ids = [...new Set(pares)];
+  comprobar(ids.length >= 2 && ids.length * 2 === pares.length, 'cada ítem debe tener exactamente dos cartas');
+  const indices = (id) => pares.flatMap((v, i) => (v === id ? [i] : []));
+  await p.locator('.carta').nth(indices(ids[0])[0]).click();
+  await p.locator('.carta').nth(indices(ids[1])[0]).click();
+  await p.waitForSelector('.carta.volteada');
+  await p.waitForFunction(() => !document.querySelector('.carta.volteada'), null, { timeout: 6000 });
+  for (const id of ids) {
+    const [a, b] = indices(id);
+    await p.locator('.carta').nth(a).click();
+    await p.locator('.carta').nth(b).click();
+    await p.waitForSelector(`.carta.pareja[data-par="${id}"]`);
+    await p.waitForTimeout(900);
+  }
+  await p.waitForSelector('.fin', { timeout: 20000 });
+  await p.click('[aria-label="Inicio"]');
+});
+
+/** Abre un juego de una asignatura desde el inicio (si la asignatura tiene varios, toca el icono del juego). */
+async function abrirJuego(asignatura, juego) {
+  await p.click(`[aria-label="${asignatura}"]`);
+  if (await p.$('.elegir-juego')) await p.click(`.elegir-juego [aria-label="${juego}"]`);
+}
+
+/** Mueve el ratón por una lista de puntos de pantalla con el botón pulsado (como un dedo o el S Pen). */
+async function trazarPor(puntos, { pasos = 3, alPunto } = {}) {
+  await p.mouse.move(puntos[0][0], puntos[0][1]);
+  await p.mouse.down();
+  for (let k = 1; k < puntos.length; k++) {
+    const [x0, y0] = puntos[k - 1];
+    const [x1, y1] = puntos[k];
+    // Movimiento continuo, como un dedo o un lápiz: pasos de unos 14 píxeles como máximo.
+    const n = Math.max(pasos, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 14));
+    for (let s = 1; s <= n; s++) await p.mouse.move(x0 + ((x1 - x0) * s) / n, y0 + ((y1 - y0) * s) / n);
+    await alPunto?.(k, puntos);
+  }
+  await p.mouse.up();
+}
+
+await paso('trazar: seguir el camino, salirse a propósito sin castigo y llegar a la meta', async () => {
+  await abrirJuego('Trazos y laberintos', 'trazar');
+  let salio = false;
+  while (!(await p.$('.fin'))) {
+    await p.waitForSelector('.lienzo-trazo');
+    const { id, trazos } = await p.evaluate(async () => {
+      const id = document.querySelector('.juego-trazar').dataset.item;
+      const a = await (await fetch('content/infantil-4/trazos.json')).json();
+      const m = document.querySelector('.lienzo-trazo').getScreenCTM();
+      return { id, trazos: a.items.find((i) => i.id === id).trazos.map((t) => t.map(([x, y]) => [x * m.a + m.e, y * m.d + m.f])) };
+    });
+    for (const t of trazos) {
+      await trazarPor(t, {
+        pasos: 2,
+        alPunto: async (k) => {
+          if (!salio && k === Math.floor(t.length / 2)) {
+            // Se sale del camino y vuelve: no debe pasar nada malo y el trazo sigue donde estaba.
+            salio = true;
+            await p.mouse.move(t[k][0] + 260, t[k][1] + 260);
+            await p.mouse.move(t[k][0], t[k][1]);
+          }
+        },
+      });
+    }
+    await p.waitForFunction((id) => document.querySelector('.fin') || document.querySelector('.juego-trazar')?.dataset.item !== id, id, { timeout: 15000 });
+  }
+  await p.waitForSelector('.estrella-fin');
+  await p.click('[aria-label="Inicio"]');
+});
+
+await paso('laberinto: la ficha sigue el lápiz por los pasillos, no atraviesa paredes y llega a la meta', async () => {
+  await abrirJuego('Trazos y laberintos', 'laberinto');
+  let paredes = false;
+  while (!(await p.$('.fin'))) {
+    await p.waitForSelector('.lienzo-laberinto');
+    const { camino, pantalla } = await p.evaluate(() => {
+      const d = document.querySelector('.juego-laberinto').dataset;
+      const m = document.querySelector('.lienzo-laberinto').getScreenCTM();
+      const cols = Number(d.cols);
+      const camino = JSON.parse(d.camino);
+      const centro = (c) => [((c % cols) * 10 + 5) * m.a + m.e, (Math.floor(c / cols) * 10 + 5) * m.d + m.f];
+      return { camino, pantalla: camino.map(centro) };
+    });
+    if (!paredes) {
+      // Coger la ficha y tirar del puntero hasta la meta, atravesando paredes: la ficha no debe moverse.
+      paredes = true;
+      await p.mouse.move(pantalla[0][0], pantalla[0][1]);
+      await p.mouse.down();
+      await p.mouse.move(pantalla.at(-1)[0], pantalla.at(-1)[1], { steps: 12 });
+      await p.mouse.up();
+      const casillas = (await p.getAttribute('.lab-rastro', 'points')).trim().split(/\s+/).length;
+      // (si el principio del camino es recto, avanzar unas casillas en línea recta es legítimo)
+      comprobar(casillas < camino.length && casillas <= 5, `la ficha atravesó paredes (${casillas} de ${camino.length} casillas recorridas)`);
+    }
+    await trazarPor(pantalla, { pasos: 4 });
+    await p.waitForFunction((c) => document.querySelector('.fin') || document.querySelector('.juego-laberinto')?.dataset.camino !== c,
+      JSON.stringify(camino), { timeout: 15000 });
+  }
+  await p.waitForSelector('.estrella-fin');
+  await p.click('[aria-label="Inicio"]');
+});
+
+await paso('unir puntos: un toque equivocado ayuda, se arrastra y se toca en orden, y aparece el dibujo', async () => {
+  await abrirJuego('Trazos y laberintos', 'unir-puntos');
+  for (let q = 0; !(await p.$('.fin')); q++) {
+    await p.waitForSelector('.lienzo-puntos');
+    const { id, pts } = await p.evaluate(() => {
+      const m = document.querySelector('.lienzo-puntos').getScreenCTM();
+      return {
+        id: document.querySelector('.juego-puntos').dataset.item,
+        pts: [...document.querySelectorAll('.pt-punto circle')].map((c) => [c.cx.baseVal.value * m.a + m.e, c.cy.baseVal.value * m.d + m.f]),
+      };
+    });
+    let desde = 0;
+    if (q === 0) {
+      await p.mouse.click(pts[0][0], pts[0][1]);
+      await p.mouse.click(pts[2][0], pts[2][1]); // equivocado: late el siguiente (ayuda), sin castigo
+      await p.waitForSelector('.pt-punto.siguiente');
+      await trazarPor([pts[0], pts[1]], { pasos: 8 }); // arrastrar del 1 al 2
+      desde = 2;
+    }
+    for (let k = desde; k < pts.length; k++) await p.mouse.click(pts[k][0], pts[k][1]);
+    await p.waitForSelector('.pt-relleno.visible');
+    await p.waitForFunction((id) => document.querySelector('.fin') || document.querySelector('.juego-puntos')?.dataset.item !== id, id, { timeout: 15000 });
+  }
+  await p.waitForSelector('.estrella-fin');
+  await p.click('[aria-label="Inicio"]');
+});
+
+await paso('clasificar: un dibujo a la caja equivocada vuelve a la mesa y todos acaban en su caja', async () => {
+  await abrirJuego('Vocales', 'clasificar');
+  let fallado = false;
+  while (!(await p.$('.fin'))) {
+    if (!(await p.$('.pieza:not(.colocada)'))) {
+      await p.waitForTimeout(100);
+      continue;
+    }
+    const pieza = p.locator('.pieza:not(.colocada)').first();
+    const dueno = await pieza.getAttribute('data-dueno');
+    const cajas = await p.$$eval('.caja-clasif', (c) => c.map((x) => x.dataset.caja));
+    const antes = await p.locator('.pieza:not(.colocada)').count();
+    const destino = fallado ? dueno : cajas.find((c) => c !== dueno);
+    const b = await pieza.boundingBox();
+    const caja = await p.locator(`.caja-clasif[data-caja="${destino}"]`).boundingBox();
+    await trazarPor([[b.x + b.width / 2, b.y + b.height / 2], [caja.x + caja.width / 2, caja.y + caja.height / 2]], { pasos: 8 });
+    await p.waitForTimeout(120);
+    if (!fallado) {
+      comprobar((await p.locator('.pieza:not(.colocada)').count()) === antes, 'un dibujo se quedó en la caja equivocada');
+      fallado = true;
+    }
+  }
+  await p.waitForSelector('.estrella-fin');
+  await p.click('[aria-label="Inicio"]');
+});
+
+await paso('palabras: una letra equivocada vuelve, y arrastrando o tocando se forma la palabra', async () => {
+  await p.click('[aria-label="Primeras palabras"]'); // solo tiene un juego: empieza solo
+  for (let q = 0; ; q++) {
+    await p.waitForSelector('.hueco-letra:not(.lleno), .fin', { timeout: 15000 });
+    if (await p.$('.fin')) break;
+    const esperadas = await p.$$eval('.hueco-letra', (h) => h.map((x) => x.dataset.esperada));
+    if (q === 0) {
+      const mala = p.locator('.ficha-letra:not(.puesta)').filter({ hasNotText: esperadas[0] }).first();
+      const mb = await mala.boundingBox();
+      const hb = await p.locator('.hueco-letra').first().boundingBox();
+      await trazarPor([[mb.x + mb.width / 2, mb.y + mb.height / 2], [hb.x + hb.width / 2, hb.y + hb.height / 2]], { pasos: 6 });
+      await p.waitForTimeout(120);
+      comprobar((await p.locator('.hueco-letra.lleno').count()) === 0, 'una letra equivocada se quedó en el hueco');
+    }
+    for (const letra of esperadas) {
+      const ficha = p.locator(`.ficha-letra[data-letra="${letra}"]:not(.puesta)`).first();
+      if (q % 2) {
+        await ficha.click(); // tocar: va sola a su hueco
+      } else {
+        const fb = await ficha.boundingBox();
+        const hb = await p.locator('.hueco-letra:not(.lleno)').first().boundingBox();
+        await trazarPor([[fb.x + fb.width / 2, fb.y + fb.height / 2], [hb.x + hb.width / 2, hb.y + hb.height / 2]], { pasos: 6 });
+      }
+      await p.waitForTimeout(60);
+    }
+    await p.waitForFunction(() => document.querySelector('.fin') || document.querySelector('.hueco-letra:not(.lleno)'), null, { timeout: 15000 });
+  }
+  await p.waitForSelector('.estrella-fin');
+  await p.click('[aria-label="Inicio"]');
+});
+
+await paso('globos: un globo equivocado se menea, los tres pedidos revientan y se completa', async () => {
+  await abrirJuego('Letras', 'globos');
+  let fallado = false;
+  for (;;) {
+    await p.waitForFunction(() => document.querySelector('.fin') || document.querySelectorAll('.globo[data-objetivo]:not(.reventado)').length === 3,
+      null, { timeout: 15000 });
+    if (await p.$('.fin')) break;
+    if (!fallado) {
+      await p.locator('.globo:not([data-objetivo])').first().click({ force: true });
+      fallado = true;
+      comprobar((await p.locator('.globo[data-objetivo]:not(.reventado)').count()) === 3, 'un globo equivocado reventó algo');
+    }
+    for (let k = 0; k < 3; k++) await p.locator('.globo[data-objetivo]:not(.reventado)').first().click({ force: true });
+    await p.waitForFunction(() => document.querySelector('.fin') || document.querySelectorAll('.globo[data-objetivo]:not(.reventado)').length === 3,
+      null, { timeout: 15000 });
+    if (await p.$('.fin')) break;
+  }
+  await p.waitForSelector('.estrella-fin');
+  await p.click('[aria-label="Inicio"]');
+});
+
+await paso('mapa de aventura: lugares con nubes que se abren al tocarlas, camino, sugerencia y estrellas', async () => {
+  await p.waitForSelector('.mapa');
+  const info = await p.evaluate(() => ({
+    lugares: document.querySelectorAll('.mapa .lugar').length,
+    camino: document.querySelector('.camino-tierra')?.getAttribute('d')?.length || 0,
+    sugeridas: document.querySelectorAll('.lugar.sugerida .pin-avatar').length,
+    fuera: [...document.querySelectorAll('.mapa .lugar')].filter((b) => {
+      const r = b.getBoundingClientRect();
+      return r.left < -2 || r.top < -2 || r.right > innerWidth + 2 || r.bottom > innerHeight + 2;
+    }).length,
+  }));
+  comprobar(info.lugares === asignaturas.length + 2, `lugares en el mapa: ${info.lugares}`);
+  comprobar(info.camino > 20 && info.sugeridas === 1 && info.fuera === 0, `mapa: ${JSON.stringify(info)}`);
+  // Un lugar con nube (sin visitar) se abre igual al primer toque: nada está bloqueado.
+  const nublado = await p.$('.lugar.nublado');
+  if (nublado) {
+    await nublado.click();
+    await p.waitForSelector(`${RAIZ_JUEGO}, .elegir-juego`);
+    await p.click('[aria-label="Inicio"]');
+    await p.waitForSelector('.mapa');
+  }
+});
+
+/** Toca una parte de una lámina (aunque otra parte la tape en el centro, como la puerta al muro). */
+const tocarParte = (id) => p.$eval(`path[data-parte="${id}"]`, (n) => n.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+
+await paso('colorear: el color equivocado no pinta la parte pedida, el bueno sí, y se completa', async () => {
+  await abrirJuego('Formas y colores', 'colorear');
+  let fallado = false;
+  while (!(await p.$('.fin'))) {
+    await p.waitForSelector('.fin, .juego-colorear .parte.objetivo', { timeout: 15000 });
+    if (await p.$('.fin')) break;
+    const { parte, color } = await p.$eval('.juego-colorear', (n) => ({ parte: n.dataset.pedida, color: n.dataset.color }));
+    if (!fallado) {
+      fallado = true;
+      await p.click(`.juego-colorear .paleta .color-paleta:not([data-color="${color}"]) >> nth=0`);
+      await tocarParte(parte);
+      comprobar((await p.getAttribute(`[data-parte="${parte}"]`, 'fill')) === '#ffffff', 'un color equivocado pintó la parte pedida');
+    }
+    await p.click(`.juego-colorear .paleta [data-color="${color}"]`);
+    await tocarParte(parte);
+    await p.waitForFunction(([pa, c]) => document.querySelector('.fin')
+      || document.querySelector('.juego-colorear')?.dataset.pedida !== pa || document.querySelector('.juego-colorear')?.dataset.color !== c,
+    [parte, color], { timeout: 15000 });
+  }
+  await p.waitForSelector('.estrella-fin');
+  await p.click('[aria-label="Inicio"]');
+});
+
+await paso('construir torre: con un bloque de más se avisa, se quita el de arriba y con la altura justa se completa', async () => {
+  await abrirJuego('Números del 1 al 20', 'construir');
+  let fallado = false;
+  while (!(await p.$('.fin'))) {
+    await p.waitForSelector('.fin, .juego-construir .listo-torre', { timeout: 15000 });
+    if (await p.$('.fin')) break;
+    const n = Number(await p.getAttribute('.juego-construir', 'data-objetivo'));
+    const frase = await p.getAttribute('.juego-construir', 'data-frase');
+    if (!fallado && n < 10) { // (la torre llega como mucho a 10: con 10 no cabe uno de más)
+      fallado = true;
+      // Uno de más (el primero, arrastrándolo, para probar el arrastre): se avisa y se quita tocando el de arriba.
+      const pieza = await (await p.$('.bandeja-bloques .pieza-bloque')).boundingBox();
+      const col = await (await p.$('.columna-obra')).boundingBox();
+      await trazarPor([[pieza.x + pieza.width / 2, pieza.y + pieza.height / 2], [col.x + col.width / 2, col.y + col.height / 2]]);
+      for (let k = 1; k <= n; k++) await p.click('.bandeja-bloques .pieza-bloque >> nth=1');
+      await p.click('.listo-torre');
+      await p.waitForTimeout(300);
+      comprobar(!(await p.$('.fin')) && (await p.getAttribute('.juego-construir', 'data-frase')) === frase, 'con un bloque de más se dio por buena');
+      await p.click('.columna-obra .bloque:last-child');
+    } else {
+      for (let k = 0; k < n; k++) await p.click('.bandeja-bloques .pieza-bloque >> nth=0');
+    }
+    comprobar(Number(await p.getAttribute('.juego-construir', 'data-altura')) === n, 'la torre no tiene la altura pedida');
+    await p.click('.listo-torre');
+    await p.waitForFunction(() => document.querySelector('.fin') || document.querySelector('.juego-construir')?.dataset.altura === '0',
+      null, { timeout: 15000 });
+  }
+  await p.waitForSelector('.estrella-fin');
+  await p.click('[aria-label="Inicio"]');
+});
+
+await paso('construir copiando: un color equivocado no se queda y se copia la torre modelo', async () => {
+  await abrirJuego('Formas y colores', 'construir');
+  let fallado = false;
+  while (!(await p.$('.fin'))) {
+    await p.waitForSelector('.fin, .torre-modelo', { timeout: 15000 });
+    if (await p.$('.fin')) break;
+    const modelo = (await p.getAttribute('.juego-construir', 'data-modelo')).split(',');
+    for (let k = 0; k < modelo.length; k++) {
+      if (!fallado) {
+        fallado = true;
+        await p.click(`.bandeja-bloques .pieza-bloque:not([data-color="${modelo[0]}"]) >> nth=0`);
+        comprobar((await p.$$('.columna-obra .bloque')).length === 0, 'un bloque de otro color se quedó en la torre');
+      }
+      await p.click(`.bandeja-bloques .pieza-bloque[data-color="${modelo[k]}"]`);
+    }
+    await p.waitForFunction((m) => document.querySelector('.fin') || document.querySelector('.juego-construir')?.dataset.modelo !== m,
+      modelo.join(), { timeout: 15000 });
+  }
+  await p.waitForSelector('.estrella-fin');
+  await p.click('[aria-label="Inicio"]');
+});
+
+await paso('álbum: hay pegatinas conseguidas al terminar sesiones', async () => {
+  await p.click('[aria-label="Mi álbum"]');
+  await p.waitForSelector('.album');
+  let total = 0;
+  for (const pag of await p.$$eval('.pestana[data-pagina]', (bs) => bs.map((b) => b.dataset.pagina))) {
+    await p.click(`.pestana[data-pagina="${pag}"]`);
+    total += (await p.$$('.pegatina[data-pegatina]')).length;
+  }
+  comprobar(total >= 2, `pegatinas en el álbum: ${total}`);
+  await p.click('[aria-label="Inicio"]');
+});
+
+await paso('taller: pintar con el lápiz y guardar, colorear una lámina y construir libre', async () => {
+  await p.click('[aria-label="Taller de pintar y construir"]');
+  await p.click('[aria-label="Pintar"]');
+  const c = await (await p.waitForSelector('.lienzo-pintar')).boundingBox();
+  await trazarPor([[c.x + 60, c.y + 60], [c.x + c.width / 2, c.y + c.height / 2], [c.x + c.width - 60, c.y + 80]]);
+  const pintado = await p.$eval('.lienzo-pintar', (cv) => {
+    const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data;
+    let n = 0;
+    for (let i = 0; i < d.length; i += 4 * 97) if (d[i] < 250 || d[i + 1] < 250) n++;
+    return n;
+  });
+  comprobar(pintado > 50, `el trazo no se pintó (${pintado})`);
+  await p.click('[aria-label="Deshacer"]');
+  await trazarPor([[c.x + 80, c.y + c.height - 80], [c.x + c.width - 80, c.y + c.height - 120]]);
+  await p.click('[aria-label="Guardar en mi álbum"]');
+  await p.waitForTimeout(400);
+  await p.click('[aria-label="Volver"]');
+  await p.click('[aria-label="Colorear"]');
+  await p.click('[data-lamina="corona"]');
+  await p.click('[aria-label="dorado"]');
+  await tocarParte('corona');
+  comprobar((await p.getAttribute('[data-parte="corona"]', 'fill')) !== '#ffffff', 'la lámina no se pintó');
+  await p.click('[aria-label="Guardar en mi álbum"]');
+  await p.waitForTimeout(400);
+  await p.click('[aria-label="Volver"]');
+  await p.click('[aria-label="Volver"]');
+  await p.click('[aria-label="Construir"]');
+  for (let k = 0; k < 4; k++) await p.click('.bandeja-bloques .pieza-bloque >> nth=0');
+  comprobar((await p.$$('.obra .bloque')).length === 4, 'construir libre: no se apilaron los bloques');
+  await p.click('[aria-label="Volver"]');
+  await p.click('[aria-label="Mis cuadros"]');
+  await p.waitForSelector('.cuadro img');
+  comprobar((await p.$$('.cuadro')).length === 2, 'en «Mis cuadros» debería haber 2 cuadros');
+  await p.click('[aria-label="Inicio"]');
+});
+
+await paso('canjear premio: con estrellas, el regalo lleva a la tienda y se desbloquea', async () => {
+  await escribirEstado('estrellas', 30);
+  await p.goto(`${URL_APP}?sw`);
+  await p.click('.empezar');
+  await p.waitForSelector('.baldosa');
+  await p.click(`[aria-label="${asignaturas[0]}"]`);
+  if (await p.$('.elegir-juego')) await p.click('.elegir-juego .baldosa >> nth=0');
+  while (!(await p.$('.fin'))) await responderPregunta();
+  await p.waitForSelector('.premio.listo');
+  await p.click('[aria-label="Canjear premio"]');
+  await p.waitForSelector('.tienda .comprar');
+  await p.click('.tienda .comprar');
+  await p.waitForSelector('.tienda .comprar', { state: 'detached', timeout: 5000 }); // la compra termina y desaparece
+  await p.click('[aria-label="Inicio"]');
+});
+
+await paso('voz encendida de nuevo', () => conVoz(true));
+
+await paso('animaciones: destello al tocar, confeti al acertar, se limpian solas y se pueden apagar', async () => {
+  // El resto de la prueba va con «reducir movimiento»; aquí se prueban los efectos de verdad.
+  await p.emulateMedia({ reducedMotion: 'no-preference' });
+  const jugarYAcertar = async () => {
+    await p.click(`[aria-label="${asignaturas[0]}"]`, { force: true });
+    if (await p.$('.elegir-juego')) await p.click('.elegir-juego .baldosa >> nth=0', { force: true });
+    await p.waitForSelector('.opcion');
+    await p.tap('.opcion[data-respuesta]');
+  };
+  try {
+    await p.goto(`${URL_APP}?sw`);
+    await p.click('.empezar', { force: true });
+    await p.waitForSelector('.baldosa');
+    await jugarYAcertar();
+    await p.waitForSelector('.destello', { timeout: 2000 }); // por el toque a la asignatura
+    comprobar(await p.$('.avatar-companero'), 'falta el personaje compañero en la sesión');
+    await p.waitForSelector('.particula', { timeout: 3000 });
+    await p.waitForFunction(() => document.querySelectorAll('.particula').length === 0, null, { timeout: 6000 });
+    // Apagarlas desde Familia: ya no salen partículas.
+    await p.click('[aria-label="Inicio"]');
+    await entrarFamilia();
+    await p.getByLabel('Animaciones y efectos', { exact: false }).setChecked(false);
+    comprobar(await p.evaluate(() => document.body.classList.contains('sin-animaciones')), 'no se apagaron las animaciones');
+    await p.click('[aria-label="Inicio"]');
+    await jugarYAcertar();
+    await p.waitForSelector('.opcion.bien');
+    await p.waitForTimeout(600);
+    comprobar((await p.locator('.particula').count()) === 0, 'salen partículas con las animaciones apagadas');
+    await p.click('[aria-label="Inicio"]');
+    await entrarFamilia();
+    await p.getByLabel('Animaciones y efectos', { exact: false }).setChecked(true);
+    await p.click('[aria-label="Inicio"]');
+  } finally {
+    await p.emulateMedia({ reducedMotion: 'reduce' });
+  }
+});
+
+await paso('el repaso inteligente funciona (con cualquiera de los juegos que pueda tocar)', async () => {
+  const vistos = new Set();
+  for (let vez = 0; vez < 8; vez++) {
+    await p.click('[aria-label="Repaso inteligente"]');
+    await p.waitForSelector(RAIZ_JUEGO, { timeout: 20000 });
+    vistos.add(await p.evaluate((sel) => {
+      const raiz = document.querySelector(sel);
+      return raiz.classList.contains('opcion') ? 'elegir' : raiz.className.replace('juego-', '').replace('tablero', 'memoria');
+    }, RAIZ_JUEGO));
+    await p.click('[aria-label="Inicio"]');
+    await p.waitForSelector('.inicio');
+  }
+  console.log(`   (en 8 repasos salieron: ${[...vistos].join(', ')})`);
 });
 
 await paso('la tienda del avatar se abre y cambia de pestaña', async () => {
@@ -180,11 +699,27 @@ await paso('Mis imágenes: subir, recortar y guardar un favorito', async () => {
     const q = indexedDB.open('estrellitas');
     q.onsuccess = () => {
       const g = q.result.transaction('imagenes').objectStore('imagenes').getAll();
-      g.onsuccess = () => r(g.result.map((x) => x.blob.size));
+      g.onsuccess = () => r(g.result.filter((x) => x.clave.startsWith("favoritos/")).map((x) => x.blob.size));
     };
   }));
-  comprobar(tamanos.length === 1, `se esperaba 1 imagen guardada y hay ${tamanos.length}`);
+  comprobar(tamanos.length === 1, `se esperaba 1 favorito guardado y hay ${tamanos.length}`);
   comprobar(tamanos[0] < 200 * 1024, `la imagen ocupa ${Math.round(tamanos[0] / 1024)} KB (demasiado)`);
+
+  // Varias fotos a la vez: se reconocen por el nombre del archivo y sustituyen al dibujo en toda la app.
+  const png = await readFile(path.join(RAIZ, 'icons', 'icono-512.png'));
+  const [varias] = await Promise.all([p.waitForEvent('filechooser'), p.click('.anadir-varias')]);
+  await varias.setFiles([
+    { name: 'La Fresa.png', mimeType: 'image/png', buffer: png },
+    { name: 'vacaciones.png', mimeType: 'image/png', buffer: png },
+  ]);
+  await p.waitForSelector('.informe-fotos:not(:empty)');
+  const informe = await p.textContent('.informe-fotos');
+  comprobar(/toda la app \(1\)/.test(informe) && /A Favoritos \(1\): vacaciones/.test(informe), `informe de fotos: ${informe}`);
+  await p.click('.fotos-app summary');
+  await p.waitForSelector('[data-dibujo="dibujo/1f353"] .con-imagen img');
+  // Quitarla otra vez (la copia de seguridad de más abajo espera solo el favorito).
+  await p.click('[data-dibujo="dibujo/1f353"] [aria-label="Volver al dibujo de la app"]');
+  await p.waitForSelector('[data-dibujo="dibujo/1f353"] .hueco:not(.con-imagen)');
   await p.click('[aria-label="Volver"]');
 });
 
@@ -192,7 +727,7 @@ await paso('la copia de seguridad incluye progreso e imágenes', async () => {
   if (!(await p.$('.familia'))) await entrarFamilia();
   const [descarga] = await Promise.all([p.waitForEvent('download'), p.click('text=Exportar copia')]);
   const copia = JSON.parse(await readFile(await descarga.path(), 'utf8'));
-  comprobar(copia.progreso.length > 0 && copia.imagenes.length === 1, 'copia incompleta');
+  comprobar(copia.progreso.length > 0 && copia.imagenes.length === 4 && copia.imagenes.filter((i) => i.clave.startsWith("dibujos/")).length === 2, 'copia incompleta');
   await p.click('[aria-label="Inicio"]');
 });
 
@@ -212,6 +747,8 @@ await paso('modo prueba: datos aparte, notas y salida sin tocar los datos reales
   await p.click('text=Entrar en modo prueba');
   await p.waitForSelector('.empezar');
   await p.click('.empezar');
+  await p.waitForSelector('.crear-avatar'); // los datos de prueba empiezan de cero
+  await p.click('[aria-label="Listo"]');
   await p.waitForSelector('.franja-prueba');
   // Jugar una pregunta en modo prueba
   await p.click(`[aria-label="${asignaturas[0]}"]`);
@@ -255,6 +792,22 @@ await paso('números grandes con marcos de diez', async () => {
     return [v.querySelectorAll('.marco-diez').length, v.querySelectorAll('.marco-diez > span:not(.hueco-vacio)').length];
   });
   comprobar(marcos[0] === 2 && marcos[1] === 14, `marcos ${marcos}`);
+});
+
+await paso('ilustraciones y mascota: los emojis se dibujan con imágenes y Estrellita aparece', async () => {
+  await p.setViewportSize({ width: 1180, height: 820 });
+  await p.reload();
+  await p.waitForSelector('.empezar .mascota');
+  await p.click('.empezar');
+  await p.waitForSelector('.baldosa');
+  await p.waitForSelector('.rincon-mascota .mascota');
+  await p.waitForFunction(() => document.querySelectorAll('img.emoji-img').length > 0);
+  await p.waitForTimeout(500);
+  const r = await p.evaluate(() => {
+    const imgs = [...document.querySelectorAll('img.emoji-img')];
+    return { total: imgs.length, rotas: imgs.filter((i) => i.complete && i.naturalWidth === 0).length };
+  });
+  comprobar(r.total > 0 && r.rotas === 0, `ilustraciones: ${JSON.stringify(r)}`);
 });
 
 await paso('funciona sin conexión (service worker)', async () => {

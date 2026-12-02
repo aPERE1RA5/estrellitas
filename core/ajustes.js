@@ -7,6 +7,7 @@ export const AJUSTES_POR_DEFECTO = {
   velocidadVoz: 0.9, // 0.6 – 1.2
   volumen: 0.8, // 0 – 1, para efectos y grabaciones
   preguntasPorSesion: 5,
+  animaciones: true, // animaciones y efectos (confeti, destellos…); se apagan en Familia
   minutosDiarios: 15, // límite de juego al día (0 = sin límite)
   vozNombre: null, // voz elegida en Familia (null = la mejor automática)
   curso: null, // id del curso actual (null = el primero con contenido)

@@ -11,6 +11,7 @@ import { decir, hayGrabacion, listarVoces } from '../core/audio.js';
 import { esActiva } from '../core/contenido.js';
 import { JUEGOS } from '../games/indice.js';
 import { seccionModoPrueba } from './prueba.js';
+import { creditosIlustraciones } from './ilustraciones.js';
 import { enPrueba } from '../core/modo-prueba.js';
 
 /** Reto para adultos: una multiplicación con teclado numérico. */
@@ -118,8 +119,11 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
 
   // --- Ajustes
   const aj = ajustes();
-  const casilla = (clave, texto) => el('label.ajuste', {},
-    el('input', { type: 'checkbox', checked: aj[clave], onchange: (e) => guardarAjustes({ [clave]: e.target.checked }) }),
+  const casilla = (clave, texto, alCambiar) => el('label.ajuste', {},
+    el('input', {
+      type: 'checkbox', checked: aj[clave] !== false,
+      onchange: (e) => { guardarAjustes({ [clave]: e.target.checked }); alCambiar?.(e.target.checked); },
+    }),
     texto);
   const deslizador = (clave, texto, min, max, paso) => el('label.ajuste', {}, texto,
     el('input', { type: 'range', min, max, step: paso, value: aj[clave], onchange: (e) => guardarAjustes({ [clave]: Number(e.target.value) }) }));
@@ -143,6 +147,8 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
     el('label.ajuste', {}, 'Curso ', selectorCurso),
     casilla('sonidos', 'Efectos de sonido'),
     casilla('voz', 'Voz'),
+    casilla('animaciones', 'Animaciones y efectos (confeti, destellos…)',
+      (si) => document.body.classList.toggle('sin-animaciones', !si)),
     el('label.ajuste', {}, 'Voz en español ', selectorVoz),
     deslizador('velocidadVoz', 'Velocidad de la voz del navegador', 0.6, 1.2, 0.05),
     deslizador('volumen', 'Volumen', 0, 1, 0.1),
@@ -207,6 +213,13 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
 
   const prueba = await seccionModoPrueba({ recargar, irDormir });
 
+  const cred = creditosIlustraciones();
+  const creditos = cred.length
+    ? el('details.tarjeta', el('summary', el('h2', {}, 'Créditos de las ilustraciones')),
+        el('p.ayuda', {}, 'Los dibujos que sustituyen a los emojis son de colecciones libres y están dentro de la app (no se descargan de internet).'),
+        el('ul', {}, ...cred.map((c) => el('li', {}, `${c.nombre} · ${c.autor} · licencia ${c.licencia} · ${c.cuantos} dibujos`))))
+    : null;
+
   const preparadas = asignaturas.filter((a) => !esActiva(a));
   const pendientes = preparadas.length
     ? el('section.tarjeta', el('h2', {}, 'Asignaturas preparadas (aún ocultas)'),
@@ -216,5 +229,5 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
   raiz.replaceChildren(el('div.pantalla.familia',
     el('header.barra', boton('🏠', volver, { clase: 'redondo', etiqueta: 'Inicio' }), el('h1', {}, 'Familia')),
     el('main.familia-cuerpo', enPrueba() ? prueba : null, avisoCopia, imagenes, tiempo, progreso, cuesta, ajustesUI, detalles, copia,
-      enPrueba() ? null : prueba, pendientes)));
+      enPrueba() ? null : prueba, creditos, pendientes)));
 }

@@ -10,8 +10,15 @@
   "idioma": "es-ES",
   "juegos": [
     "elegir",
-    "memoria"
+    "globos",
+    "memoria",
+    "clasificar",
+    "colorear",
+    "construir"
   ],
+  "construir": {
+    "modo": "copiar"
+  },
   "presentacion": "¡Vamos a jugar con las formas y los colores!",
   "elegir": {
     "opciones": 3,
@@ -34,6 +41,29 @@
         "decir": "¿Dónde está {decir}?",
         "opcion": "forma",
         "explicar": "Este es {decir}."
+      }
+    ]
+  },
+  "memoria": {
+    "a": "color",
+    "b": "ejemplo.emoji"
+  },
+  "clasificar": {
+    "caja": "color",
+    "objeto": "ejemplo.emoji",
+    "decir": "Mete cada cosa en la caja de su color."
+  },
+  "globos": {
+    "modos": [
+      {
+        "id": "color",
+        "decir": "¡Revienta los globos de color {decir}!",
+        "globo": "color"
+      },
+      {
+        "id": "forma",
+        "decir": "¡Revienta los globos con {decir}!",
+        "globo": "forma"
       }
     ]
   },

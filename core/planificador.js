@@ -5,9 +5,16 @@ import { idRegistro } from './progreso.js';
 const candidatosDe = (asignatura, regs) =>
   asignatura.items.map((item) => ({ asignatura, item, reg: regs.get(idRegistro(asignatura.id, item.id)) }));
 
-/** Sesión de una asignatura: n preguntas priorizando lo que toca repasar. */
-export function planAsignatura(asignatura, regs, n) {
-  return elegir(candidatosDe(asignatura, regs), n).map(({ asignatura, item }) => ({ asignatura, item }));
+/**
+ * Sesión de una asignatura: n preguntas priorizando lo que toca repasar.
+ * Opciones (las pide el juego): solo = conjunto de ids de ítems válidos para ese juego;
+ * unicos = que ningún ítem se repita (entonces n no pasa del número de ítems válidos).
+ */
+export function planAsignatura(asignatura, regs, n, { solo, unicos } = {}) {
+  let candidatos = candidatosDe(asignatura, regs);
+  if (solo) candidatos = candidatos.filter((c) => solo.has(c.item.id));
+  if (unicos) n = Math.min(n, candidatos.length);
+  return elegir(candidatos, n).map(({ asignatura, item }) => ({ asignatura, item }));
 }
 
 /**

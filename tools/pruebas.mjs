@@ -3,8 +3,25 @@ import assert from 'node:assert/strict';
 import { registroNuevo, actualizar, dominado, elegir } from '../core/repaso.js';
 import { idAudio, rellenar } from '../core/frases.js';
 import { modoValido, visualDe } from '../games/elegir.js';
-import { huecos, claveEjemplo, urlImagen } from '../core/imagenes.js';
+import { huecos, claveEjemplo, urlImagen, normalizar, dibujosDelContenido, dibujoPorNombre, claveDibujo } from '../core/imagenes.js';
 import { siguienteNivel } from '../core/dificultad.js';
+import contar, { fraseContar } from '../games/contar.js';
+import trazar from '../games/trazar.js';
+import laberinto, { generarLaberinto, azarConSemilla, caminoEntre, vecinosAbiertos, mejorLaberinto } from '../games/laberinto.js';
+import unirPuntos from '../games/unir-puntos.js';
+import clasificar, { trocear } from '../games/clasificar.js';
+import palabras from '../games/palabras.js';
+import globos from '../games/globos.js';
+import { remuestrear, longitud, seguir, puntoCercano } from '../core/geometria.js';
+import { ABECEDARIO, nombreDeLetra } from '../core/numeros.js';
+import { claveEmoji, emojisDe } from '../core/emoji.js';
+import memoria from '../games/memoria.js';
+import { calcularPremios, elegirPegatinas, TODAS, PAGINAS, MAX_POR_SESION } from '../core/coleccion.js';
+import { lugarSugerido, posicionesMapa } from '../ui/inicio.js';
+import colorear from '../games/colorear.js';
+import construir from '../games/construir.js';
+import { LAMINAS, partesConNombreUnico } from '../ui/laminas.js';
+import { planAsignatura } from '../core/planificador.js';
 import { segundosRestantes, hoy } from '../core/tiempo.js';
 import { leerJSON } from './comun.mjs';
 
@@ -119,6 +136,200 @@ await prueba('las ayudas explican con frases rellenadas y cuentan en voz alta', 
   assert.ok(frases.includes('Hay tres. ¡Vamos a contarlos!'));
   assert.ok(frases.includes('uno') && frases.includes('diez'));
   assert.ok(n.items.some((i) => i.id === '20' && i.cantidad === 20));
+});
+
+await prueba('contar: frases con singular/plural y solo ítems con cantidad', async () => {
+  const n = await leerJSON('content/infantil-4/numeros.json');
+  const fresa = n.contar.objetos[0];
+  const item = (id) => n.items.find((i) => i.id === id);
+  assert.equal(fraseContar(item('1'), fresa), 'Pon una fresa en la cesta.');
+  assert.equal(fraseContar(item('4'), fresa), 'Pon cuatro fresas en la cesta.');
+  assert.equal(fraseContar(item('20'), fresa), 'Pon veinte fresas en la cesta.');
+  assert.ok(contar.admite(n));
+  assert.equal(contar.itemsValidos(n).length, 20);
+  const letras = await leerJSON('content/infantil-4/letras.json');
+  assert.ok(!contar.admite(letras), 'las letras no se cuentan');
+});
+
+await prueba('memoria: parejas válidas, sin repetidos y con máximo', async () => {
+  const letras = await leerJSON('content/infantil-4/letras.json');
+  assert.ok(memoria.admite(letras));
+  const validos = memoria.itemsValidos(letras);
+  assert.ok(validos.length > 10 && !validos.some((i) => i.id === 'enye'), 'la Ñ no tiene dibujo: no es válida');
+  assert.ok(memoria.admiteItems(letras, validos.slice(0, 4)));
+  assert.ok(!memoria.admiteItems(letras, [validos[0], validos[0]]), 'sin ítems repetidos');
+  assert.ok(!memoria.admiteItems(letras, validos.slice(0, 1)), 'hacen falta al menos 2 parejas');
+  const plan = planAsignatura(letras, new Map(), 8, { solo: new Set(validos.map((i) => i.id)), unicos: true });
+  assert.equal(new Set(plan.map((p) => p.item.id)).size, plan.length, 'plan con ítems repetidos');
+  const pocos = planAsignatura(letras, new Map(), 8, { solo: new Set(['m', 'p', 's']), unicos: true });
+  assert.equal(pocos.length, 3, 'n no pasa del número de ítems válidos');
+});
+
+await prueba('el catálogo del avatar tiene de todo gratis para crear su personaje', async () => {
+  const { CATALOGO } = await import('../core/avatar.js');
+  for (const capa of ['piel', 'peloEstilo', 'peloColor', 'ropa']) {
+    assert.ok(CATALOGO[capa].opciones.filter((o) => !o.precio).length >= 3, `pocas opciones gratis en ${capa}`);
+  }
+  const ids = Object.values(CATALOGO).flatMap((c) => c.opciones.map((o) => o.id));
+  assert.equal(new Set(ids).size, ids.length, 'ids de avatar repetidos');
+});
+
+await prueba('geometría: remuestrear y seguir un trazo sin saltar a otra parte', () => {
+  const recta = remuestrear([[0, 0], [10, 0]], 1);
+  assert.equal(recta.length, 11);
+  assert.ok(Math.abs(longitud(recta) - 10) < 1e-9);
+  // Una «U»: sus dos brazos pasan muy cerca, pero no se puede saltar de uno a otro.
+  const u = remuestrear([[10, 10], [10, 90], [20, 90], [20, 10]], 1);
+  let i = 0;
+  const arriba = seguir(u, i, [10, 12], 6);
+  assert.ok(arriba.dentro && arriba.indice > 0);
+  const salto = seguir(u, 0, [20, 12], 6); // el otro brazo, cerca en el espacio pero lejos en el trazo
+  assert.ok(!salto.dentro, 'no debe saltar al otro brazo');
+  assert.equal(seguir(u, 5, [90, 90], 6).dentro, false, 'fuera del camino');
+  assert.equal(seguir(u, 20, [10, 5], 6).indice, 20, 'nunca retrocede');
+  assert.equal(puntoCercano([[0, 0], [50, 50]], [48, 49], 8), 1);
+  assert.equal(puntoCercano([[0, 0], [50, 50]], [30, 30], 8), -1);
+});
+
+await prueba('laberinto: perfecto (un solo camino), con solución y repetible con semilla', () => {
+  for (const [c, f] of [[4, 3], [6, 5], [9, 7]]) {
+    const lab = generarLaberinto(c, f, azarConSemilla(c * 100 + f));
+    assert.equal(lab.pasos.size, c * f - 1, 'un laberinto perfecto tiene casillas-1 pasillos');
+    const camino = caminoEntre(lab, 0, c * f - 1);
+    assert.ok(camino && camino[0] === 0 && camino.at(-1) === c * f - 1, 'debe haber camino a la meta');
+    for (let k = 1; k < camino.length; k++) assert.ok(vecinosAbiertos(lab, camino[k - 1]).includes(camino[k]), 'el camino atraviesa una pared');
+    for (let celda = 0; celda < c * f; celda++) assert.ok(caminoEntre(lab, 0, celda), `casilla ${celda} sin alcanzar`);
+  }
+  const a = generarLaberinto(6, 5, azarConSemilla(7));
+  const b = generarLaberinto(6, 5, azarConSemilla(7));
+  assert.deepEqual([...a.pasos].sort(), [...b.pasos].sort(), 'la misma semilla debe dar el mismo laberinto');
+  const largo = mejorLaberinto(9, 7, azarConSemilla(3));
+  assert.ok(largo.solucion.length >= 25, `laberinto 9×7 demasiado fácil: solución de ${largo.solucion.length} casillas`);
+});
+
+await prueba('clasificar: reparto de cajas en rondas de 2 o 3, sin rondas de una caja', () => {
+  const casos = { '5,3': [3, 2], '5,2': [2, 3], '4,3': [2, 2], '7,3': [3, 2, 2], '2,3': [2], '3,2': [3], '6,3': [3, 3] };
+  for (const [clave, esperado] of Object.entries(casos)) {
+    const [n, k] = clave.split(',').map(Number);
+    const tam = trocear(n, k);
+    assert.deepEqual(tam, esperado, `trocear(${n}, ${k})`);
+    assert.equal(tam.reduce((s, x) => s + x, 0), n);
+    assert.ok(tam.every((x) => x >= 2));
+  }
+});
+
+await prueba('contenido de trazos y palabras: bien formado y sin choques', async () => {
+  const t = await leerJSON('content/infantil-4/trazos.json');
+  const ids = t.items.map((i) => i.id);
+  assert.equal(new Set(ids).size, ids.length, 'ids repetidos en trazos');
+  for (const it of t.items.filter((i) => i.trazos)) {
+    for (const tr of it.trazos) assert.ok(tr.length >= 2 && tr.every(([x, y]) => x >= 0 && x <= 100 && y >= 0 && y <= 100), it.id);
+  }
+  for (const it of t.items.filter((i) => i.puntos)) {
+    const p = it.puntos;
+    const min = Math.min(...p.flatMap((a, i) => p.slice(i + 1).map((b) => Math.hypot(a[0] - b[0], a[1] - b[1]))));
+    assert.ok(min >= 9, `${it.id}: puntos demasiado juntos (${min.toFixed(1)})`);
+  }
+  assert.ok(trazar.admite(t) && laberinto.admite(t) && unirPuntos.admite(t));
+  const pal = await leerJSON('content/infantil-4/palabras.json');
+  assert.ok(palabras.admite(pal));
+  const letras = new Set(ABECEDARIO.map((l) => l.letra));
+  for (const it of pal.items) {
+    assert.ok([...it.texto].every((c) => letras.has(c)), `${it.id}: letra fuera del abecedario`);
+    assert.equal(it.texto.toLowerCase(), it.id);
+  }
+  // El nivel de dificultad filtra por longitud: nunca se queda sin palabras.
+  for (const nivel of [2, 3, 4]) assert.ok(palabras.itemsValidos(pal, { opciones: nivel }).length >= 5, `nivel ${nivel}`);
+  assert.ok(palabras.itemsValidos(pal, { opciones: 2 }).every((i) => i.texto.length <= 3));
+  assert.equal(nombreDeLetra('Ñ'), 'eñe');
+});
+
+await prueba('globos y clasificar: admitidos donde toca y con frases bien rellenadas', async () => {
+  for (const f of ['vocales', 'letras', 'numeros', 'formas-colores']) {
+    const a = await leerJSON(`content/infantil-4/${f}.json`);
+    assert.ok(globos.admite(a), `globos en ${f}`);
+    assert.ok(!globos.frases(a).some((x) => x.includes('{')), `frase sin rellenar en globos de ${f}`);
+  }
+  const num = await leerJSON('content/infantil-4/numeros.json');
+  assert.ok(globos.frases(num).includes('¡Revienta los globos del cinco!'));
+  assert.ok(!clasificar.admite(num), 'los números no se clasifican en cajas');
+  for (const f of ['vocales', 'letras', 'formas-colores']) assert.ok(clasificar.admite(await leerJSON(`content/infantil-4/${f}.json`)), f);
+});
+
+await prueba('emojis: se reconocen, se nombran por sus códigos y existe la ilustración de cada uno', async () => {
+  assert.equal(claveEmoji('🐻'), '1f43b');
+  assert.equal(claveEmoji('☀️'), '2600', 'sin el selector de variación');
+  assert.equal(claveEmoji('1️⃣'), '31-20e3');
+  assert.deepEqual(emojisDe('hola 🐻 y ☀️, 1️⃣ ✓ ©'), ['🐻', '☀️', '1️⃣']);
+  const indice = await leerJSON('imagenes/emoji/indice.json');
+  assert.ok(indice.claves.length > 100);
+  for (const e of ['👸', '🏰', '🍓', '⭐', '🐰', '🦄', '🧚']) assert.ok(indice.claves.includes(claveEmoji(e)), `falta la ilustración de ${e}`);
+  assert.ok(indice.creditos.every((c) => c.nombre && c.autor && c.licencia), 'faltan créditos de las ilustraciones');
+});
+
+await prueba('fotos por su nombre: «La Fresa.jpg» o «platano.png» encuentran su dibujo', async () => {
+  assert.equal(normalizar('La Fresa.JPG'), 'fresa');
+  assert.equal(normalizar('el plátano.png'), 'platano');
+  assert.equal(normalizar('Oso Panda.webp'), 'oso-panda');
+  const asigs = [{ id: 'x', items: [{ id: 'r', decir: 'rojo', ejemplos: [{ emoji: '🍓', palabra: 'la fresa' }] },
+    { id: 'a', decir: 'amarillo', ejemplos: [{ emoji: '🍌', palabra: 'el plátano' }] }] },
+  { id: 'en', idioma: 'en-GB', items: [{ id: 'cat', decir: 'cat', emoji: '🐱' }] }];
+  const d = dibujosDelContenido(asigs);
+  assert.equal(dibujoPorNombre(d, 'Fresa.jpg')?.emoji, '🍓');
+  assert.equal(dibujoPorNombre(d, 'PLATANO.png')?.emoji, '🍌');
+  assert.equal(dibujoPorNombre(d, 'cat.jpg'), null, 'los nombres en inglés no cuentan');
+  assert.equal(dibujoPorNombre(d, 'vacaciones.jpg'), null);
+  assert.equal(claveDibujo('🍓'), 'dibujo/1f353');
+});
+
+await prueba('colección: pegatinas por dominar temas y por practicar, sin pasarse ni repetir', () => {
+  let { estado, nuevas } = calcularPremios({}, { dominados: 7 });
+  assert.equal(nuevas, 2, 'bienvenida al álbum: 2 (lo dominado antes no se da de golpe)');
+  assert.equal(estado.dominadosPremiados, 7);
+  ({ estado, nuevas } = calcularPremios(estado, { dominados: 7 }));
+  assert.equal(nuevas, 0, 'sin dominar nada nuevo y sin llegar a 3 sesiones: nada');
+  ({ estado, nuevas } = calcularPremios(estado, { dominados: 7 }));
+  assert.equal(nuevas, 1, 'tercera sesión terminada: una por practicar');
+  ({ estado, nuevas } = calcularPremios(estado, { dominados: 12 }));
+  assert.equal(nuevas, MAX_POR_SESION, 'como mucho 2 por sesión…');
+  assert.equal(estado.pendientes, 3, '…y el resto espera a la siguiente');
+  const ids = new Set(TODAS.map((x) => x.id));
+  assert.equal(ids.size, TODAS.length, 'ids de pegatinas repetidos');
+  const elegidas = elegirPegatinas([], 8, azarConSemilla(3));
+  assert.equal(new Set(elegidas.map((x) => x.id)).size, 8);
+  assert.equal(new Set(elegidas.map((x) => x.pagina)).size, PAGINAS.length, 'se reparten entre todas las páginas');
+  assert.equal(elegirPegatinas(TODAS.map((x) => x.id), 3).length, 0, 'con el álbum lleno no hay más');
+  const casiLleno = calcularPremios({ pegatinas: TODAS.slice(1).map((x) => x.id), dominadosPremiados: 0 }, { dominados: 9 });
+  assert.equal(casiLleno.nuevas, 1);
+  assert.equal(casiLleno.estado.pendientes, 0);
+});
+
+await prueba('mapa: sugiere el primer sitio sin visitar o el que menos domina, y coloca todo dentro', () => {
+  assert.equal(lugarSugerido([{ vistos: 3, porcentaje: 50 }, { vistos: 0, porcentaje: 0 }, { vistos: 0, porcentaje: 0 }]), 1);
+  assert.equal(lugarSugerido([{ vistos: 3, porcentaje: 50 }, { vistos: 2, porcentaje: 10 }, { vistos: 4, porcentaje: 80 }]), 1);
+  assert.equal(lugarSugerido([]), -1);
+  for (const horizontal of [true, false]) {
+    for (const n of [1, 2, 5, 8, 12]) {
+      const pos = posicionesMapa(n, horizontal);
+      assert.equal(pos.length, n);
+      assert.ok(pos.every(([x, y]) => x >= 5 && x <= 95 && y >= 5 && y <= 95));
+      assert.equal(new Set(pos.map((p) => p.join())).size, n, 'dos lugares en el mismo sitio');
+    }
+  }
+});
+
+await prueba('colorear y construir: láminas válidas, ítems y frases', async () => {
+  const formas = await leerJSON('content/infantil-4/formas-colores.json');
+  const numeros = await leerJSON('content/infantil-4/numeros.json');
+  assert.ok(colorear.admite(formas));
+  assert.ok(colorear.itemsValidos(formas).every((it) => it.color));
+  assert.ok(colorear.frases(formas).includes('Pinta la puerta de color rojo.'));
+  assert.ok(LAMINAS.every((l) => partesConNombreUnico(l).length >= 3), 'cada lámina necesita 3 partes con nombre único');
+  assert.equal(new Set(LAMINAS.map((l) => l.id)).size, LAMINAS.length);
+  assert.ok(construir.admite(numeros) && construir.admite(formas));
+  assert.ok(construir.itemsValidos(numeros).every((it) => it.cantidad <= 10));
+  assert.ok(construir.frases(numeros).includes('Construye una torre de cinco bloques.'));
+  assert.ok(!construir.admite({ items: formas.items }), 'sin "construir.modo" no se juega');
 });
 
 console.log(`\n${ok} pruebas correctas.`);

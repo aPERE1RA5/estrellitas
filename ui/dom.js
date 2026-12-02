@@ -19,7 +19,12 @@ export function el(selector, atributos = {}, ...hijos) {
   for (const [k, v] of Object.entries(atributos || {})) {
     if (v == null || v === false) continue;
     if (k.startsWith('on')) nodo.addEventListener(k.slice(2), v);
-    else if (k === 'style' && typeof v === 'object') Object.assign(nodo.style, v);
+    else if (k === 'style' && typeof v === 'object') {
+      for (const [prop, valor] of Object.entries(v)) {
+        if (prop.startsWith('--')) nodo.style.setProperty(prop, valor);
+        else nodo.style[prop] = valor;
+      }
+    }
     else if (k === 'html') nodo.innerHTML = v;
     else nodo.setAttribute(k, v === true ? '' : v);
   }
@@ -34,6 +39,7 @@ export function boton(contenido, alPulsar, { clase = '', etiqueta } = {}) {
     'aria-label': etiqueta,
   });
   if (typeof contenido === 'string') b.textContent = contenido;
+  else if (Array.isArray(contenido)) b.append(...contenido.filter((h) => h != null && h !== false));
   else b.append(contenido);
   b.addEventListener('click', (e) => {
     e.preventDefault();
@@ -67,4 +73,25 @@ export function animar(nodo, clase) {
   nodo.classList.remove(clase);
   void nodo.offsetWidth;
   nodo.classList.add(clase);
+}
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+/** Crea un elemento SVG: svg('circle', { cx: 5, cy: 5, r: 3 }, hijos…). Los textos pasan a ser nodos de texto. */
+export function svg(etiqueta, atributos = {}, ...hijos) {
+  const nodo = document.createElementNS(SVG_NS, etiqueta);
+  for (const [k, v] of Object.entries(atributos)) if (v != null && v !== false) nodo.setAttribute(k, v);
+  for (const h of hijos.flat()) if (h != null && h !== false) nodo.append(h);
+  return nodo;
+}
+
+/** Convierte las coordenadas de un evento a las del sistema de coordenadas (viewBox) de un SVG. */
+export function aUnidades(lienzo, ev) {
+  const m = lienzo.getScreenCTM();
+  if (!m) return [0, 0];
+  const p = lienzo.createSVGPoint();
+  p.x = ev.clientX;
+  p.y = ev.clientY;
+  const q = p.matrixTransform(m.inverse());
+  return [q.x, q.y];
 }

@@ -43,7 +43,7 @@ export function todasLasFrases(asignaturas, comun, juegos) {
   for (const a of asignaturas) {
     anadir(a.presentacion, a.idioma || 'es-ES', a.titulo);
     for (const j of juegos) {
-      if (!j.frases || !(a.juegos || []).includes(j.id)) continue;
+      if (!j.frases || !(a.juegos || []).includes(j.id) || !j.admite(a)) continue;
       for (const t of j.frases(a)) anadir(t, a.idioma || 'es-ES', a.titulo);
     }
   }

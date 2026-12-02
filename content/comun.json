@@ -27,5 +27,34 @@
     "Mira, ¡es la que brilla!",
     "Fíjate en la que brilla."
   ],
-  "dormir": "¡Las estrellitas se van a dormir! Mañana jugamos más."
+  "dormir": "¡Las estrellitas se van a dormir! Mañana jugamos más.",
+  "crear": "¡Vamos a crear tu personaje! Elige cómo quieres ser.",
+  "canjear": "¡Tienes estrellas para un premio!",
+  "contarCasi": "Casi. Vamos a contarlos.",
+  "faltan": "Te faltan algunos. Prueba otra vez.",
+  "sobran": "Te sobran algunos. Quita alguno.",
+  "memoriaIntro": "Encuentra las parejas.",
+  "pareja": [
+    "¡Pareja!",
+    "¡Las has encontrado!",
+    "¡Qué bien!"
+  ],
+  "memoriaCasi": "No son iguales. ¡Sigue buscando!",
+  "creado": "¡Ya tienes tu personaje! ¡A jugar!",
+  "puntosIntro": "Une los puntos en orden.",
+  "clasificarCasi": "Ahí no va. ¡Prueba en otra caja!",
+  "globosCasi": "Ese no. ¡Busca otro!",
+  "palabrasCasi": "Esa letra no va ahí. ¡Prueba otra!",
+  "album": "¡Mira tu álbum!",
+  "albumFalta": "Esta todavía no la tienes. ¡Aprendiendo la conseguirás!",
+  "pegatinaNueva": [
+    "¡Una pegatina nueva para tu álbum!",
+    "¡Mira, una pegatina nueva!"
+  ],
+  "nube": "¡Un sitio nuevo!",
+  "colorearElige": "Primero elige un color.",
+  "colorearCasi": "Ese es el {elegido}. ¡Busca el {decir}!",
+  "tallerIntro": "¡Bienvenida al taller! ¿Qué quieres hacer?",
+  "pintarGuardado": "¡Qué bonito! Lo guardo en tu álbum.",
+  "borrarOtraVez": "¿Lo borramos? Toca otra vez la papelera."
 }

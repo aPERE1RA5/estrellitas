@@ -30,7 +30,12 @@ Léela entera antes de cambiar nada. Está pensada para que cualquier sesión de
   sonar lo mejor posible (elegir la mejor voz en español disponible).
 - La familia quiere **actividades fuera de la pantalla** (misiones en casa) y poder **subir fotos de lo
   conseguido** para integrarlo en la app (fotos solo en la tablet, como Mis imágenes).
+- La familia encuentra los emojis «básicos»: subirá **fotos propias** para los dibujos (ver receta «Te paso fotos para los juegos»).
 - Quiere un **resumen semanal** en Familia con ideas para practicar fuera.
+- **En casa** juega con laberintos «algo complicados» en papel, plastilina, recortar con tijera, construcciones
+  con bloques y memoria de parejas en físico (se le da muy bien). **Le gusta pintar** y los juegos de todo tipo.
+  → Laberintos de verdad (no triviales), juegos de construir y de pintar; la plastilina y las tijeras encajan
+  como **misiones fuera de la pantalla** («haz una M con plastilina», «recorta una estrella»).
 
 ## Principios pedagógicos (no negociables)
 
@@ -70,12 +75,17 @@ content/indice.json              cursos y sus asignaturas, en orden
 content/<curso>/<asignatura>.json  contenido (formato en README.md)
 content/comun.json               frases comunes (felicitaciones, «casi»…)
 games/indice.js                  interfaz común de los juegos y registro
-games/<juego>.js                 un juego (elegir = hecho; trazar, contar, memoria = pendientes)
+games/<juego>.js                 un juego (elegir, globos, contar, memoria, clasificar, trazar, laberinto,
+                                 unir-puntos, palabras, colorear, construir = hechos)
 core/                            lógica sin interfaz: db, progreso, repaso, planificador, audio,
                                  sonidos, ajustes, avatar, tienda, imagenes, copia, frases, contenido,
                                  dificultad (opciones adaptativas), tiempo (límite diario),
-                                 modo-prueba (datos aparte, notas y herramientas para el adulto)
-ui/                              pantallas: inicio, sesion, avatar, familia, imagenes, recortar, dormir, prueba, visual, dom
+                                 modo-prueba (datos aparte, notas y herramientas para el adulto), numeros
+                                 (nombres de los números y de las letras), geometria (seguir trazos),
+                                 coleccion (pegatinas del álbum), emoji (códigos de emoji)
+ui/                              pantallas: inicio (= mapa de aventura), album, taller, pintar, colorear + laminas,
+                                 bloques, ilustraciones, mascota, sesion, avatar, crear-avatar, familia, imagenes, recortar, dormir, prueba, visual, dom,
+                                 efectos (animaciones), lapiz (dedo/S Pen y palma), arrastrar (arrastre común)
 tools/                           comprobar, pruebas, prueba-navegador, preparar-publicacion, listar-frases
 ```
 
@@ -107,6 +117,15 @@ aparte `estrellitas-prueba`) y copia sus notas: cada una lleva pantalla, pregunt
 Trata cada nota como un informe de fallo o una sugerencia: reprodúcela, corrígela, añade su caso a
 `tools/prueba-navegador.mjs` si es un fallo, y responde nota por nota qué se ha hecho.
 
+### «Te paso fotos para los juegos» (fotos de cosas, no de libros)
+- Si son **personales** (la niña, la casa, personajes con derechos como los de Disney) o **sin licencia comprobada** (PNGWing,
+  Vecteezy…): no van al repositorio. Déjalas en `fotos-privadas/` (ignorada por git), recórtalas a cuadrado con fondo transparente,
+  envíalas en un zip y explica cómo ponerlas en la tablet: Familia → Mis imágenes → Fotos para toda la app → «Añadir varias
+  imágenes» (las que se llaman como un dibujo lo sustituyen; las demás van a Favoritos). La familia deja a tu criterio dónde
+  funciona mejor cada imagen que pase.
+- Si son fotos propias de **cosas corrientes**: `node tools/anadir-fotos.mjs <carpeta>` (el nombre del archivo es la palabra
+  del contenido: «gato.jpg»; si no la reconoce, lo dice). Mira una captura y `npm run todo`.
+
 ### «Te paso fotos de su libro / un concepto nuevo»
 1. Lee la foto y decide **curso y asignatura**. Si no existe la asignatura, créala (receta siguiente).
 2. Pasa el concepto a ítems y modos del JSON: qué se aprende (ítems), cómo se pregunta (modos de `elegir`
@@ -125,17 +144,26 @@ Añádelo a `content/indice.json` (`{ "id": "primaria-1", "titulo": "1º de Prim
 y crea la carpeta `content/<id>/`. El curso actual se elige en Familia → Ajustes.
 
 ### Nuevo juego
+Mira cualquiera de los existentes como modelo (`games/globos.js` es el más corto). Útil saber:
+- `ctx` trae `opciones` (nivel 2 a 4, para escalar la dificultad), `celebrar(elemento)` (confeti + el personaje celebra),
+  `decir`, `sonar`, `senal` (abortar) y `alResultado`. Un juego puede declarar `itemsValidos(asignatura, { opciones })`,
+  `admiteItems`, `unicos` y `maxItems` para que la sesión le dé solo ítems que sirvan.
+- Arrastrar: usa `ui/arrastrar.js` (`arrastrable`, `dentroDe`). Dibujar con lápiz: SVG con `aUnidades` (convierte el puntero
+  al `viewBox`), `touch-action: none` y `ui/lapiz.js` (`esPalma`). Nada de `transform` en contenedores con hijos `fixed`.
+- Pon atributos `data-*` en lo que la prueba automática deba encontrar (como `data-objetivo` o `data-dueno`).
 1. `games/<id>.js` con la interfaz de `games/indice.js`; regístralo en `JUEGOS`.
 2. Su configuración va en el JSON de la asignatura bajo una clave con el mismo nombre que el juego (como `"elegir"`).
 3. Implementa `frases(asignatura)` para que sus frases salgan en la lista de grabaciones.
 4. Pon `disponible: true` solo cuando funcione, y añade su paso a la prueba en navegador.
 
 ### Trazado de letras (cuando lleguen las fotos de clase)
-- Plan: cada ítem tendrá `"trazos"`: una lista ordenada de trazos, cada uno una lista de puntos
+- **El juego `trazar` ya existe** (trazos básicos en la asignatura `trazos`). Para las letras: añade `"trazos"` a cada ítem de
+  `letras`/`vocales`/`numeros`, un bloque `"trazar": { "parejas": […] }` en esa asignatura y `"trazar"` en su lista `"juegos"`.
+- Formato: cada ítem tendrá `"trazos"`: una lista ordenada de trazos, cada uno una lista de puntos
   `[x, y]` en una caja de 0 a 100, en el **orden y la dirección en que se enseñan en su clase**.
 - El juego mostrará el punto de inicio y la flecha de cada trazo, y aceptará dedo o lápiz
   (Pointer Events: `pointerType === 'pen'`, presión, ignorar la palma mientras hay lápiz).
-- Pendiente de saber la marca y el modelo de la tablet y del lápiz.
+- Tablet y lápiz: Galaxy Tab S6 Lite con S Pen (ya sabido). El juego ya admite dedo o lápiz y ignora la palma.
 
 ### Recompensas
 Hoy: estrellas (acertar a la primera) que se gastan en el avatar. Cualquier sistema nuevo debe
@@ -149,6 +177,20 @@ Decidido por la familia (pendiente de hacer):
   elección.** Todo se puede tocar en cualquier momento (las «nubes» de lo no explorado se abren al tocarlas,
   no hay que desbloquear nada en orden) y el camino solo *sugiere* qué toca.
 
+## Resultado de las primeras pruebas en la tablet (modo prueba, versión publicada 197014c)
+
+La familia probó la app publicada y anotó:
+1. El personaje debe **crearse desde cero la primera vez** (elegir cómo es y la ropa inicial) → hecho
+   (`ui/crear-avatar.js`; los peinados y la ropa gratis cubren cualquier aspecto, sin etiquetas de sexo).
+2. Las **baldosas del inicio son básicas** → se resuelve con el **mapa de aventura** (aprobado; es lo siguiente).
+3. **Los juegos eran básicos** («solo elegir entre opciones, nada divertido o interactivo») → **prioridad alta**:
+   más juegos interactivos. Hechos `contar` (arrastrar a la cesta) y `memoria`; siguen trazar con S Pen,
+   memoria para dos, cocina, salón de belleza, pintar. Cada asignatura debería tener juegos de varios tipos.
+4. Al terminar un juego, **dar opción de canjear premio** → hecho (premio al que se acerca + 🎁).
+
+Regla que sale de aquí: **antes de dar por buena una asignatura, que tenga al menos un juego que no sea «elegir»**
+(arrastrar, tocar, emparejar, trazar…).
+
 ## Plan aprobado por la familia (en este orden)
 
 Fase 1 (mejorar lo que hay):
@@ -160,19 +202,49 @@ Fase 1 (mejorar lo que hay):
 - [x] Selector de la mejor voz en español disponible.
 - [x] Recordatorio de copia de seguridad en Familia.
 
-Fase 2 (motivación): mapa de aventura + colección (temática de reino de princesas, animales, cocina, belleza), celebraciones al dominar una asignatura.
+Fase 1b (tras las primeras pruebas en la tablet):
+- [x] Crear el personaje la primera vez.
+- [x] Canjear premio al terminar una sesión.
+- [x] Juegos interactivos: contar (arrastrar a la cesta) y memoria de parejas.
 
-Fase 3: juego de trazar con S Pen; memoria de parejas (también **para dos**, por turnos: ya juegan en físico y se le da muy bien); juegos manipulativos de números; rincón de creación (pintar).
+Fase 2 (motivación):
+- [x] Mapa de aventura (`ui/inicio.js`): nubes que se abren al tocarlas, nada bloqueado, el personaje solo sugiere.
+- [x] Colección / álbum (`core/coleccion.js`, `ui/album.js`): reino, animales, cocina, belleza; por dominar temas y practicar.
+- [ ] Celebración especial al dominar una asignatura entera.
+
+Fase 3 (juegos): 
+- [x] Juegos hechos: **globos**, **clasificar**, **trazar** (S Pen; trazos básicos), **laberinto** (generado, hasta 9×7),
+      **unir puntos** (números y letras), **palabras** (formar palabras con letras).
+- [ ] Trazar **letras y números** con el orden de su clase (el motor ya existe; faltan los `trazos` y las fotos).
+- [x] **Pintar** (taller: libre con S Pen y sellos; colorear láminas) y juego **colorear**; **construir** (torres, copiar, libre).
+- [ ] Memoria para dos.
+- [ ] Cocina y salón de belleza como escenarios; secuencias y patrones; palmear sílabas; nociones espaciales arrastrando.
 
 Fase 4: minilecciones «Aprende»; cuentos interactivos; misiones en casa con foto; resumen semanal en Familia;
 ilustraciones propias en SVG para sustituir a los emojis (la familia lo prefiere).
 
 Descartado: canciones y rimas.
 
+## Ilustraciones (sustituyen a los emojis)
+Los emojis del contenido se dibujan como SVG de `imagenes/emoji/` (`ui/ilustraciones.js`, automático). Si añades un emoji nuevo,
+ejecuta `tools/generar-ilustraciones.mjs` (ver README). En SVG de juegos usa `svgEmoji()`. Mascota: `ui/mascota.js` (`crearMascota`, `alegrar`).
+
+## Animaciones (`ui/efectos.js` y `styles/app.css`)
+
+La familia pidió que la app tenga **animaciones dinámicas** al usarla, ganar e interactuar. Reglas:
+- **Ligeras** (la tablet es modesta): solo `transform`/`opacity`/`translate`/`scale`/`rotate`; tope de partículas;
+  todo se limpia solo. Para animar un elemento desde un juego, usa `mover()` o `ctx.celebrar(elemento)`.
+- **Suaves**: nada que parpadee de golpe (nada de destellos rápidos), ninguna animación de más de unos 4 s.
+- **Nunca castigan**: al fallar el personaje «ladea la cabeza» y la opción se aparta; no hay rojo ni sacudidas fuertes.
+- **Se pueden apagar**: ajuste `animaciones` (Familia) y `prefers-reduced-motion`; cualquier efecto nuevo debe comprobar
+  `hayEfectos()` (JS) y funcionar sin animar (CSS `.sin-animaciones`).
+- No uses `transform` en un contenedor que tenga hijos `position: fixed` (rompe el arrastre de «contar»): usa `translate`,
+  `scale` o `rotate`, y no dejes `animation-fill-mode: forwards` en contenedores.
+
 ## Recordatorios para la familia (recuérdaselos mientras sigan pendientes)
 
-- [ ] **Publicar**: Pages ya activado y pull request #1 creado; falta que la familia lo fusione («Merge pull request»). Antes: pasar los cambios a `main` (pull request) y activar GitHub Pages
-      (Settings → Pages → Source: «GitHub Actions»). Hasta entonces no está en la tablet.
+- [x] Publicar: Pages activado y pull request #1 fusionado; la app está en https://apere1ra5.github.io/estrellitas/
+      (cada cambio nuevo llega a la tablet al fusionar su pull request a `main`).
 - [x] Tablet y lápiz: Galaxy Tab S6 Lite con S Pen.
 - [ ] Enviar **fotos del orden de trazado de las letras** que usan en su clase.
 - [x] Colección de animales y objetos: aprobada.

@@ -2,9 +2,11 @@
 // - Favoritos: dibujos que le gustan; salen para contar y como premio al terminar.
 // - Por asignatura: cambiar el dibujo de la app (emoji) por uno propio en cada palabra.
 import { el, boton } from './dom.js';
-import { recortarImagen } from './recortar.js';
+import { recortarImagen, recorteCentrado } from './recortar.js';
+import { urlIlustracion } from './ilustraciones.js';
 import {
   huecos, urlImagen, guardarImagen, borrarImagen, nuevoFavorito, clavesFavoritos,
+  dibujosDelContenido, dibujoPorNombre, claveDibujo,
 } from '../core/imagenes.js';
 import { sonar } from '../core/sonidos.js';
 
@@ -50,7 +52,7 @@ export function pantallaImagenes(raiz, { asignaturas, volver }) {
       ...clavesFavoritos().map((clave) =>
         el('div.hueco.con-imagen',
           el('img', { src: urlImagen(clave), alt: '' }),
-          boton('🗑', async () => {
+          boton('🗑️', async () => {
             if (!confirm('¿Quitar este favorito?')) return;
             await borrarImagen(clave);
             pintarFavoritos();
@@ -85,6 +87,93 @@ export function pantallaImagenes(raiz, { asignaturas, volver }) {
     return contenedor;
   }
 
+  // Fotos que sustituyen a un dibujo en TODA la app (todas las asignaturas y juegos donde sale).
+  const dibujos = dibujosDelContenido(asignaturas).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
+  const rejillaDibujos = el('div.rejilla-imagenes');
+  const informe = el('p.ayuda.informe-fotos');
+  const contadorDibujos = el('span.ayuda');
+  const contarDibujos = () => {
+    contadorDibujos.textContent = ` · ${dibujos.filter((d) => urlImagen(claveDibujo(d.emoji))).length} de ${dibujos.length} con foto`;
+  };
+
+  function tarjetaDibujo(d) {
+    const contenedor = el('div.hueco-celda');
+    contenedor.dataset.dibujo = claveDibujo(d.emoji); // lo usa la prueba automática (dibujo/1f353…)
+    const pintar = () => {
+      const propia = urlImagen(claveDibujo(d.emoji));
+      const url = propia || urlIlustracion(d.emoji);
+      const b = boton(
+        url ? el('img', { src: url, alt: '' }) : el('span.v-emoji', d.emoji),
+        async () => {
+          const [archivo] = await elegirArchivos();
+          if (archivo && (await recortarYGuardar(archivo, (blob) => guardarImagen(claveDibujo(d.emoji), blob)))) {
+            pintar();
+            contarDibujos();
+          }
+        },
+        { clase: `hueco sin-ilustrar${propia ? ' con-imagen' : ''}`, etiqueta: `Foto para ${d.nombre}` });
+      if (propia) {
+        b.append(boton('↩️', async (e) => {
+          e.stopPropagation();
+          await borrarImagen(claveDibujo(d.emoji));
+          pintar();
+          contarDibujos();
+        }, { clase: 'quitar', etiqueta: 'Volver al dibujo de la app' }));
+      }
+      contenedor.replaceChildren(b, el('small', d.nombre || d.emoji));
+    };
+    pintar();
+    return contenedor;
+  }
+
+  // Cada archivo va donde mejor encaja: si se llama como un dibujo de la app (gato.jpg), sustituye a ese dibujo en
+  // todos los juegos; si no (un personaje, una foto cualquiera), pasa a Favoritos (premio al terminar, contar, sellos de pintar).
+  async function variasPorNombre() {
+    const archivos = await elegirArchivos({ varios: true });
+    const puestas = [];
+    const favs = [];
+    const fallidas = [];
+    for (const archivo of archivos) {
+      try {
+        const blob = await recorteCentrado(archivo);
+        const d = dibujoPorNombre(dibujos, archivo.name);
+        if (d) {
+          await guardarImagen(claveDibujo(d.emoji), blob);
+          puestas.push(d.nombre);
+        } else {
+          await nuevoFavorito(blob);
+          favs.push(archivo.name.replace(/\.[^.]+$/, ''));
+        }
+      } catch {
+        fallidas.push(archivo.name);
+      }
+    }
+    if (puestas.length || favs.length) sonar('compra');
+    informe.textContent = [
+      puestas.length ? `✅ Sustituyen a su dibujo en toda la app (${puestas.length}): ${puestas.join(', ')}.` : '',
+      favs.length ? `⭐ A Favoritos (${favs.length}): ${favs.join(', ')}. Salen como premio al terminar, al contar y como sellos al pintar.` : '',
+      fallidas.length ? `❔ No se han podido leer (${fallidas.length}): ${fallidas.join(', ')}.` : '',
+    ].filter(Boolean).join(' ');
+    if (rejillaDibujos.childElementCount) rejillaDibujos.replaceChildren(...dibujos.map(tarjetaDibujo));
+    pintarFavoritos();
+    contarDibujos();
+  }
+  contarDibujos();
+
+  const seccionDibujos = el('section.tarjeta.fotos-app',
+    el('h2', '📷 Fotos para toda la app'),
+    el('p.ayuda',
+      'Cambia cualquier dibujo por una foto vuestra (un juguete, una fruta, un animal…): saldrá en todos los juegos donde aparezca. ',
+      'Para poner muchas de golpe, elígelas todas: las que se llamen como un dibujo («gato.jpg», «fresa.jpg», «corona.jpg») lo sustituyen en todos los juegos; ',
+      'las demás (personajes, fotos sueltas) pasan a ⭐ Favoritos. Las que tienen fondo transparente se ajustan enteras; el resto se recorta por el centro.'),
+    boton('📷 Añadir varias imágenes', variasPorNombre, { clase: 'normal verde anadir-varias' }),
+    informe,
+    el('details', {
+      ontoggle: (e) => {
+        if (e.target.open && !rejillaDibujos.childElementCount) rejillaDibujos.append(...dibujos.map(tarjetaDibujo));
+      },
+    }, el('summary', el('b', 'Ver todos los dibujos'), contadorDibujos), rejillaDibujos));
+
   const secciones = asigConHuecos.map((a) => {
     const lista = huecos(a);
     const contador = el('span.ayuda');
@@ -118,5 +207,7 @@ export function pantallaImagenes(raiz, { asignaturas, volver }) {
         el('h2', '⭐ Favoritos'),
         el('p.ayuda', 'Dibujos que le encantan: aparecen para contar en los números y como premio al terminar cada sesión.'),
         favoritos),
+      seccionDibujos,
+      el('p.ayuda.subtitulo-adulto', el('b', 'Solo en un sitio concreto'), ' (por asignatura): la foto se usa solo en esa pregunta.'),
       ...secciones)));
 }

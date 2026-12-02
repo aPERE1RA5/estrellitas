@@ -48,6 +48,11 @@ const EFECTOS = {
     [523, 659, 784, 659, 784, 1047].forEach((f, i) =>
       nota(c, { frec: f, inicio: i * 0.12, dur: i === 5 ? 0.5 : 0.14, tipo: 'triangle', vol: 0.25 })),
   compra: (c) => nota(c, { frec: 400, hasta: 1200, dur: 0.3, tipo: 'sine', vol: 0.25 }),
+  // «Pop» de un globo: un golpecito agudo que cae rápido.
+  pop: (c) => {
+    nota(c, { frec: 900, hasta: 180, dur: 0.09, tipo: 'square', vol: 0.12 });
+    nota(c, { frec: 1500, hasta: 300, dur: 0.06, tipo: 'triangle', vol: 0.12 });
+  },
 };
 
 export function sonar(nombre) {

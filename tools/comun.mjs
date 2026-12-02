@@ -6,7 +6,7 @@ import path from 'node:path';
 export const RAIZ = fileURLToPath(new URL('..', import.meta.url));
 
 /** Archivos y carpetas que forman la app publicada. */
-export const PUBLICOS = ['index.html', 'manifest.webmanifest', 'sw.js', 'app.js', 'core', 'games', 'ui', 'content', 'styles', 'icons'];
+export const PUBLICOS = ['index.html', 'manifest.webmanifest', 'sw.js', 'app.js', 'core', 'games', 'ui', 'content', 'styles', 'icons', 'imagenes'];
 
 export async function leerJSON(relativa) {
   return JSON.parse(await readFile(path.join(RAIZ, relativa), 'utf8'));

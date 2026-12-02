@@ -420,6 +420,9 @@ De guardar el progreso, dar las estrellas y mostrar la barra de puntos se encarg
 
 ## Audio
 
+**Voz natural con Piper (recomendado):** `docs/VOCES-PIPER.md` explica paso a paso cómo generar los 1.400 audios en español
+con la voz libre `es_ES-davefx-medium` (CC0) usando `node tools/generar-voces.mjs`.
+
 - Las frases se reproducen desde `audio/<id>.mp3` si existe. Si no, se usa la voz del
   navegador (en Android con los datos de voz de Google en español descargados y en iPad funciona sin conexión).
 - Los efectos de sonido se sintetizan con Web Audio, así que no hay archivos que descargar.

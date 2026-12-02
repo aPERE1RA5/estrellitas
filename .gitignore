@@ -5,3 +5,6 @@ node_modules/
 # Copias de seguridad exportadas desde la app: contienen el progreso, no se suben.
 estrellitas-copia-*.json
 fallo-*.png
+
+# Imágenes de terceros sin licencia comprobada: solo para uso privado, nunca al repositorio.
+fotos-privadas/

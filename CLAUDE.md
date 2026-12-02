@@ -118,8 +118,11 @@ Trata cada nota como un informe de fallo o una sugerencia: reprodúcela, corríg
 `tools/prueba-navegador.mjs` si es un fallo, y responde nota por nota qué se ha hecho.
 
 ### «Te paso fotos para los juegos» (fotos de cosas, no de libros)
-- Si son **personales** (la niña, la casa, personajes con derechos): no van al repositorio. Explica cómo ponerlas en la
-  tablet: Familia → Mis imágenes → Fotos para toda la app (varias a la vez si cada archivo se llama como el dibujo).
+- Si son **personales** (la niña, la casa, personajes con derechos como los de Disney) o **sin licencia comprobada** (PNGWing,
+  Vecteezy…): no van al repositorio. Déjalas en `fotos-privadas/` (ignorada por git), recórtalas a cuadrado con fondo transparente,
+  envíalas en un zip y explica cómo ponerlas en la tablet: Familia → Mis imágenes → Fotos para toda la app → «Añadir varias
+  imágenes» (las que se llaman como un dibujo lo sustituyen; las demás van a Favoritos). La familia deja a tu criterio dónde
+  funciona mejor cada imagen que pase.
 - Si son fotos propias de **cosas corrientes**: `node tools/anadir-fotos.mjs <carpeta>` (el nombre del archivo es la palabra
   del contenido: «gato.jpg»; si no la reconoce, lo dice). Mira una captura y `npm run todo`.
 

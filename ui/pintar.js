@@ -59,7 +59,7 @@ export function pantallaPintar(raiz, { comun, decir, sonar, volver, guardar, sel
   let sello = null;
   const imagenes = new Map();
   for (const e of sellos) {
-    const url = urlIlustracion(e);
+    const url = e.startsWith('blob:') ? e : urlIlustracion(e);
     if (!url) continue;
     const img = new Image();
     img.src = url;
@@ -141,7 +141,7 @@ export function pantallaPintar(raiz, { comun, decir, sonar, volver, guardar, sel
   };
   const botonSellos = sellos.length
     ? el('div.sellos', ...sellos.map((e) => {
-      const b = boton(e, () => {
+      const b = boton(e.startsWith('blob:') ? el('img', { src: e, alt: '', draggable: 'false' }) : e, () => {
         modo = 'sello';
         sello = e;
         elegirHerramienta('');

@@ -889,3 +889,4 @@ div.hueco { border-radius: var(--radio); box-shadow: var(--sombra); }
 .fin:has(.pegatinas-nuevas) .ganadas { min-height: 64px; font-size: 52px; }
 .fin:has(.pegatinas-nuevas) .mascota-fin .mascota { --m: clamp(90px, 16vmin, 160px) !important; }
 .fin { overflow-y: auto; }
+.sellos .herramienta img { width: 48px; height: 48px; object-fit: contain; pointer-events: none; }

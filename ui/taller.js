@@ -3,7 +3,7 @@
 import { el, boton } from './dom.js';
 import { decir } from '../core/audio.js';
 import { sonar } from '../core/sonidos.js';
-import { nuevoCuadro } from '../core/imagenes.js';
+import { nuevoCuadro, favoritos } from '../core/imagenes.js';
 import { coleccion, pegatinaPorId } from '../core/coleccion.js';
 import { pantallaPintar } from './pintar.js';
 import { LAMINAS } from './laminas.js';
@@ -28,7 +28,7 @@ export function pantallaTaller(raiz, { comun, volver, alGuardar }) {
     el('main.baldosas',
       opcion('🖌️', 'Pintar', async () => {
         const sellos = (await coleccion()).pegatinas.map((id) => pegatinaPorId(id)?.emoji).filter(Boolean);
-        pantallaPintar(raiz, { comun, decir, sonar, volver: menu, guardar, sellos: ['⭐', '💖', ...sellos.slice(-10)] });
+        pantallaPintar(raiz, { comun, decir, sonar, volver: menu, guardar, sellos: ['⭐', '💖', ...sellos.slice(-8), ...favoritos().slice(-8)] });
       }, 'taller-pintar'),
       opcion('🖍️', 'Colorear', () => elegirLamina(raiz, { comun, volver: menu, guardar }), 'taller-colorear'),
       opcion('🧱', 'Construir', () => construirLibre(raiz, { volver: menu }), 'taller-construir'),

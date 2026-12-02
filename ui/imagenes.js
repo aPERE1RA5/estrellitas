@@ -126,27 +126,36 @@ export function pantallaImagenes(raiz, { asignaturas, volver }) {
     return contenedor;
   }
 
+  // Cada archivo va donde mejor encaja: si se llama como un dibujo de la app (gato.jpg), sustituye a ese dibujo en
+  // todos los juegos; si no (un personaje, una foto cualquiera), pasa a Favoritos (premio al terminar, contar, sellos de pintar).
   async function variasPorNombre() {
     const archivos = await elegirArchivos({ varios: true });
     const puestas = [];
-    const sinReconocer = [];
+    const favs = [];
+    const fallidas = [];
     for (const archivo of archivos) {
-      const d = dibujoPorNombre(dibujos, archivo.name);
-      if (!d) { sinReconocer.push(archivo.name); continue; }
       try {
-        await guardarImagen(claveDibujo(d.emoji), await recorteCentrado(archivo));
-        puestas.push(d.nombre);
+        const blob = await recorteCentrado(archivo);
+        const d = dibujoPorNombre(dibujos, archivo.name);
+        if (d) {
+          await guardarImagen(claveDibujo(d.emoji), blob);
+          puestas.push(d.nombre);
+        } else {
+          await nuevoFavorito(blob);
+          favs.push(archivo.name.replace(/\.[^.]+$/, ''));
+        }
       } catch {
-        sinReconocer.push(archivo.name);
+        fallidas.push(archivo.name);
       }
     }
-    if (puestas.length) sonar('compra');
+    if (puestas.length || favs.length) sonar('compra');
     informe.textContent = [
-      puestas.length ? `✅ Colocadas (${puestas.length}): ${puestas.join(', ')}.` : '',
-      sinReconocer.length ? `❔ Sin reconocer (${sinReconocer.length}): ${sinReconocer.join(', ')}. `
-        + 'Cámbiales el nombre por el de un dibujo de la lista (por ejemplo «gato.jpg») o ponlas tocando el dibujo.' : '',
+      puestas.length ? `✅ Sustituyen a su dibujo en toda la app (${puestas.length}): ${puestas.join(', ')}.` : '',
+      favs.length ? `⭐ A Favoritos (${favs.length}): ${favs.join(', ')}. Salen como premio al terminar, al contar y como sellos al pintar.` : '',
+      fallidas.length ? `❔ No se han podido leer (${fallidas.length}): ${fallidas.join(', ')}.` : '',
     ].filter(Boolean).join(' ');
     if (rejillaDibujos.childElementCount) rejillaDibujos.replaceChildren(...dibujos.map(tarjetaDibujo));
+    pintarFavoritos();
     contarDibujos();
   }
   contarDibujos();
@@ -155,9 +164,9 @@ export function pantallaImagenes(raiz, { asignaturas, volver }) {
     el('h2', '📷 Fotos para toda la app'),
     el('p.ayuda',
       'Cambia cualquier dibujo por una foto vuestra (un juguete, una fruta, un animal…): saldrá en todos los juegos donde aparezca. ',
-      'Para poner muchas de golpe, nombra cada foto como el dibujo («gato.jpg», «fresa.jpg», «corona.jpg») y elígelas todas: ',
-      'se colocan solas y se recortan por el centro (luego puedes reencuadrar cualquiera tocándola).'),
-    boton('📷 Añadir varias fotos por su nombre', variasPorNombre, { clase: 'normal verde anadir-varias' }),
+      'Para poner muchas de golpe, elígelas todas: las que se llamen como un dibujo («gato.jpg», «fresa.jpg», «corona.jpg») lo sustituyen en todos los juegos; ',
+      'las demás (personajes, fotos sueltas) pasan a ⭐ Favoritos. Las que tienen fondo transparente se ajustan enteras; el resto se recorta por el centro.'),
+    boton('📷 Añadir varias imágenes', variasPorNombre, { clase: 'normal verde anadir-varias' }),
     informe,
     el('details', {
       ontoggle: (e) => {

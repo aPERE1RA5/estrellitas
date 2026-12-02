@@ -109,7 +109,9 @@ En Familia → **Mis imágenes** puedes poner dibujos propios en la app desde la
 - **📷 Fotos para toda la app**: cambia cualquier dibujo por una **foto vuestra** (un juguete, una fruta, un animal…) y
   sale en **todos** los juegos donde aparece. Para poner muchas de golpe, nombra cada foto como el dibujo
   (`gato.jpg`, `fresa.jpg`, `La corona.png`; da igual el artículo, las tildes o las mayúsculas) y elígelas todas con
-  «Añadir varias fotos por su nombre»: se colocan solas, recortadas por el centro, y te dice cuáles no ha reconocido.
+  «Añadir varias imágenes»: **cada archivo va donde mejor encaja**. Si se llama como un dibujo de la app, lo sustituye en todos
+  los juegos; si no (un personaje, una foto suelta), pasa a ⭐ Favoritos (premio al terminar, contar y **sellos al pintar**).
+  Las imágenes con fondo transparente se ajustan enteras a un cuadrado; las fotos normales se recortan por el centro.
   En «Ver todos los dibujos» está la lista completa con sus nombres (y para cambiar o quitar una).
 - **Por asignatura**: cada dibujo de la app (los emojis del contenido: la abeja, el oso, la fresa…)
   se puede cambiar por uno vuestro. Por ejemplo, su dibujo de un sol en «¿Con qué letra empieza sol?».

@@ -714,7 +714,7 @@ await paso('Mis imágenes: subir, recortar y guardar un favorito', async () => {
   ]);
   await p.waitForSelector('.informe-fotos:not(:empty)');
   const informe = await p.textContent('.informe-fotos');
-  comprobar(/Colocadas \(1\)/.test(informe) && /vacaciones/.test(informe), `informe de fotos: ${informe}`);
+  comprobar(/toda la app \(1\)/.test(informe) && /A Favoritos \(1\): vacaciones/.test(informe), `informe de fotos: ${informe}`);
   await p.click('.fotos-app summary');
   await p.waitForSelector('[data-dibujo="dibujo/1f353"] .con-imagen img');
   // Quitarla otra vez (la copia de seguridad de más abajo espera solo el favorito).
@@ -727,7 +727,7 @@ await paso('la copia de seguridad incluye progreso e imágenes', async () => {
   if (!(await p.$('.familia'))) await entrarFamilia();
   const [descarga] = await Promise.all([p.waitForEvent('download'), p.click('text=Exportar copia')]);
   const copia = JSON.parse(await readFile(await descarga.path(), 'utf8'));
-  comprobar(copia.progreso.length > 0 && copia.imagenes.length === 3 && copia.imagenes.filter((i) => i.clave.startsWith("dibujos/")).length === 2, 'copia incompleta');
+  comprobar(copia.progreso.length > 0 && copia.imagenes.length === 4 && copia.imagenes.filter((i) => i.clave.startsWith("dibujos/")).length === 2, 'copia incompleta');
   await p.click('[aria-label="Inicio"]');
 });
 

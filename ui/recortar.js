@@ -163,15 +163,52 @@ export function pareceFotoDePapel(canvas) {
   return sinColor / n > 0.65 && brillo > 100 && brillo < 236;
 }
 
-/** Recorte automático, sin pantalla: el cuadrado central de la foto, a TAM_SALIDA (para subir varias a la vez). */
+/**
+ * Recorte automático, sin pantalla (para subir varias a la vez), a TAM_SALIDA × TAM_SALIDA:
+ *  - imagen con fondo transparente (un personaje, un objeto recortado): se ajusta entera a un cuadrado, sin cortar nada;
+ *  - foto normal: el cuadrado central.
+ */
 export async function recorteCentrado(archivo) {
   const bmp = await createImageBitmap(archivo);
-  const lado = Math.min(bmp.width, bmp.height);
   const c = document.createElement('canvas');
   c.width = c.height = TAM_SALIDA;
   const g = c.getContext('2d');
   g.imageSmoothingQuality = 'high';
-  g.drawImage(bmp, (bmp.width - lado) / 2, (bmp.height - lado) / 2, lado, lado, 0, 0, TAM_SALIDA, TAM_SALIDA);
+  // ¿Tiene transparencia? Se mira en una copia pequeña.
+  const m = document.createElement('canvas');
+  m.width = m.height = 48;
+  const gm = m.getContext('2d', { willReadFrequently: true });
+  gm.drawImage(bmp, 0, 0, 48, 48);
+  const d = gm.getImageData(0, 0, 48, 48).data;
+  let transparentes = 0;
+  for (let i = 3; i < d.length; i += 4) if (d[i] < 200) transparentes++;
+  if (transparentes > 48 * 48 * 0.08) {
+    // Recortar los bordes vacíos y centrar entero.
+    const t = document.createElement('canvas');
+    t.width = bmp.width;
+    t.height = bmp.height;
+    const gt = t.getContext('2d', { willReadFrequently: true });
+    gt.drawImage(bmp, 0, 0);
+    const px = gt.getImageData(0, 0, t.width, t.height).data;
+    let [x0, y0, x1, y1] = [t.width, t.height, -1, -1];
+    for (let y = 0; y < t.height; y += 2) {
+      for (let x = 0; x < t.width; x += 2) {
+        if (px[(y * t.width + x) * 4 + 3] > 20) {
+          if (x < x0) x0 = x;
+          if (x > x1) x1 = x;
+          if (y < y0) y0 = y;
+          if (y > y1) y1 = y;
+        }
+      }
+    }
+    if (x1 < 0) [x0, y0, x1, y1] = [0, 0, t.width - 1, t.height - 1];
+    const [w, h] = [x1 - x0 + 2, y1 - y0 + 2];
+    const k = (TAM_SALIDA * 0.94) / Math.max(w, h);
+    g.drawImage(bmp, x0, y0, w, h, (TAM_SALIDA - w * k) / 2, (TAM_SALIDA - h * k) / 2, w * k, h * k);
+  } else {
+    const lado = Math.min(bmp.width, bmp.height);
+    g.drawImage(bmp, (bmp.width - lado) / 2, (bmp.height - lado) / 2, lado, lado, 0, 0, TAM_SALIDA, TAM_SALIDA);
+  }
   bmp.close?.();
   return aBlob(c);
 }

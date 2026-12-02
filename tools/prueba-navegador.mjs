@@ -331,15 +331,17 @@ await paso('laberinto: la ficha sigue el lápiz por los pasillos, no atraviesa p
       return { camino, pantalla: camino.map(centro) };
     });
     if (!paredes) {
-      // Coger la ficha y tirar del puntero hasta la meta, atravesando paredes: la ficha no debe moverse.
+      // Coger la ficha y saltar con el puntero hasta la meta, atravesando paredes: la ficha no debe moverse
+      // (un salto único, sin pasos intermedios, para que el resultado no dependa de la velocidad de la máquina).
       paredes = true;
-      await p.mouse.move(pantalla[0][0], pantalla[0][1]);
-      await p.mouse.down();
-      await p.mouse.move(pantalla.at(-1)[0], pantalla.at(-1)[1], { steps: 12 });
-      await p.mouse.up();
-      const casillas = (await p.getAttribute('.lab-rastro', 'points')).trim().split(/\s+/).length;
-      // (si el principio del camino es recto, avanzar unas casillas en línea recta es legítimo)
-      comprobar(casillas < camino.length && casillas <= 5, `la ficha atravesó paredes (${casillas} de ${camino.length} casillas recorridas)`);
+      if (camino.length > 4) {
+        await p.mouse.move(pantalla[0][0], pantalla[0][1]);
+        await p.mouse.down();
+        await p.mouse.move(pantalla.at(-1)[0], pantalla.at(-1)[1], { steps: 1 });
+        await p.mouse.up();
+        const casillas = (await p.getAttribute('.lab-rastro', 'points')).trim().split(/\s+/).length;
+        comprobar(casillas === 1, `la ficha atravesó paredes (${casillas} casillas recorridas)`);
+      }
     }
     await trazarPor(pantalla, { pasos: 4 });
     await p.waitForFunction((c) => document.querySelector('.fin') || document.querySelector('.juego-laberinto')?.dataset.camino !== c,

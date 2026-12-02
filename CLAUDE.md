@@ -76,7 +76,8 @@ content/<curso>/<asignatura>.json  contenido (formato en README.md)
 content/comun.json               frases comunes (felicitaciones, «casi»…)
 games/indice.js                  interfaz común de los juegos y registro
 games/<juego>.js                 un juego (elegir, globos, contar, memoria, clasificar, trazar, laberinto,
-                                 unir-puntos, palabras, colorear, construir, serie, sombras, ruta = hechos)
+                                 unir-puntos, palabras, colorear, construir, serie, sombras, ruta, ordenar, intruso, calcular,
+                                 silabas, lugar = hechos)
 core/                            lógica sin interfaz: db, progreso, repaso, planificador, audio,
                                  sonidos, ajustes, avatar, tienda, imagenes, copia, frases, contenido,
                                  dificultad (opciones adaptativas), tiempo (límite diario),
@@ -84,7 +85,7 @@ core/                            lógica sin interfaz: db, progreso, repaso, pla
                                  (nombres de los números y de las letras), geometria (seguir trazos),
                                  coleccion (pegatinas del álbum), emoji (códigos de emoji)
 ui/                              pantallas: inicio (= mapa de aventura), album, taller, pintar, colorear + laminas,
-                                 bloques, ilustraciones, mascota, sesion, avatar, crear-avatar, familia, imagenes, recortar, dormir, prueba, visual, dom,
+                                 bloques, ilustraciones, mascota, fondos (fondos temáticos por asignatura), sesion, avatar, crear-avatar, familia, imagenes, recortar, dormir, prueba, visual, dom,
                                  efectos (animaciones), lapiz (dedo/S Pen y palma), arrastrar (arrastre común)
 tools/                           comprobar, pruebas, prueba-navegador, preparar-publicacion, listar-frases
 ```
@@ -218,6 +219,11 @@ Fase 3 (juegos):
 - [ ] Trazar **letras y números** con el orden de su clase (el motor ya existe; faltan los `trazos` y las fotos).
 - [x] **Pintar** (taller: libre con S Pen y sellos; colorear láminas) y juego **colorear**; **construir** (torres, copiar, libre).
 - [x] **Lógica** (asignatura `logica`): **serie** (patrones), **sombras** y **ruta** (flechas, primeros pasos de programación).
+- [x] **Explicación animada con voz al segundo fallo** en los juegos de lógica y de cálculo (patrón, solución, conteo): regla para todo juego nuevo de razonamiento.
+- [x] **Fondos temáticos** por asignatura (`ui/fondos.js`, SVG propios). Una asignatura activa nueva necesita su tema (hay prueba).
+- [x] Sumas y restas con material (`calculo`), sílabas, lugar (nociones espaciales activa), ordenar por tamaño, intruso.
+- [ ] Pendientes de la lista aprobada: diferencias y búsqueda en escenas, Simon, memoria para dos, mitades (simetría), laberinto con llaves,
+      matrices, sudoku de animales, balanza, vestir según la pista, rutinas, emociones/cuentos, escenas con pegatinas, misiones en casa.
 - [ ] Memoria para dos.
 - [ ] Cocina y salón de belleza como escenarios; secuencias y patrones; palmear sílabas; nociones espaciales arrastrando.
 

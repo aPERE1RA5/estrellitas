@@ -157,7 +157,7 @@ const asignaturas = await p.$$eval('.baldosa:not(.repaso)', (bs) => bs.map((b) =
 await paso(`hay asignaturas en el inicio (${asignaturas.join(', ')})`, async () => comprobar(asignaturas.length > 0, 'ninguna'));
 
 // Lo que aparece al empezar cualquiera de los juegos (para comprobar que arrancan sin tener que jugarlos).
-const RAIZ_JUEGO = '.opcion, .juego-contar, .tablero, .juego-trazar, .juego-laberinto, .juego-puntos, .juego-clasificar, .juego-palabras, .juego-globos, .juego-colorear, .juego-construir, .juego-serie, .juego-sombras, .juego-ruta';
+const RAIZ_JUEGO = '.opcion, .juego-contar, .tablero, .juego-trazar, .juego-laberinto, .juego-puntos, .juego-clasificar, .juego-palabras, .juego-globos, .juego-colorear, .juego-construir, .juego-serie, .juego-sombras, .juego-ruta, .juego-calcular, .juego-silabas, .juego-lugar, .juego-ordenar, .juego-intruso';
 
 for (const nombre of asignaturas) {
   await paso(`«${nombre}» abre y arranca su primer juego`, async () => {
@@ -403,7 +403,7 @@ await paso('clasificar: un dibujo a la caja equivocada vuelve a la mesa y todos 
 });
 
 await paso('palabras: una letra equivocada vuelve, y arrastrando o tocando se forma la palabra', async () => {
-  await p.click('[aria-label="Primeras palabras"]'); // solo tiene un juego: empieza solo
+  await abrirJuego('Primeras palabras', 'palabras'); // ahora tiene dos juegos: palabras y sílabas
   for (let q = 0; ; q++) {
     await p.waitForSelector('.hueco-letra:not(.lleno), .fin', { timeout: 15000 });
     if (await p.$('.fin')) break;
@@ -606,6 +606,8 @@ await paso('taller: pintar con el lápiz y guardar, colorear una lámina y const
 
 await paso('serie: una pieza equivocada no se queda en el hueco, la buena sí, y se completa', async () => {
   await abrirJuego('Lógica', 'serie');
+  comprobar((await p.evaluate(() => document.body.dataset.fondo)) === 'logica', 'la asignatura debería tener su fondo temático');
+  comprobar((await p.evaluate(() => getComputedStyle(document.body).backgroundImage)).includes('data:image/svg'), 'el fondo no se aplicó');
   let fallado = false;
   while (!(await p.$('.fin'))) {
     await p.waitForSelector('.fin, .hueco-serie:not(.lleno)', { timeout: 15000 });
@@ -618,6 +620,10 @@ await paso('serie: una pieza equivocada no se queda en el hueco, la buena sí, y
         if (mala) {
           await mala.click();
           comprobar(!(await p.$('.hueco-serie.lleno')), 'una pieza equivocada se quedó en el hueco');
+          await mala.click(); // segundo fallo: se enseña el patrón (cada vuelta se ilumina y el hueco muestra lo que toca)
+          await p.waitForSelector('.hueco-serie .fantasma', { timeout: 10000 });
+          await p.waitForTimeout(150);
+          comprobar((await p.$$('.celda-serie.resalta')).length === 0, 'la explicación no limpió el resaltado');
         }
       }
       await p.click(`.ficha-serie[data-elemento="${esperado}"]`);
@@ -649,6 +655,10 @@ await paso('sombras: un dibujo en otra sombra vuelve a la mesa y todos acaban en
     if (!fallado) {
       comprobar((await p.locator('.juego-sombras .pieza:not(.colocada)').count()) === antes, 'un dibujo se quedó en una sombra equivocada');
       fallado = true;
+      // Segundo fallo con el mismo dibujo: se explica y su sombra late.
+      await trazarPor([[b.x + b.width / 2, b.y + b.height / 2], [sombra.x + sombra.width / 2, sombra.y + sombra.height / 2]], { pasos: 8 });
+      await p.waitForSelector(`.sombra[data-sombra="${dueno}"].pista`, { timeout: 5000 });
+      await p.waitForTimeout(400);
     }
   }
   await p.waitForSelector('.estrella-fin');
@@ -671,12 +681,158 @@ await paso('ruta: sin flechas no pasa nada, a medias vuelve al inicio sin borrar
       await p.waitForSelector('.juego-ruta:not(.corriendo)', { timeout: 10000 });
       comprobar((await p.$$('.paso-ruta.con-flecha')).length === 1, 'tras no llegar, la fila debería quedarse como estaba');
       comprobar(!(await p.$('.fin')), 'con un solo paso no debería terminar');
-      for (const letra of sol.slice(1)) await p.click(`.flecha-ruta[data-dir="${letra}"]`);
+      await p.click('.ir-ruta'); // segundo fallo: se enseña la solución y se vacía la fila
+      await p.waitForSelector('.tablero-ruta.con-guia', { timeout: 20000 });
+      await p.waitForSelector('.juego-ruta:not(.corriendo)', { timeout: 10000 });
+      comprobar((await p.$$('.paso-ruta.con-flecha')).length === 0, 'tras la demostración la fila debería estar vacía');
+      for (const letra of sol) await p.click(`.flecha-ruta[data-dir="${letra}"]`);
     } else {
       for (const letra of sol) await p.click(`.flecha-ruta[data-dir="${letra}"]`);
     }
     await p.click('.ir-ruta');
     await p.waitForFunction((m) => document.querySelector('.fin') || document.querySelector('.juego-ruta')?.dataset.mapa !== m, mapa, { timeout: 20000 });
+  }
+  await p.waitForSelector('.estrella-fin');
+  await p.click('[aria-label="Inicio"]');
+});
+
+/** Espera a que cambie la ronda (el nodo viejo desaparece) o acabe la sesión. */
+const siguienteRonda = (h) => p.waitForFunction((n) => document.querySelector('.fin') || !n.isConnected, h, { timeout: 25000 });
+
+await paso('calcular: dos fallos enseñan la solución contando, y luego se acierta (sumar, restar y comparar)', async () => {
+  await abrirJuego('Sumas y restas', 'calcular');
+  comprobar((await p.evaluate(() => document.body.dataset.fondo)) === 'calculo', 'sin fondo temático de cálculo');
+  let fallado = false;
+  const vistos = new Set();
+  while (!(await p.$('.fin'))) {
+    await p.waitForSelector('.fin, .juego-calcular', { timeout: 15000 });
+    if (await p.$('.fin')) break;
+    const h = await p.$('.juego-calcular');
+    const { op, correcta } = await h.evaluate((n) => ({ op: n.dataset.operacion, correcta: n.dataset.correcta }));
+    vistos.add(op);
+    const mala = async () => (op === '='
+      ? p.click(`.grupo-calc[data-monton="${correcta === 'a' ? 'b' : 'a'}"]`)
+      : p.click(`.numero-calc:not([data-valor="${correcta}"]) >> nth=0`));
+    if (!fallado) {
+      fallado = true;
+      await mala();
+      await mala(); // segundo fallo: se juntan/quitan/cuentan los dibujos en voz alta
+      await p.waitForSelector('.juego-calcular:not(.explicando)', { timeout: 20000 });
+      comprobar(!(await p.$('.fin')), 'tras explicar, aún falta que ella responda');
+    }
+    await (op === '=' ? p.click(`.grupo-calc[data-monton="${correcta}"]`) : p.click(`.numero-calc[data-valor="${correcta}"]`));
+    await siguienteRonda(h);
+  }
+  await p.waitForSelector('.estrella-fin');
+  await p.click('[aria-label="Inicio"]');
+});
+
+await paso('sílabas: palmadas de más no valen, dos fallos enseñan las sílabas, y con las justas se acierta', async () => {
+  await abrirJuego('Primeras palabras', 'silabas');
+  let fallado = false;
+  while (!(await p.$('.fin'))) {
+    await p.waitForSelector('.fin, .juego-silabas', { timeout: 15000 });
+    if (await p.$('.fin')) break;
+    const h = await p.$('.juego-silabas');
+    const total = Number(await h.getAttribute('data-silabas'));
+    if (!fallado) {
+      fallado = true;
+      for (let vez = 0; vez < 2; vez++) {
+        for (let k = 0; k <= total; k++) await p.click('.boton-palmada'); // una de más
+        await p.click('[aria-label="Ya está"]');
+        await p.waitForTimeout(100);
+      }
+      await p.waitForSelector('.juego-silabas:not(.explicando)', { timeout: 20000 });
+      comprobar(!(await p.$('.fin')), 'tras explicar, aún falta que ella palmee');
+    }
+    for (let k = 0; k < total; k++) await p.click('.boton-palmada');
+    comprobar(Number(await h.getAttribute('data-cuenta')) === total, 'la cuenta de palmadas no coincide');
+    await p.click('[aria-label="Ya está"]');
+    await siguienteRonda(h);
+  }
+  await p.waitForSelector('.estrella-fin');
+  await p.click('[aria-label="Inicio"]');
+});
+
+await paso('lugar: arrastrar el animal al sitio equivocado vuelve, al segundo fallo va solo, y se acierta en su sitio', async () => {
+  await abrirJuego('Nociones espaciales', 'lugar');
+  let fallado = false;
+  const arrastrarA = async (zona) => {
+    const pz = await (await p.$('.pieza-lugar:not(.puesta)')).boundingBox();
+    const sitio = await (await p.$(`.sitio-lugar[data-zona="${zona}"]`)).boundingBox();
+    await trazarPor([[pz.x + pz.width / 2, pz.y + pz.height / 2], [sitio.x + sitio.width / 2, sitio.y + sitio.height / 2]], { pasos: 8 });
+    await p.waitForTimeout(150);
+  };
+  while (!(await p.$('.fin'))) {
+    await p.waitForSelector('.fin, .juego-lugar', { timeout: 15000 });
+    if (await p.$('.fin')) break;
+    const h = await p.$('.juego-lugar');
+    const zona = await h.getAttribute('data-zona');
+    if (!fallado) {
+      fallado = true;
+      const otra = zona === 'abajo' ? 'arriba' : 'abajo';
+      await arrastrarA(otra);
+      comprobar(!(await p.$(`.sitio-lugar[data-zona="${otra}"] .pieza-lugar`)), 'el animal se quedó en el sitio equivocado');
+      await arrastrarA(otra); // segundo fallo: va solo a su sitio y la ronda se da por vista
+      await siguienteRonda(h);
+      continue;
+    }
+    await arrastrarA(zona);
+    await siguienteRonda(h);
+  }
+  await p.waitForSelector('.estrella-fin');
+  await p.click('[aria-label="Inicio"]');
+});
+
+await paso('ordenar: un tamaño equivocado no se queda, dos fallos ordenan solos, y tocando en orden se completa', async () => {
+  await abrirJuego('Lógica', 'ordenar');
+  let fallado = false;
+  while (!(await p.$('.fin'))) {
+    await p.waitForSelector('.fin, .juego-ordenar', { timeout: 15000 });
+    if (await p.$('.fin')) break;
+    const h = await p.$('.juego-ordenar');
+    if (!fallado) {
+      fallado = true;
+      const libre = await p.$eval('.hueco-orden:not(.lleno)', (x) => x.dataset.rango);
+      for (let vez = 0; vez < 2; vez++) {
+        const pieza = await p.$(`.pieza-orden:not(.puesta):not([data-rango="${libre}"])`);
+        const b = await pieza.boundingBox();
+        const hueco = await (await p.$('.hueco-orden:not(.lleno)')).boundingBox();
+        await trazarPor([[b.x + b.width / 2, b.y + b.height / 2], [hueco.x + hueco.width / 2, hueco.y + hueco.height / 2]], { pasos: 8 });
+        await p.waitForTimeout(150);
+        if (vez === 0) comprobar((await p.$$('.hueco-orden.lleno')).length === 0, 'un tamaño equivocado se quedó en el hueco');
+      }
+      await siguienteRonda(h); // tras el segundo fallo se colocan solos y se pasa a la siguiente
+      continue;
+    }
+    while (await p.$('.hueco-orden:not(.lleno)')) {
+      const rango = await p.$eval('.hueco-orden:not(.lleno)', (x) => x.dataset.rango);
+      await p.click(`.pieza-orden:not(.puesta)[data-rango="${rango}"]`);
+      await p.waitForTimeout(60);
+    }
+    await siguienteRonda(h);
+  }
+  await p.waitForSelector('.estrella-fin');
+  await p.click('[aria-label="Inicio"]');
+});
+
+await paso('intruso: tocar uno de los que van juntos avisa, el segundo fallo explica, y tocar el que sobra acierta', async () => {
+  await abrirJuego('Lógica', 'intruso');
+  let fallado = false;
+  while (!(await p.$('.fin'))) {
+    await p.waitForSelector('.fin, .juego-intruso', { timeout: 15000 });
+    if (await p.$('.fin')) break;
+    const h = await p.$('.juego-intruso');
+    if (!fallado) {
+      fallado = true;
+      await p.click('.celda-intruso:not([data-intruso]) >> nth=0');
+      await p.click('.celda-intruso:not([data-intruso]) >> nth=1');
+      await p.waitForSelector('.juego-intruso:not(.explicando)', { timeout: 20000 });
+      comprobar((await p.$$('.celda-intruso.juntos')).length >= 3, 'la explicación debería rodear a los que van juntos');
+      comprobar(!(await p.$('.fin')), 'tras explicar, aún falta que ella toque el que sobra');
+    }
+    await p.click('.celda-intruso[data-intruso]');
+    await siguienteRonda(h);
   }
   await p.waitForSelector('.estrella-fin');
   await p.click('[aria-label="Inicio"]');

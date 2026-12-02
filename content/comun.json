@@ -60,5 +60,22 @@
   "serieCasi": "Mira bien la serie. ¡Prueba otra vez!",
   "sombrasCasi": "Esa no es su sombra. ¡Prueba otra!",
   "rutaCasi": "Casi. ¡Vamos a probar otro camino!",
-  "rutaVacio": "Pon primero las flechas."
+  "rutaVacio": "Pon primero las flechas.",
+  "serieMira": "Mira cómo se repite.",
+  "serieAqui": "Aquí tiene que ir este.",
+  "sombrasMira": "Mira: tienen la misma forma.",
+  "rutaMira": "Mira cómo llega la princesa.",
+  "calcularCasi": "Casi. ¡Vamos a contarlos!",
+  "calcularCasiMas": "Casi. ¡Mira bien los dos montones!",
+  "calcularJuntar": "Vamos a juntarlos.",
+  "calcularContar": "Vamos a contar los dos.",
+  "silabasIntro": "¡Palmea las sílabas!",
+  "silabasCasi": "Casi. ¡Vamos a escucharla despacito!",
+  "silabasTiene": "Tiene",
+  "lugarCasi": "Ahí no. ¡Prueba en otro sitio!",
+  "lugarMira": "Mira dónde va.",
+  "ordenarCasi": "Ese no va ahí. ¡Prueba otro!",
+  "ordenarMira": "Mira cómo se ordenan.",
+  "intrusoCasi": "Ese sí va con los demás. ¡Busca el que sobra!",
+  "intrusoMira": "Mira: todos son iguales menos este."
 }

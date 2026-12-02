@@ -106,12 +106,14 @@ function ronda(ctx, item) {
 
   return new Promise((resolver) => {
     let fallos = 0;
+    let explicando = false;
     senal.addEventListener('abort', () => resolver(null), { once: true });
     const siguienteHueco = () => huecos.find((h) => !h.classList.contains('lleno'));
 
     function poner(ficha, hueco) {
       hueco.classList.add('lleno');
       hueco.classList.remove('pista');
+      hueco.querySelector('.fantasma')?.remove();
       hueco.replaceChildren(crearVisual({ tipo: 'emoji', valor: ficha.dataset.elemento }));
       fichas.forEach((f) => f.classList.remove('pista'));
       ctx.sonar('toque');
@@ -123,17 +125,46 @@ function ronda(ctx, item) {
       fallos++;
       ctx.sonar('casi');
       animar(ficha, 'casi');
-      if (fallos >= 2) {
-        const hueco = siguienteHueco();
-        hueco?.classList.add('pista');
-        fichas.filter((f) => f.dataset.elemento === hueco?.dataset.esperado).forEach((f) => f.classList.add('pista'));
+      if (fallos === 2) {
+        explicar();
+      } else if (fallos > 2) {
+        marcarPista();
         ctx.decir(azar(comun.pista));
       } else {
         ctx.decir(comun.serieCasi);
       }
     }
 
+    function marcarPista() {
+      const hueco = siguienteHueco();
+      hueco?.classList.add('pista');
+      fichas.filter((f) => f.dataset.elemento === hueco?.dataset.esperado).forEach((f) => f.classList.add('pista'));
+    }
+
+    // Tras el segundo fallo se enseña el patrón: cada vuelta de la serie se ilumina una tras otra y el hueco
+    // muestra, en transparente, lo que le toca. Después ella lo coloca.
+    async function explicar() {
+      explicando = true;
+      await ctx.decir(comun.serieMira);
+      const n = patron.length;
+      for (let u = 0; u * n < secuencia.length && !senal.aborted; u++) {
+        celdas.forEach((c) => c.classList.remove('resalta'));
+        celdas.slice(u * n, u * n + n).forEach((c) => c.classList.add('resalta'));
+        ctx.sonar('toque');
+        await esperar(800, senal);
+      }
+      celdas.forEach((c) => c.classList.remove('resalta'));
+      const hueco = siguienteHueco();
+      if (hueco && !senal.aborted) {
+        hueco.append(el('span.fantasma', crearVisual({ tipo: 'emoji', valor: hueco.dataset.esperado })));
+        marcarPista();
+        await ctx.decir(comun.serieAqui);
+      }
+      explicando = false;
+    }
+
     function colocar(ficha, hueco) {
+      if (explicando) return;
       if (ficha.dataset.elemento === hueco.dataset.esperado) poner(ficha, hueco);
       else equivocar(ficha);
     }

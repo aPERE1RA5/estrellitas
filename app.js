@@ -27,6 +27,7 @@ import { pantallaDormir } from './ui/dormir.js';
 import { iniciarModoPrueba } from './ui/prueba.js';
 import { destello } from './ui/efectos.js';
 import { iniciarIlustraciones } from './ui/ilustraciones.js';
+import { aplicarFondo } from './ui/fondos.js';
 import { cargarTiempo, iniciarContador, agotado } from './core/tiempo.js';
 
 const raiz = document.getElementById('app');
@@ -91,6 +92,7 @@ function cursoActual() {
 
 async function irInicio() {
   callar();
+  aplicarFondo('base');
   if (agotado()) return irDormir();
   const curso = cursoActual();
   // En el mapa, las asignaturas de su curso. El repaso ✨ mezcla todas las ya vistas.
@@ -110,6 +112,7 @@ async function irInicio() {
 
 function irAlbum(pagina) {
   callar();
+  aplicarFondo('base');
   sonar('toque');
   pantallaAlbum(raiz, { comun, volver: irInicio, pagina });
 }
@@ -117,6 +120,7 @@ function irAlbum(pagina) {
 function irTaller() {
   if (agotado()) return irInicio();
   callar();
+  aplicarFondo('base');
   sonar('toque');
   pantallaTaller(raiz, { comun, volver: irInicio, alGuardar: () => irAlbum('cuadros') });
 }
@@ -132,6 +136,7 @@ async function irDormir() {
 
 function irFamilia() {
   callar();
+  aplicarFondo('base');
   pantallaFamilia(raiz, {
     asignaturas,
     cursos,
@@ -146,6 +151,7 @@ function irFamilia() {
 function abrirAsignatura(asignatura) {
   if (agotado()) return irInicio();
   sonar('toque');
+  aplicarFondo(asignatura.id); // cada asignatura tiene su fondo (letras, números, formas…)
   const juegos = juegosDe(asignatura);
   if (juegos.length === 1) return sesionAsignatura(asignatura, juegos[0].id);
   pantallaElegirJuego(raiz, {
@@ -190,7 +196,7 @@ async function jugarSesion(opciones, otraVez) {
     precio: p.precio,
     saldo: p.saldo,
     puedeCanjear: p.puedeCanjear,
-    canjear: () => pantallaAvatar(raiz, { comun, volver: irInicio, preseleccion: { capa: p.capa, id: p.id } }),
+    canjear: () => { aplicarFondo('base'); pantallaAvatar(raiz, { comun, volver: irInicio, preseleccion: { capa: p.capa, id: p.id } }); },
   };
   pantallaFin(raiz, {
     ganadas,

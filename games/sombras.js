@@ -10,6 +10,7 @@
 import { el, boton, esperar, azar, barajar, animar } from '../ui/dom.js';
 import { crearVisual } from '../ui/visual.js';
 import { arrastrable, dentroDe } from '../ui/arrastrar.js';
+import { hayEfectos, mover } from '../ui/efectos.js';
 import { trocear } from './clasificar.js';
 
 const DECIR = 'Pon cada uno en su sombra.';
@@ -85,6 +86,7 @@ function ronda(ctx, grupo) {
     const fallos = new Map();
     const confusiones = new Map();
     let colocadas = 0;
+    let explicando = false;
     senal.addEventListener('abort', () => resolver(null), { once: true });
 
     function colocar(pieza, sombra) {
@@ -103,7 +105,9 @@ function ronda(ctx, grupo) {
       confusiones.set(id, new Set([...(confusiones.get(id) || []), sombra.item.id]));
       ctx.sonar('casi');
       animar(pieza.nodo, 'casi');
-      if (fallos.get(id) >= 2) {
+      if (fallos.get(id) === 2) {
+        explicar(pieza, sombras.find((s) => s.item.id === id));
+      } else if (fallos.get(id) > 2) {
         sombras.find((s) => s.item.id === id).nodo.classList.add('pista');
         ctx.decir(azar(comun.pista));
       } else {
@@ -111,10 +115,34 @@ function ronda(ctx, grupo) {
       }
     }
 
+    // Tras el segundo fallo con un dibujo: una copia suya vuela hasta su sombra y se ve que encaja («tienen la misma forma»).
+    async function explicar(pieza, sombra) {
+      explicando = true;
+      pieza.nodo.classList.add('pista');
+      sombra.nodo.classList.add('pista');
+      const hablado = ctx.decir(comun.sombrasMira);
+      if (hayEfectos()) {
+        const a = pieza.nodo.getBoundingClientRect();
+        const b = sombra.nodo.querySelector('.silueta').getBoundingClientRect();
+        const vuelo = el('div.vuelo', crearVisual({ tipo: 'emoji', valor: pieza.item.emoji }));
+        Object.assign(vuelo.style, { left: `${a.left}px`, top: `${a.top}px`, width: `${a.width}px`, height: `${a.height}px` });
+        document.body.append(vuelo);
+        await esperar(350, senal);
+        mover(vuelo, [{ translate: '0 0' }, { translate: `${b.left + b.width / 2 - a.left - a.width / 2}px ${b.top + b.height / 2 - a.top - a.height / 2}px` }],
+          { duration: 1100, fill: 'forwards' });
+        await esperar(1200, senal);
+        vuelo.remove();
+      }
+      await hablado;
+      pieza.nodo.classList.remove('pista');
+      explicando = false;
+    }
+
     for (const pieza of piezas) {
       arrastrable(pieza.nodo, {
         puede: () => !pieza.nodo.classList.contains('colocada'),
         alSoltar: (ev, { movido }) => {
+          if (explicando) return;
           if (!movido) return ctx.decir(pieza.item.decir, { idioma: asignatura.idioma });
           const sombra = sombras.find((s) => !s.nodo.classList.contains('completa') && dentroDe(ev, s.nodo, 12));
           if (!sombra) return;

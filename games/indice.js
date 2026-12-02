@@ -41,8 +41,13 @@ import construir from './construir.js';
 import serie from './serie.js';
 import sombras from './sombras.js';
 import ruta from './ruta.js';
+import calcular from './calcular.js';
+import silabas from './silabas.js';
+import lugar from './lugar.js';
+import ordenar from './ordenar.js';
+import intruso from './intruso.js';
 
-export const JUEGOS = [elegir, globos, contar, memoria, clasificar, trazar, laberinto, unirPuntos, palabras, colorear, construir, serie, sombras, ruta];
+export const JUEGOS = [elegir, globos, contar, memoria, clasificar, trazar, laberinto, unirPuntos, palabras, colorear, construir, serie, sombras, ruta, calcular, silabas, lugar, ordenar, intruso];
 
 export const juegoPorId = (id) => JUEGOS.find((j) => j.id === id);
 

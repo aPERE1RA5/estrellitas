@@ -83,7 +83,7 @@ export default {
   },
 
   frases(asignatura) {
-    return [asignatura.ruta?.decir || DECIR];
+    return [asignatura.ruta?.decir || DECIR, 'arriba', 'abajo', 'izquierda', 'derecha'];
   },
 
   async jugar(ctx) {
@@ -173,6 +173,28 @@ function ronda(ctx, item) {
     pintarPrograma();
   }
 
+  // Tras el segundo fallo: la fila se vacía y se ve la solución completa: cada flecha aparece, se dice y la princesa da su
+  // paso. Al terminar vuelve al inicio, el camino queda punteado y ella lo repite con sus flechas.
+  async function demostrar() {
+    programa.length = 0;
+    pintarPrograma();
+    await ctx.decir(comun.rutaMira);
+    for (const letra of solucion) {
+      if (senal.aborted) return;
+      programa.push(letra);
+      pintarPrograma();
+      const paso = ctx.decir(DIRS[letra][3].toLowerCase());
+      ponerPersonaje(ejecutar(r, programa.join('')).pasos.at(-1));
+      await Promise.all([esperar(MS_PASO + 250, senal), paso]);
+    }
+    ctx.sonar('estrella');
+    await esperar(600, senal);
+    programa.length = 0;
+    pintarPrograma();
+    ponerPersonaje(r.salida);
+    tablero.classList.add('con-guia');
+  }
+
   return new Promise((resolver) => {
     senal.addEventListener('abort', () => resolver(null), { once: true });
 
@@ -204,7 +226,9 @@ function ronda(ctx, item) {
       animar(personaje, 'casi');
       await esperar(500, senal);
       ponerPersonaje(r.salida);
-      if (fallos >= 2) {
+      if (fallos === 2) {
+        await demostrar();
+      } else if (fallos > 2) {
         tablero.classList.add('con-guia');
         ctx.decir(azar(comun.pista));
       } else {

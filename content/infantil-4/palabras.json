@@ -1,254 +1,407 @@
 {
- "id": "palabras",
- "titulo": "Primeras palabras",
- "estado": "activa",
- "icono": {
-  "tipo": "emoji",
-  "valor": "🔤"
- },
- "color": "#ffd54f",
- "idioma": "es-ES",
- "juegos": [
-  "palabras"
- ],
- "presentacion": "¡Vamos a formar palabras!",
- "palabras": {
-  "distractores": 2
- },
- "items": [
-  {
-   "id": "sol",
-   "texto": "SOL",
-   "decir": "sol",
-   "emoji": "☀️"
+  "id": "palabras",
+  "titulo": "Primeras palabras",
+  "estado": "activa",
+  "icono": {
+    "tipo": "emoji",
+    "valor": "🔤"
   },
-  {
-   "id": "pan",
-   "texto": "PAN",
-   "decir": "pan",
-   "emoji": "🍞"
+  "color": "#ffd54f",
+  "idioma": "es-ES",
+  "juegos": [
+    "palabras",
+    "silabas"
+  ],
+  "presentacion": "¡Vamos a formar palabras!",
+  "palabras": {
+    "distractores": 2
   },
-  {
-   "id": "mar",
-   "texto": "MAR",
-   "decir": "mar",
-   "emoji": "🌊"
-  },
-  {
-   "id": "luz",
-   "texto": "LUZ",
-   "decir": "luz",
-   "emoji": "💡"
-  },
-  {
-   "id": "oso",
-   "texto": "OSO",
-   "decir": "oso",
-   "emoji": "🐻"
-  },
-  {
-   "id": "uva",
-   "texto": "UVA",
-   "decir": "uva",
-   "emoji": "🍇"
-  },
-  {
-   "id": "pie",
-   "texto": "PIE",
-   "decir": "pie",
-   "emoji": "🦶"
-  },
-  {
-   "id": "ojo",
-   "texto": "OJO",
-   "decir": "ojo",
-   "emoji": "👁️"
-  },
-  {
-   "id": "rey",
-   "texto": "REY",
-   "decir": "rey",
-   "emoji": "🤴"
-  },
-  {
-   "id": "ave",
-   "texto": "AVE",
-   "decir": "ave",
-   "emoji": "🐦"
-  },
-  {
-   "id": "luna",
-   "texto": "LUNA",
-   "decir": "luna",
-   "emoji": "🌙"
-  },
-  {
-   "id": "gato",
-   "texto": "GATO",
-   "decir": "gato",
-   "emoji": "🐱"
-  },
-  {
-   "id": "pato",
-   "texto": "PATO",
-   "decir": "pato",
-   "emoji": "🦆"
-  },
-  {
-   "id": "mono",
-   "texto": "MONO",
-   "decir": "mono",
-   "emoji": "🐒"
-  },
-  {
-   "id": "pera",
-   "texto": "PERA",
-   "decir": "pera",
-   "emoji": "🍐"
-  },
-  {
-   "id": "rana",
-   "texto": "RANA",
-   "decir": "rana",
-   "emoji": "🐸"
-  },
-  {
-   "id": "vaca",
-   "texto": "VACA",
-   "decir": "vaca",
-   "emoji": "🐄"
-  },
-  {
-   "id": "casa",
-   "texto": "CASA",
-   "decir": "casa",
-   "emoji": "🏠"
-  },
-  {
-   "id": "mano",
-   "texto": "MANO",
-   "decir": "mano",
-   "emoji": "✋"
-  },
-  {
-   "id": "nube",
-   "texto": "NUBE",
-   "decir": "nube",
-   "emoji": "☁️"
-  },
-  {
-   "id": "flor",
-   "texto": "FLOR",
-   "decir": "flor",
-   "emoji": "🌸"
-  },
-  {
-   "id": "tren",
-   "texto": "TREN",
-   "decir": "tren",
-   "emoji": "🚂"
-  },
-  {
-   "id": "pino",
-   "texto": "PINO",
-   "decir": "pino",
-   "emoji": "🌲"
-  },
-  {
-   "id": "coco",
-   "texto": "COCO",
-   "decir": "coco",
-   "emoji": "🥥"
-  },
-  {
-   "id": "rosa",
-   "texto": "ROSA",
-   "decir": "rosa",
-   "emoji": "🌹"
-  },
-  {
-   "id": "lobo",
-   "texto": "LOBO",
-   "decir": "lobo",
-   "emoji": "🐺"
-  },
-  {
-   "id": "hada",
-   "texto": "HADA",
-   "decir": "hada",
-   "emoji": "🧚"
-  },
-  {
-   "id": "tigre",
-   "texto": "TIGRE",
-   "decir": "tigre",
-   "emoji": "🐯"
-  },
-  {
-   "id": "cebra",
-   "texto": "CEBRA",
-   "decir": "cebra",
-   "emoji": "🦓"
-  },
-  {
-   "id": "mango",
-   "texto": "MANGO",
-   "decir": "mango",
-   "emoji": "🥭"
-  },
-  {
-   "id": "perro",
-   "texto": "PERRO",
-   "decir": "perro",
-   "emoji": "🐶"
-  },
-  {
-   "id": "plato",
-   "texto": "PLATO",
-   "decir": "plato",
-   "emoji": "🍽️"
-  },
-  {
-   "id": "reina",
-   "texto": "REINA",
-   "decir": "reina",
-   "emoji": "👸"
-  },
-  {
-   "id": "tarta",
-   "texto": "TARTA",
-   "decir": "tarta",
-   "emoji": "🍰"
-  },
-  {
-   "id": "fresa",
-   "texto": "FRESA",
-   "decir": "fresa",
-   "emoji": "🍓"
-  },
-  {
-   "id": "oreja",
-   "texto": "OREJA",
-   "decir": "oreja",
-   "emoji": "👂"
-  },
-  {
-   "id": "corona",
-   "texto": "CORONA",
-   "decir": "corona",
-   "emoji": "👑"
-  },
-  {
-   "id": "tomate",
-   "texto": "TOMATE",
-   "decir": "tomate",
-   "emoji": "🍅"
-  },
-  {
-   "id": "zapato",
-   "texto": "ZAPATO",
-   "decir": "zapato",
-   "emoji": "👞"
-  }
- ]
+  "items": [
+    {
+      "id": "sol",
+      "texto": "SOL",
+      "decir": "sol",
+      "emoji": "☀️",
+      "silabas": [
+        "sol"
+      ]
+    },
+    {
+      "id": "pan",
+      "texto": "PAN",
+      "decir": "pan",
+      "emoji": "🍞",
+      "silabas": [
+        "pan"
+      ]
+    },
+    {
+      "id": "mar",
+      "texto": "MAR",
+      "decir": "mar",
+      "emoji": "🌊",
+      "silabas": [
+        "mar"
+      ]
+    },
+    {
+      "id": "luz",
+      "texto": "LUZ",
+      "decir": "luz",
+      "emoji": "💡",
+      "silabas": [
+        "luz"
+      ]
+    },
+    {
+      "id": "oso",
+      "texto": "OSO",
+      "decir": "oso",
+      "emoji": "🐻",
+      "silabas": [
+        "o",
+        "so"
+      ]
+    },
+    {
+      "id": "uva",
+      "texto": "UVA",
+      "decir": "uva",
+      "emoji": "🍇",
+      "silabas": [
+        "u",
+        "va"
+      ]
+    },
+    {
+      "id": "pie",
+      "texto": "PIE",
+      "decir": "pie",
+      "emoji": "🦶",
+      "silabas": [
+        "pie"
+      ]
+    },
+    {
+      "id": "ojo",
+      "texto": "OJO",
+      "decir": "ojo",
+      "emoji": "👁️",
+      "silabas": [
+        "o",
+        "jo"
+      ]
+    },
+    {
+      "id": "rey",
+      "texto": "REY",
+      "decir": "rey",
+      "emoji": "🤴",
+      "silabas": [
+        "rey"
+      ]
+    },
+    {
+      "id": "ave",
+      "texto": "AVE",
+      "decir": "ave",
+      "emoji": "🐦",
+      "silabas": [
+        "a",
+        "ve"
+      ]
+    },
+    {
+      "id": "luna",
+      "texto": "LUNA",
+      "decir": "luna",
+      "emoji": "🌙",
+      "silabas": [
+        "lu",
+        "na"
+      ]
+    },
+    {
+      "id": "gato",
+      "texto": "GATO",
+      "decir": "gato",
+      "emoji": "🐱",
+      "silabas": [
+        "ga",
+        "to"
+      ]
+    },
+    {
+      "id": "pato",
+      "texto": "PATO",
+      "decir": "pato",
+      "emoji": "🦆",
+      "silabas": [
+        "pa",
+        "to"
+      ]
+    },
+    {
+      "id": "mono",
+      "texto": "MONO",
+      "decir": "mono",
+      "emoji": "🐒",
+      "silabas": [
+        "mo",
+        "no"
+      ]
+    },
+    {
+      "id": "pera",
+      "texto": "PERA",
+      "decir": "pera",
+      "emoji": "🍐",
+      "silabas": [
+        "pe",
+        "ra"
+      ]
+    },
+    {
+      "id": "rana",
+      "texto": "RANA",
+      "decir": "rana",
+      "emoji": "🐸",
+      "silabas": [
+        "ra",
+        "na"
+      ]
+    },
+    {
+      "id": "vaca",
+      "texto": "VACA",
+      "decir": "vaca",
+      "emoji": "🐄",
+      "silabas": [
+        "va",
+        "ca"
+      ]
+    },
+    {
+      "id": "casa",
+      "texto": "CASA",
+      "decir": "casa",
+      "emoji": "🏠",
+      "silabas": [
+        "ca",
+        "sa"
+      ]
+    },
+    {
+      "id": "mano",
+      "texto": "MANO",
+      "decir": "mano",
+      "emoji": "✋",
+      "silabas": [
+        "ma",
+        "no"
+      ]
+    },
+    {
+      "id": "nube",
+      "texto": "NUBE",
+      "decir": "nube",
+      "emoji": "☁️",
+      "silabas": [
+        "nu",
+        "be"
+      ]
+    },
+    {
+      "id": "flor",
+      "texto": "FLOR",
+      "decir": "flor",
+      "emoji": "🌸",
+      "silabas": [
+        "flor"
+      ]
+    },
+    {
+      "id": "tren",
+      "texto": "TREN",
+      "decir": "tren",
+      "emoji": "🚂",
+      "silabas": [
+        "tren"
+      ]
+    },
+    {
+      "id": "pino",
+      "texto": "PINO",
+      "decir": "pino",
+      "emoji": "🌲",
+      "silabas": [
+        "pi",
+        "no"
+      ]
+    },
+    {
+      "id": "coco",
+      "texto": "COCO",
+      "decir": "coco",
+      "emoji": "🥥",
+      "silabas": [
+        "co",
+        "co"
+      ]
+    },
+    {
+      "id": "rosa",
+      "texto": "ROSA",
+      "decir": "rosa",
+      "emoji": "🌹",
+      "silabas": [
+        "ro",
+        "sa"
+      ]
+    },
+    {
+      "id": "lobo",
+      "texto": "LOBO",
+      "decir": "lobo",
+      "emoji": "🐺",
+      "silabas": [
+        "lo",
+        "bo"
+      ]
+    },
+    {
+      "id": "hada",
+      "texto": "HADA",
+      "decir": "hada",
+      "emoji": "🧚",
+      "silabas": [
+        "ha",
+        "da"
+      ]
+    },
+    {
+      "id": "tigre",
+      "texto": "TIGRE",
+      "decir": "tigre",
+      "emoji": "🐯",
+      "silabas": [
+        "ti",
+        "gre"
+      ]
+    },
+    {
+      "id": "cebra",
+      "texto": "CEBRA",
+      "decir": "cebra",
+      "emoji": "🦓",
+      "silabas": [
+        "ce",
+        "bra"
+      ]
+    },
+    {
+      "id": "mango",
+      "texto": "MANGO",
+      "decir": "mango",
+      "emoji": "🥭",
+      "silabas": [
+        "man",
+        "go"
+      ]
+    },
+    {
+      "id": "perro",
+      "texto": "PERRO",
+      "decir": "perro",
+      "emoji": "🐶",
+      "silabas": [
+        "pe",
+        "rro"
+      ]
+    },
+    {
+      "id": "plato",
+      "texto": "PLATO",
+      "decir": "plato",
+      "emoji": "🍽️",
+      "silabas": [
+        "pla",
+        "to"
+      ]
+    },
+    {
+      "id": "reina",
+      "texto": "REINA",
+      "decir": "reina",
+      "emoji": "👸",
+      "silabas": [
+        "rei",
+        "na"
+      ]
+    },
+    {
+      "id": "tarta",
+      "texto": "TARTA",
+      "decir": "tarta",
+      "emoji": "🍰",
+      "silabas": [
+        "tar",
+        "ta"
+      ]
+    },
+    {
+      "id": "fresa",
+      "texto": "FRESA",
+      "decir": "fresa",
+      "emoji": "🍓",
+      "silabas": [
+        "fre",
+        "sa"
+      ]
+    },
+    {
+      "id": "oreja",
+      "texto": "OREJA",
+      "decir": "oreja",
+      "emoji": "👂",
+      "silabas": [
+        "o",
+        "re",
+        "ja"
+      ]
+    },
+    {
+      "id": "corona",
+      "texto": "CORONA",
+      "decir": "corona",
+      "emoji": "👑",
+      "silabas": [
+        "co",
+        "ro",
+        "na"
+      ]
+    },
+    {
+      "id": "tomate",
+      "texto": "TOMATE",
+      "decir": "tomate",
+      "emoji": "🍅",
+      "silabas": [
+        "to",
+        "ma",
+        "te"
+      ]
+    },
+    {
+      "id": "zapato",
+      "texto": "ZAPATO",
+      "decir": "zapato",
+      "emoji": "👞",
+      "silabas": [
+        "za",
+        "pa",
+        "to"
+      ]
+    }
+  ]
 }

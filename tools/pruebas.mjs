@@ -23,7 +23,13 @@ import construir from '../games/construir.js';
 import serie, { serieDe, letrasDe } from '../games/serie.js';
 import sombras from '../games/sombras.js';
 import ruta, { rutaMasCorta, ejecutar } from '../games/ruta.js';
+import calcular, { fraseCalculo, resultado } from '../games/calcular.js';
+import silabas from '../games/silabas.js';
+import lugar from '../games/lugar.js';
+import ordenar from '../games/ordenar.js';
+import intruso from '../games/intruso.js';
 import { LAMINAS, partesConNombreUnico } from '../ui/laminas.js';
+import { svgDeTema, hayFondo } from '../ui/fondos.js';
 import { planAsignatura } from '../core/planificador.js';
 import { segundosRestantes, hoy } from '../core/tiempo.js';
 import { leerJSON } from './comun.mjs';
@@ -369,6 +375,48 @@ await prueba('lógica: series bien formadas, sombras válidas y rutas con soluci
   assert.equal(ejecutar(mapa, 'AD').llega, false, 'quedarse a medias no es llegar');
   assert.equal(rutaMasCorta({ ...mapa, obstaculos: [[1, 0], [1, 1], [1, 2]] }), null, 'sin solución');
   assert.ok(!ruta.admiteItems(lg, [{ id: 'x', ruta: { cols: 3, filas: 3, salida: [0, 0], meta: [0, 0] } }]), 'salida y meta en el mismo sitio');
+});
+
+await prueba('fondos temáticos: cada asignatura activa tiene su fondo y es un SVG válido y ligero', async () => {
+  const { asignaturas } = await (await import('./comun.mjs')).cargarContenido();
+  for (const a of asignaturas.filter((x) => x.estado === 'activa')) assert.ok(hayFondo(a.id), `${a.id} no tiene fondo temático`);
+  for (const n of ['vocales', 'letras', 'numeros', 'formas-colores', 'trazos', 'palabras', 'logica', 'repaso', 'fin', 'reino']) {
+    const svg = svgDeTema(n);
+    assert.ok(svg.startsWith('<svg') && svg.endsWith('</svg>') && svg.length < 9000, `${n}: ${svg.length} bytes`);
+    assert.ok(!/NaN|undefined/.test(svg), `${n}: valores raros`);
+  }
+  assert.equal(svgDeTema('base'), null);
+});
+
+await prueba('cálculo, sílabas, lugar, ordenar e intruso: contenido válido y frases correctas', async () => {
+  const [ca, pa, ne, lg] = await Promise.all(['calculo', 'palabras', 'nociones-espaciales', 'logica'].map((n) => leerJSON(`content/infantil-4/${n}.json`)));
+  // Cálculo
+  assert.ok(calcular.admite(ca));
+  assert.equal(calcular.itemsValidos(ca).length, ca.items.length, 'todos los cálculos deben ser válidos');
+  assert.ok(calcular.itemsValidos(ca, { opciones: 2 }).length >= 3, 'el nivel más bajo necesita 3 cálculos (hasta 3)');
+  assert.equal(fraseCalculo({ op: '+', a: 2, b: 1 }), 'Hay dos y uno más. ¿Cuántos hay en total?');
+  assert.equal(fraseCalculo({ op: '-', a: 4, b: 1 }), 'Hay cuatro y se comen uno. ¿Cuántos quedan?');
+  assert.equal(resultado({ op: '+', a: 3, b: 2 }), 5);
+  assert.equal(resultado({ op: '-', a: 5, b: 2 }), 3);
+  assert.ok(!calcular.admiteItems(ca, [{ id: 'x', calculo: { op: '-', a: 2, b: 3 } }]), 'resta con resultado negativo');
+  assert.ok(!calcular.admiteItems(ca, [{ id: 'x', calculo: { op: '=', a: 3, b: 3 } }]), 'comparar dos montones iguales');
+  assert.ok(calcular.frases(ca).includes('¿Dónde hay más?'));
+  // Sílabas: juntas dan la palabra.
+  assert.ok(silabas.admite(pa));
+  for (const it of pa.items) assert.equal(it.silabas.join(''), it.texto.toLowerCase(), `${it.id}: sus sílabas no forman la palabra`);
+  assert.ok(silabas.itemsValidos(pa, { opciones: 2 }).length >= 5, 'nivel bajo: 5 palabras de 1 o 2 sílabas');
+  assert.ok(silabas.itemsValidos(pa, { opciones: 2 }).every((it) => it.silabas.length <= 2));
+  // Lugar
+  assert.ok(lugar.admite(ne) && lugar.itemsValidos(ne).length >= 5);
+  assert.ok(lugar.frases(ne).includes('Pon el gato encima de la caja.'));
+  assert.ok(lugar.itemsValidos(ne, { opciones: 2 }).length >= 3, 'nivel bajo: arriba, abajo y dentro');
+  // Ordenar e intruso
+  assert.ok(ordenar.admite(lg) && ordenar.itemsValidos(lg, { opciones: 2 }).length >= 1);
+  assert.ok(intruso.admite(lg) && intruso.itemsValidos(lg).length >= 3);
+  assert.ok(intruso.frases(lg).includes('Todos son animales.'));
+  for (const g of lg.intruso.grupos) assert.equal(new Set(g.elementos).size, g.elementos.length, `${g.id}: elementos repetidos`);
+  const todos = lg.intruso.grupos.flatMap((g) => g.elementos);
+  assert.equal(new Set(todos).size, todos.length, 'un dibujo no puede estar en dos grupos (el intruso sería ambiguo)');
 });
 
 console.log(`\n${ok} pruebas correctas.`);

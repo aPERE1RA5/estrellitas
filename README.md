@@ -20,7 +20,7 @@ una tablet. Es una PWA: se instala como una app y funciona sin conexión.
    **repaso inteligente**; al final, 🖍️ el **taller** (pintar, colorear y construir libremente). Arriba, 📖 su **álbum**.
    Si la asignatura tiene varios juegos, elige uno con iconos grandes (👆 elegir, 🎈 globos, 🧺 contar, 🃏 memoria,
    📦 clasificar, ✏️ trazar, 🌀 laberinto, 🔢 unir puntos, 🔤 palabras, 🖍️ colorear, 🧱 construir,
-   🔁 serie, 🌓 sombras, 🧭 ruta).
+   🔁 serie, 🌓 sombras, 🧭 ruta, 🧐 intruso, 📏 ordenar, ➕ calcular, 👏 sílabas, 📦 lugar).
    En el repaso, el juego se elige al azar entre los que sirven, para que haya variedad.
 3. Juegos (cada sesión dura unas 5 preguntas o parejas):
    - **👆 Elegir.** Se oye la pregunta (🔊 para repetirla) y se toca la respuesta.
@@ -51,9 +51,22 @@ una tablet. Es una PWA: se instala como una app y funciona sin conexión.
        La dificultad adaptativa decide qué patrones salen, cuántas opciones hay (2 a 4) y, al final, 2 huecos.
      - **🌓 Sombras**: arrastra cada dibujo (gato, elefante, castillo…) a su silueta negra (3 a 5 por ronda). Con una foto
        transparente subida desde Familia, la sombra sale con su silueta.
+     - **📏 Ordenar**: poner 3, 4 o 5 dibujos por tamaño (del pequeño al grande o al revés).
+     - **🧐 Intruso**: «¿cuál sobra?». Todos son de una familia (animales, frutas, vehículos, princesas, ropa, cocina) menos uno.
+     - **Cuando falla dos veces, se le explica con una animación y la voz** (en todos los de Lógica y en los de abajo): la serie
+       ilumina cada vuelta del patrón, el dibujo vuela a su sombra, la princesa recorre la solución flecha a flecha, los
+       tamaños se colocan solos diciendo «pequeño, mediano, grande», se rodea lo que va junto y se aparta el intruso.
+       Después lo repite ella. Nunca hay castigo.
      - **🧭 Ruta** (primeros pasos para programar): pon flechas ⬆️⬇️⬅️➡️ y pulsa ▶️; la princesa las sigue hasta su castillo,
        esquivando árboles. Si no llega, vuelve al inicio y la fila de flechas se queda como estaba (↩️ quita la última);
        tras dos intentos aparece el camino punteado. 8 mapas de 2 a 6 pasos.
+   - **➕ Sumas y restas** (asignatura nueva, con material): «Hay dos y uno más, ¿cuántos hay en total?», «se comen uno, ¿cuántos
+     quedan?» y «¿dónde hay más?». Con pasteles, fresas, galletas… Si falla dos veces, los dibujos se juntan, se quitan o se
+     cuentan en voz alta, uno a uno. Empieza con totales de 3 y sube hasta 10 según cómo vaya.
+   - **👏 Sílabas** (en Primeras palabras): se ve el dibujo, se dice la palabra y se palmea una vez por sílaba (👏) y ✅.
+     Si falla dos veces, la palabra se parte en bloques que se iluminan y se dicen uno a uno.
+   - **📦 Lugar** (Nociones espaciales, ya activa): «Pon el gato encima de la caja»: arrastra el animal a encima, debajo, dentro,
+     a la izquierda o a la derecha. Al segundo fallo, el animal va solo y se dice dónde está.
    - **✏️ Trazar** (Trazos y laberintos). Lleva a la princesa, el conejito o el hada por un camino punteado hasta su
      meta (castillo, zanahoria…), con el dedo o el **S Pen**: rectas, curvas, zigzag, olas, bucles, círculo, espiral,
      escalera, almenas, corona, corazón, estrella y cruces. Es prelectoescritura: cuando lleguen las fotos de su clase,
@@ -99,6 +112,12 @@ La pantalla **Familia** (👪, arriba a la derecha) está protegida con una mult
 progreso por asignatura y su dificultad actual; lo que más le cuesta (y con qué lo confunde); ajustes
 (curso, sonidos, **voz en español**: la mejor se elige sola, pero puedes escoger otra); la lista de frases;
 y la copia de seguridad (exportar, importar y borrar), con **aviso** si hace más de un mes que no la haces.
+
+## Fondos temáticos
+Cada asignatura tiene su fondo (`ui/fondos.js`): un degradado suave con símbolos del tema muy tenues (letras en Letras, números en
+Números, formas en Formas y colores, puzles y flechas en Lógica…). Están dibujados con SVG dentro de la app: no hay imágenes
+descargadas ni derechos de nadie y pesan unos pocos KB. Para un tema nuevo, añade su entrada en `TEMAS`
+(`tools/pruebas.mjs` comprueba que cada asignatura activa tiene el suyo).
 
 ## Álbum de pegatinas y taller
 
@@ -362,6 +381,13 @@ Cada asignatura lista sus juegos en `"juegos"`; `node tools/comprobar.mjs` avisa
 - «ruta»: ítems `{ "ruta": { "cols": 4, "filas": 4, "salida": [0,3], "meta": [3,0], "obstaculos": [[1,2]] } }` (columna, fila desde 0).
   `tools/pruebas.mjs` comprueba que todos los mapas tienen solución de 2 a 8 pasos.
 
+**Juegos «calcular», «sílabas», «lugar», «ordenar» e «intruso»**:
+- calcular: ítems `{ "calculo": { "op": "+", "a": 2, "b": 1 } }` (`+` sumar, `-` restar, `=` ¿dónde hay más?) y `"calcular": { "objetos": [...] }`.
+- sílabas: cada ítem de `palabras.json` lleva `"silabas": ["ga","to"]` (`tools/pruebas.mjs` comprueba que juntas forman la palabra).
+- lugar: ítems `{ "lugar": { "zona": "arriba", "frase": "encima de" } }` y `"lugar": { "ancla": "📦", "animales": [...] }`.
+- ordenar: ítems `{ "ordenar": { "n": 3, "sentido": "menor" } }` y `"ordenar": { "objetos": [...] }`.
+- intruso: ítems `{ "intruso": true }` y `"intruso": { "grupos": [ { "id", "todos", "este", "elementos": [...] } ] }`.
+
 **Juego «colorear»**: usa los ítems con `color` (y `decir`). Opcional: `"colorear": { "decir": "Pinta {parte} de color {decir}." }`.
 Las láminas están en `ui/laminas.js` (partes con nombre para la voz).
 
@@ -491,7 +517,9 @@ licencia MIT; ver `LICENCIAS.md`, que también se muestra en Familia). Si falta 
 - [ ] **Minilecciones animadas** («Aprende» antes de «Practica»), empezando por números y primeras sumas.
 - [ ] Contenido de **Infantil 5 años** y **1º de Primaria**.
 - [ ] **Más juegos interactivos**: memoria para dos por turnos, cocina (recetas para contar y ordenar), salón de belleza
-      (colores), ordenar secuencias y patrones, palmear sílabas, nociones espaciales arrastrando.
+      (colores), «encuentra las diferencias» y búsqueda en escenas, Simon (repetir secuencias), mitades que faltan (simetría),
+      laberinto con llaves y puertas, matrices «A es a B», sudoku de animales, balanza, vestir según la pista, ordenar el día
+      (rutinas), emociones y cuentos con decisiones, componer escenas con pegatinas y misiones en casa con foto.
 - [ ] Fotos vuestras para los dibujos (Familia → Mis imágenes → Fotos para toda la app, o pasándomelas para el repositorio).
 - [ ] Más láminas para colorear y páginas del álbum (princesas, cocina, maquillaje).
 - [ ] Más **laberintos** (con trampas de color, llaves y puertas) y dibujos para **unir puntos** (con princesas y animales).

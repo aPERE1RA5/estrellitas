@@ -2,6 +2,7 @@
 import { el, boton, esperar, azar, animar } from './dom.js';
 import { confeti, lluvia } from './efectos.js';
 import { crearMascota } from './mascota.js';
+import { aplicarFondo } from './fondos.js';
 import { dibujarAvatar } from '../core/avatar.js';
 import { juegosDe, juegoPorId } from '../games/indice.js';
 import { decir, callar } from '../core/audio.js';
@@ -15,6 +16,8 @@ import { sumarEstrellas, estrellas, alCambiarEstrellas, avatarGuardado } from '.
  * Devuelve { resultados, ganadas, completa }
  */
 export async function ejecutarSesion(raiz, { plan, juegoId, comun, alSalir, presentacion }) {
+  const temas = new Set(plan.map((p) => p.asignatura.id));
+  aplicarFondo(temas.size === 1 ? [...temas][0] : 'repaso'); // repaso mezclado: su propio fondo
   const control = new AbortController();
   const senal = control.signal;
 
@@ -142,6 +145,7 @@ function estrellaVoladora(zona, destino) {
 
 /** Pantalla de final de sesión: celebra lo conseguido. */
 export async function pantallaFin(raiz, { ganadas, avatarSVG, favorito, premio, pegatinas = [], comun, otraVez, inicio, abrirAlbum }) {
+  aplicarFondo('fin');
   const estrellasGanadas = el('div.ganadas');
   // Premio al que se acerca: se ve puesto en el personaje, con una fila de estrellas
   // (llenas = las que tiene). Si ya le alcanza, aparece el regalo 🎁 para canjearlo.

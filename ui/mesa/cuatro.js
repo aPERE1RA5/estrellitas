@@ -8,6 +8,11 @@ import { confeti } from '../efectos.js';
 
 export default {
   id: 'cuatro',
+  reglas: [
+    "Por turnos se suelta una ficha por la parte de arriba de una columna y cae hasta abajo.",
+    "Gana quien junta cuatro fichas suyas seguidas: en fila, en columna o en diagonal.",
+    "Si el tablero se llena sin ganar nadie, es empate y todos aplauden.",
+  ],
   nombre: 'Cuatro en línea',
   icono: '🔴',
   min: 2,

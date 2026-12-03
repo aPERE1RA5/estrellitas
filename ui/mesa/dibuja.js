@@ -109,6 +109,11 @@ function pintarPocoAPoco(lienzo, url, { vivo, azar }) {
 
 export default {
   id: 'dibuja',
+  reglas: [
+    "Es un juego de equipo: todos juntos ganan.",
+    "Una persona mira en secreto lo que hay que dibujar y lo dibuja con el dedo o el lápiz; los demás adivinan. O la tablet dibuja y se adivina entre 4 opciones.",
+    "Al final se enseña qué era. ¡Lo hayan adivinado o no, se celebra!",
+  ],
   nombre: 'Dibuja y adivina',
   icono: '✏️',
   min: 1,

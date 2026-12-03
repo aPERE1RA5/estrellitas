@@ -14,6 +14,12 @@ const mezclar = (l, azar) => [...l].sort(() => azar() - 0.5);
 
 export default {
   id: 'memoria-turnos',
+  reglas: [
+    "Las cartas están boca abajo. En tu turno destapa dos.",
+    "Si son iguales, son tuyas y vuelves a jugar.",
+    "Si no, se vuelven a tapar y le toca al siguiente: ¡hay que acordarse de dónde estaban!",
+    "Cuando no quedan cartas, gana quien tiene más parejas.",
+  ],
   nombre: 'Memoria por turnos',
   icono: '🃏',
   min: 2,

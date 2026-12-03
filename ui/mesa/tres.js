@@ -8,6 +8,11 @@ import { confeti } from '../efectos.js';
 
 export default {
   id: 'tres',
+  reglas: [
+    "Por turnos se pone una ficha en una casilla libre del tablero de 3 × 3.",
+    "Gana quien consigue tres fichas suyas seguidas: en fila, en columna o en diagonal.",
+    "Si se llena el tablero sin ganar nadie, es empate y todos aplauden.",
+  ],
   nombre: 'Tres en raya',
   icono: '⭕',
   min: 2,

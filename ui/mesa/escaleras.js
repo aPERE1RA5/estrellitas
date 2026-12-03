@@ -13,6 +13,12 @@ const decirCorto = (texto, ms = 650) => Promise.race([decir(texto), esperar(ms)]
 
 export default {
   id: 'escaleras',
+  reglas: [
+    "Todos empiezan fuera del tablero. En tu turno toca el dado y avanza esas casillas.",
+    "Si caes al pie de una escalera 🪜, ¡subes!",
+    "Si caes en lo alto de un tobogán, ¡resbalas hacia abajo!",
+    "Gana quien llega primero a la última casilla.",
+  ],
   nombre: 'Escaleras y toboganes',
   icono: '🪜',
   min: 2,

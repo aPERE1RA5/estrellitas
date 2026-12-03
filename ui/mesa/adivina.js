@@ -35,6 +35,12 @@ function iconoPregunta(q) {
 
 export default {
   id: 'adivina',
+  reglas: [
+    "Cada jugador (o la tablet) piensa en un personaje secreto de los 12 que hay.",
+    "Por turnos se hace una pregunta, por ejemplo «¿lleva gafas?». La respuesta es ✅ sí o ➖ no.",
+    "Los personajes que no encajan se tumban.",
+    "Cuando se sabe quién es, se toca ese personaje. Si se acierta, ¡todos celebran!",
+  ],
   nombre: 'Adivina quién',
   icono: '🕵️',
   min: 1,

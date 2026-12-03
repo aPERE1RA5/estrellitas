@@ -157,6 +157,10 @@ export async function elegirJugadores(raiz, { juego, avatar, comun, volver, empe
     el('header.barra', boton('⬅️', volver, { clase: 'redondo', etiqueta: 'Volver' }),
       el('h1.titulo-juego-mesa', iconoJuego(juego), ' ', juego.nombre)),
     el('main.mesa-preparar', lista, zonaNivel, zonaOpciones,
+      juego.reglas ? el('details.reglas-mesa', { open: true },
+        el('summary', '📖 Reglas del juego'),
+        el('ol', ...juego.reglas.map((r) => el('li', r))),
+        boton('🔊 Escuchar las reglas', () => decir(juego.reglas.join(' ')), { clase: 'normal escuchar-reglas', etiqueta: 'Escuchar las reglas' })) : null,
       boton('▶️', async () => {
         sonar('estrella');
         try {

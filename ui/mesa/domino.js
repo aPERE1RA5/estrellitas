@@ -16,6 +16,12 @@ const DIBUJOS = ['🍓', '🐱', '🌸', '👑', '🐰', '⭐'];
 
 export default {
   id: 'domino',
+  reglas: [
+    "Cada jugador recibe sus fichas; el resto forma el montón.",
+    "En tu turno pon una ficha que tenga en un lado el mismo dibujo (o puntos) que una punta de la cadena. Las que encajan brillan.",
+    "Si ninguna encaja, roba del montón o pasa.",
+    "Gana quien se queda sin fichas el primero.",
+  ],
   nombre: 'Dominó',
   icono: '🎲',
   iconoSvg: '<svg viewBox="0 0 100 100"><rect x="8" y="26" width="84" height="48" rx="10" fill="#fff" stroke="#5b4bd6" stroke-width="4"/><line x1="50" y1="32" x2="50" y2="68" stroke="#d6cdf5" stroke-width="4"/><circle cx="29" cy="50" r="7" fill="#5b4bd6"/><circle cx="63" cy="38" r="6" fill="#5b4bd6"/><circle cx="71" cy="50" r="6" fill="#5b4bd6"/><circle cx="79" cy="62" r="6" fill="#5b4bd6"/></svg>',

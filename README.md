@@ -176,6 +176,8 @@ descargadas ni derechos de nadie y pesan unos pocos KB. Para un tema nuevo, aña
 
 ## Jugamos en familia (juegos de mesa)
 
+Cada juego tiene su zona **📖 Reglas del juego** en la pantalla de «¿quién juega?» (campo `reglas` del módulo, con botón 🔊 para escucharlas).
+
 Al final del camino del mapa (🎲) y en Familia → «Jugar en familia». Son **juego libre**, como el taller: sin estrellas
 ni progreso, **sin límite de tiempo** (no cuentan en el tiempo diario porque se juegan con un adulto; desde Familia se
 pueden abrir aunque se haya acabado el tiempo de hoy) y **nadie pierde nada**: al final todos aplauden y quien gana lleva

@@ -35,6 +35,12 @@ function cuadrada(url, lado = 720) {
 
 export default {
   id: 'puzle',
+  reglas: [
+    "Es un juego de equipo: todos juntos terminan el puzle.",
+    "Se elige una imagen y se parte en piezas.",
+    "Por turnos, cada jugador arrastra una pieza a su sitio. Si no es el suyo, vuelve a la bandeja.",
+    "Cuando está completo, ¡ganan todos!",
+  ],
   nombre: 'Puzle en equipo',
   icono: '🧩',
   min: 1,

@@ -18,6 +18,12 @@ const decirCorto = (t, ms = 600) => Promise.race([decir(t), esperar(ms)]);
 
 export default {
   id: 'carrera',
+  reglas: [
+    "Todos salen del mismo lado del laberinto y quieren llegar al centro.",
+    "En tu turno tira el dado: ese número son los pasos que puedes dar.",
+    "Toca una casilla que brille para mover tu ficha por los pasillos (sin atravesar paredes).",
+    "Gana quien llega primero a la meta.",
+  ],
   nombre: 'Carrera de laberintos',
   icono: '🌀',
   min: 1,

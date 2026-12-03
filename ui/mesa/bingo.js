@@ -19,6 +19,12 @@ const SEGUNDOS_AYUDA = 4;
 
 export default {
   id: 'bingo',
+  reglas: [
+    "Cada jugador tiene un cartón con casillas.",
+    "Por turnos sale una bola del bombo: un número o un dibujo.",
+    "Si está en tu cartón, se marca. La tablet marca sola las suyas.",
+    "Gana quien llena antes el cartón: ¡bingo!",
+  ],
   nombre: 'Bingo',
   icono: '🎱',
   min: 1,

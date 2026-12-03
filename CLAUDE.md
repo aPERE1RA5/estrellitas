@@ -235,6 +235,7 @@ ilustraciones propias en SVG para sustituir a los emojis (la familia lo prefiere
 Descartado: canciones y rimas.
 
 ## Jugamos en familia (juegos de mesa, pedido por la familia)
+- **Cada juego lleva sus `reglas`** (lista de frases cortas en su módulo) y se muestran en «📖 Reglas del juego» al elegir jugadores, con botón 🔊 para escucharlas. Un juego nuevo debe traerlas (la prueba en navegador lo comprueba).
 - Zona del mapa (🎲, junto al taller) y botón en Familia. **Sin límite de tiempo** (la pantalla `.en-familia` no cuenta en el
   tiempo diario; desde Familia se abre aunque se haya acabado), sin estrellas ni progreso, nadie pierde: al final todos aplauden.
 - Cada juego es un módulo de `ui/mesa/` con `{ id, nombre, icono, min, max, maquina, opciones, jugar(raiz, ctx) }`; `ctx.terminar({ ganadores, equipo })`.

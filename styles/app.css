@@ -1025,3 +1025,8 @@ div.hueco { border-radius: var(--radio); box-shadow: var(--sombra); }
 .hueco-tema .hueco { width: 100px; height: 100px; padding: 8px; }
 .hueco-tema .hueco svg, .hueco-tema .hueco img { width: 100%; height: 100%; object-fit: contain; }
 .hueco-tema small { text-align: center; font-size: 14px; color: var(--suave); }
+
+/* Personaje de visita junto a Estrellita en la bienvenida (imagen propia de la familia para el tema) */
+.bienvenida { flex-direction: row; gap: 4vmin; }
+.visita-bienvenida { width: 36vmin; height: 52vmin; display: flex; align-items: flex-end; flex: none; animation: m-flota 3.8s ease-in-out infinite; animation-delay: -1.2s; pointer-events: none; }
+.visita-bienvenida .img-tema { width: 100%; height: 100%; object-fit: contain; object-position: bottom; }

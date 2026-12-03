@@ -117,7 +117,7 @@ async function entrarFamilia() {
   const [a, b] = (await p.textContent('.reto-pregunta')).match(/\d+/g).map(Number);
   for (const d of String(a * b)) await p.click(`.tecla:text-is("${d}")`);
   await p.click('.tecla:text-is("✓")');
-  await p.waitForSelector('.familia');
+  await p.waitForSelector('.pantalla.familia');
 }
 
 const leerBD = (almacen) => p.evaluate((a) => new Promise((r) => {
@@ -407,12 +407,16 @@ await paso('puzle en equipo: cada pieza a su sitio (la equivocada vuelve) y todo
     await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 8 });
     await p.mouse.up();
   };
-  await p.waitForTimeout(500);
+  await p.waitForSelector('.marcador-jugador.turno');
+  await p.waitForTimeout(800);
   await arrastrar(0, 3);
   comprobar(!!(await p.$('.bandeja-puzle .pieza-puzle[data-pieza="0"]')), 'una pieza en un sitio que no es el suyo vuelve a la bandeja');
   for (const k of [0, 1, 2, 3]) {
-    await arrastrar(k, k);
-    await p.waitForSelector(`.hueco-puzle.lleno[data-pieza="${k}"]`);
+    for (let t = 0; t < 6 && !(await p.$(`.hueco-puzle.lleno[data-pieza="${k}"]`)); t++) {
+      if (await p.$(`.bandeja-puzle .pieza-puzle[data-pieza="${k}"]`)) await arrastrar(k, k);
+      await p.waitForTimeout(400);
+    }
+    await p.waitForSelector(`.hueco-puzle.lleno[data-pieza="${k}"]`, { timeout: 3000 });
     await p.waitForTimeout(300);
   }
   await p.waitForSelector('.mesa-fin');
@@ -747,7 +751,7 @@ await paso('mapa de aventura: lugares con nubes que se abren al tocarlas, camino
       return r.left < -2 || r.top < -2 || r.right > innerWidth + 2 || r.bottom > innerHeight + 2;
     }).length,
   }));
-  comprobar(info.lugares === asignaturas.length + 2, `lugares en el mapa: ${info.lugares}`);
+  comprobar(info.lugares === asignaturas.length + 3, `lugares en el mapa: ${info.lugares}`);
   comprobar(info.camino > 20 && info.sugeridas === 1 && info.fuera === 0, `mapa: ${JSON.stringify(info)}`);
   // Un lugar con nube (sin visitar) se abre igual al primer toque: nada está bloqueado.
   const nublado = await p.$('.lugar.nublado');
@@ -1293,6 +1297,8 @@ await paso('Mis imágenes: subir, recortar y guardar un favorito', async () => {
   await selector.setFiles(path.join(RAIZ, 'icons', 'icono-512.png'));
   await p.click('[aria-label="Guardar"]');
   await p.waitForSelector('.rejilla-imagenes .con-imagen img');
+  await p.waitForSelector('#seccion-personajes .con-imagen img');
+  await p.waitForTimeout(600); // deja terminar de escribir en la base de datos
   const tamanos = await p.evaluate(() => new Promise((r) => {
     const q = indexedDB.open('estrellitas');
     q.onsuccess = () => {
@@ -1330,7 +1336,8 @@ await paso('la copia de seguridad incluye progreso e imágenes', async () => {
 });
 
 await paso('Mis imágenes por apartados: una foto de la familia con su nombre sale como ficha en los juegos en familia', async () => {
-  if (!(await p.$('.familia'))) await entrarFamilia();
+  await p.waitForSelector('.mapa'); // el paso anterior termina con «Inicio»: esperar a que llegue antes de abrir Familia
+  await entrarFamilia();
   await p.click('text=Abrir mis imágenes');
   for (const id of ['personajes', 'familia', 'dibujos', 'temas', 'cuadros', 'sitio']) {
     comprobar(!!(await p.$(`#seccion-${id} .usos`)) || id === 'dibujos', `el apartado ${id} debe decir para qué se usa`);

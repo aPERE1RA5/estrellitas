@@ -57,8 +57,8 @@ export default {
         if (k === 0 || k === cadena.length - 1) n.classList.add('punta');
         if (f[0] === f[1]) n.classList.add('doble');
         if (elegida) {
-          if (k === 0) n.addEventListener('click', () => resolverJugada({ indice: elegida.indice, lado: 'izq' }));
-          if (k === cadena.length - 1) n.addEventListener('click', () => resolverJugada({ indice: elegida.indice, lado: 'der' }));
+          if (k === 0) n.addEventListener('click', () => elegida && resolverJugada({ indice: elegida.indice, lado: 'izq' }));
+          if (k === cadena.length - 1) n.addEventListener('click', () => elegida && resolverJugada({ indice: elegida.indice, lado: 'der' }));
           if (k === 0 || k === cadena.length - 1) n.classList.add('elegir-punta');
         }
         return n;

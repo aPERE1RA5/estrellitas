@@ -22,6 +22,7 @@ export function arrastrable(nodo, { puede = () => true, alSoltar }) {
     const dy = e.clientY - r.top;
     const [x0, y0] = [e.clientX, e.clientY];
     let movido = false;
+    const estiloPrevio = nodo.style.cssText; // lo propio del elemento (p. ej. su imagen de fondo) no se pierde al soltar
     nodo.classList.add('arrastrando');
     Object.assign(nodo.style, { width: `${r.width}px`, height: `${r.height}px`, left: `${r.left}px`, top: `${r.top}px` });
 
@@ -35,7 +36,7 @@ export function arrastrable(nodo, { puede = () => true, alSoltar }) {
       nodo.removeEventListener('pointerup', soltar);
       nodo.removeEventListener('pointercancel', soltar);
       nodo.classList.remove('arrastrando');
-      nodo.style.cssText = '';
+      nodo.style.cssText = estiloPrevio;
       alSoltar(ev, { movido });
     };
     nodo.addEventListener('pointermove', mover);

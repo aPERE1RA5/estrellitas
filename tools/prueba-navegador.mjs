@@ -840,6 +840,40 @@ await paso('intruso: tocar uno de los que van juntos avisa, el segundo fallo exp
   await p.click('[aria-label="Inicio"]');
 });
 
+await paso('temas de temporada: se aplica el de la fecha, se puede cambiar en Familia y todo (mapa, mascota, fondos) lo sigue', async () => {
+  await p.setViewportSize({ width: 1180, height: 820 });
+  const estado = () => p.evaluate(() => ({
+    tema: document.body.dataset.tema,
+    decorados: document.querySelectorAll('.mapa .decorado svg').length,
+    accesorio: document.querySelectorAll('.mascota .m-accesorio').length,
+    cielo: getComputedStyle(document.body).getPropertyValue('--mapa-1').trim(),
+  }));
+  await p.waitForSelector('.mapa');
+  const inicial = await estado();
+  comprobar(inicial.tema && inicial.tema !== 'ninguno' && inicial.decorados === 6 && inicial.accesorio >= 1 && inicial.cielo, `tema inicial: ${JSON.stringify(inicial)}`);
+  // Fijar Halloween desde Familia: cambia el tema al momento.
+  await entrarFamilia();
+  await p.selectOption('.tarjeta select:has(option[value="ninguno"])', 'halloween');
+  await p.waitForFunction(() => document.body.dataset.tema === 'halloween');
+  comprobar((await p.textContent('.tarjeta:has(h2:text("Temas de temporada")) .ayuda >> nth=1')).includes('Halloween'), 'Familia no dice qué tema se ve');
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.mapa');
+  const hallo = await estado();
+  comprobar(hallo.tema === 'halloween' && hallo.decorados === 6 && hallo.cielo === '#2c2250', `Halloween: ${JSON.stringify(hallo)}`);
+  // Con el tema ninguno, el mapa no lleva decorados ni accesorio.
+  await entrarFamilia();
+  await p.selectOption('.tarjeta select:has(option[value="ninguno"])', 'ninguno');
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.mapa');
+  const ninguno = await estado();
+  comprobar(ninguno.tema === 'ninguno' && ninguno.decorados === 0 && ninguno.accesorio === 0, `sin tema: ${JSON.stringify(ninguno)}`);
+  // Dejarlo en automático para el resto de la prueba.
+  await entrarFamilia();
+  await p.selectOption('.tarjeta select:has(option[value="ninguno"])', 'auto');
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.mapa');
+});
+
 await paso('canjear premio: con estrellas, el regalo lleva a la tienda y se desbloquea', async () => {
   await escribirEstado('estrellas', 30);
   await p.goto(`${URL_APP}?sw`);

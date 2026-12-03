@@ -6,6 +6,7 @@
 //   en Familia → Ajustes → «Animaciones y efectos» (ajuste `animaciones`).
 import { el, azar } from './dom.js';
 import { ajustes } from '../core/ajustes.js';
+import { particulasTema } from '../core/temporadas.js';
 
 const CONFETI = ['⭐', '✨', '💖', '🌟', '🎀', '👑', '🦄'];
 const MAX_PARTICULAS = 80; // tope para no cargar la tablet
@@ -38,7 +39,7 @@ function soltar(c, particula, ms) {
 }
 
 /** Explosión de emojis desde un elemento (o un punto { x, y }): al acertar, al canjear… */
-export function confeti(origen, { cantidad = 14, emojis = CONFETI } = {}) {
+export function confeti(origen, { cantidad = 14, emojis = particulasTema() || CONFETI } = {}) {
   if (!origen || !hayEfectos()) return;
   const c = capa();
   const [cx, cy] = centro(origen);
@@ -54,7 +55,7 @@ export function confeti(origen, { cantidad = 14, emojis = CONFETI } = {}) {
 }
 
 /** Lluvia suave de estrellas por toda la pantalla (final de sesión). */
-export function lluvia({ cantidad = 22, emojis = ['⭐', '✨', '💖', '🌟'] } = {}) {
+export function lluvia({ cantidad = 22, emojis = particulasTema() || ['⭐', '✨', '💖', '🌟'] } = {}) {
   if (!hayEfectos()) return;
   const c = capa();
   for (let i = 0; i < cantidad && c.childElementCount < MAX_PARTICULAS; i++) {

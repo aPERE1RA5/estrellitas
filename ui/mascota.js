@@ -7,6 +7,7 @@
 //   pensando se ladea un poco con la boquita pequeña
 // Todo se apaga con «Animaciones y efectos» (Familia) o «reducir movimiento»: queda quieta pero se ve igual.
 import { el } from './dom.js';
+import { accesorioMascota } from './temas.js';
 
 let cuenta = 0;
 
@@ -41,7 +42,7 @@ function dibujo(n) {
     <g class="m-boca-feliz"><path d="M85 123 Q100 152 115 123Z" fill="#7a3b2e"/><ellipse cx="100" cy="138" rx="8" ry="5" fill="#ff7a9a"/></g>
     <g class="m-boca-pensando"><ellipse cx="100" cy="131" rx="5" ry="6" fill="#7a3b2e"/></g>
     <g class="m-lazo"><path d="M52 58 L32 44 L34 72Z" fill="#ff5fa2"/><path d="M52 58 L72 42 L72 70Z" fill="#ff5fa2"/><circle cx="52" cy="58" r="8" fill="#e0408a"/></g>
-  </g>
+  ${accesorioMascota()}</g>
   <g class="m-brillos" fill="#fff2a0" stroke="#ffc928" stroke-width="1.2">
     <path class="m-b1" transform="translate(20 52) scale(1.1)" d="${BRILLO}"/>
     <path class="m-b2" transform="translate(182 40) scale(1.4)" d="${BRILLO}"/>

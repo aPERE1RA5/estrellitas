@@ -57,3 +57,26 @@ export function juegosDe(asignatura) {
     .map(juegoPorId)
     .filter((j) => j && j.disponible && j.admite(asignatura));
 }
+
+/** Nombre corto y para qué sirve cada juego (se ve escrito en la pantalla de elegir juego, para los adultos). */
+export const INFO_JUEGOS = {
+  elegir: ['Elegir', 'Escucha la pregunta y toca la respuesta'],
+  globos: ['Globos', 'Revienta los globos que piden'],
+  contar: ['Contar', 'Pon en la cesta tantas cosas como pide'],
+  memoria: ['Memoria', 'Encuentra las parejas de cartas'],
+  clasificar: ['Clasificar', 'Arrastra cada dibujo a su caja'],
+  trazar: ['Trazar', 'Sigue el camino con el dedo o el S Pen'],
+  laberinto: ['Laberinto', 'Lleva al personaje hasta la meta'],
+  'unir-puntos': ['Unir puntos', 'Une los puntos en orden y descubre el dibujo'],
+  palabras: ['Palabras', 'Forma la palabra con las letras'],
+  colorear: ['Colorear', 'Pinta cada parte del color que piden'],
+  construir: ['Construir', 'Haz torres con bloques'],
+  serie: ['Series', '¿Qué viene después? Sigue el patrón'],
+  sombras: ['Sombras', 'Arrastra cada dibujo a su sombra'],
+  ruta: ['Ruta', 'Dile con flechas el camino a la princesa'],
+  calcular: ['Calcular', 'Sumar, restar y comparar con dibujos'],
+  silabas: ['Sílabas', 'Palmea las sílabas de la palabra'],
+  lugar: ['Lugar', 'Pon el animal encima, debajo, dentro…'],
+  ordenar: ['Ordenar', 'Ordena por tamaño'],
+  intruso: ['Intruso', '¿Cuál sobra? Busca el distinto'],
+};

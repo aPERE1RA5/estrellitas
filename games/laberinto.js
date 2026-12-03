@@ -123,8 +123,13 @@ export default {
   unicos: true,
   maxItems: 3, // un laberinto grande lleva un buen rato
 
-  itemsValidos(asignatura) {
-    return asignatura.items.filter(valido);
+  // Según el nivel (dificultad adaptativa): el 2 usa laberintos pequeños y medianos; del 3 en adelante, solo los grandes
+  // (a partir de 7 columnas; en el 4, de 9 o más), porque la familia pidió laberintos bastante más difíciles.
+  itemsValidos(asignatura, { opciones } = {}) {
+    const todos = asignatura.items.filter(valido);
+    const [min, max] = { 2: [0, 9], 3: [7, 14], 4: [9, 14] }[opciones] || [0, 99];
+    const de = todos.filter((it) => it.laberinto.cols >= min && it.laberinto.cols <= max);
+    return de.length >= 2 ? de : todos;
   },
 
   admite(asignatura) {

@@ -107,7 +107,11 @@
   },
   "memoria": {
     "a": "texto",
-    "b": "cantidad"
+    "b": "cantidad",
+    "etiqueta": {
+      "icono": "🔢",
+      "nombre": "Números"
+    }
   },
   "globos": {
     "modos": [

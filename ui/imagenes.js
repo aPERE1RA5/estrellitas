@@ -1,13 +1,20 @@
-// Pantalla "Mis imágenes" (dentro de Familia, solo adultos).
-// - Favoritos: dibujos que le gustan; salen para contar y como premio al terminar.
-// - Por asignatura: cambiar el dibujo de la app (emoji) por uno propio en cada palabra.
+// Pantalla "Mis imágenes" (dentro de Familia, solo adultos), por apartados según PARA QUÉ se usa cada imagen:
+// - 🦸 Personajes (tipo Disney): premio al terminar, álbum, colorear en grande, juegos en familia… (clave favoritos/…)
+// - 👪 Fotos de la familia: fichas de los jugadores (con su nombre), memoria, puzle, dominó… (clave familia/…)
+// - 📷 Fotos para los dibujos de la app: sustituyen a un dibujo en todos los juegos (clave dibujo/…)
+// - 🎄 Temas de temporada: decorados del mapa, lo que cae y el personaje de visita (clave tema/…)
+// - 🖼️ Sus cuadros: lo que pinta (se pueden borrar desde aquí)
+// - 📍 Solo en un sitio concreto: el dibujo de una pregunta de una asignatura.
 import { el, boton } from './dom.js';
 import { recortarImagen, recorteCentrado } from './recortar.js';
 import { urlIlustracion } from './ilustraciones.js';
 import {
   huecos, urlImagen, guardarImagen, borrarImagen, nuevoFavorito, clavesFavoritos,
-  dibujosDelContenido, dibujoPorNombre, claveDibujo,
+  dibujosDelContenido, dibujoPorNombre, claveDibujo, clavesFamilia, nuevaFotoFamilia, nombreImagen, ponerNombre, clavesCuadros,
 } from '../core/imagenes.js';
+import { seccionImagenesTema } from './imagenes-tema.js';
+import { aplicarTema } from './temas.js';
+import { aplicarFondo } from './fondos.js';
 import { sonar } from '../core/sonidos.js';
 
 /** Abre el selector de fotos de la tablet (galería o cámara). */
@@ -37,27 +44,50 @@ async function recortarYGuardar(archivo, guardar) {
   }
 }
 
+/** Línea «Se usa en: …» de cada apartado. */
+const usos = (texto) => el('p.usos', el('b', 'Se usa en: '), texto);
+
 export function pantallaImagenes(raiz, { asignaturas, volver }) {
-  const favoritos = el('div.rejilla-imagenes');
   const asigConHuecos = asignaturas.filter((a) => huecos(a).length);
 
-  function pintarFavoritos() {
-    favoritos.replaceChildren(
+  /** Rejilla de una colección (personajes o fotos de la familia): añadir varias, poner nombre y quitar. */
+  function coleccionEditable({ claves, nuevo, etiquetaAnadir, preguntaNombre }) {
+    const rejilla = el('div.rejilla-imagenes');
+    const pintar = () => rejilla.replaceChildren(
       boton('➕', async () => {
-        for (const archivo of await elegirArchivos({ varios: true })) {
-          await recortarYGuardar(archivo, nuevoFavorito);
-        }
-        pintarFavoritos();
-      }, { clase: 'hueco anadir', etiqueta: 'Añadir favoritos' }),
-      ...clavesFavoritos().map((clave) =>
-        el('div.hueco.con-imagen',
-          el('img', { src: urlImagen(clave), alt: '' }),
-          boton('🗑️', async () => {
-            if (!confirm('¿Quitar este favorito?')) return;
-            await borrarImagen(clave);
-            pintarFavoritos();
-          }, { clase: 'quitar', etiqueta: 'Quitar' }))));
+        for (const archivo of await elegirArchivos({ varios: true })) await recortarYGuardar(archivo, nuevo);
+        pintar();
+      }, { clase: 'hueco anadir', etiqueta: etiquetaAnadir }),
+      ...claves().map((clave) => {
+        const celda = el('div.hueco-celda',
+          el('div.hueco.con-imagen',
+            el('img', { src: urlImagen(clave), alt: '' }),
+            boton('🗑️', async () => {
+              if (!confirm('¿Quitar esta imagen?')) return;
+              await borrarImagen(clave);
+              pintar();
+            }, { clase: 'quitar', etiqueta: 'Quitar' })),
+          boton(nombreImagen(clave) ? `✏️ ${nombreImagen(clave)}` : '✏️ Nombre', async () => {
+            const nombre = prompt(preguntaNombre, nombreImagen(clave));
+            if (nombre === null) return;
+            await ponerNombre(clave, nombre);
+            pintar();
+          }, { clase: 'normal nombre-imagen', etiqueta: 'Poner nombre' }));
+        celda.dataset.clave = clave;
+        return celda;
+      }));
+    pintar();
+    return { rejilla, pintar };
   }
+  const personajes = coleccionEditable({
+    claves: clavesFavoritos, nuevo: nuevoFavorito, etiquetaAnadir: 'Añadir personajes',
+    preguntaNombre: 'Nombre del personaje (opcional; se dice en voz alta en los juegos en familia):',
+  });
+  const familia = coleccionEditable({
+    claves: clavesFamilia, nuevo: nuevaFotoFamilia, etiquetaAnadir: 'Añadir fotos de la familia',
+    preguntaNombre: '¿Quién es? (por ejemplo «papá», «la abuela»; se dice en voz alta: «le toca a papá»):',
+  });
+  const pintarFavoritos = personajes.pintar;
 
   function tarjetaHueco(h, alCambiar) {
     const contenedor = el('div.hueco-celda');
@@ -151,7 +181,7 @@ export function pantallaImagenes(raiz, { asignaturas, volver }) {
     if (puestas.length || favs.length) sonar('compra');
     informe.textContent = [
       puestas.length ? `✅ Sustituyen a su dibujo en toda la app (${puestas.length}): ${puestas.join(', ')}.` : '',
-      favs.length ? `⭐ A Favoritos (${favs.length}): ${favs.join(', ')}. Salen como premio al terminar, al contar y como sellos al pintar.` : '',
+      favs.length ? `🦸 A Personajes (${favs.length}): ${favs.join(', ')}. Se ganan jugando, se colorean en grande y salen en los juegos en familia.` : '',
       fallidas.length ? `❔ No se han podido leer (${fallidas.length}): ${fallidas.join(', ')}.` : '',
     ].filter(Boolean).join(' ');
     if (rejillaDibujos.childElementCount) rejillaDibujos.replaceChildren(...dibujos.map(tarjetaDibujo));
@@ -160,12 +190,13 @@ export function pantallaImagenes(raiz, { asignaturas, volver }) {
   }
   contarDibujos();
 
-  const seccionDibujos = el('section.tarjeta.fotos-app',
-    el('h2', '📷 Fotos para toda la app'),
+  const seccionDibujos = el('section.tarjeta.fotos-app#seccion-dibujos',
+    el('h2', '📷 Fotos para los dibujos de la app'),
+    usos('Todos los juegos donde sale ese dibujo (la fresa, el gato, la corona…), en todas las asignaturas.'),
     el('p.ayuda',
-      'Cambia cualquier dibujo por una foto vuestra (un juguete, una fruta, un animal…): saldrá en todos los juegos donde aparezca. ',
+      'Cambia cualquier dibujo por una foto vuestra (un juguete, una fruta, un animal…). ',
       'Para poner muchas de golpe, elígelas todas: las que se llamen como un dibujo («gato.jpg», «fresa.jpg», «corona.jpg») lo sustituyen en todos los juegos; ',
-      'las demás (personajes, fotos sueltas) pasan a ⭐ Favoritos. Las que tienen fondo transparente se ajustan enteras; el resto se recorta por el centro.'),
+      'las demás pasan a 🦸 Personajes. Las que tienen fondo transparente se ajustan enteras; el resto se recorta por el centro.'),
     boton('📷 Añadir varias imágenes', variasPorNombre, { clase: 'normal verde anadir-varias' }),
     informe,
     el('details', {
@@ -192,22 +223,58 @@ export function pantallaImagenes(raiz, { asignaturas, volver }) {
     return detalles;
   });
 
-  pintarFavoritos();
+  // Sus cuadros (lo que pinta en el taller): se ven en el álbum y sirven de puzle; aquí se pueden borrar.
+  const rejillaCuadros = el('div.rejilla-imagenes');
+  const pintarCuadros = () => rejillaCuadros.replaceChildren(...clavesCuadros().map((clave) => el('div.hueco.con-imagen',
+    el('img', { src: urlImagen(clave), alt: '' }),
+    boton('🗑️', async () => {
+      if (!confirm('¿Borrar este cuadro?')) return;
+      await borrarImagen(clave);
+      pintarCuadros();
+    }, { clase: 'quitar', etiqueta: 'Borrar cuadro' }))));
+  pintarCuadros();
+
+  const seccion = (id, titulo, textoUsos, ...resto) => el(`section.tarjeta#seccion-${id}`, el('h2', titulo), usos(textoUsos), ...resto);
+  const apartados = [
+    ['personajes', '🦸 Personajes', 'Princesas, personajes de dibujos…'],
+    ['familia', '👪 Fotos de la familia', 'Papá, mamá, los abuelos, la mascota…'],
+    ['dibujos', '📷 Dibujos de la app', 'Una foto vuestra en lugar de un dibujo'],
+    ['temas', '🎄 Temas de temporada', 'Navidad, Halloween, verano…'],
+    ['cuadros', '🖼️ Sus cuadros', 'Lo que pinta en el taller'],
+    ['sitio', '📍 Un sitio concreto', 'Solo en una pregunta'],
+  ];
+  const indice = el('section.tarjeta.indice-imagenes',
+    el('h2', '¿Qué quieres subir?'),
+    el('div.botones-indice', ...apartados.map(([id, titulo, ayuda]) => boton([el('b', titulo), el('small', ayuda)], () => {
+      raiz.querySelector(`#seccion-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, { clase: 'normal ir-apartado', etiqueta: titulo }))),
+    el('p.ayuda',
+      'Toca ➕ o un dibujo para elegir una imagen de la tablet (galería o cámara). Después encuádrala con los dedos y pulsa ✓. ',
+      'Si es la foto de un dibujo en papel, ✨ deja el papel blanco. Las imágenes se guardan solo en esta tablet (y en la copia de seguridad), ',
+      'recortadas y reducidas. Mejor PNG con fondo transparente para personajes y decorados.'));
+
   raiz.replaceChildren(el('div.pantalla.familia.imagenes',
     el('header.barra', boton('⬅️', volver, { clase: 'redondo', etiqueta: 'Volver' }), el('h1', 'Mis imágenes')),
     el('main.familia-cuerpo.una-columna',
-      el('section.tarjeta',
-        el('h2', 'Cómo funciona'),
-        el('p.ayuda',
-          'Toca un dibujo para cambiarlo por una foto de la tablet (galería o cámara). Después encuádralo con los dedos ',
-          'y pulsa ✓. Si es la foto de un dibujo en papel, ✨ se activa solo y deja el papel blanco (púlsalo para quitarlo o ponerlo). ',
-          'Las imágenes se guardan solo en esta tablet y se recortan y reducen automáticamente. ',
-          'Donde no pongas ninguna, se usa el dibujo de la app.')),
-      el('section.tarjeta',
-        el('h2', '⭐ Favoritos'),
-        el('p.ayuda', 'Dibujos que le encantan: aparecen para contar en los números y como premio al terminar cada sesión.'),
-        favoritos),
+      indice,
+      seccion('personajes', '🦸 Personajes (tipo Disney y parecidos)',
+        'Premio al terminar una sesión (se ganan jugando y quedan en su álbum) · Taller → Colorear mis personajes (en grande, solo los ganados) · '
+        + 'fichas, memoria, dominó y puzle de Jugamos en familia · memoria con imágenes · contar · sellos al pintar.',
+        el('p.ayuda', 'Puedes ponerles nombre (✏️) para que se diga en voz alta en los juegos en familia.'),
+        personajes.rejilla),
+      seccion('familia', '👪 Fotos de la familia',
+        'Fichas de cada jugador en Jugamos en familia (con su nombre: «le toca a papá») · memoria por turnos y memoria con imágenes · '
+        + 'puzle en equipo · dominó con vuestras fotos.',
+        el('p.ayuda', 'Una foto de cada persona (o de la mascota) y su nombre con ✏️. Se recortan en cuadrado: encuadra bien la cara.'),
+        familia.rejilla),
       seccionDibujos,
-      el('p.ayuda.subtitulo-adulto', el('b', 'Solo en un sitio concreto'), ' (por asignatura): la foto se usa solo en esa pregunta.'),
+      seccion('temas', '🎄 Temas de temporada',
+        'Decorados del mapa, lo que cae despacio por la pantalla y el personaje de visita junto a Estrellita (también en la bienvenida), en cada tema.',
+        seccionImagenesTema({ alCambiar: () => { aplicarTema(); aplicarFondo('base'); } })),
+      seccion('cuadros', '🖼️ Sus cuadros',
+        'Su álbum (Mis cuadros) · puzle en equipo de Jugamos en familia. Aquí se pueden borrar los que no quiera guardar.',
+        rejillaCuadros),
+      el('section.tarjeta#seccion-sitio', el('h2', '📍 Solo en un sitio concreto'),
+        usos('Solo en esa pregunta de esa asignatura (por ejemplo, la «A» de «abeja» con vuestra foto de una abeja).')),
       ...secciones)));
 }

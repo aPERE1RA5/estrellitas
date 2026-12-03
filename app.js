@@ -9,15 +9,16 @@ import { desbloquearSonido, sonar } from './core/sonidos.js';
 import { mapa, resumenAsignatura } from './core/progreso.js';
 import { dominado } from './core/repaso.js';
 import { premiarSesion } from './core/coleccion.js';
-import { nivelDe } from './core/dificultad.js';
+import { nivelDe, dificultadDe, elegirNivel, VICTORIAS_PARA_SUBIR } from './core/dificultad.js';
 import { planAsignatura, planRepaso } from './core/planificador.js';
 import { avatarGuardado, avatarCreado, proximoPremio } from './core/tienda.js';
 import { dibujarAvatar } from './core/avatar.js';
-import { cargarImagenes, favoritos } from './core/imagenes.js';
-import { juegosDe } from './games/indice.js';
+import { cargarImagenes, favoritos, clavesFavoritos, urlImagen } from './core/imagenes.js';
+import { juegosDe, INFO_JUEGOS } from './games/indice.js';
 import { pantallaInicio, pantallaElegirJuego } from './ui/inicio.js';
 import { pantallaAlbum } from './ui/album.js';
 import { pantallaTaller } from './ui/taller.js';
+import { pantallaMesa } from './ui/mesa/index.js';
 import { ejecutarSesion, pantallaFin } from './ui/sesion.js';
 import { pantallaAvatar } from './ui/avatar.js';
 import { pantallaCrearAvatar } from './ui/crear-avatar.js';
@@ -47,7 +48,8 @@ async function arrancar() {
   await cargarTiempo();
   await iniciarModoPrueba(); // solo hace algo si un adulto lo activó en Familia
   // El tiempo de juego cuenta en todas las pantallas de la niña, no en las de adultos.
-  iniciarContador(() => !raiz.querySelector('.familia, .reto, .bienvenida, .dormir'));
+  // Los juegos en familia tampoco cuentan: se juegan con un adulto.
+  iniciarContador(() => !raiz.querySelector('.familia, .reto, .bienvenida, .dormir, .en-familia'));
   [asignaturas, cursos, comun] = await Promise.all([
     cargarTodas(), cargarCursos(), cargarComun(), cargarImagenes().catch((e) => console.warn('Imágenes', e)),
   ]);
@@ -110,6 +112,7 @@ async function irInicio() {
     abrirAsignatura,
     abrirAlbum: () => irAlbum(),
     abrirTaller: () => irTaller(),
+    abrirMesa: () => irMesa(),
     abrirRepaso,
     abrirAvatar: () => pantallaAvatar(raiz, { comun, volver: irInicio }),
     abrirFamilia: () => retoAdulto(raiz, { superado: irFamilia, volver: irInicio }),
@@ -129,6 +132,14 @@ function irTaller() {
   aplicarFondo('base');
   sonar('toque');
   pantallaTaller(raiz, { comun, volver: irInicio, alGuardar: () => irAlbum('cuadros') });
+}
+
+// Jugamos en familia: no comprueba el tiempo (se juega con un adulto y no cuenta en el límite diario).
+async function irMesa(volver = irInicio) {
+  callar();
+  aplicarFondo('base');
+  sonar('toque');
+  pantallaMesa(raiz, { comun, avatar: await avatarGuardado(), volver });
 }
 
 // Se acabó el tiempo de hoy: despedida amable. Solo un adulto puede dar más tiempo (Familia).
@@ -151,18 +162,23 @@ function irFamilia() {
     recargar: () => location.reload(),
     irDormir,
     abrirImagenes: () => pantallaImagenes(raiz, { asignaturas, volver: irFamilia }),
+    abrirMesa: () => irMesa(irFamilia),
   });
 }
 
-function abrirAsignatura(asignatura) {
+async function abrirAsignatura(asignatura) {
   if (agotado()) return irInicio();
   sonar('toque');
   aplicarFondo(asignatura.id); // cada asignatura tiene su fondo (letras, números, formas…)
   const juegos = juegosDe(asignatura);
-  if (juegos.length === 1) return sesionAsignatura(asignatura, juegos[0].id);
+  // Siempre se pasa por aquí: elegir juego y nivel (los niveles altos están bloqueados hasta ganar los anteriores).
   pantallaElegirJuego(raiz, {
     asignatura,
     juegos,
+    comun,
+    dificultad: await dificultadDe(asignatura.id),
+    victorias: VICTORIAS_PARA_SUBIR,
+    elegirNivel: (n) => elegirNivel(asignatura.id, n),
     elegir: (j) => sesionAsignatura(asignatura, j.id),
     volver: irInicio,
   });
@@ -188,13 +204,31 @@ async function abrirRepaso() {
 
 async function jugarSesion(opciones, otraVez) {
   if (!opciones.plan.length) return irInicio();
+  const unica = new Set(opciones.plan.map((p) => p.asignatura.id)).size === 1 ? opciones.plan[0].asignatura : null;
+  const difAntes = unica ? await dificultadDe(unica.id) : null;
   const { ganadas, completa } = await ejecutarSesion(raiz, { ...opciones, comun, alSalir: irInicio });
   if (!completa) return;
   const avatar = await avatarGuardado();
   // Pegatinas para el álbum: por los temas que ha llegado a dominar y por practicar (ver core/coleccion.js).
   const regs = await mapa();
   const dominados = jugables.reduce((n, a) => n + a.items.filter((it) => dominado(regs.get(`${a.id}/${it.id}`))).length, 0);
-  const pegatinas = await premiarSesion({ dominados }).catch((e) => { console.error(e); return []; });
+  const { pegatinas, personaje } = await premiarSesion({ dominados, favoritos: clavesFavoritos() }).catch((e) => { console.error(e); return { pegatinas: [], personaje: null }; });
+  // Progreso de la asignatura que se ha jugado: nivel (de 1 a 3), estrellitas de lo dominado y juego siguiente.
+  let progreso = null;
+  let siguiente = null;
+  if (unica) {
+    const dif = await dificultadDe(unica.id);
+    progreso = {
+      icono: unica.titulo, nivel: difAntes.elegido, maximo: dif.maximo, sube: dif.desbloqueado > difAntes.desbloqueado,
+      nuevo: dif.desbloqueado, porcentaje: resumenAsignatura(unica, regs).porcentaje,
+    };
+    const juegos = juegosDe(unica);
+    const actual = juegos.findIndex((j) => j.id === opciones.juegoId);
+    if (juegos.length > 1 && actual >= 0) {
+      const j = juegos[(actual + 1) % juegos.length];
+      siguiente = { nombre: (INFO_JUEGOS[j.id] || [j.id])[0], alPulsar: () => sesionAsignatura(unica, j.id) };
+    }
+  }
   // El premio al que se acerca (o que ya puede canjear): se ve con el personaje puesto.
   const p = await proximoPremio();
   const premio = p && {
@@ -211,7 +245,10 @@ async function jugarSesion(opciones, otraVez) {
     pegatinas,
     abrirAlbum: irAlbum,
     avatarSVG: dibujarAvatar(avatar),
-    favorito: favoritos().length ? azar(favoritos()) : null,
+    favorito: personaje ? urlImagen(personaje) : favoritos().length ? azar(favoritos()) : null,
+    personajeNuevo: !!personaje,
+    progreso,
+    siguiente: agotado() ? null : siguiente,
     // Si se acabó el tiempo, la sesión termina igual de bien, pero sin «otra vez».
     otraVez: agotado() ? null : otraVez,
     inicio: irInicio,

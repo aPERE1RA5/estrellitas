@@ -7,7 +7,8 @@
 // Cada imagen tiene una clave que dice dónde se usa:
 //   vocales/a/abeja   -> el ejemplo "abeja" del ítem "a" de vocales
 //   animales/vaca     -> el propio ítem (su campo "emoji")
-//   favoritos/xxxx    -> favoritos: se usan para contar y como premio al terminar
+//   favoritos/xxxx    -> «Personajes» (tipo Disney): premio al terminar, colorear en grande, fichas y juegos en familia
+//   familia/xxxx      -> «Fotos de la familia»: fichas de cada jugador (con su nombre), memoria, puzle, dominó, bingo
 //   dibujo/1f431      -> una foto que sustituye a ese dibujo (aquí, el gato 🐱) EN TODA LA APP
 //   dibujos/xxxx      -> lo que ella pinta en el taller de pintura («Mis cuadros»)
 import * as bd from './db.js';
@@ -18,8 +19,13 @@ export const PREFIJO_FAVORITOS = 'favoritos/';
 export const PREFIJO_DIBUJO = 'dibujo/';
 export const PREFIJO_CUADROS = 'dibujos/';
 export const PREFIJO_TEMA = 'tema/';
+export const PREFIJO_FAMILIA = 'familia/';
 
 const urls = new Map(); // clave -> objectURL (en memoria, para dibujar sin esperas)
+// Nombre opcional de una imagen («papá», «la abuela», «Elsa»): se dice en voz alta («le toca a papá»).
+// Se guarda en el almacén «estado» (viaja en la copia de seguridad sin cambiar su formato).
+const CLAVE_NOMBRES = 'nombresImagenes';
+let nombres = {};
 
 export const claveItem = (asignatura, item) => `${asignatura}/${item}`;
 // Si el ejemplo no tiene palabra, se usa el código del emoji (p. ej. "1f337").
@@ -37,6 +43,17 @@ function ponerUrl(clave, blob) {
 /** Cargar al arrancar la app. */
 export async function cargarImagenes() {
   for (const r of await bd.todos('imagenes')) if (r.blob) ponerUrl(r.clave, r.blob);
+  nombres = (await bd.leer('estado', CLAVE_NOMBRES)) || {};
+}
+
+/** Nombre que la familia ha puesto a una imagen (o ''). */
+export const nombreImagen = (clave) => nombres[clave] || '';
+
+export async function ponerNombre(clave, nombre) {
+  const limpio = String(nombre || '').trim().slice(0, 30);
+  nombres = { ...nombres };
+  if (limpio) nombres[clave] = limpio; else delete nombres[clave];
+  await bd.escribir('estado', nombres, CLAVE_NOMBRES);
 }
 
 /** URL de la imagen propia para esa clave, o null si no hay (se usará la de la app). */
@@ -114,6 +131,16 @@ export function clavesFavoritos() {
   return [...urls.keys()].filter((k) => k.startsWith(PREFIJO_FAVORITOS));
 }
 
+/** Fotos de la familia (claves y URLs). */
+export const clavesFamilia = () => [...urls.keys()].filter((k) => k.startsWith(PREFIJO_FAMILIA));
+export const fotosFamilia = () => clavesFamilia().map((k) => urls.get(k));
+
+export async function nuevaFotoFamilia(blob) {
+  const clave = PREFIJO_FAMILIA + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  await guardarImagen(clave, blob);
+  return clave;
+}
+
 export async function guardarImagen(clave, blob) {
   await bd.escribir('imagenes', { clave, blob, fecha: new Date().toISOString() });
   ponerUrl(clave, blob);
@@ -129,6 +156,7 @@ export async function borrarImagen(clave) {
   await bd.borrar('imagenes', clave);
   if (urls.has(clave)) URL.revokeObjectURL(urls.get(clave));
   urls.delete(clave);
+  if (nombres[clave]) await ponerNombre(clave, '');
 }
 
 /**

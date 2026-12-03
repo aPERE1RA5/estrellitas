@@ -9,11 +9,52 @@
 // Se configura en el JSON de la asignatura con "memoria": qué se ve en cada carta de la pareja
 // (con los mismos nombres que los visuales de «elegir»):
 //   "memoria": { "a": "texto", "b": "ejemplo.emoji" }
-import { el, esperar, azar, barajar, animar } from '../ui/dom.js';
+import { el, boton, esperar, azar, barajar, animar } from '../ui/dom.js';
+import { favoritos, fotosFamilia as fotosDeLaFamilia } from '../core/imagenes.js';
 import { crearVisual } from '../ui/visual.js';
 import { visualDe } from './elegir.js';
 
 const MAX_PAREJAS = 6;
+const DIBUJOS_EXTRA = ['🍓', '🧁', '🍪', '👑', '🎀', '🐰', '🌸', '💎', '🦄', '🐱', '🐶', '⭐', '🍎', '🐥'];
+
+/**
+ * Cartas del modo «imágenes»: parejas de IMÁGENES IGUALES (dibujos de la app y, si hay, fotos de la familia subidas en
+ * Favoritos), sin números. Cada pareja cuenta para un ítem de la sesión (el progreso se guarda igual). Puro salvo `azarFn`.
+ */
+export function cartasImagenes(asignatura, items, fotos = [], azarFn = Math.random) {
+  const baraja = (l) => [...l].sort(() => azarFn() - 0.5);
+  const nombres = new Map();
+  for (const it of asignatura.items || []) for (const e of it.ejemplos || []) if (e.emoji && e.palabra) nombres.set(e.emoji, e.palabra);
+  for (const o of asignatura.contar?.objetos || []) nombres.set(o.emoji, o.uno);
+  const dibujos = [...new Set([
+    ...(asignatura.emojisContar || []), ...(asignatura.items || []).flatMap((it) => (it.ejemplos || []).map((e) => e.emoji)),
+    ...DIBUJOS_EXTRA].filter(Boolean))];
+  const nFotos = Math.min(fotos.length, Math.ceil(items.length / 2));
+  const elegidas = [
+    ...baraja(fotos).slice(0, nFotos).map((url) => ({ visual: { tipo: 'imagen', valor: url, clave: `foto:${url}` }, decir: '' })),
+    ...baraja(dibujos).slice(0, items.length - nFotos).map((e) => ({ visual: { tipo: 'emoji', valor: e }, decir: nombres.get(e) || '' })),
+  ];
+  return baraja(items.flatMap((item, k) => [elegidas[k], elegidas[k]].map((c) => ({ ...c, item }))));
+}
+
+/** Pantalla previa: ¿con qué quiere jugar? (números/letras/colores o imágenes). Devuelve 'normal', 'imagenes' o null. */
+function elegirModo(ctx) {
+  const { contenedor, comun, senal, asignatura } = ctx;
+  const et = asignatura.memoria.etiqueta;
+  return new Promise((resolver) => {
+    const opcion = (modo, icono, nombre) => {
+      const b = boton([el('span.icono-modo', icono), el('b', nombre)], () => { ctx.sonar('toque'); resolver(modo); }, { clase: 'baldosa opcion-memoria', etiqueta: nombre });
+      b.dataset.modo = modo; // lo usa la prueba automática
+      b.style.setProperty('--color', modo === 'normal' ? '#7e8bff' : '#f48fb1');
+      return b;
+    };
+    contenedor.replaceChildren(el('div.menu-memoria',
+      el('div.enunciado', boton('🔊', () => ctx.decir(comun.memoriaElige), { clase: 'altavoz', etiqueta: 'Repetir' })),
+      el('div.baldosas', opcion('normal', et.icono, et.nombre), opcion('imagenes', '🖼️', 'Imágenes'))));
+    senal.addEventListener('abort', () => resolver(null), { once: true });
+    ctx.decir(comun.memoriaElige);
+  });
+}
 
 /** Las dos cartas de un ítem, o null si le falta algo. `ejemplo` solo si se usa «ejemplo.…». */
 function cartasDe(asignatura, item, ejemplo = item.ejemplos?.[0], extra = {}) {
@@ -65,8 +106,15 @@ export default {
       .filter((it) => cartasDe(asignatura, it));
     if (items.length < 2) return [];
 
-    const extra = { contar: { emoji: azar(asignatura.emojisContar || ['⭐']) } };
-    const cartas = barajar(items.flatMap((item) => {
+    // Si la asignatura lo permite (números, letras, colores), primero elige: la suya de siempre o parejas de imágenes iguales.
+    const modo = asignatura.memoria.etiqueta ? await elegirModo(ctx) : 'normal';
+    if (!modo) return [];
+    const fotosFamilia = [...fotosDeLaFamilia(), ...favoritos()]; // fotos de la familia y personajes
+    const extra = {
+      contar: azar(fotosFamilia.length && Math.random() < 0.4
+        ? [{ imagen: azar(fotosFamilia) }] : [{ emoji: azar(asignatura.emojisContar || ['⭐']) }]),
+    };
+    const cartas = modo === 'imagenes' ? cartasImagenes(asignatura, items, fotosFamilia) : barajar(items.flatMap((item) => {
       const ejemplo = item.ejemplos?.length ? azar(item.ejemplos) : undefined;
       return cartasDe(asignatura, item, ejemplo, extra).map((c) => ({ ...c, item }));
     }));

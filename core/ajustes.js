@@ -11,6 +11,7 @@ export const AJUSTES_POR_DEFECTO = {
   minutosDiarios: 15, // límite de juego al día (0 = sin límite)
   vozNombre: null, // voz elegida en Familia (null = la mejor automática)
   curso: null, // id del curso actual (null = el primero con contenido)
+  nivelMaximo: 3, // dificultad máxima (1 a 3) según la edad; los niveles altos se abren ganando los anteriores
   tema: 'auto', // tema de temporada: 'auto' (según la fecha), 'ninguno' o el id de un tema fijo
   temasDesactivados: [], // temas de temporada que la familia no quiere (p. ej. ['halloween'])
 };

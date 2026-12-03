@@ -6,6 +6,7 @@ import { sonar } from '../core/sonidos.js';
 import { nuevoCuadro, favoritos } from '../core/imagenes.js';
 import { coleccion, pegatinaPorId } from '../core/coleccion.js';
 import { pantallaPintar } from './pintar.js';
+import { pantallaElegirPersonaje } from './colorear-personaje.js';
 import { LAMINAS } from './laminas.js';
 import { crearLamina, crearPaleta, PALETA_LIBRE, svgAImagen } from './colorear.js';
 import { crearObra, crearPieza, columnaBajo, FORMAS_BLOQUE } from './bloques.js';
@@ -17,7 +18,7 @@ export function pantallaTaller(raiz, { comun, volver, alGuardar }) {
     await nuevoCuadro(blob);
   };
 
-  const COLORES = { 'taller-pintar': '#f48fb1', 'taller-colorear': '#ffb74d', 'taller-construir': '#4fc3f7', 'taller-cuadros': '#aed581' };
+  const COLORES = { 'taller-pintar': '#f48fb1', 'taller-colorear': '#ffb74d', 'taller-construir': '#4fc3f7', 'taller-cuadros': '#aed581', 'taller-personajes': '#ffd54f' };
   const opcion = (icono, etiqueta, accion, clase) => {
     const b = boton(icono, () => { sonar('toque'); accion(); }, { clase: `baldosa ${clase}`, etiqueta });
     b.style.setProperty('--color', COLORES[clase]);
@@ -32,6 +33,7 @@ export function pantallaTaller(raiz, { comun, volver, alGuardar }) {
       }, 'taller-pintar'),
       opcion('🖍️', 'Colorear', () => elegirLamina(raiz, { comun, volver: menu, guardar }), 'taller-colorear'),
       opcion('🧱', 'Construir', () => construirLibre(raiz, { volver: menu }), 'taller-construir'),
+      opcion('🦸', 'Colorear mis personajes', () => pantallaElegirPersonaje(raiz, { comun, volver: menu, guardar, decir, sonar }), 'taller-personajes'),
       opcion('🖼️', 'Mis cuadros', () => alGuardar(), 'taller-cuadros'))));
   decir(comun.tallerIntro);
 }
@@ -50,19 +52,47 @@ function elegirLamina(raiz, { comun, volver, guardar }) {
 
 function colorearLibre(raiz, { comun, lamina, volver, guardar }) {
   let color = null;
-  const { lienzo, pintar } = crearLamina(lamina, {
+  let modo = 'lapiz'; // lapiz (S Pen o dedo: pinta dentro de cada zona) | bote (un toque rellena la zona)
+  const { lienzo, pintar, lapiz, deshacerLapiz } = crearLamina(lamina, {
     alTocar: (parte) => {
+      if (modo !== 'bote') return;
       if (!color) { decir(comun.colorearElige); return; }
       pintar(parte.id, color.color);
       sonar('toque');
     },
   });
+  lapiz.activo = true;
+  lienzo.classList.add('modo-lapiz');
   const paleta = crearPaleta(PALETA_LIBRE.map(([nombre, c]) => ({ id: nombre, color: c, nombre })), (c) => {
     color = c;
+    lapiz.color = c.color;
     decir(c.nombre);
   });
+  // Herramientas: lápiz, bote de pintura, goma, grosor y deshacer.
+  const herramientas = new Map();
+  const marcar = (id) => herramientas.forEach((b, k) => b.classList.toggle('elegido', k === id));
+  const herramienta = (id, icono, etiqueta, accion) => {
+    const b = boton(icono, () => { sonar('toque'); accion(); }, { clase: `herramienta${id === modo ? ' elegido' : ''}`, etiqueta });
+    herramientas.set(id, b);
+    return b;
+  };
+  const cambiarModo = (m) => { modo = m; lapiz.activo = m === 'lapiz' || m === 'goma'; lienzo.classList.toggle('modo-lapiz', lapiz.activo); marcar(m); };
+  const grosores = [4, 7, 14].map((g, i) => {
+    const b = boton(el('span.punto-grosor', { style: { width: `${10 + i * 10}px`, height: `${10 + i * 10}px` } }), () => {
+      lapiz.grosor = g;
+      grosores.forEach((x) => x.classList.toggle('elegido', x === b));
+    }, { clase: `herramienta${i === 1 ? ' elegido' : ''}`, etiqueta: ['Fino', 'Mediano', 'Gordo'][i] });
+    return b;
+  });
+  let colorAntes = null;
+  const barra = el('div.herramientas-lamina',
+    herramienta('lapiz', '✏️', 'Lápiz', () => { if (colorAntes) lapiz.color = colorAntes; colorAntes = null; cambiarModo('lapiz'); }),
+    herramienta('bote', '🪣', 'Bote de pintura', () => cambiarModo('bote')),
+    herramienta('goma', '🧽', 'Goma', () => { colorAntes ||= lapiz.color; lapiz.color = '#ffffff'; cambiarModo('goma'); }),
+    ...grosores,
+    boton('↩️', () => { sonar('toque'); deshacerLapiz(); }, { clase: 'herramienta', etiqueta: 'Deshacer' }));
   raiz.replaceChildren(el('div.pantalla.colorear-libre',
-    el('header.barra', boton('⬅️', volver, { clase: 'redondo', etiqueta: 'Volver' }),
+    el('header.barra', boton('⬅️', volver, { clase: 'redondo', etiqueta: 'Volver' }), barra,
       boton('💾', async () => {
         sonar('acierto');
         if (hayEfectos()) confeti(lienzo, { cantidad: 22 });

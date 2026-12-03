@@ -144,7 +144,7 @@ function estrellaVoladora(zona, destino) {
 }
 
 /** Pantalla de final de sesión: celebra lo conseguido. */
-export async function pantallaFin(raiz, { ganadas, avatarSVG, favorito, premio, pegatinas = [], comun, otraVez, inicio, abrirAlbum }) {
+export async function pantallaFin(raiz, { ganadas, avatarSVG, favorito, personajeNuevo = false, premio, pegatinas = [], progreso, siguiente, comun, otraVez, inicio, abrirAlbum }) {
   aplicarFondo('fin');
   const estrellasGanadas = el('div.ganadas');
   // Premio al que se acerca: se ve puesto en el personaje, con una fila de estrellas
@@ -160,7 +160,7 @@ export async function pantallaFin(raiz, { ganadas, avatarSVG, favorito, premio, 
     el('div.fin-premio',
       el('div.avatar-grande.baila', { html: avatarSVG }),
       // Si hay dibujos favoritos, uno aparece como premio junto al avatar.
-      favorito ? el('div.favorito-premio.salta', el('img', { src: favorito, alt: '' })) : null,
+      favorito ? el(`div.favorito-premio.salta${personajeNuevo ? '.nuevo' : ''}`, el('img', { src: favorito, alt: '' })) : null,
       el('div.mascota-fin', crearMascota({ estado: 'feliz', tam: 'clamp(110px, 22vmin, 220px)' }))),
     estrellasGanadas,
     // Pegatinas nuevas para el álbum (por dominar temas o por practicar): al tocarlas se abre el álbum.
@@ -171,8 +171,17 @@ export async function pantallaFin(raiz, { ganadas, avatarSVG, favorito, premio, 
         return b;
       })) : null,
     bloquePremio,
+    // Progreso de la asignatura: nivel (con aviso si sube), estrellitas de lo dominado y qué falta para el siguiente nivel.
+    progreso ? el(`div.progreso-fin${progreso.sube ? '.sube' : ''}`,
+      el('span.isla-fin', progreso.icono),
+      el('div.nivel-fin', { 'aria-hidden': 'true' },
+        el('b', {}, `Nivel ${progreso.nivel}`),
+        el('span.pasos-nivel', ...Array.from({ length: progreso.maximo || 3 }, (_, k) => el(`span${k + 1 <= progreso.nivel ? '.activo' : ''}`, {}, '●'))),
+        progreso.sube ? el('em', {}, `¡Nivel ${progreso.nuevo} desbloqueado!`) : null),
+      el('div.estrellas-lugar.grande', { 'aria-hidden': 'true' }, ...Array.from({ length: 5 }, (_, k) => el(`span${k < Math.round(progreso.porcentaje / 20) ? '.encendida' : ''}`, {}, '⭐')))) : null,
     el('div.acciones',
-      otraVez ? boton('🔁', otraVez, { clase: 'grande verde', etiqueta: 'Otra vez' }) : null,
+      siguiente ? boton('➡️', siguiente.alPulsar, { clase: 'grande verde', etiqueta: `Siguiente juego: ${siguiente.nombre}` }) : null,
+      otraVez ? boton('🔁', otraVez, { clase: siguiente ? 'grande' : 'grande verde', etiqueta: 'Otra vez' }) : null,
       boton('🏠', inicio, { clase: 'grande', etiqueta: 'Inicio' }))));
   sonar('fin');
   confeti(raiz.querySelector('.avatar-grande'), { cantidad: 26 });
@@ -183,6 +192,8 @@ export async function pantallaFin(raiz, { ganadas, avatarSVG, favorito, premio, 
       await decir(azar(comun.pegatinaNueva));
       for (const x of pegatinas) await decir(x.nombre);
     }
+    if (personajeNuevo) await decir(comun.personajeNuevo);
+    if (progreso?.sube) await decir(comun.nivelSube);
     if (premio?.puedeCanjear) await decir(comun.canjear);
   })();
   for (let i = 0; i < ganadas; i++) {

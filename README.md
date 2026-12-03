@@ -17,7 +17,8 @@ una tablet. Es una PWA: se instala como una app y funciona sin conexión.
    encienden según los temas que domina. Los sitios aún sin visitar tienen una nube encima que **se aparta al tocarlos y se
    abren al momento**: nada está bloqueado ni hay orden obligatorio. Su personaje espera junto al lugar que se *sugiere*
    (el siguiente sin explorar o el que menos domina), pero puede tocar cualquiera. Al principio del camino está ✨ el
-   **repaso inteligente**; al final, 🖍️ el **taller** (pintar, colorear y construir libremente). Arriba, 📖 su **álbum**.
+   **repaso inteligente**; al final, 🖍️ el **taller** (pintar, colorear y construir libremente) y 🎲 **Jugamos en familia**
+   (juegos de mesa para jugar con ella). Arriba, 📖 su **álbum**.
    Si la asignatura tiene varios juegos, elige uno con iconos grandes (👆 elegir, 🎈 globos, 🧺 contar, 🃏 memoria,
    📦 clasificar, ✏️ trazar, 🌀 laberinto, 🔢 unir puntos, 🔤 palabras, 🖍️ colorear, 🧱 construir,
    🔁 serie, 🌓 sombras, 🧭 ruta, 🧐 intruso, 📏 ordenar, ➕ calcular, 👏 sílabas, 📦 lugar).
@@ -129,6 +130,34 @@ a Estrellita. Se guardan solo en la tablet (clave `tema/<tema>/<hueco>`), entran
 ve el dibujo cartoon de la app. Hay un botón para rellenar de una vez los huecos vacíos con varias imágenes (en orden).
 Para un tema nuevo: su entrada en `TEMAS` (`core/temporadas.js`) y en `APARIENCIA` (`ui/temas.js`), y si hace falta, dibujos en `ui/sprites.js`.
 
+## Cambios tras las notas del modo prueba (3 dic.)
+- **Cantidades con ilustraciones** (el 9 solo mostraba una manzana: las ilustraciones se estiraban al tamaño de la carta).
+- **Avatar**: 10 peinados, 10 colores de pelo, 15 prendas (delantal, pintora, abrigo, princesa, hada, sirena…) y 16 complementos (gorro de cocinero,
+  orejas de gato, diadema, antifaz, Papá Noel, bruja, tiara, alas…). Los precios son 3 veces mayores: las estrellas se ganaban demasiado rápido.
+- **Mis personajes**: los favoritos se ganan como pegatinas (uno cada vez que una sesión da pegatinas) y se ven en el álbum; los que faltan, en silueta.
+- **Rótulos** con el nombre de cada asignatura en el mapa y de cada juego (con una frase de para qué sirve) al elegir juego.
+- **Final de sesión**: nivel de la asignatura (1 a 3, con aviso al subir), estrellitas de lo dominado y botón ➡️ para pasar al siguiente juego.
+- **Sumas y restas**: la explicación con los dibujos sale ya tras el primer fallo, hay un 💡 de ayuda a demanda y se pueden contar los dibujos tocándolos.
+- **Colorear libre**: lápiz (dedo o S Pen) que pinta dentro de cada zona, goma, grosores, deshacer y el bote de pintura.
+- **Laberintos** de hasta 14×10 (solución de más de 70 casillas); desde el nivel 3 solo salen los grandes.
+- **Formar palabras**: en el nivel bajo cada hueco enseña su letra tenue (como calcar), en el medio la primera; el 💡 da pista cuando se quiera y tras el primer fallo se guía.
+
+## Niveles con candado, memoria con imágenes y personajes ganados
+- **Niveles (1 a 3) por asignatura**, visibles al elegir juego. Se empieza en el 1; con **2 victorias** (una sesión con 7 de cada 10 a la primera) en el nivel
+  más alto abierto se **abre el siguiente** y la próxima vez se juega con él, más difícil. Los cerrados llevan 🔒 y avisan «gana el nivel anterior». Se puede
+  volver a un nivel más fácil. En Familia → Ajustes, **«Dificultad máxima (según la edad)»** limita el nivel más alto (3 está previsto para 4-5 años).
+  Un nivel N usa N + 1 opciones (`core/dificultad.js`); lo que ya tuviera guardado pasa al nivel equivalente.
+- **Memoria**: en números, letras y colores se elige primero entre su modo de siempre y **🖼️ Imágenes** (parejas de imágenes iguales, con dibujos de la app y las
+  **fotos de la familia** de Favoritos).
+- **Colorear mis personajes** solo deja colorear los personajes **ganados jugando** (los de «Mis personajes» del álbum); los demás se ven en silueta.
+- El personaje de visita de la bienvenida es ahora mucho más grande.
+
+## Colorear mis personajes (taller)
+En el taller, 🦸 **Colorear mis personajes**: elige uno de **⭐ Favoritos** (los que subes en Familia, también los de Disney y parecidos) y la app lo
+convierte en un **dibujo de líneas** en grande, con el original al lado como modelo. Se colorea con ✏️ lápiz (dedo o S Pen; solo pinta dentro del personaje),
+🪣 bote (rellena la zona entre líneas), 🧽 goma, tres grosores y ↩️ deshacer; ➖/➕ cambian cuántas líneas se ven; 💾 lo guarda en «Mis cuadros».
+Funciona con imágenes de fondo transparente o blanco. Todo ocurre en la tablet (`core/relleno.js`: bordes, relleno e inundación, con pruebas).
+
 ## Fondos temáticos
 Cada asignatura tiene su fondo (`ui/fondos.js`): un degradado suave con símbolos del tema muy tenues (letras en Letras, números en
 Números, formas en Formas y colores, puzles y flechas en Lógica…). Están dibujados con SVG dentro de la app: no hay imágenes
@@ -145,22 +174,56 @@ descargadas ni derechos de nadie y pesan unos pocos KB. Para un tema nuevo, aña
   las pegatinas que ya tiene), 🖍️ colorear láminas, 🧱 construir libre (5 columnas, 5 formas de bloque) y 🖼️ **Mis
   cuadros**: lo que guarda con 💾 va a su álbum (solo en la tablet, dentro de la copia de seguridad).
 
-## Tus imágenes: los dibujos que le gustan
+## Jugamos en familia (juegos de mesa)
 
-En Familia → **Mis imágenes** puedes poner dibujos propios en la app desde la propia tablet:
+Cada juego tiene su zona **📖 Reglas del juego** en la pantalla de «¿quién juega?» (campo `reglas` del módulo, con botón 🔊 para escucharlas).
 
-- **Favoritos** ⭐: dibujos que le encantan. Aparecen al contar en los números
-  (en lugar de manzanas o estrellas, a veces cuenta sus dibujos) y como premio junto al avatar al terminar cada sesión.
-- **📷 Fotos para toda la app**: cambia cualquier dibujo por una **foto vuestra** (un juguete, una fruta, un animal…) y
+Al final del camino del mapa (🎲) y en Familia → «Jugar en familia». Son **juego libre**, como el taller: sin estrellas
+ni progreso, **sin límite de tiempo** (no cuentan en el tiempo diario porque se juegan con un adulto; desde Familia se
+pueden abrir aunque se haya acabado el tiempo de hoy) y **nadie pierde nada**: al final todos aplauden y quien gana lleva
+corona 👑 (en los juegos de equipo, todos).
+
+Antes de cada juego se eligen **los jugadores** (de 1-2 a 4, según el juego): cada uno con su **ficha** (su personaje,
+una foto de la familia con su nombre —«le toca a papá»—, uno de sus personajes o una ficha de la app) y si juega una
+**persona 👤 o la tablet 🤖**. La tablet juega **🐣 fácil** (se despista a menudo y deja ganar) o **🦉 lista**.
+La app recuerda la última elección.
+
+| Juego | Jugadores | Qué trabaja |
+|---|---|---|
+| 🪜 Escaleras y toboganes | 2-4 | Dado con puntos y contar casillas en voz alta; números del 1 al 30 |
+| 🃏 Memoria por turnos | 2-4 | Memoria; con vuestras fotos y sus personajes (6, 8 o 10 parejas) |
+| ⭕ Tres en raya | 2 | Lógica espacial: la tablet lista gana si puede y tapa |
+| 🔴 Cuatro en línea | 2 | Planificar: la ficha cae; filas, columnas y diagonales |
+| Dominó | 2-4 | Emparejar: de dibujos, de puntos (0 a 5) o con vuestras fotos; las que encajan brillan |
+| 🎱 Bingo | 1-4 | Reconocer números del 1 al 20 o dibujos; la casilla brilla si no la ve |
+| 🕵️ Adivina quién | 1-4 | Razonar por descarte: cada respuesta tumba a los que no encajan (y se explica) |
+| ✏️ Dibuja y adivina | 1-4 | Dibujar con el S Pen y adivinar; o la tablet dibuja poco a poco y se adivina entre 4 |
+| 🌀 Carrera de laberintos | 1-4 | Dado + buscar el camino al tesoro del centro; las casillas a las que llega brillan |
+| 🧩 Puzle en equipo | 1-4 | 4, 9 o 16 piezas de vuestras fotos, sus personajes, sus cuadros o dibujos |
+
+La lógica de los juegos (tableros, turnos y cómo juega la tablet) está en `core/mesa.js`, con pruebas; las pantallas en `ui/mesa/`.
+
+## Tus imágenes: cada una en su apartado
+
+En Familia → **Mis imágenes** cada apartado dice **para qué se usa** lo que subes (todo se queda solo en la tablet):
+
+- **🦸 Personajes** (tipo Disney y parecidos): premio al terminar una sesión (se ganan jugando y quedan en su álbum),
+  Taller → **Colorear mis personajes** (solo los ganados), fichas, memoria, dominó y puzle de **Jugamos en familia**,
+  memoria con imágenes, contar y sellos al pintar. Se les puede poner nombre (✏️).
+- **👪 Fotos de la familia**: fichas de cada jugador en Jugamos en familia, **con su nombre** («le toca a papá»),
+  memoria por turnos y con imágenes, puzle en equipo y dominó con vuestras fotos.
+- **📷 Fotos para los dibujos de la app**: cambia cualquier dibujo por una **foto vuestra** (un juguete, una fruta, un animal…) y
   sale en **todos** los juegos donde aparece. Para poner muchas de golpe, nombra cada foto como el dibujo
   (`gato.jpg`, `fresa.jpg`, `La corona.png`; da igual el artículo, las tildes o las mayúsculas) y elígelas todas con
-  «Añadir varias imágenes»: **cada archivo va donde mejor encaja**. Si se llama como un dibujo de la app, lo sustituye en todos
-  los juegos; si no (un personaje, una foto suelta), pasa a ⭐ Favoritos (premio al terminar, contar y **sellos al pintar**).
+  «Añadir varias imágenes»: si se llama como un dibujo de la app, lo sustituye en todos los juegos; si no, pasa a 🦸 Personajes.
   Las imágenes con fondo transparente se ajustan enteras a un cuadrado; las fotos normales se recortan por el centro.
   En «Ver todos los dibujos» está la lista completa con sus nombres (y para cambiar o quitar una).
-- **Por asignatura**: cada dibujo de la app (los emojis del contenido: la abeja, el oso, la fresa…)
-  se puede cambiar por uno vuestro. Por ejemplo, su dibujo de un sol en «¿Con qué letra empieza sol?».
-  Donde no pongas ninguno se sigue usando el de la app, y con ↩️ vuelves al de la app.
+- **🎄 Temas de temporada**: decorados del mapa, lo que cae despacio y el personaje de visita (junto a Estrellita y en la bienvenida).
+- **🖼️ Sus cuadros**: lo que pinta en el taller (su álbum y el puzle en equipo); desde aquí se pueden borrar.
+- **📍 Solo en un sitio concreto** (por asignatura): el dibujo de una pregunta concreta. Por ejemplo, su dibujo de un sol
+  en «¿Con qué letra empieza sol?». Con ↩️ vuelves al de la app.
+
+Los nombres de las fotos se guardan en el almacén `estado` (`nombresImagenes`) y viajan en la copia de seguridad.
 
 Al elegir una foto (de la galería o haciéndola con la cámara) se abre el **recortador**:
 
@@ -269,6 +332,7 @@ core/                     Lógica sin interfaz
   tienda.js               Estrellas y desbloqueos
   imagenes.js             Dibujos y fotos propios guardados en la tablet (y su uso en los juegos)
   coleccion.js            Pegatinas del álbum: cuándo se ganan (puro, con pruebas)
+  mesa.js                 Juegos en familia: tableros, turnos y la tablet como jugadora (puro, con pruebas)
   emoji.js                Reconocer emojis y su código (para las ilustraciones)
   geometria.js            Seguir trazos, remuestrear caminos (para trazar y unir puntos)
   audio.js                Grabaciones /audio/<id>.mp3 o voz del navegador
@@ -276,11 +340,12 @@ core/                     Lógica sin interfaz
   (ui/efectos.js          Confeti, lluvia de estrellas, destellos: solo transform/opacity y se limpian solos)
   ajustes.js, copia.js, frases.js, contenido.js
 ui/                       Pantallas: inicio (mapa), sesión, álbum, taller, avatar/tienda, familia, mis imágenes
+  mesa/                   Jugamos en familia: index (menú), comun (jugadores, fichas, turnos, dado, final) y un archivo por juego
   pintar.js, colorear.js, laminas.js, bloques.js   Pintar libre, láminas para colorear y bloques de construir
   ilustraciones.js, mascota.js                     Dibujos en lugar de emojis (y fotos) y Estrellita
   recortar.js             Recortador táctil y «aclarar papel»
   lapiz.js, arrastrar.js  Dedo o S Pen (se ignora la palma) y arrastre común de los juegos
-styles/app.css            Estilos
+styles/app.css            Estilos (styles/mesa.css: juegos en familia)
 icons/                    Iconos de la app (icono.svg es el original)
 audio/                    Grabaciones con tu voz (ver docs/GRABAR-AUDIO.md)
 tools/                    Herramientas para el ordenador (no se publican)
@@ -532,11 +597,13 @@ licencia MIT; ver `LICENCIAS.md`, que también se muestra en Familia). Si falta 
       (esperando las fotos de cómo las trazan en clase).
 - [ ] **Minilecciones animadas** («Aprende» antes de «Practica»), empezando por números y primeras sumas.
 - [ ] Contenido de **Infantil 5 años** y **1º de Primaria**.
-- [ ] **Más juegos interactivos**: memoria para dos por turnos, cocina (recetas para contar y ordenar), salón de belleza
+- [ ] **Más juegos interactivos**: cocina (recetas para contar y ordenar), salón de belleza
       (colores), «encuentra las diferencias» y búsqueda en escenas, Simon (repetir secuencias), mitades que faltan (simetría),
       laberinto con llaves y puertas, matrices «A es a B», sudoku de animales, balanza, vestir según la pista, ordenar el día
       (rutinas), emociones y cuentos con decisiones, componer escenas con pegatinas y misiones en casa con foto.
-- [ ] Fotos vuestras para los dibujos (Familia → Mis imágenes → Fotos para toda la app, o pasándomelas para el repositorio).
+- [ ] Fotos vuestras para los dibujos (Familia → Mis imágenes → Fotos para los dibujos de la app, o pasándomelas para el repositorio).
+- [ ] Juegos en familia: más tableros (oca con casillas especiales, parchís sencillo), escaleras con temas (cocina, princesas) y
+      jugar «dibuja y adivina» por equipos.
 - [ ] Más láminas para colorear y páginas del álbum (princesas, cocina, maquillaje).
 - [ ] Más **laberintos** (con trampas de color, llaves y puertas) y dibujos para **unir puntos** (con princesas y animales).
 - [ ] Contenido de **nociones espaciales**: hacen falta imágenes de escenas (el visual `imagen` ya existe).
@@ -552,7 +619,8 @@ licencia MIT; ver `LICENCIAS.md`, que también se muestra en Familia). Si falta 
 - [ ] Gráfica de evolución en el tiempo en la pantalla Familia.
 - [ ] Probar a fondo en la Galaxy Tab S6 Lite (voces disponibles, tamaño, instalación, S Pen).
 
-Hecho recientemente: **mapa de aventura**, **álbum de pegatinas**, **taller** (pintar, colorear, construir),
+Hecho recientemente: **Jugamos en familia** (10 juegos de mesa para 1-4 jugadores, personas o la tablet) y **Mis imágenes por
+apartados** (personajes, fotos de la familia con nombre, dibujos, temas, cuadros); antes: **mapa de aventura**, **álbum de pegatinas**, **taller** (pintar, colorear, construir),
 juegos **colorear** y **construir**, **fotos propias para toda la app** (también varias a la vez por su nombre),
 ilustraciones con relieve en lugar de emojis y la mascota Estrellita; antes: **cinco juegos nuevos** (globos, clasificar, trazar con S Pen, laberintos y unir puntos, palabras) y
 animaciones; antes: crear su personaje al empezar, canjear premio al terminar, juegos «contar» y «memoria»,

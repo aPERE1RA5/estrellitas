@@ -5,8 +5,9 @@
 // aparta al tocarla: SE ABREN AL MOMENTO, no hay nada bloqueado ni que desbloquear en orden (condición de la
 // familia). Su personaje espera junto al lugar que se SUGIERE (el siguiente sin explorar o el que menos domina),
 // pero puede tocar cualquier otro.
-// Al principio del camino está la fuente del repaso ✨; al final, el taller (pintar y construir). Arriba, el álbum.
-import { el, boton, esperar, svg } from './dom.js';
+// Al principio del camino está la fuente del repaso ✨; al final, el taller (pintar y construir) y «Jugamos en familia»
+// (juegos de mesa). Arriba, el álbum.
+import { el, boton, esperar, svg, animar } from './dom.js';
 import { crearVisual } from './visual.js';
 import { hayEfectos } from './efectos.js';
 import { dibujarAvatar } from '../core/avatar.js';
@@ -14,6 +15,8 @@ import { estrellas, avatarGuardado } from '../core/tienda.js';
 import { coleccion } from '../core/coleccion.js';
 import { crearMascota, alegrar } from './mascota.js';
 import { sonar } from '../core/sonidos.js';
+import { decir } from '../core/audio.js';
+import { INFO_JUEGOS } from '../games/indice.js';
 import { decoradosDelMapa, visitaDelMapa } from './temas.js';
 
 /** Lugar sugerido (puro): el primero sin visitar; si no, el de menor porcentaje dominado. */
@@ -51,7 +54,7 @@ function caminoSuave(p) {
 
 
 export async function pantallaInicio(raiz, {
-  asignaturas, resumenes = [], abrirAsignatura, abrirRepaso, abrirAvatar, abrirFamilia, abrirAlbum, abrirTaller,
+  asignaturas, resumenes = [], abrirAsignatura, abrirRepaso, abrirAvatar, abrirFamilia, abrirAlbum, abrirTaller, abrirMesa,
 }) {
   const [n, avatar, col] = await Promise.all([estrellas(), avatarGuardado(), coleccion()]);
   const sugerida = lugarSugerido(resumenes);
@@ -60,6 +63,7 @@ export async function pantallaInicio(raiz, {
   const repaso = boton(el('span.isla', crearVisual({ tipo: 'emoji', valor: '✨' })), abrirRepaso, {
     clase: 'lugar baldosa repaso', etiqueta: 'Repaso inteligente',
   });
+  repaso.insertBefore(el('span.rotulo-lugar', 'Repaso'), null);
   lugares.push(repaso);
 
   asignaturas.forEach((a, i) => {
@@ -68,6 +72,7 @@ export async function pantallaInicio(raiz, {
     const nube = !r.vistos ? el('span.nube', { 'aria-hidden': 'true' }, '☁️') : null;
     const b = boton([
       el('span.isla', crearVisual(a.icono || { tipo: 'texto', valor: a.titulo[0] })),
+      el('span.rotulo-lugar', a.titulo),
       el('span.estrellas-lugar', { 'aria-hidden': 'true' },
         ...Array.from({ length: 5 }, (_, k) => el(`span${k < encendidas ? '.encendida' : ''}`, {}, '⭐'))),
       nube,
@@ -90,10 +95,16 @@ export async function pantallaInicio(raiz, {
     lugares.push(b);
   });
 
-  const taller = boton(el('span.isla', crearVisual({ tipo: 'emoji', valor: '🖍️' })), abrirTaller, {
+  const taller = boton([el('span.isla', crearVisual({ tipo: 'emoji', valor: '🖍️' })), el('span.rotulo-lugar', 'Taller')], abrirTaller, {
     clase: 'lugar taller', etiqueta: 'Taller de pintar y construir',
   });
   lugares.push(taller);
+  if (abrirMesa) {
+    const mesa = boton([el('span.isla', crearVisual({ tipo: 'emoji', valor: '🎲' })), el('span.rotulo-lugar', 'En familia')], abrirMesa, {
+      clase: 'lugar taller lugar-en-familia', etiqueta: 'Jugamos en familia',
+    });
+    lugares.push(mesa);
+  }
   lugares.forEach((b, i) => b.style.setProperty('--i', i + 1));
 
   const visita = visitaDelMapa();
@@ -148,13 +159,46 @@ export async function pantallaInicio(raiz, {
   }).observe(raiz, { childList: true });
 }
 
-/** Si una asignatura tiene varios juegos, se elige con iconos grandes. */
-export function pantallaElegirJuego(raiz, { asignatura, juegos, elegir, volver }) {
+/**
+ * Elegir juego y nivel. Los niveles se abren ganando los anteriores (con `victorias` sesiones ganadas en el nivel más alto
+ * abierto); los cerrados llevan candado. El nivel más alto posible lo marca la edad (Familia → Dificultad máxima).
+ */
+export function pantallaElegirJuego(raiz, { asignatura, juegos, comun, dificultad, victorias = 2, elegirNivel, elegir, volver }) {
+  let dif = dificultad;
+  const selector = el('div.selector-nivel');
+  const pintar = () => {
+    selector.replaceChildren(
+      el('span.etiqueta-nivel', 'Nivel'),
+      ...Array.from({ length: dif.maximo }, (_, k) => {
+        const n = k + 1;
+        const cerrado = n > dif.desbloqueado;
+        const ganadas = Math.min(victorias, dif.ganadas?.[n] || 0);
+        const b = boton([
+          el('b', {}, String(n)),
+          cerrado ? el('span.candado', { 'aria-hidden': 'true' }, '🔒')
+            : el('span.victorias', { 'aria-hidden': 'true' }, ...Array.from({ length: victorias }, (_, v) => el('i', { class: v < ganadas || n < dif.desbloqueado ? 'ganada' : '' }, '★'))),
+        ], async () => {
+          if (cerrado) {
+            sonar('casi');
+            animar(b, 'casi');
+            decir(comun?.nivelBloqueado || '');
+            return;
+          }
+          sonar('toque');
+          dif = { ...dif, ...(await elegirNivel(n)), maximo: dif.maximo };
+          pintar();
+        }, { clase: `nivel-boton${n === dif.elegido ? ' activo' : ''}${cerrado ? ' bloqueado' : ''}`, etiqueta: `Nivel ${n}${cerrado ? ' (bloqueado)' : ''}` });
+        b.dataset.nivel = n; // lo usa la prueba automática
+        return b;
+      }));
+  };
+  pintar();
   raiz.replaceChildren(el('div.pantalla.elegir-juego',
-    el('header.barra', boton('🏠', volver, { clase: 'redondo', etiqueta: 'Inicio' })),
+    el('header.barra', boton('🏠', volver, { clase: 'redondo', etiqueta: 'Inicio' }), selector),
     el('main.baldosas',
       ...juegos.map((j) => {
-        const b = boton(crearVisual({ tipo: 'emoji', valor: j.icono }), () => elegir(j), { clase: 'baldosa', etiqueta: j.id });
+        const [nombre, ayuda] = INFO_JUEGOS[j.id] || [j.id, ''];
+        const b = boton([crearVisual({ tipo: 'emoji', valor: j.icono }), el('span.rotulo-juego', el('b', nombre), el('small', ayuda))], () => elegir(j), { clase: 'baldosa con-rotulo', etiqueta: j.id });
         b.style.setProperty('--color', asignatura.color);
         return b;
       }))));

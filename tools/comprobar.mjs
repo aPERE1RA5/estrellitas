@@ -103,8 +103,8 @@ for (const a of asignaturas) {
       }
     }
     if (it.laberinto && !(Number.isInteger(it.laberinto.cols) && Number.isInteger(it.laberinto.filas)
-        && it.laberinto.cols >= 3 && it.laberinto.filas >= 3 && it.laberinto.cols <= 12 && it.laberinto.filas <= 12)) {
-      error(`${donde}: el laberinto «${it.id}» necesita «cols» y «filas» enteros entre 3 y 12.`);
+        && it.laberinto.cols >= 3 && it.laberinto.filas >= 3 && it.laberinto.cols <= 16 && it.laberinto.filas <= 12)) {
+      error(`${donde}: el laberinto «${it.id}» necesita «cols» y «filas» enteros entre 3 y 16 (columnas) y 12 (filas).`);
     }
     if (it.puntos) {
       const p = it.puntos;

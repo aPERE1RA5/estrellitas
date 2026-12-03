@@ -4,7 +4,7 @@ import { registroNuevo, actualizar, dominado, elegir } from '../core/repaso.js';
 import { idAudio, rellenar } from '../core/frases.js';
 import { modoValido, visualDe } from '../games/elegir.js';
 import { huecos, claveEjemplo, urlImagen, normalizar, dibujosDelContenido, dibujoPorNombre, claveDibujo } from '../core/imagenes.js';
-import { siguienteNivel } from '../core/dificultad.js';
+import { siguienteNivel, esVictoria, aplicarSesion, migrar, opcionesDeNivel, VICTORIAS_PARA_SUBIR } from '../core/dificultad.js';
 import contar, { fraseContar } from '../games/contar.js';
 import trazar from '../games/trazar.js';
 import laberinto, { generarLaberinto, azarConSemilla, caminoEntre, vecinosAbiertos, mejorLaberinto } from '../games/laberinto.js';
@@ -15,8 +15,8 @@ import globos from '../games/globos.js';
 import { remuestrear, longitud, seguir, puntoCercano } from '../core/geometria.js';
 import { ABECEDARIO, nombreDeLetra } from '../core/numeros.js';
 import { claveEmoji, emojisDe } from '../core/emoji.js';
-import memoria from '../games/memoria.js';
-import { calcularPremios, elegirPegatinas, TODAS, PAGINAS, MAX_POR_SESION } from '../core/coleccion.js';
+import memoria, { cartasImagenes } from '../games/memoria.js';
+import { calcularPremios, elegirPegatinas, elegirPersonaje, personajesGanados, TODAS, PAGINAS, MAX_POR_SESION } from '../core/coleccion.js';
 import { lugarSugerido, posicionesMapa } from '../ui/inicio.js';
 import colorear from '../games/colorear.js';
 import construir from '../games/construir.js';
@@ -34,10 +34,12 @@ import { temaPara, pascua, esCarnaval, TEMAS, IDS_TEMAS } from '../core/temporad
 import { SPRITES, sprite } from '../ui/sprites.js';
 import { APARIENCIA, patronDelTema, SITIOS_DECORADO } from '../ui/temas.js';
 import { huecosDeTema } from '../ui/imagenes-tema.js';
+import { bordes, engordar, rellenar as inundar, contar as contarMarcas } from '../core/relleno.js';
 import { claveTema } from '../core/imagenes.js';
 import { planAsignatura } from '../core/planificador.js';
 import { segundosRestantes, hoy } from '../core/tiempo.js';
 import { leerJSON } from './comun.mjs';
+import * as mesa from '../core/mesa.js';
 
 const DIA = 864e5;
 const t0 = Date.parse('2026-01-01T10:00:00Z');
@@ -318,6 +320,21 @@ await prueba('colección: pegatinas por dominar temas y por practicar, sin pasar
   assert.equal(casiLleno.estado.pendientes, 0);
 });
 
+await prueba('colección: los personajes (favoritos) se ganan uno a uno y no se repiten', () => {
+  const favs = ['favoritos/a', 'favoritos/b', 'favoritos/c'];
+  let estado = { personajes: [] };
+  const ganados = [];
+  for (let i = 0; i < 3; i++) {
+    const k = elegirPersonaje(estado, favs, () => 0);
+    assert.ok(k && !ganados.includes(k), 'no repetir');
+    ganados.push(k);
+    estado = { personajes: [...estado.personajes, k] };
+  }
+  assert.equal(elegirPersonaje(estado, favs), null, 'ya están todos');
+  assert.deepEqual(personajesGanados({ personajes: ['favoritos/a', 'favoritos/borrado'] }, favs), ['favoritos/a'], 'un favorito borrado no cuenta');
+  assert.equal(elegirPersonaje({}, []), null, 'sin favoritos no hay personajes');
+});
+
 await prueba('mapa: sugiere el primer sitio sin visitar o el que menos domina, y coloca todo dentro', () => {
   assert.equal(lugarSugerido([{ vistos: 3, porcentaje: 50 }, { vistos: 0, porcentaje: 0 }, { vistos: 0, porcentaje: 0 }]), 1);
   assert.equal(lugarSugerido([{ vistos: 3, porcentaje: 50 }, { vistos: 2, porcentaje: 10 }, { vistos: 4, porcentaje: 80 }]), 1);
@@ -467,6 +484,186 @@ await prueba('temas de temporada: qué tema toca cada día, Pascua y Carnaval, y
     assert.ok(svg.startsWith('<svg') && svg.endsWith('</svg>') && !/NaN|undefined/.test(svg), n);
     assert.ok((svg.match(/<g/g) || []).length === (svg.match(/<\/g>/g) || []).length, `${n}: etiquetas sin cerrar`);
   }
+});
+
+await prueba('colorear personajes: bordes de una imagen, relleno entre líneas y engordar', () => {
+  // Imagen de 20×20: fondo blanco con un cuadrado rojo (5..14) que tiene una línea azul vertical en x = 10.
+  const W = 20;
+  const rgba = new Uint8ClampedArray(W * W * 4).fill(255);
+  const poner = (x, y, [r, g, b]) => { const i = (y * W + x) * 4; rgba[i] = r; rgba[i + 1] = g; rgba[i + 2] = b; };
+  for (let y = 5; y <= 14; y++) for (let x = 5; x <= 14; x++) poner(x, y, x === 10 ? [0, 0, 255] : [255, 0, 0]);
+  const b = bordes(rgba, W, W, 70);
+  assert.ok(b[10 * W + 4] || b[10 * W + 5], 'el contorno izquierdo del cuadrado es borde');
+  assert.ok(b[10 * W + 10] || b[10 * W + 9] || b[10 * W + 11], 'la línea azul interior es borde');
+  assert.equal(b[2 * W + 2], 0, 'el fondo liso no es borde');
+  assert.equal(b[10 * W + 7], 0, 'el interior liso no es borde');
+  // Con máscara, la silueta también es borde aunque no haya cambio de color.
+  const mascara = new Uint8Array(W * W).fill(1);
+  const bm = bordes(new Uint8ClampedArray(W * W * 4).fill(255), W, W, 70, mascara);
+  assert.equal(bm[0], 1);
+  assert.equal(bm[5 * W + 5], 0);
+  // Relleno: una pared vertical en x = 10 separa dos zonas; rellenar a un lado no pasa al otro.
+  const barrera = new Uint8Array(W * W);
+  for (let y = 0; y < W; y++) barrera[y * W + 10] = 1;
+  const izq = inundar(barrera, W, W, 3, 3);
+  assert.equal(contarMarcas(izq), 10 * W, 'la zona izquierda tiene 10 columnas');
+  assert.equal(izq[5 * W + 12], 0);
+  assert.equal(contarMarcas(inundar(barrera, W, W, 10, 5)), 0, 'tocar la línea no rellena nada');
+  // Una zona cerrada dentro de otra: solo se rellena la de dentro.
+  const b2 = new Uint8Array(W * W);
+  for (let i = 5; i <= 14; i++) { b2[5 * W + i] = b2[14 * W + i] = b2[i * W + 5] = b2[i * W + 14] = 1; }
+  assert.equal(contarMarcas(inundar(b2, W, W, 8, 8)), 8 * 8);
+  assert.ok(contarMarcas(inundar(b2, W, W, 1, 1)) > 8 * 8, 'fuera del cuadro hay más');
+  // Engordar: un punto pasa a ser una cruz de 5; respeta la zona permitida.
+  const punto = new Uint8Array(W * W); punto[10 * W + 10] = 1;
+  assert.equal(contarMarcas(engordar(punto, W, W, 1)), 5);
+  const solo = new Uint8Array(W * W); solo[10 * W + 10] = solo[10 * W + 11] = 1;
+  assert.equal(contarMarcas(engordar(punto, W, W, 1, solo)), 2, 'solo crece dentro de lo permitido');
+});
+
+await prueba('niveles con candado: se abre el siguiente al ganar 2 veces, nunca por encima del máximo', () => {
+  const buenos = Array.from({ length: 5 }, () => ({ acierto: true }));
+  const malos = Array.from({ length: 5 }, (_, i) => ({ acierto: i === 0 }));
+  assert.ok(esVictoria(buenos) && !esVictoria(malos) && !esVictoria(buenos.slice(0, 2)), 'ganar = 7 de cada 10 y al menos 3 preguntas');
+  let reg = { elegido: 1, desbloqueado: 1, ganadas: {} };
+  let r = aplicarSesion(reg, buenos, 1);
+  assert.ok(r.gana && !r.sube && r.reg.ganadas[1] === 1 && r.reg.desbloqueado === 1);
+  r = aplicarSesion(aplicarSesion(r.reg, malos, 1).reg, buenos, 1);
+  assert.ok(r.sube && r.reg.desbloqueado === 2 && r.reg.elegido === 2, 'tras 2 victorias, nivel 2 abierto y elegido');
+  assert.equal(VICTORIAS_PARA_SUBIR, 2);
+  // Ganar en un nivel más fácil no abre nada; el máximo lo marca la edad.
+  r = aplicarSesion({ elegido: 1, desbloqueado: 2, ganadas: { 1: 5 } }, buenos, 1);
+  assert.ok(!r.sube && r.reg.desbloqueado === 2);
+  r = aplicarSesion({ elegido: 3, desbloqueado: 3, ganadas: { 3: 1 } }, buenos, 3, 3);
+  assert.ok(!r.sube && r.reg.desbloqueado === 3, 'no hay nivel 4');
+  r = aplicarSesion({ elegido: 2, desbloqueado: 2, ganadas: { 2: 1 } }, buenos, 2, 2);
+  assert.ok(!r.sube && r.reg.desbloqueado === 2, 'con máximo 2 no se abre el 3');
+  assert.deepEqual([1, 2, 3].map(opcionesDeNivel), [2, 3, 4]);
+  assert.deepEqual(migrar(null, 4), { elegido: 3, desbloqueado: 3, ganadas: {} }, 'lo que ya tenía (4 opciones) pasa al nivel 3');
+  assert.deepEqual(migrar(null, undefined), { elegido: 1, desbloqueado: 1, ganadas: {} });
+});
+
+await prueba('memoria con imágenes: parejas idénticas, con fotos de la familia si las hay', async () => {
+  const num = await leerJSON('content/infantil-4/numeros.json');
+  const items = num.items.slice(0, 6);
+  const cs = cartasImagenes(num, items, ['blob:a', 'blob:b'], () => 0.3);
+  assert.equal(cs.length, 12);
+  const porItem = new Map();
+  for (const c of cs) porItem.set(c.item.id, [...(porItem.get(c.item.id) || []), JSON.stringify(c.visual)]);
+  assert.equal(porItem.size, 6);
+  for (const [, v] of porItem) assert.ok(v.length === 2 && v[0] === v[1], 'las dos cartas de una pareja son la misma imagen');
+  const distintas = new Set([...porItem.values()].map((v) => v[0]));
+  assert.equal(distintas.size, 6, 'cada pareja es una imagen distinta');
+  assert.equal(cs.filter((c) => c.visual.tipo === 'imagen').length, 4, 'las 2 fotos disponibles entran (como mucho la mitad de las parejas), 2 cartas cada una');
+  assert.equal(cartasImagenes(num, items, [], () => 0.3).filter((c) => c.visual.tipo === 'imagen').length, 0, 'sin fotos, solo dibujos');
+});
+
+await prueba('juegos en familia: escaleras y toboganes', () => {
+  const { saltos, casillas } = mesa.ESCALERAS;
+  for (const [de, a] of Object.entries(saltos)) assert.ok(!(a in saltos) && a >= 1 && a < casillas && Number(de) !== a, `salto ${de}->${a} sin encadenar`);
+  assert.deepEqual(mesa.posCasilla(1), { fila: 0, col: 0 });
+  assert.deepEqual(mesa.posCasilla(7), { fila: 1, col: 5 }, 'la segunda fila va de derecha a izquierda');
+  assert.deepEqual(mesa.moverEscaleras(0, 3), { camino: [1, 2, 3], salto: null, final: 3, gana: false });
+  assert.equal(mesa.moverEscaleras(0, 2).final, 11, 'la escalera del 2 sube al 11');
+  assert.equal(mesa.moverEscaleras(17, 3).final, 8, 'el tobogán del 20 baja al 8');
+  const fin = mesa.moverEscaleras(27, 6);
+  assert.ok(fin.gana && fin.final === 30 && fin.camino.at(-1) === 30, 'no hace falta el número exacto');
+});
+
+await prueba('juegos en familia: tres en raya y cuatro en línea (la tablet lista gana y tapa; la fácil a veces no)', () => {
+  const t = [0, 0, null, 1, 1, null, null, null, null];
+  assert.deepEqual(mesa.ganadorTres([0, 0, 0, null, 1, 1, null, null, null]), { jugador: 0, linea: [0, 1, 2] });
+  assert.equal(mesa.ganadorTres(t), null);
+  assert.equal(mesa.jugadaTres(t, 1, 0, 'lista'), 5, 'gana si puede');
+  assert.equal(mesa.jugadaTres([0, 0, null, 1, null, null, null, null, null], 1, 0, 'lista'), 2, 'tapa la raya del otro');
+  assert.equal(mesa.jugadaTres(Array(9).fill(null), 1, 0, 'lista'), 4, 'empieza por el centro');
+  const azar = (() => { let k = 0; return () => [0.99, 0.99, 0.0][k++ % 3]; })();
+  assert.notEqual(mesa.jugadaTres(t, 1, 0, 'facil', azar), 5, 'la fácil puede no ver su raya');
+  const dim = mesa.CUATRO;
+  let c = Array(dim.cols * dim.filas).fill(null);
+  for (const col of [0, 1, 2]) c = mesa.soltarCuatro(c, col, 0).tablero;
+  assert.equal(c[(dim.filas - 1) * dim.cols], 0, 'la ficha cae abajo del todo');
+  assert.equal(mesa.jugadaCuatro(c, 1, 0, 'lista'), 3, 'tapa el cuatro en línea');
+  c = mesa.soltarCuatro(c, 3, 0).tablero;
+  assert.deepEqual(mesa.ganadorCuatro(c)?.linea.length, 4);
+  let col = Array(dim.cols * dim.filas).fill(null);
+  for (let k = 0; k < dim.filas; k++) col = mesa.soltarCuatro(col, 0, k % 2).tablero;
+  assert.equal(mesa.soltarCuatro(col, 0, 1).fila, -1, 'columna llena');
+  assert.ok(!mesa.columnasLibres(col).includes(0));
+});
+
+await prueba('juegos en familia: memoria por turnos (la tablet usa lo que recuerda)', () => {
+  const cartas = [{ par: 'a' }, { par: 'b' }, { par: 'a' }, { par: 'b' }];
+  const memoria = new Map([[0, 'a'], [2, 'a']]);
+  assert.equal(mesa.eleccionMemoria(cartas, memoria, null, () => 0), 0, 'si recuerda una pareja, la levanta');
+  assert.equal(mesa.eleccionMemoria(cartas, memoria, 0, () => 0), 2);
+  assert.equal(mesa.eleccionMemoria(cartas, new Map([[3, 'b']]), 1, () => 0), 3, 'si la segunda la recuerda, la busca');
+  cartas[0].hecha = cartas[2].hecha = true;
+  assert.ok([1, 3].includes(mesa.eleccionMemoria(cartas, memoria, null, Math.random)), 'nunca coge cartas ya hechas');
+});
+
+await prueba('juegos en familia: dominó', () => {
+  const fichas = mesa.fichasDomino(5);
+  assert.equal(fichas.length, 21);
+  const { manos, pozo } = mesa.repartirDomino(fichas, 3, () => 0.4);
+  assert.deepEqual(manos.map((m) => m.length), [5, 5, 5]);
+  assert.equal(pozo.length, 6);
+  let cadena = mesa.colocarDomino([], [2, 5], 'der');
+  assert.deepEqual(mesa.encajesDomino([5, 1], cadena), ['der']);
+  assert.deepEqual(mesa.encajesDomino([2, 5], cadena), ['izq', 'der']);
+  cadena = mesa.colocarDomino(cadena, [1, 5], 'der');
+  cadena = mesa.colocarDomino(cadena, [2, 3], 'izq');
+  assert.deepEqual(cadena, [[3, 2], [2, 5], [5, 1]], 'las fichas se giran para encajar');
+  assert.deepEqual(mesa.extremosDomino(cadena), [3, 1]);
+  assert.deepEqual(mesa.jugadaDomino([[0, 0], [4, 4], [1, 4]], cadena, 'lista'), { indice: 2, lado: 'der' });
+  assert.equal(mesa.jugadaDomino([[0, 0], [4, 4]], cadena), null);
+  assert.ok(mesa.dominoCerrado([[[0, 0]], [[4, 4]]], cadena, []));
+  assert.deepEqual(mesa.ganadoresPorMenos([2, 1, 1]), [1, 2]);
+});
+
+await prueba('juegos en familia: bingo, adivina quién, dibuja, carrera y puzle', () => {
+  const valores = Array.from({ length: 20 }, (_, i) => i + 1);
+  const cartones = mesa.cartonesBingo(4, valores, 6, Math.random);
+  assert.equal(cartones.length, 4);
+  for (const c of cartones) assert.equal(new Set(c).size, 6);
+  assert.equal(new Set(cartones.map((c) => [...c].sort().join())).size, 4, 'cartones distintos');
+  const cantadas = valores.slice(0, 19);
+  assert.equal(mesa.siguienteBola(valores, cantadas), 20);
+  assert.equal(mesa.siguienteBola(valores, valores), undefined);
+  assert.ok(mesa.cartonLleno([1, 2], [2, 1, 5]) && !mesa.cartonLleno([1, 3], [1]));
+
+  const ids = new Set(mesa.PERSONAJES_ADIVINA.map((p) => JSON.stringify([p.pelo, p.largo, p.comp])));
+  assert.equal(ids.size, mesa.PERSONAJES_ADIVINA.length, 'no hay dos personajes iguales (siempre se puede adivinar)');
+  let quedan = mesa.PERSONAJES_ADIVINA;
+  const secreto = quedan[6];
+  const hechas = [];
+  for (let k = 0; k < 10 && quedan.length > 1; k++) {
+    const q = mesa.mejorPregunta(quedan, hechas, 'lista');
+    hechas.push(q.id);
+    quedan = mesa.filtrarAdivina(quedan, q, q.cumple(secreto));
+  }
+  assert.deepEqual(quedan, [secreto], 'preguntando bien, se llega al secreto');
+  assert.ok(hechas.length <= 5, `con pocas preguntas (${hechas.length})`);
+  assert.equal(mesa.mejorPregunta([secreto], [], 'lista'), null);
+
+  const ops = mesa.opcionesAdivinar(mesa.COSAS_DIBUJAR[0], mesa.COSAS_DIBUJAR, 4);
+  assert.equal(new Set(ops).size, 4);
+  assert.ok(ops.includes(mesa.COSAS_DIBUJAR[0]));
+
+  // Carrera: un pasillo recto 0-1-2-3-4.
+  const vecinos = (c) => [c - 1, c + 1].filter((x) => x >= 0 && x <= 4);
+  const alc = mesa.alcanzables(vecinos, 0, 3);
+  assert.deepEqual([...alc], [[1, 1], [2, 2], [3, 3]]);
+  assert.equal(mesa.jugadaCarrera([0, 1, 2, 3, 4], alc, 'lista'), 3);
+  assert.equal(mesa.centroLaberinto(9, 7), 31);
+  assert.equal(new Set(mesa.salidasLaberinto(9, 7)).size, 4);
+
+  const piezas = mesa.piezasPuzle(3);
+  assert.equal(piezas.length, 9);
+  assert.deepEqual(mesa.fondoPieza(piezas[8], 3), [100, 100]);
+  assert.deepEqual(mesa.fondoPieza(piezas[1], 3), [50, 0]);
+  assert.equal(mesa.siguienteTurno(2, 3), 0);
+  assert.deepEqual(mesa.ganadoresPorPuntos([3, 5, 5]), [1, 2]);
 });
 
 console.log(`\n${ok} pruebas correctas.`);

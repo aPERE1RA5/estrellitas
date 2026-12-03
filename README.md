@@ -123,6 +123,10 @@ gafas de sol…), los destellos y el confeti, y un **ambiente** que cae despacio
 «Animaciones»). Solo es apariencia: el progreso y las recompensas no cambian y nada «desaparece» al acabar el mes.
 Todos los dibujos son SVG propios. En **Familia → Temas de temporada** se elige: automático (por defecto), ninguno o ver siempre uno
 (sirve para probarlos), y se pueden apagar Navidad, Halloween y Carnaval.
+**Tus imágenes en los temas** (Familia → Temas de temporada → «Tus imágenes para los temas»): para cada tema se pueden poner imágenes
+propias (mejor PNG con fondo transparente) en los 6 decorados del mapa, en lo que cae de ambiente y en un **personaje de visita** junto
+a Estrellita. Se guardan solo en la tablet (clave `tema/<tema>/<hueco>`), entran en la copia de seguridad y, si un hueco queda vacío, se
+ve el dibujo cartoon de la app. Hay un botón para rellenar de una vez los huecos vacíos con varias imágenes (en orden).
 Para un tema nuevo: su entrada en `TEMAS` (`core/temporadas.js`) y en `APARIENCIA` (`ui/temas.js`), y si hace falta, dibujos en `ui/sprites.js`.
 
 ## Fondos temáticos

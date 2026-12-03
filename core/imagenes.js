@@ -17,6 +17,7 @@ import { claveEmoji } from './emoji.js';
 export const PREFIJO_FAVORITOS = 'favoritos/';
 export const PREFIJO_DIBUJO = 'dibujo/';
 export const PREFIJO_CUADROS = 'dibujos/';
+export const PREFIJO_TEMA = 'tema/';
 
 const urls = new Map(); // clave -> objectURL (en memoria, para dibujar sin esperas)
 
@@ -42,6 +43,11 @@ export async function cargarImagenes() {
 export function urlImagen(clave) {
   return urls.get(clave) || null;
 }
+
+/** Clave de una imagen propia para un tema de temporada: tema/navidad/deco-0, tema/navidad/ambiente, tema/navidad/visita. */
+export const claveTema = (tema, hueco) => `${PREFIJO_TEMA}${tema}/${hueco}`;
+/** Imagen propia de un hueco de un tema, o null (entonces se ve el dibujo de la app). */
+export const urlTema = (tema, hueco) => urls.get(claveTema(tema, hueco)) || null;
 
 /** Foto propia que sustituye a este dibujo en toda la app, o null. */
 export const urlDibujo = (emoji) => urls.get(claveDibujo(emoji)) || null;

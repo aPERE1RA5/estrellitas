@@ -16,6 +16,7 @@ import { enPrueba } from '../core/modo-prueba.js';
 import { TEMAS, IDS_TEMAS, TEMAS_OPCIONALES, temaActual } from '../core/temporadas.js';
 import { aplicarTema } from './temas.js';
 import { aplicarFondo } from './fondos.js';
+import { seccionImagenesTema } from './imagenes-tema.js';
 
 /** Reto para adultos: una multiplicación con teclado numérico. */
 export function retoAdulto(raiz, { superado, volver }) {
@@ -174,7 +175,8 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
       + 'Solo cambia cómo se ve (fondos, decorados y Estrellita): el progreso y las recompensas no cambian.'),
     el('label.ajuste', {}, 'Tema ', selectorTema),
     ...TEMAS_OPCIONALES.map(interruptorTema),
-    textoTema);
+    textoTema,
+    seccionImagenesTema({ alCambiar: reaplicarTema }));
 
   const ajustesUI = el('section.tarjeta',
     el('h2', {}, 'Ajustes'),

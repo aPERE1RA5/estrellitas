@@ -874,6 +874,30 @@ await paso('temas de temporada: se aplica el de la fecha, se puede cambiar en Fa
   await p.selectOption('.tarjeta select:has(option[value="ninguno"])', 'auto');
   await p.click('[aria-label="Inicio"]');
   await p.waitForSelector('.mapa');
+
+  // Imágenes propias para el tema: un decorado y el personaje de visita sustituyen a los dibujos de la app, y se pueden quitar.
+  const png = await readFile(path.join(RAIZ, 'icons', 'icono-512.png'));
+  await entrarFamilia();
+  await p.click('.imagenes-tema summary');
+  for (const hueco of ['deco-0', 'visita']) {
+    const [selector] = await Promise.all([p.waitForEvent('filechooser'), p.click(`.hueco-tema[data-hueco="${hueco}"] .hueco`)]);
+    await selector.setFiles({ name: `${hueco}.png`, mimeType: 'image/png', buffer: png });
+    await p.waitForSelector(`.hueco-tema[data-hueco="${hueco}"] .con-imagen img`);
+  }
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.mapa');
+  const propias = await estado();
+  comprobar(propias.decorados === 5 && (await p.$$('.mapa .decorado img.img-tema')).length === 2, `imágenes propias en el mapa: ${JSON.stringify(propias)} (decorado + visita)`);
+  await entrarFamilia();
+  await p.click('.imagenes-tema summary');
+  for (const hueco of ['deco-0', 'visita']) {
+    await p.click(`.hueco-tema[data-hueco="${hueco}"] [aria-label="Volver al dibujo de la app"]`);
+    await p.waitForSelector(`.hueco-tema[data-hueco="${hueco}"] .hueco:not(.con-imagen)`);
+  }
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.mapa');
+  const sinPropias = await estado();
+  comprobar(sinPropias.decorados === 6 && !(await p.$('.mapa .decorado img.img-tema')), `al quitarlas vuelven los dibujos: ${JSON.stringify(sinPropias)}`);
 });
 
 await paso('canjear premio: con estrellas, el regalo lleva a la tienda y se desbloquea', async () => {

@@ -33,6 +33,8 @@ import { svgDeTema, hayFondo } from '../ui/fondos.js';
 import { temaPara, pascua, esCarnaval, TEMAS, IDS_TEMAS } from '../core/temporadas.js';
 import { SPRITES, sprite } from '../ui/sprites.js';
 import { APARIENCIA, patronDelTema, SITIOS_DECORADO } from '../ui/temas.js';
+import { huecosDeTema } from '../ui/imagenes-tema.js';
+import { claveTema } from '../core/imagenes.js';
 import { planAsignatura } from '../core/planificador.js';
 import { segundosRestantes, hoy } from '../core/tiempo.js';
 import { leerJSON } from './comun.mjs';
@@ -454,6 +456,12 @@ await prueba('temas de temporada: qué tema toca cada día, Pascua y Carnaval, y
     const pat = patronDelTema(id);
     assert.ok(pat.startsWith('<svg') && pat.length < 60000 && !/NaN|undefined/.test(pat), `${id}: patrón raro (${pat.length})`);
   }
+  // Imágenes propias de los temas: ocho temas x (6 decorados + ambiente + visita), con claves únicas.
+  assert.equal(claveTema('navidad', 'deco-0'), 'tema/navidad/deco-0');
+  const claves = IDS_TEMAS.flatMap((t) => huecosDeTema(t).map((h) => claveTema(t, h.id)));
+  assert.equal(claves.length, IDS_TEMAS.length * 8);
+  assert.equal(new Set(claves).size, claves.length);
+  assert.ok(huecosDeTema('navidad').some((h) => h.id === 'visita') && huecosDeTema('navidad').some((h) => h.id === 'ambiente'));
   for (const n of Object.keys(SPRITES)) {
     const svg = sprite(n);
     assert.ok(svg.startsWith('<svg') && svg.endsWith('</svg>') && !/NaN|undefined/.test(svg), n);

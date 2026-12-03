@@ -16,7 +16,7 @@ import { remuestrear, longitud, seguir, puntoCercano } from '../core/geometria.j
 import { ABECEDARIO, nombreDeLetra } from '../core/numeros.js';
 import { claveEmoji, emojisDe } from '../core/emoji.js';
 import memoria from '../games/memoria.js';
-import { calcularPremios, elegirPegatinas, TODAS, PAGINAS, MAX_POR_SESION } from '../core/coleccion.js';
+import { calcularPremios, elegirPegatinas, elegirPersonaje, personajesGanados, TODAS, PAGINAS, MAX_POR_SESION } from '../core/coleccion.js';
 import { lugarSugerido, posicionesMapa } from '../ui/inicio.js';
 import colorear from '../games/colorear.js';
 import construir from '../games/construir.js';
@@ -316,6 +316,21 @@ await prueba('colección: pegatinas por dominar temas y por practicar, sin pasar
   const casiLleno = calcularPremios({ pegatinas: TODAS.slice(1).map((x) => x.id), dominadosPremiados: 0 }, { dominados: 9 });
   assert.equal(casiLleno.nuevas, 1);
   assert.equal(casiLleno.estado.pendientes, 0);
+});
+
+await prueba('colección: los personajes (favoritos) se ganan uno a uno y no se repiten', () => {
+  const favs = ['favoritos/a', 'favoritos/b', 'favoritos/c'];
+  let estado = { personajes: [] };
+  const ganados = [];
+  for (let i = 0; i < 3; i++) {
+    const k = elegirPersonaje(estado, favs, () => 0);
+    assert.ok(k && !ganados.includes(k), 'no repetir');
+    ganados.push(k);
+    estado = { personajes: [...estado.personajes, k] };
+  }
+  assert.equal(elegirPersonaje(estado, favs), null, 'ya están todos');
+  assert.deepEqual(personajesGanados({ personajes: ['favoritos/a', 'favoritos/borrado'] }, favs), ['favoritos/a'], 'un favorito borrado no cuenta');
+  assert.equal(elegirPersonaje({}, []), null, 'sin favoritos no hay personajes');
 });
 
 await prueba('mapa: sugiere el primer sitio sin visitar o el que menos domina, y coloca todo dentro', () => {

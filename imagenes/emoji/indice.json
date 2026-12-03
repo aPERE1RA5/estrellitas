@@ -188,6 +188,7 @@
   "1f9b4",
   "1f9b6",
   "1f9b7",
+  "1f9b8",
   "1f9c0",
   "1f9c1",
   "1f9c3",
@@ -209,6 +210,7 @@
   "1fa80",
   "1fa84",
   "1fa9e",
+  "1faa3",
   "1faae",
   "1fad0",
   "2195",
@@ -458,6 +460,7 @@
   "1f9b4": "fluent-emoji",
   "1f9b6": "fluent-emoji",
   "1f9b7": "fluent-emoji",
+  "1f9b8": "twemoji",
   "1f9c0": "fluent-emoji",
   "1f9c1": "fluent-emoji",
   "1f9c3": "fluent-emoji",
@@ -479,6 +482,7 @@
   "1fa80": "fluent-emoji",
   "1fa84": "fluent-emoji",
   "1fa9e": "fluent-emoji",
+  "1faa3": "fluent-emoji",
   "1faae": "fluent-emoji",
   "1fad0": "fluent-emoji"
  },
@@ -489,7 +493,7 @@
    "autor": "Microsoft Corporation",
    "licencia": "MIT",
    "url": "https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE",
-   "cuantos": 237
+   "cuantos": 238
   },
   {
    "id": "twemoji",
@@ -497,7 +501,7 @@
    "autor": "Twitter",
    "licencia": "CC BY 4.0",
    "url": "https://creativecommons.org/licenses/by/4.0/",
-   "cuantos": 2
+   "cuantos": 3
   }
  ]
 }

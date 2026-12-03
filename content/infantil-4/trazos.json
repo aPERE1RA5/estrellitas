@@ -2840,6 +2840,30 @@
      68
     ]
    ]
+  },
+  {
+   "id": "laberinto-7",
+   "decir": "un laberinto difícil",
+   "laberinto": {
+    "cols": 10,
+    "filas": 8
+   }
+  },
+  {
+   "id": "laberinto-8",
+   "decir": "un laberinto muy difícil",
+   "laberinto": {
+    "cols": 12,
+    "filas": 9
+   }
+  },
+  {
+   "id": "laberinto-9",
+   "decir": "un laberinto de campeona",
+   "laberinto": {
+    "cols": 14,
+    "filas": 10
+   }
   }
  ]
 }

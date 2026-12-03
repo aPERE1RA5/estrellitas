@@ -1,6 +1,9 @@
 // Piezas comunes para colorear: la lámina en SVG, la paleta de colores y guardar el resultado como imagen.
 // Las usan el juego «colorear» (games/colorear.js) y el taller de pintura (ui/taller.js).
-import { el, svg, boton } from './dom.js';
+import { el, svg, boton, aUnidades } from './dom.js';
+import { esPalma, presion } from './lapiz.js';
+
+let contadorLamina = 0;
 
 export const BLANCO = '#ffffff';
 
@@ -18,6 +21,9 @@ export const PALETA_LIBRE = [
 export function crearLamina(lamina, { alTocar } = {}) {
   const partes = new Map();
   const lienzo = svg('svg', { class: 'lamina', viewBox: '0 0 200 160', 'aria-hidden': 'true' });
+  const uid = `cl${++contadorLamina}`;
+  // Cada zona recorta lo que se pinta con el lápiz: así el color se queda dentro de la línea, como un buen coloreado.
+  lienzo.append(svg('defs', {}, ...lamina.partes.map((p) => svg('clipPath', { id: `${uid}-${p.id}` }, svg('path', { d: p.d })))));
   for (const p of lamina.partes) {
     const nodo = svg('path', { d: p.d, class: `parte${p.fondo ? ' fondo' : ''}`, fill: BLANCO, 'fill-rule': 'nonzero' });
     nodo.dataset.parte = p.id; // lo usa la prueba automática
@@ -25,7 +31,42 @@ export function crearLamina(lamina, { alTocar } = {}) {
     partes.set(p.id, nodo);
     lienzo.append(nodo);
   }
+  const capaLapiz = svg('g', { class: 'capa-lapiz' });
   for (const d of lamina.lineas || []) lienzo.append(svg('path', { d, class: 'linea-lamina' }));
+  // Trazos de lápiz (dedo o S Pen): se pintan encima del relleno y debajo de las líneas del dibujo.
+  const primeraLinea = lienzo.querySelector('.linea-lamina');
+  lienzo.insertBefore(capaLapiz, primeraLinea);
+  const lapiz = { activo: false, color: '#e53935', grosor: 7 };
+  let actual = null;
+  const parteBajo = (ev) => document.elementFromPoint(ev.clientX, ev.clientY)?.closest?.('.parte')?.dataset.parte || null;
+  lienzo.addEventListener('pointerdown', (ev) => {
+    if (!lapiz.activo || esPalma(ev) || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
+    const parte = parteBajo(ev);
+    if (!parte) return;
+    ev.preventDefault();
+    lienzo.setPointerCapture(ev.pointerId);
+    const [x, y] = aUnidades(lienzo, ev);
+    const g = svg('g', { 'clip-path': `url(#${uid}-${parte})` });
+    const linea = svg('polyline', {
+      points: `${x.toFixed(1)},${y.toFixed(1)} ${x.toFixed(1)},${y.toFixed(1)}`, fill: 'none', stroke: lapiz.color,
+      'stroke-width': (lapiz.grosor * (0.7 + presion(ev) * 0.6)).toFixed(1), 'stroke-linecap': 'round', 'stroke-linejoin': 'round',
+    });
+    g.append(linea);
+    capaLapiz.append(g);
+    actual = { linea, id: ev.pointerId };
+  });
+  lienzo.addEventListener('pointermove', (ev) => {
+    if (!actual || ev.pointerId !== actual.id) return;
+    for (const e of ev.getCoalescedEvents?.() || [ev]) {
+      const [x, y] = aUnidades(lienzo, e);
+      actual.linea.setAttribute('points', `${actual.linea.getAttribute('points')} ${x.toFixed(1)},${y.toFixed(1)}`);
+    }
+  });
+  const soltar = (ev) => { if (actual && ev.pointerId === actual.id) actual = null; };
+  lienzo.addEventListener('pointerup', soltar);
+  lienzo.addEventListener('pointercancel', soltar);
+  const deshacerLapiz = () => capaLapiz.lastElementChild?.remove();
+
   const pintar = (id, color) => {
     const nodo = partes.get(id);
     nodo.setAttribute('fill', color);
@@ -33,7 +74,7 @@ export function crearLamina(lamina, { alTocar } = {}) {
     void nodo.getBBox?.();
     nodo.classList.add('rellena');
   };
-  return { lienzo, partes, pintar };
+  return { lienzo, partes, pintar, lapiz, deshacerLapiz };
 }
 
 /**

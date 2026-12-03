@@ -82,6 +82,10 @@ function ronda(ctx, item) {
     return f;
   });
 
+  // Guía según el nivel: con el nivel más bajo cada hueco muestra su letra en tenue (como calcar); con el medio, solo la primera.
+  huecos.forEach((h, k) => {
+    if (ctx.opciones <= 2 || (ctx.opciones === 3 && k === 0)) h.append(el('span.fantasma-letra', h.dataset.esperada));
+  });
   fichas.forEach((f, k) => {
     f.classList.add('rebota');
     f.style.setProperty('--i', k);
@@ -114,17 +118,23 @@ function ronda(ctx, item) {
       if (++puestas === letras.length) terminar();
     }
 
+    // Pista (también a demanda con el 💡, sin contar como fallo): el primer hueco libre y las letras que sirven laten en dorado.
+    function darPista() {
+      const libre = huecos.find((h) => !h.classList.contains('lleno'));
+      huecos.concat(fichas).forEach((x) => x.classList.remove('pista'));
+      libre?.classList.add('pista');
+      fichas.filter((f) => !f.classList.contains('puesta') && f.dataset.letra === libre?.dataset.esperada)
+        .forEach((f) => f.classList.add('pista'));
+      ctx.decir(comun.pista);
+    }
+    pantalla.querySelector('.enunciado').append(boton('💡', darPista, { clase: 'altavoz', etiqueta: 'Pista' }));
+
     function equivocar(ficha) {
       fallos++;
       ctx.sonar('casi');
       animar(ficha, 'casi');
-      if (fallos >= 2) {
-        // Ayuda: el primer hueco libre y las letras que sirven para él laten en dorado.
-        const libre = huecos.find((h) => !h.classList.contains('lleno'));
-        libre?.classList.add('pista');
-        fichas.filter((f) => !f.classList.contains('puesta') && f.dataset.letra === libre?.dataset.esperada)
-          .forEach((f) => f.classList.add('pista'));
-        ctx.decir(comun.pista);
+      if (fallos >= 1) {
+        darPista(); // ya tras el primer fallo se guía
       } else {
         ctx.decir(comun.palabrasCasi);
       }

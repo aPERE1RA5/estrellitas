@@ -590,8 +590,16 @@ await paso('taller: pintar con el lápiz y guardar, colorear una lámina y const
   await p.click('[aria-label="Colorear"]');
   await p.click('[data-lamina="corona"]');
   await p.click('[aria-label="dorado"]');
+  // Con el lápiz (S Pen o dedo) se pinta dentro de la zona donde empieza el trazo; con el bote, un toque rellena la zona.
+  const corona = await (await p.waitForSelector('[data-parte="corona"]')).boundingBox();
+  await trazarPor([[corona.x + corona.width * 0.3, corona.y + corona.height * 0.7], [corona.x + corona.width * 0.7, corona.y + corona.height * 0.7]]);
+  comprobar((await p.$$('.capa-lapiz g[clip-path] polyline')).length === 1, 'el lápiz no dibujó el trazo');
+  await p.click('[aria-label="Deshacer"]');
+  comprobar((await p.$$('.capa-lapiz g polyline')).length === 0, 'deshacer no quitó el trazo');
+  await trazarPor([[corona.x + corona.width * 0.3, corona.y + corona.height * 0.7], [corona.x + corona.width * 0.7, corona.y + corona.height * 0.7]]);
+  await p.click('[aria-label="Bote de pintura"]');
   await tocarParte('corona');
-  comprobar((await p.getAttribute('[data-parte="corona"]', 'fill')) !== '#ffffff', 'la lámina no se pintó');
+  comprobar((await p.getAttribute('[data-parte="corona"]', 'fill')) !== '#ffffff', 'la lámina no se pintó con el bote');
   await p.click('[aria-label="Guardar en mi álbum"]');
   await p.waitForTimeout(400);
   await p.click('[aria-label="Volver"]');
@@ -634,6 +642,8 @@ await paso('serie: una pieza equivocada no se queda en el hueco, la buena sí, y
     await p.waitForFunction(() => document.querySelector('.fin') || document.querySelector('.hueco-serie:not(.lleno)'), null, { timeout: 15000 });
   }
   await p.waitForSelector('.estrella-fin');
+  comprobar((await p.$$('.progreso-fin .nivel-fin')).length === 1, 'el final no muestra el nivel de la asignatura');
+  comprobar((await p.$$('[aria-label^="Siguiente juego"]')).length === 1, 'el final no ofrece el siguiente juego de la asignatura');
   await p.click('[aria-label="Inicio"]');
 });
 
@@ -1031,6 +1041,16 @@ await paso('la copia de seguridad incluye progreso e imágenes', async () => {
   const copia = JSON.parse(await readFile(await descarga.path(), 'utf8'));
   comprobar(copia.progreso.length > 0 && copia.imagenes.length === 4 && copia.imagenes.filter((i) => i.clave.startsWith("dibujos/")).length === 2, 'copia incompleta');
   await p.click('[aria-label="Inicio"]');
+});
+
+await paso('álbum: los favoritos subidos salen en «Mis personajes» (silueta hasta ganarlos)', async () => {
+  await p.click('[aria-label="Mi álbum"]');
+  await p.waitForSelector('.album');
+  await p.click('.pestana[data-pagina="personajes"]');
+  await p.waitForSelector('.personaje-album');
+  comprobar((await p.$$('.personaje-album')).length === 2, 'debería haber un hueco de personaje por cada favorito (el de antes y «vacaciones»)');
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.mapa');
 });
 
 await paso('modo prueba: datos aparte, notas y salida sin tocar los datos reales', async () => {

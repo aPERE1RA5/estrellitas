@@ -118,6 +118,7 @@ function ronda(ctx, item) {
   return new Promise((resolver) => {
     let fallos = 0;
     let explicando = false;
+    let explicado = false;
     senal.addEventListener('abort', () => resolver(null), { once: true });
 
     async function contar(grupoNodo, desde = 0) {
@@ -177,10 +178,29 @@ function ronda(ctx, item) {
       fallos++;
       ctx.sonar('casi');
       animar(nodo, 'casi');
-      if (fallos === 2) await explicar();
-      else ctx.decir(c.op === '=' ? comun.calcularCasiMas : comun.calcularCasi);
+      if (!explicado) { explicado = true; await explicar(); } // la explicación sale ya tras el primer fallo
+      else {
+        ctx.decir(c.op === '=' ? comun.calcularCasiMas : comun.calcularCasi);
+        const buena = c.op === '=' ? (c.a > c.b ? A : B) : zonaRespuesta.querySelector(`[data-valor="${correcta}"]`);
+        buena?.classList.add('pista');
+      }
     }
 
+    // Ayuda a demanda (sin contar como fallo): el 💡 explica con los dibujos, y se puede contar tocándolos uno a uno.
+    const ayuda = boton('💡', async () => { if (!explicando) { explicado = true; await explicar(); } }, { clase: 'altavoz', etiqueta: 'Ayuda: contarlos' });
+    pantalla.querySelector('.enunciado').append(ayuda);
+    let toques = 0;
+    let reinicio = null;
+    escena.addEventListener('click', (e) => {
+      const o = e.target.closest('.objeto-calc');
+      if (!o || explicando) return;
+      clearTimeout(reinicio);
+      o.classList.add('cuenta');
+      setTimeout(() => o.classList.remove('cuenta'), 450);
+      ctx.sonar('toque');
+      ctx.decir(n(++toques));
+      reinicio = setTimeout(() => { toques = 0; }, 2500);
+    });
     if (c.op === '=') {
       // Se toca el montón con más.
       for (const [letra, g] of [['a', A], ['b', B]]) {

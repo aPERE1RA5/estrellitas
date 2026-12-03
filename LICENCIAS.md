@@ -3,7 +3,7 @@
 Las ilustraciones de `imagenes/emoji/` (los dibujos que sustituyen a los emojis) no son propias: proceden de colecciones libres
 y se incluyen en el repositorio, sin descargarse de internet cuando se usa la app. Las generó `tools/generar-ilustraciones.mjs`.
 
-## Fluent Emoji (237 ilustraciones)
+## Fluent Emoji (238 ilustraciones)
 
 - Autoría: Microsoft Corporation
 - Licencia: MIT (https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE)
@@ -20,7 +20,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-## Twitter Emoji (2 ilustraciones)
+## Twitter Emoji (3 ilustraciones)
 
 - Autoría: Twitter
 - Licencia: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)

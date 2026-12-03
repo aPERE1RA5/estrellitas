@@ -2,16 +2,19 @@
 // Una página por tema (el reino, los animales, la cocina, el salón de belleza) y «Mis cuadros».
 // Lo que aún no tiene se ve como una silueta: nunca como algo perdido o bloqueado.
 import { el, boton, animar } from './dom.js';
-import { PAGINAS } from '../core/coleccion.js';
-import { coleccion } from '../core/coleccion.js';
-import { clavesCuadros, urlImagen } from '../core/imagenes.js';
+import { PAGINAS, coleccion, personajesGanados } from '../core/coleccion.js';
+import { clavesCuadros, clavesFavoritos, urlImagen } from '../core/imagenes.js';
 import { decir } from '../core/audio.js';
 import { sonar } from '../core/sonidos.js';
 
 export async function pantallaAlbum(raiz, { comun, volver, pagina: inicial }) {
-  const tengo = new Set((await coleccion()).pegatinas);
+  const estadoColeccion = await coleccion();
+  const tengo = new Set(estadoColeccion.pegatinas);
+  const favs = clavesFavoritos();
+  const ganados = new Set(personajesGanados(estadoColeccion, favs));
   const cuadros = clavesCuadros();
   const paginas = [...PAGINAS];
+  if (favs.length) paginas.push({ id: 'personajes', icono: '🦸', titulo: 'Mis personajes' });
   if (cuadros.length) paginas.push({ id: 'cuadros', icono: '🖼️', titulo: 'Mis cuadros' });
   let actual = paginas.find((p) => p.id === inicial) || paginas[0];
 
@@ -20,8 +23,8 @@ export async function pantallaAlbum(raiz, { comun, volver, pagina: inicial }) {
 
   function pintar() {
     pestanas.replaceChildren(...paginas.map((p) => {
-      const conseguidas = p.pegatinas ? p.pegatinas.filter((x) => tengo.has(x.id)).length : cuadros.length;
-      const b = boton([p.icono, el('small', {}, p.pegatinas ? `${conseguidas}/${p.pegatinas.length}` : String(conseguidas))], () => {
+      const conseguidas = p.id === 'personajes' ? ganados.size : p.pegatinas ? p.pegatinas.filter((x) => tengo.has(x.id)).length : cuadros.length;
+      const b = boton([p.icono, el('small', {}, p.pegatinas ? `${conseguidas}/${p.pegatinas.length}` : p.id === 'personajes' ? `${conseguidas}/${favs.length}` : String(conseguidas))], () => {
         sonar('toque');
         actual = p;
         pintar();
@@ -30,6 +33,17 @@ export async function pantallaAlbum(raiz, { comun, volver, pagina: inicial }) {
       b.dataset.pagina = p.id;
       return b;
     }));
+    if (actual.id === 'personajes') {
+      hoja.replaceChildren(el('div.rejilla-album.personajes',
+        ...favs.map((k, i) => {
+          const tiene = ganados.has(k);
+          const t = el(`div.personaje-album${tiene ? '' : '.vacia'}.rebota`, { style: { '--i': i } }, el('img', { src: urlImagen(k), alt: '' }));
+          if (tiene) t.dataset.personaje = k; // lo usa la prueba automática
+          t.addEventListener('click', () => { if (tiene) { sonar('estrella'); animar(t, 'salta'); } else { animar(t, 'ladea'); decir(comun.albumFalta); } });
+          return t;
+        })));
+      return;
+    }
     if (actual.id === 'cuadros') {
       hoja.replaceChildren(el('div.rejilla-album.cuadros',
         ...cuadros.map((k, i) => el('div.cuadro.rebota', { style: { '--i': i } }, el('img', { src: urlImagen(k), alt: '' })))));

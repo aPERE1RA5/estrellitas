@@ -13,8 +13,8 @@ import { nivelDe } from './core/dificultad.js';
 import { planAsignatura, planRepaso } from './core/planificador.js';
 import { avatarGuardado, avatarCreado, proximoPremio } from './core/tienda.js';
 import { dibujarAvatar } from './core/avatar.js';
-import { cargarImagenes, favoritos } from './core/imagenes.js';
-import { juegosDe } from './games/indice.js';
+import { cargarImagenes, favoritos, clavesFavoritos, urlImagen } from './core/imagenes.js';
+import { juegosDe, INFO_JUEGOS } from './games/indice.js';
 import { pantallaInicio, pantallaElegirJuego } from './ui/inicio.js';
 import { pantallaAlbum } from './ui/album.js';
 import { pantallaTaller } from './ui/taller.js';
@@ -188,13 +188,28 @@ async function abrirRepaso() {
 
 async function jugarSesion(opciones, otraVez) {
   if (!opciones.plan.length) return irInicio();
+  const unica = new Set(opciones.plan.map((p) => p.asignatura.id)).size === 1 ? opciones.plan[0].asignatura : null;
+  const nivelAntes = unica ? await nivelDe(unica.id) : null;
   const { ganadas, completa } = await ejecutarSesion(raiz, { ...opciones, comun, alSalir: irInicio });
   if (!completa) return;
   const avatar = await avatarGuardado();
   // Pegatinas para el álbum: por los temas que ha llegado a dominar y por practicar (ver core/coleccion.js).
   const regs = await mapa();
   const dominados = jugables.reduce((n, a) => n + a.items.filter((it) => dominado(regs.get(`${a.id}/${it.id}`))).length, 0);
-  const pegatinas = await premiarSesion({ dominados }).catch((e) => { console.error(e); return []; });
+  const { pegatinas, personaje } = await premiarSesion({ dominados, favoritos: clavesFavoritos() }).catch((e) => { console.error(e); return { pegatinas: [], personaje: null }; });
+  // Progreso de la asignatura que se ha jugado: nivel (de 1 a 3), estrellitas de lo dominado y juego siguiente.
+  let progreso = null;
+  let siguiente = null;
+  if (unica) {
+    const nivel = await nivelDe(unica.id);
+    progreso = { icono: unica.titulo, nivel: nivel - 1, sube: nivel > nivelAntes, porcentaje: resumenAsignatura(unica, regs).porcentaje };
+    const juegos = juegosDe(unica);
+    const actual = juegos.findIndex((j) => j.id === opciones.juegoId);
+    if (juegos.length > 1 && actual >= 0) {
+      const j = juegos[(actual + 1) % juegos.length];
+      siguiente = { nombre: (INFO_JUEGOS[j.id] || [j.id])[0], alPulsar: () => sesionAsignatura(unica, j.id) };
+    }
+  }
   // El premio al que se acerca (o que ya puede canjear): se ve con el personaje puesto.
   const p = await proximoPremio();
   const premio = p && {
@@ -211,7 +226,10 @@ async function jugarSesion(opciones, otraVez) {
     pegatinas,
     abrirAlbum: irAlbum,
     avatarSVG: dibujarAvatar(avatar),
-    favorito: favoritos().length ? azar(favoritos()) : null,
+    favorito: personaje ? urlImagen(personaje) : favoritos().length ? azar(favoritos()) : null,
+    personajeNuevo: !!personaje,
+    progreso,
+    siguiente: agotado() ? null : siguiente,
     // Si se acabó el tiempo, la sesión termina igual de bien, pero sin «otra vez».
     otraVez: agotado() ? null : otraVez,
     inicio: irInicio,

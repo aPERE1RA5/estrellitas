@@ -1030,3 +1030,41 @@ div.hueco { border-radius: var(--radio); box-shadow: var(--sombra); }
 .bienvenida { flex-direction: row; gap: 4vmin; }
 .visita-bienvenida { width: 36vmin; height: 52vmin; display: flex; align-items: flex-end; flex: none; animation: m-flota 3.8s ease-in-out infinite; animation-delay: -1.2s; pointer-events: none; }
 .visita-bienvenida .img-tema { width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
+.v-cantidad img.emoji-img { width: 1em; height: 1em; border-radius: 0; }
+
+/* Rótulos (para los adultos) en el mapa y en la elección de juego */
+.rotulo-lugar { font-size: max(14px, calc(var(--tam) * 0.14)); font-weight: 800; color: var(--texto); background: rgba(255, 255, 255, 0.9); border-radius: 999px; padding: 1px 10px; line-height: 1.25; max-width: calc(var(--tam) * 1.5); text-align: center; box-shadow: 0 2px 0 rgba(61, 53, 87, 0.1); white-space: normal; }
+.baldosa.con-rotulo { flex-direction: column; gap: 6px; }
+.rotulo-juego { display: flex; flex-direction: column; align-items: center; gap: 2px; line-height: 1.15; padding: 0 10px; }
+.rotulo-juego b { font-size: 26px; color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.18); }
+.rotulo-juego small { font-size: 15px; color: rgba(255, 255, 255, 0.95); text-shadow: 0 1px 0 rgba(0, 0, 0, 0.18); }
+.baldosa.con-rotulo .visual { font-size: 0.9em; }
+
+/* Final: personaje nuevo, nivel y progreso */
+.favorito-premio.nuevo { box-shadow: 0 0 0 8px rgba(255, 201, 40, 0.8), 0 0 30px 10px rgba(255, 201, 40, 0.6); border-radius: 24px; }
+.progreso-fin { display: flex; align-items: center; justify-content: center; gap: 18px; flex-wrap: wrap; background: rgba(255, 255, 255, 0.85); border-radius: 28px; padding: 10px 22px; box-shadow: var(--sombra); align-self: center; }
+.progreso-fin .isla-fin { font-weight: 800; font-size: 22px; }
+.nivel-fin { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.nivel-fin b { font-size: 28px; }
+.pasos-nivel span { font-size: 28px; color: #d9d4ea; margin: 0 2px; }
+.pasos-nivel span.activo { color: #6c5ce7; }
+.nivel-fin em { font-style: normal; font-weight: 800; color: #2e7d32; font-size: 22px; animation: salto 0.8s ease 2; }
+.progreso-fin.sube { box-shadow: 0 0 0 6px rgba(102, 187, 106, 0.7), var(--sombra); }
+.estrellas-lugar.grande { font-size: 30px; }
+.rejilla-album.personajes { grid-template-columns: repeat(auto-fill, minmax(clamp(130px, 22vmin, 220px), 1fr)); }
+.personaje-album { aspect-ratio: 1; border-radius: 28px; background: radial-gradient(circle at 40% 30%, #fff, #fff4d6); box-shadow: var(--sombra); padding: 8px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.personaje-album img { width: 100%; height: 100%; object-fit: contain; }
+.personaje-album.vacia { background: #f4f1ea; box-shadow: none; border: 4px dashed #ddd5c4; }
+.personaje-album.vacia img { filter: brightness(0) opacity(0.14); }
+.fantasma-letra { font-size: 68px; font-weight: 900; line-height: 1; color: rgba(108, 92, 231, 0.22); pointer-events: none; }
+.hueco-letra.lleno .fantasma-letra { display: none; }
+.numero-calc.pista { animation: brillo 1.4s ease-in-out infinite; box-shadow: 0 0 0 8px rgba(255, 201, 40, 0.8), var(--sombra); }
+.herramientas-lamina { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: center; flex: 1; }
+.lamina.modo-lapiz { touch-action: none; cursor: crosshair; }
+.lamina .capa-lapiz { pointer-events: none; }
+/* Final con nivel y progreso: más compacto para que quepa todo en la tablet pequeña */
+.fin:has(.progreso-fin) { gap: clamp(6px, 1.4vmin, 14px); justify-content: flex-start; padding-top: clamp(6px, 2vmin, 20px); }
+.fin:has(.progreso-fin) .avatar-grande { width: clamp(96px, 19vmin, 190px); }
+.fin:has(.progreso-fin) .ganadas { min-height: 44px; font-size: clamp(30px, 6vmin, 48px); }
+.fin:has(.progreso-fin) .premio { transform-origin: center; }
+.fin:has(.progreso-fin) .pegatina-nueva { width: clamp(72px, 12vmin, 110px); font-size: clamp(40px, 7vmin, 64px); }

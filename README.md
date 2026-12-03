@@ -129,6 +129,18 @@ a Estrellita. Se guardan solo en la tablet (clave `tema/<tema>/<hueco>`), entran
 ve el dibujo cartoon de la app. Hay un botón para rellenar de una vez los huecos vacíos con varias imágenes (en orden).
 Para un tema nuevo: su entrada en `TEMAS` (`core/temporadas.js`) y en `APARIENCIA` (`ui/temas.js`), y si hace falta, dibujos en `ui/sprites.js`.
 
+## Cambios tras las notas del modo prueba (3 dic.)
+- **Cantidades con ilustraciones** (el 9 solo mostraba una manzana: las ilustraciones se estiraban al tamaño de la carta).
+- **Avatar**: 10 peinados, 10 colores de pelo, 15 prendas (delantal, pintora, abrigo, princesa, hada, sirena…) y 16 complementos (gorro de cocinero,
+  orejas de gato, diadema, antifaz, Papá Noel, bruja, tiara, alas…). Los precios son 3 veces mayores: las estrellas se ganaban demasiado rápido.
+- **Mis personajes**: los favoritos se ganan como pegatinas (uno cada vez que una sesión da pegatinas) y se ven en el álbum; los que faltan, en silueta.
+- **Rótulos** con el nombre de cada asignatura en el mapa y de cada juego (con una frase de para qué sirve) al elegir juego.
+- **Final de sesión**: nivel de la asignatura (1 a 3, con aviso al subir), estrellitas de lo dominado y botón ➡️ para pasar al siguiente juego.
+- **Sumas y restas**: la explicación con los dibujos sale ya tras el primer fallo, hay un 💡 de ayuda a demanda y se pueden contar los dibujos tocándolos.
+- **Colorear libre**: lápiz (dedo o S Pen) que pinta dentro de cada zona, goma, grosores, deshacer y el bote de pintura.
+- **Laberintos** de hasta 14×10 (solución de más de 70 casillas); desde el nivel 3 solo salen los grandes.
+- **Formar palabras**: en el nivel bajo cada hueco enseña su letra tenue (como calcar), en el medio la primera; el 💡 da pista cuando se quiera y tras el primer fallo se guía.
+
 ## Fondos temáticos
 Cada asignatura tiene su fondo (`ui/fondos.js`): un degradado suave con símbolos del tema muy tenues (letras en Letras, números en
 Números, formas en Formas y colores, puzles y flechas en Lógica…). Están dibujados con SVG dentro de la app: no hay imágenes

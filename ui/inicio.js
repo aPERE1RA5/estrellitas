@@ -14,6 +14,7 @@ import { estrellas, avatarGuardado } from '../core/tienda.js';
 import { coleccion } from '../core/coleccion.js';
 import { crearMascota, alegrar } from './mascota.js';
 import { sonar } from '../core/sonidos.js';
+import { INFO_JUEGOS } from '../games/indice.js';
 import { decoradosDelMapa, visitaDelMapa } from './temas.js';
 
 /** Lugar sugerido (puro): el primero sin visitar; si no, el de menor porcentaje dominado. */
@@ -60,6 +61,7 @@ export async function pantallaInicio(raiz, {
   const repaso = boton(el('span.isla', crearVisual({ tipo: 'emoji', valor: '✨' })), abrirRepaso, {
     clase: 'lugar baldosa repaso', etiqueta: 'Repaso inteligente',
   });
+  repaso.insertBefore(el('span.rotulo-lugar', 'Repaso'), null);
   lugares.push(repaso);
 
   asignaturas.forEach((a, i) => {
@@ -68,6 +70,7 @@ export async function pantallaInicio(raiz, {
     const nube = !r.vistos ? el('span.nube', { 'aria-hidden': 'true' }, '☁️') : null;
     const b = boton([
       el('span.isla', crearVisual(a.icono || { tipo: 'texto', valor: a.titulo[0] })),
+      el('span.rotulo-lugar', a.titulo),
       el('span.estrellas-lugar', { 'aria-hidden': 'true' },
         ...Array.from({ length: 5 }, (_, k) => el(`span${k < encendidas ? '.encendida' : ''}`, {}, '⭐'))),
       nube,
@@ -90,7 +93,7 @@ export async function pantallaInicio(raiz, {
     lugares.push(b);
   });
 
-  const taller = boton(el('span.isla', crearVisual({ tipo: 'emoji', valor: '🖍️' })), abrirTaller, {
+  const taller = boton([el('span.isla', crearVisual({ tipo: 'emoji', valor: '🖍️' })), el('span.rotulo-lugar', 'Taller')], abrirTaller, {
     clase: 'lugar taller', etiqueta: 'Taller de pintar y construir',
   });
   lugares.push(taller);
@@ -154,7 +157,8 @@ export function pantallaElegirJuego(raiz, { asignatura, juegos, elegir, volver }
     el('header.barra', boton('🏠', volver, { clase: 'redondo', etiqueta: 'Inicio' })),
     el('main.baldosas',
       ...juegos.map((j) => {
-        const b = boton(crearVisual({ tipo: 'emoji', valor: j.icono }), () => elegir(j), { clase: 'baldosa', etiqueta: j.id });
+        const [nombre, ayuda] = INFO_JUEGOS[j.id] || [j.id, ''];
+        const b = boton([crearVisual({ tipo: 'emoji', valor: j.icono }), el('span.rotulo-juego', el('b', nombre), el('small', ayuda))], () => elegir(j), { clase: 'baldosa con-rotulo', etiqueta: j.id });
         b.style.setProperty('--color', asignatura.color);
         return b;
       }))));

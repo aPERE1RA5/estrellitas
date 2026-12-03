@@ -77,5 +77,7 @@
   "ordenarCasi": "Ese no va ahí. ¡Prueba otro!",
   "ordenarMira": "Mira cómo se ordenan.",
   "intrusoCasi": "Ese sí va con los demás. ¡Busca el que sobra!",
-  "intrusoMira": "Mira: todos son iguales menos este."
+  "intrusoMira": "Mira: todos son iguales menos este.",
+  "personajeNuevo": "¡Has conseguido un personaje nuevo para tu álbum!",
+  "nivelSube": "¡Subes de nivel! ¡Qué bien lo haces!"
 }

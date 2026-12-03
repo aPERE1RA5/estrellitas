@@ -13,6 +13,9 @@ import { JUEGOS } from '../games/indice.js';
 import { seccionModoPrueba } from './prueba.js';
 import { creditosIlustraciones } from './ilustraciones.js';
 import { enPrueba } from '../core/modo-prueba.js';
+import { TEMAS, IDS_TEMAS, TEMAS_OPCIONALES, temaActual } from '../core/temporadas.js';
+import { aplicarTema } from './temas.js';
+import { aplicarFondo } from './fondos.js';
 
 /** Reto para adultos: una multiplicación con teclado numérico. */
 export function retoAdulto(raiz, { superado, volver }) {
@@ -142,6 +145,37 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
   };
   pintarVoces();
   if ('speechSynthesis' in self) speechSynthesis.addEventListener('voiceschanged', pintarVoces);
+  // --- Temas de temporada (apariencia según el mes; no cambian el progreso)
+  const textoTema = el('p.ayuda');
+  const pintarTema = () => {
+    const id = temaActual();
+    textoTema.textContent = id ? `Ahora se ve: ${TEMAS[id].icono} ${TEMAS[id].nombre}.` : 'Ahora no hay ningún tema.';
+  };
+  const reaplicarTema = () => { aplicarTema(); aplicarFondo('base'); pintarTema(); };
+  pintarTema();
+  const selectorTema = el('select', { onchange: async (e) => { await guardarAjustes({ tema: e.target.value }); reaplicarTema(); } },
+    el('option', { value: 'auto', selected: (aj.tema || 'auto') === 'auto' }, 'Automático (según la fecha)'),
+    el('option', { value: 'ninguno', selected: aj.tema === 'ninguno' }, 'Ninguno'),
+    ...IDS_TEMAS.map((id) => el('option', { value: id, selected: aj.tema === id }, `Ver siempre: ${TEMAS[id].nombre}`)));
+  const interruptorTema = (id) => el('label.ajuste', {},
+    el('input', {
+      type: 'checkbox', checked: !(aj.temasDesactivados || []).includes(id),
+      onchange: async (e) => {
+        const off = new Set(ajustes().temasDesactivados || []);
+        if (e.target.checked) off.delete(id); else off.add(id);
+        await guardarAjustes({ temasDesactivados: [...off] });
+        reaplicarTema();
+      },
+    }),
+    `Usar el tema de ${TEMAS[id].nombre}`);
+  const temasUI = el('section.tarjeta',
+    el('h2', {}, '🎨 Temas de temporada'),
+    el('p.ayuda', {}, 'La app cambia sola de apariencia según la época: vuelta al cole, otoño, Halloween, Navidad, invierno, Carnaval, primavera y verano. '
+      + 'Solo cambia cómo se ve (fondos, decorados y Estrellita): el progreso y las recompensas no cambian.'),
+    el('label.ajuste', {}, 'Tema ', selectorTema),
+    ...TEMAS_OPCIONALES.map(interruptorTema),
+    textoTema);
+
   const ajustesUI = el('section.tarjeta',
     el('h2', {}, 'Ajustes'),
     el('label.ajuste', {}, 'Curso ', selectorCurso),
@@ -228,6 +262,6 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
 
   raiz.replaceChildren(el('div.pantalla.familia',
     el('header.barra', boton('🏠', volver, { clase: 'redondo', etiqueta: 'Inicio' }), el('h1', {}, 'Familia')),
-    el('main.familia-cuerpo', enPrueba() ? prueba : null, avisoCopia, imagenes, tiempo, progreso, cuesta, ajustesUI, detalles, copia,
+    el('main.familia-cuerpo', enPrueba() ? prueba : null, avisoCopia, imagenes, tiempo, progreso, cuesta, temasUI, ajustesUI, detalles, copia,
       enPrueba() ? null : prueba, creditos, pendientes)));
 }

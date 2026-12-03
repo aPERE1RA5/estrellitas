@@ -3,7 +3,7 @@
 Las ilustraciones de `imagenes/emoji/` (los dibujos que sustituyen a los emojis) no son propias: proceden de colecciones libres
 y se incluyen en el repositorio, sin descargarse de internet cuando se usa la app. Las generó `tools/generar-ilustraciones.mjs`.
 
-## Fluent Emoji (221 ilustraciones)
+## Fluent Emoji (237 ilustraciones)
 
 - Autoría: Microsoft Corporation
 - Licencia: MIT (https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE)

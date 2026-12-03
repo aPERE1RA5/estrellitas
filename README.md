@@ -113,6 +113,18 @@ progreso por asignatura y su dificultad actual; lo que más le cuesta (y con qu�
 (curso, sonidos, **voz en español**: la mejor se elige sola, pero puedes escoger otra); la lista de frases;
 y la copia de seguridad (exportar, importar y borrar), con **aviso** si hace más de un mes que no la haces.
 
+## Temas de temporada
+La app cambia sola de apariencia según la época (`core/temporadas.js` decide cuál toca; `ui/temas.js` y `ui/sprites.js` lo dibujan):
+vuelta al cole (septiembre), otoño (octubre y noviembre), **Halloween** (24 oct. – 1 nov.), **Navidad** (1 dic. – 6 ene.), invierno
+(7 ene. – feb.), **Carnaval** (la semana anterior al martes de carnaval; se calcula cada año con la Pascua), primavera (marzo a mayo)
+y verano (junio a agosto). Cada tema cambia: los colores del mapa, sus 6 **decorados cartoon** (árbol de Navidad, calabaza, helado…),
+una capa de dibujos sobre los fondos de cada asignatura, un **accesorio de Estrellita** (gorro de Papá Noel, sombrero de bruja, antifaz,
+gafas de sol…), los destellos y el confeti, y un **ambiente** que cae despacio (copos, hojas, pétalos, confeti; se apaga con
+«Animaciones»). Solo es apariencia: el progreso y las recompensas no cambian y nada «desaparece» al acabar el mes.
+Todos los dibujos son SVG propios. En **Familia → Temas de temporada** se elige: automático (por defecto), ninguno o ver siempre uno
+(sirve para probarlos), y se pueden apagar Navidad, Halloween y Carnaval.
+Para un tema nuevo: su entrada en `TEMAS` (`core/temporadas.js`) y en `APARIENCIA` (`ui/temas.js`), y si hace falta, dibujos en `ui/sprites.js`.
+
 ## Fondos temáticos
 Cada asignatura tiene su fondo (`ui/fondos.js`): un degradado suave con símbolos del tema muy tenues (letras en Letras, números en
 Números, formas en Formas y colores, puzles y flechas en Lógica…). Están dibujados con SVG dentro de la app: no hay imágenes

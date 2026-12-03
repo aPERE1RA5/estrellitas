@@ -30,6 +30,9 @@ import ordenar from '../games/ordenar.js';
 import intruso from '../games/intruso.js';
 import { LAMINAS, partesConNombreUnico } from '../ui/laminas.js';
 import { svgDeTema, hayFondo } from '../ui/fondos.js';
+import { temaPara, pascua, esCarnaval, TEMAS, IDS_TEMAS } from '../core/temporadas.js';
+import { SPRITES, sprite } from '../ui/sprites.js';
+import { APARIENCIA, patronDelTema, SITIOS_DECORADO } from '../ui/temas.js';
 import { planAsignatura } from '../core/planificador.js';
 import { segundosRestantes, hoy } from '../core/tiempo.js';
 import { leerJSON } from './comun.mjs';
@@ -417,6 +420,45 @@ await prueba('cálculo, sílabas, lugar, ordenar e intruso: contenido válido y 
   for (const g of lg.intruso.grupos) assert.equal(new Set(g.elementos).size, g.elementos.length, `${g.id}: elementos repetidos`);
   const todos = lg.intruso.grupos.flatMap((g) => g.elementos);
   assert.equal(new Set(todos).size, todos.length, 'un dibujo no puede estar en dos grupos (el intruso sería ambiguo)');
+});
+
+await prueba('temas de temporada: qué tema toca cada día, Pascua y Carnaval, y los ajustes de Familia', () => {
+  const f = (a, m, d) => new Date(a, m - 1, d);
+  assert.deepEqual(pascua(2026), { mes: 4, dia: 5 });
+  assert.deepEqual(pascua(2027), { mes: 3, dia: 28 });
+  assert.deepEqual(pascua(2025), { mes: 4, dia: 20 });
+  const esperado = [
+    [[2026, 9, 15], 'colegio'], [[2026, 10, 10], 'otono'], [[2026, 10, 23], 'otono'], [[2026, 10, 24], 'halloween'], [[2026, 11, 1], 'halloween'],
+    [[2026, 11, 2], 'otono'], [[2026, 12, 3], 'navidad'], [[2026, 12, 31], 'navidad'], [[2027, 1, 6], 'navidad'], [[2027, 1, 7], 'invierno'],
+    [[2027, 2, 2], 'invierno'], [[2027, 2, 3], 'carnaval'], [[2027, 2, 9], 'carnaval'], [[2027, 2, 10], 'invierno'],
+    [[2026, 2, 17], 'carnaval'], [[2026, 2, 11], 'carnaval'], [[2026, 2, 10], 'invierno'], [[2026, 2, 18], 'invierno'],
+    [[2027, 4, 10], 'primavera'], [[2027, 5, 31], 'primavera'], [[2027, 7, 15], 'verano'], [[2027, 8, 31], 'verano'],
+  ];
+  for (const [fecha, tema] of esperado) assert.equal(temaPara(f(...fecha)), tema, fecha.join('-'));
+  assert.ok(esCarnaval(2027, 2, 9) && !esCarnaval(2027, 2, 10));
+  // Ajustes: ninguno, fijo, y temas apagados (vuelve al del mes; sin Navidad, el de invierno).
+  assert.equal(temaPara(f(2026, 12, 3), { tema: 'ninguno' }), null);
+  assert.equal(temaPara(f(2026, 12, 3), { tema: 'verano' }), 'verano');
+  assert.equal(temaPara(f(2026, 10, 28), { temasDesactivados: ['halloween'] }), 'otono');
+  assert.equal(temaPara(f(2026, 12, 3), { temasDesactivados: ['navidad'] }), 'invierno');
+  assert.equal(temaPara(f(2027, 2, 5), { temasDesactivados: ['carnaval'] }), 'invierno');
+  assert.equal(temaPara(f(2026, 12, 3), { tema: 'tema-raro' }), 'navidad', 'un tema desconocido se trata como automático');
+  // Todos los temas están completos y sus dibujos existen y son SVG sanos.
+  assert.deepEqual(Object.keys(APARIENCIA).sort(), [...IDS_TEMAS].sort());
+  for (const id of IDS_TEMAS) {
+    const a = APARIENCIA[id];
+    assert.equal(a.mapa.length, 4, id);
+    assert.equal(a.deco.length, SITIOS_DECORADO.length, `${id}: faltan decorados`);
+    for (const n of [...a.deco, ...a.patron, a.ambiente].filter((x) => x && !['confeti', 'petalo'].includes(x))) assert.ok(SPRITES[n], `${id}: falta el dibujo «${n}»`);
+    assert.ok(TEMAS[id].particulas.length >= 4 && TEMAS[id].nombre && TEMAS[id].icono);
+    const pat = patronDelTema(id);
+    assert.ok(pat.startsWith('<svg') && pat.length < 60000 && !/NaN|undefined/.test(pat), `${id}: patrón raro (${pat.length})`);
+  }
+  for (const n of Object.keys(SPRITES)) {
+    const svg = sprite(n);
+    assert.ok(svg.startsWith('<svg') && svg.endsWith('</svg>') && !/NaN|undefined/.test(svg), n);
+    assert.ok((svg.match(/<g/g) || []).length === (svg.match(/<\/g>/g) || []).length, `${n}: etiquetas sin cerrar`);
+  }
 });
 
 console.log(`\n${ok} pruebas correctas.`);

@@ -28,6 +28,7 @@ import { iniciarModoPrueba } from './ui/prueba.js';
 import { destello } from './ui/efectos.js';
 import { iniciarIlustraciones } from './ui/ilustraciones.js';
 import { aplicarFondo } from './ui/fondos.js';
+import { aplicarTema } from './ui/temas.js';
 import { cargarTiempo, iniciarContador, agotado } from './core/tiempo.js';
 
 const raiz = document.getElementById('app');
@@ -40,6 +41,7 @@ async function arrancar() {
   registrarServiceWorker();
   pedirPersistencia();
   await cargarAjustes();
+  aplicarTema(); // el tema de temporada (Navidad, Halloween, verano…) según la fecha
   await iniciarIlustraciones(); // los dibujos que sustituyen a los emojis (si faltan, se ven los emojis)
   document.body.classList.toggle('sin-animaciones', ajustes().animaciones === false);
   await cargarTiempo();

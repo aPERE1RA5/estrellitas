@@ -5,6 +5,8 @@
 // `aplicarFondo('letras')` cambia el fondo de toda la app. Un tema desconocido (o 'base') deja el fondo liso de siempre.
 // Para un tema nuevo: añade su entrada en TEMAS (colores del degradado, tinta y lista de elementos).
 
+import { capaDeFondo, tamanoCapa } from './temas.js';
+
 const FUENTE = "ui-rounded, 'SF Pro Rounded', Nunito, Quicksand, 'Segoe UI', system-ui, sans-serif";
 const LADO = 360;
 
@@ -67,18 +69,22 @@ export function svgDeTema(nombre) {
 
 export const hayFondo = (nombre) => !!TEMAS[nombre]?.cosas;
 
-/** Cambia el fondo de la app. Si el tema no existe o es 'base', vuelve al fondo liso. */
+/**
+ * Cambia el fondo de la app. Si hay un tema de temporada, se añade su capa de dibujos cartoon por encima del degradado
+ * (y, en las pantallas sin tema propio como el álbum o el taller, es lo único que se ve sobre el color liso).
+ */
 export function aplicarFondo(nombre) {
   const t = TEMAS[nombre];
   const estilo = document.body.style;
-  if (!t?.degradado) {
-    estilo.backgroundImage = '';
-    estilo.backgroundSize = '';
-    document.body.dataset.fondo = 'base';
-    return;
+  const capaTema = capaDeFondo();
+  const imagenes = [];
+  const tamanos = [];
+  if (capaTema) { imagenes.push(capaTema); tamanos.push(tamanoCapa); }
+  if (t?.degradado) {
+    imagenes.push(`url("data:image/svg+xml,${encodeURIComponent(svgDeTema(nombre))}")`, `linear-gradient(180deg, ${t.degradado[0]}, ${t.degradado[1]})`);
+    tamanos.push(`${LADO}px ${LADO}px`, '100% 100%');
   }
-  const url = `url("data:image/svg+xml,${encodeURIComponent(svgDeTema(nombre))}")`;
-  estilo.backgroundImage = `${url}, linear-gradient(180deg, ${t.degradado[0]}, ${t.degradado[1]})`;
-  estilo.backgroundSize = `${LADO}px ${LADO}px, 100% 100%`;
-  document.body.dataset.fondo = nombre;
+  estilo.backgroundImage = imagenes.join(', ');
+  estilo.backgroundSize = tamanos.join(', ');
+  document.body.dataset.fondo = t?.degradado ? nombre : 'base';
 }

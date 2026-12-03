@@ -701,7 +701,7 @@ div.hueco { border-radius: var(--radio); box-shadow: var(--sombra); }
 .informe-fotos:empty { display: none; }
 
 /* ---------- Mapa de aventura (inicio) ---------- */
-.inicio { background: linear-gradient(#cdeffd 0%, #e9f9ff 30%, #dff5d5 62%, #c6ebb4 100%); }
+.inicio { background: linear-gradient(var(--mapa-1, #cdeffd) 0%, var(--mapa-2, #e9f9ff) 30%, var(--mapa-3, #dff5d5) 62%, var(--mapa-4, #c6ebb4) 100%); }
 .centro-barra { display: flex; align-items: center; gap: 8px; }
 .inicio .rincon-mascota { width: auto; max-width: none; aspect-ratio: auto; cursor: pointer; }
 .inicio .rincon-mascota .mascota { --m: 72px; }
@@ -1005,3 +1005,14 @@ div.hueco { border-radius: var(--radio); box-shadow: var(--sombra); }
 .celda-intruso .visual { width: 100%; height: 100%; }
 .celda-intruso.juntos { box-shadow: 0 0 0 8px rgba(102, 187, 106, 0.8), var(--sombra); }
 .celda-intruso.sobra { opacity: 0.55; scale: 0.88; box-shadow: 0 0 0 8px rgba(255, 201, 40, 0.8), var(--sombra); }
+
+/* Temas de temporada: decorados cartoon del mapa y ambiente que cae despacio */
+.decorado { width: calc(var(--tam) * 1.05 * var(--s, 1)); height: calc(var(--tam) * 1.05 * var(--s, 1)); font-size: 0; opacity: 1; }
+.decorado svg { width: 100%; height: 100%; display: block; filter: drop-shadow(0 4px 0 rgba(61, 53, 87, 0.12)); }
+#ambiente { position: fixed; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
+.ambiente-pieza { position: absolute; top: -60px; opacity: 0.8; animation: ambiente var(--t, 20s) linear infinite; }
+.ambiente-pieza svg { width: 100%; height: 100%; display: block; }
+@keyframes ambiente { from { translate: 0 0; rotate: 0deg; } to { translate: var(--dx, 30px) calc(100vh + 120px); rotate: var(--g, 180deg); } }
+.sin-animaciones #ambiente { display: none; }
+@media (prefers-reduced-motion: reduce) { #ambiente { display: none; } }
+.m-accesorio { pointer-events: none; }

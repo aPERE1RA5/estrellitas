@@ -14,6 +14,7 @@ import { estrellas, avatarGuardado } from '../core/tienda.js';
 import { coleccion } from '../core/coleccion.js';
 import { crearMascota, alegrar } from './mascota.js';
 import { sonar } from '../core/sonidos.js';
+import { decoradosDelMapa } from './temas.js';
 
 /** Lugar sugerido (puro): el primero sin visitar; si no, el de menor porcentaje dominado. */
 export function lugarSugerido(resumenes) {
@@ -48,9 +49,6 @@ function caminoSuave(p) {
   return d;
 }
 
-const DECORADO = [
-  ['🌳', 3, 92, 1], ['🌷', 97, 94, 0.7], ['🏰', 95, 6, 0.9], ['🌈', 4, 6, 0.8], ['🌸', 50, 97, 0.6], ['🦋', 60, 4, 0.55],
-];
 
 export async function pantallaInicio(raiz, {
   asignaturas, resumenes = [], abrirAsignatura, abrirRepaso, abrirAvatar, abrirFamilia, abrirAlbum, abrirTaller,
@@ -101,7 +99,7 @@ export async function pantallaInicio(raiz, {
   const camino = svg('svg', { class: 'camino-mapa', viewBox: '0 0 100 100', preserveAspectRatio: 'none', 'aria-hidden': 'true' });
   const mapa = el('main.mapa',
     camino,
-    ...DECORADO.map(([e, x, y, s]) => el('span.decorado', { 'aria-hidden': 'true', style: { left: `${x}%`, top: `${y}%`, '--s': s } }, e)),
+    ...decoradosDelMapa().map((d) => el('span.decorado', { 'aria-hidden': 'true', style: { left: `${d.x}%`, top: `${d.y}%`, '--s': d.s }, html: d.svg })),
     ...lugares);
 
   function colocar() {

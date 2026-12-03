@@ -85,7 +85,7 @@ core/                            lógica sin interfaz: db, progreso, repaso, pla
                                  (nombres de los números y de las letras), geometria (seguir trazos),
                                  coleccion (pegatinas del álbum), emoji (códigos de emoji)
 ui/                              pantallas: inicio (= mapa de aventura), album, taller, pintar, colorear + laminas,
-                                 bloques, ilustraciones, mascota, fondos (fondos temáticos por asignatura), sesion, avatar, crear-avatar, familia, imagenes, recortar, dormir, prueba, visual, dom,
+                                 bloques, ilustraciones, mascota, fondos (fondos temáticos por asignatura), temas + sprites (temas de temporada y sus dibujos), sesion, avatar, crear-avatar, familia, imagenes, recortar, dormir, prueba, visual, dom,
                                  efectos (animaciones), lapiz (dedo/S Pen y palma), arrastrar (arrastre común)
 tools/                           comprobar, pruebas, prueba-navegador, preparar-publicacion, listar-frases
 ```
@@ -221,6 +221,7 @@ Fase 3 (juegos):
 - [x] **Lógica** (asignatura `logica`): **serie** (patrones), **sombras** y **ruta** (flechas, primeros pasos de programación).
 - [x] **Explicación animada con voz al segundo fallo** en los juegos de lógica y de cálculo (patrón, solución, conteo): regla para todo juego nuevo de razonamiento.
 - [x] **Fondos temáticos** por asignatura (`ui/fondos.js`, SVG propios). Una asignatura activa nueva necesita su tema (hay prueba).
+- [x] **Temas de temporada** automáticos por fecha (`core/temporadas.js`, `ui/temas.js`, `ui/sprites.js`): solo apariencia, estilo cartoon propio en SVG, ajustes en Familia. Un tema nuevo necesita su entrada en las dos tablas (hay prueba).
 - [x] Sumas y restas con material (`calculo`), sílabas, lugar (nociones espaciales activa), ordenar por tamaño, intruso.
 - [ ] Pendientes de la lista aprobada: diferencias y búsqueda en escenas, Simon, memoria para dos, mitades (simetría), laberinto con llaves,
       matrices, sudoku de animales, balanza, vestir según la pista, rutinas, emociones/cuentos, escenas con pegatinas, misiones en casa.

@@ -28,7 +28,7 @@ import { iniciarModoPrueba } from './ui/prueba.js';
 import { destello } from './ui/efectos.js';
 import { iniciarIlustraciones } from './ui/ilustraciones.js';
 import { aplicarFondo } from './ui/fondos.js';
-import { aplicarTema } from './ui/temas.js';
+import { aplicarTema, visitaDelMapa } from './ui/temas.js';
 import { cargarTiempo, iniciarContador, agotado } from './core/tiempo.js';
 
 const raiz = document.getElementById('app');
@@ -60,6 +60,8 @@ async function arrancar() {
 // La primera pantalla pide un toque: así el navegador permite el sonido y la voz.
 function pantallaBienvenida() {
   const mascota = crearMascota({ estado: 'saluda', tam: '100%' });
+  // Si la familia ha puesto un personaje de visita para el tema de ahora, aparece junto a Estrellita.
+  const visita = visitaDelMapa();
   raiz.replaceChildren(el('div.pantalla.bienvenida',
     boton(mascota, async () => {
       desbloquearSonido();
@@ -73,7 +75,8 @@ function pantallaBienvenida() {
       decir(comun.bienvenida);
       await esperar(700);
       irInicio();
-    }, { clase: 'empezar', etiqueta: 'Empezar' })));
+    }, { clase: 'empezar', etiqueta: 'Empezar' }),
+    visita ? el('span.visita-bienvenida', { 'aria-hidden': 'true', html: visita.html }) : null));
 }
 
 function irCrearAvatar() {

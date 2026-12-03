@@ -888,6 +888,12 @@ await paso('temas de temporada: se aplica el de la fecha, se puede cambiar en Fa
   await p.waitForSelector('.mapa');
   const propias = await estado();
   comprobar(propias.decorados === 5 && (await p.$$('.mapa .decorado img.img-tema')).length === 2, `imágenes propias en el mapa: ${JSON.stringify(propias)} (decorado + visita)`);
+  // En la bienvenida, el personaje de visita sale junto a Estrellita.
+  await p.reload();
+  await p.waitForSelector('.empezar');
+  comprobar((await p.$$('.bienvenida .visita-bienvenida img.img-tema')).length === 1, 'el personaje de visita no sale en la bienvenida');
+  await p.click('.empezar');
+  await p.waitForSelector('.mapa');
   await entrarFamilia();
   await p.click('.imagenes-tema summary');
   for (const hueco of ['deco-0', 'visita']) {

@@ -14,7 +14,7 @@ import { estrellas, avatarGuardado } from '../core/tienda.js';
 import { coleccion } from '../core/coleccion.js';
 import { crearMascota, alegrar } from './mascota.js';
 import { sonar } from '../core/sonidos.js';
-import { decoradosDelMapa } from './temas.js';
+import { decoradosDelMapa, visitaDelMapa } from './temas.js';
 
 /** Lugar sugerido (puro): el primero sin visitar; si no, el de menor porcentaje dominado. */
 export function lugarSugerido(resumenes) {
@@ -96,10 +96,12 @@ export async function pantallaInicio(raiz, {
   lugares.push(taller);
   lugares.forEach((b, i) => b.style.setProperty('--i', i + 1));
 
+  const visita = visitaDelMapa();
   const camino = svg('svg', { class: 'camino-mapa', viewBox: '0 0 100 100', preserveAspectRatio: 'none', 'aria-hidden': 'true' });
   const mapa = el('main.mapa',
     camino,
     ...decoradosDelMapa().map((d) => el('span.decorado', { 'aria-hidden': 'true', style: { left: `${d.x}%`, top: `${d.y}%`, '--s': d.s }, html: d.svg })),
+    visita ? el('span.decorado.visita-tema', { 'aria-hidden': 'true', style: { left: `${visita.x}%`, top: `${visita.y}%`, '--s': visita.s }, html: visita.html }) : null,
     ...lugares);
 
   function colocar() {

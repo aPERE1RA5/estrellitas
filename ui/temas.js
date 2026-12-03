@@ -6,6 +6,7 @@
 import { ajustes } from '../core/ajustes.js';
 import { temaPara, fijarTema, temaActual, TEMAS } from '../core/temporadas.js';
 import { sprite, hojaForma } from './sprites.js';
+import { urlTema } from '../core/imagenes.js';
 
 // Cada tema: colores del cielo y del suelo del mapa (4 franjas), los 6 decorados de las esquinas del mapa,
 // los dibujos del patrón de fondo, el accesorio de Estrellita y lo que cae de ambiente.
@@ -55,11 +56,27 @@ export const APARIENCIA = {
 // Colocación de los 6 decorados en el mapa: [x %, y %, tamaño relativo]. Son las mismas esquinas de siempre.
 export const SITIOS_DECORADO = [[4, 92, 1.0], [96, 92, 0.85], [95, 8, 0.8], [4, 8, 0.9], [50, 96, 0.7], [62, 4, 0.6]];
 
-/** Decorados del mapa del tema actual: [{ svg, x, y, s }] (vacío si no hay tema). */
+const imagenHtml = (url) => `<img class="img-tema" src="${url}" alt="" draggable="false">`;
+
+/**
+ * Decorados del mapa del tema actual: [{ svg, x, y, s }] (vacío si no hay tema). Si la familia ha subido una imagen para
+ * ese hueco (Familia → Temas de temporada), se usa en lugar del dibujo de la app (`svg` lleva entonces su <img>).
+ */
 export function decoradosDelMapa() {
-  const a = APARIENCIA[temaActual()];
+  const id = temaActual();
+  const a = APARIENCIA[id];
   if (!a) return [];
-  return a.deco.map((id, k) => ({ svg: sprite(id), x: SITIOS_DECORADO[k][0], y: SITIOS_DECORADO[k][1], s: SITIOS_DECORADO[k][2] }));
+  return a.deco.map((d, k) => ({
+    svg: urlTema(id, `deco-${k}`) ? imagenHtml(urlTema(id, `deco-${k}`)) : sprite(d),
+    x: SITIOS_DECORADO[k][0], y: SITIOS_DECORADO[k][1], s: SITIOS_DECORADO[k][2],
+  }));
+}
+
+/** Personaje «de visita» del tema actual (imagen propia de la familia), junto a Estrellita en el mapa, o null. */
+export function visitaDelMapa() {
+  const id = temaActual();
+  const url = id && urlTema(id, 'visita');
+  return url ? { html: imagenHtml(url), x: 73, y: 94, s: 1.0 } : null;
 }
 
 // ---------- Capa de fondo (patrón de dibujos pequeños, repetido) ----------
@@ -127,17 +144,17 @@ function quitarAmbiente() {
   document.getElementById('ambiente')?.remove();
 }
 
-function ponerAmbiente(id) {
+function ponerAmbiente(id, propia = null) {
   quitarAmbiente();
   const sinMovimiento = ajustes().animaciones === false || matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!id || sinMovimiento) return;
+  if ((!id && !propia) || sinMovimiento) return;
   const capa = document.createElement('div');
   capa.id = 'ambiente';
   capa.setAttribute('aria-hidden', 'true');
   for (let i = 0; i < NUM_AMBIENTE; i++) {
     const p = document.createElement('span');
     p.className = 'ambiente-pieza';
-    p.innerHTML = AMBIENTE[id] ? AMBIENTE[id]() : sprite(id);
+    p.innerHTML = propia ? imagenHtml(propia) : AMBIENTE[id] ? AMBIENTE[id]() : sprite(id);
     const tam = 26 + Math.round(Math.random() * 22);
     p.style.cssText = `left:${Math.round((i + Math.random() * 0.8) * (100 / NUM_AMBIENTE))}%;width:${tam}px;height:${tam}px;`
       + `--dx:${Math.round(Math.random() * 80 - 40)}px;--t:${16 + Math.round(Math.random() * 12)}s;--g:${Math.round(Math.random() * 360)}deg;`
@@ -157,7 +174,7 @@ export function aplicarTema(fecha = new Date()) {
   if (a) a.mapa.forEach((c, k) => estilo.setProperty(`--mapa-${k + 1}`, c));
   else [1, 2, 3, 4].forEach((k) => estilo.removeProperty(`--mapa-${k}`));
   document.body.dataset.tema = id || 'ninguno';
-  ponerAmbiente(a?.ambiente);
+  ponerAmbiente(a?.ambiente, id ? urlTema(id, 'ambiente') : null);
   return id;
 }
 

@@ -51,6 +51,7 @@ async function arrancar() {
   [asignaturas, cursos, comun] = await Promise.all([
     cargarTodas(), cargarCursos(), cargarComun(), cargarImagenes().catch((e) => console.warn('Imágenes', e)),
   ]);
+  aplicarTema(); // otra vez: ya están cargadas las imágenes propias de los temas (si las hay)
   jugables = asignaturas.filter((a) => esActiva(a) && juegosDe(a).length);
   iniciarAudio();
   pantallaBienvenida();

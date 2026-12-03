@@ -11,7 +11,7 @@ import {
 import { sonar } from '../core/sonidos.js';
 
 /** Abre el selector de fotos de la tablet (galería o cámara). */
-function elegirArchivos({ varios = false } = {}) {
+export function elegirArchivos({ varios = false } = {}) {
   return new Promise((resolver) => {
     const entrada = el('input', { type: 'file', accept: 'image/*', multiple: varios, hidden: true });
     entrada.addEventListener('change', () => {

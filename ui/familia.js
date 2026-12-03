@@ -16,7 +16,6 @@ import { enPrueba } from '../core/modo-prueba.js';
 import { TEMAS, IDS_TEMAS, TEMAS_OPCIONALES, temaActual } from '../core/temporadas.js';
 import { aplicarTema } from './temas.js';
 import { aplicarFondo } from './fondos.js';
-import { seccionImagenesTema } from './imagenes-tema.js';
 
 /** Reto para adultos: una multiplicación con teclado numérico. */
 export function retoAdulto(raiz, { superado, volver }) {
@@ -48,7 +47,7 @@ export function retoAdulto(raiz, { superado, volver }) {
       el('div.teclado', teclas))));
 }
 
-export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, volver, recargar, irDormir, abrirImagenes }) {
+export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, volver, recargar, irDormir, abrirImagenes, abrirMesa }) {
   const [regs, nivelesAsig, diasCopia] = await Promise.all([mapa(), todasDificultades(asignaturas.map((x) => x.id)), diasDesdeUltimaCopia()]);
   const activas = asignaturas.filter(esActiva);
   const porId = new Map(asignaturas.map((a) => [a.id, a]));
@@ -176,7 +175,7 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
     el('label.ajuste', {}, 'Tema ', selectorTema),
     ...TEMAS_OPCIONALES.map(interruptorTema),
     textoTema,
-    seccionImagenesTema({ alCambiar: reaplicarTema }));
+    el('p.ayuda', {}, 'Para poner vuestras propias imágenes en los temas (decorados, lo que cae y el personaje de visita): Mis imágenes → 🎄 Temas de temporada.'));
 
   const ajustesUI = el('section.tarjeta',
     el('h2', {}, 'Ajustes'),
@@ -247,8 +246,15 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
 
   const imagenes = el('section.tarjeta',
     el('h2', {}, '🖼️ Mis imágenes'),
-    el('p.ayuda', {}, 'Sube desde la tablet los dibujos que le gustan: se recortan, se optimizan y se usan en los juegos. Se quedan solo en esta tablet.'),
+    el('p.ayuda', {}, 'Por apartados, según para qué sirve cada imagen: personajes (tipo Disney), fotos de la familia, fotos para los dibujos de la app, temas de temporada y sus cuadros. Se quedan solo en esta tablet.'),
     boton('Abrir mis imágenes', abrirImagenes, { clase: 'normal verde' }));
+
+  const mesa = el('section.tarjeta',
+    el('h2', {}, '🎲 Jugamos en familia'),
+    el('p.ayuda', {}, 'Juegos de mesa para jugar con ella (de 2 a 4, o contra la tablet): escaleras y toboganes, memoria, tres en raya, '
+      + 'cuatro en línea, dominó, bingo, adivina quién, dibuja y adivina, carrera de laberintos y puzle. No cuentan en el tiempo diario '
+      + 'y se pueden abrir desde aquí aunque se haya acabado el tiempo de hoy.'),
+    boton('Jugar en familia', abrirMesa, { clase: 'normal verde abrir-mesa' }));
 
   const prueba = await seccionModoPrueba({ recargar, irDormir });
 
@@ -267,6 +273,6 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
 
   raiz.replaceChildren(el('div.pantalla.familia',
     el('header.barra', boton('🏠', volver, { clase: 'redondo', etiqueta: 'Inicio' }), el('h1', {}, 'Familia')),
-    el('main.familia-cuerpo', enPrueba() ? prueba : null, avisoCopia, imagenes, tiempo, progreso, cuesta, temasUI, ajustesUI, detalles, copia,
+    el('main.familia-cuerpo', enPrueba() ? prueba : null, avisoCopia, imagenes, mesa, tiempo, progreso, cuesta, temasUI, ajustesUI, detalles, copia,
       enPrueba() ? null : prueba, creditos, pendientes)));
 }

@@ -215,6 +215,223 @@ await paso('ayudas: tras fallar, la respuesta brilla y nunca se marca nada en ro
 
 await paso('voz apagada para acelerar las pruebas de los juegos', () => conVoz(false));
 
+// ------------------------------------------------------------------ Jugamos en familia (juegos de mesa)
+/** Deja elegidos los jugadores (y el nivel de la tablet) para el siguiente juego de mesa, y lo abre desde el mapa. */
+async function abrirMesa(juego, jugadores, { nivel = 'facil', opciones = {} } = {}) {
+  await p.evaluate(async ([j, n, o, id]) => {
+    const bd = await import('./core/db.js');
+    await bd.escribir('estado', { jugadores: j, nivel: n, opciones: { [id]: o } }, 'mesa');
+  }, [jugadores, nivel, opciones, juego]);
+  if (!(await p.$('.mesa-menu'))) {
+    if (!(await p.$('.mapa'))) await p.click('[aria-label="Inicio"]').catch(() => {});
+    await p.click('[aria-label="Jugamos en familia"]');
+  }
+  await p.click(`[data-juego-mesa="${juego}"]`);
+  await p.waitForSelector('.mesa-elegir');
+  comprobar((await p.$$('.jugador-tarjeta')).length === jugadores.length, `${juego}: no salen los ${jugadores.length} jugadores elegidos`);
+  await p.click('.empezar-mesa');
+  await p.waitForSelector('.mesa-juego');
+}
+const YO = { ficha: 'avatar', maquina: false };
+const TABLET = { ficha: 'robot', maquina: true };
+const PERSONA = { ficha: 'unicornio', maquina: false };
+/** Toca hasta que el juego acepte el toque (solo los acepta cuando es el turno de una persona). */
+async function tocarHasta(selector, hecho, intentos = 40) {
+  for (let k = 0; k < intentos; k++) {
+    await p.click(selector, { force: true }).catch(() => {});
+    if (await hecho()) return;
+    await p.waitForTimeout(250);
+  }
+  throw new Error(`no se pudo tocar ${selector}`);
+}
+async function volverAlMenuMesa() {
+  if (await p.$('.mesa-fin')) await p.click('[aria-label="Otros juegos"]');
+  else {
+    await p.click('[aria-label="Volver"]');
+    await p.click('[aria-label="Volver"]');
+  }
+  await p.waitForSelector('.mesa-menu');
+}
+
+await paso('jugamos en familia: lugar en el mapa, 10 juegos, elegir jugadores (persona o tablet) y fichas', async () => {
+  await p.click('[aria-label="Jugamos en familia"]');
+  await p.waitForSelector('.mesa-menu');
+  comprobar((await p.$$('.mesa-menu .baldosa')).length === 10, 'deberían salir 10 juegos');
+  await abrirMesa('tres', [YO, PERSONA]);
+  await p.click('[aria-label="Volver"]');
+  await p.waitForSelector('.mesa-elegir');
+  // Cambiar la ficha del segundo jugador (se intercambian si ya la tiene otro) y que juegue la tablet.
+  await p.click('.jugador-tarjeta[data-jugador="1"] .ficha-grande');
+  await p.click('.ficha-opcion[data-ficha="gato"]');
+  await p.click('.jugador-tarjeta[data-jugador="1"] .quien-juega');
+  await p.waitForSelector('.jugador-tarjeta[data-jugador="1"] .quien-juega.maquina');
+  comprobar(!!(await p.$('.opcion-mesa[data-nivel="lista"]')), 'con la tablet jugando, se elige su nivel');
+  await p.click('.opcion-mesa[data-nivel="lista"]');
+  await p.click('.empezar-mesa');
+  await p.waitForSelector('.tablero-tres');
+  const guardado = await p.evaluate(async () => (await import('./core/db.js')).leer('estado', 'mesa'));
+  comprobar(guardado.jugadores[1].ficha === 'gato' && guardado.jugadores[1].maquina && guardado.nivel === 'lista', `se recuerda la elección: ${JSON.stringify(guardado)}`);
+  // Partida contra la tablet lista: se juega hasta el final (gane quien gane, o empate).
+  while (!(await p.$('.mesa-fin'))) {
+    const libre = await p.$('.esperando .casilla-tres:not(.ocupada)');
+    if (libre) await libre.click().catch(() => {});
+    await p.waitForTimeout(300);
+  }
+  comprobar((await p.$$('.podio-jugador')).length === 2, 'en el final salen los dos jugadores');
+  await p.click('[aria-label="Otra partida"]');
+  await p.waitForSelector('.tablero-tres');
+  await volverAlMenuMesa();
+});
+
+await paso('cuatro en línea: la ficha cae y cuatro seguidas ganan (corona en el final)', async () => {
+  await abrirMesa('cuatro', [YO, PERSONA]);
+  for (const [k, col] of [0, 1, 0, 1, 0, 1, 0].entries()) {
+    await tocarHasta(`.columna-cuatro[data-columna="${col}"]`, async () => (await p.$$('.ficha-cuatro')).length > k);
+  }
+  await p.waitForSelector('.mesa-fin');
+  comprobar((await p.$$('.podio-jugador.ganador')).length === 1 && !!(await p.$('.podio-jugador.ganador .corona-mesa')), 'gana el primer jugador');
+  await volverAlMenuMesa();
+});
+
+await paso('memoria por turnos: pareja = sigue jugando; al acabar, gana quien tiene más', async () => {
+  await abrirMesa('memoria-turnos', [YO, PERSONA], { opciones: { cartas: 'dibujos', parejas: 6 } });
+  const pares = await p.$$eval('.carta', (c) => c.map((x) => x.dataset.par));
+  comprobar(pares.length === 12, `12 cartas (${pares.length})`);
+  for (const par of [...new Set(pares)]) {
+    for (const i of pares.flatMap((v, k) => (v === par ? [k] : []))) {
+      await tocarHasta(`.carta[data-indice="${i}"]`, async () => !!(await p.$(`.carta[data-indice="${i}"].volteada`)));
+    }
+    await p.waitForSelector(`.carta.pareja[data-par="${par}"] >> nth=1`);
+  }
+  await p.waitForSelector('.mesa-fin', { timeout: 20000 });
+  comprobar((await p.textContent('.marcador-jugador[data-jugador="0"] .puntos-jugador').catch(() => '6')) !== '', 'puntos');
+  await volverAlMenuMesa();
+});
+
+await paso('dominó: la ficha que encaja brilla y se pone en la mesa', async () => {
+  await abrirMesa('domino', [YO, PERSONA], { opciones: { caras: 'puntos' } });
+  await p.waitForSelector('.ficha-mano');
+  comprobar((await p.$$('.ficha-mano')).length === 6, '6 fichas para cada uno con 2 jugadores');
+  await tocarHasta('.ficha-mano >> nth=0', async () => (await p.$$('.cadena-domino .ficha-domino')).length === 1);
+  // Turno del segundo: si alguna encaja, ponerla; si no, coger del montón hasta que encaje.
+  await p.waitForTimeout(600);
+  for (let k = 0; k < 20 && (await p.$$('.cadena-domino .ficha-domino')).length < 2; k++) {
+    const buena = await p.$('.ficha-mano.encaja');
+    if (buena) {
+      await buena.click();
+      if (await p.$('.elegir-punta')) await p.click('.elegir-punta >> nth=0');
+    } else await p.click('.monton-domino');
+    await p.waitForTimeout(400);
+  }
+  comprobar((await p.$$('.cadena-domino .ficha-domino')).length === 2, 'la segunda ficha debería estar en la mesa');
+  await volverAlMenuMesa();
+});
+
+await paso('bingo: la bola se canta, se marca en el cartón y al llenarlo ¡bingo!', async () => {
+  await abrirMesa('bingo', [YO], { opciones: { bolas: 'numeros' } });
+  for (let k = 0; k < 20 && !(await p.$('.mesa-fin')); k++) {
+    await p.click('.bombo-bingo');
+    await p.waitForFunction((n) => document.querySelectorAll('.cantada').length >= n, k + 1);
+    const v = await p.getAttribute('.bola-bingo', 'data-valor');
+    const celda = await p.$(`.celda-bingo[data-valor="${v}"]`);
+    if (celda) {
+      await celda.click();
+      await p.waitForSelector(`.celda-bingo.marcada[data-valor="${v}"]`);
+    }
+    await p.waitForTimeout(200);
+  }
+  await p.waitForSelector('.mesa-fin');
+  await volverAlMenuMesa();
+});
+
+await paso('adivina quién: la respuesta tumba a los que no encajan y se adivina tocando', async () => {
+  await abrirMesa('adivina', [YO], { opciones: { secreto: 'tablet' } });
+  await p.waitForSelector('.pregunta-adivina');
+  const secreto = await p.getAttribute('.juego-adivina', 'data-secreto');
+  await tocarHasta('.pregunta-adivina[data-pregunta="gafas"]', async () => !!(await p.$('.pregunta-adivina.hecha')));
+  await p.waitForFunction(() => document.querySelectorAll('.personaje-adivina.tumbado').length > 0);
+  comprobar(!(await p.$(`.personaje-adivina.tumbado[data-personaje="${secreto}"]`)), 'nunca se tumba al personaje secreto');
+  await tocarHasta(`.personaje-adivina[data-personaje="${secreto}"]`, async () => !!(await p.$('.personaje-adivina.acertado')));
+  await p.waitForSelector('.mesa-fin');
+  await volverAlMenuMesa();
+});
+
+await paso('dibuja y adivina: la tablet dibuja y se adivina entre 4', async () => {
+  await abrirMesa('dibuja', [YO], { opciones: { quien: 'tablet' } });
+  for (let r = 0; r < 5; r++) {
+    await p.waitForSelector('.opcion-dibuja[data-buena="1"]');
+    const mala = await p.$('.opcion-dibuja[data-buena="0"]');
+    await mala.click();
+    comprobar(!!(await p.$('.opcion-dibuja.apartada')), 'la opción equivocada se aparta (sin castigo)');
+    await p.click('.opcion-dibuja[data-buena="1"]');
+    await p.waitForFunction(() => !document.querySelector('.opcion-dibuja.apartada') || document.querySelector('.mesa-fin'), null, { timeout: 15000 });
+  }
+  await p.waitForSelector('.mesa-fin');
+  comprobar((await p.$$('.podio-jugador.ganador')).length === 1, 'juego de equipo: todos ganan');
+  // Dibujamos nosotros: primero lo ve solo quien dibuja, luego el lienzo.
+  await p.click('[aria-label="Otros juegos"]');
+  await abrirMesa('dibuja', [YO, PERSONA], { opciones: { quien: 'personas' } });
+  await p.click('[aria-label="Ver qué hay que dibujar"]');
+  await p.click('[aria-label="Ya lo sé: a dibujar"]');
+  await p.waitForSelector('.lienzo-dibuja');
+  const caja = await (await p.$('.lienzo-dibuja')).boundingBox();
+  await p.mouse.move(caja.x + 50, caja.y + 50);
+  await p.mouse.down();
+  await p.mouse.move(caja.x + 200, caja.y + 150, { steps: 5 });
+  await p.mouse.up();
+  await p.click('[aria-label="¡Lo han adivinado!"]');
+  await p.waitForSelector('.revelado-dibuja');
+  await volverAlMenuMesa();
+});
+
+await paso('carrera de laberintos: el dado dice cuántos pasos y se va a una casilla que brilla', async () => {
+  await abrirMesa('carrera', [YO], { opciones: { tamano: 'pequeno' } });
+  const antes = await p.$eval('.ficha-carrera', (f) => f.style.left + f.style.top);
+  await tocarHasta('.dado', async () => !!(await p.$('.alcanzable')));
+  const n = Number(await p.getAttribute('.dado', 'data-valor'));
+  comprobar((await p.$$('.alcanzable')).length >= 1 && (await p.$$('.alcanzable')).length <= 4 * n, 'casillas alcanzables');
+  await p.click('.alcanzable >> nth=-1', { force: true });
+  await p.waitForFunction((a) => { const f = document.querySelector('.ficha-carrera'); return f.style.left + f.style.top !== a; }, antes);
+  await volverAlMenuMesa();
+});
+
+await paso('puzle en equipo: cada pieza a su sitio (la equivocada vuelve) y todos ganan', async () => {
+  await abrirMesa('puzle', [YO], { opciones: { piezas: 2 } });
+  await p.click('.imagen-puzle >> nth=0');
+  await p.waitForSelector('.bandeja-puzle .pieza-puzle');
+  const arrastrar = async (pieza, hueco) => {
+    const a = await (await p.$(`.bandeja-puzle .pieza-puzle[data-pieza="${pieza}"]`)).boundingBox();
+    const b = await (await p.$(`.hueco-puzle[data-pieza="${hueco}"]`)).boundingBox();
+    await p.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+    await p.mouse.down();
+    await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 8 });
+    await p.mouse.up();
+  };
+  await p.waitForTimeout(500);
+  await arrastrar(0, 3);
+  comprobar(!!(await p.$('.bandeja-puzle .pieza-puzle[data-pieza="0"]')), 'una pieza en un sitio que no es el suyo vuelve a la bandeja');
+  for (const k of [0, 1, 2, 3]) {
+    await arrastrar(k, k);
+    await p.waitForSelector(`.hueco-puzle.lleno[data-pieza="${k}"]`);
+    await p.waitForTimeout(300);
+  }
+  await p.waitForSelector('.mesa-fin');
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.mapa');
+});
+
+await paso('escaleras y toboganes: tocar el dado mueve la ficha (y la tablet tira sola)', async () => {
+  await abrirMesa('escaleras', [YO, TABLET]);
+  await tocarHasta('.dado', async () => !!(await p.getAttribute('.dado', 'data-valor')));
+  await p.waitForFunction(() => document.querySelector('.marcador-jugador[data-jugador="1"]').classList.contains('turno'), null, { timeout: 15000 });
+  // La tablet tira sola y el turno vuelve a la persona.
+  await p.waitForFunction(() => document.querySelector('.marcador-jugador[data-jugador="0"]').classList.contains('turno'), null, { timeout: 20000 });
+  await p.click('[aria-label="Volver"]');
+  await p.click('[aria-label="Volver"]');
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.mapa');
+});
+
 await paso('contar: arrastrar a la cesta, con ayuda si no coincide', async () => {
   await p.click('[aria-label="Números del 1 al 20"]');
   await p.click('[aria-label="contar"]');
@@ -951,12 +1168,14 @@ await paso('temas de temporada: se aplica el de la fecha, se puede cambiar en Fa
   // Imágenes propias para el tema: un decorado y el personaje de visita sustituyen a los dibujos de la app, y se pueden quitar.
   const png = await readFile(path.join(RAIZ, 'icons', 'icono-512.png'));
   await entrarFamilia();
+  await p.click('text=Abrir mis imágenes');
   await p.click('.imagenes-tema summary');
   for (const hueco of ['deco-0', 'visita']) {
     const [selector] = await Promise.all([p.waitForEvent('filechooser'), p.click(`.hueco-tema[data-hueco="${hueco}"] .hueco`)]);
     await selector.setFiles({ name: `${hueco}.png`, mimeType: 'image/png', buffer: png });
     await p.waitForSelector(`.hueco-tema[data-hueco="${hueco}"] .con-imagen img`);
   }
+  await p.click('[aria-label="Volver"]');
   await p.click('[aria-label="Inicio"]');
   await p.waitForSelector('.mapa');
   const propias = await estado();
@@ -968,11 +1187,13 @@ await paso('temas de temporada: se aplica el de la fecha, se puede cambiar en Fa
   await p.click('.empezar');
   await p.waitForSelector('.mapa');
   await entrarFamilia();
+  await p.click('text=Abrir mis imágenes');
   await p.click('.imagenes-tema summary');
   for (const hueco of ['deco-0', 'visita']) {
     await p.click(`.hueco-tema[data-hueco="${hueco}"] [aria-label="Volver al dibujo de la app"]`);
     await p.waitForSelector(`.hueco-tema[data-hueco="${hueco}"] .hueco:not(.con-imagen)`);
   }
+  await p.click('[aria-label="Volver"]');
   await p.click('[aria-label="Inicio"]');
   await p.waitForSelector('.mapa');
   const sinPropias = await estado();
@@ -1068,7 +1289,7 @@ await paso('Familia: reto de adultos, progreso, tiempo de juego, voz y aviso de 
 
 await paso('Mis imágenes: subir, recortar y guardar un favorito', async () => {
   await p.click('text=Abrir mis imágenes');
-  const [selector] = await Promise.all([p.waitForEvent('filechooser'), p.click('[aria-label="Añadir favoritos"]')]);
+  const [selector] = await Promise.all([p.waitForEvent('filechooser'), p.click('[aria-label="Añadir personajes"]')]);
   await selector.setFiles(path.join(RAIZ, 'icons', 'icono-512.png'));
   await p.click('[aria-label="Guardar"]');
   await p.waitForSelector('.rejilla-imagenes .con-imagen img');
@@ -1091,7 +1312,7 @@ await paso('Mis imágenes: subir, recortar y guardar un favorito', async () => {
   ]);
   await p.waitForSelector('.informe-fotos:not(:empty)');
   const informe = await p.textContent('.informe-fotos');
-  comprobar(/toda la app \(1\)/.test(informe) && /A Favoritos \(1\): vacaciones/.test(informe), `informe de fotos: ${informe}`);
+  comprobar(/toda la app \(1\)/.test(informe) && /A Personajes \(1\): vacaciones/.test(informe), `informe de fotos: ${informe}`);
   await p.click('.fotos-app summary');
   await p.waitForSelector('[data-dibujo="dibujo/1f353"] .con-imagen img');
   // Quitarla otra vez (la copia de seguridad de más abajo espera solo el favorito).
@@ -1106,6 +1327,36 @@ await paso('la copia de seguridad incluye progreso e imágenes', async () => {
   const copia = JSON.parse(await readFile(await descarga.path(), 'utf8'));
   comprobar(copia.progreso.length > 0 && copia.imagenes.length === 4 && copia.imagenes.filter((i) => i.clave.startsWith("dibujos/")).length === 2, 'copia incompleta');
   await p.click('[aria-label="Inicio"]');
+});
+
+await paso('Mis imágenes por apartados: una foto de la familia con su nombre sale como ficha en los juegos en familia', async () => {
+  if (!(await p.$('.familia'))) await entrarFamilia();
+  await p.click('text=Abrir mis imágenes');
+  for (const id of ['personajes', 'familia', 'dibujos', 'temas', 'cuadros', 'sitio']) {
+    comprobar(!!(await p.$(`#seccion-${id} .usos`)) || id === 'dibujos', `el apartado ${id} debe decir para qué se usa`);
+  }
+  comprobar(!!(await p.$('#seccion-dibujos .usos')), 'el apartado de dibujos debe decir para qué se usa');
+  const [selector] = await Promise.all([p.waitForEvent('filechooser'), p.click('[aria-label="Añadir fotos de la familia"]')]);
+  await selector.setFiles(path.join(RAIZ, 'icons', 'icono-512.png'));
+  await p.click('[aria-label="Guardar"]');
+  await p.waitForSelector('#seccion-familia .hueco-celda[data-clave^="familia/"]');
+  p.removeAllListeners('dialog');
+  p.once('dialog', (d) => d.accept('papá'));
+  await p.click('#seccion-familia [aria-label="Poner nombre"]');
+  await p.waitForSelector('#seccion-familia .nombre-imagen:has-text("papá")');
+  p.on('dialog', (d) => d.accept());
+  await p.click('[aria-label="Volver"]');
+  await p.click('.abrir-mesa'); // desde Familia (sirve aunque se haya acabado el tiempo de hoy)
+  await p.waitForSelector('.mesa-menu');
+  await p.click('[data-juego-mesa="tres"]');
+  await p.click('.jugador-tarjeta[data-jugador="1"] .ficha-grande');
+  comprobar(!!(await p.$('.ficha-opcion[data-ficha^="familia/"][aria-label="papá"]')), 'la foto de la familia con su nombre debe salir como ficha');
+  await p.click('.ficha-opcion[data-ficha^="familia/"]');
+  await p.click('[aria-label="Volver"]');
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.familia');
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.mapa');
 });
 
 await paso('álbum: los favoritos subidos salen en «Mis personajes» (silueta hasta ganarlos)', async () => {

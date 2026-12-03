@@ -18,6 +18,7 @@ import { juegosDe, INFO_JUEGOS } from './games/indice.js';
 import { pantallaInicio, pantallaElegirJuego } from './ui/inicio.js';
 import { pantallaAlbum } from './ui/album.js';
 import { pantallaTaller } from './ui/taller.js';
+import { pantallaMesa } from './ui/mesa/index.js';
 import { ejecutarSesion, pantallaFin } from './ui/sesion.js';
 import { pantallaAvatar } from './ui/avatar.js';
 import { pantallaCrearAvatar } from './ui/crear-avatar.js';
@@ -47,7 +48,8 @@ async function arrancar() {
   await cargarTiempo();
   await iniciarModoPrueba(); // solo hace algo si un adulto lo activó en Familia
   // El tiempo de juego cuenta en todas las pantallas de la niña, no en las de adultos.
-  iniciarContador(() => !raiz.querySelector('.familia, .reto, .bienvenida, .dormir'));
+  // Los juegos en familia tampoco cuentan: se juegan con un adulto.
+  iniciarContador(() => !raiz.querySelector('.familia, .reto, .bienvenida, .dormir, .en-familia'));
   [asignaturas, cursos, comun] = await Promise.all([
     cargarTodas(), cargarCursos(), cargarComun(), cargarImagenes().catch((e) => console.warn('Imágenes', e)),
   ]);
@@ -110,6 +112,7 @@ async function irInicio() {
     abrirAsignatura,
     abrirAlbum: () => irAlbum(),
     abrirTaller: () => irTaller(),
+    abrirMesa: () => irMesa(),
     abrirRepaso,
     abrirAvatar: () => pantallaAvatar(raiz, { comun, volver: irInicio }),
     abrirFamilia: () => retoAdulto(raiz, { superado: irFamilia, volver: irInicio }),
@@ -129,6 +132,14 @@ function irTaller() {
   aplicarFondo('base');
   sonar('toque');
   pantallaTaller(raiz, { comun, volver: irInicio, alGuardar: () => irAlbum('cuadros') });
+}
+
+// Jugamos en familia: no comprueba el tiempo (se juega con un adulto y no cuenta en el límite diario).
+async function irMesa(volver = irInicio) {
+  callar();
+  aplicarFondo('base');
+  sonar('toque');
+  pantallaMesa(raiz, { comun, avatar: await avatarGuardado(), volver });
 }
 
 // Se acabó el tiempo de hoy: despedida amable. Solo un adulto puede dar más tiempo (Familia).
@@ -151,6 +162,7 @@ function irFamilia() {
     recargar: () => location.reload(),
     irDormir,
     abrirImagenes: () => pantallaImagenes(raiz, { asignaturas, volver: irFamilia }),
+    abrirMesa: () => irMesa(irFamilia),
   });
 }
 

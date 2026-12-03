@@ -5,7 +5,8 @@
 // aparta al tocarla: SE ABREN AL MOMENTO, no hay nada bloqueado ni que desbloquear en orden (condición de la
 // familia). Su personaje espera junto al lugar que se SUGIERE (el siguiente sin explorar o el que menos domina),
 // pero puede tocar cualquier otro.
-// Al principio del camino está la fuente del repaso ✨; al final, el taller (pintar y construir). Arriba, el álbum.
+// Al principio del camino está la fuente del repaso ✨; al final, el taller (pintar y construir) y «Jugamos en familia»
+// (juegos de mesa). Arriba, el álbum.
 import { el, boton, esperar, svg, animar } from './dom.js';
 import { crearVisual } from './visual.js';
 import { hayEfectos } from './efectos.js';
@@ -53,7 +54,7 @@ function caminoSuave(p) {
 
 
 export async function pantallaInicio(raiz, {
-  asignaturas, resumenes = [], abrirAsignatura, abrirRepaso, abrirAvatar, abrirFamilia, abrirAlbum, abrirTaller,
+  asignaturas, resumenes = [], abrirAsignatura, abrirRepaso, abrirAvatar, abrirFamilia, abrirAlbum, abrirTaller, abrirMesa,
 }) {
   const [n, avatar, col] = await Promise.all([estrellas(), avatarGuardado(), coleccion()]);
   const sugerida = lugarSugerido(resumenes);
@@ -98,6 +99,12 @@ export async function pantallaInicio(raiz, {
     clase: 'lugar taller', etiqueta: 'Taller de pintar y construir',
   });
   lugares.push(taller);
+  if (abrirMesa) {
+    const mesa = boton([el('span.isla', crearVisual({ tipo: 'emoji', valor: '🎲' })), el('span.rotulo-lugar', 'En familia')], abrirMesa, {
+      clase: 'lugar taller lugar-en-familia', etiqueta: 'Jugamos en familia',
+    });
+    lugares.push(mesa);
+  }
   lugares.forEach((b, i) => b.style.setProperty('--i', i + 1));
 
   const visita = visitaDelMapa();

@@ -1,0 +1,249 @@
+/* «Jugamos en familia»: juegos de mesa (ui/mesa/). Todo lo que se toca mide al menos 64 px.
+   Animaciones solo con transform/opacity/translate/scale; sin rojo ni castigos. */
+
+.pantalla.en-familia { background: linear-gradient(#fff3e0, #fce4ec); }
+.en-familia .barra h1 { font-size: 30px; text-align: center; }
+.titulo-mesa { letter-spacing: 0.2em; }
+.icono-mesa { font-size: 1em; line-height: 1; }
+.lugar-en-familia .isla { background: radial-gradient(circle at 35% 30%, #fff 0, transparent 50%), linear-gradient(135deg, #ffcc80, #f48fb1) !important; }
+
+/* ---------- Fichas ---------- */
+.ficha-dibujo { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; background: #fff; }
+.ficha-dibujo svg, .ficha-dibujo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ficha-dibujo.ficha-emoji { font-size: 0.7em; line-height: 1; }
+.ficha-dibujo.ficha-emoji .emoji-img { width: 82%; height: 82%; }
+.insignia-maquina { position: absolute; right: -6px; top: -6px; font-size: 22px; line-height: 1; }
+
+/* ---------- ¿Quién juega? ---------- */
+.mesa-preparar { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--hueco); overflow-y: auto; min-height: 0; }
+.mesa-jugadores { display: flex; flex-wrap: wrap; gap: var(--hueco); justify-content: center; }
+.jugador-tarjeta { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 14px; border-radius: 28px; background: #fff; box-shadow: 0 0 0 5px var(--color), var(--sombra); }
+.ficha-grande { width: clamp(96px, 17vmin, 150px); height: clamp(96px, 17vmin, 150px); border-radius: 50%; padding: 6px; font-size: clamp(80px, 14vmin, 130px); }
+.quien-juega { min-width: 96px; font-size: 34px; border-radius: 999px; background: #f1eefb; box-shadow: none; }
+.quien-juega.maquina { background: #e0f2f1; }
+.quitar-jugador { position: absolute; top: -18px; right: -18px; min-width: 64px; min-height: 64px; width: 64px; height: 64px; border-radius: 50%; font-size: 22px; }
+.anadir-jugador { width: clamp(96px, 17vmin, 150px); height: clamp(96px, 17vmin, 150px); border-radius: 50%; align-self: center; font-size: 48px; background: #ffffffaa; }
+.mesa-opciones { display: flex; flex-direction: column; gap: 12px; align-items: center; }
+.mesa-opcion { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: center; min-height: 0; }
+.mesa-opcion:empty { display: none; }
+.mesa-etiqueta { font-size: 34px; min-width: 48px; text-align: center; }
+.opcion-mesa { min-width: 84px; font-size: 32px; font-weight: 800; padding: 0 16px; }
+.opcion-mesa.elegido, .ficha-opcion.elegido { box-shadow: 0 0 0 5px var(--primario), var(--sombra); }
+.empezar-mesa { min-width: 180px; }
+
+.capa-fichas { position: fixed; inset: 0; z-index: 20; background: rgba(61, 53, 87, 0.45); display: flex; align-items: center; justify-content: center; padding: var(--hueco); animation: aparece 0.25s ease-out; }
+.panel-fichas { background: #fff; border-radius: 32px; padding: var(--hueco); max-width: 900px; width: 100%; max-height: 100%; display: flex; flex-direction: column; gap: 12px; }
+.cabecera-fichas { display: flex; justify-content: flex-end; }
+.rejilla-fichas { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 14px; overflow-y: auto; padding: 8px; }
+.ficha-opcion { aspect-ratio: 1; border-radius: 50%; padding: 6px; font-size: 84px; }
+
+/* ---------- Durante la partida ---------- */
+.mesa-juego .barra { gap: 12px; }
+.hueco-barra { width: var(--toque); flex: none; }
+.marcador { flex: 1; display: flex; justify-content: center; gap: clamp(8px, 2vmin, 20px); min-width: 0; }
+.marcador-jugador { position: relative; width: clamp(56px, 9vmin, 80px); height: clamp(56px, 9vmin, 80px); border-radius: 50%; padding: 4px; background: #fff;
+  box-shadow: 0 0 0 4px var(--color), var(--sombra); opacity: 0.6; transition: scale 0.25s ease, opacity 0.25s ease; font-size: clamp(48px, 8vmin, 72px); flex: none; }
+.marcador-jugador.turno { opacity: 1; scale: 1.18; box-shadow: 0 0 0 6px var(--color), 0 0 0 12px #fff8, var(--sombra); }
+.puntos-jugador { position: absolute; bottom: -10px; left: 50%; translate: -50% 0; background: var(--color); color: #fff; border-radius: 999px; padding: 0 9px; font-size: 18px; line-height: 26px; min-width: 26px; text-align: center; }
+.puntos-jugador:empty { display: none; }
+.marcador-jugador.pensando::after { content: '💭'; position: absolute; left: -14px; top: -16px; font-size: 26px; animation: latido 0.9s ease-in-out infinite; }
+.mesa-zona { flex: 1; min-height: 0; display: flex; gap: var(--hueco); align-items: center; justify-content: center; }
+@media (orientation: portrait) { .mesa-zona { flex-direction: column; } }
+
+/* Ficha que se mueve por un tablero */
+.ficha-tablero { position: absolute; width: var(--lado, 12%); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; padding: 3px; background: #fff;
+  box-shadow: 0 0 0 3px var(--color), 0 4px 8px rgba(0, 0, 0, 0.2); transition: left 0.28s ease, top 0.28s ease; z-index: 2; font-size: 40px; pointer-events: none; }
+.ficha-tablero.subiendo { transition-duration: 0.9s; scale: 1.2; }
+.ficha-tablero.resbalando { transition-duration: 0.9s; rotate: 20deg; }
+
+/* Dado */
+.lado-dado { display: flex; align-items: center; justify-content: center; flex: none; }
+.dado { all: unset; cursor: pointer; width: clamp(96px, 18vmin, 150px); height: clamp(96px, 18vmin, 150px); border-radius: 26px; filter: drop-shadow(0 6px 0 rgba(61, 53, 87, 0.15)); touch-action: manipulation; }
+.dado svg { width: 100%; height: 100%; display: block; }
+.dado.esperando { animation: latido 1.2s ease-in-out infinite; }
+.dado.girando { rotate: 25deg; transition: rotate 0.1s; }
+
+/* ---------- Escaleras y toboganes ---------- */
+.marco-escaleras { flex: 1; min-height: 0; height: 100%; display: flex; align-items: center; justify-content: center; padding-bottom: 7%; max-width: 100%; }
+.tablero-escaleras { position: relative; display: grid; grid-template-columns: repeat(var(--cols), 1fr); grid-template-rows: repeat(var(--filas), 1fr);
+  aspect-ratio: 6 / 5; height: 100%; max-width: 100%; max-height: 100%; border-radius: 24px; overflow: visible; background: #fff; box-shadow: var(--sombra); }
+@media (orientation: portrait) { .tablero-escaleras { width: 100%; height: auto; } .marco-escaleras { height: auto; width: 100%; flex: 0 1 auto; } }
+.casilla-escaleras { position: relative; display: flex; align-items: flex-start; justify-content: flex-start; padding: 4px 8px; background: #e3f2fd; border: 2px solid #fff; }
+.casilla-escaleras.par { background: #fce4ec; }
+.numero-casilla { font-size: clamp(16px, 3vmin, 28px); font-weight: 800; color: #6c5ce7aa; }
+.meta-castillo { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: clamp(36px, 8vmin, 72px); }
+.capa-saltos { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.escalera line { stroke: #a1887f; stroke-width: 1.1; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.escalera line { stroke-width: 7; }
+.escalera .peldano { stroke-width: 5; }
+.tobogan, .tobogan-borde { fill: none; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.tobogan-borde { stroke: #ffffff; stroke-width: 22; }
+.tobogan { stroke: #ffb74d; stroke-width: 14; stroke-dasharray: 18 10; }
+.juego-escaleras .ficha-tablero { --lado: 9%; }
+
+/* ---------- Tres en raya ---------- */
+.tablero-tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: min(80vmin, 100%); aspect-ratio: 1; max-height: 100%; }
+.casilla-tres { width: 100%; height: 100%; border-radius: 24px; padding: 10%; font-size: clamp(60px, 16vmin, 150px); }
+.casilla-tres.ocupada { box-shadow: 0 0 0 5px var(--color), var(--sombra); }
+.casilla-tres.raya { background: #fff6cc; animation: latido 1s ease-in-out infinite; }
+.esperando .casilla-tres:not(.ocupada) { background: #fffdf6; }
+
+/* ---------- Cuatro en línea ---------- */
+.tablero-cuatro { display: grid; grid-template-columns: repeat(var(--cols), 1fr); gap: 6px; padding: 10px; background: #5c6bc0; border-radius: 26px;
+  aspect-ratio: 7 / 6; height: 100%; max-width: 100%; max-height: 100%; box-shadow: var(--sombra); }
+@media (orientation: portrait) { .tablero-cuatro { width: 100%; height: auto; } }
+.columna-cuatro { all: unset; cursor: pointer; display: grid; grid-template-rows: repeat(var(--filas), 1fr); gap: 6px; border-radius: 18px; min-width: 64px; touch-action: manipulation; }
+.esperando .columna-cuatro:active { background: #ffffff33; }
+.hueco-cuatro { position: relative; border-radius: 50%; background: #e8eaf6; aspect-ratio: 1; align-self: center; width: 100%; }
+.ficha-cuatro { position: absolute; inset: 4%; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px var(--color); font-size: clamp(28px, 6vmin, 60px); animation: cae-ficha 0.35s ease-in; }
+.hueco-cuatro.raya .ficha-cuatro { box-shadow: 0 0 0 7px var(--amarillo); }
+@keyframes cae-ficha { from { translate: 0 calc(var(--caida) * -110%); } to { translate: 0 0; } }
+
+/* ---------- Memoria por turnos ---------- */
+.juego-memoria-turnos .juego-memoria { height: 100%; }
+.juego-memoria-turnos .carta.pareja .frente { box-shadow: 0 0 0 6px var(--color, var(--verde)), var(--sombra); background: #fff; }
+.juego-memoria-turnos .cara { font-size: clamp(40px, 10vmin, 100px); }
+
+/* ---------- Dominó ---------- */
+.juego-domino { flex-direction: column; }
+.mesa-domino { flex: 1; min-height: 0; width: 100%; overflow-y: auto; display: flex; align-items: center; justify-content: center; background: #e8f5e9; border-radius: 28px; padding: 12px; }
+.cadena-domino { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; }
+.ficha-domino { display: inline-flex; align-items: center; background: #fff; border-radius: 14px; box-shadow: 0 3px 0 rgba(0, 0, 0, 0.15); padding: 4px; height: clamp(48px, 8vmin, 72px); }
+.mitad-domino { width: clamp(40px, 7vmin, 64px); height: 100%; display: flex; align-items: center; justify-content: center; font-size: clamp(30px, 5.5vmin, 50px); }
+.mitad-domino .visual { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+.mitad-domino img { width: 100%; height: 100%; object-fit: cover; border-radius: 10px; }
+.mitad-domino.puntos svg { width: 100%; height: 100%; }
+.mitad-domino.puntos svg rect { stroke: none; }
+.raya-domino { width: 3px; height: 80%; background: #d6cdf5; border-radius: 2px; }
+.ficha-domino.punta { box-shadow: 0 0 0 4px #c5e1a5, 0 3px 0 rgba(0, 0, 0, 0.15); }
+.ficha-domino.elegir-punta { cursor: pointer; box-shadow: 0 0 0 6px var(--amarillo); animation: latido 1s ease-in-out infinite; min-height: 64px; }
+.mesa-vacia { font-size: 48px; opacity: 0.6; }
+.pie-domino { display: flex; gap: var(--hueco); align-items: center; width: 100%; flex: none; }
+.mano-domino { flex: 1; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.ficha-mano { all: unset; cursor: pointer; border-radius: 16px; min-height: 64px; touch-action: manipulation; }
+.ficha-mano.encaja .ficha-domino { box-shadow: 0 0 0 4px var(--amarillo), 0 3px 0 rgba(0, 0, 0, 0.15); }
+.ficha-mano.elegida .ficha-domino { scale: 1.12; box-shadow: 0 0 0 6px var(--primario); }
+.ficha-domino.tapada { width: clamp(84px, 14vmin, 130px); background: linear-gradient(135deg, #8e7bff, #5b4bd6); }
+.monton-domino { width: 96px; height: 96px; flex-direction: column; background: linear-gradient(135deg, #8e7bff, #5b4bd6); color: #fff; font-size: 24px; flex: none; }
+.monton-domino.vacio { opacity: 0.35; }
+.dorso-domino::before { content: '⭐'; font-size: 30px; }
+
+/* ---------- Bingo ---------- */
+.lado-bingo { display: flex; flex-direction: column; align-items: center; gap: 12px; flex: none; max-height: 100%; }
+@media (orientation: portrait) { .lado-bingo { flex-direction: row; } }
+.bombo-bingo { width: clamp(120px, 24vmin, 200px); height: clamp(120px, 24vmin, 200px); border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, #ffd54f 60%, #ffb300); }
+.bola-bingo { width: 74%; height: 74%; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; font-size: clamp(48px, 11vmin, 96px); font-weight: 900; color: var(--texto); box-shadow: inset 0 -6px 0 #0001; }
+.bola-bingo.girando { rotate: 360deg; transition: rotate 0.5s ease; }
+.cantadas-bingo { display: flex; flex-wrap: wrap; gap: 6px; max-width: 220px; justify-content: center; overflow: hidden; max-height: 40vh; }
+.cantada { width: 44px; height: 44px; border-radius: 50%; background: #fff; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: 800; opacity: 0.8; }
+.cartones-bingo { flex: 1; min-width: 0; height: 100%; display: grid; gap: var(--hueco); grid-template-columns: repeat(min(var(--n), 2), 1fr); align-content: center; }
+.carton-bingo { background: #fff; border-radius: 24px; padding: 10px; box-shadow: 0 0 0 5px var(--color), var(--sombra); display: flex; gap: 10px; align-items: center; min-height: 0; }
+.carton-bingo.bingo { animation: latido 1s ease-in-out infinite; }
+.dueno-carton { position: relative; width: 64px; height: 64px; flex: none; font-size: 56px; }
+.casillas-carton { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.celda-bingo { aspect-ratio: 1; width: 100%; font-size: clamp(30px, 6vmin, 60px); border-radius: 18px; background: #faf7ff; box-shadow: none; border: 3px solid #eee8fb; }
+.celda-bingo .v-texto { font-weight: 900; }
+.celda-bingo.marcada { background: var(--color); color: #fff; border-color: var(--color); }
+.celda-bingo.brilla { border-color: var(--amarillo); box-shadow: 0 0 0 5px var(--amarillo); animation: latido 1s ease-in-out infinite; }
+
+/* ---------- Adivina quién ---------- */
+.juego-adivina { align-items: stretch; }
+.rejilla-adivina { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(3, 1fr); gap: 10px; }
+@media (orientation: portrait) { .rejilla-adivina { grid-template-columns: repeat(4, 1fr); } }
+.personaje-adivina { all: unset; cursor: pointer; border-radius: 22px; background: #fff; box-shadow: var(--sombra); overflow: hidden; display: flex; align-items: center; justify-content: center;
+  min-height: 64px; transition: rotate 0.4s ease, opacity 0.4s ease, scale 0.4s ease; transform-origin: bottom; touch-action: manipulation; }
+.personaje-adivina svg { width: 100%; height: 100%; max-height: 100%; }
+.personaje-adivina.tumbado { opacity: 0.28; scale: 0.88; filter: grayscale(1); cursor: default; }
+.personaje-adivina.acertado { box-shadow: 0 0 0 8px var(--amarillo), var(--sombra); scale: 1.08; }
+.preguntas-adivina { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; flex: none; align-content: center; }
+@media (orientation: portrait) { .preguntas-adivina { grid-template-columns: repeat(5, 1fr); } }
+.pregunta-adivina { position: relative; width: clamp(72px, 12vmin, 104px); height: clamp(72px, 12vmin, 104px); border-radius: 22px; padding: 8px; font-size: clamp(40px, 7vmin, 60px); }
+.icono-pregunta { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; }
+.icono-pregunta svg { width: 100%; height: 100%; }
+.pregunta-adivina .respuesta { position: absolute; right: -6px; top: -8px; font-size: 26px; }
+.pregunta-adivina.hecha { opacity: 0.75; }
+.pregunta-adivina.preguntando { box-shadow: 0 0 0 6px var(--amarillo), var(--sombra); scale: 1.1; }
+.elegir-secreto { position: relative; flex: 1; height: 100%; display: flex; }
+.tapa-secreto, .secreto-dibuja { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; gap: 20px; align-items: center; justify-content: center; background: linear-gradient(#ede7f6, #fce4ec); border-radius: 28px; }
+.icono-tapa { font-size: 22vmin; line-height: 1; }
+
+/* ---------- Dibuja y adivina ---------- */
+.hoja-dibuja { flex: 1; min-width: 0; min-height: 0; height: 100%; display: flex; align-items: center; justify-content: center; }
+.lienzo-dibuja { max-width: 100%; max-height: 100%; aspect-ratio: 4 / 3; background: #fff; border-radius: 24px; box-shadow: var(--sombra); touch-action: none; }
+.lienzo-dibuja.de-tablet { aspect-ratio: 9 / 7; }
+.lado-dibuja { display: flex; flex-direction: column; gap: 14px; align-items: center; flex: none; }
+@media (orientation: portrait) { .lado-dibuja { flex-direction: row; flex-wrap: wrap; justify-content: center; } }
+.paleta-dibuja { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 240px; }
+@media (orientation: portrait) { .paleta-dibuja { max-width: none; } }
+.acciones-dibuja { display: flex; gap: 12px; }
+.secreto-dibuja { position: relative; flex: 1; height: 100%; }
+.quien-dibuja { width: 110px !important; height: 110px !important; font-size: 96px; box-shadow: var(--sombra); }
+.cosa-secreta, .revelado-dibuja { font-size: clamp(120px, 34vmin, 300px); line-height: 1; }
+.revelado-dibuja { background: #fff; border-radius: 28px; padding: 16px; box-shadow: 0 0 0 6px var(--amarillo), var(--sombra); animation: entra 0.4s ease; }
+.opciones-dibuja { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; flex: none; }
+@media (orientation: portrait) { .opciones-dibuja { grid-template-columns: repeat(4, 1fr); } }
+.opcion-dibuja { width: clamp(96px, 17vmin, 150px); height: clamp(96px, 17vmin, 150px); font-size: clamp(64px, 12vmin, 110px); }
+.opcion-dibuja.apartada { opacity: 0.35; }
+
+/* ---------- Carrera de laberintos ---------- */
+.marco-carrera { position: relative; height: 100%; max-width: 100%; max-height: 100%; flex: 0 1 auto; }
+@media (orientation: portrait) { .marco-carrera { width: 100%; height: auto; } }
+.laberinto-carrera { width: 100%; height: 100%; display: block; }
+.suelo-carrera { fill: #fffdf6; }
+.paredes-carrera, .borde-carrera { fill: none; stroke: #7e57c2; stroke-width: 1.2; stroke-linecap: round; }
+.salida-carrera { opacity: 0.35; }
+.alcanzable { fill: #ffe082; opacity: 0.85; cursor: pointer; animation: latido 1.3s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.alcanzable.es-tesoro { fill: #ffd54f; }
+.ficha-carrera { width: calc(var(--lado) * 0.86); font-size: 30px; }
+
+/* ---------- Puzle en equipo ---------- */
+.elegir-imagen-puzle { flex: 1; align-self: stretch; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px; overflow-y: auto; padding: 8px; align-content: start; }
+.imagen-puzle { aspect-ratio: 1; padding: 6px; border-radius: 22px; overflow: hidden; }
+.imagen-puzle img { width: 100%; height: 100%; object-fit: cover; border-radius: 16px; }
+.marco-puzle { height: 100%; max-width: 100%; aspect-ratio: 1; flex: none; display: flex; align-items: center; justify-content: center; }
+@media (orientation: portrait) { .marco-puzle { width: 100%; height: auto; max-height: 60%; } }
+.tablero-puzle { position: relative; width: 100%; height: 100%; display: grid; grid-template-columns: repeat(var(--lado), 1fr); grid-template-rows: repeat(var(--lado), 1fr);
+  gap: 3px; padding: 3px; background-color: #fff; background-size: cover; border-radius: 20px; box-shadow: var(--sombra); }
+.tablero-puzle::before { content: ''; position: absolute; inset: 0; background: #fffc; border-radius: 20px; pointer-events: none; }
+.hueco-puzle { position: relative; z-index: 1; border-radius: 6px; border: 2px dashed #b39ddb88; }
+.hueco-puzle.lleno { border: 0; }
+.hueco-puzle.brilla { border: 4px solid var(--amarillo); animation: latido 1s ease-in-out infinite; }
+.tablero-puzle.completo { gap: 0; }
+.tablero-puzle.completo::before { opacity: 0; transition: opacity 0.6s; }
+.pieza-puzle { width: 100%; height: 100%; border-radius: 6px; background-repeat: no-repeat; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2); touch-action: none; cursor: grab; }
+.pieza-puzle.puesta { box-shadow: none; cursor: default; }
+.bandeja-puzle { flex: 1; min-width: 0; align-self: stretch; display: flex; flex-wrap: wrap; gap: 12px; align-content: center; justify-content: center; overflow: auto; padding: 8px; }
+.bandeja-puzle .pieza-puzle { width: clamp(72px, calc(60vmin / var(--lado)), 160px); height: clamp(72px, calc(60vmin / var(--lado)), 160px); }
+.pieza-puzle.arrastrando { position: fixed; z-index: 50; scale: 1.05; }
+
+/* ---------- Final ---------- */
+.fin-mesa { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6vmin; }
+.podio-mesa { display: flex; flex-wrap: wrap; gap: var(--hueco); justify-content: center; align-items: flex-end; }
+.podio-jugador { position: relative; width: clamp(96px, 18vmin, 160px); height: clamp(96px, 18vmin, 160px); border-radius: 50%; padding: 6px; background: #fff;
+  box-shadow: 0 0 0 5px var(--color), var(--sombra); font-size: clamp(80px, 15vmin, 140px); }
+.podio-jugador.ganador { scale: 1.2; animation: salto 0.8s ease 0.3s 2; }
+.corona-mesa { position: absolute; top: -0.62em; left: 50%; translate: -50% 0; font-size: 0.42em; }
+.aplauso { position: absolute; bottom: -0.25em; right: -0.25em; font-size: 0.32em; animation: latido 0.8s ease-in-out infinite; }
+.acciones-fin { display: flex; gap: var(--hueco); flex-wrap: wrap; justify-content: center; }
+
+/* ---------- Mis imágenes: apartados ---------- */
+.indice-imagenes .botones-indice { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-bottom: 10px; }
+.ir-apartado { flex-direction: column; align-items: flex-start; text-align: left; padding: 10px 16px; gap: 2px; }
+.ir-apartado small { font-size: 14px; color: var(--suave); }
+.usos { background: #f3f0ff; border-radius: 14px; padding: 10px 14px; font-size: 15px; line-height: 1.45; margin: 6px 0 10px; }
+.nombre-imagen { min-height: 44px; font-size: 14px; margin-top: 6px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.imagenes section.tarjeta { scroll-margin-top: 16px; }
+
+/* Sin animaciones (ajuste de Familia o del sistema) */
+.sin-animaciones .ficha-tablero, .sin-animaciones .personaje-adivina, .sin-animaciones .marcador-jugador { transition: none; }
+.sin-animaciones .ficha-cuatro, .sin-animaciones .dado.esperando, .sin-animaciones .alcanzable, .sin-animaciones .aplauso,
+.sin-animaciones .celda-bingo.brilla, .sin-animaciones .hueco-puzle.brilla, .sin-animaciones .podio-jugador.ganador { animation: none; }
+.icono-svg { display: inline-flex; width: 1em; height: 1em; vertical-align: middle; }
+.icono-svg svg { width: 100%; height: 100%; }
+
+/* Menú: 10 juegos que caben sin desplazar (5 × 2 en horizontal, 3 × 4 en vertical). */
+.mesa-menu .baldosas { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); align-content: stretch; min-height: 0; }
+@media (orientation: portrait) { .mesa-menu .baldosas { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.mesa-menu .baldosa { aspect-ratio: auto; height: 100%; max-width: none; min-height: 140px; font-size: clamp(48px, 9vmin, 88px); border-radius: 30px; }
+.mesa-menu .rotulo-juego b { font-size: clamp(17px, 2.4vmin, 22px); }
+.mesa-menu .rotulo-juego small { font-size: 14px; }

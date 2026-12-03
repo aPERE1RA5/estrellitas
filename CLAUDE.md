@@ -83,7 +83,8 @@ core/                            lógica sin interfaz: db, progreso, repaso, pla
                                  dificultad (opciones adaptativas), tiempo (límite diario),
                                  modo-prueba (datos aparte, notas y herramientas para el adulto), numeros
                                  (nombres de los números y de las letras), geometria (seguir trazos),
-                                 coleccion (pegatinas del álbum), emoji (códigos de emoji)
+                                 coleccion (pegatinas del álbum), emoji (códigos de emoji), mesa (juegos en familia: lógica pura)
+ui/mesa/                         Jugamos en familia: index (menú), comun (jugadores, fichas, turnos, dado, final), un archivo por juego
 ui/                              pantallas: inicio (= mapa de aventura), album, taller, pintar, colorear + laminas,
                                  bloques, ilustraciones, mascota, fondos (fondos temáticos por asignatura), temas + sprites (temas de temporada y sus dibujos), sesion, avatar, crear-avatar, familia, imagenes, recortar, dormir, prueba, visual, dom,
                                  efectos (animaciones), lapiz (dedo/S Pen y palma), arrastrar (arrastre común)
@@ -225,13 +226,22 @@ Fase 3 (juegos):
 - [x] Sumas y restas con material (`calculo`), sílabas, lugar (nociones espaciales activa), ordenar por tamaño, intruso.
 - [ ] Pendientes de la lista aprobada: diferencias y búsqueda en escenas, Simon, memoria para dos, mitades (simetría), laberinto con llaves,
       matrices, sudoku de animales, balanza, vestir según la pista, rutinas, emociones/cuentos, escenas con pegatinas, misiones en casa.
-- [ ] Memoria para dos.
+- [x] Memoria para dos (y 9 juegos de mesa más): **Jugamos en familia** (`ui/mesa/`, `core/mesa.js`).
 - [ ] Cocina y salón de belleza como escenarios; secuencias y patrones; palmear sílabas; nociones espaciales arrastrando.
 
 Fase 4: minilecciones «Aprende»; cuentos interactivos; misiones en casa con foto; resumen semanal en Familia;
 ilustraciones propias en SVG para sustituir a los emojis (la familia lo prefiere).
 
 Descartado: canciones y rimas.
+
+## Jugamos en familia (juegos de mesa, pedido por la familia)
+- Zona del mapa (🎲, junto al taller) y botón en Familia. **Sin límite de tiempo** (la pantalla `.en-familia` no cuenta en el
+  tiempo diario; desde Familia se abre aunque se haya acabado), sin estrellas ni progreso, nadie pierde: al final todos aplauden.
+- Cada juego es un módulo de `ui/mesa/` con `{ id, nombre, icono, min, max, maquina, opciones, jugar(raiz, ctx) }`; `ctx.terminar({ ganadores, equipo })`.
+  La lógica (y cómo juega la tablet, `facil` o `lista`) va en `core/mesa.js` con pruebas. Jugadores: persona o tablet, con ficha
+  (avatar, foto de la familia con nombre, personaje, ficha de la app). Un juego nuevo: añádelo a `JUEGOS_MESA` y a la prueba en navegador.
+- **Mis imágenes por apartados**: cada uno dice «Se usa en: …». Personajes = `favoritos/`, fotos de la familia = `familia/` (con nombre en
+  `estado.nombresImagenes`), dibujos = `dibujo/`, temas = `tema/`, cuadros = `dibujos/`. Una imagen nueva que se use en otro sitio: añádelo a su «Se usa en».
 
 ## Ilustraciones (sustituyen a los emojis)
 Los emojis del contenido se dibujan como SVG de `imagenes/emoji/` (`ui/ilustraciones.js`, automático). Si añades un emoji nuevo,

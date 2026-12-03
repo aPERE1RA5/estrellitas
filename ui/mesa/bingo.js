@@ -1,0 +1,121 @@
+// Bingo de números (1 al 20) o de dibujos: cada jugador tiene un cartón de 6. La tablet «canta» la bola (la dice y la
+// enseña) y cada uno toca la suya en su cartón. Si alguien no se da cuenta, la casilla brilla. El primero que llena
+// su cartón canta ¡bingo! La siguiente bola sale cuando se toca el bombo (sin prisa: sin tiempo).
+import { el, boton, esperar } from '../dom.js';
+import { decir } from '../../core/audio.js';
+import { sonar } from '../../core/sonidos.js';
+import { crearVisual } from '../visual.js';
+import { NUMEROS } from '../../core/numeros.js';
+import { cartonesBingo, siguienteBola, cartonLleno } from '../../core/mesa.js';
+import { crearMarcador, pantallaJuego, dibujoFicha } from './comun.js';
+import { confeti } from '../efectos.js';
+
+const DIBUJOS = [
+  ['🍓', 'la fresa'], ['🍎', 'la manzana'], ['🐱', 'el gato'], ['🐶', 'el perro'], ['🐰', 'el conejo'], ['🦄', 'el unicornio'],
+  ['👑', 'la corona'], ['🌸', 'la flor'], ['⭐', 'la estrella'], ['🎈', 'el globo'], ['🧁', 'la magdalena'], ['🐟', 'el pez'],
+  ['🦋', 'la mariposa'], ['🌈', 'el arcoíris'], ['🍪', 'la galleta'],
+];
+const SEGUNDOS_AYUDA = 4;
+
+export default {
+  id: 'bingo',
+  nombre: 'Bingo',
+  icono: '🎱',
+  min: 1,
+  max: 4,
+  maquina: true,
+  opciones: [
+    { id: 'bolas', icono: '🎱', valores: [
+      { valor: 'numeros', icono: '🔢', etiqueta: 'Bingo de números del 1 al 20' },
+      { valor: 'dibujos', icono: '🍓', etiqueta: 'Bingo de dibujos' },
+    ] },
+  ],
+
+  async jugar(raiz, { jugadores, opciones, comun, volver, terminar, azar = Math.random }) {
+    const numeros = opciones.bolas !== 'dibujos';
+    const valores = numeros ? Array.from({ length: 20 }, (_, i) => i + 1) : DIBUJOS.map(([e]) => e);
+    const visual = (v) => crearVisual(numeros ? { tipo: 'texto', valor: v } : { tipo: 'emoji', valor: v });
+    const nombre = (v) => (numeros ? NUMEROS[v - 1] : DIBUJOS.find(([e]) => e === v)[1]);
+    const cartones = cartonesBingo(jugadores.length, valores, 6, azar);
+    const marcadas = jugadores.map(() => []);
+    const cantadas = [];
+    const marcador = crearMarcador(jugadores);
+    const { zona, vivo } = pantallaJuego(raiz, { clase: 'juego-bingo', marcador, volver });
+    let terminado = false;
+    let ayuda = null;
+
+    const bola = el('span.bola-bingo', '?');
+    const bombo = boton([bola], () => sacar(), { clase: 'bombo-bingo', etiqueta: 'Sacar bola' });
+    const celdas = cartones.map((carton, j) => carton.map((v) => {
+      const b = boton(visual(v), () => marcar(j, v, b), { clase: 'celda-bingo', etiqueta: String(v) });
+      b.dataset.valor = v;
+      b.style.setProperty('--color', jugadores[j].color);
+      return b;
+    }));
+    const zonaCartones = el('div.cartones-bingo', { style: { '--n': jugadores.length } }, ...cartones.map((_, j) => {
+      const c = el('div.carton-bingo', { style: { '--color': jugadores[j].color } },
+        el('div.dueno-carton', dibujoFicha(jugadores[j].ficha), jugadores[j].maquina ? el('span.insignia-maquina', '🤖') : null),
+        el('div.casillas-carton', ...celdas[j]));
+      c.dataset.jugador = j;
+      return c;
+    }));
+    zona.append(el('div.lado-bingo', bombo, el('div.cantadas-bingo')), zonaCartones);
+
+    async function marcar(j, v, b, { maquina = false } = {}) {
+      if (terminado || !cantadas.includes(v) || marcadas[j].includes(v) || (jugadores[j].maquina && !maquina)) return;
+      marcadas[j].push(v);
+      b.classList.remove('brilla');
+      b.classList.add('marcada');
+      sonar('acierto');
+      confeti(b, { cantidad: 6 });
+      if (cartonLleno(cartones[j], marcadas[j])) {
+        terminado = true;
+        clearTimeout(ayuda);
+        const ganadores = cartones.flatMap((c, k) => (cartonLleno(c, marcadas[k]) ? [k] : []));
+        ganadores.forEach((k) => zonaCartones.children[k].classList.add('bingo'));
+        sonar('fin');
+        await decir(comun.bingo);
+        await esperar(900);
+        if (vivo()) terminar({ ganadores });
+      }
+    }
+
+    async function sacar() {
+      if (terminado || bombo.disabled) return;
+      const v = siguienteBola(valores, cantadas, azar);
+      if (v === undefined) return;
+      bombo.disabled = true;
+      clearTimeout(ayuda);
+      sonar('pop');
+      bola.classList.add('girando');
+      await esperar(500);
+      bola.classList.remove('girando');
+      cantadas.push(v);
+      bola.replaceChildren(visual(v));
+      bola.dataset.valor = v;
+      zona.querySelector('.cantadas-bingo').prepend(el('span.cantada', visual(v)));
+      await decir(nombre(v));
+      bombo.disabled = false;
+      if (!vivo()) return;
+      // La tablet marca la suya enseguida; a las personas se les ayuda si no la ven.
+      jugadores.forEach((jug, j) => {
+        const k = cartones[j].indexOf(v);
+        if (k >= 0 && jug.maquina) setTimeout(() => marcar(j, v, celdas[j][k], { maquina: true }), 800);
+      });
+      ayuda = setTimeout(() => {
+        let alguna = false;
+        jugadores.forEach((jug, j) => {
+          const k = cartones[j].indexOf(v);
+          if (k >= 0 && !jug.maquina && !marcadas[j].includes(v)) {
+            celdas[j][k].classList.add('brilla');
+            alguna = true;
+          }
+        });
+        if (alguna && vivo()) decir(comun.bingoLaTienes);
+      }, SEGUNDOS_AYUDA * 1000);
+    }
+
+    await decir(comun.bingoIntro);
+    bombo.classList.add('latiendo');
+  },
+};

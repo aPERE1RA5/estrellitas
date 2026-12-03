@@ -10,7 +10,7 @@
 // (con los mismos nombres que los visuales de «elegir»):
 //   "memoria": { "a": "texto", "b": "ejemplo.emoji" }
 import { el, boton, esperar, azar, barajar, animar } from '../ui/dom.js';
-import { favoritos } from '../core/imagenes.js';
+import { favoritos, fotosFamilia as fotosDeLaFamilia } from '../core/imagenes.js';
 import { crearVisual } from '../ui/visual.js';
 import { visualDe } from './elegir.js';
 
@@ -109,7 +109,7 @@ export default {
     // Si la asignatura lo permite (números, letras, colores), primero elige: la suya de siempre o parejas de imágenes iguales.
     const modo = asignatura.memoria.etiqueta ? await elegirModo(ctx) : 'normal';
     if (!modo) return [];
-    const fotosFamilia = favoritos();
+    const fotosFamilia = [...fotosDeLaFamilia(), ...favoritos()]; // fotos de la familia y personajes
     const extra = {
       contar: azar(fotosFamilia.length && Math.random() < 0.4
         ? [{ imagen: azar(fotosFamilia) }] : [{ emoji: azar(asignatura.emojisContar || ['⭐']) }]),

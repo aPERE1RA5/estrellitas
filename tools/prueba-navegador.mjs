@@ -769,6 +769,7 @@ await paso('lugar: arrastrar el animal al sitio equivocado vuelve, al segundo fa
     await p.waitForSelector('.fin, .juego-lugar', { timeout: 15000 });
     if (await p.$('.fin')) break;
     const h = await p.$('.juego-lugar');
+    await p.waitForTimeout(800);
     const zona = await h.getAttribute('data-zona');
     if (!fallado) {
       fallado = true;
@@ -793,6 +794,7 @@ await paso('ordenar: un tamaño equivocado no se queda, dos fallos ordenan solos
     await p.waitForSelector('.fin, .juego-ordenar', { timeout: 15000 });
     if (await p.$('.fin')) break;
     const h = await p.$('.juego-ordenar');
+    await p.waitForTimeout(800); // que acabe la animación de entrada de las piezas antes de arrastrarlas (en una máquina lenta tarda más)
     if (!fallado) {
       fallado = true;
       const libre = await p.$eval('.hueco-orden:not(.lleno)', (x) => x.dataset.rango);

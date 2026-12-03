@@ -141,6 +141,12 @@ Para un tema nuevo: su entrada en `TEMAS` (`core/temporadas.js`) y en `APARIENCI
 - **Laberintos** de hasta 14×10 (solución de más de 70 casillas); desde el nivel 3 solo salen los grandes.
 - **Formar palabras**: en el nivel bajo cada hueco enseña su letra tenue (como calcar), en el medio la primera; el 💡 da pista cuando se quiera y tras el primer fallo se guía.
 
+## Colorear mis personajes (taller)
+En el taller, 🦸 **Colorear mis personajes**: elige uno de **⭐ Favoritos** (los que subes en Familia, también los de Disney y parecidos) y la app lo
+convierte en un **dibujo de líneas** en grande, con el original al lado como modelo. Se colorea con ✏️ lápiz (dedo o S Pen; solo pinta dentro del personaje),
+🪣 bote (rellena la zona entre líneas), 🧽 goma, tres grosores y ↩️ deshacer; ➖/➕ cambian cuántas líneas se ven; 💾 lo guarda en «Mis cuadros».
+Funciona con imágenes de fondo transparente o blanco. Todo ocurre en la tablet (`core/relleno.js`: bordes, relleno e inundación, con pruebas).
+
 ## Fondos temáticos
 Cada asignatura tiene su fondo (`ui/fondos.js`): un degradado suave con símbolos del tema muy tenues (letras en Letras, números en
 Números, formas en Formas y colores, puzles y flechas en Lógica…). Están dibujados con SVG dentro de la app: no hay imágenes

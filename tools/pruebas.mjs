@@ -34,6 +34,7 @@ import { temaPara, pascua, esCarnaval, TEMAS, IDS_TEMAS } from '../core/temporad
 import { SPRITES, sprite } from '../ui/sprites.js';
 import { APARIENCIA, patronDelTema, SITIOS_DECORADO } from '../ui/temas.js';
 import { huecosDeTema } from '../ui/imagenes-tema.js';
+import { bordes, engordar, rellenar as inundar, contar as contarMarcas } from '../core/relleno.js';
 import { claveTema } from '../core/imagenes.js';
 import { planAsignatura } from '../core/planificador.js';
 import { segundosRestantes, hoy } from '../core/tiempo.js';
@@ -482,6 +483,41 @@ await prueba('temas de temporada: qué tema toca cada día, Pascua y Carnaval, y
     assert.ok(svg.startsWith('<svg') && svg.endsWith('</svg>') && !/NaN|undefined/.test(svg), n);
     assert.ok((svg.match(/<g/g) || []).length === (svg.match(/<\/g>/g) || []).length, `${n}: etiquetas sin cerrar`);
   }
+});
+
+await prueba('colorear personajes: bordes de una imagen, relleno entre líneas y engordar', () => {
+  // Imagen de 20×20: fondo blanco con un cuadrado rojo (5..14) que tiene una línea azul vertical en x = 10.
+  const W = 20;
+  const rgba = new Uint8ClampedArray(W * W * 4).fill(255);
+  const poner = (x, y, [r, g, b]) => { const i = (y * W + x) * 4; rgba[i] = r; rgba[i + 1] = g; rgba[i + 2] = b; };
+  for (let y = 5; y <= 14; y++) for (let x = 5; x <= 14; x++) poner(x, y, x === 10 ? [0, 0, 255] : [255, 0, 0]);
+  const b = bordes(rgba, W, W, 70);
+  assert.ok(b[10 * W + 4] || b[10 * W + 5], 'el contorno izquierdo del cuadrado es borde');
+  assert.ok(b[10 * W + 10] || b[10 * W + 9] || b[10 * W + 11], 'la línea azul interior es borde');
+  assert.equal(b[2 * W + 2], 0, 'el fondo liso no es borde');
+  assert.equal(b[10 * W + 7], 0, 'el interior liso no es borde');
+  // Con máscara, la silueta también es borde aunque no haya cambio de color.
+  const mascara = new Uint8Array(W * W).fill(1);
+  const bm = bordes(new Uint8ClampedArray(W * W * 4).fill(255), W, W, 70, mascara);
+  assert.equal(bm[0], 1);
+  assert.equal(bm[5 * W + 5], 0);
+  // Relleno: una pared vertical en x = 10 separa dos zonas; rellenar a un lado no pasa al otro.
+  const barrera = new Uint8Array(W * W);
+  for (let y = 0; y < W; y++) barrera[y * W + 10] = 1;
+  const izq = inundar(barrera, W, W, 3, 3);
+  assert.equal(contarMarcas(izq), 10 * W, 'la zona izquierda tiene 10 columnas');
+  assert.equal(izq[5 * W + 12], 0);
+  assert.equal(contarMarcas(inundar(barrera, W, W, 10, 5)), 0, 'tocar la línea no rellena nada');
+  // Una zona cerrada dentro de otra: solo se rellena la de dentro.
+  const b2 = new Uint8Array(W * W);
+  for (let i = 5; i <= 14; i++) { b2[5 * W + i] = b2[14 * W + i] = b2[i * W + 5] = b2[i * W + 14] = 1; }
+  assert.equal(contarMarcas(inundar(b2, W, W, 8, 8)), 8 * 8);
+  assert.ok(contarMarcas(inundar(b2, W, W, 1, 1)) > 8 * 8, 'fuera del cuadro hay más');
+  // Engordar: un punto pasa a ser una cruz de 5; respeta la zona permitida.
+  const punto = new Uint8Array(W * W); punto[10 * W + 10] = 1;
+  assert.equal(contarMarcas(engordar(punto, W, W, 1)), 5);
+  const solo = new Uint8Array(W * W); solo[10 * W + 10] = solo[10 * W + 11] = 1;
+  assert.equal(contarMarcas(engordar(punto, W, W, 1, solo)), 2, 'solo crece dentro de lo permitido');
 });
 
 console.log(`\n${ok} pruebas correctas.`);

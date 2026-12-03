@@ -1068,3 +1068,22 @@ div.hueco { border-radius: var(--radio); box-shadow: var(--sombra); }
 .fin:has(.progreso-fin) .ganadas { min-height: 44px; font-size: clamp(30px, 6vmin, 48px); }
 .fin:has(.progreso-fin) .premio { transform-origin: center; }
 .fin:has(.progreso-fin) .pegatina-nueva { width: clamp(72px, 12vmin, 110px); font-size: clamp(40px, 7vmin, 64px); }
+
+/* Colorear mis personajes */
+.personajes-colorear .personaje-elegir { background: #fff; }
+.personaje-elegir img { width: 86%; height: 86%; object-fit: contain; pointer-events: none; }
+.sin-personajes { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; }
+.colorear-personaje { background: linear-gradient(#fff8e1, #fde7f1); }
+.cuerpo-colorear-personaje { flex: 1; min-height: 0; display: flex; gap: var(--hueco); align-items: stretch; }
+.referencia-personaje { flex: 0 0 clamp(120px, 20vw, 240px); display: flex; align-items: flex-start; justify-content: center; background: #fff; border-radius: 24px; box-shadow: var(--sombra); padding: 10px; }
+.referencia-personaje img { width: 100%; height: auto; max-height: 100%; object-fit: contain; }
+.zona-personaje { flex: 1; min-width: 0; min-height: 0; position: relative; container-type: size; }
+.capas-colorear { position: absolute; top: 50%; left: 50%; translate: -50% -50%; width: min(100%, 100cqh); aspect-ratio: 1; background: #fff; border-radius: 24px; box-shadow: var(--sombra); overflow: hidden; touch-action: none; cursor: crosshair; }
+.capas-colorear canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.capas-colorear .capa-lineas { pointer-events: none; }
+@media (orientation: portrait) {
+  .cuerpo-colorear-personaje { flex-direction: column; }
+  .referencia-personaje { flex: 0 0 clamp(90px, 16vh, 170px); }
+  .referencia-personaje img { width: auto; height: 100%; }
+}
+.colorear-personaje .paleta-pintar { flex: none; justify-content: center; }

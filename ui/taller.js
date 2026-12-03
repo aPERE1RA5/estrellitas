@@ -6,6 +6,7 @@ import { sonar } from '../core/sonidos.js';
 import { nuevoCuadro, favoritos } from '../core/imagenes.js';
 import { coleccion, pegatinaPorId } from '../core/coleccion.js';
 import { pantallaPintar } from './pintar.js';
+import { pantallaElegirPersonaje } from './colorear-personaje.js';
 import { LAMINAS } from './laminas.js';
 import { crearLamina, crearPaleta, PALETA_LIBRE, svgAImagen } from './colorear.js';
 import { crearObra, crearPieza, columnaBajo, FORMAS_BLOQUE } from './bloques.js';
@@ -17,7 +18,7 @@ export function pantallaTaller(raiz, { comun, volver, alGuardar }) {
     await nuevoCuadro(blob);
   };
 
-  const COLORES = { 'taller-pintar': '#f48fb1', 'taller-colorear': '#ffb74d', 'taller-construir': '#4fc3f7', 'taller-cuadros': '#aed581' };
+  const COLORES = { 'taller-pintar': '#f48fb1', 'taller-colorear': '#ffb74d', 'taller-construir': '#4fc3f7', 'taller-cuadros': '#aed581', 'taller-personajes': '#ffd54f' };
   const opcion = (icono, etiqueta, accion, clase) => {
     const b = boton(icono, () => { sonar('toque'); accion(); }, { clase: `baldosa ${clase}`, etiqueta });
     b.style.setProperty('--color', COLORES[clase]);
@@ -32,6 +33,7 @@ export function pantallaTaller(raiz, { comun, volver, alGuardar }) {
       }, 'taller-pintar'),
       opcion('🖍️', 'Colorear', () => elegirLamina(raiz, { comun, volver: menu, guardar }), 'taller-colorear'),
       opcion('🧱', 'Construir', () => construirLibre(raiz, { volver: menu }), 'taller-construir'),
+      opcion('🦸', 'Colorear mis personajes', () => pantallaElegirPersonaje(raiz, { comun, volver: menu, guardar, decir, sonar }), 'taller-personajes'),
       opcion('🖼️', 'Mis cuadros', () => alGuardar(), 'taller-cuadros'))));
   decir(comun.tallerIntro);
 }

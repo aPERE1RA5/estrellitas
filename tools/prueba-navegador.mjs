@@ -1053,6 +1053,41 @@ await paso('álbum: los favoritos subidos salen en «Mis personajes» (silueta h
   await p.waitForSelector('.mapa');
 });
 
+await paso('colorear mis personajes: dibujo de líneas con el original al lado, lápiz, bote y guardar', async () => {
+  await p.click('[aria-label="Taller de pintar y construir"]');
+  await p.click('[aria-label="Colorear mis personajes"]');
+  await p.waitForSelector('.personaje-elegir');
+  await p.click('.personaje-elegir >> nth=0');
+  await p.waitForSelector('.capa-lineas');
+  await p.waitForTimeout(500);
+  const lineas = await p.$eval('.capa-lineas', (c) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 100) n++; return n; });
+  comprobar(lineas > 500, `el dibujo de líneas está vacío (${lineas})`);
+  comprobar(!!(await p.$('.referencia-personaje img')), 'falta el original de referencia');
+  const pixel = (x, y) => p.$eval('.capa-color', (c, [x, y]) => Array.from(c.getContext('2d').getImageData(x, y, 1, 1).data), [x, y]);
+  const caja = await (await p.$('.capas-colorear')).boundingBox();
+  const aPantalla = (x, y) => [caja.x + (x / 900) * caja.width, caja.y + (y / 900) * caja.height];
+  // Lápiz: pinta dentro del personaje (el centro del icono) con el color elegido.
+  await p.click('[aria-label="rojo"]');
+  const [cx, cy] = aPantalla(450, 450);
+  await trazarPor([[cx - 20, cy], [cx + 20, cy + 10]]);
+  const tras = await pixel(450, 455);
+  comprobar(tras[0] > 200 && tras[1] < 80 && tras[3] === 255, `el lápiz no pintó de rojo: ${tras}`);
+  // Bote: rellena una zona de otro color.
+  await p.click('[aria-label="azul"]');
+  await p.click('[aria-label="Bote de pintura"]');
+  const [bx, by] = aPantalla(450, 250);
+  await p.mouse.click(bx, by);
+  const relleno = await pixel(450, 250);
+  comprobar(relleno[3] === 255 && !(relleno[0] === 255 && relleno[1] === 255 && relleno[2] === 255), `el bote no rellenó: ${relleno}`);
+  await p.click('[aria-label="Deshacer"]');
+  await p.click('[aria-label="Guardar en mi álbum"]');
+  await p.waitForTimeout(500);
+  await p.click('[aria-label="Volver"]');
+  await p.click('[aria-label="Volver"]');
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.mapa');
+});
+
 await paso('modo prueba: datos aparte, notas y salida sin tocar los datos reales', async () => {
   const contar = (nombreBD) => p.evaluate((n) => new Promise((r) => {
     const q = indexedDB.open(n);

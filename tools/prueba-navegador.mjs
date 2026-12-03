@@ -329,7 +329,7 @@ await paso('dominó: la ficha que encaja brilla y se pone en la mesa', async () 
 
 await paso('bingo: la bola se canta, se marca en el cartón y al llenarlo ¡bingo!', async () => {
   await abrirMesa('bingo', [YO], { opciones: { bolas: 'numeros' } });
-  for (let k = 0; k < 20 && !(await p.$('.mesa-fin')); k++) {
+  for (let k = 0; k < 20 && !(await p.$('.mesa-fin, .carton-bingo.bingo')); k++) {
     await p.click('.bombo-bingo');
     await p.waitForFunction((n) => document.querySelectorAll('.cantada').length >= n, k + 1);
     const v = await p.getAttribute('.bola-bingo', 'data-valor');

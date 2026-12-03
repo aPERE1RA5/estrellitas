@@ -4,7 +4,7 @@ import { registroNuevo, actualizar, dominado, elegir } from '../core/repaso.js';
 import { idAudio, rellenar } from '../core/frases.js';
 import { modoValido, visualDe } from '../games/elegir.js';
 import { huecos, claveEjemplo, urlImagen, normalizar, dibujosDelContenido, dibujoPorNombre, claveDibujo } from '../core/imagenes.js';
-import { siguienteNivel } from '../core/dificultad.js';
+import { siguienteNivel, esVictoria, aplicarSesion, migrar, opcionesDeNivel, VICTORIAS_PARA_SUBIR } from '../core/dificultad.js';
 import contar, { fraseContar } from '../games/contar.js';
 import trazar from '../games/trazar.js';
 import laberinto, { generarLaberinto, azarConSemilla, caminoEntre, vecinosAbiertos, mejorLaberinto } from '../games/laberinto.js';
@@ -15,7 +15,7 @@ import globos from '../games/globos.js';
 import { remuestrear, longitud, seguir, puntoCercano } from '../core/geometria.js';
 import { ABECEDARIO, nombreDeLetra } from '../core/numeros.js';
 import { claveEmoji, emojisDe } from '../core/emoji.js';
-import memoria from '../games/memoria.js';
+import memoria, { cartasImagenes } from '../games/memoria.js';
 import { calcularPremios, elegirPegatinas, elegirPersonaje, personajesGanados, TODAS, PAGINAS, MAX_POR_SESION } from '../core/coleccion.js';
 import { lugarSugerido, posicionesMapa } from '../ui/inicio.js';
 import colorear from '../games/colorear.js';
@@ -518,6 +518,43 @@ await prueba('colorear personajes: bordes de una imagen, relleno entre líneas y
   assert.equal(contarMarcas(engordar(punto, W, W, 1)), 5);
   const solo = new Uint8Array(W * W); solo[10 * W + 10] = solo[10 * W + 11] = 1;
   assert.equal(contarMarcas(engordar(punto, W, W, 1, solo)), 2, 'solo crece dentro de lo permitido');
+});
+
+await prueba('niveles con candado: se abre el siguiente al ganar 2 veces, nunca por encima del máximo', () => {
+  const buenos = Array.from({ length: 5 }, () => ({ acierto: true }));
+  const malos = Array.from({ length: 5 }, (_, i) => ({ acierto: i === 0 }));
+  assert.ok(esVictoria(buenos) && !esVictoria(malos) && !esVictoria(buenos.slice(0, 2)), 'ganar = 7 de cada 10 y al menos 3 preguntas');
+  let reg = { elegido: 1, desbloqueado: 1, ganadas: {} };
+  let r = aplicarSesion(reg, buenos, 1);
+  assert.ok(r.gana && !r.sube && r.reg.ganadas[1] === 1 && r.reg.desbloqueado === 1);
+  r = aplicarSesion(aplicarSesion(r.reg, malos, 1).reg, buenos, 1);
+  assert.ok(r.sube && r.reg.desbloqueado === 2 && r.reg.elegido === 2, 'tras 2 victorias, nivel 2 abierto y elegido');
+  assert.equal(VICTORIAS_PARA_SUBIR, 2);
+  // Ganar en un nivel más fácil no abre nada; el máximo lo marca la edad.
+  r = aplicarSesion({ elegido: 1, desbloqueado: 2, ganadas: { 1: 5 } }, buenos, 1);
+  assert.ok(!r.sube && r.reg.desbloqueado === 2);
+  r = aplicarSesion({ elegido: 3, desbloqueado: 3, ganadas: { 3: 1 } }, buenos, 3, 3);
+  assert.ok(!r.sube && r.reg.desbloqueado === 3, 'no hay nivel 4');
+  r = aplicarSesion({ elegido: 2, desbloqueado: 2, ganadas: { 2: 1 } }, buenos, 2, 2);
+  assert.ok(!r.sube && r.reg.desbloqueado === 2, 'con máximo 2 no se abre el 3');
+  assert.deepEqual([1, 2, 3].map(opcionesDeNivel), [2, 3, 4]);
+  assert.deepEqual(migrar(null, 4), { elegido: 3, desbloqueado: 3, ganadas: {} }, 'lo que ya tenía (4 opciones) pasa al nivel 3');
+  assert.deepEqual(migrar(null, undefined), { elegido: 1, desbloqueado: 1, ganadas: {} });
+});
+
+await prueba('memoria con imágenes: parejas idénticas, con fotos de la familia si las hay', async () => {
+  const num = await leerJSON('content/infantil-4/numeros.json');
+  const items = num.items.slice(0, 6);
+  const cs = cartasImagenes(num, items, ['blob:a', 'blob:b'], () => 0.3);
+  assert.equal(cs.length, 12);
+  const porItem = new Map();
+  for (const c of cs) porItem.set(c.item.id, [...(porItem.get(c.item.id) || []), JSON.stringify(c.visual)]);
+  assert.equal(porItem.size, 6);
+  for (const [, v] of porItem) assert.ok(v.length === 2 && v[0] === v[1], 'las dos cartas de una pareja son la misma imagen');
+  const distintas = new Set([...porItem.values()].map((v) => v[0]));
+  assert.equal(distintas.size, 6, 'cada pareja es una imagen distinta');
+  assert.equal(cs.filter((c) => c.visual.tipo === 'imagen').length, 4, 'las 2 fotos disponibles entran (como mucho la mitad de las parejas), 2 cartas cada una');
+  assert.equal(cartasImagenes(num, items, [], () => 0.3).filter((c) => c.visual.tipo === 'imagen').length, 0, 'sin fotos, solo dibujos');
 });
 
 console.log(`\n${ok} pruebas correctas.`);

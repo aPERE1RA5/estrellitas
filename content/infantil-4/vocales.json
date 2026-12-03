@@ -42,7 +42,11 @@
   },
   "memoria": {
     "a": "texto",
-    "b": "ejemplo.emoji"
+    "b": "ejemplo.emoji",
+    "etiqueta": {
+      "icono": "🔤",
+      "nombre": "Letras"
+    }
   },
   "clasificar": {
     "caja": "texto",

@@ -80,5 +80,8 @@
   "intrusoMira": "Mira: todos son iguales menos este.",
   "personajeNuevo": "¡Has conseguido un personaje nuevo para tu álbum!",
   "nivelSube": "¡Subes de nivel! ¡Qué bien lo haces!",
-  "colorearPersonaje": "¿A qué personaje quieres colorear?"
+  "colorearPersonaje": "¿A qué personaje quieres colorear?",
+  "nivelBloqueado": "Todavía no. Gana el nivel anterior para abrir este.",
+  "memoriaElige": "¿Con qué quieres jugar?",
+  "personajeBloqueado": "Este personaje todavía no es tuyo. ¡Juega para ganarlo!"
 }

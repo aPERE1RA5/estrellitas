@@ -9,7 +9,7 @@ import { desbloquearSonido, sonar } from './core/sonidos.js';
 import { mapa, resumenAsignatura } from './core/progreso.js';
 import { dominado } from './core/repaso.js';
 import { premiarSesion } from './core/coleccion.js';
-import { nivelDe } from './core/dificultad.js';
+import { nivelDe, dificultadDe, elegirNivel, VICTORIAS_PARA_SUBIR } from './core/dificultad.js';
 import { planAsignatura, planRepaso } from './core/planificador.js';
 import { avatarGuardado, avatarCreado, proximoPremio } from './core/tienda.js';
 import { dibujarAvatar } from './core/avatar.js';
@@ -154,15 +154,19 @@ function irFamilia() {
   });
 }
 
-function abrirAsignatura(asignatura) {
+async function abrirAsignatura(asignatura) {
   if (agotado()) return irInicio();
   sonar('toque');
   aplicarFondo(asignatura.id); // cada asignatura tiene su fondo (letras, números, formas…)
   const juegos = juegosDe(asignatura);
-  if (juegos.length === 1) return sesionAsignatura(asignatura, juegos[0].id);
+  // Siempre se pasa por aquí: elegir juego y nivel (los niveles altos están bloqueados hasta ganar los anteriores).
   pantallaElegirJuego(raiz, {
     asignatura,
     juegos,
+    comun,
+    dificultad: await dificultadDe(asignatura.id),
+    victorias: VICTORIAS_PARA_SUBIR,
+    elegirNivel: (n) => elegirNivel(asignatura.id, n),
     elegir: (j) => sesionAsignatura(asignatura, j.id),
     volver: irInicio,
   });
@@ -189,7 +193,7 @@ async function abrirRepaso() {
 async function jugarSesion(opciones, otraVez) {
   if (!opciones.plan.length) return irInicio();
   const unica = new Set(opciones.plan.map((p) => p.asignatura.id)).size === 1 ? opciones.plan[0].asignatura : null;
-  const nivelAntes = unica ? await nivelDe(unica.id) : null;
+  const difAntes = unica ? await dificultadDe(unica.id) : null;
   const { ganadas, completa } = await ejecutarSesion(raiz, { ...opciones, comun, alSalir: irInicio });
   if (!completa) return;
   const avatar = await avatarGuardado();
@@ -201,8 +205,11 @@ async function jugarSesion(opciones, otraVez) {
   let progreso = null;
   let siguiente = null;
   if (unica) {
-    const nivel = await nivelDe(unica.id);
-    progreso = { icono: unica.titulo, nivel: nivel - 1, sube: nivel > nivelAntes, porcentaje: resumenAsignatura(unica, regs).porcentaje };
+    const dif = await dificultadDe(unica.id);
+    progreso = {
+      icono: unica.titulo, nivel: difAntes.elegido, maximo: dif.maximo, sube: dif.desbloqueado > difAntes.desbloqueado,
+      nuevo: dif.desbloqueado, porcentaje: resumenAsignatura(unica, regs).porcentaje,
+    };
     const juegos = juegosDe(unica);
     const actual = juegos.findIndex((j) => j.id === opciones.juegoId);
     if (juegos.length > 1 && actual >= 0) {

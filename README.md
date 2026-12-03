@@ -141,6 +141,16 @@ Para un tema nuevo: su entrada en `TEMAS` (`core/temporadas.js`) y en `APARIENCI
 - **Laberintos** de hasta 14×10 (solución de más de 70 casillas); desde el nivel 3 solo salen los grandes.
 - **Formar palabras**: en el nivel bajo cada hueco enseña su letra tenue (como calcar), en el medio la primera; el 💡 da pista cuando se quiera y tras el primer fallo se guía.
 
+## Niveles con candado, memoria con imágenes y personajes ganados
+- **Niveles (1 a 3) por asignatura**, visibles al elegir juego. Se empieza en el 1; con **2 victorias** (una sesión con 7 de cada 10 a la primera) en el nivel
+  más alto abierto se **abre el siguiente** y la próxima vez se juega con él, más difícil. Los cerrados llevan 🔒 y avisan «gana el nivel anterior». Se puede
+  volver a un nivel más fácil. En Familia → Ajustes, **«Dificultad máxima (según la edad)»** limita el nivel más alto (3 está previsto para 4-5 años).
+  Un nivel N usa N + 1 opciones (`core/dificultad.js`); lo que ya tuviera guardado pasa al nivel equivalente.
+- **Memoria**: en números, letras y colores se elige primero entre su modo de siempre y **🖼️ Imágenes** (parejas de imágenes iguales, con dibujos de la app y las
+  **fotos de la familia** de Favoritos).
+- **Colorear mis personajes** solo deja colorear los personajes **ganados jugando** (los de «Mis personajes» del álbum); los demás se ven en silueta.
+- El personaje de visita de la bienvenida es ahora mucho más grande.
+
 ## Colorear mis personajes (taller)
 En el taller, 🦸 **Colorear mis personajes**: elige uno de **⭐ Favoritos** (los que subes en Familia, también los de Disney y parecidos) y la app lo
 convierte en un **dibujo de líneas** en grande, con el original al lado como modelo. Se colorea con ✏️ lápiz (dedo o S Pen; solo pinta dentro del personaje),

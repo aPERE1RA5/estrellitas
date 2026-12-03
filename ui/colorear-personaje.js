@@ -13,6 +13,7 @@ import { aBlob } from './recortar.js';
 import { hayEfectos, confeti } from './efectos.js';
 import { bordes, engordar, rellenar, fondoExterior } from '../core/relleno.js';
 import { clavesFavoritos, urlImagen } from '../core/imagenes.js';
+import { coleccion, personajesGanados } from '../core/coleccion.js';
 
 const N = 900;
 const DETALLES = [130, 80, 50]; // umbrales: simple, normal, detallado
@@ -25,22 +26,35 @@ const cargar = (url) => new Promise((res, rej) => {
   i.src = url;
 });
 
-/** Primera pantalla: elegir el personaje (entre los favoritos). */
-export function pantallaElegirPersonaje(raiz, { comun, volver, guardar, decir, sonar }) {
+/**
+ * Primera pantalla: elegir el personaje. Solo se pueden colorear los que se han ganado jugando (los mismos que salen en
+ * el álbum → «Mis personajes»); los demás se ven en silueta y se ganan al terminar sesiones.
+ */
+export async function pantallaElegirPersonaje(raiz, { comun, volver, guardar, decir, sonar }) {
   const claves = clavesFavoritos();
+  const ganados = new Set(personajesGanados(await coleccion(), claves));
+  const abrir = (k) => {
+    sonar('toque');
+    colorearPersonaje(raiz, { clave: k, comun, volver: () => pantallaElegirPersonaje(raiz, { comun, volver, guardar, decir, sonar }), guardar, decir, sonar });
+  };
   raiz.replaceChildren(el('div.pantalla.taller',
-    el('header.barra', boton('⬅️', volver, { clase: 'redondo', etiqueta: 'Volver' })),
+    el('header.barra', boton('⬅️', volver, { clase: 'redondo', etiqueta: 'Volver' }),
+      el('span.ayuda.contador-personajes', `${ganados.size} de ${claves.length}`)),
     claves.length
       ? el('main.baldosas.personajes-colorear', ...claves.map((k) => {
+        const tiene = ganados.has(k);
         const b = boton(el('img', { src: urlImagen(k), alt: '', draggable: 'false' }), () => {
-          sonar('toque');
-          colorearPersonaje(raiz, { clave: k, comun, volver: () => pantallaElegirPersonaje(raiz, { comun, volver, guardar, decir, sonar }), guardar, decir, sonar });
-        }, { clase: 'baldosa personaje-elegir', etiqueta: 'Colorear este personaje' });
+          if (tiene) return abrir(k);
+          sonar('casi');
+          animar(b, 'casi');
+          decir(comun.personajeBloqueado);
+        }, { clase: `baldosa personaje-elegir${tiene ? '' : ' bloqueado'}`, etiqueta: tiene ? 'Colorear este personaje' : 'Personaje por ganar' });
         b.style.setProperty('--color', '#ffffff');
+        if (tiene) b.dataset.personaje = k; // lo usa la prueba automática
         return b;
       }))
-      : el('main.sin-personajes', el('p.ayuda', 'Aún no hay personajes. Sube imágenes en Familia → Mis imágenes → ⭐ Favoritos y aparecerán aquí para colorearlos.'))));
-  decir(comun.colorearPersonaje);
+      : el('main.sin-personajes', el('p.ayuda', 'Aún no hay personajes. Sube imágenes en Familia → Mis imágenes → ⭐ Favoritos; se ganan jugando y entonces se pueden colorear aquí.'))));
+  decir(ganados.size ? comun.colorearPersonaje : comun.personajeBloqueado);
 }
 
 async function colorearPersonaje(raiz, { clave, comun, volver, guardar, decir, sonar }) {

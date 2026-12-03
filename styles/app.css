@@ -1087,3 +1087,27 @@ div.hueco { border-radius: var(--radio); box-shadow: var(--sombra); }
   .referencia-personaje img { width: auto; height: 100%; }
 }
 .colorear-personaje .paleta-pintar { flex: none; justify-content: center; }
+
+/* Niveles con candado en la elección de juego */
+.selector-nivel { display: flex; gap: 12px; align-items: center; flex: 1; justify-content: center; }
+.etiqueta-nivel { font-size: 22px; font-weight: 800; color: var(--suave); }
+.nivel-boton { flex-direction: column; min-width: 92px; min-height: 80px; padding: 6px 14px; border-radius: 24px; gap: 0; }
+.nivel-boton b { font-size: 34px; line-height: 1; }
+.nivel-boton .victorias { font-size: 15px; letter-spacing: 2px; color: #d9d4ea; line-height: 1; }
+.nivel-boton .victorias i { font-style: normal; }
+.nivel-boton .victorias i.ganada { color: #ffb300; }
+.nivel-boton .candado { font-size: 20px; line-height: 1; }
+.nivel-boton.activo { background: var(--amarillo); box-shadow: 0 0 0 5px rgba(108, 92, 231, 0.55), var(--sombra); }
+.nivel-boton.bloqueado { opacity: 0.55; background: #eceaf5; }
+
+.personaje-elegir.bloqueado img { filter: brightness(0) opacity(0.16); }
+.personaje-elegir.bloqueado { background: #f4f1ea; box-shadow: none; border: 4px dashed #ddd5c4; }
+.contador-personajes { font-size: 22px; margin-left: auto; }
+/* Personaje de bienvenida mucho más grande (en horizontal, junto a Estrellita; en vertical, debajo) */
+.visita-bienvenida { width: 62vmin; height: 78vmin; }
+.bienvenida:has(.visita-bienvenida) .empezar { width: 46vmin; height: 46vmin; }
+@media (orientation: portrait) {
+  .bienvenida:has(.visita-bienvenida) { flex-direction: column; gap: 2vmin; }
+  .visita-bienvenida { width: 88vw; height: 46vh; }
+  .bienvenida:has(.visita-bienvenida) .empezar { width: 52vmin; height: 52vmin; }
+}

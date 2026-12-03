@@ -4,7 +4,7 @@ import { el, boton } from './dom.js';
 import { mapa, resumenAsignatura, masDificiles } from '../core/progreso.js';
 import { ajustes, guardarAjustes } from '../core/ajustes.js';
 import { descargarCopia, importar, borrarTodo, diasDesdeUltimaCopia, DIAS_AVISO_COPIA } from '../core/copia.js';
-import { niveles, OPCIONES_INICIALES } from '../core/dificultad.js';
+import { todasDificultades, NIVELES } from '../core/dificultad.js';
 import { minutosHoy, restante, darMasTiempo } from '../core/tiempo.js';
 import { todasLasFrases } from '../core/frases.js';
 import { decir, hayGrabacion, listarVoces } from '../core/audio.js';
@@ -49,7 +49,7 @@ export function retoAdulto(raiz, { superado, volver }) {
 }
 
 export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, volver, recargar, irDormir, abrirImagenes }) {
-  const [regs, nivelesAsig, diasCopia] = await Promise.all([mapa(), niveles(), diasDesdeUltimaCopia()]);
+  const [regs, nivelesAsig, diasCopia] = await Promise.all([mapa(), todasDificultades(asignaturas.map((x) => x.id)), diasDesdeUltimaCopia()]);
   const activas = asignaturas.filter(esActiva);
   const porId = new Map(asignaturas.map((a) => [a.id, a]));
 
@@ -74,7 +74,7 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
       el('div.barra-progreso', {}, el('span', { style: { width: `${r.porcentaje}%`, background: a.color } })),
       el('small', {}, `${r.dominados} de ${r.total} dominados · ${r.vistos} vistos` +
         (r.acierto != null ? ` · ${r.acierto} % a la primera` : '') +
-        ` · dificultad: ${nivelesAsig[a.id] ?? OPCIONES_INICIALES} opciones`));
+        ` · nivel ${nivelesAsig[a.id].elegido} (abierto hasta el ${nivelesAsig[a.id].desbloqueado} de ${nivelesAsig[a.id].maximo})`));
   }
 
   // --- Aviso de copia de seguridad (si nunca se ha hecho o hace más de un mes)
@@ -189,6 +189,9 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
     deslizador('velocidadVoz', 'Velocidad de la voz del navegador', 0.6, 1.2, 0.05),
     deslizador('volumen', 'Volumen', 0, 1, 0.1),
     el('label.ajuste', {}, 'Preguntas por sesión ', selectorPreguntas),
+    el('label.ajuste', {}, 'Dificultad máxima (según la edad) ', el('select', { onchange: (e) => guardarAjustes({ nivelMaximo: Number(e.target.value) }) },
+      ...Array.from({ length: NIVELES }, (_, k) => el('option', { value: k + 1, selected: (aj.nivelMaximo ?? NIVELES) === k + 1 },
+        `Nivel ${k + 1}${k + 1 === NIVELES ? ' (previsto para 4-5 años)' : ''}`)))),
     boton('Probar voz', () => decir('¡Hola! ¿A qué jugamos?'), { clase: 'normal' }));
 
   // --- Frases para grabar

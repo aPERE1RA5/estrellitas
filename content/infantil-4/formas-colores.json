@@ -46,7 +46,11 @@
   },
   "memoria": {
     "a": "color",
-    "b": "ejemplo.emoji"
+    "b": "ejemplo.emoji",
+    "etiqueta": {
+      "icono": "🎨",
+      "nombre": "Colores"
+    }
   },
   "clasificar": {
     "caja": "color",

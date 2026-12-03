@@ -842,6 +842,39 @@ await paso('construir copiando: un color equivocado no se queda y se copia la to
   await p.click('[aria-label="Inicio"]');
 });
 
+await paso('Letras y números con otro estilo: se suben por el nombre del archivo y se ven en vez de la letra', async () => {
+  await p.waitForSelector('.mapa');
+  await entrarFamilia();
+  await p.click('text=Abrir mis imágenes');
+  comprobar(!!(await p.$('#seccion-letras .usos')), 'el apartado de letras debe decir para qué se usa');
+  const png = await readFile(path.join(RAIZ, 'icons', 'icono-512.png'));
+  const [varias] = await Promise.all([p.waitForEvent('filechooser'), p.click('.anadir-letras')]);
+  await varias.setFiles([
+    { name: 'A.png', mimeType: 'image/png', buffer: png },
+    { name: '7.png', mimeType: 'image/png', buffer: png },
+    { name: 'foto.png', mimeType: 'image/png', buffer: png },
+  ]);
+  await p.waitForSelector('.informe-fotos:not(:empty)');
+  const informe = await p.textContent('.informe-fotos');
+  comprobar(/\(2\): A 7/.test(informe) && /foto\.png/.test(informe), `informe de letras: ${informe}`);
+  const r = await p.evaluate(async () => {
+    const { crearVisual } = await import('./ui/visual.js');
+    const n = (v) => crearVisual({ tipo: 'texto', valor: v }).querySelectorAll('img').length;
+    return { a: n('A'), b: n('B'), siete: n('7'), setenta: n('77'), minuscula: n('a'), largo: n('ABC') };
+  });
+  comprobar(r.a === 1 && r.siete === 1 && r.setenta === 2, `con estilo propio deben verse imágenes: ${JSON.stringify(r)}`);
+  comprobar(r.b === 0 && r.minuscula === 0 && r.largo === 0, `sin imagen (o minúscula o palabra) se ve el texto: ${JSON.stringify(r)}`);
+  // Quitarlas para no alterar los pasos siguientes.
+  await p.evaluate(async () => {
+    const im = await import('./core/imagenes.js');
+    await im.borrarImagen('letra/A');
+    await im.borrarImagen('letra/7');
+  });
+  await p.click('[aria-label="Volver"]');
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.mapa');
+});
+
 await paso('álbum: hay pegatinas conseguidas al terminar sesiones', async () => {
   await p.click('[aria-label="Mi álbum"]');
   await p.waitForSelector('.album');

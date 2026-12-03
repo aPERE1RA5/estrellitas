@@ -2,6 +2,7 @@
 // Tipos: texto (letras, números), emoji, color, forma, cantidad, imagen.
 // Para añadir un tipo nuevo, añade un caso aquí.
 import { el } from './dom.js';
+import { urlLetra } from '../core/imagenes.js';
 
 const FORMAS = {
   circulo: '<circle cx="50" cy="50" r="40"/>',
@@ -18,8 +19,18 @@ const COLORES_FORMA = ['#ef5350', '#42a5f5', '#66bb6a', '#ffa726', '#ab47bc', '#
 
 export function crearVisual(v) {
   switch (v.tipo) {
-    case 'texto':
+    case 'texto': {
+      // Letras y números con el estilo que subió la familia (Mis imágenes → Letras y números), si están todas.
+      const t = String(v.valor);
+      if (t.length <= 2 && /^[A-ZÑ0-9]+$/.test(t)) {
+        const urls = [...t].map(urlLetra);
+        if (urls.every(Boolean)) {
+          return el(`span.visual.v-letras.n${t.length}`, { 'aria-hidden': 'true' },
+            ...urls.map((u) => el('img', { src: u, alt: '', draggable: 'false' })));
+        }
+      }
       return el(`span.visual.v-texto.largo${Math.min(String(v.valor).length, 4)}`, {}, String(v.valor));
+    }
     case 'emoji':
       return el('span.visual.v-emoji', { 'aria-hidden': 'true' }, String(v.valor));
     case 'color':

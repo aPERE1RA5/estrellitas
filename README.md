@@ -212,6 +212,9 @@ En Familia → **Mis imágenes** cada apartado dice **para qué se usa** lo que 
   memoria con imágenes, contar y sellos al pintar. Se les puede poner nombre (✏️).
 - **👪 Fotos de la familia**: fichas de cada jugador en Jugamos en familia, **con su nombre** («le toca a papá»),
   memoria por turnos y con imágenes, puzle en equipo y dominó con vuestras fotos.
+- **🔤 Letras y números (otro estilo)**: una imagen por letra (`A.png` … `Z.png`) y número (`0.png` … `9.png`) para cuando se
+  **muestran** en los juegos (preguntas, opciones, bingo…); no cambia cómo se escribe ni se traza. Solo mayúsculas y números de una o
+  dos cifras; si falta alguna, se ve la letra normal. Se suben todas a la vez con «Añadir varias letras y números».
 - **📷 Fotos para los dibujos de la app**: cambia cualquier dibujo por una **foto vuestra** (un juguete, una fruta, un animal…) y
   sale en **todos** los juegos donde aparece. Para poner muchas de golpe, nombra cada foto como el dibujo
   (`gato.jpg`, `fresa.jpg`, `La corona.png`; da igual el artículo, las tildes o las mayúsculas) y elígelas todas con

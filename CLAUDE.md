@@ -244,6 +244,11 @@ Descartado: canciones y rimas.
 - **Mis imágenes por apartados**: cada uno dice «Se usa en: …». Personajes = `favoritos/`, fotos de la familia = `familia/` (con nombre en
   `estado.nombresImagenes`), dibujos = `dibujo/`, temas = `tema/`, cuadros = `dibujos/`. Una imagen nueva que se use en otro sitio: añádelo a su «Se usa en».
 
+## Letras y números con otro estilo (solo para MOSTRARLOS)
+La familia puede subir un estilo propio (p. ej. letras de colores con animales, números monstruo): Familia → Mis imágenes → 🔤 Letras y números
+(`letra/A`…`letra/Z`, `letra/0`…`letra/9`; el nombre del archivo dice cuál es). `ui/visual.js` (`texto`) los usa solo para mayúsculas/números
+de 1-2 caracteres cuando están todos los necesarios; si no, se ve el texto. No afecta a trazar ni a las palabras. Son de terceros: nunca al repositorio.
+
 ## Ilustraciones (sustituyen a los emojis)
 Los emojis del contenido se dibujan como SVG de `imagenes/emoji/` (`ui/ilustraciones.js`, automático). Si añades un emoji nuevo,
 ejecuta `tools/generar-ilustraciones.mjs` (ver README). En SVG de juegos usa `svgEmoji()`. Mascota: `ui/mascota.js` (`crearMascota`, `alegrar`).

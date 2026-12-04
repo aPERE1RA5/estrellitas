@@ -234,6 +234,13 @@ ilustraciones propias en SVG para sustituir a los emojis (la familia lo prefiere
 
 Descartado: canciones y rimas.
 
+## Dificultad (niveles 1 a 4)
+- Hay 4 niveles por asignatura (`NIVELES` en `core/dificultad.js`); el nivel N da `ctx.opciones = N+1` (2 a 5). El nivel 4 es un reto extra
+  «por si le va muy bien»; se abre ganando 2 veces en el nivel 3. Cada juego decide qué cambia con `opciones` (mapas por nivel con entrada 5).
+- Un juego puede declarar `itemsPara(opciones)` para fijar cuántos ítems tiene la sesión (la memoria en solitario usa 10/12/15/18 parejas; en casa juega con 15).
+- Memoria por turnos (Jugamos en familia): 15 parejas por defecto (opciones 8, 10, 12, 15).
+- Los cursos siguientes se añadirán el curso que viene, con los libros de su clase.
+
 ## Jugamos en familia (juegos de mesa, pedido por la familia)
 - **Cada juego lleva sus `reglas`** (lista de frases cortas en su módulo) y se muestran en «📖 Reglas del juego» al elegir jugadores, con botón 🔊 para escucharlas. Un juego nuevo debe traerlas (la prueba en navegador lo comprueba).
 - Zona del mapa (🎲, junto al taller) y botón en Familia. **Sin límite de tiempo** (la pantalla `.en-familia` no cuenta en el

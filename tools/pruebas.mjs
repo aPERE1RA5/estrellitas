@@ -538,7 +538,9 @@ await prueba('niveles con candado: se abre el siguiente al ganar 2 veces, nunca 
   assert.ok(!r.sube && r.reg.desbloqueado === 3, 'no hay nivel 4');
   r = aplicarSesion({ elegido: 2, desbloqueado: 2, ganadas: { 2: 1 } }, buenos, 2, 2);
   assert.ok(!r.sube && r.reg.desbloqueado === 2, 'con máximo 2 no se abre el 3');
-  assert.deepEqual([1, 2, 3].map(opcionesDeNivel), [2, 3, 4]);
+  assert.deepEqual([1, 2, 3, 4].map(opcionesDeNivel), [2, 3, 4, 5]);
+  r = aplicarSesion({ elegido: 3, desbloqueado: 3, ganadas: { 3: 1 } }, buenos, 3, 4);
+  assert.ok(r.sube && r.reg.desbloqueado === 4, 'con máximo 4 se abre el nivel 4 (el reto extra)');
   assert.deepEqual(migrar(null, 4), { elegido: 3, desbloqueado: 3, ganadas: {} }, 'lo que ya tenía (4 opciones) pasa al nivel 3');
   assert.deepEqual(migrar(null, undefined), { elegido: 1, desbloqueado: 1, ganadas: {} });
 });

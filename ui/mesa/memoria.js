@@ -31,14 +31,15 @@ export default {
       { valor: 'dibujos', icono: '🍓', etiqueta: 'Solo dibujos de la app' },
     ] },
     { id: 'parejas', icono: '🃏', valores: [
-      { valor: 6, icono: '6', etiqueta: '6 parejas' },
       { valor: 8, icono: '8', etiqueta: '8 parejas' },
       { valor: 10, icono: '10', etiqueta: '10 parejas' },
-    ] },
+      { valor: 12, icono: '12', etiqueta: '12 parejas' },
+      { valor: 15, icono: '15', etiqueta: '15 parejas' },
+    ], defecto: 15 },
   ],
 
   async jugar(raiz, { jugadores, nivel, opciones, comun, volver, terminar, azar = Math.random }) {
-    const n = Number(opciones.parejas) || 6;
+    const n = Number(opciones.parejas) || 15;
     const fotos = opciones.cartas === 'dibujos' ? [] : mezclar([...fotosFamilia(), ...favoritos()], azar).slice(0, Math.ceil(n / 2));
     const visuales = [
       ...fotos.map((url) => ({ tipo: 'imagen', valor: url })),
@@ -49,7 +50,7 @@ export default {
     const puntos = jugadores.map(() => 0);
     jugadores.forEach((_, i) => marcador.puntos(i, '0'));
     const { zona, vivo } = pantallaJuego(raiz, { clase: 'juego-memoria-turnos', marcador, volver });
-    const filas = cartas.length <= 12 ? 3 : 4;
+    const filas = cartas.length <= 12 ? 3 : cartas.length <= 32 ? 4 : 5;
     const tablero = el('div.tablero', { style: { '--cols': Math.ceil(cartas.length / filas), '--filas': filas, '--cols-v': filas, '--filas-v': Math.ceil(cartas.length / filas) } });
     const memoriaTablet = new Map();
     let esperando = null;

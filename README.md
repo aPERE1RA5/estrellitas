@@ -136,17 +136,18 @@ Para un tema nuevo: su entrada en `TEMAS` (`core/temporadas.js`) y en `APARIENCI
   orejas de gato, diadema, antifaz, Papá Noel, bruja, tiara, alas…). Los precios son 3 veces mayores: las estrellas se ganaban demasiado rápido.
 - **Mis personajes**: los favoritos se ganan como pegatinas (uno cada vez que una sesión da pegatinas) y se ven en el álbum; los que faltan, en silueta.
 - **Rótulos** con el nombre de cada asignatura en el mapa y de cada juego (con una frase de para qué sirve) al elegir juego.
-- **Final de sesión**: nivel de la asignatura (1 a 3, con aviso al subir), estrellitas de lo dominado y botón ➡️ para pasar al siguiente juego.
+- **Final de sesión**: nivel de la asignatura (1 a 4, con aviso al subir), estrellitas de lo dominado y botón ➡️ para pasar al siguiente juego.
 - **Sumas y restas**: la explicación con los dibujos sale ya tras el primer fallo, hay un 💡 de ayuda a demanda y se pueden contar los dibujos tocándolos.
 - **Colorear libre**: lápiz (dedo o S Pen) que pinta dentro de cada zona, goma, grosores, deshacer y el bote de pintura.
+- **Memoria de parejas**: 10 parejas en el nivel 1, 12, 15 y 18 en el 4 (en casa juega con 15). En «Jugamos en familia», de 8 a 15 parejas (15 por defecto).
 - **Laberintos** de hasta 14×10 (solución de más de 70 casillas); desde el nivel 3 solo salen los grandes.
 - **Formar palabras**: en el nivel bajo cada hueco enseña su letra tenue (como calcar), en el medio la primera; el 💡 da pista cuando se quiera y tras el primer fallo se guía.
 
 ## Niveles con candado, memoria con imágenes y personajes ganados
-- **Niveles (1 a 3) por asignatura**, visibles al elegir juego. Se empieza en el 1; con **2 victorias** (una sesión con 7 de cada 10 a la primera) en el nivel
+- **Niveles (1 a 4) por asignatura**, visibles al elegir juego. Se empieza en el 1; con **2 victorias** (una sesión con 7 de cada 10 a la primera) en el nivel
   más alto abierto se **abre el siguiente** y la próxima vez se juega con él, más difícil. Los cerrados llevan 🔒 y avisan «gana el nivel anterior». Se puede
-  volver a un nivel más fácil. En Familia → Ajustes, **«Dificultad máxima (según la edad)»** limita el nivel más alto (3 está previsto para 4-5 años).
-  Un nivel N usa N + 1 opciones (`core/dificultad.js`); lo que ya tuviera guardado pasa al nivel equivalente.
+  volver a un nivel más fácil. En Familia → Ajustes, **«Dificultad máxima (según la edad)»** limita el nivel más alto (3 está previsto para 4-5 años; el **4 es un reto extra** por si le va muy bien: más opciones, palabras y laberintos más largos, caminos más estrechos…).
+  Un nivel N da a los juegos una dificultad N + 1, de 2 a 5 (`core/dificultad.js`; cada juego decide qué cambia); lo que ya tuviera guardado pasa al nivel equivalente.
 - **Memoria**: en números, letras y colores se elige primero entre su modo de siempre y **🖼️ Imágenes** (parejas de imágenes iguales, con dibujos de la app y las
   **fotos de la familia** de Favoritos).
 - **Colorear mis personajes** solo deja colorear los personajes **ganados jugando** (los de «Mis personajes» del álbum); los demás se ven en silueta.

@@ -16,8 +16,8 @@ import { visualDe } from './elegir.js';
 import { ABECEDARIO, nombreDeLetra } from '../core/numeros.js';
 
 const LETRAS = new Set(ABECEDARIO.map((l) => l.letra));
-const MAX_LETRAS_POR_NIVEL = { 2: 3, 3: 4, 4: 6 }; // dificultad adaptativa: palabras más largas cuanto mejor va
-const DELTA_DISTRACTORES = { 2: -1, 3: 0, 4: 1 };
+const MAX_LETRAS_POR_NIVEL = { 2: 3, 3: 4, 4: 6, 5: 9 }; // dificultad adaptativa: palabras más largas cuanto mejor va
+const DELTA_DISTRACTORES = { 2: -1, 3: 0, 4: 1, 5: 2 };
 
 export const fraseForma = (item) => `Forma la palabra ${item.decir}.`;
 

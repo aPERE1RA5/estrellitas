@@ -20,7 +20,7 @@ import { esPalma } from '../ui/lapiz.js';
 // Anchura del camino (media, en unidades de 0 a 100) según con qué se dibuje.
 const TOLERANCIA = { pen: 7, touch: 10, mouse: 8 };
 // La dificultad adaptativa (2 a 4) ensancha o estrecha el camino.
-const FACTOR = { 2: 1.35, 3: 1, 4: 0.8 };
+const FACTOR = { 2: 1.35, 3: 1, 4: 0.8, 5: 0.65 };
 const SALIDAS_SIN_AYUDA = 3; // hasta aquí cuenta como «a la primera»
 
 const valido = (it) => Array.isArray(it.trazos) && it.trazos.length > 0

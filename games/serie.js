@@ -73,7 +73,7 @@ function ronda(ctx, item) {
   const dibujo = Object.fromEntries(letras.map((l, k) => [l, elegidos[k]]));
   const secuencia = serieDe(patron).map((l) => dibujo[l]);
   const huecosN = ctx.opciones >= 4 && patron.length >= 3 ? 2 : 1;
-  const nOpciones = Math.min(4, Math.max(2, ctx.opciones ?? 2));
+  const nOpciones = Math.min(5, Math.max(2, ctx.opciones ?? 2));
 
   // Opciones: primero las demás letras del patrón (para distinguir bien), luego dibujos de fuera.
   const necesarios = new Set(secuencia.slice(-huecosN));

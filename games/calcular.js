@@ -13,7 +13,7 @@ import { el, boton, esperar, azar, barajar, animar } from '../ui/dom.js';
 import { crearVisual } from '../ui/visual.js';
 import { NUMEROS } from '../core/numeros.js';
 
-const MAX_POR_NIVEL = { 2: 3, 3: 6, 4: 10 };
+const MAX_POR_NIVEL = { 2: 3, 3: 6, 4: 10, 5: 20 };
 const n = (k) => NUMEROS[k - 1] ?? String(k);
 const valida = (it) => {
   const c = it.calculo;

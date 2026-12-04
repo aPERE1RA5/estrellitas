@@ -18,7 +18,7 @@ import { esPalma } from '../ui/lapiz.js';
 
 const CELDA = 10; // unidades del dibujo por casilla
 const SEGUNDOS_PISTA = 30; // sin avanzar durante tanto tiempo, se ilumina el camino
-const DELTA_POR_NIVEL = { 2: -1, 3: 0, 4: 1 }; // dificultad adaptativa: casillas de más o de menos
+const DELTA_POR_NIVEL = { 2: -1, 3: 0, 4: 1, 5: 2 }; // dificultad adaptativa: casillas de más o de menos
 
 // ---------------------------------------------------------------- lógica pura (se prueba en Node)
 
@@ -127,7 +127,7 @@ export default {
   // (a partir de 7 columnas; en el 4, de 9 o más), porque la familia pidió laberintos bastante más difíciles.
   itemsValidos(asignatura, { opciones } = {}) {
     const todos = asignatura.items.filter(valido);
-    const [min, max] = { 2: [0, 9], 3: [7, 14], 4: [9, 14] }[opciones] || [0, 99];
+    const [min, max] = { 2: [0, 9], 3: [7, 14], 4: [9, 14], 5: [11, 14] }[opciones] || [0, 99];
     const de = todos.filter((it) => it.laberinto.cols >= min && it.laberinto.cols <= max);
     return de.length >= 2 ? de : todos;
   },

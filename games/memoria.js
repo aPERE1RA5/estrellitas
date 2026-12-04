@@ -14,7 +14,8 @@ import { favoritos, fotosFamilia as fotosDeLaFamilia } from '../core/imagenes.js
 import { crearVisual } from '../ui/visual.js';
 import { visualDe } from './elegir.js';
 
-const MAX_PAREJAS = 6;
+// Parejas por sesión según la dificultad (nivel 1 a 4): en casa juega con 15 y se le da bien, así que se empieza con bastantes.
+const PAREJAS_POR_NIVEL = { 2: 10, 3: 12, 4: 15, 5: 18 };
 const DIBUJOS_EXTRA = ['🍓', '🧁', '🍪', '👑', '🎀', '🐰', '🌸', '💎', '🦄', '🐱', '🐶', '⭐', '🍎', '🐥'];
 
 /**
@@ -75,7 +76,7 @@ export default {
   icono: '🃏',
   disponible: true,
   unicos: true, // cada ítem sale una sola vez (si no, habría parejas repetidas)
-  maxItems: MAX_PAREJAS,
+  itemsPara: (opciones) => PAREJAS_POR_NIVEL[opciones] ?? 10,
 
   itemsValidos(asignatura) {
     return asignatura.items.filter((it) => cartasDe(asignatura, it));
@@ -120,9 +121,9 @@ export default {
     }));
 
     // Tablero: filas y columnas según cuántas cartas hay (en vertical, más estrecho).
-    const filas = cartas.length <= 8 ? 2 : cartas.length <= 10 ? 2 : 3;
+    const filas = cartas.length <= 10 ? 2 : cartas.length <= 18 ? 3 : cartas.length <= 28 ? 4 : 5;
     const cols = Math.ceil(cartas.length / filas);
-    const colsV = cartas.length <= 6 ? 2 : 3;
+    const colsV = cartas.length <= 6 ? 2 : cartas.length <= 16 ? 3 : cartas.length <= 30 ? 4 : 5;
     const filasV = Math.ceil(cartas.length / colsV);
     const tablero = el('div.tablero');
     tablero.style.setProperty('--cols', cols);

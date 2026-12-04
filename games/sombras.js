@@ -14,7 +14,7 @@ import { hayEfectos, mover } from '../ui/efectos.js';
 import { trocear } from './clasificar.js';
 
 const DECIR = 'Pon cada uno en su sombra.';
-const POR_RONDA = { 2: 3, 3: 4, 4: 5 };
+const POR_RONDA = { 2: 3, 3: 4, 4: 5, 5: 6 };
 const valida = (it) => it.sombra === true && !!it.emoji && !!it.decir;
 
 export default {

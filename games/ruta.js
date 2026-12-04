@@ -13,7 +13,7 @@ import { crearVisual } from '../ui/visual.js';
 
 const DECIR = 'Lleva a la princesa hasta el castillo.';
 const DIRS = { A: [0, -1, '⬆️', 'Arriba'], B: [0, 1, '⬇️', 'Abajo'], I: [-1, 0, '⬅️', 'Izquierda'], D: [1, 0, '➡️', 'Derecha'] };
-const MAX_PASOS_POR_NIVEL = { 2: 4, 3: 6, 4: 99 };
+const MAX_PASOS_POR_NIVEL = { 2: 4, 3: 6, 4: 99, 5: 99 };
 const MS_PASO = 380;
 
 const mismo = (a, b) => a[0] === b[0] && a[1] === b[1];

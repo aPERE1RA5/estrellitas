@@ -294,9 +294,13 @@ await paso('cuatro en línea: la ficha cae y cuatro seguidas ganan (corona en el
 });
 
 await paso('memoria por turnos: pareja = sigue jugando; al acabar, gana quien tiene más', async () => {
-  await abrirMesa('memoria-turnos', [YO, PERSONA], { opciones: { cartas: 'dibujos', parejas: 6 } });
+  // Sin elegir nada, se empieza con 15 parejas (en casa juega con 15).
+  await abrirMesa('memoria-turnos', [YO, PERSONA], { opciones: { cartas: 'dibujos' } });
+  comprobar((await p.$$('.carta')).length === 30, 'por defecto deben ser 15 parejas (30 cartas)');
+  await volverAlMenuMesa();
+  await abrirMesa('memoria-turnos', [YO, PERSONA], { opciones: { cartas: 'dibujos', parejas: 8 } });
   const pares = await p.$$eval('.carta', (c) => c.map((x) => x.dataset.par));
-  comprobar(pares.length === 12, `12 cartas (${pares.length})`);
+  comprobar(pares.length === 16, `16 cartas (${pares.length})`);
   for (const par of [...new Set(pares)]) {
     for (const i of pares.flatMap((v, k) => (v === par ? [k] : []))) {
       await tocarHasta(`.carta[data-indice="${i}"]`, async () => !!(await p.$(`.carta[data-indice="${i}"].volteada`)));
@@ -719,8 +723,8 @@ await paso('niveles: los altos están bloqueados hasta ganar los anteriores, y s
   });
   await p.click('[aria-label="Nociones espaciales"]');
   await p.waitForSelector('.selector-nivel');
-  comprobar((await p.$$('.nivel-boton')).length === 3, 'debe haber tres niveles');
-  comprobar((await p.$$('.nivel-boton.bloqueado')).length === 1 && !!(await p.$('.nivel-boton.bloqueado[data-nivel="3"]')), 'solo el nivel 3 debería estar bloqueado');
+  comprobar((await p.$$('.nivel-boton')).length === 4, 'debe haber cuatro niveles');
+  comprobar((await p.$$('.nivel-boton.bloqueado')).length === 2 && !!(await p.$('.nivel-boton.bloqueado[data-nivel="3"]')) && !!(await p.$('.nivel-boton.bloqueado[data-nivel="4"]')), 'los niveles 3 y 4 deberían estar bloqueados');
   comprobar(!!(await p.$('.nivel-boton.activo[data-nivel="2"]')), 'el nivel 2 debería estar elegido');
   await p.click('.nivel-boton[data-nivel="3"]', { force: true });
   comprobar(!!(await p.$('.nivel-boton.activo[data-nivel="2"]')), 'tocar un nivel bloqueado no debe cambiar el nivel');

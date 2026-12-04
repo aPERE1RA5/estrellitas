@@ -14,7 +14,7 @@ import { hayEfectos, mover } from '../ui/efectos.js';
 const ZONAS = ['arriba', 'izquierda', 'dentro', 'derecha', 'abajo'];
 const valida = (it) => ZONAS.includes(it.lugar?.zona) && !!it.lugar?.frase;
 const NIVEL = { arriba: 2, abajo: 2, dentro: 2, izquierda: 3, derecha: 3 };
-const MAX_NIVEL = { 2: 2, 3: 3, 4: 3 };
+const MAX_NIVEL = { 2: 2, 3: 3, 4: 3, 5: 3 };
 const fraseLugar = (animal, it) => `Pon ${animal.nombre} ${it.lugar.frase} la caja.`;
 
 export default {

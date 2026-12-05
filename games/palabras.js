@@ -127,7 +127,7 @@ function ronda(ctx, item) {
         .forEach((f) => f.classList.add('pista'));
       ctx.decir(comun.pista);
     }
-    pantalla.querySelector('.enunciado').append(boton('💡', darPista, { clase: 'altavoz', etiqueta: 'Pista' }));
+    pantalla.querySelector('.enunciado').append(boton('💡', () => { ctx.marcarPista?.(); darPista(); }, { clase: 'altavoz', etiqueta: 'Pista' }));
 
     function equivocar(ficha) {
       fallos++;

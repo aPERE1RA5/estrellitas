@@ -152,8 +152,10 @@
   "1f4e6",
   "1f4f7",
   "1f501",
+  "1f504",
   "1f50a",
   "1f50d",
+  "1f50e",
   "1f512",
   "1f513",
   "1f514",
@@ -474,8 +476,10 @@
   "1f4e6": "fluent-emoji",
   "1f4f7": "fluent-emoji",
   "1f501": "fluent-emoji",
+  "1f504": "fluent-emoji",
   "1f50a": "fluent-emoji",
   "1f50d": "fluent-emoji",
+  "1f50e": "fluent-emoji",
   "1f512": "fluent-emoji",
   "1f513": "fluent-emoji",
   "1f514": "fluent-emoji",
@@ -581,7 +585,7 @@
    "autor": "Microsoft Corporation",
    "licencia": "MIT",
    "url": "https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE",
-   "cuantos": 282
+   "cuantos": 284
   },
   {
    "id": "twemoji",

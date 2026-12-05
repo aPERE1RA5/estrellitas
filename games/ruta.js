@@ -147,6 +147,12 @@ function ronda(ctx, item) {
     ctx.sonar('toque');
     pintarPrograma();
   }, { clase: 'herramienta-ruta', etiqueta: 'Quitar la última flecha' });
+  const borrarTodo = boton('🗑️', () => {
+    if (ocupado || !programa.length) return;
+    programa.length = 0;
+    ctx.sonar('toque');
+    pintarPrograma();
+  }, { clase: 'herramienta-ruta', etiqueta: 'Borrar todo el camino' });
   const ir = boton('▶️', () => correr(), { clase: 'ir-ruta verde', etiqueta: 'Ir' });
 
   const frase = cfg.decir || DECIR;
@@ -155,7 +161,7 @@ function ronda(ctx, item) {
     el('div.enunciado', boton('🔊', hablar, { clase: 'altavoz', etiqueta: 'Repetir' })),
     el('div.zona-ruta', tablero),
     fila,
-    el('div.mandos-ruta', ...flechas, quitar, ir));
+    el('div.mandos-ruta', ...flechas, quitar, borrarTodo, ir));
   pantalla.dataset.frase = frase; // para las notas del modo prueba
   pantalla.dataset.solucion = solucion; // lo usa la prueba automática
   pantalla.dataset.mapa = item.id;

@@ -187,7 +187,7 @@ function ronda(ctx, item) {
     }
 
     // Ayuda a demanda (sin contar como fallo): el 💡 explica con los dibujos, y se puede contar tocándolos uno a uno.
-    const ayuda = boton('💡', async () => { if (!explicando) { explicado = true; await explicar(); } }, { clase: 'altavoz', etiqueta: 'Ayuda: contarlos' });
+    const ayuda = boton('💡', async () => { ctx.marcarPista?.(); if (!explicando) { explicado = true; await explicar(); } }, { clase: 'altavoz', etiqueta: 'Ayuda: contarlos' });
     pantalla.querySelector('.enunciado').append(ayuda);
     let toques = 0;
     let reinicio = null;

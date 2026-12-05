@@ -47,6 +47,43 @@ export async function iniciarIlustraciones() {
 /** Quién hizo las ilustraciones (para la pantalla Familia): [{ nombre, autor, licencia, cuantos }]. */
 export const creditosIlustraciones = () => creditos;
 
+/** Dirección de la ilustración de la app (no de una foto) para un emoji, o null si no la hay. */
+export function urlIlustracionApp(emoji) {
+  const clave = claveEmoji(emoji);
+  const u = disponibles.has(clave) ? `${BASE}${clave}.svg` : null;
+  return u && !fallidas.has(u) ? u : null;
+}
+
+const transparencias = new Map();
+/**
+ * ¿La imagen tiene zonas transparentes (un recorte)? Una foto con fondo opaco es un cuadrado entero: como silueta
+ * (juego de sombras) saldría un cuadrado negro. Si no se puede comprobar, se da por buena.
+ */
+export function tieneTransparencia(url) {
+  if (!transparencias.has(url)) {
+    transparencias.set(url, new Promise((resolver) => {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const lienzo = document.createElement('canvas');
+          lienzo.width = lienzo.height = 32;
+          const c = lienzo.getContext('2d', { willReadFrequently: true });
+          c.drawImage(img, 0, 0, 32, 32);
+          const d = c.getImageData(0, 0, 32, 32).data;
+          let poco = 0;
+          for (let k = 3; k < d.length; k += 4) if (d[k] < 200) poco++;
+          resolver(poco > 20); // al menos unos cuantos píxeles transparentes
+        } catch {
+          resolver(true);
+        }
+      };
+      img.onerror = () => resolver(true);
+      img.src = url;
+    }));
+  }
+  return transparencias.get(url);
+}
+
 /** Dirección de la ilustración de un emoji, o null si no la hay. */
 export function urlIlustracion(emoji) {
   const clave = claveEmoji(emoji);

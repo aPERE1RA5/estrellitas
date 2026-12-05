@@ -18,7 +18,10 @@ import { esPalma } from '../ui/lapiz.js';
 
 const CELDA = 10; // unidades del dibujo por casilla
 const SEGUNDOS_PISTA = 30; // sin avanzar durante tanto tiempo, se ilumina el camino
-const DELTA_POR_NIVEL = { 2: -1, 3: 0, 4: 1, 5: 2 }; // dificultad adaptativa: casillas de más o de menos
+const DELTA_POR_NIVEL = { 2: -1, 3: 1, 4: 2, 5: 3 }; // dificultad adaptativa: casillas de más o de menos (el 3 ya es exigente)
+const RAMAS_POR_NIVEL = { 2: 0, 3: 0.35, 4: 0.5, 5: 0.6 }; // más bifurcaciones y callejones sin salida cuanto mayor es el nivel
+const MAX_COLS = 16; // tope de «comprobar» (tools/comprobar.mjs)
+const MAX_FILAS = 12;
 
 // ---------------------------------------------------------------- lógica pura (se prueba en Node)
 
@@ -37,29 +40,31 @@ export function azarConSemilla(semilla) {
 export const clavePaso = (a, b) => (a < b ? `${a}-${b}` : `${b}-${a}`);
 
 /**
- * Laberinto «perfecto» (un solo camino entre dos casillas cualesquiera) con el método del explorador:
- * avanza siempre a una casilla nueva hasta que no puede y entonces retrocede. Sale con pasillos largos.
+ * Laberinto «perfecto» (un solo camino entre dos casillas cualesquiera). Método del «árbol que crece»: casi siempre
+ * sigue desde la última casilla (pasillos largos) y, con probabilidad `ramas`, sigue desde una casilla cualquiera
+ * (más bifurcaciones y callejones sin salida: más difícil). Con `ramas` = 0 son pasillos muy largos y fáciles.
  * Las casillas se numeran por filas: celda = fila * cols + columna. `pasos` = pasillos abiertos.
  */
-export function generarLaberinto(cols, filas, azarFn = Math.random) {
+export function generarLaberinto(cols, filas, azarFn = Math.random, ramas = 0) {
   const id = (c, f) => f * cols + c;
   const visitada = new Uint8Array(cols * filas);
   const pasos = new Set();
-  const pila = [[0, 0]];
+  const activas = [[0, 0]];
   visitada[0] = 1;
-  while (pila.length) {
-    const [c, f] = pila.at(-1);
+  while (activas.length) {
+    const k = ramas > 0 && azarFn() < ramas ? Math.floor(azarFn() * activas.length) : activas.length - 1;
+    const [c, f] = activas[k];
     const libres = [[1, 0], [-1, 0], [0, 1], [0, -1]]
       .map(([dc, df]) => [c + dc, f + df])
       .filter(([x, y]) => x >= 0 && y >= 0 && x < cols && y < filas && !visitada[id(x, y)]);
     if (!libres.length) {
-      pila.pop();
+      activas.splice(k, 1);
       continue;
     }
     const [x, y] = libres[Math.floor(azarFn() * libres.length)];
     visitada[id(x, y)] = 1;
     pasos.add(clavePaso(id(c, f), id(x, y)));
-    pila.push([x, y]);
+    activas.push([x, y]);
   }
   return { cols, filas, pasos };
 }
@@ -100,13 +105,17 @@ export function caminoEntre(lab, desde, hasta) {
   return camino.reverse();
 }
 
-/** De varios laberintos generados, el que tiene el camino más largo de la salida a la meta. */
-export function mejorLaberinto(cols, filas, azarFn = Math.random, intentos = 8) {
+/** Cruces de la solución donde hay otro camino por el que equivocarse (cuantos más, más difícil). */
+export const decisiones = (lab, solucion) => solucion.slice(1, -1).filter((c) => vecinosAbiertos(lab, c).length > 2).length;
+
+/** De varios laberintos generados, el más difícil: camino largo y muchos cruces en él. */
+export function mejorLaberinto(cols, filas, azarFn = Math.random, intentos = 8, ramas = 0) {
   let mejor = null;
   for (let k = 0; k < intentos; k++) {
-    const lab = generarLaberinto(cols, filas, azarFn);
+    const lab = generarLaberinto(cols, filas, azarFn, ramas);
     const solucion = caminoEntre(lab, 0, cols * filas - 1);
-    if (!mejor || solucion.length > mejor.solucion.length) mejor = { ...lab, solucion };
+    const puntos = solucion.length + 3 * decisiones(lab, solucion);
+    if (!mejor || puntos > mejor.puntos) mejor = { ...lab, solucion, puntos };
   }
   return mejor;
 }
@@ -160,9 +169,9 @@ export default {
 function ronda(ctx, item) {
   const { asignatura, contenedor, comun, senal } = ctx;
   const delta = DELTA_POR_NIVEL[ctx.opciones] ?? 0;
-  const cols = Math.max(3, item.laberinto.cols + delta);
-  const filas = Math.max(3, item.laberinto.filas + delta);
-  const lab = mejorLaberinto(cols, filas);
+  const cols = Math.min(MAX_COLS, Math.max(3, item.laberinto.cols + delta));
+  const filas = Math.min(MAX_FILAS, Math.max(3, item.laberinto.filas + delta));
+  const lab = mejorLaberinto(cols, filas, Math.random, 24, RAMAS_POR_NIVEL[ctx.opciones] ?? 0);
   const salida = 0;
   const meta = cols * filas - 1;
   const pareja = azar(asignatura.laberinto.parejas);
@@ -254,6 +263,29 @@ function ronda(ctx, item) {
       armarPista();
       if (actual === meta) ganar();
     }
+
+    /** Borra el camino equivocado: vuelve hasta el último cruce (o a la salida si no hay ninguno). */
+    function volverAlCruce() {
+      if (hecho || recorrido.length < 2) return;
+      do { recorrido.pop(); } while (recorrido.length > 1 && vecinosAbiertos(lab, recorrido.at(-1)).length <= 2);
+      actual = recorrido.at(-1);
+      ctx.sonar('toque');
+      pintar();
+      armarPista();
+    }
+
+    function empezarDeNuevo() {
+      if (hecho || recorrido.length < 2) return;
+      recorrido.length = 1;
+      actual = salida;
+      ctx.sonar('toque');
+      pintar();
+      armarPista();
+    }
+
+    pantalla.querySelector('.enunciado').append(
+      boton('↩️', volverAlCruce, { clase: 'altavoz', etiqueta: 'Borrar el camino hasta el último cruce' }),
+      boton('🔄', empezarDeNuevo, { clase: 'altavoz', etiqueta: 'Empezar el laberinto de nuevo' }));
 
     function golpe() {
       const ahora = performance.now();

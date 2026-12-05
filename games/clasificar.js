@@ -89,6 +89,12 @@ function ronda(ctx, grupo) {
     const contenido = el('div.contenido-caja');
     const nodo = el('div.caja-clasif', el('div.etiqueta-caja', crearVisual(visualDe(cfg.caja, item, undefined, extra))), contenido);
     nodo.dataset.caja = item.id; // lo usa la prueba automática
+    // Tocar el nombre de la caja lo dice en voz alta («be», «rojo»…): así se sabe qué categoría es cada una.
+    nodo.querySelector('.etiqueta-caja').addEventListener('click', () => {
+      ctx.sonar('toque');
+      animar(nodo, 'pulso');
+      if (item.decir) ctx.decir(item.decir, { idioma: asignatura.idioma });
+    });
     return { item, nodo, contenido };
   });
 

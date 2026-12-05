@@ -104,7 +104,7 @@ function ronda(ctx, item) {
       buena().classList.add('pista');
       ctx.decir(azar(comun.pista));
     }
-    pantalla.querySelector('.enunciado').append(boton('💡', darPista, { clase: 'altavoz', etiqueta: 'Pista' }));
+    pantalla.querySelector('.enunciado').append(boton('💡', () => { ctx.marcarPista?.(); darPista(); }, { clase: 'altavoz', etiqueta: 'Pista' }));
 
     /** Las dos letras se juntan en una sola ficha y se dice la sílaba y una palabra que empieza así. */
     async function unir({ ayudada }) {

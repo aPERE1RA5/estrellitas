@@ -987,7 +987,7 @@ div.hueco { border-radius: var(--radio); box-shadow: var(--sombra); }
 .pieza-lugar { width: clamp(80px, 12vmin, 120px); height: clamp(80px, 12vmin, 120px); display: flex; align-items: center; justify-content: center; font-size: 80px; touch-action: none; cursor: grab; font-family: var(--emoji); user-select: none; -webkit-user-select: none; z-index: 2; }
 .pieza-lugar.puesta { cursor: default; width: 78%; height: 78%; }
 .sitio-lugar.pista { animation: brillo 1.4s ease-in-out infinite; box-shadow: 0 0 0 10px rgba(255, 201, 40, 0.8); }
-.mesa-lugar { display: flex; justify-content: center; min-height: 130px; }
+.mesa-lugar { display: flex; justify-content: center; gap: 18px; min-height: 130px; }
 
 /* ---------- Ordenar por tamaño ---------- */
 .fila-orden { display: flex; gap: 10px; align-items: flex-end; justify-content: center; padding: 14px; border-radius: 28px; background: rgba(255, 255, 255, 0.55); min-height: 220px; flex-wrap: wrap; }
@@ -1142,3 +1142,22 @@ div.hueco { border-radius: var(--radio); box-shadow: var(--sombra); }
   .silaba-unida span { min-width: 120px; height: 130px; }
   .ejemplo-fab .visual { width: 100px; height: 100px; }
 }
+
+.num-nivel { margin-left: 6px; font-size: 0.8em; }
+
+/* Colorear personaje: zoom (el visor recorta el «mundo» ampliado). */
+.mundo-colorear { position: absolute; inset: 0; transform-origin: 0 0; }
+.capas-colorear.con-zoom { box-shadow: 0 0 0 4px #ffc928, var(--sombra); }
+
+/* Álbum: ver en grande. */
+.ampliado-album { position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; background: rgba(40, 30, 80, 0.55); backdrop-filter: blur(4px); cursor: pointer; }
+.ampliado-marco { width: min(80vw, 70vh); height: min(80vw, 70vh); display: flex; align-items: center; justify-content: center; background: #fff; border-radius: 40px; box-shadow: var(--sombra); padding: 24px; }
+.ampliado-marco img, .ampliado-marco .visual { width: 100%; height: 100%; object-fit: contain; font-size: min(50vw, 44vh); }
+
+/* Escenas (nociones espaciales): elegir la escenita que cuadra. */
+.juego-escenas { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; gap: var(--hueco); min-height: 0; width: 100%; animation: aparece-suave 0.35s ease-out; }
+.opciones-escena { display: flex; flex-wrap: wrap; justify-content: center; gap: 22px; width: min(100%, 980px); }
+.opcion-escena { width: clamp(150px, 26vmin, 230px); height: clamp(150px, 26vmin, 230px); padding: 6px; border-radius: 30px; background: #fff; }
+.opcion-escena .mini-escena { width: 100%; height: 100%; display: block; }
+.opcion-escena.pista { animation: brillo 1.4s ease-in-out infinite; box-shadow: 0 0 0 10px rgba(255, 201, 40, 0.8), var(--sombra); }
+.opcion-escena.correcta { box-shadow: 0 0 0 8px var(--verde), var(--sombra); }

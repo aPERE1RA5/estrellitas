@@ -29,8 +29,8 @@ export async function nivelDe(asignatura) {
   return opcionesActuales(asignatura);
 }
 
-export async function actualizarNivel(asignatura, resultados) {
-  return registrarSesion(asignatura, resultados);
+export async function actualizarNivel(asignatura, resultados, opciones) {
+  return registrarSesion(asignatura, resultados, opciones);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -63,9 +63,10 @@ export function esVictoria(resultados) {
  * Aplica una sesión jugada en el nivel `nivel`: devuelve { reg, gana, sube }. Función pura.
  * Solo cuenta la victoria en el nivel más alto abierto; al llegar a VICTORIAS_PARA_SUBIR se abre el siguiente (hasta `max`).
  */
-export function aplicarSesion(reg, resultados, nivel, max = NIVELES) {
+export function aplicarSesion(reg, resultados, nivel, max = NIVELES, { conPista = false } = {}) {
   const nuevo = { ...reg, ganadas: { ...(reg.ganadas || {}) } };
-  const gana = esVictoria(resultados);
+  // Pedir una pista (💡) durante la sesión hace que no cuente como victoria: no se sube de nivel con ayuda.
+  const gana = !conPista && esVictoria(resultados);
   let sube = false;
   if (gana) {
     nuevo.ganadas[nivel] = (nuevo.ganadas[nivel] || 0) + 1;
@@ -121,9 +122,9 @@ export async function opcionesActuales(asignatura) {
 }
 
 /** Tras una sesión: apunta la victoria y abre el nivel siguiente si toca. Devuelve { reg, gana, sube }. */
-export async function registrarSesion(asignatura, resultados) {
+export async function registrarSesion(asignatura, resultados, { conPista = false } = {}) {
   const reg = await dificultadDe(asignatura);
-  const r = aplicarSesion(reg, resultados, reg.elegido, reg.maximo);
+  const r = aplicarSesion(reg, resultados, reg.elegido, reg.maximo, { conPista });
   await guardarDificultad(asignatura, r.reg);
   return { ...r, reg: await dificultadDe(asignatura) };
 }

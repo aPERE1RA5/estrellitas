@@ -157,7 +157,7 @@ const asignaturas = await p.$$eval('.baldosa:not(.repaso)', (bs) => bs.map((b) =
 await paso(`hay asignaturas en el inicio (${asignaturas.join(', ')})`, async () => comprobar(asignaturas.length > 0, 'ninguna'));
 
 // Lo que aparece al empezar cualquiera de los juegos (para comprobar que arrancan sin tener que jugarlos).
-const RAIZ_JUEGO = '.opcion, .juego-contar, .tablero, .juego-trazar, .juego-laberinto, .juego-puntos, .juego-clasificar, .juego-palabras, .juego-fabrica, .juego-globos, .juego-colorear, .juego-construir, .juego-serie, .juego-sombras, .juego-ruta, .juego-calcular, .juego-silabas, .juego-lugar, .juego-ordenar, .juego-intruso, .menu-memoria';
+const RAIZ_JUEGO = '.opcion, .juego-contar, .tablero, .juego-trazar, .juego-laberinto, .juego-puntos, .juego-clasificar, .juego-palabras, .juego-fabrica, .juego-globos, .juego-colorear, .juego-construir, .juego-serie, .juego-sombras, .juego-ruta, .juego-calcular, .juego-silabas, .juego-lugar, .juego-escenas, .juego-ordenar, .juego-intruso, .menu-memoria';
 
 for (const nombre of asignaturas) {
   await paso(`«${nombre}» abre y arranca su primer juego`, async () => {
@@ -914,10 +914,20 @@ await paso('álbum: hay pegatinas conseguidas al terminar sesiones', async () =>
   await p.click('[aria-label="Mi álbum"]');
   await p.waitForSelector('.album');
   let total = 0;
+  let ampliada = false;
   for (const pag of await p.$$eval('.pestana[data-pagina]', (bs) => bs.map((b) => b.dataset.pagina))) {
     await p.click(`.pestana[data-pagina="${pag}"]`);
     total += (await p.$$('.pegatina[data-pegatina]')).length;
+    const primera = await p.$('.pegatina[data-pegatina]');
+    if (primera && !ampliada) { // tocar una pegatina conseguida la ve en grande; tocar otra vez la cierra
+      ampliada = true;
+      await primera.click();
+      await p.waitForSelector('.ampliado-album');
+      await p.click('.ampliado-album', { position: { x: 5, y: 5 } });
+      await p.waitForSelector('.ampliado-album', { state: 'detached' });
+    }
   }
+  comprobar(ampliada, 'no se pudo ver una pegatina en grande');
   comprobar(total >= 2, `pegatinas en el álbum: ${total}`);
   await p.click('[aria-label="Inicio"]');
 });
@@ -1118,7 +1128,7 @@ await paso('sílabas: palmadas de más no valen, dos fallos enseñan las sílaba
   await p.click('[aria-label="Inicio"]');
 });
 
-await paso('lugar: arrastrar el animal al sitio equivocado vuelve, al segundo fallo va solo, y se acierta en su sitio', async () => {
+await paso('lugar: arrastrar el animal al sitio equivocado vuelve, al segundo fallo va solo, y se acierta en su sitio (también con varias cosas a la vez)', async () => {
   await abrirJuego('Nociones espaciales', 'lugar');
   let fallado = false;
   const arrastrarA = async (zona) => {
@@ -1132,17 +1142,45 @@ await paso('lugar: arrastrar el animal al sitio equivocado vuelve, al segundo fa
     if (await p.$('.fin')) break;
     const h = await p.$('.juego-lugar');
     await p.waitForTimeout(800);
-    const zona = await h.getAttribute('data-zona');
     if (!fallado) {
       fallado = true;
+      const zona = await p.$eval('.pieza-lugar:not(.puesta)', (x) => x.dataset.zona);
       const otra = zona === 'abajo' ? 'arriba' : 'abajo';
       await arrastrarA(otra);
       comprobar(!(await p.$(`.sitio-lugar[data-zona="${otra}"] .pieza-lugar`)), 'el animal se quedó en el sitio equivocado');
-      await arrastrarA(otra); // segundo fallo: va solo a su sitio y la ronda se da por vista
-      await siguienteRonda(h);
-      continue;
+      await arrastrarA(otra); // segundo fallo: va solo a su sitio
+      await p.waitForSelector('.pieza-lugar.puesta', { timeout: 8000 });
     }
-    await arrastrarA(zona);
+    // Las demás piezas de la ronda (en los niveles altos se piden varias a la vez), cada una a su sitio.
+    while (await p.$('.pieza-lugar:not(.puesta)')) {
+      const zona = await p.$eval('.pieza-lugar:not(.puesta)', (x) => x.dataset.zona);
+      const antes = await p.$$eval('.pieza-lugar.puesta', (x) => x.length);
+      await arrastrarA(zona);
+      await p.waitForFunction((n) => document.querySelectorAll('.pieza-lugar.puesta').length > n || !document.querySelector('.juego-lugar'), antes, { timeout: 8000 });
+    }
+    await siguienteRonda(h);
+  }
+  await p.waitForSelector('.estrella-fin');
+  await p.click('[aria-label="Inicio"]');
+});
+
+await paso('escenas: una escena equivocada no vale (casi), y tocando la que cuadra se completa', async () => {
+  await abrirJuego('Nociones espaciales', 'escenas');
+  let fallado = false;
+  while (!(await p.$('.fin'))) {
+    await p.waitForSelector('.fin, .juego-escenas', { timeout: 15000 });
+    if (await p.$('.fin')) break;
+    const h = await p.$('.juego-escenas');
+    const buena = await h.getAttribute('data-escena');
+    comprobar((await p.$$('.opcion-escena')).length >= 2, 'debe haber al menos dos escenas entre las que elegir');
+    if (!fallado) {
+      fallado = true;
+      const mala = await p.$(`.opcion-escena:not([data-escena="${buena}"])`);
+      await mala.click();
+      await p.waitForTimeout(500);
+      comprobar(!!(await p.$('.juego-escenas')) && (await h.isVisible()), 'una escena equivocada no debe terminar la ronda');
+    }
+    await p.click(`.opcion-escena[data-escena="${buena}"]`);
     await siguienteRonda(h);
   }
   await p.waitForSelector('.estrella-fin');
@@ -1486,6 +1524,18 @@ await paso('colorear mis personajes: dibujo de líneas con el original al lado, 
   const relleno = await pixel(450, 250);
   comprobar(relleno[3] === 255 && !(relleno[0] === 255 && relleno[1] === 255 && relleno[2] === 255), `el bote no rellenó: ${relleno}`);
   await p.click('[aria-label="Deshacer"]');
+  // Zoom para pintar zonas pequeñas: acercar agranda el dibujo dentro del visor y alejar lo deja como estaba.
+  await p.click('[aria-label="Acercar"]');
+  await p.waitForTimeout(150);
+  await p.click('[aria-label="Acercar"]');
+  await p.waitForTimeout(150);
+  const ancho = async () => (await (await p.$('.capa-color')).boundingBox()).width;
+  comprobar(Math.abs((await ancho()) - caja.width * 3) < 6, `con zoom el dibujo debería medir el triple (${await ancho()} frente a ${caja.width})`);
+  await p.click('[aria-label="Alejar"]');
+  await p.waitForTimeout(150);
+  await p.click('[aria-label="Alejar"]');
+  await p.waitForTimeout(150);
+  comprobar(Math.abs((await ancho()) - caja.width) < 6, 'al alejar el dibujo no vuelve a su tamaño');
   await p.click('[aria-label="Guardar en mi álbum"]');
   await p.waitForTimeout(500);
   await p.click('[aria-label="Volver"]');

@@ -207,7 +207,7 @@ async function jugarSesion(opciones, otraVez) {
   if (!opciones.plan.length) return irInicio();
   const unica = new Set(opciones.plan.map((p) => p.asignatura.id)).size === 1 ? opciones.plan[0].asignatura : null;
   const difAntes = unica ? await dificultadDe(unica.id) : null;
-  const { ganadas, completa } = await ejecutarSesion(raiz, { ...opciones, comun, alSalir: irInicio });
+  const { ganadas, completa, victoria } = await ejecutarSesion(raiz, { ...opciones, comun, alSalir: irInicio });
   if (!completa) return;
   const avatar = await avatarGuardado();
   // Pegatinas para el álbum: por los temas que ha llegado a dominar y por practicar (ver core/coleccion.js).
@@ -228,6 +228,12 @@ async function jugarSesion(opciones, otraVez) {
     if (juegos.length > 1 && actual >= 0) {
       const j = juegos[(actual + 1) % juegos.length];
       siguiente = { nombre: (INFO_JUEGOS[j.id] || [j.id])[0], alPulsar: () => sesionAsignatura(unica, j.id) };
+    }
+    // Si ha ganado y ya tiene abierto un nivel más alto, «siguiente» es el mismo juego en el nivel siguiente.
+    const subeNivel = victoria && opciones.juegoId && dif.desbloqueado > difAntes.elegido;
+    if (subeNivel) {
+      const n = difAntes.elegido + 1;
+      siguiente = { nivel: n, nombre: `Nivel ${n}`, alPulsar: async () => { await elegirNivel(unica.id, n); sesionAsignatura(unica, opciones.juegoId); } };
     }
   }
   // El premio al que se acerca (o que ya puede canjear): se ve con el personaje puesto.

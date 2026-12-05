@@ -7,7 +7,7 @@ import { huecos, claveEjemplo, urlImagen, normalizar, dibujosDelContenido, dibuj
 import { siguienteNivel, esVictoria, aplicarSesion, migrar, opcionesDeNivel, VICTORIAS_PARA_SUBIR } from '../core/dificultad.js';
 import contar, { fraseContar } from '../games/contar.js';
 import trazar from '../games/trazar.js';
-import laberinto, { generarLaberinto, azarConSemilla, caminoEntre, vecinosAbiertos, mejorLaberinto } from '../games/laberinto.js';
+import laberinto, { generarLaberinto, azarConSemilla, caminoEntre, vecinosAbiertos, mejorLaberinto, decisiones } from '../games/laberinto.js';
 import unirPuntos from '../games/unir-puntos.js';
 import clasificar, { trocear } from '../games/clasificar.js';
 import palabras from '../games/palabras.js';
@@ -222,6 +222,10 @@ await prueba('laberinto: perfecto (un solo camino), con solución y repetible co
   assert.deepEqual([...a.pasos].sort(), [...b.pasos].sort(), 'la misma semilla debe dar el mismo laberinto');
   const largo = mejorLaberinto(9, 7, azarConSemilla(3));
   assert.ok(largo.solucion.length >= 25, `laberinto 9×7 demasiado fácil: solución de ${largo.solucion.length} casillas`);
+  // Con ramas (niveles altos) sigue siendo perfecto y tiene cruces donde equivocarse en el camino bueno.
+  const ramoso = mejorLaberinto(10, 8, azarConSemilla(5), 24, 0.35);
+  assert.equal(ramoso.pasos.size, 10 * 8 - 1);
+  assert.ok(decisiones(ramoso, ramoso.solucion) >= 6, `pocos cruces en el camino: ${decisiones(ramoso, ramoso.solucion)}`);
 });
 
 await prueba('clasificar: reparto de cajas en rondas de 2 o 3, sin rondas de una caja', () => {
@@ -543,6 +547,11 @@ await prueba('niveles con candado: se abre el siguiente al ganar 2 veces, nunca 
   assert.ok(r.sube && r.reg.desbloqueado === 2 && r.reg.elegido === 2, 'tras 2 victorias, nivel 2 abierto y elegido');
   assert.equal(VICTORIAS_PARA_SUBIR, 2);
   // Ganar en un nivel más fácil no abre nada; el máximo lo marca la edad.
+  // Pedir una pista (💡) hace que la sesión no cuente como victoria: no se sube de nivel con ayuda.
+  r = aplicarSesion(reg, buenos, 1, 4, { conPista: true });
+  assert.equal(r.gana, false);
+  assert.equal(r.reg.ganadas[1] || 0, 0);
+  assert.equal(r.sube, false);
   r = aplicarSesion({ elegido: 1, desbloqueado: 2, ganadas: { 1: 5 } }, buenos, 1);
   assert.ok(!r.sube && r.reg.desbloqueado === 2);
   r = aplicarSesion({ elegido: 3, desbloqueado: 3, ganadas: { 3: 1 } }, buenos, 3, 3);

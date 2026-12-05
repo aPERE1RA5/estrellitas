@@ -6,7 +6,8 @@
 // dice dónde está y se queda ahí brillando. Un toque sobre el animal también lo lleva, para quien aún no arrastra bien.
 // Cada ítem es una noción: { "id": "arriba", "decir": "arriba", "lugar": { "zona": "arriba", "frase": "encima de" } }
 // Configuración en la asignatura: "lugar": { "animales": [ { "emoji": "🐱", "nombre": "el gato" } ], "ancla": "📦" }
-import { el, boton, esperar, azar, animar } from '../ui/dom.js';
+import { el, boton, esperar, azar, barajar, animar } from '../ui/dom.js';
+import { trocear } from './clasificar.js';
 import { crearVisual } from '../ui/visual.js';
 import { arrastrable, dentroDe } from '../ui/arrastrar.js';
 import { hayEfectos, mover } from '../ui/efectos.js';
@@ -15,6 +16,7 @@ const ZONAS = ['arriba', 'izquierda', 'dentro', 'derecha', 'abajo'];
 const valida = (it) => ZONAS.includes(it.lugar?.zona) && !!it.lugar?.frase;
 const NIVEL = { arriba: 2, abajo: 2, dentro: 2, izquierda: 3, derecha: 3 };
 const MAX_NIVEL = { 2: 2, 3: 3, 4: 3, 5: 3 };
+const PASOS_POR_NIVEL = { 2: 1, 3: 1, 4: 2, 5: 3 }; // cuántas cosas se piden a la vez
 const fraseLugar = (animal, it) => `Pon ${animal.nombre} ${it.lugar.frase} la caja.`;
 
 export default {
@@ -44,23 +46,30 @@ export default {
 
   async jugar(ctx) {
     const resultados = [];
-    for (const item of ctx.items) {
+    // Dificultad: en los niveles altos se piden varias cosas a la vez («pon el gato encima y el perro debajo»).
+    const k = PASOS_POR_NIVEL[ctx.opciones] ?? 1;
+    let desde = 0;
+    for (const tam of trocear(ctx.items.length, k)) {
       if (ctx.senal.aborted) break;
-      const r = await ronda(ctx, item);
-      if (!r) break;
-      resultados.push(r);
-      ctx.alResultado(r);
+      const rs = await ronda(ctx, ctx.items.slice(desde, desde + tam));
+      desde += tam;
+      if (!rs) break;
+      for (const r of rs) {
+        resultados.push(r);
+        ctx.alResultado(r);
+      }
     }
     return resultados;
   },
 };
 
-function ronda(ctx, item) {
+const unir = (partes) => (partes.length > 1 ? `${partes.slice(0, -1).join(', ')} y ${partes.at(-1)}` : partes[0]);
+
+function ronda(ctx, grupo) {
   const { asignatura, contenedor, comun, senal } = ctx;
-  const animal = azar(asignatura.lugar.animales);
+  const animales = barajar(asignatura.lugar.animales).slice(0, grupo.length);
   const ancla = asignatura.lugar.ancla || '📦';
-  const zona = item.lugar.zona;
-  const frase = fraseLugar(animal, item);
+  const frase = `Pon ${unir(grupo.map((it, k) => `${animales[k].nombre} ${it.lugar.frase} la caja`))}.`;
   const hablar = () => ctx.decir(frase, { idioma: asignatura.idioma });
 
   const sitios = Object.fromEntries(ZONAS.map((z) => {
@@ -68,76 +77,91 @@ function ronda(ctx, item) {
     s.dataset.zona = z; // lo usa la prueba automática
     return [z, s];
   }));
-  const pieza = el('div.pieza-lugar', crearVisual({ tipo: 'emoji', valor: animal.emoji }));
-  pieza.dataset.animal = animal.emoji;
+  const piezas = grupo.map((it, k) => {
+    const nodo = el('div.pieza-lugar', crearVisual({ tipo: 'emoji', valor: animales[k].emoji }));
+    nodo.dataset.animal = animales[k].emoji;
+    nodo.dataset.zona = it.lugar.zona; // lo usa la prueba automática
+    return { item: it, animal: animales[k], nodo, fallos: 0, puesta: false };
+  });
   const escena = el('div.escena-lugar', ...ZONAS.map((z) => sitios[z]));
   const pantalla = el('div.juego-lugar',
     el('div.enunciado', boton('🔊', hablar, { clase: 'altavoz', etiqueta: 'Repetir' })),
     escena,
-    el('div.mesa-lugar', pieza));
+    el('div.mesa-lugar', piezas.map((p) => p.nodo)));
   pantalla.dataset.frase = frase; // para las notas del modo prueba
-  pantalla.dataset.zona = zona; // lo usa la prueba automática
+  pantalla.dataset.zona = grupo[0].lugar.zona; // lo usa la prueba automática
   contenedor.replaceChildren(pantalla);
 
   return new Promise((resolver) => {
-    let fallos = 0;
     let ocupado = false;
     senal.addEventListener('abort', () => resolver(null), { once: true });
 
-    async function ponerEn(z, { guiado = false } = {}) {
+    const resultado = (p) => ({ item: p.item.id, acierto: p.fallos <= 1, intentos: 1 + p.fallos, confusiones: [], modo: 'lugar' });
+
+    async function ponerEn(p, { guiado = false } = {}) {
       ocupado = true;
-      const destino = sitios[z];
+      const destino = sitios[p.item.lugar.zona];
       if (guiado && hayEfectos()) {
-        const a = pieza.getBoundingClientRect();
+        const a = p.nodo.getBoundingClientRect();
         const b = destino.getBoundingClientRect();
-        mover(pieza, [{ translate: '0 0' }, { translate: `${b.left + b.width / 2 - a.left - a.width / 2}px ${b.top + b.height / 2 - a.top - a.height / 2}px` }],
+        mover(p.nodo, [{ translate: '0 0' }, { translate: `${b.left + b.width / 2 - a.left - a.width / 2}px ${b.top + b.height / 2 - a.top - a.height / 2}px` }],
           { duration: 1000, fill: 'forwards' });
         await esperar(1050, senal);
       }
-      pieza.getAnimations?.().forEach((x) => x.cancel());
-      destino.append(pieza);
-      pieza.classList.add('puesta');
+      p.nodo.getAnimations?.().forEach((x) => x.cancel());
+      destino.append(p.nodo);
+      p.nodo.classList.add('puesta');
       destino.classList.add('ocupado');
+      destino.classList.remove('pista');
+      p.puesta = true;
       ocupado = false;
     }
 
-    async function acertar() {
-      await ponerEn(zona);
+    async function terminarSiToca() {
+      if (piezas.some((p) => !p.puesta)) return;
       ctx.sonar('acierto');
       ctx.celebrar?.(escena, { cantidad: 16 });
       await ctx.decir(azar(comun.acierto));
       await esperar(350, senal);
-      resolver({ item: item.id, acierto: fallos <= 1, intentos: 1 + fallos, confusiones: [], modo: 'lugar' });
+      resolver(piezas.map(resultado));
     }
 
-    async function fallar() {
-      fallos++;
+    async function acertar(p) {
+      await ponerEn(p);
+      ctx.sonar('toque');
+      await terminarSiToca();
+    }
+
+    async function fallar(p) {
+      p.fallos++;
       ctx.sonar('casi');
-      animar(pieza, 'casi');
-      if (fallos === 2) {
+      animar(p.nodo, 'casi');
+      if (p.fallos === 2) {
         ocupado = true;
-        sitios[zona].classList.add('pista');
+        sitios[p.item.lugar.zona].classList.add('pista');
         await ctx.decir(comun.lugarMira);
         ocupado = false;
-        await ponerEn(zona, { guiado: true });
-        await ctx.decir(frase, { idioma: asignatura.idioma });
-        ctx.sonar('acierto');
-        await esperar(500, senal);
-        return resolver({ item: item.id, acierto: false, intentos: 1 + fallos, confusiones: [], modo: 'lugar' });
+        await ponerEn(p, { guiado: true });
+        await ctx.decir(`${p.animal.nombre[0].toUpperCase()}${p.animal.nombre.slice(1)} ${p.item.lugar.frase} la caja.`, { idioma: asignatura.idioma });
+        ctx.sonar('toque');
+        await esperar(400, senal);
+        return terminarSiToca();
       }
       ctx.decir(comun.lugarCasi);
     }
 
-    arrastrable(pieza, {
-      puede: () => !ocupado && !pieza.classList.contains('puesta'),
-      alSoltar: (ev, { movido }) => {
-        if (!movido) return ctx.decir(animal.nombre, { idioma: asignatura.idioma });
-        const z = ZONAS.find((k) => dentroDe(ev, sitios[k], 6));
-        if (!z) return;
-        if (z === zona) acertar();
-        else fallar();
-      },
-    });
+    for (const p of piezas) {
+      arrastrable(p.nodo, {
+        puede: () => !ocupado && !p.puesta,
+        alSoltar: (ev, { movido }) => {
+          if (!movido) return ctx.decir(p.animal.nombre, { idioma: asignatura.idioma });
+          const z = ZONAS.find((k) => dentroDe(ev, sitios[k], 6));
+          if (!z) return;
+          if (z === p.item.lugar.zona) acertar(p);
+          else fallar(p);
+        },
+      });
+    }
     hablar();
   });
 }

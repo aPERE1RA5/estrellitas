@@ -741,6 +741,45 @@ div.hueco { border-radius: var(--radio); box-shadow: var(--sombra); }
 .lugar.repaso .isla { background: radial-gradient(circle at 35% 30%, #fff 0, transparent 50%), linear-gradient(135deg, #ffd86b, #ff9ff3); }
 .lugar.taller .isla { background: radial-gradient(circle at 35% 30%, #fff 0, transparent 50%), linear-gradient(135deg, #8fd3fe, #b39ddb); }
 .lugar .visual.v-texto { font-size: 0.8em; }
+/* Farolillos de progreso: guirnalda en arco sobre la isla (flota con ella). */
+.farolillos { position: absolute; top: 0; left: 0; width: var(--tam); height: var(--tam); pointer-events: none;
+  animation: flota 5s ease-in-out infinite; animation-delay: calc(var(--i, 0) * -0.9s); }
+.farolillos { z-index: 1; }
+.mapa.vertical .lugar .rotulo-lugar { position: absolute; top: calc(var(--tam) * 0.5); translate: 0 -50%; width: max-content; max-width: calc(var(--tam) * 1.4); }
+.mapa.vertical .lugar.lado-izq .rotulo-lugar { right: calc(100% + 10px); }
+.mapa.vertical .lugar.lado-der .rotulo-lugar { left: calc(100% + 10px); }
+.mapa.vertical .lugar.bloqueado.lado-der .rotulo-lugar { top: calc(var(--tam) * 0.78); }
+.lugar .rotulo-lugar { position: relative; z-index: 2; }
+.farolillos::before { content: ''; position: absolute; inset: calc(var(--tam) * -0.1); border-radius: 50%; border: 2px solid transparent;
+  border-top-color: rgba(120, 90, 60, 0.45); }
+.farol { position: absolute; left: 50%; top: 50%; width: max(12px, calc(var(--tam) * 0.13)); height: max(15px, calc(var(--tam) * 0.16));
+  margin: calc(max(15px, calc(var(--tam) * 0.16)) / -2) 0 0 calc(max(12px, calc(var(--tam) * 0.13)) / -2);
+  transform: rotate(calc((var(--k) - 2) * 26deg)) translateY(calc(var(--tam) * -0.6)); border-radius: 45% 45% 40% 40%;
+  background: rgba(255, 255, 255, 0.75); border: 2px solid rgba(120, 90, 60, 0.35); }
+.farol.encendida { background: radial-gradient(circle at 50% 40%, #fffbe0 0, #ffd54f 45%, #ffa000 100%); border-color: #f57f17;
+  box-shadow: 0 0 10px 3px rgba(255, 200, 40, 0.6); }
+.lugar.dominado .isla { box-shadow: 0 0 0 6px #ffd54f, 0 0 22px 8px rgba(255, 200, 40, 0.55), var(--sombra); }
+.lugar.dominado .farol.encendida { animation: brillo-farol 3s ease-in-out infinite; animation-delay: calc(var(--k) * 0.3s); }
+@keyframes brillo-farol { 0%, 100% { opacity: 1; } 50% { opacity: 0.75; } }
+.lugar.pulsa-lugar .isla { animation: pulsa-lugar 0.32s ease-out; }
+@keyframes pulsa-lugar { 0% { scale: 1; } 45% { scale: 1.12; } 100% { scale: 1; } }
+/* Bichitos que pasean (por debajo de los lugares) y gracias de los decorados */
+.bicho { position: absolute; z-index: 0; width: max(44px, calc(var(--tam) * 0.38)); height: max(44px, calc(var(--tam) * 0.38)); font-size: max(36px, calc(var(--tam) * 0.32));
+  display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.bicho .visual, .bicho .emoji-img { width: 100%; height: 100%; }
+.bicho.b1 { left: 20%; top: 50%; animation: paseo-1 26s ease-in-out infinite; }
+.bicho.b2 { left: 70%; top: 88%; animation: paseo-2 32s ease-in-out infinite; }
+@keyframes paseo-1 { 0%, 100% { translate: 0 0; rotate: -6deg; } 25% { translate: 18vw -14vh; rotate: 8deg; } 50% { translate: 42vw 6vh; rotate: -4deg; } 75% { translate: 20vw 18vh; rotate: 6deg; } }
+@keyframes paseo-2 { 0%, 100% { translate: 0 0; } 33% { translate: -22vw -4vh; } 66% { translate: -40vw 2vh; } }
+.decorado { pointer-events: auto; cursor: pointer; }
+.gracia-brinca { animation: gracia-brinca 0.6s ease-out; }
+.gracia-gira { animation: gracia-gira 0.7s ease-in-out; }
+.gracia-late { animation: gracia-late 0.6s ease-in-out; }
+.bicho.gracia-vuela > * { animation: gracia-vuela 0.9s ease-in-out; }
+@keyframes gracia-brinca { 0%, 100% { translate: -50% -50%; } 40% { translate: -50% -80%; } 70% { translate: -50% -45%; } }
+@keyframes gracia-gira { 0% { rotate: 0deg; } 100% { rotate: 360deg; } }
+@keyframes gracia-late { 0%, 100% { scale: 1; } 30% { scale: 1.25; } 60% { scale: 0.92; } }
+@keyframes gracia-vuela { 0%, 100% { translate: 0 0; scale: 1; } 40% { translate: 0 -40px; scale: 1.3; rotate: 15deg; } }
 .estrellas-lugar { display: flex; gap: 1px; font-size: max(14px, calc(var(--tam) * 0.13)); background: rgba(255, 255, 255, 0.85); border-radius: 999px; padding: 2px 6px; }
 .estrellas-lugar span { filter: grayscale(1); opacity: 0.35; }
 .estrellas-lugar span.encendida { filter: none; opacity: 1; }

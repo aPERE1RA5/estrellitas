@@ -227,6 +227,24 @@ await paso('ayudas: tras fallar, la respuesta brilla y nunca se marca nada en ro
 
 await paso('voz apagada para acelerar las pruebas de los juegos', () => conVoz(false));
 
+await paso('mapa vivo: farolillos de progreso, decorados que hacen una gracia y lugares que siguen abriéndose', async () => {
+  await p.waitForSelector('.mapa');
+  const lugares = await p.$$('.lugar.baldosa:not(.repaso)');
+  comprobar((await p.$$('.lugar.baldosa:not(.repaso) .farolillos .farol')).length === lugares.length * 5, 'cada lugar debería tener 5 farolillos');
+  comprobar(!(await p.$('.estrellas-lugar')), 'las estrellitas de abajo se sustituyen por farolillos');
+  const deco = await p.$('.mapa .decorado');
+  if (deco) {
+    await deco.dispatchEvent('pointerdown');
+    comprobar(await deco.evaluate((d) => [...d.classList].some((c) => c.startsWith('gracia-'))), 'tocar un decorado debería hacer una gracia');
+    comprobar(!(await p.$('.elegir-juego')), 'tocar un decorado no abre nada');
+  }
+  // En vertical, el nombre de cada lugar va al lado de la isla (no debajo, donde lo tapaba el siguiente).
+  await p.setViewportSize({ width: 820, height: 1180 });
+  await p.waitForSelector('.mapa.vertical .lugar.lado-izq .rotulo-lugar');
+  await p.setViewportSize({ width: 1180, height: 820 });
+  await p.waitForSelector('.mapa:not(.vertical)');
+});
+
 await paso('mapa: sílabas, palabras y sumas están cerradas (🔒) hasta ganar todos los niveles de vocales, letras y números', async () => {
   const recargar = async () => { await p.reload(); await p.click('.empezar'); await p.waitForSelector('.baldosa'); };
   await p.evaluate(async () => { await (await import('./core/ajustes.js')).guardarAjustes({ bloqueos: true }); });

@@ -269,6 +269,12 @@ más difíciles en Nociones espaciales. Pendiente de aclarar con la familia: la 
 Escaleras más largo con premios y tropiezos, la oca (`ui/mesa/recorrido.js` es el tablero común), zoom al pintar (`ui/zoom.js`) y trazos que cruzan zonas en los dibujos,
 y asignaturas cerradas con `requiere`.
 
+## Mapa vivo (aprobado por la familia)
+Farolillos de progreso (`.farolillos`, 5 por lugar; `.dominado` al 100 %), decorados y bichitos que hacen una gracia al tocarlos (sin abrir nada),
+Estrellita reacciona al entrar en un lugar, nombres al lado de la isla en vertical. Lo siguiente, si se aprueba: objetos con personalidad por lugar
+y escenario completo. Las animaciones del mapa usan las propiedades `translate`/`rotate`/`scale`: ojo, una animación que usa `translate`
+sustituye al `translate` de centrado del elemento (por eso `.farolillos` se coloca con `left: 0`, sin `translate`).
+
 ## Sílabas para empezar a leer (asignatura `silabas-lectura`)
 Juego `fabrica` (consonante + vocal = sílaba), globos y elegir. Consonantes de partida: M P L S T N (la familia aún no sabe cuáles empiezan
 primero en su clase ni si dicen «eme» o «mmm»): **cuando lleguen los libros, reordenar/ampliar** (B, D, F, R, C/Q/G…) y no nombrar la consonante en voz,

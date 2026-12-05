@@ -672,3 +672,12 @@ selector de voz y aviso de copia de seguridad.
 - **Zoom único**: `ui/zoom.js` lo usan pintar libre, láminas y «Colorear mis personajes».
 - **Candado con dibujos**: el 🔒 del mapa muestra los iconos de lo que falta ganar. En Familia → Ajustes se puede abrir a mano una sola asignatura cerrada (`abiertas`).
 - **Pruebas**: `prueba-navegador` imprime el tiempo total y los pasos más lentos.
+
+## Mapa vivo (pasos 1 y 2 de la propuesta del mapa, aprobados)
+- **Progreso con farolillos**: cada lugar lleva una guirnalda de 5 farolillos que se encienden al dominar temas (antes, 5 estrellitas debajo).
+  Con todos encendidos el lugar queda **dominado**: aro dorado y farolillos que brillan suave.
+- **Microinteracciones**: los decorados del tema (árbol, regalos, muñeco de nieve…) y dos bichitos que pasean (🦋 🐞, por debajo de los lugares)
+  hacen una gracia corta al tocarlos y Estrellita se ríe; no abren nada. Al entrar en un lugar, da un saltito y Estrellita se alegra;
+  si está cerrado, Estrellita se queda pensando. Todo se apaga con las animaciones (Familia) o `prefers-reduced-motion`.
+- **En vertical** el nombre de cada lugar va al lado de su isla (antes quedaba tapado por el lugar siguiente).
+- Siguientes pasos posibles (sin aprobar aún): objetos con personalidad para los lugares más usados y un escenario completo sin camino.

@@ -26,7 +26,7 @@ export const PREFIJO_LETRAS = 'letra/';
 const urls = new Map(); // clave -> objectURL (en memoria, para dibujar sin esperas)
 // Nombre opcional de una imagen («papá», «la abuela», «Elsa»): se dice en voz alta («le toca a papá»).
 // Se guarda en el almacén «estado» (viaja en la copia de seguridad sin cambiar su formato).
-const CLAVE_NOMBRES = 'nombresImagenes';
+const CLAVE_NOMBRES = bd.CLAVE_NOMBRES_IMAGENES;
 let nombres = {};
 
 export const claveItem = (asignatura, item) => `${asignatura}/${item}`;
@@ -44,6 +44,7 @@ function ponerUrl(clave, blob) {
 
 /** Cargar al arrancar la app. */
 export async function cargarImagenes() {
+  await bd.migrarImagenesDePrueba().catch(() => {}); // modo prueba: las imágenes de la familia viven en la base real
   for (const r of await bd.todos('imagenes')) if (r.blob) ponerUrl(r.clave, r.blob);
   nombres = (await bd.leer('estado', CLAVE_NOMBRES)) || {};
 }

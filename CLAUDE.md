@@ -269,6 +269,10 @@ más difíciles en Nociones espaciales. Pendiente de aclarar con la familia: la 
 Escaleras más largo con premios y tropiezos, la oca (`ui/mesa/recorrido.js` es el tablero común), zoom al pintar (`ui/zoom.js`) y trazos que cruzan zonas en los dibujos,
 y asignaturas cerradas con `requiere`.
 
+## Imágenes de la familia: siempre en la base real
+Pedido por la familia: lo que suban desde la tablet (imágenes y sus nombres) **nunca** depende del modo prueba. `core/db.js` envía el almacén
+`imagenes` y la clave `nombresImagenes` a la base real aunque `MODO_PRUEBA` esté activo. No guardes imágenes de la familia en otro sitio.
+
 ## Mapa vivo (aprobado por la familia)
 Farolillos de progreso (`.farolillos`, 5 por lugar; `.dominado` al 100 %), decorados y bichitos que hacen una gracia al tocarlos (sin abrir nada),
 Estrellita reacciona al entrar en un lugar, nombres al lado de la isla en vertical. Lo siguiente, si se aprueba: objetos con personalidad por lugar

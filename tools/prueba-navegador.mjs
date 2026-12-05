@@ -1670,10 +1670,21 @@ await paso('modo prueba: datos aparte, notas y salida sin tocar los datos reales
   await p.waitForSelector('.inicio'); // el paso anterior termina volviendo al inicio
   await entrarFamilia();
   const realesAntes = await contar('estrellitas');
+  // Una imagen de la familia guardada en la base real debe verse también en modo prueba (y sobrevivir al borrar los datos de prueba).
+  await p.evaluate(() => new Promise((r) => {
+    const q = indexedDB.open('estrellitas');
+    q.onsuccess = () => {
+      const t = q.result.transaction('imagenes', 'readwrite');
+      t.objectStore('imagenes').put({ clave: 'favoritos/prueba-modo', blob: new Blob(['x'], { type: 'image/png' }), fecha: '2026-01-01' });
+      t.oncomplete = () => { q.result.close(); r(); };
+    };
+  }));
   await p.click('text=Entrar en modo prueba');
   await p.waitForSelector('.empezar');
   await p.click('.empezar');
   await p.waitForSelector('.crear-avatar'); // los datos de prueba empiezan de cero
+  comprobar(await p.evaluate(async () => !!(await import('./core/imagenes.js')).urlImagen('favoritos/prueba-modo')),
+    'las imágenes de la familia deben verse también en modo prueba');
   await p.click('[aria-label="Listo"]');
   await p.waitForSelector('.franja-prueba');
   // Jugar una pregunta en modo prueba
@@ -1695,6 +1706,12 @@ await paso('modo prueba: datos aparte, notas y salida sin tocar los datos reales
   await p.click('.empezar');
   await p.waitForSelector('.baldosa');
   comprobar(!(await p.$('.franja-prueba')), 'sigue la franja de prueba tras salir');
+  comprobar(await p.evaluate(async () => !!(await import('./core/imagenes.js')).urlImagen('favoritos/prueba-modo')),
+    'la imagen de la familia debe seguir tras salir del modo prueba');
+  await p.evaluate(() => new Promise((r) => {
+    const q = indexedDB.open('estrellitas');
+    q.onsuccess = () => { const t = q.result.transaction('imagenes', 'readwrite'); t.objectStore('imagenes').delete('favoritos/prueba-modo'); t.oncomplete = () => { q.result.close(); r(); }; };
+  }));
 });
 
 await paso('límite diario: al acabarse el tiempo «se van a dormir» y un adulto puede dar más', async () => {

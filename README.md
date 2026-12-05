@@ -681,3 +681,8 @@ selector de voz y aviso de copia de seguridad.
   si está cerrado, Estrellita se queda pensando. Todo se apaga con las animaciones (Familia) o `prefers-reduced-motion`.
 - **En vertical** el nombre de cada lugar va al lado de su isla (antes quedaba tapado por el lugar siguiente).
 - Siguientes pasos posibles (sin aprobar aún): objetos con personalidad para los lugares más usados y un escenario completo sin camino.
+
+## Imágenes de la familia siempre guardadas
+Las imágenes que sube la familia (Mis imágenes) y sus nombres viven **siempre en la base real** (`estrellitas`), también en modo prueba
+(`core/db.js` redirige el almacén `imagenes` y la clave `nombresImagenes`). Borrar los datos de prueba o empezar de cero no las toca.
+Las que se subieron antes en modo prueba se pasan solas a la base real al arrancar (`migrarImagenesDePrueba`).

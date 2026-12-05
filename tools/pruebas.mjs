@@ -7,7 +7,7 @@ import { huecos, claveEjemplo, urlImagen, normalizar, dibujosDelContenido, dibuj
 import { siguienteNivel, esVictoria, aplicarSesion, migrar, opcionesDeNivel, VICTORIAS_PARA_SUBIR } from '../core/dificultad.js';
 import contar, { fraseContar } from '../games/contar.js';
 import trazar from '../games/trazar.js';
-import laberinto, { generarLaberinto, azarConSemilla, caminoEntre, vecinosAbiertos, mejorLaberinto } from '../games/laberinto.js';
+import laberinto, { generarLaberinto, azarConSemilla, caminoEntre, vecinosAbiertos, mejorLaberinto, decisiones } from '../games/laberinto.js';
 import unirPuntos from '../games/unir-puntos.js';
 import clasificar, { trocear } from '../games/clasificar.js';
 import palabras from '../games/palabras.js';
@@ -25,6 +25,7 @@ import sombras from '../games/sombras.js';
 import ruta, { rutaMasCorta, ejecutar } from '../games/ruta.js';
 import calcular, { fraseCalculo, resultado } from '../games/calcular.js';
 import silabas from '../games/silabas.js';
+import fabrica, { VOCALES } from '../games/fabrica.js';
 import lugar from '../games/lugar.js';
 import ordenar from '../games/ordenar.js';
 import intruso from '../games/intruso.js';
@@ -188,6 +189,14 @@ await prueba('el catálogo del avatar tiene de todo gratis para crear su persona
   }
   const ids = Object.values(CATALOGO).flatMap((c) => c.opciones.map((o) => o.id));
   assert.equal(new Set(ids).size, ids.length, 'ids de avatar repetidos');
+  // Mascotas (adoptables) y complementos: más opciones y precios más altos que al principio (la familia pidió que costaran más).
+  assert.ok(CATALOGO.mascota.opciones.length >= 6 && CATALOGO.mascota.opciones.some((o) => !o.precio), 'mascotas: una gratis (ninguna) y varias para adoptar');
+  assert.ok(CATALOGO.complemento.opciones.length >= 20, 'pocos complementos');
+  const baratos = Object.values(CATALOGO).flatMap((c) => c.opciones).filter((o) => o.precio);
+  assert.ok(Math.min(...baratos.map((o) => o.precio)) >= 30, 'lo más barato de la tienda debería costar al menos 30 estrellas');
+  const { dibujarAvatar } = await import('../core/avatar.js');
+  const dibujos = new Set(CATALOGO.mascota.opciones.map((o) => dibujarAvatar({ mascota: o.id }).split('av').join('')));
+  assert.equal(dibujos.size, CATALOGO.mascota.opciones.length, 'cada mascota debe dibujarse distinto');
 });
 
 await prueba('geometría: remuestrear y seguir un trazo sin saltar a otra parte', () => {
@@ -221,6 +230,10 @@ await prueba('laberinto: perfecto (un solo camino), con solución y repetible co
   assert.deepEqual([...a.pasos].sort(), [...b.pasos].sort(), 'la misma semilla debe dar el mismo laberinto');
   const largo = mejorLaberinto(9, 7, azarConSemilla(3));
   assert.ok(largo.solucion.length >= 25, `laberinto 9×7 demasiado fácil: solución de ${largo.solucion.length} casillas`);
+  // Con ramas (niveles altos) sigue siendo perfecto y tiene cruces donde equivocarse en el camino bueno.
+  const ramoso = mejorLaberinto(10, 8, azarConSemilla(5), 24, 0.35);
+  assert.equal(ramoso.pasos.size, 10 * 8 - 1);
+  assert.ok(decisiones(ramoso, ramoso.solucion) >= 6, `pocos cruces en el camino: ${decisiones(ramoso, ramoso.solucion)}`);
 });
 
 await prueba('clasificar: reparto de cajas en rondas de 2 o 3, sin rondas de una caja', () => {
@@ -402,7 +415,7 @@ await prueba('lógica: series bien formadas, sombras válidas y rutas con soluci
 await prueba('fondos temáticos: cada asignatura activa tiene su fondo y es un SVG válido y ligero', async () => {
   const { asignaturas } = await (await import('./comun.mjs')).cargarContenido();
   for (const a of asignaturas.filter((x) => x.estado === 'activa')) assert.ok(hayFondo(a.id), `${a.id} no tiene fondo temático`);
-  for (const n of ['vocales', 'letras', 'numeros', 'formas-colores', 'trazos', 'palabras', 'logica', 'repaso', 'fin', 'reino']) {
+  for (const n of ['vocales', 'letras', 'numeros', 'formas-colores', 'trazos', 'palabras', 'silabas-lectura', 'logica', 'repaso', 'fin', 'reino']) {
     const svg = svgDeTema(n);
     assert.ok(svg.startsWith('<svg') && svg.endsWith('</svg>') && svg.length < 9000, `${n}: ${svg.length} bytes`);
     assert.ok(!/NaN|undefined/.test(svg), `${n}: valores raros`);
@@ -428,6 +441,16 @@ await prueba('cálculo, sílabas, lugar, ordenar e intruso: contenido válido y 
   for (const it of pa.items) assert.equal(it.silabas.join(''), it.texto.toLowerCase(), `${it.id}: sus sílabas no forman la palabra`);
   assert.ok(silabas.itemsValidos(pa, { opciones: 2 }).length >= 5, 'nivel bajo: 5 palabras de 1 o 2 sílabas');
   assert.ok(silabas.itemsValidos(pa, { opciones: 2 }).every((it) => it.silabas.length <= 2));
+  // Fábrica de sílabas: cada consonante tiene sus cinco vocales y sus ejemplos empiezan por la sílaba.
+  const sl = await leerJSON('content/infantil-4/silabas-lectura.json');
+  assert.ok(fabrica.admite(sl) && fabrica.itemsValidos(sl).length === sl.items.length);
+  for (const cons of new Set(sl.items.map((i) => i.consonante))) {
+    assert.deepEqual(sl.items.filter((i) => i.consonante === cons).map((i) => i.vocal), VOCALES, `${cons}: faltan vocales`);
+  }
+  for (const it of sl.items) {
+    assert.equal(it.texto, it.consonante + it.vocal, it.id);
+    for (const ej of it.ejemplos || []) assert.ok(ej.palabra.normalize('NFD').replace(/[\u0300-\u036f]/g, '').startsWith(it.id), `${ej.palabra} no empieza por ${it.id}`);
+  }
   // Lugar
   assert.ok(lugar.admite(ne) && lugar.itemsValidos(ne).length >= 5);
   assert.ok(lugar.frases(ne).includes('Pon el gato encima de la caja.'));
@@ -532,13 +555,20 @@ await prueba('niveles con candado: se abre el siguiente al ganar 2 veces, nunca 
   assert.ok(r.sube && r.reg.desbloqueado === 2 && r.reg.elegido === 2, 'tras 2 victorias, nivel 2 abierto y elegido');
   assert.equal(VICTORIAS_PARA_SUBIR, 2);
   // Ganar en un nivel más fácil no abre nada; el máximo lo marca la edad.
+  // Pedir una pista (💡) hace que la sesión no cuente como victoria: no se sube de nivel con ayuda.
+  r = aplicarSesion(reg, buenos, 1, 4, { conPista: true });
+  assert.equal(r.gana, false);
+  assert.equal(r.reg.ganadas[1] || 0, 0);
+  assert.equal(r.sube, false);
   r = aplicarSesion({ elegido: 1, desbloqueado: 2, ganadas: { 1: 5 } }, buenos, 1);
   assert.ok(!r.sube && r.reg.desbloqueado === 2);
   r = aplicarSesion({ elegido: 3, desbloqueado: 3, ganadas: { 3: 1 } }, buenos, 3, 3);
   assert.ok(!r.sube && r.reg.desbloqueado === 3, 'no hay nivel 4');
   r = aplicarSesion({ elegido: 2, desbloqueado: 2, ganadas: { 2: 1 } }, buenos, 2, 2);
   assert.ok(!r.sube && r.reg.desbloqueado === 2, 'con máximo 2 no se abre el 3');
-  assert.deepEqual([1, 2, 3].map(opcionesDeNivel), [2, 3, 4]);
+  assert.deepEqual([1, 2, 3, 4].map(opcionesDeNivel), [2, 3, 4, 5]);
+  r = aplicarSesion({ elegido: 3, desbloqueado: 3, ganadas: { 3: 1 } }, buenos, 3, 4);
+  assert.ok(r.sube && r.reg.desbloqueado === 4, 'con máximo 4 se abre el nivel 4 (el reto extra)');
   assert.deepEqual(migrar(null, 4), { elegido: 3, desbloqueado: 3, ganadas: {} }, 'lo que ya tenía (4 opciones) pasa al nivel 3');
   assert.deepEqual(migrar(null, undefined), { elegido: 1, desbloqueado: 1, ganadas: {} });
 });

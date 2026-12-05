@@ -9,7 +9,8 @@
   "color": "#ffb74d",
   "idioma": "es-ES",
   "juegos": [
-    "lugar"
+    "lugar",
+    "escenas"
   ],
   "presentacion": "¡Vamos a jugar a arriba y abajo!",
   "elegir": {
@@ -23,6 +24,20 @@
       "lugar": {
         "zona": "arriba",
         "frase": "encima de"
+      },
+      "escena": {
+        "grupo": "a",
+        "frase": "encima de",
+        "ancla": [
+          50,
+          68,
+          42
+        ],
+        "animal": [
+          50,
+          24,
+          30
+        ]
       }
     },
     {
@@ -31,6 +46,20 @@
       "lugar": {
         "zona": "abajo",
         "frase": "debajo de"
+      },
+      "escena": {
+        "grupo": "a",
+        "frase": "debajo de",
+        "ancla": [
+          50,
+          32,
+          42
+        ],
+        "animal": [
+          50,
+          76,
+          30
+        ]
       }
     },
     {
@@ -39,6 +68,20 @@
       "lugar": {
         "zona": "dentro",
         "frase": "dentro de"
+      },
+      "escena": {
+        "grupo": "a",
+        "frase": "dentro de",
+        "ancla": [
+          50,
+          54,
+          62
+        ],
+        "animal": [
+          50,
+          56,
+          26
+        ]
       }
     },
     {
@@ -47,19 +90,76 @@
     },
     {
       "id": "cerca",
-      "decir": "cerca"
+      "decir": "cerca",
+      "escena": {
+        "grupo": "b",
+        "frase": "cerca de",
+        "ancla": [
+          36,
+          54,
+          40
+        ],
+        "animal": [
+          68,
+          58,
+          30
+        ]
+      }
     },
     {
       "id": "lejos",
-      "decir": "lejos"
+      "decir": "lejos",
+      "escena": {
+        "grupo": "b",
+        "frase": "lejos de",
+        "ancla": [
+          20,
+          28,
+          34
+        ],
+        "animal": [
+          80,
+          76,
+          26
+        ]
+      }
     },
     {
       "id": "delante",
-      "decir": "delante"
+      "decir": "delante",
+      "escena": {
+        "grupo": "c",
+        "frase": "delante de",
+        "ancla": [
+          50,
+          48,
+          52
+        ],
+        "animal": [
+          50,
+          66,
+          34
+        ]
+      }
     },
     {
       "id": "detras",
-      "decir": "detrás"
+      "decir": "detrás",
+      "escena": {
+        "grupo": "c",
+        "frase": "detrás de",
+        "ancla": [
+          50,
+          56,
+          52
+        ],
+        "animal": [
+          50,
+          36,
+          34
+        ],
+        "delante": false
+      }
     },
     {
       "id": "izquierda",
@@ -67,6 +167,20 @@
       "lugar": {
         "zona": "izquierda",
         "frase": "a la izquierda de"
+      },
+      "escena": {
+        "grupo": "a",
+        "frase": "a la izquierda de",
+        "ancla": [
+          68,
+          54,
+          42
+        ],
+        "animal": [
+          24,
+          54,
+          30
+        ]
       }
     },
     {
@@ -75,6 +189,20 @@
       "lugar": {
         "zona": "derecha",
         "frase": "a la derecha de"
+      },
+      "escena": {
+        "grupo": "a",
+        "frase": "a la derecha de",
+        "ancla": [
+          32,
+          54,
+          42
+        ],
+        "animal": [
+          76,
+          54,
+          30
+        ]
       }
     }
   ],

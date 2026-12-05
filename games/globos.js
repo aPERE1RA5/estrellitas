@@ -15,7 +15,7 @@ import { visualDe } from './elegir.js';
 
 const OBJETIVOS = 3; // globos correctos en cada ronda
 const COLORES = ['#ff6fa5', '#7e8bff', '#34c38f', '#ffa534', '#b36bff', '#27b5d6'];
-const DISTRACTORES_POR_NIVEL = { 2: 3, 3: 4, 4: 6 }; // dificultad adaptativa: más globos de más cuanto mejor va
+const DISTRACTORES_POR_NIVEL = { 2: 3, 3: 4, 4: 6, 5: 8 }; // dificultad adaptativa: más globos de más cuanto mejor va
 
 const clave = (v) => v.clave || `${v.tipo}:${v.valor}`;
 const camposDe = (plantilla) => [...plantilla.matchAll(/\{([\w.]+)\}/g)].map((m) => m[1]);

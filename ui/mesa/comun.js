@@ -91,7 +91,7 @@ export async function elegirJugadores(raiz, { juego, avatar, comun, volver, empe
   jugadores = jugadores.slice(0, juego.max);
   while (jugadores.length < juego.min) jugadores.push({ ficha: fichas.find((f) => !jugadores.some((j) => j.ficha === f)), maquina: false });
   let nivel = guardado.nivel || 'facil';
-  const opciones = { ...Object.fromEntries((juego.opciones || []).map((o) => [o.id, o.valores[0].valor])), ...(guardado.opciones?.[juego.id] || {}) };
+  const opciones = { ...Object.fromEntries((juego.opciones || []).map((o) => [o.id, o.defecto ?? o.valores[0].valor])), ...(guardado.opciones?.[juego.id] || {}) };
   for (const o of juego.opciones || []) if (!o.valores.some((v) => v.valor === opciones[o.id])) opciones[o.id] = o.valores[0].valor;
 
   const lista = el('div.mesa-jugadores');

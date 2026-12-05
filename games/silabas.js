@@ -10,7 +10,7 @@ import { crearVisual } from '../ui/visual.js';
 import { NUMEROS } from '../core/numeros.js';
 
 const valida = (it) => Array.isArray(it.silabas) && it.silabas.length >= 1 && it.silabas.length <= 5 && !!it.emoji && !!it.decir;
-const MAX_POR_NIVEL = { 2: 2, 3: 3, 4: 5 }; // dificultad adaptativa: primero palabras cortas (1-2 sílabas)
+const MAX_POR_NIVEL = { 2: 2, 3: 3, 4: 5, 5: 9 }; // dificultad adaptativa: primero palabras cortas (1-2 sílabas)
 
 export const fraseCuantas = (it) => `${NUMEROS[it.silabas.length - 1]}.`;
 

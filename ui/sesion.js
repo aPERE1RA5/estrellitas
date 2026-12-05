@@ -8,7 +8,7 @@ import { juegosDe, juegoPorId } from '../games/indice.js';
 import { decir, callar } from '../core/audio.js';
 import { sonar } from '../core/sonidos.js';
 import { registrar, mapa, idRegistro } from '../core/progreso.js';
-import { nivelDe, actualizarNivel } from '../core/dificultad.js';
+import { nivelDe, actualizarNivel, esVictoria } from '../core/dificultad.js';
 import { sumarEstrellas, estrellas, alCambiarEstrellas, avatarGuardado } from '../core/tienda.js';
 
 /**
@@ -52,6 +52,7 @@ export async function ejecutarSesion(raiz, { plan, juegoId, comun, alSalir, pres
 
   const resultados = [];
   let ganadas = 0;
+  let victoria = false; // ¿ganó la sesión (en el último grupo jugado) sin pedir pistas?
   puntos[0]?.classList.add('actual');
 
   const alResultado = (r) => {
@@ -83,6 +84,7 @@ export async function ejecutarSesion(raiz, { plan, juegoId, comun, alSalir, pres
       let j = i;
       while (j < plan.length && plan[j].asignatura === asignatura) j++;
       let itemsGrupo = plan.slice(i, j).map((p) => p.item);
+      let conPista = false; // si pidió una pista (💡) en este grupo, no cuenta como victoria para subir de nivel
       // Si no se ha elegido juego (repaso mezclado), uno al azar de los que sirven para estos ítems.
       const admite = (jg, items) => !jg.admiteItems || jg.admiteItems(asignatura, items);
       const sirven = juegosDe(asignatura).filter((jg) => admite(jg, itemsGrupo));
@@ -116,18 +118,22 @@ export async function ejecutarSesion(raiz, { plan, juegoId, comun, alSalir, pres
         callar,
         sonar: sonarYReaccionar,
         celebrar, // celebrar(elemento, { cantidad }): confeti desde ese elemento
+        marcarPista: () => { conPista = true; }, // los juegos la llaman cuando se pide una pista a demanda (💡)
         senal,
         alResultado,
         opciones: await nivelDe(asignatura.id),
         confusionesDe,
       });
-      if (!senal.aborted) await actualizarNivel(asignatura.id, resultadosGrupo || []);
+      if (!senal.aborted) {
+        victoria = !conPista && esVictoria(resultadosGrupo || []);
+        await actualizarNivel(asignatura.id, resultadosGrupo || [], { conPista });
+      }
       i = j;
     }
   } finally {
     quitarOyente();
   }
-  return { resultados, ganadas, completa: !senal.aborted && resultados.length === plan.length };
+  return { resultados, ganadas, victoria, completa: !senal.aborted && resultados.length === plan.length };
 }
 
 function estrellaVoladora(zona, destino) {
@@ -180,7 +186,7 @@ export async function pantallaFin(raiz, { ganadas, avatarSVG, favorito, personaj
         progreso.sube ? el('em', {}, `¡Nivel ${progreso.nuevo} desbloqueado!`) : null),
       el('div.estrellas-lugar.grande', { 'aria-hidden': 'true' }, ...Array.from({ length: 5 }, (_, k) => el(`span${k < Math.round(progreso.porcentaje / 20) ? '.encendida' : ''}`, {}, '⭐')))) : null,
     el('div.acciones',
-      siguiente ? boton('➡️', siguiente.alPulsar, { clase: 'grande verde', etiqueta: `Siguiente juego: ${siguiente.nombre}` }) : null,
+      siguiente ? boton(siguiente.nivel ? ['➡️', el('b.num-nivel', {}, String(siguiente.nivel))] : '➡️', siguiente.alPulsar, { clase: 'grande verde', etiqueta: siguiente.nivel ? `Siguiente nivel: ${siguiente.nivel}` : `Siguiente juego: ${siguiente.nombre}` }) : null,
       otraVez ? boton('🔁', otraVez, { clase: siguiente ? 'grande' : 'grande verde', etiqueta: 'Otra vez' }) : null,
       boton('🏠', inicio, { clase: 'grande', etiqueta: 'Inicio' }))));
   sonar('fin');

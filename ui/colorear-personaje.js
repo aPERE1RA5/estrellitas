@@ -132,11 +132,32 @@ async function colorearPersonaje(raiz, { clave, comun, volver, guardar, decir, s
   }
 
   let trazo = null;
-  const overlay = el('div.capas-colorear', cColor, cLineas);
+  // Zoom para pintar zonas pequeñas: el «mundo» (los dos lienzos) se amplía dentro del visor y se mueve con la herramienta ✋.
+  const mundo = el('div.mundo-colorear', cColor, cLineas);
+  const overlay = el('div.capas-colorear', mundo);
+  let zoom = 1;
+  let desp = [0, 0];
+  function aplicarZoom(nuevo = zoom) {
+    const [vw, vh] = [overlay.clientWidth, overlay.clientHeight];
+    const f = nuevo / zoom;
+    // El zoom se hace hacia el centro de lo que se ve; el desplazamiento no deja salir el dibujo del visor.
+    const x = Math.min(0, Math.max(vw * (1 - nuevo), (desp[0] - vw / 2) * f + vw / 2));
+    const y = Math.min(0, Math.max(vh * (1 - nuevo), (desp[1] - vh / 2) * f + vh / 2));
+    zoom = nuevo;
+    desp = nuevo === 1 ? [0, 0] : [x, y];
+    mundo.style.transform = `translate(${desp[0]}px, ${desp[1]}px) scale(${zoom})`;
+    overlay.classList.toggle('con-zoom', zoom > 1);
+  }
+  let mano = null; // arrastre con la herramienta ✋
   overlay.style.touchAction = 'none';
   overlay.addEventListener('pointerdown', (ev) => {
     if (esPalma(ev) || (ev.pointerType === 'mouse' && ev.button !== 0) || trazo) return;
     ev.preventDefault();
+    if (modo === 'mano') {
+      overlay.setPointerCapture(ev.pointerId);
+      mano = { id: ev.pointerId, x: ev.clientX, y: ev.clientY };
+      return;
+    }
     const [x, y] = aHoja(ev);
     if (modo === 'bote') return bote(x, y);
     overlay.setPointerCapture(ev.pointerId);
@@ -145,6 +166,12 @@ async function colorearPersonaje(raiz, { clave, comun, volver, guardar, decir, s
     punto(x, y, presion(ev));
   });
   overlay.addEventListener('pointermove', (ev) => {
+    if (mano && ev.pointerId === mano.id) {
+      desp = [desp[0] + ev.clientX - mano.x, desp[1] + ev.clientY - mano.y];
+      [mano.x, mano.y] = [ev.clientX, ev.clientY];
+      aplicarZoom(zoom);
+      return;
+    }
     if (!trazo || ev.pointerId !== trazo.id) return;
     for (const e of ev.getCoalescedEvents?.() || [ev]) {
       const [x, y] = aHoja(e);
@@ -152,7 +179,10 @@ async function colorearPersonaje(raiz, { clave, comun, volver, guardar, decir, s
       trazo.ultimo = [x, y];
     }
   });
-  const soltar = (ev) => { if (trazo && ev.pointerId === trazo.id) trazo = null; };
+  const soltar = (ev) => {
+    if (mano && ev.pointerId === mano.id) mano = null;
+    if (trazo && ev.pointerId === trazo.id) trazo = null;
+  };
   overlay.addEventListener('pointerup', soltar);
   overlay.addEventListener('pointercancel', soltar);
 
@@ -196,6 +226,9 @@ async function colorearPersonaje(raiz, { clave, comun, volver, guardar, decir, s
     herr('lapiz', '✏️', 'Lápiz', () => { modo = 'lapiz'; marcar('lapiz'); }),
     herr('bote', '🪣', 'Bote de pintura', () => { modo = 'bote'; marcar('bote'); }),
     herr('goma', '🧽', 'Goma', () => { modo = 'goma'; marcar('goma'); }),
+    boton('🔍', () => { if (zoom < 4) { sonar('toque'); aplicarZoom(zoom + 1); } }, { clase: 'herramienta', etiqueta: 'Acercar' }),
+    boton('🔎', () => { if (zoom > 1) { sonar('toque'); aplicarZoom(zoom - 1); } }, { clase: 'herramienta', etiqueta: 'Alejar' }),
+    herr('mano', '✋', 'Mover el dibujo', () => { modo = 'mano'; marcar('mano'); }),
     ...grosoresBtn,
     boton('➖', () => { if (nivelDetalle > 0) { nivelDetalle--; hacerLineas(); sonar('toque'); } }, { clase: 'herramienta', etiqueta: 'Menos líneas' }),
     boton('➕', () => { if (nivelDetalle < DETALLES.length - 1) { nivelDetalle++; hacerLineas(); sonar('toque'); } }, { clase: 'herramienta', etiqueta: 'Más líneas' }),

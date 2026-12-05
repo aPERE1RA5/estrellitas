@@ -190,7 +190,7 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
     el('label.ajuste', {}, 'Preguntas por sesión ', selectorPreguntas),
     el('label.ajuste', {}, 'Dificultad máxima (según la edad) ', el('select', { onchange: (e) => guardarAjustes({ nivelMaximo: Number(e.target.value) }) },
       ...Array.from({ length: NIVELES }, (_, k) => el('option', { value: k + 1, selected: (aj.nivelMaximo ?? NIVELES) === k + 1 },
-        `Nivel ${k + 1}${k + 1 === NIVELES ? ' (previsto para 4-5 años)' : ''}`)))),
+        `Nivel ${k + 1}${k + 1 === 3 ? ' (previsto para 4-5 años)' : k + 1 === 4 ? ' (reto extra, por si le va muy bien)' : ''}`)))),
     boton('Probar voz', () => decir('¡Hola! ¿A qué jugamos?'), { clase: 'normal' }));
 
   // --- Frases para grabar

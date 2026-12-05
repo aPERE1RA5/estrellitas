@@ -10,6 +10,7 @@
 //   favoritos/xxxx    -> «Personajes» (tipo Disney): premio al terminar, colorear en grande, fichas y juegos en familia
 //   familia/xxxx      -> «Fotos de la familia»: fichas de cada jugador (con su nombre), memoria, puzle, dominó, bingo
 //   dibujo/1f431      -> una foto que sustituye a ese dibujo (aquí, el gato 🐱) EN TODA LA APP
+//   letra/A, letra/7  -> otro estilo para esa letra (mayúscula) o número cuando se MUESTRA en los juegos
 //   dibujos/xxxx      -> lo que ella pinta en el taller de pintura («Mis cuadros»)
 import * as bd from './db.js';
 import { idAudio } from './frases.js';
@@ -20,6 +21,7 @@ export const PREFIJO_DIBUJO = 'dibujo/';
 export const PREFIJO_CUADROS = 'dibujos/';
 export const PREFIJO_TEMA = 'tema/';
 export const PREFIJO_FAMILIA = 'familia/';
+export const PREFIJO_LETRAS = 'letra/';
 
 const urls = new Map(); // clave -> objectURL (en memoria, para dibujar sin esperas)
 // Nombre opcional de una imagen («papá», «la abuela», «Elsa»): se dice en voz alta («le toca a papá»).
@@ -54,6 +56,16 @@ export async function ponerNombre(clave, nombre) {
   nombres = { ...nombres };
   if (limpio) nombres[clave] = limpio; else delete nombres[clave];
   await bd.escribir('estado', nombres, CLAVE_NOMBRES);
+}
+
+/** Clave y URL del estilo propio de una letra (A-Z, Ñ) o de un número (0-9) cuando se muestra en los juegos. */
+export const claveLetra = (c) => PREFIJO_LETRAS + c;
+export const urlLetra = (c) => urls.get(PREFIJO_LETRAS + c) || null;
+export const LETRAS_Y_NUMEROS = [...'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ0123456789'];
+/** «A.png», «a.jpg» o «7.png» -> 'A' o '7'; cualquier otro nombre -> null. */
+export function letraDeArchivo(nombre) {
+  const base = String(nombre).split(/[\\/]/).pop().replace(/\.[^.]+$/, '').trim();
+  return /^[A-Za-zñÑ0-9]$/.test(base) ? base.toUpperCase() : null;
 }
 
 /** URL de la imagen propia para esa clave, o null si no hay (se usará la de la app). */

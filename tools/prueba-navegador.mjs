@@ -46,7 +46,7 @@ const URL_APP = `http://127.0.0.1:${servidor.address().port}${BASE}`;
 
 const navegador = await chromium.launch();
 const contexto = await navegador.newContext({
-  viewport: { width: 1180, height: 820 }, hasTouch: true, reducedMotion: 'reduce', acceptDownloads: true,
+  viewport: process.env.VISTA ? { width: +process.env.VISTA.split('x')[0], height: +process.env.VISTA.split('x')[1] } : { width: 1180, height: 820 }, hasTouch: true, reducedMotion: 'reduce', acceptDownloads: true,
 });
 const p = await contexto.newPage();
 const errores = [];
@@ -157,7 +157,7 @@ const asignaturas = await p.$$eval('.baldosa:not(.repaso)', (bs) => bs.map((b) =
 await paso(`hay asignaturas en el inicio (${asignaturas.join(', ')})`, async () => comprobar(asignaturas.length > 0, 'ninguna'));
 
 // Lo que aparece al empezar cualquiera de los juegos (para comprobar que arrancan sin tener que jugarlos).
-const RAIZ_JUEGO = '.opcion, .juego-contar, .tablero, .juego-trazar, .juego-laberinto, .juego-puntos, .juego-clasificar, .juego-palabras, .juego-globos, .juego-colorear, .juego-construir, .juego-serie, .juego-sombras, .juego-ruta, .juego-calcular, .juego-silabas, .juego-lugar, .juego-ordenar, .juego-intruso, .menu-memoria';
+const RAIZ_JUEGO = '.opcion, .juego-contar, .tablero, .juego-trazar, .juego-laberinto, .juego-puntos, .juego-clasificar, .juego-palabras, .juego-fabrica, .juego-globos, .juego-colorear, .juego-construir, .juego-serie, .juego-sombras, .juego-ruta, .juego-calcular, .juego-silabas, .juego-lugar, .juego-escenas, .juego-ordenar, .juego-intruso, .menu-memoria';
 
 for (const nombre of asignaturas) {
   await paso(`«${nombre}» abre y arranca su primer juego`, async () => {
@@ -294,9 +294,13 @@ await paso('cuatro en línea: la ficha cae y cuatro seguidas ganan (corona en el
 });
 
 await paso('memoria por turnos: pareja = sigue jugando; al acabar, gana quien tiene más', async () => {
-  await abrirMesa('memoria-turnos', [YO, PERSONA], { opciones: { cartas: 'dibujos', parejas: 6 } });
+  // Sin elegir nada, se empieza con 15 parejas (en casa juega con 15).
+  await abrirMesa('memoria-turnos', [YO, PERSONA], { opciones: { cartas: 'dibujos' } });
+  comprobar((await p.$$('.carta')).length === 30, 'por defecto deben ser 15 parejas (30 cartas)');
+  await volverAlMenuMesa();
+  await abrirMesa('memoria-turnos', [YO, PERSONA], { opciones: { cartas: 'dibujos', parejas: 8 } });
   const pares = await p.$$eval('.carta', (c) => c.map((x) => x.dataset.par));
-  comprobar(pares.length === 12, `12 cartas (${pares.length})`);
+  comprobar(pares.length === 16, `16 cartas (${pares.length})`);
   for (const par of [...new Set(pares)]) {
     for (const i of pares.flatMap((v, k) => (v === par ? [k] : []))) {
       await tocarHasta(`.carta[data-indice="${i}"]`, async () => !!(await p.$(`.carta[data-indice="${i}"].volteada`)));
@@ -662,6 +666,37 @@ await paso('palabras: una letra equivocada vuelve, y arrastrando o tocando se fo
   await p.click('[aria-label="Inicio"]');
 });
 
+await paso('fábrica de sílabas: una vocal equivocada no se queda, y arrastrando o tocando la consonante se forma la sílaba', async () => {
+  await abrirJuego('Sílabas', 'fabrica');
+  for (let q = 0; ; q++) {
+    await p.waitForSelector('.ficha-consonante, .fin', { timeout: 15000 });
+    if (await p.$('.fin')) break;
+    const id = await p.$eval('.juego-fabrica', (x) => x.dataset.item);
+    if (process.env.CAPTURAS && q === 1) await p.screenshot({ path: path.join(process.env.CAPTURAS, 'fabrica-1.png') });
+    const buena = id[1].toUpperCase();
+    if (q === 0) {
+      const mala = await p.$eval('.vocal-fab', (_, b) => [...document.querySelectorAll('.vocal-fab')].find((v) => v.dataset.vocal !== b)?.dataset.vocal, buena);
+      await p.click(`.vocal-fab[data-vocal="${mala}"]`);
+      await p.waitForTimeout(400);
+      comprobar(!!(await p.$('.ficha-consonante')) && !(await p.$('.silaba-unida')), 'una vocal equivocada no debe unir las letras');
+      await p.waitForFunction(() => !document.querySelector('.vocal-fab.pista') ? false : true, null, { timeout: 15000 });
+    }
+    if (q % 2) {
+      await p.click(`.vocal-fab[data-vocal="${buena}"]`);
+    } else {
+      const fb = await p.locator('.ficha-consonante').boundingBox();
+      const vb = await p.locator(`.vocal-fab[data-vocal="${buena}"]`).boundingBox();
+      await trazarPor([[fb.x + fb.width / 2, fb.y + fb.height / 2], [vb.x + vb.width / 2, vb.y + vb.height / 2]], { pasos: 6 });
+    }
+    await p.waitForSelector('.silaba-unida', { timeout: 8000 });
+    if (process.env.CAPTURAS && q === 1) await p.screenshot({ path: path.join(process.env.CAPTURAS, 'fabrica-2.png') });
+    comprobar((await p.$eval('.silaba-unida', (x) => x.textContent)) === id.toUpperCase(), 'la sílaba unida debe ser ' + id.toUpperCase());
+    await p.waitForFunction(() => document.querySelector('.fin') || document.querySelector('.ficha-consonante'), null, { timeout: 20000 });
+  }
+  await p.waitForSelector('.estrella-fin');
+  await p.click('[aria-label="Inicio"]');
+});
+
 await paso('globos: un globo equivocado se menea, los tres pedidos revientan y se completa', async () => {
   await abrirJuego('Letras', 'globos');
   let fallado = false;
@@ -719,8 +754,8 @@ await paso('niveles: los altos están bloqueados hasta ganar los anteriores, y s
   });
   await p.click('[aria-label="Nociones espaciales"]');
   await p.waitForSelector('.selector-nivel');
-  comprobar((await p.$$('.nivel-boton')).length === 3, 'debe haber tres niveles');
-  comprobar((await p.$$('.nivel-boton.bloqueado')).length === 1 && !!(await p.$('.nivel-boton.bloqueado[data-nivel="3"]')), 'solo el nivel 3 debería estar bloqueado');
+  comprobar((await p.$$('.nivel-boton')).length === 4, 'debe haber cuatro niveles');
+  comprobar((await p.$$('.nivel-boton.bloqueado')).length === 2 && !!(await p.$('.nivel-boton.bloqueado[data-nivel="3"]')) && !!(await p.$('.nivel-boton.bloqueado[data-nivel="4"]')), 'los niveles 3 y 4 deberían estar bloqueados');
   comprobar(!!(await p.$('.nivel-boton.activo[data-nivel="2"]')), 'el nivel 2 debería estar elegido');
   await p.click('.nivel-boton[data-nivel="3"]', { force: true });
   comprobar(!!(await p.$('.nivel-boton.activo[data-nivel="2"]')), 'tocar un nivel bloqueado no debe cambiar el nivel');
@@ -842,14 +877,57 @@ await paso('construir copiando: un color equivocado no se queda y se copia la to
   await p.click('[aria-label="Inicio"]');
 });
 
+await paso('Letras y números con otro estilo: se suben por el nombre del archivo y se ven en vez de la letra', async () => {
+  await p.waitForSelector('.mapa');
+  await entrarFamilia();
+  await p.click('text=Abrir mis imágenes');
+  comprobar(!!(await p.$('#seccion-letras .usos')), 'el apartado de letras debe decir para qué se usa');
+  const png = await readFile(path.join(RAIZ, 'icons', 'icono-512.png'));
+  const [varias] = await Promise.all([p.waitForEvent('filechooser'), p.click('.anadir-letras')]);
+  await varias.setFiles([
+    { name: 'A.png', mimeType: 'image/png', buffer: png },
+    { name: '7.png', mimeType: 'image/png', buffer: png },
+    { name: 'foto.png', mimeType: 'image/png', buffer: png },
+  ]);
+  await p.waitForSelector('.informe-fotos:not(:empty)');
+  const informe = await p.textContent('.informe-fotos');
+  comprobar(/\(2\): A 7/.test(informe) && /foto\.png/.test(informe), `informe de letras: ${informe}`);
+  const r = await p.evaluate(async () => {
+    const { crearVisual } = await import('./ui/visual.js');
+    const n = (v) => crearVisual({ tipo: 'texto', valor: v }).querySelectorAll('img').length;
+    return { a: n('A'), b: n('B'), siete: n('7'), setenta: n('77'), minuscula: n('a'), largo: n('ABC') };
+  });
+  comprobar(r.a === 1 && r.siete === 1 && r.setenta === 2, `con estilo propio deben verse imágenes: ${JSON.stringify(r)}`);
+  comprobar(r.b === 0 && r.minuscula === 0 && r.largo === 0, `sin imagen (o minúscula o palabra) se ve el texto: ${JSON.stringify(r)}`);
+  // Quitarlas para no alterar los pasos siguientes.
+  await p.evaluate(async () => {
+    const im = await import('./core/imagenes.js');
+    await im.borrarImagen('letra/A');
+    await im.borrarImagen('letra/7');
+  });
+  await p.click('[aria-label="Volver"]');
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.mapa');
+});
+
 await paso('álbum: hay pegatinas conseguidas al terminar sesiones', async () => {
   await p.click('[aria-label="Mi álbum"]');
   await p.waitForSelector('.album');
   let total = 0;
+  let ampliada = false;
   for (const pag of await p.$$eval('.pestana[data-pagina]', (bs) => bs.map((b) => b.dataset.pagina))) {
     await p.click(`.pestana[data-pagina="${pag}"]`);
     total += (await p.$$('.pegatina[data-pegatina]')).length;
+    const primera = await p.$('.pegatina[data-pegatina]');
+    if (primera && !ampliada) { // tocar una pegatina conseguida la ve en grande; tocar otra vez la cierra
+      ampliada = true;
+      await primera.click();
+      await p.waitForSelector('.ampliado-album');
+      await p.click('.ampliado-album', { position: { x: 5, y: 5 } });
+      await p.waitForSelector('.ampliado-album', { state: 'detached' });
+    }
   }
+  comprobar(ampliada, 'no se pudo ver una pegatina en grande');
   comprobar(total >= 2, `pegatinas en el álbum: ${total}`);
   await p.click('[aria-label="Inicio"]');
 });
@@ -1050,7 +1128,7 @@ await paso('sílabas: palmadas de más no valen, dos fallos enseñan las sílaba
   await p.click('[aria-label="Inicio"]');
 });
 
-await paso('lugar: arrastrar el animal al sitio equivocado vuelve, al segundo fallo va solo, y se acierta en su sitio', async () => {
+await paso('lugar: arrastrar el animal al sitio equivocado vuelve, al segundo fallo va solo, y se acierta en su sitio (también con varias cosas a la vez)', async () => {
   await abrirJuego('Nociones espaciales', 'lugar');
   let fallado = false;
   const arrastrarA = async (zona) => {
@@ -1064,17 +1142,45 @@ await paso('lugar: arrastrar el animal al sitio equivocado vuelve, al segundo fa
     if (await p.$('.fin')) break;
     const h = await p.$('.juego-lugar');
     await p.waitForTimeout(800);
-    const zona = await h.getAttribute('data-zona');
     if (!fallado) {
       fallado = true;
+      const zona = await p.$eval('.pieza-lugar:not(.puesta)', (x) => x.dataset.zona);
       const otra = zona === 'abajo' ? 'arriba' : 'abajo';
       await arrastrarA(otra);
       comprobar(!(await p.$(`.sitio-lugar[data-zona="${otra}"] .pieza-lugar`)), 'el animal se quedó en el sitio equivocado');
-      await arrastrarA(otra); // segundo fallo: va solo a su sitio y la ronda se da por vista
-      await siguienteRonda(h);
-      continue;
+      await arrastrarA(otra); // segundo fallo: va solo a su sitio
+      await p.waitForSelector('.pieza-lugar.puesta', { timeout: 8000 });
     }
-    await arrastrarA(zona);
+    // Las demás piezas de la ronda (en los niveles altos se piden varias a la vez), cada una a su sitio.
+    while (await p.$('.pieza-lugar:not(.puesta)')) {
+      const zona = await p.$eval('.pieza-lugar:not(.puesta)', (x) => x.dataset.zona);
+      const antes = await p.$$eval('.pieza-lugar.puesta', (x) => x.length);
+      await arrastrarA(zona);
+      await p.waitForFunction((n) => document.querySelectorAll('.pieza-lugar.puesta').length > n || !document.querySelector('.juego-lugar'), antes, { timeout: 8000 });
+    }
+    await siguienteRonda(h);
+  }
+  await p.waitForSelector('.estrella-fin');
+  await p.click('[aria-label="Inicio"]');
+});
+
+await paso('escenas: una escena equivocada no vale (casi), y tocando la que cuadra se completa', async () => {
+  await abrirJuego('Nociones espaciales', 'escenas');
+  let fallado = false;
+  while (!(await p.$('.fin'))) {
+    await p.waitForSelector('.fin, .juego-escenas', { timeout: 15000 });
+    if (await p.$('.fin')) break;
+    const h = await p.$('.juego-escenas');
+    const buena = await h.getAttribute('data-escena');
+    comprobar((await p.$$('.opcion-escena')).length >= 2, 'debe haber al menos dos escenas entre las que elegir');
+    if (!fallado) {
+      fallado = true;
+      const mala = await p.$(`.opcion-escena:not([data-escena="${buena}"])`);
+      await mala.click();
+      await p.waitForTimeout(500);
+      comprobar(!!(await p.$('.juego-escenas')) && (await h.isVisible()), 'una escena equivocada no debe terminar la ronda');
+    }
+    await p.click(`.opcion-escena[data-escena="${buena}"]`);
     await siguienteRonda(h);
   }
   await p.waitForSelector('.estrella-fin');
@@ -1280,6 +1386,10 @@ await paso('la tienda del avatar se abre y cambia de pestaña', async () => {
   await p.click('[aria-label="Mi avatar"]');
   await p.click('.pestana >> nth=4');
   await p.waitForSelector('.rejilla-tienda .elemento');
+  // Mascotas: una pestaña propia (🐾) con varias para adoptar, que acompañan al personaje.
+  await p.click('.pestana[aria-label="mascota"]');
+  await p.waitForSelector('.rejilla-tienda .elemento');
+  comprobar((await p.$$('.rejilla-tienda .elemento')).length >= 6, 'debería haber al menos 6 opciones de mascota (la primera, ninguna)');
   await p.click('[aria-label="Inicio"]');
 });
 
@@ -1418,6 +1528,18 @@ await paso('colorear mis personajes: dibujo de líneas con el original al lado, 
   const relleno = await pixel(450, 250);
   comprobar(relleno[3] === 255 && !(relleno[0] === 255 && relleno[1] === 255 && relleno[2] === 255), `el bote no rellenó: ${relleno}`);
   await p.click('[aria-label="Deshacer"]');
+  // Zoom para pintar zonas pequeñas: acercar agranda el dibujo dentro del visor y alejar lo deja como estaba.
+  await p.click('[aria-label="Acercar"]');
+  await p.waitForTimeout(150);
+  await p.click('[aria-label="Acercar"]');
+  await p.waitForTimeout(150);
+  const ancho = async () => (await (await p.$('.capa-color')).boundingBox()).width;
+  comprobar(Math.abs((await ancho()) - caja.width * 3) < 6, `con zoom el dibujo debería medir el triple (${await ancho()} frente a ${caja.width})`);
+  await p.click('[aria-label="Alejar"]');
+  await p.waitForTimeout(150);
+  await p.click('[aria-label="Alejar"]');
+  await p.waitForTimeout(150);
+  comprobar(Math.abs((await ancho()) - caja.width) < 6, 'al alejar el dibujo no vuelve a su tamaño');
   await p.click('[aria-label="Guardar en mi álbum"]');
   await p.waitForTimeout(500);
   await p.click('[aria-label="Volver"]');

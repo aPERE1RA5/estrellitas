@@ -77,7 +77,7 @@ content/comun.json               frases comunes (felicitaciones, «casi»…)
 games/indice.js                  interfaz común de los juegos y registro
 games/<juego>.js                 un juego (elegir, globos, contar, memoria, clasificar, trazar, laberinto,
                                  unir-puntos, palabras, colorear, construir, serie, sombras, ruta, ordenar, intruso, calcular,
-                                 silabas, lugar = hechos)
+                                 silabas, lugar, fabrica, escenas = hechos)
 core/                            lógica sin interfaz: db, progreso, repaso, planificador, audio,
                                  sonidos, ajustes, avatar, tienda, imagenes, copia, frases, contenido,
                                  dificultad (opciones adaptativas), tiempo (límite diario),
@@ -234,6 +234,13 @@ ilustraciones propias en SVG para sustituir a los emojis (la familia lo prefiere
 
 Descartado: canciones y rimas.
 
+## Dificultad (niveles 1 a 4)
+- Hay 4 niveles por asignatura (`NIVELES` en `core/dificultad.js`); el nivel N da `ctx.opciones = N+1` (2 a 5). El nivel 4 es un reto extra
+  «por si le va muy bien»; se abre ganando 2 veces en el nivel 3. Cada juego decide qué cambia con `opciones` (mapas por nivel con entrada 5).
+- Un juego puede declarar `itemsPara(opciones)` para fijar cuántos ítems tiene la sesión (la memoria en solitario usa 10/12/15/18 parejas; en casa juega con 15).
+- Memoria por turnos (Jugamos en familia): 15 parejas por defecto (opciones 8, 10, 12, 15).
+- Los cursos siguientes se añadirán el curso que viene, con los libros de su clase.
+
 ## Jugamos en familia (juegos de mesa, pedido por la familia)
 - **Cada juego lleva sus `reglas`** (lista de frases cortas en su módulo) y se muestran en «📖 Reglas del juego» al elegir jugadores, con botón 🔊 para escucharlas. Un juego nuevo debe traerlas (la prueba en navegador lo comprueba).
 - Zona del mapa (🎲, junto al taller) y botón en Familia. **Sin límite de tiempo** (la pantalla `.en-familia` no cuenta en el
@@ -243,6 +250,21 @@ Descartado: canciones y rimas.
   (avatar, foto de la familia con nombre, personaje, ficha de la app). Un juego nuevo: añádelo a `JUEGOS_MESA` y a la prueba en navegador.
 - **Mis imágenes por apartados**: cada uno dice «Se usa en: …». Personajes = `favoritos/`, fotos de la familia = `familia/` (con nombre en
   `estado.nombresImagenes`), dibujos = `dibujo/`, temas = `tema/`, cuadros = `dibujos/`. Una imagen nueva que se use en otro sitio: añádelo a su «Se usa en».
+
+## Notas del modo prueba ya resueltas (5 de diciembre)
+Siguiente nivel en el final de la sesión, pista = no sube de nivel (`ctx.marcarPista()` en todo juego con 💡), laberintos del nivel 3 más difíciles y con
+borrar camino, sombras con fotos sin recortar, zoom al colorear personajes, ver en grande en el álbum, tienda más cara con mascotas, escenas y lugar
+más difíciles en Nociones espaciales. Pendiente de aclarar con la familia: la nota 3 («categorías a elegir no se entienden bien»).
+
+## Sílabas para empezar a leer (asignatura `silabas-lectura`)
+Juego `fabrica` (consonante + vocal = sílaba), globos y elegir. Consonantes de partida: M P L S T N (la familia aún no sabe cuáles empiezan
+primero en su clase ni si dicen «eme» o «mmm»): **cuando lleguen los libros, reordenar/ampliar** (B, D, F, R, C/Q/G…) y no nombrar la consonante en voz,
+solo la sílaba. Ya hecho: unir y atrapar la sílaba. Pendiente: el tren de sílabas (explorar sin preguntas), misiones fuera de pantalla.
+
+## Letras y números con otro estilo (solo para MOSTRARLOS)
+La familia puede subir un estilo propio (p. ej. letras de colores con animales, números monstruo): Familia → Mis imágenes → 🔤 Letras y números
+(`letra/A`…`letra/Z`, `letra/0`…`letra/9`; el nombre del archivo dice cuál es). `ui/visual.js` (`texto`) los usa solo para mayúsculas/números
+de 1-2 caracteres cuando están todos los necesarios; si no, se ve el texto. No afecta a trazar ni a las palabras. Son de terceros: nunca al repositorio.
 
 ## Ilustraciones (sustituyen a los emojis)
 Los emojis del contenido se dibujan como SVG de `imagenes/emoji/` (`ui/ilustraciones.js`, automático). Si añades un emoji nuevo,

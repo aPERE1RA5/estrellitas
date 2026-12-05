@@ -9,12 +9,13 @@
 // Configuración en la asignatura: "sombras": { "decir": "Pon cada uno en su sombra." }
 import { el, boton, esperar, azar, barajar, animar } from '../ui/dom.js';
 import { crearVisual } from '../ui/visual.js';
+import { urlIlustracion, urlIlustracionApp, tieneTransparencia } from '../ui/ilustraciones.js';
 import { arrastrable, dentroDe } from '../ui/arrastrar.js';
 import { hayEfectos, mover } from '../ui/efectos.js';
 import { trocear } from './clasificar.js';
 
 const DECIR = 'Pon cada uno en su sombra.';
-const POR_RONDA = { 2: 3, 3: 4, 4: 5 };
+const POR_RONDA = { 2: 3, 3: 4, 4: 5, 5: 6 };
 const valida = (it) => it.sombra === true && !!it.emoji && !!it.decir;
 
 export default {
@@ -44,6 +45,13 @@ export default {
     const items = [...new Map(ctx.items.map((i) => [i.id, i])).values()].filter(valida);
     const porRonda = POR_RONDA[ctx.opciones] ?? 3;
     const resultados = [];
+    // Una foto sin recortar (fondo opaco) daría una sombra cuadrada: para la silueta se usa entonces el dibujo de la app.
+    const opacas = new Set();
+    await Promise.all(items.map(async (it) => {
+      const u = urlIlustracion(it.emoji);
+      if (u && u !== urlIlustracionApp(it.emoji) && !(await tieneTransparencia(u))) opacas.add(it.id);
+    }));
+    ctx.opacas = opacas;
     let desde = 0;
     for (const tam of items.length >= 2 ? trocear(items.length, porRonda) : []) {
       if (ctx.senal.aborted) break;
@@ -60,8 +68,12 @@ function ronda(ctx, grupo) {
   const { asignatura, contenedor, comun, senal } = ctx;
   const visual = (it) => crearVisual({ tipo: 'emoji', valor: it.emoji });
 
+  const silueta = (it) => {
+    const app = ctx.opacas?.has(it.id) ? urlIlustracionApp(it.emoji) : null;
+    return app ? el('span.visual', el('img', { src: app, alt: '', draggable: 'false' })) : visual(it);
+  };
   const sombras = barajar(grupo).map((item) => {
-    const nodo = el('div.sombra', el('div.silueta', visual(item)));
+    const nodo = el('div.sombra', el('div.silueta', silueta(item)));
     nodo.dataset.sombra = item.id; // lo usa la prueba automática
     return { item, nodo };
   });

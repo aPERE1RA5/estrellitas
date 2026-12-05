@@ -1,0 +1,572 @@
+{
+  "id": "silabas-lectura",
+  "titulo": "Sílabas",
+  "estado": "activa",
+  "icono": {
+    "tipo": "texto",
+    "valor": "MA"
+  },
+  "color": "#f48fb1",
+  "idioma": "es-ES",
+  "juegos": [
+    "fabrica",
+    "globos",
+    "elegir"
+  ],
+  "presentacion": "¡Vamos a juntar letras y formar sílabas!",
+  "fabrica": {
+    "decir": "Junta las letras para decir {decir}."
+  },
+  "elegir": {
+    "opciones": 3,
+    "modos": [
+      {
+        "id": "donde",
+        "decir": "¿Dónde dice {decir}?",
+        "opcion": "texto",
+        "explicar": "Aquí dice {decir}."
+      },
+      {
+        "id": "empieza",
+        "decir": "¿Con qué sílaba empieza {ejemplo.palabra}?",
+        "estimulo": "ejemplo.emoji",
+        "opcion": "texto",
+        "explicar": "{ejemplo.palabra} empieza por {decir}."
+      },
+      {
+        "id": "que-empieza",
+        "decir": "¿Qué empieza por {decir}?",
+        "estimulo": "texto",
+        "opcion": "ejemplo.emoji",
+        "explicar": "{ejemplo.palabra} empieza por {decir}."
+      }
+    ]
+  },
+  "globos": {
+    "modos": [
+      {
+        "id": "silaba",
+        "decir": "¡Revienta los globos donde dice {decir}!",
+        "globo": "texto"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "ma",
+      "texto": "MA",
+      "decir": "ma",
+      "consonante": "M",
+      "vocal": "A",
+      "ejemplos": [
+        {
+          "emoji": "✋",
+          "palabra": "mano"
+        },
+        {
+          "emoji": "🍎",
+          "palabra": "manzana"
+        },
+        {
+          "emoji": "🦋",
+          "palabra": "mariposa"
+        }
+      ]
+    },
+    {
+      "id": "me",
+      "texto": "ME",
+      "decir": "me",
+      "consonante": "M",
+      "vocal": "E",
+      "ejemplos": [
+        {
+          "emoji": "🍈",
+          "palabra": "melón"
+        },
+        {
+          "emoji": "🏅",
+          "palabra": "medalla"
+        }
+      ]
+    },
+    {
+      "id": "mi",
+      "texto": "MI",
+      "decir": "mi",
+      "consonante": "M",
+      "vocal": "I",
+      "ejemplos": [
+        {
+          "emoji": "🍯",
+          "palabra": "miel"
+        }
+      ]
+    },
+    {
+      "id": "mo",
+      "texto": "MO",
+      "decir": "mo",
+      "consonante": "M",
+      "vocal": "O",
+      "ejemplos": [
+        {
+          "emoji": "🐒",
+          "palabra": "mono"
+        },
+        {
+          "emoji": "🏍️",
+          "palabra": "moto"
+        },
+        {
+          "emoji": "🎒",
+          "palabra": "mochila"
+        }
+      ]
+    },
+    {
+      "id": "mu",
+      "texto": "MU",
+      "decir": "mu",
+      "consonante": "M",
+      "vocal": "U",
+      "ejemplos": [
+        {
+          "emoji": "🌍",
+          "palabra": "mundo"
+        },
+        {
+          "emoji": "🎶",
+          "palabra": "música"
+        }
+      ]
+    },
+    {
+      "id": "pa",
+      "texto": "PA",
+      "decir": "pa",
+      "consonante": "P",
+      "vocal": "A",
+      "ejemplos": [
+        {
+          "emoji": "🦆",
+          "palabra": "pato"
+        },
+        {
+          "emoji": "🍞",
+          "palabra": "pan"
+        }
+      ]
+    },
+    {
+      "id": "pe",
+      "texto": "PE",
+      "decir": "pe",
+      "consonante": "P",
+      "vocal": "E",
+      "ejemplos": [
+        {
+          "emoji": "🍐",
+          "palabra": "pera"
+        },
+        {
+          "emoji": "🐟",
+          "palabra": "pez"
+        },
+        {
+          "emoji": "⚽",
+          "palabra": "pelota"
+        }
+      ]
+    },
+    {
+      "id": "pi",
+      "texto": "PI",
+      "decir": "pi",
+      "consonante": "P",
+      "vocal": "I",
+      "ejemplos": [
+        {
+          "emoji": "🍍",
+          "palabra": "piña"
+        },
+        {
+          "emoji": "🦶",
+          "palabra": "pie"
+        },
+        {
+          "emoji": "🎹",
+          "palabra": "piano"
+        }
+      ]
+    },
+    {
+      "id": "po",
+      "texto": "PO",
+      "decir": "po",
+      "consonante": "P",
+      "vocal": "O",
+      "ejemplos": [
+        {
+          "emoji": "🐔",
+          "palabra": "pollo"
+        }
+      ]
+    },
+    {
+      "id": "pu",
+      "texto": "PU",
+      "decir": "pu",
+      "consonante": "P",
+      "vocal": "U",
+      "ejemplos": [
+        {
+          "emoji": "🐙",
+          "palabra": "pulpo"
+        },
+        {
+          "emoji": "🧩",
+          "palabra": "puzle"
+        }
+      ]
+    },
+    {
+      "id": "la",
+      "texto": "LA",
+      "decir": "la",
+      "consonante": "L",
+      "vocal": "A",
+      "ejemplos": [
+        {
+          "emoji": "✏️",
+          "palabra": "lápiz"
+        },
+        {
+          "emoji": "🎀",
+          "palabra": "lazo"
+        }
+      ]
+    },
+    {
+      "id": "le",
+      "texto": "LE",
+      "decir": "le",
+      "consonante": "L",
+      "vocal": "E",
+      "ejemplos": [
+        {
+          "emoji": "🦁",
+          "palabra": "león"
+        },
+        {
+          "emoji": "🥛",
+          "palabra": "leche"
+        }
+      ]
+    },
+    {
+      "id": "li",
+      "texto": "LI",
+      "decir": "li",
+      "consonante": "L",
+      "vocal": "I",
+      "ejemplos": [
+        {
+          "emoji": "🍋",
+          "palabra": "limón"
+        },
+        {
+          "emoji": "📖",
+          "palabra": "libro"
+        }
+      ]
+    },
+    {
+      "id": "lo",
+      "texto": "LO",
+      "decir": "lo",
+      "consonante": "L",
+      "vocal": "O",
+      "ejemplos": [
+        {
+          "emoji": "🦜",
+          "palabra": "loro"
+        },
+        {
+          "emoji": "🐺",
+          "palabra": "lobo"
+        }
+      ]
+    },
+    {
+      "id": "lu",
+      "texto": "LU",
+      "decir": "lu",
+      "consonante": "L",
+      "vocal": "U",
+      "ejemplos": [
+        {
+          "emoji": "🌙",
+          "palabra": "luna"
+        },
+        {
+          "emoji": "💡",
+          "palabra": "luz"
+        },
+        {
+          "emoji": "🔍",
+          "palabra": "lupa"
+        }
+      ]
+    },
+    {
+      "id": "sa",
+      "texto": "SA",
+      "decir": "sa",
+      "consonante": "S",
+      "vocal": "A",
+      "ejemplos": [
+        {
+          "emoji": "🧂",
+          "palabra": "sal"
+        },
+        {
+          "emoji": "🍉",
+          "palabra": "sandía"
+        }
+      ]
+    },
+    {
+      "id": "se",
+      "texto": "SE",
+      "decir": "se",
+      "consonante": "S",
+      "vocal": "E",
+      "ejemplos": [
+        {
+          "emoji": "🍄",
+          "palabra": "seta"
+        },
+        {
+          "emoji": "🚦",
+          "palabra": "semáforo"
+        }
+      ]
+    },
+    {
+      "id": "si",
+      "texto": "SI",
+      "decir": "si",
+      "consonante": "S",
+      "vocal": "I",
+      "ejemplos": [
+        {
+          "emoji": "🪑",
+          "palabra": "silla"
+        },
+        {
+          "emoji": "🧜‍♀️",
+          "palabra": "sirena"
+        }
+      ]
+    },
+    {
+      "id": "so",
+      "texto": "SO",
+      "decir": "so",
+      "consonante": "S",
+      "vocal": "O",
+      "ejemplos": [
+        {
+          "emoji": "☀️",
+          "palabra": "sol"
+        },
+        {
+          "emoji": "🍲",
+          "palabra": "sopa"
+        }
+      ]
+    },
+    {
+      "id": "su",
+      "texto": "SU",
+      "decir": "su",
+      "consonante": "S",
+      "vocal": "U",
+      "ejemplos": [
+        {
+          "emoji": "➕",
+          "palabra": "suma"
+        }
+      ]
+    },
+    {
+      "id": "ta",
+      "texto": "TA",
+      "decir": "ta",
+      "consonante": "T",
+      "vocal": "A",
+      "ejemplos": [
+        {
+          "emoji": "☕",
+          "palabra": "taza"
+        },
+        {
+          "emoji": "🎂",
+          "palabra": "tarta"
+        },
+        {
+          "emoji": "🥁",
+          "palabra": "tambor"
+        }
+      ]
+    },
+    {
+      "id": "te",
+      "texto": "TE",
+      "decir": "te",
+      "consonante": "T",
+      "vocal": "E",
+      "ejemplos": [
+        {
+          "emoji": "📞",
+          "palabra": "teléfono"
+        },
+        {
+          "emoji": "🍴",
+          "palabra": "tenedor"
+        }
+      ]
+    },
+    {
+      "id": "ti",
+      "texto": "TI",
+      "decir": "ti",
+      "consonante": "T",
+      "vocal": "I",
+      "ejemplos": [
+        {
+          "emoji": "🐯",
+          "palabra": "tigre"
+        },
+        {
+          "emoji": "✂️",
+          "palabra": "tijeras"
+        },
+        {
+          "emoji": "🦈",
+          "palabra": "tiburón"
+        }
+      ]
+    },
+    {
+      "id": "to",
+      "texto": "TO",
+      "decir": "to",
+      "consonante": "T",
+      "vocal": "O",
+      "ejemplos": [
+        {
+          "emoji": "🍅",
+          "palabra": "tomate"
+        },
+        {
+          "emoji": "🐂",
+          "palabra": "toro"
+        },
+        {
+          "emoji": "🐢",
+          "palabra": "tortuga"
+        }
+      ]
+    },
+    {
+      "id": "tu",
+      "texto": "TU",
+      "decir": "tu",
+      "consonante": "T",
+      "vocal": "U",
+      "ejemplos": [
+        {
+          "emoji": "🌷",
+          "palabra": "tulipán"
+        }
+      ]
+    },
+    {
+      "id": "na",
+      "texto": "NA",
+      "decir": "na",
+      "consonante": "N",
+      "vocal": "A",
+      "ejemplos": [
+        {
+          "emoji": "🍊",
+          "palabra": "naranja"
+        },
+        {
+          "emoji": "👃",
+          "palabra": "nariz"
+        }
+      ]
+    },
+    {
+      "id": "ne",
+      "texto": "NE",
+      "decir": "ne",
+      "consonante": "N",
+      "vocal": "E"
+    },
+    {
+      "id": "ni",
+      "texto": "NI",
+      "decir": "ni",
+      "consonante": "N",
+      "vocal": "I",
+      "ejemplos": [
+        {
+          "emoji": "🪺",
+          "palabra": "nido"
+        },
+        {
+          "emoji": "🧒",
+          "palabra": "niño"
+        }
+      ]
+    },
+    {
+      "id": "no",
+      "texto": "NO",
+      "decir": "no",
+      "consonante": "N",
+      "vocal": "O",
+      "ejemplos": [
+        {
+          "emoji": "🌃",
+          "palabra": "noche"
+        },
+        {
+          "emoji": "🎼",
+          "palabra": "nota"
+        }
+      ]
+    },
+    {
+      "id": "nu",
+      "texto": "NU",
+      "decir": "nu",
+      "consonante": "N",
+      "vocal": "U",
+      "ejemplos": [
+        {
+          "emoji": "☁️",
+          "palabra": "nube"
+        },
+        {
+          "emoji": "🌰",
+          "palabra": "nuez"
+        }
+      ]
+    }
+  ]
+}

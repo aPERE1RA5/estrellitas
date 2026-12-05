@@ -15,7 +15,7 @@ import { crearObra, crearPieza, crearBloque, columnaBajo, FORMAS_BLOQUE } from '
 import { trocear } from './clasificar.js';
 
 const COLORES_TORRE = ['#e53935', '#fdd835', '#1e88e5', '#43a047', '#fb8c00', '#ba68c8'];
-const ALTURA_MODELO = { 2: 3, 3: 4, 4: 5 };
+const ALTURA_MODELO = { 2: 3, 3: 4, 4: 5, 5: 6 };
 const FRASES = {
   torre: 'Construye una torre de {decir} bloques.',
   torreUno: 'Construye una torre de un bloque.',

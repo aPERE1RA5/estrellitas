@@ -65,9 +65,13 @@ una tablet. Es una PWA: se instala como una app y funciona sin conexión.
      quedan?» y «¿dónde hay más?». Con pasteles, fresas, galletas… Si falla dos veces, los dibujos se juntan, se quitan o se
      cuentan en voz alta, uno a uno. Empieza con totales de 3 y sube hasta 10 según cómo vaya.
    - **👏 Sílabas** (en Primeras palabras): se ve el dibujo, se dice la palabra y se palmea una vez por sílaba (👏) y ✅.
+   - **🧩 Fábrica de sílabas** (asignatura «Sílabas»): se dice una sílaba («pa») y se arrastra la consonante (o se toca la vocal) hasta la vocal que la completa. Al acertar, las letras se juntan, se dice la sílaba y «pa de pato». Una vocal equivocada no castiga: se dice la sílaba que sale («pe») y brilla la buena; al segundo fallo se juntan solas. Hay 6 consonantes (M P L S T N) con sus 5 vocales; la asignatura también tiene globos y elegir (¿con qué sílaba empieza el dibujo?).
      Si falla dos veces, la palabra se parte en bloques que se iluminan y se dicen uno a uno.
    - **📦 Lugar** (Nociones espaciales, ya activa): «Pon el gato encima de la caja»: arrastra el animal a encima, debajo, dentro,
      a la izquierda o a la derecha. Al segundo fallo, el animal va solo y se dice dónde está.
+   - **🖼️ Escenas** (Nociones espaciales): «Busca la imagen en la que el gato está encima de la caja»: se toca la escenita que cuadra
+     (encima, debajo, dentro, izquierda, derecha, cerca, lejos, delante, detrás). A más nivel, más escenas entre las que elegir.
+     El 📦 Lugar también sube de dificultad: en los niveles 3 y 4 se piden dos o tres cosas a la vez («pon el gato encima y el perro debajo»).
    - **✏️ Trazar** (Trazos y laberintos). Lleva a la princesa, el conejito o el hada por un camino punteado hasta su
      meta (castillo, zanahoria…), con el dedo o el **S Pen**: rectas, curvas, zigzag, olas, bucles, círculo, espiral,
      escalera, almenas, corona, corazón, estrella y cruces. Es prelectoescritura: cuando lleguen las fotos de su clase,
@@ -91,7 +95,7 @@ una tablet. Es una PWA: se instala como una app y funciona sin conexión.
      si le cuesta, una menos (mínimo 2). Nunca se adelantan contenidos de otros cursos.
    - **Confusiones**: si suele confundir dos cosas (el 6 y el 9, la M y la N), se ponen juntas
      como opciones para que aprenda a distinguirlas.
-4. Tocando su avatar entra en la tienda, donde gasta las estrellas en peinados, ropa, lazo, gafas, sombrero o corona.
+4. Tocando su avatar entra en la tienda, donde gasta las estrellas en peinados, ropa, lazo, gafas, sombrero o corona. Los precios son el doble que al principio (`FACTOR_PRECIO` en `core/avatar.js`), hay 24 complementos, más ropa y colores de pelo, y se pueden **adoptar mascotas** (pájaro, hámster, perro, gato, conejo, tortuga) que acompañan al personaje. El avatar se dibuja con contornos y ojos con brillo (estilo cartoon).
    **Al terminar cada sesión** se ve el premio al que se acerca, puesto en su personaje y con una fila de estrellas
    (llenas = las que tiene). Cuando ya le alcanza, aparece un 🎁 que la lleva a la tienda con el premio ya puesto,
    listo para desbloquear.
@@ -136,17 +140,18 @@ Para un tema nuevo: su entrada en `TEMAS` (`core/temporadas.js`) y en `APARIENCI
   orejas de gato, diadema, antifaz, Papá Noel, bruja, tiara, alas…). Los precios son 3 veces mayores: las estrellas se ganaban demasiado rápido.
 - **Mis personajes**: los favoritos se ganan como pegatinas (uno cada vez que una sesión da pegatinas) y se ven en el álbum; los que faltan, en silueta.
 - **Rótulos** con el nombre de cada asignatura en el mapa y de cada juego (con una frase de para qué sirve) al elegir juego.
-- **Final de sesión**: nivel de la asignatura (1 a 3, con aviso al subir), estrellitas de lo dominado y botón ➡️ para pasar al siguiente juego.
+- **Final de sesión**: nivel de la asignatura (1 a 4, con aviso al subir), estrellitas de lo dominado y botón ➡️ para pasar al siguiente juego.
 - **Sumas y restas**: la explicación con los dibujos sale ya tras el primer fallo, hay un 💡 de ayuda a demanda y se pueden contar los dibujos tocándolos.
 - **Colorear libre**: lápiz (dedo o S Pen) que pinta dentro de cada zona, goma, grosores, deshacer y el bote de pintura.
+- **Memoria de parejas**: 10 parejas en el nivel 1, 12, 15 y 18 en el 4 (en casa juega con 15). En «Jugamos en familia», de 8 a 15 parejas (15 por defecto).
 - **Laberintos** de hasta 14×10 (solución de más de 70 casillas); desde el nivel 3 solo salen los grandes.
 - **Formar palabras**: en el nivel bajo cada hueco enseña su letra tenue (como calcar), en el medio la primera; el 💡 da pista cuando se quiera y tras el primer fallo se guía.
 
 ## Niveles con candado, memoria con imágenes y personajes ganados
-- **Niveles (1 a 3) por asignatura**, visibles al elegir juego. Se empieza en el 1; con **2 victorias** (una sesión con 7 de cada 10 a la primera) en el nivel
+- **Niveles (1 a 4) por asignatura**, visibles al elegir juego. Se empieza en el 1; con **2 victorias** (una sesión con 7 de cada 10 a la primera) en el nivel
   más alto abierto se **abre el siguiente** y la próxima vez se juega con él, más difícil. Los cerrados llevan 🔒 y avisan «gana el nivel anterior». Se puede
-  volver a un nivel más fácil. En Familia → Ajustes, **«Dificultad máxima (según la edad)»** limita el nivel más alto (3 está previsto para 4-5 años).
-  Un nivel N usa N + 1 opciones (`core/dificultad.js`); lo que ya tuviera guardado pasa al nivel equivalente.
+  volver a un nivel más fácil. En Familia → Ajustes, **«Dificultad máxima (según la edad)»** limita el nivel más alto (3 está previsto para 4-5 años; el **4 es un reto extra** por si le va muy bien: más opciones, palabras y laberintos más largos, caminos más estrechos…).
+  Un nivel N da a los juegos una dificultad N + 1, de 2 a 5 (`core/dificultad.js`; cada juego decide qué cambia); lo que ya tuviera guardado pasa al nivel equivalente.
 - **Memoria**: en números, letras y colores se elige primero entre su modo de siempre y **🖼️ Imágenes** (parejas de imágenes iguales, con dibujos de la app y las
   **fotos de la familia** de Favoritos).
 - **Colorear mis personajes** solo deja colorear los personajes **ganados jugando** (los de «Mis personajes» del álbum); los demás se ven en silueta.
@@ -212,6 +217,9 @@ En Familia → **Mis imágenes** cada apartado dice **para qué se usa** lo que 
   memoria con imágenes, contar y sellos al pintar. Se les puede poner nombre (✏️).
 - **👪 Fotos de la familia**: fichas de cada jugador en Jugamos en familia, **con su nombre** («le toca a papá»),
   memoria por turnos y con imágenes, puzle en equipo y dominó con vuestras fotos.
+- **🔤 Letras y números (otro estilo)**: una imagen por letra (`A.png` … `Z.png`) y número (`0.png` … `9.png`) para cuando se
+  **muestran** en los juegos (preguntas, opciones, bingo…); no cambia cómo se escribe ni se traza. Solo mayúsculas y números de una o
+  dos cifras; si falta alguna, se ve la letra normal. Se suben todas a la vez con «Añadir varias letras y números».
 - **📷 Fotos para los dibujos de la app**: cambia cualquier dibujo por una **foto vuestra** (un juguete, una fruta, un animal…) y
   sale en **todos** los juegos donde aparece. Para poner muchas de golpe, nombra cada foto como el dibujo
   (`gato.jpg`, `fresa.jpg`, `La corona.png`; da igual el artículo, las tildes o las mayúsculas) y elígelas todas con
@@ -465,6 +473,7 @@ Cada asignatura lista sus juegos en `"juegos"`; `node tools/comprobar.mjs` avisa
 **Juegos «calcular», «sílabas», «lugar», «ordenar» e «intruso»**:
 - calcular: ítems `{ "calculo": { "op": "+", "a": 2, "b": 1 } }` (`+` sumar, `-` restar, `=` ¿dónde hay más?) y `"calcular": { "objetos": [...] }`.
 - sílabas: cada ítem de `palabras.json` lleva `"silabas": ["ga","to"]` (`tools/pruebas.mjs` comprueba que juntas forman la palabra).
+- fábrica: cada ítem de `silabas-lectura.json` es una sílaba `{ "id": "pa", "texto": "PA", "decir": "pa", "consonante": "P", "vocal": "A", "ejemplos": [{ "emoji": "🦆", "palabra": "pato" }] }` (los ejemplos deben empezar por la sílaba; `tools/pruebas.mjs` lo comprueba). Para otra consonante, añade sus 5 vocales. Opcional: `"fabrica": { "decir": "Junta las letras para decir {decir}." }`.
 - lugar: ítems `{ "lugar": { "zona": "arriba", "frase": "encima de" } }` y `"lugar": { "ancla": "📦", "animales": [...] }`.
 - ordenar: ítems `{ "ordenar": { "n": 3, "sentido": "menor" } }` y `"ordenar": { "objetos": [...] }`.
 - intruso: ítems `{ "intruso": true }` y `"intruso": { "grupos": [ { "id", "todos", "este", "elementos": [...] } ] }`.
@@ -627,3 +636,14 @@ animaciones; antes: crear su personaje al empezar, canjear premio al terminar, j
 límite de tiempo diario, ayudas progresivas, dificultad adaptativa,
 repaso de confusiones, abecedario completo, números hasta el 20 con marcos de diez,
 selector de voz y aviso de copia de seguridad.
+
+
+## Cambios tras las notas del modo prueba (5 de diciembre)
+- **Siguiente nivel**: al ganar una sesión con un nivel superior ya abierto, el botón ➡️ del final lleva al **mismo juego en el nivel siguiente** (con su número);
+  si no, sigue ofreciendo el siguiente juego.
+- **Pedir pista (💡) no cuenta como victoria**: no se sube de nivel con ayuda (los juegos llaman a `ctx.marcarPista()`; lo hacen palabras, sílabas con la fábrica y calcular).
+- **Laberintos**: el nivel 3 usa laberintos más grandes y con más cruces y callejones sin salida (`RAMAS_POR_NIVEL`); botones ↩️ (borrar hasta el último cruce) y 🔄 (empezar de nuevo).
+  La **ruta** de flechas tiene 🗑️ para borrar todo el camino.
+- **Sombras**: si la foto propia de un dibujo no está recortada (fondo opaco), la sombra usa el dibujo de la app (si no, saldría un cuadrado).
+- **Colorear mis personajes**: 🔍/🔎 acercan y alejan y ✋ mueve el dibujo. **Álbum**: tocar una pegatina, personaje o cuadro lo ve en grande.
+- **Clasificar**: tocar el nombre de una caja lo dice en voz alta.

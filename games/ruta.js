@@ -13,7 +13,7 @@ import { crearVisual } from '../ui/visual.js';
 
 const DECIR = 'Lleva a la princesa hasta el castillo.';
 const DIRS = { A: [0, -1, '⬆️', 'Arriba'], B: [0, 1, '⬇️', 'Abajo'], I: [-1, 0, '⬅️', 'Izquierda'], D: [1, 0, '➡️', 'Derecha'] };
-const MAX_PASOS_POR_NIVEL = { 2: 4, 3: 6, 4: 99 };
+const MAX_PASOS_POR_NIVEL = { 2: 4, 3: 6, 4: 99, 5: 99 };
 const MS_PASO = 380;
 
 const mismo = (a, b) => a[0] === b[0] && a[1] === b[1];
@@ -147,6 +147,12 @@ function ronda(ctx, item) {
     ctx.sonar('toque');
     pintarPrograma();
   }, { clase: 'herramienta-ruta', etiqueta: 'Quitar la última flecha' });
+  const borrarTodo = boton('🗑️', () => {
+    if (ocupado || !programa.length) return;
+    programa.length = 0;
+    ctx.sonar('toque');
+    pintarPrograma();
+  }, { clase: 'herramienta-ruta', etiqueta: 'Borrar todo el camino' });
   const ir = boton('▶️', () => correr(), { clase: 'ir-ruta verde', etiqueta: 'Ir' });
 
   const frase = cfg.decir || DECIR;
@@ -155,7 +161,7 @@ function ronda(ctx, item) {
     el('div.enunciado', boton('🔊', hablar, { clase: 'altavoz', etiqueta: 'Repetir' })),
     el('div.zona-ruta', tablero),
     fila,
-    el('div.mandos-ruta', ...flechas, quitar, ir));
+    el('div.mandos-ruta', ...flechas, quitar, borrarTodo, ir));
   pantalla.dataset.frase = frase; // para las notas del modo prueba
   pantalla.dataset.solucion = solucion; // lo usa la prueba automática
   pantalla.dataset.mapa = item.id;

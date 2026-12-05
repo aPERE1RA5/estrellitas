@@ -2,10 +2,22 @@
 // Una página por tema (el reino, los animales, la cocina, el salón de belleza) y «Mis cuadros».
 // Lo que aún no tiene se ve como una silueta: nunca como algo perdido o bloqueado.
 import { el, boton, animar } from './dom.js';
+import { crearVisual } from './visual.js';
 import { PAGINAS, coleccion, personajesGanados } from '../core/coleccion.js';
 import { clavesCuadros, clavesFavoritos, urlImagen } from '../core/imagenes.js';
 import { decir } from '../core/audio.js';
 import { sonar } from '../core/sonidos.js';
+
+/** Ver una pegatina, personaje o cuadro en grande: se cierra tocando en cualquier sitio. */
+function ampliar(contenido, nombre) {
+  const cierre = () => capa.remove();
+  const capa = el('div.ampliado-album', { role: 'dialog', 'aria-label': nombre || 'Imagen ampliada' },
+    el('div.ampliado-marco', contenido),
+    boton('✖️', cierre, { clase: 'redondo grande', etiqueta: 'Cerrar' }));
+  capa.addEventListener('click', cierre);
+  document.body.append(capa);
+  animar(capa.firstChild, 'salta');
+}
 
 export async function pantallaAlbum(raiz, { comun, volver, pagina: inicial }) {
   const estadoColeccion = await coleccion();
@@ -39,14 +51,18 @@ export async function pantallaAlbum(raiz, { comun, volver, pagina: inicial }) {
           const tiene = ganados.has(k);
           const t = el(`div.personaje-album${tiene ? '' : '.vacia'}.rebota`, { style: { '--i': i } }, el('img', { src: urlImagen(k), alt: '' }));
           if (tiene) t.dataset.personaje = k; // lo usa la prueba automática
-          t.addEventListener('click', () => { if (tiene) { sonar('estrella'); animar(t, 'salta'); } else { animar(t, 'ladea'); decir(comun.albumFalta); } });
+          t.addEventListener('click', () => { if (tiene) { sonar('estrella'); ampliar(el('img', { src: urlImagen(k), alt: '' })); } else { animar(t, 'ladea'); decir(comun.albumFalta); } });
           return t;
         })));
       return;
     }
     if (actual.id === 'cuadros') {
       hoja.replaceChildren(el('div.rejilla-album.cuadros',
-        ...cuadros.map((k, i) => el('div.cuadro.rebota', { style: { '--i': i } }, el('img', { src: urlImagen(k), alt: '' })))));
+        ...cuadros.map((k, i) => {
+          const c = el('div.cuadro.rebota', { style: { '--i': i } }, el('img', { src: urlImagen(k), alt: '' }));
+          c.addEventListener('click', () => { sonar('estrella'); ampliar(el('img', { src: urlImagen(k), alt: '' })); });
+          return c;
+        })));
       return;
     }
     hoja.replaceChildren(el('div.rejilla-album',
@@ -61,7 +77,7 @@ export async function pantallaAlbum(raiz, { comun, volver, pagina: inicial }) {
         }
         const b = boton(x.emoji, () => {
           sonar('estrella');
-          animar(b, 'salta');
+          ampliar(crearVisual({ tipo: 'emoji', valor: x.emoji }), x.nombre);
           decir(x.nombre);
         }, { clase: 'pegatina rebota', etiqueta: x.nombre });
         b.style.setProperty('--i', i);

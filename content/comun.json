@@ -124,5 +124,9 @@
   "carreraIntro": "Tira el dado y busca el camino hasta el tesoro del centro.",
   "carreraMueve": "Puedes andar {n}. Toca una casilla que brilla.",
   "puzleIntro": "Por turnos, lleva cada pieza a su sitio.",
-  "puzleCasi": "Casi. Prueba en otro sitio."
+  "puzleCasi": "Casi. Prueba en otro sitio.",
+  "fabricaCasi": [
+    "Esa vocal no. Mira cuál falta.",
+    "¡Casi! Prueba con otra vocal."
+  ]
 }

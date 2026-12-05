@@ -1229,3 +1229,7 @@ div.hueco { border-radius: var(--radio); box-shadow: var(--sombra); }
 @keyframes j-va-y-viene { 0%, 100% { translate: -8px 0; } 50% { translate: 10px 0; } }
 @keyframes j-cabecea { 0%, 70%, 100% { rotate: 0deg; } 80% { rotate: -14deg; } 90% { rotate: 12deg; } }
 @keyframes j-late { 0%, 100% { scale: 1; } 40% { scale: 1.15; } }
+
+/* Punto discreto en el botón de Familia cuando toca hacer una copia de seguridad */
+.punto-aviso { position: absolute; top: 6px; right: 6px; width: 16px; height: 16px; border-radius: 50%; background: #ff9800; border: 3px solid #fff; }
+.avatar-boton, .derecha .redondo { position: relative; }

@@ -65,7 +65,7 @@ function caminoSuave(p) {
 
 
 export async function pantallaInicio(raiz, {
-  asignaturas, resumenes = [], bloqueadas = [], abrirAsignatura, abrirRepaso, abrirAvatar, abrirFamilia, abrirAlbum, abrirTaller, abrirMesa,
+  asignaturas, resumenes = [], bloqueadas = [], abrirAsignatura, abrirRepaso, abrirAvatar, abrirFamilia, abrirAlbum, abrirTaller, abrirMesa, copiaPendiente = false,
 }) {
   const [n, avatar, col] = await Promise.all([estrellas(), avatarGuardado(), coleccion()]);
   const sugerida = lugarSugerido(resumenes, bloqueadas);
@@ -203,7 +203,7 @@ export async function pantallaInicio(raiz, {
     el('header.barra',
       boton(el('span.avatar-mini', { html: dibujarAvatar(avatar) }), abrirAvatar, { clase: 'redondo avatar-boton', etiqueta: 'Mi avatar' }),
       el('div.centro-barra', rincon, el('span.contador-estrellas', {}, '⭐ ', el('b', {}, String(n)))),
-      el('div.derecha', album, boton('👪', abrirFamilia, { clase: 'redondo discreto', etiqueta: 'Familia (adultos)' }))),
+      el('div.derecha', album, boton(['👪', copiaPendiente ? el('span.punto-aviso', { 'aria-hidden': 'true' }) : null], abrirFamilia, { clase: 'redondo discreto', etiqueta: 'Familia (adultos)' }))),
     mapa));
   colocar();
   const vigia = new ResizeObserver(() => colocar());

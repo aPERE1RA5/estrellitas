@@ -701,3 +701,13 @@ Siguiente paso posible (sin aprobar): escenario completo sin camino.
 - `tools/generar-ilustraciones.mjs` ejecuta solo el optimizador SVGO al terminar (si encuentra `--modulos`).
 - Las pruebas en navegador marcan `localStorage['estrellitas-rapido']` y `esperar()` acorta a la mitad las pausas de la app (nunca en la tablet de la niña): 277 s → 231 s.
 - Familia → «📤 Enviar copia» abre el menú Compartir de la tablet (correo, nube…) con la copia; si no hay soporte, la descarga.
+
+## Seguridad del progreso (cómo funciona)
+- **Dónde vive cada cosa**: el programa está en GitHub (se actualiza al fusionar a `main`); los datos de la niña, los ajustes y las imágenes, solo en la tablet
+  (IndexedDB). Actualizar la app nunca toca los datos.
+- **Ids protegidos**: `tools/ids-protegidos.json` guarda todos los `asignatura/item` publicados. `node tools/comprobar.mjs` (y por tanto `npm run todo` y la
+  integración continua) falla si alguno desaparece o cambia de nombre. Al añadir ítems o asignaturas nuevos, ejecuta `node tools/comprobar.mjs --fijar-ids`
+  y sube el archivo (solo añade, nunca quita).
+- **Copia fuera de la tablet**: Familia → «📤 Enviar copia» (menú Compartir) o «Exportar copia». Aviso dentro de Familia a los 7 días y un punto naranja
+  discreto en el botón 👪 del mapa mientras toque hacerla (si hay progreso o imágenes). Antes de cambios grandes, exportar una copia.
+- Lo único que borra todo: borrar los datos del sitio en Chrome o desinstalar la app; solo una copia exportada lo cubre.

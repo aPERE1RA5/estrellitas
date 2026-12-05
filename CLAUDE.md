@@ -62,6 +62,8 @@ Léela entera antes de cambiar nada. Está pensada para que cualquier sesión de
   - Los ids de asignatura son **únicos en todos los cursos** (`tools/comprobar.mjs` lo verifica).
   - Las claves de las imágenes propias salen de `asignatura/item/palabra-del-ejemplo`: cambiar la
     `palabra` de un ejemplo hace que su dibujo propio deje de usarse.
+- **Ids protegidos**: `tools/ids-protegidos.json` lista los `asignatura/item` ya publicados y `tools/comprobar.mjs` falla si falta alguno.
+  Tras añadir ítems o asignaturas, ejecuta `node tools/comprobar.mjs --fijar-ids` y súbelo. Nunca lo edites a mano para quitar ids.
 - **Cambios en la base de datos** (`core/db.js`): solo añadir almacenes o campos, subiendo `VERSION_BD`
   y creándolos en `onupgradeneeded` sin borrar nada. Si cambia el formato de la copia de seguridad,
   sube `VERSION` en `core/copia.js` y **sigue aceptando las copias antiguas**.

@@ -239,6 +239,8 @@ await paso('mapa vivo: farolillos de progreso, decorados que hacen una gracia y 
     comprobar(await deco.evaluate((d) => [...d.classList].some((c) => c.startsWith('gracia-'))), 'tocar un decorado debería hacer una gracia');
     comprobar(!(await p.$('.elegir-juego')), 'tocar un decorado no abre nada');
   }
+  // Aviso discreto de copia de seguridad en el botón de Familia (hay progreso y nunca se ha exportado una copia).
+  comprobar(await p.$('[aria-label="Familia (adultos)"] .punto-aviso'), 'el botón de Familia debería avisar cuando falta una copia');
   comprobar((await p.$$('.lugar .juguete')).length >= 3, 'los lugares más usados deberían tener su objeto con personalidad');
   comprobar(await p.$eval('.lugar .juguete', (j) => getComputedStyle(j).pointerEvents) === 'none', 'el juguete no debe quitar toques al lugar');
   // En vertical, el nombre de cada lugar va al lado de la isla (no debajo, donde lo tapaba el siguiente).

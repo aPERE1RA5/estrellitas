@@ -29,8 +29,10 @@ jobs:
         run: node tools/comprobar.mjs
       - name: Pruebas
         run: node tools/pruebas.mjs
-      - name: Preparar carpeta de publicación
-        run: node tools/preparar-publicacion.mjs _site
+      - name: Preparar carpeta de publicación (minificada)
+        run: |
+          npm install --no-save csso@5.0.5 terser@5.31.0
+          node tools/preparar-publicacion.mjs _site
       - name: Instalar navegador de pruebas
         run: |
           npm install --no-save playwright@1.63.0

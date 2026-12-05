@@ -5,7 +5,8 @@
 // y borra la anterior. En local (sin publicar) solo hay caché "sobre la marcha".
 
 const VERSION = 'dev';
-const ARCHIVOS = []; // se rellena al publicar
+const ARCHIVOS = []; // se rellena al publicar: lo imprescindible, se guarda al instalar
+const DIFERIDOS = []; // se rellena al publicar: ilustraciones, se guardan en segundo plano (mensaje «precalentar»)
 const CACHE = `estrellitas-${VERSION}`;
 
 self.addEventListener('install', (evento) => {
@@ -33,6 +34,19 @@ self.addEventListener('activate', (evento) => {
       if (nombre.startsWith('estrellitas-') && nombre !== CACHE) await caches.delete(nombre);
     }
     await self.clients.claim();
+  })());
+});
+
+// La app avisa cuando ya está cargada: entonces se guardan, poco a poco, las ilustraciones que aún no están (sin frenar nada).
+self.addEventListener('message', (evento) => {
+  if (evento.data !== 'precalentar') return;
+  evento.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    const faltan = [];
+    for (const f of DIFERIDOS) if (!(await cache.match(f))) faltan.push(f);
+    for (let i = 0; i < faltan.length; i += 12) {
+      await Promise.all(faltan.slice(i, i + 12).map((f) => cache.add(f).catch(() => {})));
+    }
   })());
 });
 

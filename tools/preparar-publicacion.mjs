@@ -17,18 +17,52 @@ for (const f of archivos) {
   await cp(path.join(RAIZ, f), path.join(destino, f));
 }
 
+// Minificar CSS y JS de lo publicado (la app sigue siendo código legible en el repositorio). Usa csso y terser si están instalados
+// (en CI: npm install --no-save csso terser; en local, MODULOS_TOOLS=<carpeta>/node_modules); si no, publica sin minificar.
+async function minificar() {
+  const { createRequire } = await import('node:module');
+  const base = process.env.MODULOS_TOOLS ? path.resolve(process.env.MODULOS_TOOLS) : path.join(RAIZ, 'node_modules');
+  const requerir = createRequire(path.join(path.dirname(base), 'x.js'));
+  let csso;
+  let terser;
+  try { csso = requerir('csso'); terser = requerir('terser'); } catch {
+    console.log('ℹ csso y terser no están instalados: se publica sin minificar.');
+    return;
+  }
+  let antes = 0;
+  let despues = 0;
+  for (const f of archivos) {
+    if (f === 'sw.js' || !/\.(css|js)$/.test(f)) continue;
+    const ruta = path.join(destino, f);
+    const original = await readFile(ruta, 'utf8');
+    const min = f.endsWith('.css')
+      ? csso.minify(original).css
+      : (await terser.minify(original, { module: true, compress: { passes: 2 }, mangle: true, format: { comments: false } })).code;
+    if (!min) throw new Error(`No se pudo minificar ${f}`);
+    antes += original.length;
+    despues += min.length;
+    await writeFile(ruta, min);
+  }
+  console.log(`✔ CSS y JS minificados: ${(antes / 1024).toFixed(0)} KB → ${(despues / 1024).toFixed(0)} KB`);
+}
+await minificar();
+
 const audios = await grabaciones();
 await mkdir(path.join(destino, 'audio'), { recursive: true });
 for (const id of audios) await cp(path.join(RAIZ, 'audio', `${id}.mp3`), path.join(destino, 'audio', `${id}.mp3`));
 await writeFile(path.join(destino, 'audio', 'indice.json'), JSON.stringify({ archivos: audios }) + '\n');
 
 const version = (process.env.GITHUB_SHA || '').slice(0, 8) || new Date().toISOString().replace(/\D/g, '').slice(0, 14);
-const enCache = [...archivos.filter((f) => f !== 'sw.js'), 'version.json'];
+// Lo imprescindible se guarda al instalar; las ilustraciones (3 MB) se guardan después, en segundo plano, para que la primera carga sea rápida.
+const esDiferido = (f) => f.startsWith('imagenes/emoji/');
+const enCache = [...archivos.filter((f) => f !== 'sw.js' && !esDiferido(f)), 'version.json'];
+const diferidos = archivos.filter(esDiferido);
 const rutaSW = path.join(destino, 'sw.js');
 let sw = await readFile(rutaSW, 'utf8');
 sw = sw
   .replace(/const VERSION = '[^']*';/, `const VERSION = '${version}';`)
-  .replace(/const ARCHIVOS = \[\];/, `const ARCHIVOS = ${JSON.stringify(enCache, null, 2)};`);
+  .replace(/const ARCHIVOS = \[\];/, `const ARCHIVOS = ${JSON.stringify(enCache, null, 2)};`)
+  .replace(/const DIFERIDOS = \[\];/, `const DIFERIDOS = ${JSON.stringify(diferidos)};`);
 if (!sw.includes(version)) throw new Error('No se pudo escribir la versión en sw.js');
 await writeFile(rutaSW, sw);
 // La versión también se puede consultar desde la app (se ve en las notas del modo prueba).

@@ -66,20 +66,31 @@
 /* ---------- Escaleras y toboganes ---------- */
 .marco-escaleras { flex: 1; min-height: 0; height: 100%; display: flex; align-items: center; justify-content: center; padding-bottom: 7%; max-width: 100%; }
 .tablero-escaleras { position: relative; display: grid; grid-template-columns: repeat(var(--cols), 1fr); grid-template-rows: repeat(var(--filas), 1fr);
-  aspect-ratio: 6 / 5; height: 100%; max-width: 100%; max-height: 100%; border-radius: 24px; overflow: visible; background: #fff; box-shadow: var(--sombra); }
+  aspect-ratio: var(--cols) / var(--filas); height: 100%; max-width: 100%; max-height: 100%; border-radius: 24px; overflow: visible; background: #fff; box-shadow: var(--sombra); }
 @media (orientation: portrait) { .tablero-escaleras { width: 100%; height: auto; } .marco-escaleras { height: auto; width: 100%; flex: 0 1 auto; } }
 .casilla-escaleras { position: relative; display: flex; align-items: flex-start; justify-content: flex-start; padding: 4px 8px; background: #e3f2fd; border: 2px solid #fff; }
 .casilla-escaleras.par { background: #fce4ec; }
 .numero-casilla { font-size: clamp(16px, 3vmin, 28px); font-weight: 800; color: #6c5ce7aa; }
 .meta-castillo { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: clamp(36px, 8vmin, 72px); }
+.casilla-escaleras.especial { cursor: pointer; }
+.casilla-escaleras.tipo-otra, .casilla-escaleras.tipo-avanza, .casilla-escaleras.tipo-oca, .casilla-escaleras.tipo-puente, .casilla-escaleras.tipo-dados { background: #fff8c4; }
+.casilla-escaleras.tipo-retrocede, .casilla-escaleras.tipo-pierde, .casilla-escaleras.tipo-posada, .casilla-escaleras.tipo-pozo, .casilla-escaleras.tipo-carcel,
+.casilla-escaleras.tipo-laberinto, .casilla-escaleras.tipo-dragon { background: #e1d8f7; }
+.icono-casilla { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: clamp(18px, 5vmin, 44px); pointer-events: none; }
+.juego-oca .numero-casilla { font-size: clamp(11px, 2.2vmin, 20px); }
+.juego-oca .casilla-escaleras { padding: 2px 4px; }
+.juego-oca .meta-castillo { font-size: clamp(24px, 6vmin, 52px); }
 .capa-saltos { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
 .escalera line { stroke: #a1887f; stroke-width: 1.1; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.escalera line { stroke-width: 7; }
+.escalera line { stroke-width: 6; }
+.escalera, .tobogan, .tobogan-borde { opacity: 0.8; }
+.numero-casilla, .icono-casilla, .meta-castillo { z-index: 1; }
 .escalera .peldano { stroke-width: 5; }
 .tobogan, .tobogan-borde { fill: none; stroke-linecap: round; vector-effect: non-scaling-stroke; }
-.tobogan-borde { stroke: #ffffff; stroke-width: 22; }
-.tobogan { stroke: #ffb74d; stroke-width: 14; stroke-dasharray: 18 10; }
+.tobogan-borde { stroke: #ffffff; stroke-width: 18; }
+.tobogan { stroke: #ffb74d; stroke-width: 11; stroke-dasharray: 18 10; }
 .juego-escaleras .ficha-tablero { --lado: 9%; }
+.juego-oca .ficha-tablero { --lado: 7%; }
 
 /* ---------- Tres en raya ---------- */
 .tablero-tres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: min(80vmin, 100%); aspect-ratio: 1; max-height: 100%; }

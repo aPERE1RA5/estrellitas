@@ -110,6 +110,15 @@ npm run todo     # comprobar contenido + pruebas + prueba en navegador real
 - Mira capturas de pantalla de lo que cambies (tablet 1180×820 y 820×1180).
 - Actualiza el README (formato del contenido y lista **Pendiente**).
 - Commits pequeños y claros, en español.
+- **Rendimiento**: lo que se use poco y pese (pantallas de adultos, juegos de mesa) va con `import()` bajo demanda (`cargar` en `app.js`); los archivos nuevos grandes
+  (ilustraciones) van en `DIFERIDOS` del service worker, no en la instalación. Las animaciones por JS/CSS deben probarse con `prefers-reduced-motion` (la regla global
+  pone `transition-duration: 0.01ms`, que retrasa un fotograma los cambios de `transform`: usa `transition: none` si el cambio debe ser inmediato).
+- **Revisión crítica de toda la app (obligatoria tras cada implementación)**: cuando termines un cambio, antes de dar el resumen, analiza la app
+  en su conjunto (no solo lo que tocaste), **critica sus puntos débiles con franqueza** y **recomienda mejoras concretas** en: eficiencia y
+  rapidez (carga, peso de archivos, memoria y fluidez en una tablet modesta), formato visual (claridad para quien no sabe leer, consistencia,
+  tamaños, vertical/horizontal), pedagogía y seguridad del progreso. Basa la crítica en datos que midas (tamaños, tiempos, capturas, código),
+  ordena las recomendaciones por impacto/esfuerzo, ofrece 3-5 como siguientes pasos y no las implementes sin que la familia lo apruebe.
+  Resume el análisis a la familia en español, en pocas líneas, y apunta lo aprobado en la lista **Pendiente** del README.
 
 ## Recetas
 
@@ -175,8 +184,8 @@ Decidido por la familia (pendiente de hacer):
 - **Colección** (aprobada): álbum de animales, objetos y personajes **originales** que se consiguen
   al dominar temas o al practicar. Se mantiene el avatar con estrellas.
 - **Mapa de aventura** (aprobado): asignaturas como lugares, temas como paradas que se iluminan al
-  dominarlos y donde viven los elementos de la colección. **Condición de la familia: nunca limita la
-  elección.** Todo se puede tocar en cualquier momento (las «nubes» de lo no explorado se abren al tocarlas,
+  dominarlos y donde viven los elementos de la colección. **Condición de la familia: no limita la
+  elección** (excepción pedida después por la familia: Sílabas y Palabras se cierran 🔒 hasta ganar Vocales y Letras, y Sumas hasta ganar Números; campo `requiere`, ajuste `bloqueos`). Todo se puede tocar en cualquier momento (las «nubes» de lo no explorado se abren al tocarlas,
   no hay que desbloquear nada en orden) y el camino solo *sugiere* qué toca.
 
 ## Resultado de las primeras pruebas en la tablet (modo prueba, versión publicada 197014c)
@@ -255,6 +264,16 @@ Descartado: canciones y rimas.
 Siguiente nivel en el final de la sesión, pista = no sube de nivel (`ctx.marcarPista()` en todo juego con 💡), laberintos del nivel 3 más difíciles y con
 borrar camino, sombras con fotos sin recortar, zoom al colorear personajes, ver en grande en el álbum, tienda más cara con mascotas, escenas y lugar
 más difíciles en Nociones espaciales. Pendiente de aclarar con la familia: la nota 3 («categorías a elegir no se entienden bien»).
+
+## Notas del modo prueba ya resueltas (versión 358fe2f7)
+Escaleras más largo con premios y tropiezos, la oca (`ui/mesa/recorrido.js` es el tablero común), zoom al pintar (`ui/zoom.js`) y trazos que cruzan zonas en los dibujos,
+y asignaturas cerradas con `requiere`.
+
+## Mapa vivo (aprobado por la familia)
+Farolillos de progreso (`.farolillos`, 5 por lugar; `.dominado` al 100 %), decorados y bichitos que hacen una gracia al tocarlos (sin abrir nada),
+Estrellita reacciona al entrar en un lugar, nombres al lado de la isla en vertical. Lo siguiente, si se aprueba: objetos con personalidad por lugar
+y escenario completo. Las animaciones del mapa usan las propiedades `translate`/`rotate`/`scale`: ojo, una animación que usa `translate`
+sustituye al `translate` de centrado del elemento (por eso `.farolillos` se coloca con `left: 0`, sin `translate`).
 
 ## Sílabas para empezar a leer (asignatura `silabas-lectura`)
 Juego `fabrica` (consonante + vocal = sílaba), globos y elegir. Consonantes de partida: M P L S T N (la familia aún no sabe cuáles empiezan

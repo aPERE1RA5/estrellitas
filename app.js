@@ -9,7 +9,7 @@ import { desbloquearSonido, sonar } from './core/sonidos.js';
 import { mapa, resumenAsignatura } from './core/progreso.js';
 import { dominado } from './core/repaso.js';
 import { premiarSesion } from './core/coleccion.js';
-import { nivelDe, dificultadDe, elegirNivel, VICTORIAS_PARA_SUBIR } from './core/dificultad.js';
+import { nivelDe, dificultadDe, elegirNivel, completada, todasDificultades, VICTORIAS_PARA_SUBIR } from './core/dificultad.js';
 import { planAsignatura, planRepaso } from './core/planificador.js';
 import { avatarGuardado, avatarCreado, proximoPremio } from './core/tienda.js';
 import { dibujarAvatar } from './core/avatar.js';
@@ -17,13 +17,9 @@ import { cargarImagenes, favoritos, clavesFavoritos, urlImagen } from './core/im
 import { juegosDe, INFO_JUEGOS } from './games/indice.js';
 import { pantallaInicio, pantallaElegirJuego } from './ui/inicio.js';
 import { pantallaAlbum } from './ui/album.js';
-import { pantallaTaller } from './ui/taller.js';
-import { pantallaMesa } from './ui/mesa/index.js';
 import { ejecutarSesion, pantallaFin } from './ui/sesion.js';
 import { pantallaAvatar } from './ui/avatar.js';
 import { pantallaCrearAvatar } from './ui/crear-avatar.js';
-import { pantallaFamilia, retoAdulto } from './ui/familia.js';
-import { pantallaImagenes } from './ui/imagenes.js';
 import { pantallaDormir } from './ui/dormir.js';
 import { iniciarModoPrueba } from './ui/prueba.js';
 import { destello } from './ui/efectos.js';
@@ -106,8 +102,19 @@ async function irInicio() {
   // En el mapa, las asignaturas de su curso. El repaso ✨ mezcla todas las ya vistas.
   const delCurso = jugables.filter((a) => a.curso === curso?.id);
   const regs = await mapa();
+  // Asignaturas cerradas hasta ganar todos los niveles de las que piden (`requiere`), si la familia no lo ha apagado.
+  const requeridas = [...new Set(delCurso.flatMap((a) => a.requiere || []))];
+  const difs = ajustes().bloqueos === false ? {} : await todasDificultades(requeridas);
+  const bloqueadas = delCurso.map((a) => {
+    if ((ajustes().abiertas || []).includes(a.id)) return null;
+    const faltan = (a.requiere || []).filter((id) => difs[id] && !completada(difs[id]));
+    if (!faltan.length) return null;
+    const nombres = faltan.map((id) => jugables.find((x) => x.id === id)?.titulo || id);
+    return { faltan, iconos: faltan.map((id) => jugables.find((x) => x.id === id)?.icono).filter(Boolean), texto: `Este lugar se abre cuando ganes todos los niveles de ${nombres.join(' y ')}.` };
+  });
   pantallaInicio(raiz, {
     asignaturas: delCurso,
+    bloqueadas,
     resumenes: delCurso.map((a) => resumenAsignatura(a, regs)),
     abrirAsignatura,
     abrirAlbum: () => irAlbum(),
@@ -126,12 +133,21 @@ function irAlbum(pagina) {
   pantallaAlbum(raiz, { comun, volver: irInicio, pagina });
 }
 
-function irTaller() {
+// Pantallas poco usadas (y pesadas): se descargan y se leen solo cuando se abren, para que el mapa arranque antes.
+const cargar = {
+  taller: () => import('./ui/taller.js'),
+  mesa: () => import('./ui/mesa/index.js'),
+  familia: () => import('./ui/familia.js'),
+  imagenes: () => import('./ui/imagenes.js'),
+};
+const retoAdulto = (...args) => cargar.familia().then((m) => m.retoAdulto(...args));
+
+async function irTaller() {
   if (agotado()) return irInicio();
   callar();
   aplicarFondo('base');
   sonar('toque');
-  pantallaTaller(raiz, { comun, volver: irInicio, alGuardar: () => irAlbum('cuadros') });
+  (await cargar.taller()).pantallaTaller(raiz, { comun, volver: irInicio, alGuardar: () => irAlbum('cuadros') });
 }
 
 // Jugamos en familia: no comprueba el tiempo (se juega con un adulto y no cuenta en el límite diario).
@@ -139,7 +155,8 @@ async function irMesa(volver = irInicio) {
   callar();
   aplicarFondo('base');
   sonar('toque');
-  pantallaMesa(raiz, { comun, avatar: await avatarGuardado(), volver });
+  const [{ pantallaMesa }, avatar] = await Promise.all([cargar.mesa(), avatarGuardado()]);
+  pantallaMesa(raiz, { comun, avatar, volver });
 }
 
 // Se acabó el tiempo de hoy: despedida amable. Solo un adulto puede dar más tiempo (Familia).
@@ -151,9 +168,10 @@ async function irDormir() {
   });
 }
 
-function irFamilia() {
+async function irFamilia() {
   callar();
   aplicarFondo('base');
+  const { pantallaFamilia } = await cargar.familia();
   pantallaFamilia(raiz, {
     asignaturas,
     cursos,
@@ -161,7 +179,7 @@ function irFamilia() {
     volver: irInicio,
     recargar: () => location.reload(),
     irDormir,
-    abrirImagenes: () => pantallaImagenes(raiz, { asignaturas, volver: irFamilia }),
+    abrirImagenes: async () => (await cargar.imagenes()).pantallaImagenes(raiz, { asignaturas, volver: irFamilia }),
     abrirMesa: () => irMesa(irFamilia),
   });
 }
@@ -267,7 +285,11 @@ function registrarServiceWorker() {
   // En local (localhost) no se usa, para ver los cambios al momento. Añade ?sw a la URL para probarlo.
   const local = ['localhost', '127.0.0.1'].includes(location.hostname);
   if (local && !new URLSearchParams(location.search).has('sw')) return;
-  navigator.serviceWorker.register('sw.js').catch((e) => console.warn('Service worker', e));
+  navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then((reg) => {
+    // Con la app ya en marcha y la tablet sin hacer nada, se guardan las ilustraciones restantes.
+    const avisar = () => reg.active?.postMessage('precalentar');
+    if ('requestIdleCallback' in self) requestIdleCallback(avisar, { timeout: 8000 }); else setTimeout(avisar, 4000);
+  }).catch((e) => console.warn('Service worker', e));
 }
 
 // Un destello pequeño donde toca la pantalla (no en las pantallas de adultos ni al dormir).

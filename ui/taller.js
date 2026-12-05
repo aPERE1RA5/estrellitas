@@ -8,6 +8,7 @@ import { coleccion, pegatinaPorId } from '../core/coleccion.js';
 import { pantallaPintar } from './pintar.js';
 import { pantallaElegirPersonaje } from './colorear-personaje.js';
 import { LAMINAS } from './laminas.js';
+import { crearZoom } from './zoom.js';
 import { crearLamina, crearPaleta, PALETA_LIBRE, svgAImagen } from './colorear.js';
 import { crearObra, crearPieza, columnaBajo, FORMAS_BLOQUE } from './bloques.js';
 import { confeti, hayEfectos } from './efectos.js';
@@ -63,6 +64,11 @@ function colorearLibre(raiz, { comun, lamina, volver, guardar }) {
   });
   lapiz.activo = true;
   lienzo.classList.add('modo-lapiz');
+  // Acercar, alejar y mover para pintar las zonas pequeñas.
+  const visor = el('div.visor-lamina');
+  const mundo = el('div', lienzo);
+  visor.append(mundo);
+  const zoom = crearZoom(visor, mundo, { sonar });
   const paleta = crearPaleta(PALETA_LIBRE.map(([nombre, c]) => ({ id: nombre, color: c, nombre })), (c) => {
     color = c;
     lapiz.color = c.color;
@@ -70,7 +76,7 @@ function colorearLibre(raiz, { comun, lamina, volver, guardar }) {
   });
   // Herramientas: lápiz, bote de pintura, goma, grosor y deshacer.
   const herramientas = new Map();
-  const marcar = (id) => herramientas.forEach((b, k) => b.classList.toggle('elegido', k === id));
+  const marcar = (id) => { zoom.apagarMano(); herramientas.forEach((b, k) => b.classList.toggle('elegido', k === id)); };
   const herramienta = (id, icono, etiqueta, accion) => {
     const b = boton(icono, () => { sonar('toque'); accion(); }, { clase: `herramienta${id === modo ? ' elegido' : ''}`, etiqueta });
     herramientas.set(id, b);
@@ -90,7 +96,8 @@ function colorearLibre(raiz, { comun, lamina, volver, guardar }) {
     herramienta('bote', '🪣', 'Bote de pintura', () => cambiarModo('bote')),
     herramienta('goma', '🧽', 'Goma', () => { colorAntes ||= lapiz.color; lapiz.color = '#ffffff'; cambiarModo('goma'); }),
     ...grosores,
-    boton('↩️', () => { sonar('toque'); deshacerLapiz(); }, { clase: 'herramienta', etiqueta: 'Deshacer' }));
+    boton('↩️', () => { sonar('toque'); deshacerLapiz(); }, { clase: 'herramienta', etiqueta: 'Deshacer' }),
+    ...zoom.botones);
   raiz.replaceChildren(el('div.pantalla.colorear-libre',
     el('header.barra', boton('⬅️', volver, { clase: 'redondo', etiqueta: 'Volver' }), barra,
       boton('💾', async () => {
@@ -99,7 +106,7 @@ function colorearLibre(raiz, { comun, lamina, volver, guardar }) {
         await guardar(await svgAImagen(lienzo));
         decir(comun.pintarGuardado);
       }, { clase: 'redondo verde', etiqueta: 'Guardar en mi álbum' })),
-    el('main.juego-colorear', el('div.zona-trazo', lienzo), paleta.nodo)));
+    el('main.juego-colorear', el('div.zona-trazo', visor), paleta.nodo)));
 }
 
 function construirLibre(raiz, { volver }) {

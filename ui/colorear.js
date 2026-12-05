@@ -39,27 +39,40 @@ export function crearLamina(lamina, { alTocar } = {}) {
   const lapiz = { activo: false, color: '#e53935', grosor: 7 };
   let actual = null;
   const parteBajo = (ev) => document.elementFromPoint(ev.clientX, ev.clientY)?.closest?.('.parte')?.dataset.parte || null;
-  lienzo.addEventListener('pointerdown', (ev) => {
-    if (!lapiz.activo || esPalma(ev) || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
-    const parte = parteBajo(ev);
-    if (!parte) return;
-    ev.preventDefault();
-    lienzo.setPointerCapture(ev.pointerId);
-    const [x, y] = aUnidades(lienzo, ev);
+  // Cada trazo del lápiz es un grupo; dentro, un trozo por cada zona que cruza, recortado a esa zona
+  // (así el color no se sale de la línea, pero se puede pintar de una zona a otra sin soltar el lápiz).
+  const trozo = (grupo, parte, [x, y], ev) => {
     const g = svg('g', { 'clip-path': `url(#${uid}-${parte})` });
     const linea = svg('polyline', {
       points: `${x.toFixed(1)},${y.toFixed(1)} ${x.toFixed(1)},${y.toFixed(1)}`, fill: 'none', stroke: lapiz.color,
       'stroke-width': (lapiz.grosor * (0.7 + presion(ev) * 0.6)).toFixed(1), 'stroke-linecap': 'round', 'stroke-linejoin': 'round',
     });
     g.append(linea);
-    capaLapiz.append(g);
-    actual = { linea, id: ev.pointerId };
+    grupo.append(g);
+    return { linea, parte };
+  };
+  lienzo.addEventListener('pointerdown', (ev) => {
+    if (!lapiz.activo || esPalma(ev) || (ev.pointerType === 'mouse' && ev.button !== 0)) return;
+    const parte = parteBajo(ev);
+    if (!parte) return;
+    ev.preventDefault();
+    lienzo.setPointerCapture(ev.pointerId);
+    const grupo = svg('g', { class: 'trazo-lapiz' });
+    capaLapiz.append(grupo);
+    const p = aUnidades(lienzo, ev);
+    actual = { id: ev.pointerId, grupo, ultimo: p, ...trozo(grupo, parte, p, ev) };
   });
   lienzo.addEventListener('pointermove', (ev) => {
     if (!actual || ev.pointerId !== actual.id) return;
     for (const e of ev.getCoalescedEvents?.() || [ev]) {
-      const [x, y] = aUnidades(lienzo, e);
-      actual.linea.setAttribute('points', `${actual.linea.getAttribute('points')} ${x.toFixed(1)},${y.toFixed(1)}`);
+      const p = aUnidades(lienzo, e);
+      const parte = parteBajo(e);
+      if (parte && parte !== actual.parte) {
+        // Cruza a otra zona: sigue el trazo allí, empezando donde estaba.
+        Object.assign(actual, trozo(actual.grupo, parte, actual.ultimo, e));
+      }
+      actual.linea.setAttribute('points', `${actual.linea.getAttribute('points')} ${p[0].toFixed(1)},${p[1].toFixed(1)}`);
+      actual.ultimo = p;
     }
   });
   const soltar = (ev) => { if (actual && ev.pointerId === actual.id) actual = null; };
@@ -100,6 +113,7 @@ export function crearPaleta(colores, alElegir) {
 /** Convierte un SVG de la página en una imagen (Blob) para guardarla en «Mis cuadros». */
 export async function svgAImagen(lienzo, ancho = 1000) {
   const copia = lienzo.cloneNode(true);
+  copia.removeAttribute('style');
   copia.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
   copia.setAttribute('width', ancho);
   copia.setAttribute('height', Math.round((ancho * 160) / 200));

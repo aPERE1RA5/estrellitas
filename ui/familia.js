@@ -182,6 +182,18 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
     el('label.ajuste', {}, 'Curso ', selectorCurso),
     casilla('sonidos', 'Efectos de sonido'),
     casilla('voz', 'Voz'),
+    casilla('bloqueos', 'Abrir Sílabas, Palabras y Sumas solo al ganar todos los niveles de Vocales, Letras y Números'),
+    // Abrir a mano una sola asignatura cerrada (por ejemplo, si ya sabe sumar).
+    ...activas.filter((a) => (a.requiere || []).length).map((a) => el('label.ajuste', {},
+      el('input', {
+        type: 'checkbox', checked: (aj.abiertas || []).includes(a.id),
+        onchange: async (e) => {
+          const lista = new Set(ajustes().abiertas || []);
+          if (e.target.checked) lista.add(a.id); else lista.delete(a.id);
+          await guardarAjustes({ abiertas: [...lista] });
+        },
+      }),
+      `Abrir ya «${a.titulo}»`)),
     casilla('animaciones', 'Animaciones y efectos (confeti, destellos…)',
       (si) => document.body.classList.toggle('sin-animaciones', !si)),
     el('label.ajuste', {}, 'Voz en español ', selectorVoz),

@@ -195,7 +195,8 @@ La app recuerda la última elección.
 
 | Juego | Jugadores | Qué trabaja |
 |---|---|---|
-| 🪜 Escaleras y toboganes | 2-4 | Dado con puntos y contar casillas en voz alta; números del 1 al 30 |
+| 🪜 Escaleras y toboganes | 2-4 | Dado con puntos y contar casillas en voz alta; camino largo (48 casillas) con escaleras, toboganes, regalos 🎁 (tiras otra vez), cohetes 🚀, lluvia 🌧️ (retrocedes 2) y siestas 💤 (un turno sin tirar) |
+| 🪿 La oca | 2-4 | La oca de siempre, suave: 63 casillas, 13 ocas («de oca a oca y tiro porque me toca»), puentes, dados, posada, pozo, cárcel (2 turnos), laberinto y dragón; gana quien llega al jardín |
 | 🃏 Memoria por turnos | 2-4 | Memoria; con vuestras fotos y sus personajes (6, 8 o 10 parejas) |
 | ⭕ Tres en raya | 2 | Lógica espacial: la tablet lista gana si puede y tapa |
 | 🔴 Cuatro en línea | 2 | Planificar: la ficha cae; filas, columnas y diagonales |
@@ -611,7 +612,7 @@ licencia MIT; ver `LICENCIAS.md`, que también se muestra en Familia). Si falta 
       laberinto con llaves y puertas, matrices «A es a B», sudoku de animales, balanza, vestir según la pista, ordenar el día
       (rutinas), emociones y cuentos con decisiones, componer escenas con pegatinas y misiones en casa con foto.
 - [ ] Fotos vuestras para los dibujos (Familia → Mis imágenes → Fotos para los dibujos de la app, o pasándomelas para el repositorio).
-- [ ] Juegos en familia: más tableros (oca con casillas especiales, parchís sencillo), escaleras con temas (cocina, princesas) y
+- [ ] Juegos en familia: más tableros (parchís sencillo), escaleras y oca con temas (cocina, princesas) y
       jugar «dibuja y adivina» por equipos.
 - [ ] Más láminas para colorear y páginas del álbum (princesas, cocina, maquillaje).
 - [ ] Más **laberintos** (con trampas de color, llaves y puertas) y dibujos para **unir puntos** (con princesas y animales).
@@ -628,7 +629,7 @@ licencia MIT; ver `LICENCIAS.md`, que también se muestra en Familia). Si falta 
 - [ ] Gráfica de evolución en el tiempo en la pantalla Familia.
 - [ ] Probar a fondo en la Galaxy Tab S6 Lite (voces disponibles, tamaño, instalación, S Pen).
 
-Hecho recientemente: **Jugamos en familia** (10 juegos de mesa para 1-4 jugadores, personas o la tablet) y **Mis imágenes por
+Hecho recientemente: **Jugamos en familia** (11 juegos de mesa para 1-4 jugadores, personas o la tablet) y **Mis imágenes por
 apartados** (personajes, fotos de la familia con nombre, dibujos, temas, cuadros); antes: **mapa de aventura**, **álbum de pegatinas**, **taller** (pintar, colorear, construir),
 juegos **colorear** y **construir**, **fotos propias para toda la app** (también varias a la vez por su nombre),
 ilustraciones con relieve en lugar de emojis y la mascota Estrellita; antes: **cinco juegos nuevos** (globos, clasificar, trazar con S Pen, laberintos y unir puntos, palabras) y
@@ -647,3 +648,36 @@ selector de voz y aviso de copia de seguridad.
 - **Sombras**: si la foto propia de un dibujo no está recortada (fondo opaco), la sombra usa el dibujo de la app (si no, saldría un cuadrado).
 - **Colorear mis personajes**: 🔍/🔎 acercan y alejan y ✋ mueve el dibujo. **Álbum**: tocar una pegatina, personaje o cuadro lo ve en grande.
 - **Clasificar**: tocar el nombre de una caja lo dice en voz alta.
+
+## Cambios tras las notas del modo prueba (versión 358fe2f7)
+- **Escaleras y toboganes** (notas 14 y 15): el camino pasa de 30 a 48 casillas y tiene premios (🎁 tira otra vez, 🚀 avanza 3) y tropiezos suaves
+  (🌧️ retrocede 2, 💤 pierde un turno; nunca se pierde nada más). Todas las casillas especiales (y el castillo 🏰) **se pueden tocar** para oír qué hacen.
+  El tablero es común con la oca: `ui/mesa/recorrido.js` (dibujo y turnos) y `core/mesa.js` (`ESCALERAS`, `OCA`, `moverTablero`; cada casilla especial dice
+  `a` (a dónde lleva), `otra` (se tira de nuevo) o `turnos` (descansa)).
+- **La oca** (nota 16): `ui/mesa/oca.js`. Un tablero nuevo es una tabla de casillas especiales y su lista de `tipos` (icono y frase).
+- **Zoom al pintar** (nota 17): 🔍 acercar, 🔎 alejar y ✋ mover en el pintar libre y en los dibujos del taller (`ui/zoom.js`).
+  **«Ciertas zonas no pintan»**: en los dibujos, el trazo solo pintaba en la zona donde empezaba; ahora sigue en cada zona que cruza (siempre recortado a la línea),
+  y deshacer quita el trazo entero.
+- **Asignaturas cerradas** (notas 18 y 19): en el mapa, 🔒 en **Sílabas** y **Primeras palabras** hasta ganar todos los niveles (hasta el 3, dos victorias cada uno; el 4 es un extra)
+  de **Vocales** y **Letras**, y en **Sumas y restas** hasta ganar los de **Números**. Se declara con `"requiere": ["vocales", "letras"]` en el JSON de la asignatura
+  (`completada()` en `core/dificultad.js`) y se apaga en Familia → Ajustes. Tocar una cerrada dice con voz qué falta, sin avisos feos.
+
+## Rendimiento y revisión crítica (5 de diciembre)
+- **Publicación más ligera**: `tools/preparar-publicacion.mjs` minifica CSS y JS con csso y terser (682 KB → 401 KB) si están instalados
+  (en CI se instalan solos; en local: `npm i --prefix <carpeta> csso terser` y `MODULOS_TOOLS=<carpeta>/node_modules`). El repositorio sigue con código legible.
+- **Primera carga rápida**: el service worker guarda al instalar solo lo imprescindible; las 288 ilustraciones (3 MB) se guardan en segundo plano
+  cuando la app está en reposo (mensaje `precalentar`, `DIFERIDOS` en `sw.js`) y, mientras, se guardan al usarse.
+- **Pantallas bajo demanda**: Jugamos en familia, el taller, Familia y Mis imágenes se descargan al abrirlas (`cargar` en `app.js`).
+- **Ilustraciones**: `tools/optimizar-svg.mjs` (SVGO) las reduce (~9 %); ejecutarlo tras generar ilustraciones nuevas.
+- **Zoom único**: `ui/zoom.js` lo usan pintar libre, láminas y «Colorear mis personajes».
+- **Candado con dibujos**: el 🔒 del mapa muestra los iconos de lo que falta ganar. En Familia → Ajustes se puede abrir a mano una sola asignatura cerrada (`abiertas`).
+- **Pruebas**: `prueba-navegador` imprime el tiempo total y los pasos más lentos.
+
+## Mapa vivo (pasos 1 y 2 de la propuesta del mapa, aprobados)
+- **Progreso con farolillos**: cada lugar lleva una guirnalda de 5 farolillos que se encienden al dominar temas (antes, 5 estrellitas debajo).
+  Con todos encendidos el lugar queda **dominado**: aro dorado y farolillos que brillan suave.
+- **Microinteracciones**: los decorados del tema (árbol, regalos, muñeco de nieve…) y dos bichitos que pasean (🦋 🐞, por debajo de los lugares)
+  hacen una gracia corta al tocarlos y Estrellita se ríe; no abren nada. Al entrar en un lugar, da un saltito y Estrellita se alegra;
+  si está cerrado, Estrellita se queda pensando. Todo se apaga con las animaciones (Familia) o `prefers-reduced-motion`.
+- **En vertical** el nombre de cada lugar va al lado de su isla (antes quedaba tapado por el lugar siguiente).
+- Siguientes pasos posibles (sin aprobar aún): objetos con personalidad para los lugares más usados y un escenario completo sin camino.

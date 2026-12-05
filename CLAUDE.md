@@ -62,6 +62,8 @@ Léela entera antes de cambiar nada. Está pensada para que cualquier sesión de
   - Los ids de asignatura son **únicos en todos los cursos** (`tools/comprobar.mjs` lo verifica).
   - Las claves de las imágenes propias salen de `asignatura/item/palabra-del-ejemplo`: cambiar la
     `palabra` de un ejemplo hace que su dibujo propio deje de usarse.
+- **Ids protegidos**: `tools/ids-protegidos.json` lista los `asignatura/item` ya publicados y `tools/comprobar.mjs` falla si falta alguno.
+  Tras añadir ítems o asignaturas, ejecuta `node tools/comprobar.mjs --fijar-ids` y súbelo. Nunca lo edites a mano para quitar ids.
 - **Cambios en la base de datos** (`core/db.js`): solo añadir almacenes o campos, subiendo `VERSION_BD`
   y creándolos en `onupgradeneeded` sin borrar nada. Si cambia el formato de la copia de seguridad,
   sube `VERSION` en `core/copia.js` y **sigue aceptando las copias antiguas**.
@@ -268,6 +270,11 @@ más difíciles en Nociones espaciales. Pendiente de aclarar con la familia: la 
 ## Notas del modo prueba ya resueltas (versión 358fe2f7)
 Escaleras más largo con premios y tropiezos, la oca (`ui/mesa/recorrido.js` es el tablero común), zoom al pintar (`ui/zoom.js`) y trazos que cruzan zonas en los dibujos,
 y asignaturas cerradas con `requiere`.
+
+## Imágenes de la familia: siempre en la base real
+Pedido por la familia: lo que suban desde la tablet (imágenes y sus nombres) **nunca** depende del modo prueba. `core/db.js` envía el almacén
+`imagenes` y la clave `nombresImagenes` a la base real aunque `MODO_PRUEBA` esté activo. No guardes imágenes de la familia en otro sitio. Lo mismo para los **ajustes** (`CLAVES_DE_FAMILIA` en `core/db.js`):
+nunca se borran al reiniciar progreso ni dependen del modo prueba.
 
 ## Mapa vivo (aprobado por la familia)
 Farolillos de progreso (`.farolillos`, 5 por lugar; `.dominado` al 100 %), decorados y bichitos que hacen una gracia al tocarlos (sin abrir nada),

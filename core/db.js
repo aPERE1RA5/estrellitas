@@ -26,16 +26,28 @@ const VERSION_BD = 2; // 2: almacén de imágenes
 //  - imagenes: dibujos subidos por la familia ({ clave: 'vocales/a/abeja', blob, fecha })
 export const ALMACENES = ['progreso', 'estado', 'imagenes'];
 
-let promesaBD = null;
+const conexiones = new Map(); // nombre de la base -> promesa de la conexión
 let memoria = null; // respaldo en memoria
 
-function abrir() {
-  if (promesaBD) return promesaBD;
-  promesaBD = new Promise((resolver) => {
+// Las imágenes que sube la familia (y sus nombres) viven SIEMPRE en la base real, también en modo prueba:
+// así no se pierden al borrar los datos de prueba ni al empezar de cero.
+export const CLAVE_NOMBRES_IMAGENES = 'nombresImagenes';
+// Lo mismo para los ajustes de Familia: nunca dependen del modo prueba ni se pierden al reiniciar el progreso.
+export const CLAVES_DE_FAMILIA = [CLAVE_NOMBRES_IMAGENES, 'ajustes'];
+const esDeFamilia = (nombre, clave) => nombre === 'imagenes' || (nombre === 'estado' && CLAVES_DE_FAMILIA.includes(clave));
+// Segunda copia (pequeña) de los ajustes en localStorage, por si IndexedDB llegara a quedar vacía.
+const espejo = (clave) => `estrellitas-espejo-${clave}`;
+const leerEspejo = (clave) => { try { return JSON.parse(localStorage.getItem(espejo(clave))); } catch { return null; } };
+const escribirEspejo = (clave, valor) => { try { localStorage.setItem(espejo(clave), JSON.stringify(valor)); } catch { /* no es grave */ } };
+const baseDe = (nombre, clave) => (MODO_PRUEBA && esDeFamilia(nombre, clave) ? NOMBRE_BD_REAL : NOMBRE_BD);
+
+function abrir(nombreBD = NOMBRE_BD) {
+  if (conexiones.has(nombreBD)) return conexiones.get(nombreBD);
+  const promesa = new Promise((resolver) => {
     if (!('indexedDB' in self)) return resolver(null);
     let peticion;
     try {
-      peticion = indexedDB.open(NOMBRE_BD, VERSION_BD);
+      peticion = indexedDB.open(nombreBD, VERSION_BD);
     } catch {
       return resolver(null);
     }
@@ -54,11 +66,12 @@ function abrir() {
   }).then((bd) => {
     if (!bd) {
       console.warn('IndexedDB no disponible: el progreso solo se guardará en memoria.');
-      memoria = { progreso: new Map(), estado: new Map(), imagenes: new Map() };
+      memoria ||= { progreso: new Map(), estado: new Map(), imagenes: new Map() };
     }
     return bd;
   });
-  return promesaBD;
+  conexiones.set(nombreBD, promesa);
+  return promesa;
 }
 
 function aPromesa(peticion) {
@@ -68,27 +81,35 @@ function aPromesa(peticion) {
   });
 }
 
-async function almacen(nombre, modo) {
-  const bd = await abrir();
+async function almacen(nombre, modo, clave) {
+  const bd = await abrir(baseDe(nombre, clave));
   if (!bd) return null;
   return bd.transaction(nombre, modo).objectStore(nombre);
 }
 
 /** Lee un valor. En 'progreso' la clave es el id; en 'estado', la clave libre. */
 export async function leer(nombre, clave) {
-  const a = await almacen(nombre, 'readonly');
-  if (!a) return structuredClone(memoria[nombre].get(clave));
-  return aPromesa(a.get(clave));
+  const a = await almacen(nombre, 'readonly', clave);
+  const valor = a ? await aPromesa(a.get(clave)) : structuredClone(memoria[nombre].get(clave));
+  if (valor === undefined && esDeFamilia(nombre, clave) && CLAVES_DE_FAMILIA.includes(clave)) return leerEspejo(clave) ?? undefined;
+  return valor;
 }
 
 /** Escribe un valor. En 'estado' hay que pasar la clave. */
 export async function escribir(nombre, valor, clave) {
-  const a = await almacen(nombre, 'readwrite');
+  if (nombre === 'estado' && CLAVES_DE_FAMILIA.includes(clave)) escribirEspejo(clave, valor);
+  const a = await almacen(nombre, 'readwrite', clave);
   if (!a) {
     memoria[nombre].set(clave ?? valor.id ?? valor.clave, structuredClone(valor));
     return;
   }
   await aPromesa(clave === undefined ? a.put(valor) : a.put(valor, clave));
+}
+
+/** Cuántos registros tiene un almacén (sin leerlos). */
+export async function contar(nombre) {
+  const a = await almacen(nombre, 'readonly');
+  return a ? aPromesa(a.count()) : memoria[nombre].size;
 }
 
 /** Devuelve todos los valores de un almacén. */
@@ -108,7 +129,7 @@ export async function entradas(nombre) {
 
 /** Borra un valor. */
 export async function borrar(nombre, clave) {
-  const a = await almacen(nombre, 'readwrite');
+  const a = await almacen(nombre, 'readwrite', clave);
   if (!a) return memoria[nombre].delete(clave);
   await aPromesa(a.delete(clave));
 }
@@ -120,11 +141,33 @@ export async function vaciar(nombre) {
   await aPromesa(a.clear());
 }
 
-/** Cierra la conexión (necesario antes de borrar la base de datos entera). */
+/** Cierra la conexión de la base de prueba (necesario antes de borrarla entera). Las imágenes viven en la real y no se tocan. */
 export async function cerrar() {
-  const bd = await promesaBD;
-  bd?.close();
-  promesaBD = null;
+  const promesa = conexiones.get(NOMBRE_BD);
+  (await promesa)?.close();
+  conexiones.delete(NOMBRE_BD);
+}
+
+/** Modo prueba: pasa a la base real las imágenes que se subieron antes en la base de prueba (una sola vez) y las quita de ella. */
+export async function migrarImagenesDePrueba() {
+  if (!MODO_PRUEBA) return;
+  const pruebas = await abrir(NOMBRE_BD_PRUEBA);
+  if (!pruebas) return;
+  const viejas = await aPromesa(pruebas.transaction('imagenes', 'readonly').objectStore('imagenes').getAll());
+  if (viejas.length) {
+    const real = await abrir(NOMBRE_BD_REAL);
+    if (!real) return;
+    const existentes = new Set(await aPromesa(real.transaction('imagenes', 'readonly').objectStore('imagenes').getAllKeys()));
+    for (const r of viejas) if (!existentes.has(r.clave)) await aPromesa(real.transaction('imagenes', 'readwrite').objectStore('imagenes').put(r));
+    await aPromesa(pruebas.transaction('imagenes', 'readwrite').objectStore('imagenes').clear());
+  }
+  const nombres = await aPromesa(pruebas.transaction('estado', 'readonly').objectStore('estado').get(CLAVE_NOMBRES_IMAGENES));
+  if (nombres && Object.keys(nombres).length) {
+    const real = await abrir(NOMBRE_BD_REAL);
+    const propios = (await aPromesa(real.transaction('estado', 'readonly').objectStore('estado').get(CLAVE_NOMBRES_IMAGENES))) || {};
+    await aPromesa(real.transaction('estado', 'readwrite').objectStore('estado').put({ ...nombres, ...propios }, CLAVE_NOMBRES_IMAGENES));
+    await aPromesa(pruebas.transaction('estado', 'readwrite').objectStore('estado').delete(CLAVE_NOMBRES_IMAGENES));
+  }
 }
 
 /** Pide al navegador que no borre los datos si falta espacio. */

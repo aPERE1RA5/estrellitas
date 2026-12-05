@@ -1,7 +1,8 @@
 // Punto de entrada: carga datos y navega entre pantallas.
 import { el, boton, azar, esperar } from './ui/dom.js';
 import { crearMascota, alegrar } from './ui/mascota.js';
-import { pedirPersistencia } from './core/db.js';
+import { pedirPersistencia, contar } from './core/db.js';
+import { diasDesdeUltimaCopia, DIAS_AVISO_COPIA } from './core/copia.js';
 import { cargarAjustes, ajustes } from './core/ajustes.js';
 import { cargarTodas, cargarCursos, cargarComun, esActiva } from './core/contenido.js';
 import { iniciarAudio, decir, callar } from './core/audio.js';
@@ -112,7 +113,9 @@ async function irInicio() {
     const nombres = faltan.map((id) => jugables.find((x) => x.id === id)?.titulo || id);
     return { faltan, iconos: faltan.map((id) => jugables.find((x) => x.id === id)?.icono).filter(Boolean), texto: `Este lugar se abre cuando ganes todos los niveles de ${nombres.join(' y ')}.` };
   });
+  const copiaPendiente = (regs.size > 0 || (await contar('imagenes')) > 0) && ((await diasDesdeUltimaCopia()) ?? Infinity) > DIAS_AVISO_COPIA;
   pantallaInicio(raiz, {
+    copiaPendiente,
     asignaturas: delCurso,
     bloqueadas,
     resumenes: delCurso.map((a) => resumenAsignatura(a, regs)),

@@ -2,8 +2,9 @@
 // frases para grabar y copia de seguridad. Protegida con un pequeño reto.
 import { el, boton } from './dom.js';
 import { mapa, resumenAsignatura, masDificiles } from '../core/progreso.js';
+import * as bd from '../core/db.js';
 import { ajustes, guardarAjustes } from '../core/ajustes.js';
-import { descargarCopia, importar, borrarTodo, diasDesdeUltimaCopia, DIAS_AVISO_COPIA } from '../core/copia.js';
+import { descargarCopia, compartirCopia, puedeCompartir, importar, borrarTodo, diasDesdeUltimaCopia, DIAS_AVISO_COPIA } from '../core/copia.js';
 import { todasDificultades, NIVELES } from '../core/dificultad.js';
 import { minutosHoy, restante, darMasTiempo } from '../core/tiempo.js';
 import { todasLasFrases } from '../core/frases.js';
@@ -48,7 +49,7 @@ export function retoAdulto(raiz, { superado, volver }) {
 }
 
 export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, volver, recargar, irDormir, abrirImagenes, abrirMesa }) {
-  const [regs, nivelesAsig, diasCopia] = await Promise.all([mapa(), todasDificultades(asignaturas.map((x) => x.id)), diasDesdeUltimaCopia()]);
+  const [regs, nivelesAsig, diasCopia, hayImagenes] = await Promise.all([mapa(), todasDificultades(asignaturas.map((x) => x.id)), diasDesdeUltimaCopia(), bd.contar('imagenes').then((n) => n > 0)]);
   const activas = asignaturas.filter(esActiva);
   const porId = new Map(asignaturas.map((a) => [a.id, a]));
 
@@ -77,7 +78,7 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
   }
 
   // --- Aviso de copia de seguridad (si nunca se ha hecho o hace más de un mes)
-  const avisoCopia = regs.size && (diasCopia == null || diasCopia > DIAS_AVISO_COPIA)
+  const avisoCopia = (regs.size || hayImagenes) && (diasCopia == null || diasCopia > DIAS_AVISO_COPIA)
     ? el('section.tarjeta.aviso',
         el('h2', {}, '💾 Haz una copia de seguridad'),
         el('p.ayuda', {}, diasCopia == null
@@ -246,6 +247,7 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
     el('h2', {}, 'Copia de seguridad'),
     el('p.ayuda', {}, 'Los datos y las imágenes solo se guardan en esta tablet. Exporta una copia de vez en cuando (incluye las imágenes).'),
     el('div.acciones-familia',
+      puedeCompartir() ? boton('📤 Enviar copia (correo, nube…)', async () => { if (!(await compartirCopia())) await descargarCopia(); }, { clase: 'normal verde' }) : null,
       boton('Exportar copia', () => descargarCopia(), { clase: 'normal' }),
       boton('Importar copia', () => entradaArchivo.click(), { clase: 'normal' }),
       boton('Borrar progreso', async () => {

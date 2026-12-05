@@ -1,7 +1,7 @@
 // Comprueba que el contenido y el código están bien antes de publicar.
 //   node tools/comprobar.mjs
 // Sale con error (código 1) si encuentra problemas graves.
-import { readFile, readdir } from 'node:fs/promises';
+import { readFile, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { RAIZ, PUBLICOS, listar, existe, cargarContenido } from './comun.mjs';
 import { JUEGOS, juegosDe } from '../games/indice.js';
@@ -47,6 +47,30 @@ for (const entrada of await readdir(path.join(RAIZ, 'content'), { withFileTypes:
 // El progreso se guarda como "<asignatura>/<item>": el id de asignatura no se puede repetir en dos cursos.
 const repetidos = ids.filter((id, i) => ids.indexOf(id) !== i);
 for (const id of new Set(repetidos)) error(`La asignatura "${id}" está en más de un curso: los ids deben ser únicos en todos los cursos.`);
+
+// Ids protegidos: el progreso se guarda como "<asignatura>/<item>". Ninguno de los ya publicados puede desaparecer ni cambiar de nombre.
+// `tools/ids-protegidos.json` guarda los conocidos; `node tools/comprobar.mjs --fijar-ids` añade los nuevos (nunca quita ninguno).
+{
+  const RUTA_IDS = path.join(RAIZ, 'tools/ids-protegidos.json');
+  const actuales = {};
+  for (const a of asignaturas) actuales[a.id] = (a.items || []).map((i) => i.id).filter(Boolean);
+  const guardados = JSON.parse(await readFile(RUTA_IDS, 'utf8').catch(() => '{}'));
+  for (const [asig, items] of Object.entries(guardados)) {
+    if (!actuales[asig]) { error(`Progreso en peligro: la asignatura "${asig}" ya no existe (si es intencionado, no la quites: déjala con "estado": "preparada").`); continue; }
+    const faltan = items.filter((i) => !actuales[asig].includes(i));
+    if (faltan.length) error(`Progreso en peligro: en "${asig}" faltan los ítems ${faltan.map((i) => `"${i}"`).join(', ')} (no cambies el id de un ítem existente; si ya no lo usas, déjalo).`);
+  }
+  const nuevos = Object.entries(actuales).flatMap(([asig, items]) => items.filter((i) => !(guardados[asig] || []).includes(i)).map((i) => `${asig}/${i}`)).concat(
+    Object.keys(actuales).filter((asig) => !guardados[asig] && !actuales[asig].length));
+  if (process.argv.includes('--fijar-ids')) {
+    const unidos = { ...guardados };
+    for (const [asig, items] of Object.entries(actuales)) unidos[asig] = [...new Set([...(guardados[asig] || []), ...items])];
+    await writeFile(RUTA_IDS, JSON.stringify(unidos, null, 1) + '\n');
+    console.log(`✔ tools/ids-protegidos.json actualizado (${Object.values(unidos).flat().length} ítems).`);
+  } else if (nuevos.length) {
+    aviso(`${nuevos.length} ítem(s) nuevo(s) sin proteger: ejecuta «node tools/comprobar.mjs --fijar-ids» y sube tools/ids-protegidos.json.`);
+  }
+}
 
 for (const k of ['acierto', 'aciertoTarde', 'casi', 'pista', 'fin', 'bienvenida', 'repaso', 'dormir']) {
   if (!comun[k]) error(`content/comun.json: falta "${k}".`);

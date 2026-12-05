@@ -48,6 +48,7 @@ const navegador = await chromium.launch();
 const contexto = await navegador.newContext({
   viewport: process.env.VISTA ? { width: +process.env.VISTA.split('x')[0], height: +process.env.VISTA.split('x')[1] } : { width: 1180, height: 820 }, hasTouch: true, reducedMotion: 'reduce', acceptDownloads: true,
 });
+await contexto.addInitScript(() => { try { localStorage.setItem('estrellitas-rapido', '1'); } catch { /* sin almacenamiento */ } });
 const p = await contexto.newPage();
 const errores = [];
 p.on('pageerror', (e) => errores.push(`Error en la página: ${e.message}`));
@@ -238,6 +239,10 @@ await paso('mapa vivo: farolillos de progreso, decorados que hacen una gracia y 
     comprobar(await deco.evaluate((d) => [...d.classList].some((c) => c.startsWith('gracia-'))), 'tocar un decorado debería hacer una gracia');
     comprobar(!(await p.$('.elegir-juego')), 'tocar un decorado no abre nada');
   }
+  // Aviso discreto de copia de seguridad en el botón de Familia (hay progreso y nunca se ha exportado una copia).
+  comprobar(await p.$('[aria-label="Familia (adultos)"] .punto-aviso'), 'el botón de Familia debería avisar cuando falta una copia');
+  comprobar((await p.$$('.lugar .juguete')).length >= 3, 'los lugares más usados deberían tener su objeto con personalidad');
+  comprobar(await p.$eval('.lugar .juguete', (j) => getComputedStyle(j).pointerEvents) === 'none', 'el juguete no debe quitar toques al lugar');
   // En vertical, el nombre de cada lugar va al lado de la isla (no debajo, donde lo tapaba el siguiente).
   await p.setViewportSize({ width: 820, height: 1180 });
   await p.waitForSelector('.mapa.vertical .lugar.lado-izq .rotulo-lugar');
@@ -572,7 +577,7 @@ await paso('memoria: un fallo a propósito, las cartas se vuelven a tapar y se c
     await p.locator('.carta').nth(a).click();
     await p.locator('.carta').nth(b).click();
     await p.waitForSelector(`.carta.pareja[data-par="${id}"]`);
-    await p.waitForTimeout(900);
+    await p.waitForTimeout(300);
   }
   await p.waitForSelector('.fin', { timeout: 20000 });
   await p.click('[aria-label="Inicio"]');
@@ -1670,10 +1675,31 @@ await paso('modo prueba: datos aparte, notas y salida sin tocar los datos reales
   await p.waitForSelector('.inicio'); // el paso anterior termina volviendo al inicio
   await entrarFamilia();
   const realesAntes = await contar('estrellitas');
+  // Una imagen de la familia guardada en la base real debe verse también en modo prueba (y sobrevivir al borrar los datos de prueba).
+  await p.evaluate(() => new Promise((r) => {
+    const q = indexedDB.open('estrellitas');
+    q.onsuccess = () => {
+      const t = q.result.transaction('imagenes', 'readwrite');
+      t.objectStore('imagenes').put({ clave: 'favoritos/prueba-modo', blob: new Blob(['x'], { type: 'image/png' }), fecha: '2026-01-01' });
+      t.oncomplete = () => { q.result.close(); r(); };
+    };
+  }));
+  await p.evaluate(async () => (await import('./core/ajustes.js')).guardarAjustes({ preguntasPorSesion: 7 }));
   await p.click('text=Entrar en modo prueba');
   await p.waitForSelector('.empezar');
   await p.click('.empezar');
   await p.waitForSelector('.crear-avatar'); // los datos de prueba empiezan de cero
+  comprobar(await p.evaluate(async () => (await import('./core/ajustes.js')).ajustes().preguntasPorSesion) === 7,
+    'los ajustes de Familia deben conservarse también en modo prueba');
+  // Reiniciar el progreso (aquí el de prueba) no toca los ajustes ni las imágenes.
+  comprobar(await p.evaluate(async () => {
+    const { borrarTodo } = await import('./core/copia.js');
+    const { cargarAjustes } = await import('./core/ajustes.js');
+    await borrarTodo();
+    return (await cargarAjustes()).preguntasPorSesion;
+  }) === 7, 'borrar el progreso no debe tocar los ajustes');
+  comprobar(await p.evaluate(async () => !!(await import('./core/imagenes.js')).urlImagen('favoritos/prueba-modo')),
+    'las imágenes de la familia deben verse también en modo prueba');
   await p.click('[aria-label="Listo"]');
   await p.waitForSelector('.franja-prueba');
   // Jugar una pregunta en modo prueba
@@ -1695,6 +1721,13 @@ await paso('modo prueba: datos aparte, notas y salida sin tocar los datos reales
   await p.click('.empezar');
   await p.waitForSelector('.baldosa');
   comprobar(!(await p.$('.franja-prueba')), 'sigue la franja de prueba tras salir');
+  comprobar(await p.evaluate(async () => !!(await import('./core/imagenes.js')).urlImagen('favoritos/prueba-modo')),
+    'la imagen de la familia debe seguir tras salir del modo prueba');
+  await p.evaluate(async () => (await import('./core/ajustes.js')).guardarAjustes({ preguntasPorSesion: 5 }));
+  await p.evaluate(() => new Promise((r) => {
+    const q = indexedDB.open('estrellitas');
+    q.onsuccess = () => { const t = q.result.transaction('imagenes', 'readwrite'); t.objectStore('imagenes').delete('favoritos/prueba-modo'); t.oncomplete = () => { q.result.close(); r(); }; };
+  }));
 });
 
 await paso('límite diario: al acabarse el tiempo «se van a dormir» y un adulto puede dar más', async () => {

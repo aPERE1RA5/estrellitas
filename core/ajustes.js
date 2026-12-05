@@ -23,8 +23,9 @@ let actuales = { ...AJUSTES_POR_DEFECTO };
 export async function cargarAjustes() {
   const guardados = await bd.leer('estado', 'ajustes');
   // En modo prueba no hay límite de tiempo salvo que el adulto lo ponga (para poder probarlo todo).
-  const porDefecto = bd.MODO_PRUEBA ? { ...AJUSTES_POR_DEFECTO, minutosDiarios: 0 } : AJUSTES_POR_DEFECTO;
-  actuales = { ...porDefecto, ...(guardados || {}) };
+  // El límite diario de la prueba se guarda aparte (en la base de prueba) para no quitar el límite real.
+  const delLimite = bd.MODO_PRUEBA ? { minutosDiarios: (await bd.leer('estado', 'limitePrueba')) ?? 0 } : {};
+  actuales = { ...AJUSTES_POR_DEFECTO, ...(guardados || {}), ...delLimite };
   return actuales;
 }
 
@@ -34,6 +35,9 @@ export function ajustes() {
 
 export async function guardarAjustes(cambios) {
   actuales = { ...actuales, ...cambios };
-  await bd.escribir('estado', actuales, 'ajustes');
+  if (bd.MODO_PRUEBA && 'minutosDiarios' in cambios) await bd.escribir('estado', cambios.minutosDiarios, 'limitePrueba');
+  const { minutosDiarios: _prueba, ...resto } = actuales;
+  const real = bd.MODO_PRUEBA ? { ...resto, minutosDiarios: (await bd.leer('estado', 'ajustes'))?.minutosDiarios ?? AJUSTES_POR_DEFECTO.minutosDiarios } : actuales;
+  await bd.escribir('estado', real, 'ajustes');
   return actuales;
 }

@@ -1211,3 +1211,25 @@ div.hueco { border-radius: var(--radio); box-shadow: var(--sombra); }
 .opcion-escena .mini-escena { width: 100%; height: 100%; display: block; }
 .opcion-escena.pista { animation: brillo 1.4s ease-in-out infinite; box-shadow: 0 0 0 10px rgba(255, 201, 40, 0.8), var(--sombra); }
 .opcion-escena.correcta { box-shadow: 0 0 0 8px var(--verde), var(--sombra); }
+
+/* Objetos con personalidad junto a la isla (solo adorno, no reciben toques; se apagan con .sin-animaciones y reduced-motion) */
+.juguete { position: absolute; right: calc(var(--tam) * -0.2); top: calc(var(--tam) * 0.5); width: calc(var(--tam) * 0.34); height: calc(var(--tam) * 0.34);
+  pointer-events: none; z-index: 2; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25)); }
+.juguete .visual, .juguete .emoji-img { width: 100%; height: 100%; font-size: calc(var(--tam) * 0.3); }
+.mapa.vertical .lugar.lado-der .juguete { right: auto; left: calc(var(--tam) * -0.12); }
+.j-gira { animation: j-gira 14s linear infinite; }
+.j-zumba { animation: j-zumba 6s ease-in-out infinite; }
+.j-escribe { animation: j-escribe 4s ease-in-out infinite; transform-origin: 20% 90%; }
+.j-va-y-viene { animation: j-va-y-viene 9s ease-in-out infinite; }
+.j-cabecea { animation: j-cabecea 5s ease-in-out infinite; }
+.j-late { animation: j-late 3.5s ease-in-out infinite; }
+@keyframes j-gira { to { rotate: 360deg; } }
+@keyframes j-zumba { 0%, 100% { translate: 0 0; rotate: -8deg; } 30% { translate: 8px -10px; rotate: 6deg; } 60% { translate: -6px -4px; rotate: -4deg; } }
+@keyframes j-escribe { 0%, 100% { rotate: -12deg; } 50% { rotate: 14deg; translate: 6px 0; } }
+@keyframes j-va-y-viene { 0%, 100% { translate: -8px 0; } 50% { translate: 10px 0; } }
+@keyframes j-cabecea { 0%, 70%, 100% { rotate: 0deg; } 80% { rotate: -14deg; } 90% { rotate: 12deg; } }
+@keyframes j-late { 0%, 100% { scale: 1; } 40% { scale: 1.15; } }
+
+/* Punto discreto en el botón de Familia cuando toca hacer una copia de seguridad */
+.punto-aviso { position: absolute; top: 6px; right: 6px; width: 16px; height: 16px; border-radius: 50%; background: #ff9800; border: 3px solid #fff; }
+.avatar-boton, .derecha .redondo { position: relative; }

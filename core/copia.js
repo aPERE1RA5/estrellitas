@@ -31,7 +31,24 @@ export async function descargarCopia() {
   await bd.escribir('estado', datos.fecha, 'ultimaCopia');
 }
 
-export const DIAS_AVISO_COPIA = 30;
+/** ¿Se puede enviar la copia con «Compartir» (correo, nube, otro móvil)? */
+export const puedeCompartir = () => typeof navigator !== 'undefined' && typeof navigator.share === 'function' && typeof navigator.canShare === 'function';
+
+/** Abre el menú Compartir de la tablet con la copia como archivo. Devuelve false si no se pudo (se cancela o no hay soporte). */
+export async function compartirCopia() {
+  const datos = await exportar();
+  const archivo = new File([JSON.stringify(datos)], `estrellitas-copia-${datos.fecha.slice(0, 10)}.json`, { type: 'application/json' });
+  if (!puedeCompartir() || !navigator.canShare({ files: [archivo] })) return false;
+  try {
+    await navigator.share({ files: [archivo], title: 'Copia de Estrellitas' });
+  } catch {
+    return false; // la persona cerró el menú
+  }
+  await bd.escribir('estado', datos.fecha, 'ultimaCopia');
+  return true;
+}
+
+export const DIAS_AVISO_COPIA = 7;
 
 /** Días desde la última copia exportada (null si nunca se ha hecho). */
 export async function diasDesdeUltimaCopia(ahora = Date.now()) {
@@ -46,8 +63,10 @@ export async function importar(datos) {
   }
   if (datos.version > VERSION) throw new Error('La copia es de una versión más nueva de la app.');
   const validos = datos.progreso.filter((r) => r && typeof r.id === 'string' && r.asignatura && r.item);
+  const propios = await guardarDeFamilia();
   await bd.vaciar('progreso');
   await bd.vaciar('estado');
+  for (const [k, v] of Object.entries(propios)) await bd.escribir('estado', v, k); // si la copia no los trae, se conservan
   for (const r of validos) await bd.escribir('progreso', r);
   for (const [k, v] of Object.entries(datos.estado)) await bd.escribir('estado', v, k);
   // Las copias antiguas (versión 1) no traen imágenes: se conservan las que haya.
@@ -55,10 +74,20 @@ export async function importar(datos) {
   return { progreso: validos.length, imagenes };
 }
 
-/** Borra progreso, estrellas, avatar y desbloqueos (los ajustes y las imágenes se conservan). */
+/** Lo que la familia ha configurado (ajustes y nombres de imágenes): nunca se borra al reiniciar el progreso. */
+async function guardarDeFamilia() {
+  const propios = {};
+  for (const k of bd.CLAVES_DE_FAMILIA) {
+    const v = await bd.leer('estado', k);
+    if (v !== undefined && v !== null) propios[k] = v;
+  }
+  return propios;
+}
+
+/** Borra progreso, estrellas, avatar y desbloqueos (los ajustes, los nombres y las imágenes se conservan). */
 export async function borrarTodo() {
-  const ajustes = await bd.leer('estado', 'ajustes');
+  const propios = await guardarDeFamilia();
   await bd.vaciar('progreso');
   await bd.vaciar('estado');
-  if (ajustes) await bd.escribir('estado', ajustes, 'ajustes');
+  for (const [k, v] of Object.entries(propios)) await bd.escribir('estado', v, k);
 }

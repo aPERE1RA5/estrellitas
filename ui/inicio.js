@@ -20,6 +20,17 @@ import { decir } from '../core/audio.js';
 import { INFO_JUEGOS } from '../games/indice.js';
 import { decoradosDelMapa, visitaDelMapa } from './temas.js';
 
+// Objetos con personalidad: un juguete junto a la isla de los lugares más usados que hace «lo suyo» mientras se mira el mapa
+// (la noria gira, el tren va y viene…). Solo adorno: no se toca (el toque va al lugar) y se apaga con las animaciones.
+export const JUGUETES = {
+  vocales: ['🐝', 'zumba'],
+  letras: ['✏️', 'escribe'],
+  numeros: ['🎡', 'gira'],
+  'silabas-lectura': ['🚂', 'va-y-viene'],
+  logica: ['🦉', 'cabecea'],
+  calculo: ['🧮', 'late'],
+};
+
 /** Lugar sugerido (puro): el primero sin visitar; si no, el de menor porcentaje dominado. */
 export function lugarSugerido(resumenes, bloqueadas = []) {
   const libres = resumenes.map((_, i) => i).filter((i) => !bloqueadas[i]);
@@ -54,7 +65,7 @@ function caminoSuave(p) {
 
 
 export async function pantallaInicio(raiz, {
-  asignaturas, resumenes = [], bloqueadas = [], abrirAsignatura, abrirRepaso, abrirAvatar, abrirFamilia, abrirAlbum, abrirTaller, abrirMesa,
+  asignaturas, resumenes = [], bloqueadas = [], abrirAsignatura, abrirRepaso, abrirAvatar, abrirFamilia, abrirAlbum, abrirTaller, abrirMesa, copiaPendiente = false,
 }) {
   const [n, avatar, col] = await Promise.all([estrellas(), avatarGuardado(), coleccion()]);
   const sugerida = lugarSugerido(resumenes, bloqueadas);
@@ -112,6 +123,8 @@ export async function pantallaInicio(raiz, {
       abrirAsignatura(a);
     }, { clase: `lugar baldosa${nube ? ' nublado' : ''}${cierre ? ' bloqueado' : ''}${dominado ? ' dominado' : ''}`, etiqueta: a.titulo });
     b.style.setProperty('--color', a.color || '#90caf9');
+    const juguete = JUGUETES[a.id];
+    if (juguete) b.append(el(`span.juguete.j-${juguete[1]}`, { 'aria-hidden': 'true' }, crearVisual({ tipo: 'emoji', valor: juguete[0] })));
     b.dataset.dominado = r.porcentaje; // lo usa la prueba automática
     if (i === sugerida) {
       b.classList.add('sugerida');
@@ -190,7 +203,7 @@ export async function pantallaInicio(raiz, {
     el('header.barra',
       boton(el('span.avatar-mini', { html: dibujarAvatar(avatar) }), abrirAvatar, { clase: 'redondo avatar-boton', etiqueta: 'Mi avatar' }),
       el('div.centro-barra', rincon, el('span.contador-estrellas', {}, '⭐ ', el('b', {}, String(n)))),
-      el('div.derecha', album, boton('👪', abrirFamilia, { clase: 'redondo discreto', etiqueta: 'Familia (adultos)' }))),
+      el('div.derecha', album, boton(['👪', copiaPendiente ? el('span.punto-aviso', { 'aria-hidden': 'true' }) : null], abrirFamilia, { clase: 'redondo discreto', etiqueta: 'Familia (adultos)' }))),
     mapa));
   colocar();
   const vigia = new ResizeObserver(() => colocar());

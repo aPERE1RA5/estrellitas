@@ -681,3 +681,33 @@ selector de voz y aviso de copia de seguridad.
   si está cerrado, Estrellita se queda pensando. Todo se apaga con las animaciones (Familia) o `prefers-reduced-motion`.
 - **En vertical** el nombre de cada lugar va al lado de su isla (antes quedaba tapado por el lugar siguiente).
 - Siguientes pasos posibles (sin aprobar aún): objetos con personalidad para los lugares más usados y un escenario completo sin camino.
+
+## Imágenes de la familia siempre guardadas
+Las imágenes que sube la familia (Mis imágenes) y sus nombres viven **siempre en la base real** (`estrellitas`), también en modo prueba
+(`core/db.js` redirige el almacén `imagenes` y la clave `nombresImagenes`). Borrar los datos de prueba o empezar de cero no las toca.
+Las que se subieron antes en modo prueba se pasan solas a la base real al arrancar (`migrarImagenesDePrueba`).
+- **Ajustes de Familia** también viven siempre en la base real (`ajustes`) y tienen una segunda copia pequeña en `localStorage`
+  (por si IndexedDB quedara vacía). Reiniciar el progreso (`borrarTodo`) o importar una copia que no los traiga los conserva.
+  El límite diario del modo prueba se guarda aparte (`limitePrueba`) para no quitar el límite real.
+- El aviso de copia de seguridad sale a los 7 días (antes 30), y también si solo hay imágenes subidas.
+
+## Objetos con personalidad en el mapa (paso 3 de la propuesta del mapa, aprobado)
+Junto a la isla de los lugares más usados hay un juguete que hace lo suyo: 🎡 gira (Números), 🚂 va y viene (Sílabas), 🐝 zumba (Vocales),
+✏️ escribe (Letras), 🦉 cabecea (Lógica), 🧮 late (Sumas). Tabla `JUGUETES` en `ui/inicio.js` (id de asignatura → emoji y animación `j-…` en `styles/app.css`).
+Solo adorno: no recibe toques y se apaga con las animaciones. Para ponerlo a otra asignatura, añade su entrada y ejecuta el generador de ilustraciones.
+Siguiente paso posible (sin aprobar): escenario completo sin camino.
+
+## Rendimiento y copia
+- `tools/generar-ilustraciones.mjs` ejecuta solo el optimizador SVGO al terminar (si encuentra `--modulos`).
+- Las pruebas en navegador marcan `localStorage['estrellitas-rapido']` y `esperar()` acorta a la mitad las pausas de la app (nunca en la tablet de la niña): 277 s → 231 s.
+- Familia → «📤 Enviar copia» abre el menú Compartir de la tablet (correo, nube…) con la copia; si no hay soporte, la descarga.
+
+## Seguridad del progreso (cómo funciona)
+- **Dónde vive cada cosa**: el programa está en GitHub (se actualiza al fusionar a `main`); los datos de la niña, los ajustes y las imágenes, solo en la tablet
+  (IndexedDB). Actualizar la app nunca toca los datos.
+- **Ids protegidos**: `tools/ids-protegidos.json` guarda todos los `asignatura/item` publicados. `node tools/comprobar.mjs` (y por tanto `npm run todo` y la
+  integración continua) falla si alguno desaparece o cambia de nombre. Al añadir ítems o asignaturas nuevos, ejecuta `node tools/comprobar.mjs --fijar-ids`
+  y sube el archivo (solo añade, nunca quita).
+- **Copia fuera de la tablet**: Familia → «📤 Enviar copia» (menú Compartir) o «Exportar copia». Aviso dentro de Familia a los 7 días y un punto naranja
+  discreto en el botón 👪 del mapa mientras toque hacerla (si hay progreso o imágenes). Antes de cambios grandes, exportar una copia.
+- Lo único que borra todo: borrar los datos del sitio en Chrome o desinstalar la app; solo una copia exportada lo cubre.

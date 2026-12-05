@@ -4,8 +4,8 @@
   "estado": "activa",
   "requiere": ["vocales", "letras"],
   "icono": {
-    "tipo": "texto",
-    "valor": "MA"
+    "tipo": "emoji",
+    "valor": "🚂"
   },
   "color": "#f48fb1",
   "idioma": "es-ES",

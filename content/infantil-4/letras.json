@@ -3,8 +3,8 @@
   "titulo": "Letras",
   "estado": "activa",
   "icono": {
-    "tipo": "texto",
-    "valor": "MPS"
+    "tipo": "emoji",
+    "valor": "🅰️"
   },
   "color": "#4fc3f7",
   "idioma": "es-ES",

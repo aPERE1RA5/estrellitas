@@ -271,7 +271,8 @@ y asignaturas cerradas con `requiere`.
 
 ## Imágenes de la familia: siempre en la base real
 Pedido por la familia: lo que suban desde la tablet (imágenes y sus nombres) **nunca** depende del modo prueba. `core/db.js` envía el almacén
-`imagenes` y la clave `nombresImagenes` a la base real aunque `MODO_PRUEBA` esté activo. No guardes imágenes de la familia en otro sitio.
+`imagenes` y la clave `nombresImagenes` a la base real aunque `MODO_PRUEBA` esté activo. No guardes imágenes de la familia en otro sitio. Lo mismo para los **ajustes** (`CLAVES_DE_FAMILIA` en `core/db.js`):
+nunca se borran al reiniciar progreso ni dependen del modo prueba.
 
 ## Mapa vivo (aprobado por la familia)
 Farolillos de progreso (`.farolillos`, 5 por lugar; `.dominado` al 100 %), decorados y bichitos que hacen una gracia al tocarlos (sin abrir nada),

@@ -32,7 +32,13 @@ let memoria = null; // respaldo en memoria
 // Las imágenes que sube la familia (y sus nombres) viven SIEMPRE en la base real, también en modo prueba:
 // así no se pierden al borrar los datos de prueba ni al empezar de cero.
 export const CLAVE_NOMBRES_IMAGENES = 'nombresImagenes';
-const esDeFamilia = (nombre, clave) => nombre === 'imagenes' || (nombre === 'estado' && clave === CLAVE_NOMBRES_IMAGENES);
+// Lo mismo para los ajustes de Familia: nunca dependen del modo prueba ni se pierden al reiniciar el progreso.
+export const CLAVES_DE_FAMILIA = [CLAVE_NOMBRES_IMAGENES, 'ajustes'];
+const esDeFamilia = (nombre, clave) => nombre === 'imagenes' || (nombre === 'estado' && CLAVES_DE_FAMILIA.includes(clave));
+// Segunda copia (pequeña) de los ajustes en localStorage, por si IndexedDB llegara a quedar vacía.
+const espejo = (clave) => `estrellitas-espejo-${clave}`;
+const leerEspejo = (clave) => { try { return JSON.parse(localStorage.getItem(espejo(clave))); } catch { return null; } };
+const escribirEspejo = (clave, valor) => { try { localStorage.setItem(espejo(clave), JSON.stringify(valor)); } catch { /* no es grave */ } };
 const baseDe = (nombre, clave) => (MODO_PRUEBA && esDeFamilia(nombre, clave) ? NOMBRE_BD_REAL : NOMBRE_BD);
 
 function abrir(nombreBD = NOMBRE_BD) {
@@ -84,18 +90,26 @@ async function almacen(nombre, modo, clave) {
 /** Lee un valor. En 'progreso' la clave es el id; en 'estado', la clave libre. */
 export async function leer(nombre, clave) {
   const a = await almacen(nombre, 'readonly', clave);
-  if (!a) return structuredClone(memoria[nombre].get(clave));
-  return aPromesa(a.get(clave));
+  const valor = a ? await aPromesa(a.get(clave)) : structuredClone(memoria[nombre].get(clave));
+  if (valor === undefined && esDeFamilia(nombre, clave) && CLAVES_DE_FAMILIA.includes(clave)) return leerEspejo(clave) ?? undefined;
+  return valor;
 }
 
 /** Escribe un valor. En 'estado' hay que pasar la clave. */
 export async function escribir(nombre, valor, clave) {
+  if (nombre === 'estado' && CLAVES_DE_FAMILIA.includes(clave)) escribirEspejo(clave, valor);
   const a = await almacen(nombre, 'readwrite', clave);
   if (!a) {
     memoria[nombre].set(clave ?? valor.id ?? valor.clave, structuredClone(valor));
     return;
   }
   await aPromesa(clave === undefined ? a.put(valor) : a.put(valor, clave));
+}
+
+/** Cuántos registros tiene un almacén (sin leerlos). */
+export async function contar(nombre) {
+  const a = await almacen(nombre, 'readonly');
+  return a ? aPromesa(a.count()) : memoria[nombre].size;
 }
 
 /** Devuelve todos los valores de un almacén. */

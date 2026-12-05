@@ -686,3 +686,7 @@ selector de voz y aviso de copia de seguridad.
 Las imágenes que sube la familia (Mis imágenes) y sus nombres viven **siempre en la base real** (`estrellitas`), también en modo prueba
 (`core/db.js` redirige el almacén `imagenes` y la clave `nombresImagenes`). Borrar los datos de prueba o empezar de cero no las toca.
 Las que se subieron antes en modo prueba se pasan solas a la base real al arrancar (`migrarImagenesDePrueba`).
+- **Ajustes de Familia** también viven siempre en la base real (`ajustes`) y tienen una segunda copia pequeña en `localStorage`
+  (por si IndexedDB quedara vacía). Reiniciar el progreso (`borrarTodo`) o importar una copia que no los traiga los conserva.
+  El límite diario del modo prueba se guarda aparte (`limitePrueba`) para no quitar el límite real.
+- El aviso de copia de seguridad sale a los 7 días (antes 30), y también si solo hay imágenes subidas.

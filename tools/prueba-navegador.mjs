@@ -1679,10 +1679,20 @@ await paso('modo prueba: datos aparte, notas y salida sin tocar los datos reales
       t.oncomplete = () => { q.result.close(); r(); };
     };
   }));
+  await p.evaluate(async () => (await import('./core/ajustes.js')).guardarAjustes({ preguntasPorSesion: 7 }));
   await p.click('text=Entrar en modo prueba');
   await p.waitForSelector('.empezar');
   await p.click('.empezar');
   await p.waitForSelector('.crear-avatar'); // los datos de prueba empiezan de cero
+  comprobar(await p.evaluate(async () => (await import('./core/ajustes.js')).ajustes().preguntasPorSesion) === 7,
+    'los ajustes de Familia deben conservarse también en modo prueba');
+  // Reiniciar el progreso (aquí el de prueba) no toca los ajustes ni las imágenes.
+  comprobar(await p.evaluate(async () => {
+    const { borrarTodo } = await import('./core/copia.js');
+    const { cargarAjustes } = await import('./core/ajustes.js');
+    await borrarTodo();
+    return (await cargarAjustes()).preguntasPorSesion;
+  }) === 7, 'borrar el progreso no debe tocar los ajustes');
   comprobar(await p.evaluate(async () => !!(await import('./core/imagenes.js')).urlImagen('favoritos/prueba-modo')),
     'las imágenes de la familia deben verse también en modo prueba');
   await p.click('[aria-label="Listo"]');
@@ -1708,6 +1718,7 @@ await paso('modo prueba: datos aparte, notas y salida sin tocar los datos reales
   comprobar(!(await p.$('.franja-prueba')), 'sigue la franja de prueba tras salir');
   comprobar(await p.evaluate(async () => !!(await import('./core/imagenes.js')).urlImagen('favoritos/prueba-modo')),
     'la imagen de la familia debe seguir tras salir del modo prueba');
+  await p.evaluate(async () => (await import('./core/ajustes.js')).guardarAjustes({ preguntasPorSesion: 5 }));
   await p.evaluate(() => new Promise((r) => {
     const q = indexedDB.open('estrellitas');
     q.onsuccess = () => { const t = q.result.transaction('imagenes', 'readwrite'); t.objectStore('imagenes').delete('favoritos/prueba-modo'); t.oncomplete = () => { q.result.close(); r(); }; };

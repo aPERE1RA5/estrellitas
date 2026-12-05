@@ -2,6 +2,7 @@
 // frases para grabar y copia de seguridad. Protegida con un pequeño reto.
 import { el, boton } from './dom.js';
 import { mapa, resumenAsignatura, masDificiles } from '../core/progreso.js';
+import * as bd from '../core/db.js';
 import { ajustes, guardarAjustes } from '../core/ajustes.js';
 import { descargarCopia, importar, borrarTodo, diasDesdeUltimaCopia, DIAS_AVISO_COPIA } from '../core/copia.js';
 import { todasDificultades, NIVELES } from '../core/dificultad.js';
@@ -48,7 +49,7 @@ export function retoAdulto(raiz, { superado, volver }) {
 }
 
 export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, volver, recargar, irDormir, abrirImagenes, abrirMesa }) {
-  const [regs, nivelesAsig, diasCopia] = await Promise.all([mapa(), todasDificultades(asignaturas.map((x) => x.id)), diasDesdeUltimaCopia()]);
+  const [regs, nivelesAsig, diasCopia, hayImagenes] = await Promise.all([mapa(), todasDificultades(asignaturas.map((x) => x.id)), diasDesdeUltimaCopia(), bd.contar('imagenes').then((n) => n > 0)]);
   const activas = asignaturas.filter(esActiva);
   const porId = new Map(asignaturas.map((a) => [a.id, a]));
 
@@ -77,7 +78,7 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
   }
 
   // --- Aviso de copia de seguridad (si nunca se ha hecho o hace más de un mes)
-  const avisoCopia = regs.size && (diasCopia == null || diasCopia > DIAS_AVISO_COPIA)
+  const avisoCopia = (regs.size || hayImagenes) && (diasCopia == null || diasCopia > DIAS_AVISO_COPIA)
     ? el('section.tarjeta.aviso',
         el('h2', {}, '💾 Haz una copia de seguridad'),
         el('p.ayuda', {}, diasCopia == null

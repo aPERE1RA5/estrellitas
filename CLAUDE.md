@@ -110,6 +110,12 @@ npm run todo     # comprobar contenido + pruebas + prueba en navegador real
 - Mira capturas de pantalla de lo que cambies (tablet 1180×820 y 820×1180).
 - Actualiza el README (formato del contenido y lista **Pendiente**).
 - Commits pequeños y claros, en español.
+- **Revisión crítica de toda la app (obligatoria tras cada implementación)**: cuando termines un cambio, antes de dar el resumen, analiza la app
+  en su conjunto (no solo lo que tocaste), **critica sus puntos débiles con franqueza** y **recomienda mejoras concretas** en: eficiencia y
+  rapidez (carga, peso de archivos, memoria y fluidez en una tablet modesta), formato visual (claridad para quien no sabe leer, consistencia,
+  tamaños, vertical/horizontal), pedagogía y seguridad del progreso. Basa la crítica en datos que midas (tamaños, tiempos, capturas, código),
+  ordena las recomendaciones por impacto/esfuerzo, ofrece 3-5 como siguientes pasos y no las implementes sin que la familia lo apruebe.
+  Resume el análisis a la familia en español, en pocas líneas, y apunta lo aprobado en la lista **Pendiente** del README.
 
 ## Recetas
 

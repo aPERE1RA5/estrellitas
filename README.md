@@ -690,3 +690,14 @@ Las que se subieron antes en modo prueba se pasan solas a la base real al arranc
   (por si IndexedDB quedara vacía). Reiniciar el progreso (`borrarTodo`) o importar una copia que no los traiga los conserva.
   El límite diario del modo prueba se guarda aparte (`limitePrueba`) para no quitar el límite real.
 - El aviso de copia de seguridad sale a los 7 días (antes 30), y también si solo hay imágenes subidas.
+
+## Objetos con personalidad en el mapa (paso 3 de la propuesta del mapa, aprobado)
+Junto a la isla de los lugares más usados hay un juguete que hace lo suyo: 🎡 gira (Números), 🚂 va y viene (Sílabas), 🐝 zumba (Vocales),
+✏️ escribe (Letras), 🦉 cabecea (Lógica), 🧮 late (Sumas). Tabla `JUGUETES` en `ui/inicio.js` (id de asignatura → emoji y animación `j-…` en `styles/app.css`).
+Solo adorno: no recibe toques y se apaga con las animaciones. Para ponerlo a otra asignatura, añade su entrada y ejecuta el generador de ilustraciones.
+Siguiente paso posible (sin aprobar): escenario completo sin camino.
+
+## Rendimiento y copia
+- `tools/generar-ilustraciones.mjs` ejecuta solo el optimizador SVGO al terminar (si encuentra `--modulos`).
+- Las pruebas en navegador marcan `localStorage['estrellitas-rapido']` y `esperar()` acorta a la mitad las pausas de la app (nunca en la tablet de la niña): 277 s → 231 s.
+- Familia → «📤 Enviar copia» abre el menú Compartir de la tablet (correo, nube…) con la copia; si no hay soporte, la descarga.

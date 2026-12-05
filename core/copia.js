@@ -31,6 +31,23 @@ export async function descargarCopia() {
   await bd.escribir('estado', datos.fecha, 'ultimaCopia');
 }
 
+/** ¿Se puede enviar la copia con «Compartir» (correo, nube, otro móvil)? */
+export const puedeCompartir = () => typeof navigator !== 'undefined' && typeof navigator.share === 'function' && typeof navigator.canShare === 'function';
+
+/** Abre el menú Compartir de la tablet con la copia como archivo. Devuelve false si no se pudo (se cancela o no hay soporte). */
+export async function compartirCopia() {
+  const datos = await exportar();
+  const archivo = new File([JSON.stringify(datos)], `estrellitas-copia-${datos.fecha.slice(0, 10)}.json`, { type: 'application/json' });
+  if (!puedeCompartir() || !navigator.canShare({ files: [archivo] })) return false;
+  try {
+    await navigator.share({ files: [archivo], title: 'Copia de Estrellitas' });
+  } catch {
+    return false; // la persona cerró el menú
+  }
+  await bd.escribir('estado', datos.fecha, 'ultimaCopia');
+  return true;
+}
+
 export const DIAS_AVISO_COPIA = 7;
 
 /** Días desde la última copia exportada (null si nunca se ha hecho). */

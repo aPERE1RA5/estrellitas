@@ -4,7 +4,7 @@ import { el, boton } from './dom.js';
 import { mapa, resumenAsignatura, masDificiles } from '../core/progreso.js';
 import * as bd from '../core/db.js';
 import { ajustes, guardarAjustes } from '../core/ajustes.js';
-import { descargarCopia, importar, borrarTodo, diasDesdeUltimaCopia, DIAS_AVISO_COPIA } from '../core/copia.js';
+import { descargarCopia, compartirCopia, puedeCompartir, importar, borrarTodo, diasDesdeUltimaCopia, DIAS_AVISO_COPIA } from '../core/copia.js';
 import { todasDificultades, NIVELES } from '../core/dificultad.js';
 import { minutosHoy, restante, darMasTiempo } from '../core/tiempo.js';
 import { todasLasFrases } from '../core/frases.js';
@@ -247,6 +247,7 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
     el('h2', {}, 'Copia de seguridad'),
     el('p.ayuda', {}, 'Los datos y las imágenes solo se guardan en esta tablet. Exporta una copia de vez en cuando (incluye las imágenes).'),
     el('div.acciones-familia',
+      puedeCompartir() ? boton('📤 Enviar copia (correo, nube…)', async () => { if (!(await compartirCopia())) await descargarCopia(); }, { clase: 'normal verde' }) : null,
       boton('Exportar copia', () => descargarCopia(), { clase: 'normal' }),
       boton('Importar copia', () => entradaArchivo.click(), { clase: 'normal' }),
       boton('Borrar progreso', async () => {

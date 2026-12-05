@@ -48,6 +48,7 @@ const navegador = await chromium.launch();
 const contexto = await navegador.newContext({
   viewport: process.env.VISTA ? { width: +process.env.VISTA.split('x')[0], height: +process.env.VISTA.split('x')[1] } : { width: 1180, height: 820 }, hasTouch: true, reducedMotion: 'reduce', acceptDownloads: true,
 });
+await contexto.addInitScript(() => { try { localStorage.setItem('estrellitas-rapido', '1'); } catch { /* sin almacenamiento */ } });
 const p = await contexto.newPage();
 const errores = [];
 p.on('pageerror', (e) => errores.push(`Error en la página: ${e.message}`));
@@ -238,6 +239,8 @@ await paso('mapa vivo: farolillos de progreso, decorados que hacen una gracia y 
     comprobar(await deco.evaluate((d) => [...d.classList].some((c) => c.startsWith('gracia-'))), 'tocar un decorado debería hacer una gracia');
     comprobar(!(await p.$('.elegir-juego')), 'tocar un decorado no abre nada');
   }
+  comprobar((await p.$$('.lugar .juguete')).length >= 3, 'los lugares más usados deberían tener su objeto con personalidad');
+  comprobar(await p.$eval('.lugar .juguete', (j) => getComputedStyle(j).pointerEvents) === 'none', 'el juguete no debe quitar toques al lugar');
   // En vertical, el nombre de cada lugar va al lado de la isla (no debajo, donde lo tapaba el siguiente).
   await p.setViewportSize({ width: 820, height: 1180 });
   await p.waitForSelector('.mapa.vertical .lugar.lado-izq .rotulo-lugar');
@@ -572,7 +575,7 @@ await paso('memoria: un fallo a propósito, las cartas se vuelven a tapar y se c
     await p.locator('.carta').nth(a).click();
     await p.locator('.carta').nth(b).click();
     await p.waitForSelector(`.carta.pareja[data-par="${id}"]`);
-    await p.waitForTimeout(900);
+    await p.waitForTimeout(300);
   }
   await p.waitForSelector('.fin', { timeout: 20000 });
   await p.click('[aria-label="Inicio"]');

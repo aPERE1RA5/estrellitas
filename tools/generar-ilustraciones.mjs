@@ -115,6 +115,12 @@ for (const c of creditos) {
 }
 await writeFile(path.join(RAIZ, 'LICENCIAS.md'), lineas.join('\n'));
 
+// 5. Optimizar el peso con SVGO (si está disponible en --modulos): evita olvidarse y subir 300 KB de más.
+try {
+  const { execFileSync } = await import('node:child_process');
+  execFileSync(process.execPath, [path.join(RAIZ, 'tools/optimizar-svg.mjs'), '--modulos', modulos], { stdio: 'inherit' });
+} catch { console.log('ℹ SVGO no está disponible: ejecuta tools/optimizar-svg.mjs --modulos <carpeta> para reducir el peso.'); }
+
 console.log(`✔ ${Object.keys(fuentes).length} ilustraciones de «${estilo}» (${(bytes / 1024).toFixed(0)} KB) en imagenes/emoji/`);
 for (const c of creditos) console.log(`  ${c.nombre}: ${c.cuantos} (${c.licencia})`);
 const deRespaldo = Object.entries(fuentes).filter(([, set]) => set !== estilo).map(([clave, set]) => `${clave} (${set})`);

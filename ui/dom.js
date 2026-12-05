@@ -48,9 +48,12 @@ export function boton(contenido, alPulsar, { clase = '', etiqueta } = {}) {
   return b;
 }
 
+// Las pruebas automáticas ponen esta marca para que las pausas de la app sean más cortas (la niña nunca la tiene).
+const RAPIDO = (() => { try { return localStorage.getItem('estrellitas-rapido') === '1'; } catch { return false; } })();
+
 export const esperar = (ms, senal) =>
   new Promise((resolver) => {
-    const t = setTimeout(resolver, ms);
+    const t = setTimeout(resolver, RAPIDO ? Math.min(ms, Math.max(60, ms * 0.5)) : ms);
     senal?.addEventListener('abort', () => {
       clearTimeout(t);
       resolver();

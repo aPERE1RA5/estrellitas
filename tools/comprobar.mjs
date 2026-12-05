@@ -59,6 +59,10 @@ for (const a of asignaturas) {
   if (!/^[a-z0-9-]+$/.test(a.id || '')) error(`${donde}: el "id" solo puede tener minúsculas, números y guiones.`);
   if (!a.titulo) error(`${donde}: falta "titulo".`);
   if (!['activa', 'preparada'].includes(a.estado)) error(`${donde}: "estado" debe ser "activa" o "preparada".`);
+  // «requiere»: asignaturas del mismo curso que hay que completar antes (se cierra el lugar en el mapa hasta entonces).
+  for (const r of a.requiere || []) {
+    if (r === a.id || !asignaturas.some((x) => x.id === r && x.curso === a.curso)) error(`${donde}: "requiere" menciona "${r}", que no es otra asignatura de este curso.`);
+  }
   const vistos = new Set();
   for (const it of a.items) {
     if (!it.id) error(`${donde}: hay un ítem sin "id".`);

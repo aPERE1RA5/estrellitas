@@ -182,6 +182,7 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
     el('label.ajuste', {}, 'Curso ', selectorCurso),
     casilla('sonidos', 'Efectos de sonido'),
     casilla('voz', 'Voz'),
+    casilla('bloqueos', 'Abrir Sílabas, Palabras y Sumas solo al ganar todos los niveles de Vocales, Letras y Números'),
     casilla('animaciones', 'Animaciones y efectos (confeti, destellos…)',
       (si) => document.body.classList.toggle('sin-animaciones', !si)),
     el('label.ajuste', {}, 'Voz en español ', selectorVoz),

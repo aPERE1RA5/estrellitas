@@ -2,8 +2,8 @@
 //
 // Cada asignatura es un lugar del mapa, unidos por un camino. Debajo de cada lugar, cinco estrellitas se
 // encienden según los temas que domina. Los lugares que aún no ha visitado están tapados por una nube que se
-// aparta al tocarla: SE ABREN AL MOMENTO, no hay nada bloqueado ni que desbloquear en orden (condición de la
-// familia). Su personaje espera junto al lugar que se SUGIERE (el siguiente sin explorar o el que menos domina),
+// aparta al tocarla: SE ABREN AL MOMENTO (condición de la familia), salvo las pocas asignaturas que piden haber
+// ganado antes todos los niveles de otras (`requiere`, con 🔒; la familia lo pidió y puede apagarlo en Familia). Su personaje espera junto al lugar que se SUGIERE (el siguiente sin explorar o el que menos domina),
 // pero puede tocar cualquier otro.
 // Al principio del camino está la fuente del repaso ✨; al final, el taller (pintar y construir) y «Jugamos en familia»
 // (juegos de mesa). Arriba, el álbum.
@@ -20,13 +20,12 @@ import { INFO_JUEGOS } from '../games/indice.js';
 import { decoradosDelMapa, visitaDelMapa } from './temas.js';
 
 /** Lugar sugerido (puro): el primero sin visitar; si no, el de menor porcentaje dominado. */
-export function lugarSugerido(resumenes) {
-  if (!resumenes.length) return -1;
-  const sinVisitar = resumenes.findIndex((r) => !r.vistos);
-  if (sinVisitar >= 0) return sinVisitar;
-  let mejor = 0;
-  resumenes.forEach((r, i) => { if (r.porcentaje < resumenes[mejor].porcentaje) mejor = i; });
-  return mejor;
+export function lugarSugerido(resumenes, bloqueadas = []) {
+  const libres = resumenes.map((_, i) => i).filter((i) => !bloqueadas[i]);
+  if (!libres.length) return -1;
+  const sinVisitar = libres.find((i) => !resumenes[i].vistos);
+  if (sinVisitar != null) return sinVisitar;
+  return libres.reduce((mejor, i) => (resumenes[i].porcentaje < resumenes[mejor].porcentaje ? i : mejor), libres[0]);
 }
 
 /** Posiciones (en %) de n lugares en zigzag a lo largo del mapa (en horizontal, de izquierda a derecha;
@@ -54,10 +53,10 @@ function caminoSuave(p) {
 
 
 export async function pantallaInicio(raiz, {
-  asignaturas, resumenes = [], abrirAsignatura, abrirRepaso, abrirAvatar, abrirFamilia, abrirAlbum, abrirTaller, abrirMesa,
+  asignaturas, resumenes = [], bloqueadas = [], abrirAsignatura, abrirRepaso, abrirAvatar, abrirFamilia, abrirAlbum, abrirTaller, abrirMesa,
 }) {
   const [n, avatar, col] = await Promise.all([estrellas(), avatarGuardado(), coleccion()]);
-  const sugerida = lugarSugerido(resumenes);
+  const sugerida = lugarSugerido(resumenes, bloqueadas);
 
   const lugares = [];
   const repaso = boton(el('span.isla', crearVisual({ tipo: 'emoji', valor: '✨' })), abrirRepaso, {
@@ -69,14 +68,23 @@ export async function pantallaInicio(raiz, {
   asignaturas.forEach((a, i) => {
     const r = resumenes[i] || { vistos: 0, porcentaje: 0 };
     const encendidas = Math.round(r.porcentaje / 20);
-    const nube = !r.vistos ? el('span.nube', { 'aria-hidden': 'true' }, '☁️') : null;
+    const cierre = bloqueadas[i]; // { texto } si falta ganar los niveles de otra asignatura
+    const nube = !r.vistos && !cierre ? el('span.nube', { 'aria-hidden': 'true' }, '☁️') : null;
     const b = boton([
       el('span.isla', crearVisual(a.icono || { tipo: 'texto', valor: a.titulo[0] })),
       el('span.rotulo-lugar', a.titulo),
       el('span.estrellas-lugar', { 'aria-hidden': 'true' },
         ...Array.from({ length: 5 }, (_, k) => el(`span${k < encendidas ? '.encendida' : ''}`, {}, '⭐'))),
       nube,
+      cierre ? el('span.candado', { 'aria-hidden': 'true' }, '🔒') : null,
     ], async () => {
+      if (cierre) {
+        // Cerrado hasta ganar los niveles de otra asignatura: se explica con voz, sin ningún aviso feo.
+        sonar('toque');
+        animar(b, 'ladea');
+        decir(cierre.texto);
+        return;
+      }
       if (b.classList.contains('nublado')) {
         // La nube se aparta (nunca bloquea: se abre igual, solo es una pequeña sorpresa).
         b.classList.remove('nublado');
@@ -85,7 +93,7 @@ export async function pantallaInicio(raiz, {
         if (hayEfectos()) await esperar(450);
       }
       abrirAsignatura(a);
-    }, { clase: `lugar baldosa${nube ? ' nublado' : ''}`, etiqueta: a.titulo });
+    }, { clase: `lugar baldosa${nube ? ' nublado' : ''}${cierre ? ' bloqueado' : ''}`, etiqueta: a.titulo });
     b.style.setProperty('--color', a.color || '#90caf9');
     b.dataset.dominado = r.porcentaje; // lo usa la prueba automática
     if (i === sugerida) {

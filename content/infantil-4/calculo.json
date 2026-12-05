@@ -2,6 +2,7 @@
   "id": "calculo",
   "titulo": "Sumas y restas",
   "estado": "activa",
+  "requiere": ["numeros"],
   "icono": {
     "tipo": "emoji",
     "valor": "➕"

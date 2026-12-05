@@ -4,7 +4,7 @@ import { registroNuevo, actualizar, dominado, elegir } from '../core/repaso.js';
 import { idAudio, rellenar } from '../core/frases.js';
 import { modoValido, visualDe } from '../games/elegir.js';
 import { huecos, claveEjemplo, urlImagen, normalizar, dibujosDelContenido, dibujoPorNombre, claveDibujo } from '../core/imagenes.js';
-import { siguienteNivel, esVictoria, aplicarSesion, migrar, opcionesDeNivel, VICTORIAS_PARA_SUBIR } from '../core/dificultad.js';
+import { siguienteNivel, esVictoria, aplicarSesion, migrar, opcionesDeNivel, completada, VICTORIAS_PARA_SUBIR } from '../core/dificultad.js';
 import contar, { fraseContar } from '../games/contar.js';
 import trazar from '../games/trazar.js';
 import laberinto, { generarLaberinto, azarConSemilla, caminoEntre, vecinosAbiertos, mejorLaberinto, decisiones } from '../games/laberinto.js';
@@ -588,16 +588,50 @@ await prueba('memoria con imágenes: parejas idénticas, con fotos de la familia
   assert.equal(cartasImagenes(num, items, [], () => 0.3).filter((c) => c.visual.tipo === 'imagen').length, 0, 'sin fotos, solo dibujos');
 });
 
-await prueba('juegos en familia: escaleras y toboganes', () => {
-  const { saltos, casillas } = mesa.ESCALERAS;
-  for (const [de, a] of Object.entries(saltos)) assert.ok(!(a in saltos) && a >= 1 && a < casillas && Number(de) !== a, `salto ${de}->${a} sin encadenar`);
+await prueba('asignaturas cerradas hasta completar otras (completada, lugar sugerido)', () => {
+  assert.equal(completada({ ganadas: { 1: 2, 2: 2 }, maximo: 4 }), false, 'faltan los niveles 3');
+  assert.equal(completada({ ganadas: { 1: 2, 2: 2, 3: 1 }, maximo: 4 }), false, 'el nivel 3 solo una vez');
+  assert.equal(completada({ ganadas: { 1: 2, 2: 2, 3: 2 }, maximo: 4 }), true, 'el nivel 4 es un extra: no hace falta');
+  assert.equal(completada({ ganadas: { 1: 2, 2: 2 }, maximo: 2 }), true, 'si la familia baja el máximo a 2, vale con ganar hasta el 2');
+  assert.equal(completada(undefined, 4), false);
+  const res = [{ vistos: 0, porcentaje: 0 }, { vistos: 0, porcentaje: 0 }, { vistos: 2, porcentaje: 40 }];
+  assert.equal(lugarSugerido(res, [true, false, false]), 1, 'no se sugiere un lugar cerrado');
+  assert.equal(lugarSugerido(res, [true, true, true]), -1);
+});
+
+await prueba('juegos en familia: escaleras y toboganes y la oca', () => {
+  const { especiales, casillas } = mesa.ESCALERAS;
+  for (const [de, e] of Object.entries(especiales)) {
+    if (e.a == null) continue;
+    assert.ok(!(e.a in especiales) && e.a >= 1 && e.a < casillas && Number(de) !== e.a, `salto ${de}->${e.a} sin encadenar`);
+  }
+  assert.ok(casillas >= 48, 'el camino de escaleras es largo');
+  const tipos = new Set(Object.values(especiales).map((e) => e.tipo));
+  for (const t of ['escalera', 'tobogan', 'otra', 'avanza', 'retrocede', 'pierde']) assert.ok(tipos.has(t), `falta ${t}`);
   assert.deepEqual(mesa.posCasilla(1), { fila: 0, col: 0 });
-  assert.deepEqual(mesa.posCasilla(7), { fila: 1, col: 5 }, 'la segunda fila va de derecha a izquierda');
-  assert.deepEqual(mesa.moverEscaleras(0, 3), { camino: [1, 2, 3], salto: null, final: 3, gana: false });
-  assert.equal(mesa.moverEscaleras(0, 2).final, 11, 'la escalera del 2 sube al 11');
-  assert.equal(mesa.moverEscaleras(17, 3).final, 8, 'el tobogán del 20 baja al 8');
-  const fin = mesa.moverEscaleras(27, 6);
-  assert.ok(fin.gana && fin.final === 30 && fin.camino.at(-1) === 30, 'no hace falta el número exacto');
+  assert.deepEqual(mesa.posCasilla(9, 8), { fila: 1, col: 7 }, 'la segunda fila va de derecha a izquierda');
+  assert.deepEqual(mesa.moverEscaleras(0, 4), { camino: [1, 2, 3, 4], efecto: null, salto: null, final: 4, gana: false, otra: false, pierde: 0 });
+  assert.equal(mesa.moverEscaleras(0, 3).final, 15, 'la escalera del 3 sube al 15');
+  assert.equal(mesa.moverEscaleras(18, 3).final, 7, 'el tobogán del 21 baja al 7');
+  const regalo = mesa.moverEscaleras(8, 4);
+  assert.ok(regalo.otra && regalo.final === 12, 'el regalo deja tirar otra vez');
+  assert.equal(mesa.moverEscaleras(6, 4).final, 8, 'la lluvia retrocede dos');
+  assert.equal(mesa.moverEscaleras(15, 4).pierde, 1, 'el sueño hace descansar un turno');
+  const fin = mesa.moverEscaleras(44, 6);
+  assert.ok(fin.gana && fin.final === casillas && fin.camino.at(-1) === casillas, 'no hace falta el número exacto');
+  // La oca
+  const o = mesa.OCA;
+  assert.equal(o.casillas, 63);
+  assert.equal(mesa.moverTablero(2, 3, o).final, 9, 'de oca a oca');
+  assert.ok(mesa.moverTablero(2, 3, o).otra, 'y tiro porque me toca');
+  assert.equal(mesa.moverTablero(0, 6, o).final, 12, 'el puente del 6 lleva al 12');
+  assert.equal(mesa.moverTablero(23, 3, o).final, 53, 'de dado a dado');
+  assert.equal(mesa.moverTablero(16, 3, o).pierde, 1, 'la posada');
+  assert.equal(mesa.moverTablero(49, 3, o).pierde, 2, 'la cárcel: dos turnos');
+  assert.equal(mesa.moverTablero(40, 2, o).final, 30, 'el laberinto vuelve atrás');
+  assert.ok(mesa.moverTablero(55, 3, o).final === 40, 'el dragón travieso vuelve atrás');
+  assert.ok(mesa.moverTablero(56, 3, o).gana, 'la última oca (59) lleva al jardín: gana');
+  assert.ok(mesa.moverTablero(60, 6, o).gana, 'tampoco hace falta el número exacto en la oca');
 });
 
 await prueba('juegos en familia: tres en raya y cuatro en línea (la tablet lista gana y tapa; la fácil a veces no)', () => {

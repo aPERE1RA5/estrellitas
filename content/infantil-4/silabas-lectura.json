@@ -2,6 +2,7 @@
   "id": "silabas-lectura",
   "titulo": "Sílabas",
   "estado": "activa",
+  "requiere": ["vocales", "letras"],
   "icono": {
     "tipo": "texto",
     "valor": "MA"

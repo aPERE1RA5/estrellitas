@@ -11,12 +11,37 @@ export const tirarDado = (azar = Math.random, caras = 6) => 1 + Math.floor(azar(
 
 // ------------------------------------------------------------------------------------------------ Escaleras y toboganes
 
-/** Tablero de 30 casillas (6 por fila, en zigzag). Escaleras que suben y toboganes que bajan (¡divertidos, no castigo!). */
+/**
+ * Tableros de recorrido (escaleras y toboganes, la oca): cada casilla especial dice qué pasa al caer en ella.
+ * `tipo` solo sirve para dibujarla y decir la frase; lo que cambia el juego es: `a` (a dónde lleva), `otra` (se tira de
+ * nuevo) y `turnos` (cuántos turnos se descansa). Los castigos son suaves: retroceder un poco o descansar un turno.
+ */
+const salto = (tipo, a, otra = false) => ({ tipo, a, otra });
+const descansa = (tipo, turnos = 1) => ({ tipo, turnos });
+
+/** Escaleras y toboganes: 48 casillas (8 por fila, en zigzag) con premios 🎁🚀 y pequeños tropiezos 🌧️💤. */
 export const ESCALERAS = {
-  casillas: 30,
-  cols: 6,
-  // Casi en vertical, para que se vea bien a dónde llevan: 4 escaleras y 3 toboganes.
-  saltos: { 2: 11, 7: 19, 9: 21, 14: 26, 20: 8, 24: 12, 27: 15 },
+  casillas: 48,
+  cols: 8,
+  especiales: {
+    3: salto('escalera', 15), 9: salto('escalera', 22), 17: salto('escalera', 30), 26: salto('escalera', 38), 33: salto('escalera', 44),
+    21: salto('tobogan', 7), 29: salto('tobogan', 11), 36: salto('tobogan', 20), 41: salto('tobogan', 25), 46: salto('tobogan', 31),
+    5: salto('avanza', 8), 35: salto('avanza', 38), 12: { tipo: 'otra', otra: true }, 24: { tipo: 'otra', otra: true }, 40: { tipo: 'otra', otra: true },
+    10: salto('retrocede', 8), 27: salto('retrocede', 25), 45: salto('retrocede', 43), 19: descansa('pierde'), 34: descansa('pierde'),
+  },
+};
+
+/** La oca: 63 casillas (9 por fila, en zigzag como el camino de la oca). Se gana al llegar al jardín (no hace falta el número exacto). */
+const OCAS = [5, 9, 14, 18, 23, 27, 32, 36, 41, 45, 50, 54, 59];
+export const OCA = {
+  casillas: 63,
+  cols: 9,
+  especiales: {
+    ...Object.fromEntries(OCAS.map((n, i) => [n, salto('oca', OCAS[i + 1] ?? 63, true)])),
+    6: salto('puente', 12, true), 26: salto('dados', 53, true), 53: salto('dados', 26, true),
+    19: descansa('posada'), 31: descansa('pozo'), 52: descansa('carcel', 2),
+    42: salto('laberinto', 30), 58: salto('dragon', 40),
+  },
 };
 
 /** Fila y columna (desde abajo a la izquierda) de la casilla n (1…casillas), en zigzag como en el juego de la oca. */
@@ -28,17 +53,20 @@ export function posCasilla(n, cols = ESCALERAS.cols) {
 
 /**
  * Mover una ficha desde `pos` (0 = fuera, en la salida) tantas casillas como el dado. No hace falta sacar el número
- * exacto para llegar: si se pasa, llega a la meta. Devuelve { camino: casillas que pisa, salto: a dónde lleva la
- * escalera o el tobogán (o null), final, gana }.
+ * exacto para llegar: si se pasa, llega a la meta. Devuelve { camino: casillas que pisa, efecto: la casilla especial en
+ * la que cae (o null), salto: a dónde la lleva (o null), final, gana, otra: tira otra vez, pierde: turnos que descansa }.
+ * El efecto se aplica una sola vez (donde se llega no se vuelve a aplicar nada).
  */
-export function moverEscaleras(pos, dado, tablero = ESCALERAS) {
+export function moverTablero(pos, dado, tablero = ESCALERAS) {
   const llegada = Math.min(pos + dado, tablero.casillas);
   const camino = [];
   for (let c = pos + 1; c <= llegada; c++) camino.push(c);
-  const salto = tablero.saltos[llegada] ?? null;
-  const final = salto ?? llegada;
-  return { camino, salto, final, gana: final >= tablero.casillas };
+  const efecto = llegada < tablero.casillas ? tablero.especiales[llegada] ?? null : null;
+  const salto = efecto?.a ?? null;
+  const final = Math.min(salto ?? llegada, tablero.casillas);
+  return { camino, efecto, salto, final, gana: final >= tablero.casillas, otra: !!efecto?.otra, pierde: efecto?.turnos ?? 0 };
 }
+export const moverEscaleras = moverTablero;
 
 // ------------------------------------------------------------------------------------------------ Tres en raya
 

@@ -6,6 +6,7 @@
 import { el, boton, animar } from './dom.js';
 import { esPalma, presion } from './lapiz.js';
 import { PALETA_LIBRE } from './colorear.js';
+import { crearZoom } from './zoom.js';
 import { urlIlustracion } from './ilustraciones.js';
 import { hayEfectos, confeti } from './efectos.js';
 
@@ -69,6 +70,10 @@ export function pantallaPintar(raiz, { comun, decir, sonar, volver, guardar, sel
   const lienzo = el('canvas.lienzo-pintar', { width: ANCHO, height: ALTO });
   lienzo.style.touchAction = 'none';
   const g = lienzo.getContext('2d');
+  const visor = el('div.visor-pintar');
+  const mundo = el('div', lienzo);
+  visor.append(mundo);
+  const zoom = crearZoom(visor, mundo, { sonar });
   const redibujar = () => dibujarTrazos(g, trazos, imagenes);
 
   const aHoja = (ev) => {
@@ -163,6 +168,7 @@ export function pantallaPintar(raiz, { comun, decir, sonar, volver, guardar, sel
       redibujar();
       sonar('toque');
     }, { clase: 'herramienta', etiqueta: 'Deshacer' }),
+    ...zoom.botones,
     boton('🗑️', (e) => {
       // Dos toques seguidos para borrarlo todo (así no se pierde un dibujo por un toque sin querer).
       const ahora = Date.now();
@@ -189,7 +195,7 @@ export function pantallaPintar(raiz, { comun, decir, sonar, volver, guardar, sel
 
   raiz.replaceChildren(el('div.pantalla.pintar',
     el('header.barra', boton('⬅️', volver, { clase: 'redondo', etiqueta: 'Volver' }), colores),
-    el('main.mesa-pintar', el('div.marco-pintar', lienzo), barra),
+    el('main.mesa-pintar', el('div.marco-pintar', visor), barra),
     botonSellos));
   redibujar();
   for (const img of imagenes.values()) img.addEventListener('load', redibujar, { once: true });

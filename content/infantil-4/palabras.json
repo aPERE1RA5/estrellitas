@@ -2,6 +2,7 @@
   "id": "palabras",
   "titulo": "Primeras palabras",
   "estado": "activa",
+  "requiere": ["vocales", "letras"],
   "icono": {
     "tipo": "emoji",
     "valor": "🔤"

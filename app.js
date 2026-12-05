@@ -9,7 +9,7 @@ import { desbloquearSonido, sonar } from './core/sonidos.js';
 import { mapa, resumenAsignatura } from './core/progreso.js';
 import { dominado } from './core/repaso.js';
 import { premiarSesion } from './core/coleccion.js';
-import { nivelDe, dificultadDe, elegirNivel, VICTORIAS_PARA_SUBIR } from './core/dificultad.js';
+import { nivelDe, dificultadDe, elegirNivel, completada, todasDificultades, VICTORIAS_PARA_SUBIR } from './core/dificultad.js';
 import { planAsignatura, planRepaso } from './core/planificador.js';
 import { avatarGuardado, avatarCreado, proximoPremio } from './core/tienda.js';
 import { dibujarAvatar } from './core/avatar.js';
@@ -106,8 +106,18 @@ async function irInicio() {
   // En el mapa, las asignaturas de su curso. El repaso ✨ mezcla todas las ya vistas.
   const delCurso = jugables.filter((a) => a.curso === curso?.id);
   const regs = await mapa();
+  // Asignaturas cerradas hasta ganar todos los niveles de las que piden (`requiere`), si la familia no lo ha apagado.
+  const requeridas = [...new Set(delCurso.flatMap((a) => a.requiere || []))];
+  const difs = ajustes().bloqueos === false ? {} : await todasDificultades(requeridas);
+  const bloqueadas = delCurso.map((a) => {
+    const faltan = (a.requiere || []).filter((id) => difs[id] && !completada(difs[id]));
+    if (!faltan.length) return null;
+    const nombres = faltan.map((id) => jugables.find((x) => x.id === id)?.titulo || id);
+    return { faltan, texto: `Este lugar se abre cuando ganes todos los niveles de ${nombres.join(' y ')}.` };
+  });
   pantallaInicio(raiz, {
     asignaturas: delCurso,
+    bloqueadas,
     resumenes: delCurso.map((a) => resumenAsignatura(a, regs)),
     abrirAsignatura,
     abrirAlbum: () => irAlbum(),

@@ -153,6 +153,15 @@ await paso('primera vez: crea su personaje desde cero y entra', async () => {
   await p.waitForSelector('.baldosa');
 });
 
+// Las asignaturas cerradas (🔒) se prueban en su propio paso: para recorrerlas todas, se apaga el bloqueo.
+await paso('bloqueos apagados para recorrer todas las asignaturas', async () => {
+  await p.evaluate(async () => { await (await import('./core/ajustes.js')).guardarAjustes({ bloqueos: false }); });
+  await p.reload();
+  await p.click('.empezar');
+  await p.waitForSelector('.baldosa');
+  comprobar(!(await p.$('.baldosa.bloqueado')), 'con los bloqueos apagados no debería haber nada cerrado');
+});
+
 const asignaturas = await p.$$eval('.baldosa:not(.repaso)', (bs) => bs.map((b) => b.getAttribute('aria-label')));
 await paso(`hay asignaturas en el inicio (${asignaturas.join(', ')})`, async () => comprobar(asignaturas.length > 0, 'ninguna'));
 
@@ -215,6 +224,32 @@ await paso('ayudas: tras fallar, la respuesta brilla y nunca se marca nada en ro
 
 await paso('voz apagada para acelerar las pruebas de los juegos', () => conVoz(false));
 
+await paso('mapa: sílabas, palabras y sumas están cerradas (🔒) hasta ganar todos los niveles de vocales, letras y números', async () => {
+  const recargar = async () => { await p.reload(); await p.click('.empezar'); await p.waitForSelector('.baldosa'); };
+  await p.evaluate(async () => { await (await import('./core/ajustes.js')).guardarAjustes({ bloqueos: true }); });
+  await recargar();
+  for (const n of ['Sílabas', 'Primeras palabras', 'Sumas y restas']) {
+    comprobar(!!(await p.$(`.baldosa.bloqueado[aria-label="${n}"] .candado`)), `«${n}» debería estar cerrada con su candado`);
+  }
+  await p.click('.baldosa.bloqueado[aria-label="Sílabas"]');
+  await p.waitForTimeout(700);
+  comprobar(!(await p.$('.elegir-juego')) && !!(await p.$('.mapa')), 'una asignatura cerrada no debería abrirse');
+  // Ganados los niveles de los números, se abren las sumas; las sílabas siguen cerradas hasta ganar también vocales y letras.
+  const guardar = (ids) => p.evaluate(async (ids2) => {
+    const bd = await import('./core/db.js');
+    const antes = (await bd.leer('estado', 'dificultad')) || {};
+    for (const id of ids2) antes[id] = { elegido: 3, desbloqueado: 4, ganadas: { 1: 2, 2: 2, 3: 2 } };
+    await bd.escribir('estado', antes, 'dificultad');
+  }, ids);
+  await guardar(['numeros']);
+  await recargar();
+  comprobar(!(await p.$('.baldosa.bloqueado[aria-label="Sumas y restas"]')), 'las sumas deberían abrirse al ganar los números');
+  comprobar(!!(await p.$('.baldosa.bloqueado[aria-label="Sílabas"]')), 'las sílabas siguen cerradas sin vocales y letras');
+  await guardar(['vocales', 'letras']);
+  await recargar();
+  comprobar(!(await p.$('.baldosa.bloqueado')), 'con todo ganado no debería quedar nada cerrado');
+});
+
 // ------------------------------------------------------------------ Jugamos en familia (juegos de mesa)
 /** Deja elegidos los jugadores (y el nivel de la tablet) para el siguiente juego de mesa, y lo abre desde el mapa. */
 async function abrirMesa(juego, jugadores, { nivel = 'facil', opciones = {} } = {}) {
@@ -253,10 +288,10 @@ async function volverAlMenuMesa() {
   await p.waitForSelector('.mesa-menu');
 }
 
-await paso('jugamos en familia: lugar en el mapa, 10 juegos, elegir jugadores (persona o tablet) y fichas', async () => {
+await paso('jugamos en familia: lugar en el mapa, 11 juegos, elegir jugadores (persona o tablet) y fichas', async () => {
   await p.click('[aria-label="Jugamos en familia"]');
   await p.waitForSelector('.mesa-menu');
-  comprobar((await p.$$('.mesa-menu .baldosa')).length === 10, 'deberían salir 10 juegos');
+  comprobar((await p.$$('.mesa-menu .baldosa')).length === 11, 'deberían salir 11 juegos');
   await abrirMesa('tres', [YO, PERSONA]);
   await p.click('[aria-label="Volver"]');
   await p.waitForSelector('.mesa-elegir');
@@ -434,6 +469,26 @@ await paso('escaleras y toboganes: tocar el dado mueve la ficha (y la tablet tir
   await p.waitForFunction(() => document.querySelector('.marcador-jugador[data-jugador="1"]').classList.contains('turno'), null, { timeout: 15000 });
   // La tablet tira sola y el turno vuelve a la persona.
   await p.waitForFunction(() => document.querySelector('.marcador-jugador[data-jugador="0"]').classList.contains('turno'), null, { timeout: 20000 });
+  // El camino es largo (48 casillas) y tiene casillas de premio y de tropiezo que se pueden tocar (la meta también).
+  comprobar((await p.$$('.casilla-escaleras')).length === 48, 'el tablero de escaleras debería tener 48 casillas');
+  comprobar((await p.$$('.casilla-escaleras.tipo-otra, .casilla-escaleras.tipo-avanza')).length >= 4, 'faltan casillas de premio');
+  comprobar((await p.$$('.casilla-escaleras.tipo-retrocede, .casilla-escaleras.tipo-pierde')).length >= 4, 'faltan casillas de tropiezo');
+  await p.click('.casilla-escaleras[data-casilla="48"]');
+  await p.click('.casilla-escaleras.tipo-otra >> nth=0');
+  await p.click('[aria-label="Volver"]');
+  await p.click('[aria-label="Volver"]');
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.mapa');
+});
+
+await paso('la oca: tablero de 63 casillas con ocas, puentes, posada…, y la tablet juega', async () => {
+  await abrirMesa('oca', [YO, TABLET]);
+  comprobar((await p.$$('.casilla-escaleras')).length === 63, 'el tablero de la oca debería tener 63 casillas');
+  comprobar((await p.$$('.casilla-escaleras.tipo-oca')).length === 13, 'deberían verse 13 ocas');
+  for (const t of ['puente', 'dados', 'posada', 'pozo', 'carcel', 'laberinto', 'dragon']) comprobar(!!(await p.$(`.casilla-escaleras.tipo-${t}`)), `falta la casilla ${t}`);
+  await p.click('.casilla-escaleras.tipo-oca >> nth=0');
+  await tocarHasta('.dado', async () => !!(await p.getAttribute('.dado', 'data-valor')));
+  await p.waitForFunction(() => document.querySelector('.marcador-jugador[data-jugador="1"]').classList.contains('turno'), null, { timeout: 25000 });
   await p.click('[aria-label="Volver"]');
   await p.click('[aria-label="Volver"]');
   await p.click('[aria-label="Inicio"]');
@@ -945,6 +1000,18 @@ await paso('taller: pintar con el lápiz y guardar, colorear una lámina y const
   });
   comprobar(pintado > 50, `el trazo no se pintó (${pintado})`);
   await p.click('[aria-label="Deshacer"]');
+  // Acercar, alejar y mover (también al pintar libre); el trazo sigue pintando donde se toca.
+  await p.click('[aria-label="Acercar"]');
+  await p.waitForSelector('.visor-pintar.con-zoom');
+  const zc = await (await p.$('.lienzo-pintar')).boundingBox();
+  comprobar(zc.width > c.width * 1.5, `acercar debería ampliar el lienzo (${Math.round(c.width)} → ${Math.round(zc.width)})`);
+  await p.click('[aria-label="Mover el dibujo"]');
+  await trazarPor([[c.x + 200, c.y + 200], [c.x + 300, c.y + 260]]);
+  await p.click('[aria-label="Mover el dibujo"]');
+  await trazarPor([[c.x + 100, c.y + 100], [c.x + 400, c.y + 160]]);
+  await p.click('[aria-label="Alejar"]');
+  await p.waitForSelector('.visor-pintar:not(.con-zoom)');
+  await p.click('[aria-label="Deshacer"]');
   await trazarPor([[c.x + 80, c.y + c.height - 80], [c.x + c.width - 80, c.y + c.height - 120]]);
   await p.click('[aria-label="Guardar en mi álbum"]');
   await p.waitForTimeout(400);
@@ -958,6 +1025,19 @@ await paso('taller: pintar con el lápiz y guardar, colorear una lámina y const
   comprobar((await p.$$('.capa-lapiz g[clip-path] polyline')).length === 1, 'el lápiz no dibujó el trazo');
   await p.click('[aria-label="Deshacer"]');
   comprobar((await p.$$('.capa-lapiz g polyline')).length === 0, 'deshacer no quitó el trazo');
+  // Un trazo que cruza de una zona a otra sigue pintando (antes solo pintaba en la zona donde empezaba).
+  const lam = await (await p.$('.lamina')).boundingBox();
+  await trazarPor([[corona.x + corona.width * 0.5, corona.y + corona.height * 0.7], [lam.x + 12, lam.y + 12]]);
+  comprobar((await p.$$('.capa-lapiz .trazo-lapiz polyline')).length >= 2, 'un trazo que cruza zonas debería pintar en cada una');
+  comprobar((await p.$$('.capa-lapiz .trazo-lapiz')).length === 1, 'el trazo es uno solo');
+  await p.click('[aria-label="Deshacer"]');
+  comprobar((await p.$$('.capa-lapiz .trazo-lapiz')).length === 0, 'deshacer quita el trazo entero');
+  // Zoom en las láminas.
+  await p.click('[aria-label="Acercar"]');
+  await p.waitForSelector('.visor-lamina.con-zoom');
+  comprobar((await (await p.$('.lamina')).boundingBox()).width > lam.width * 1.5, 'acercar debería ampliar la lámina');
+  await p.click('[aria-label="Alejar"]');
+  await p.waitForSelector('.visor-lamina:not(.con-zoom)');
   await trazarPor([[corona.x + corona.width * 0.3, corona.y + corona.height * 0.7], [corona.x + corona.width * 0.7, corona.y + corona.height * 0.7]]);
   await p.click('[aria-label="Bote de pintura"]');
   await tocarParte('corona');

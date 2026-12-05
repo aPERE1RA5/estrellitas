@@ -175,8 +175,8 @@ Decidido por la familia (pendiente de hacer):
 - **Colección** (aprobada): álbum de animales, objetos y personajes **originales** que se consiguen
   al dominar temas o al practicar. Se mantiene el avatar con estrellas.
 - **Mapa de aventura** (aprobado): asignaturas como lugares, temas como paradas que se iluminan al
-  dominarlos y donde viven los elementos de la colección. **Condición de la familia: nunca limita la
-  elección.** Todo se puede tocar en cualquier momento (las «nubes» de lo no explorado se abren al tocarlas,
+  dominarlos y donde viven los elementos de la colección. **Condición de la familia: no limita la
+  elección** (excepción pedida después por la familia: Sílabas y Palabras se cierran 🔒 hasta ganar Vocales y Letras, y Sumas hasta ganar Números; campo `requiere`, ajuste `bloqueos`). Todo se puede tocar en cualquier momento (las «nubes» de lo no explorado se abren al tocarlas,
   no hay que desbloquear nada en orden) y el camino solo *sugiere* qué toca.
 
 ## Resultado de las primeras pruebas en la tablet (modo prueba, versión publicada 197014c)
@@ -255,6 +255,10 @@ Descartado: canciones y rimas.
 Siguiente nivel en el final de la sesión, pista = no sube de nivel (`ctx.marcarPista()` en todo juego con 💡), laberintos del nivel 3 más difíciles y con
 borrar camino, sombras con fotos sin recortar, zoom al colorear personajes, ver en grande en el álbum, tienda más cara con mascotas, escenas y lugar
 más difíciles en Nociones espaciales. Pendiente de aclarar con la familia: la nota 3 («categorías a elegir no se entienden bien»).
+
+## Notas del modo prueba ya resueltas (versión 358fe2f7)
+Escaleras más largo con premios y tropiezos, la oca (`ui/mesa/recorrido.js` es el tablero común), zoom al pintar (`ui/zoom.js`) y trazos que cruzan zonas en los dibujos,
+y asignaturas cerradas con `requiere`.
 
 ## Sílabas para empezar a leer (asignatura `silabas-lectura`)
 Juego `fabrica` (consonante + vocal = sílaba), globos y elegir. Consonantes de partida: M P L S T N (la familia aún no sabe cuáles empiezan

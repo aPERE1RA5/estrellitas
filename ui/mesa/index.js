@@ -6,6 +6,7 @@ import { decir, callar } from '../../core/audio.js';
 import { sonar } from '../../core/sonidos.js';
 import { elegirJugadores, finPartida, iconoJuego } from './comun.js';
 import escaleras from './escaleras.js';
+import oca from './oca.js';
 import memoria from './memoria.js';
 import tres from './tres.js';
 import cuatro from './cuatro.js';
@@ -16,7 +17,7 @@ import dibuja from './dibuja.js';
 import carrera from './carrera.js';
 import puzle from './puzle.js';
 
-export const JUEGOS_MESA = [escaleras, memoria, tres, cuatro, domino, bingo, adivina, dibuja, carrera, puzle];
+export const JUEGOS_MESA = [escaleras, oca, memoria, tres, cuatro, domino, bingo, adivina, dibuja, carrera, puzle];
 const COLORES = ['#ffb74d', '#7e8bff', '#f48fb1', '#e57373', '#4db6ac', '#ba68c8', '#4fc3f7', '#aed581', '#9575cd', '#ffd54f'];
 
 /** Jugadores que admite cada juego, como texto corto para la baldosa (👤 2-4). */

@@ -51,6 +51,14 @@ const TASA_VICTORIA = 0.7;
 export const opcionesDeNivel = (nivel) => Math.min(MAX_DIFICULTAD, Math.max(MIN_OPCIONES, nivel + 1));
 export const nivelMaximo = () => Math.min(NIVELES, Math.max(1, ajustes().nivelMaximo ?? NIVELES));
 
+// Una asignatura está «completada» cuando se han ganado todos los niveles previstos para su edad (del 1 al 3; el 4 es un extra)
+// o, si la familia ha bajado el máximo, todos hasta ese máximo. Sirve para abrir las asignaturas que lo piden (`requiere`).
+export const NIVEL_COMPLETO = 3;
+export function completada(dif) {
+  const tope = Math.min(dif?.maximo ?? nivelMaximo(), NIVEL_COMPLETO);
+  return (dif?.ganadas?.[tope] || 0) >= VICTORIAS_PARA_SUBIR;
+}
+
 export const registroNuevo = () => ({ elegido: 1, desbloqueado: 1, ganadas: {} });
 
 /** ¿Cuenta como «ganar» una sesión? (al menos 3 preguntas y 7 de cada 10 a la primera). Función pura. */

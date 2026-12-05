@@ -76,7 +76,9 @@ export async function pantallaInicio(raiz, {
       el('span.estrellas-lugar', { 'aria-hidden': 'true' },
         ...Array.from({ length: 5 }, (_, k) => el(`span${k < encendidas ? '.encendida' : ''}`, {}, '⭐'))),
       nube,
-      cierre ? el('span.candado', { 'aria-hidden': 'true' }, '🔒') : null,
+      // El candado muestra con dibujos qué hay que ganar antes (sin depender de la voz ni de saber leer).
+      cierre ? el('span.candado', { 'aria-hidden': 'true' }, '🔒',
+        ...(cierre.iconos || []).map((ic) => el('span.falta', crearVisual(ic)))) : null,
     ], async () => {
       if (cierre) {
         // Cerrado hasta ganar los niveles de otra asignatura: se explica con voz, sin ningún aviso feo.

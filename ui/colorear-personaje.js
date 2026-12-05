@@ -8,6 +8,7 @@
 //     goma, tres grosores y deshacer. Se guarda en «Mis cuadros».
 import { el, boton, animar } from './dom.js';
 import { esPalma, presion } from './lapiz.js';
+import { crearZoom } from './zoom.js';
 import { PALETA_LIBRE } from './colorear.js';
 import { aBlob } from './recortar.js';
 import { hayEfectos, confeti } from './efectos.js';
@@ -135,29 +136,11 @@ async function colorearPersonaje(raiz, { clave, comun, volver, guardar, decir, s
   // Zoom para pintar zonas pequeñas: el «mundo» (los dos lienzos) se amplía dentro del visor y se mueve con la herramienta ✋.
   const mundo = el('div.mundo-colorear', cColor, cLineas);
   const overlay = el('div.capas-colorear', mundo);
-  let zoom = 1;
-  let desp = [0, 0];
-  function aplicarZoom(nuevo = zoom) {
-    const [vw, vh] = [overlay.clientWidth, overlay.clientHeight];
-    const f = nuevo / zoom;
-    // El zoom se hace hacia el centro de lo que se ve; el desplazamiento no deja salir el dibujo del visor.
-    const x = Math.min(0, Math.max(vw * (1 - nuevo), (desp[0] - vw / 2) * f + vw / 2));
-    const y = Math.min(0, Math.max(vh * (1 - nuevo), (desp[1] - vh / 2) * f + vh / 2));
-    zoom = nuevo;
-    desp = nuevo === 1 ? [0, 0] : [x, y];
-    mundo.style.transform = `translate(${desp[0]}px, ${desp[1]}px) scale(${zoom})`;
-    overlay.classList.toggle('con-zoom', zoom > 1);
-  }
-  let mano = null; // arrastre con la herramienta ✋
+  const zoom = crearZoom(overlay, mundo, { sonar });
   overlay.style.touchAction = 'none';
   overlay.addEventListener('pointerdown', (ev) => {
     if (esPalma(ev) || (ev.pointerType === 'mouse' && ev.button !== 0) || trazo) return;
     ev.preventDefault();
-    if (modo === 'mano') {
-      overlay.setPointerCapture(ev.pointerId);
-      mano = { id: ev.pointerId, x: ev.clientX, y: ev.clientY };
-      return;
-    }
     const [x, y] = aHoja(ev);
     if (modo === 'bote') return bote(x, y);
     overlay.setPointerCapture(ev.pointerId);
@@ -166,12 +149,6 @@ async function colorearPersonaje(raiz, { clave, comun, volver, guardar, decir, s
     punto(x, y, presion(ev));
   });
   overlay.addEventListener('pointermove', (ev) => {
-    if (mano && ev.pointerId === mano.id) {
-      desp = [desp[0] + ev.clientX - mano.x, desp[1] + ev.clientY - mano.y];
-      [mano.x, mano.y] = [ev.clientX, ev.clientY];
-      aplicarZoom(zoom);
-      return;
-    }
     if (!trazo || ev.pointerId !== trazo.id) return;
     for (const e of ev.getCoalescedEvents?.() || [ev]) {
       const [x, y] = aHoja(e);
@@ -180,7 +157,6 @@ async function colorearPersonaje(raiz, { clave, comun, volver, guardar, decir, s
     }
   });
   const soltar = (ev) => {
-    if (mano && ev.pointerId === mano.id) mano = null;
     if (trazo && ev.pointerId === trazo.id) trazo = null;
   };
   overlay.addEventListener('pointerup', soltar);
@@ -198,7 +174,7 @@ async function colorearPersonaje(raiz, { clave, comun, volver, guardar, decir, s
 
   // 4. Interfaz
   const herramientas = new Map();
-  const marcar = (id) => herramientas.forEach((b, k2) => b.classList.toggle('elegido', k2 === id));
+  const marcar = (id) => { zoom.apagarMano(); herramientas.forEach((b, k2) => b.classList.toggle('elegido', k2 === id)); };
   const herr = (id, icono, etiqueta, accion) => {
     const b = boton(icono, () => { sonar('toque'); accion(); }, { clase: `herramienta${id === modo ? ' elegido' : ''}`, etiqueta });
     herramientas.set(id, b);
@@ -226,9 +202,7 @@ async function colorearPersonaje(raiz, { clave, comun, volver, guardar, decir, s
     herr('lapiz', '✏️', 'Lápiz', () => { modo = 'lapiz'; marcar('lapiz'); }),
     herr('bote', '🪣', 'Bote de pintura', () => { modo = 'bote'; marcar('bote'); }),
     herr('goma', '🧽', 'Goma', () => { modo = 'goma'; marcar('goma'); }),
-    boton('🔍', () => { if (zoom < 4) { sonar('toque'); aplicarZoom(zoom + 1); } }, { clase: 'herramienta', etiqueta: 'Acercar' }),
-    boton('🔎', () => { if (zoom > 1) { sonar('toque'); aplicarZoom(zoom - 1); } }, { clase: 'herramienta', etiqueta: 'Alejar' }),
-    herr('mano', '✋', 'Mover el dibujo', () => { modo = 'mano'; marcar('mano'); }),
+    ...zoom.botones,
     ...grosoresBtn,
     boton('➖', () => { if (nivelDetalle > 0) { nivelDetalle--; hacerLineas(); sonar('toque'); } }, { clase: 'herramienta', etiqueta: 'Menos líneas' }),
     boton('➕', () => { if (nivelDetalle < DETALLES.length - 1) { nivelDetalle++; hacerLineas(); sonar('toque'); } }, { clase: 'herramienta', etiqueta: 'Más líneas' }),

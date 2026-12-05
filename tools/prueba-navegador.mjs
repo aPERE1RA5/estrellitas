@@ -56,9 +56,12 @@ p.on('dialog', (d) => d.accept());
 
 p.setDefaultTimeout(10000);
 let fallos = 0;
+const tiempos = [];
 async function paso(nombre, fn) {
+  const inicio = Date.now();
   try {
     await fn();
+    tiempos.push([Date.now() - inicio, nombre]);
     console.log('✔', nombre);
   } catch (e) {
     fallos++;
@@ -241,6 +244,12 @@ await paso('mapa: sílabas, palabras y sumas están cerradas (🔒) hasta ganar 
     for (const id of ids2) antes[id] = { elegido: 3, desbloqueado: 4, ganadas: { 1: 2, 2: 2, 3: 2 } };
     await bd.escribir('estado', antes, 'dificultad');
   }, ids);
+  // La familia puede abrir a mano una sola asignatura cerrada (Familia → Ajustes).
+  await p.evaluate(async () => { await (await import('./core/ajustes.js')).guardarAjustes({ abiertas: ['calculo'] }); });
+  await recargar();
+  comprobar(!(await p.$('.baldosa.bloqueado[aria-label="Sumas y restas"]')), 'abrir ya «Sumas y restas» desde Familia debería abrirla');
+  comprobar(!!(await p.$('.baldosa.bloqueado[aria-label="Sílabas"]')), 'abrir una no abre las demás');
+  await p.evaluate(async () => { await (await import('./core/ajustes.js')).guardarAjustes({ abiertas: [] }); });
   await guardar(['numeros']);
   await recargar();
   comprobar(!(await p.$('.baldosa.bloqueado[aria-label="Sumas y restas"]')), 'las sumas deberían abrirse al ganar los números');
@@ -465,8 +474,7 @@ await paso('puzle en equipo: cada pieza a su sitio (la equivocada vuelve) y todo
 
 await paso('escaleras y toboganes: tocar el dado mueve la ficha (y la tablet tira sola)', async () => {
   await abrirMesa('escaleras', [YO, TABLET]);
-  await tocarHasta('.dado', async () => !!(await p.getAttribute('.dado', 'data-valor')));
-  await p.waitForFunction(() => document.querySelector('.marcador-jugador[data-jugador="1"]').classList.contains('turno'), null, { timeout: 15000 });
+  await tocarHasta('.dado', () => p.evaluate(() => document.querySelector('.marcador-jugador[data-jugador="1"]').classList.contains('turno')), 80);
   // La tablet tira sola y el turno vuelve a la persona.
   await p.waitForFunction(() => document.querySelector('.marcador-jugador[data-jugador="0"]').classList.contains('turno'), null, { timeout: 20000 });
   // El camino es largo (48 casillas) y tiene casillas de premio y de tropiezo que se pueden tocar (la meta también).
@@ -487,8 +495,9 @@ await paso('la oca: tablero de 63 casillas con ocas, puentes, posada…, y la ta
   comprobar((await p.$$('.casilla-escaleras.tipo-oca')).length === 13, 'deberían verse 13 ocas');
   for (const t of ['puente', 'dados', 'posada', 'pozo', 'carcel', 'laberinto', 'dragon']) comprobar(!!(await p.$(`.casilla-escaleras.tipo-${t}`)), `falta la casilla ${t}`);
   await p.click('.casilla-escaleras.tipo-oca >> nth=0');
-  await tocarHasta('.dado', async () => !!(await p.getAttribute('.dado', 'data-valor')));
-  await p.waitForFunction(() => document.querySelector('.marcador-jugador[data-jugador="1"]').classList.contains('turno'), null, { timeout: 25000 });
+  // Si la persona cae en una oca, un puente o un dado, tira otra vez: se toca el dado hasta que le llega el turno a la tablet.
+  await tocarHasta('.dado', () => p.evaluate(() => document.querySelector('.marcador-jugador[data-jugador="1"]').classList.contains('turno')), 80);
+  await p.waitForFunction(() => document.querySelector('.marcador-jugador[data-jugador="0"]').classList.contains('turno') || document.querySelector('.mesa-fin'), null, { timeout: 30000 });
   await p.click('[aria-label="Volver"]');
   await p.click('[aria-label="Volver"]');
   await p.click('[aria-label="Inicio"]');
@@ -936,6 +945,7 @@ await paso('Letras y números con otro estilo: se suben por el nombre del archiv
   await p.waitForSelector('.mapa');
   await entrarFamilia();
   await p.click('text=Abrir mis imágenes');
+  await p.waitForSelector('#seccion-letras'); // la pantalla se descarga al abrirla
   comprobar(!!(await p.$('#seccion-letras .usos')), 'el apartado de letras debe decir para qué se usa');
   const png = await readFile(path.join(RAIZ, 'icons', 'icono-512.png'));
   const [varias] = await Promise.all([p.waitForEvent('filechooser'), p.click('.anadir-letras')]);
@@ -1529,6 +1539,7 @@ await paso('Mis imágenes por apartados: una foto de la familia con su nombre sa
   await p.waitForSelector('.mapa'); // el paso anterior termina con «Inicio»: esperar a que llegue antes de abrir Familia
   await entrarFamilia();
   await p.click('text=Abrir mis imágenes');
+  await p.waitForSelector('#seccion-personajes');
   for (const id of ['personajes', 'familia', 'dibujos', 'temas', 'cuadros', 'sitio']) {
     comprobar(!!(await p.$(`#seccion-${id} .usos`)) || id === 'dibujos', `el apartado ${id} debe decir para qué se usa`);
   }
@@ -1729,6 +1740,10 @@ await paso('en vertical también se ve', async () => {
 
 await navegador.close();
 servidor.close();
+
+const total = tiempos.reduce((t, [ms]) => t + ms, 0);
+console.log(`\n⏱ ${(total / 1000).toFixed(0)} s en total. Los más lentos (para optimizarlos):`);
+for (const [ms, nombre] of tiempos.sort((x, y) => y[0] - x[0]).slice(0, 6)) console.log(`   ${(ms / 1000).toFixed(1)} s  ${nombre}`);
 
 for (const e of errores) console.log('✖', e);
 if (fallos || errores.length) {

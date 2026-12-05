@@ -110,6 +110,9 @@ npm run todo     # comprobar contenido + pruebas + prueba en navegador real
 - Mira capturas de pantalla de lo que cambies (tablet 1180×820 y 820×1180).
 - Actualiza el README (formato del contenido y lista **Pendiente**).
 - Commits pequeños y claros, en español.
+- **Rendimiento**: lo que se use poco y pese (pantallas de adultos, juegos de mesa) va con `import()` bajo demanda (`cargar` en `app.js`); los archivos nuevos grandes
+  (ilustraciones) van en `DIFERIDOS` del service worker, no en la instalación. Las animaciones por JS/CSS deben probarse con `prefers-reduced-motion` (la regla global
+  pone `transition-duration: 0.01ms`, que retrasa un fotograma los cambios de `transform`: usa `transition: none` si el cambio debe ser inmediato).
 - **Revisión crítica de toda la app (obligatoria tras cada implementación)**: cuando termines un cambio, antes de dar el resumen, analiza la app
   en su conjunto (no solo lo que tocaste), **critica sus puntos débiles con franqueza** y **recomienda mejoras concretas** en: eficiencia y
   rapidez (carga, peso de archivos, memoria y fluidez en una tablet modesta), formato visual (claridad para quien no sabe leer, consistencia,

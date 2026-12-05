@@ -11,6 +11,7 @@ export const AJUSTES_POR_DEFECTO = {
   minutosDiarios: 15, // límite de juego al día (0 = sin límite)
   vozNombre: null, // voz elegida en Familia (null = la mejor automática)
   curso: null, // id del curso actual (null = el primero con contenido)
+  abiertas: [], // asignaturas con `requiere` que la familia ha abierto a mano (Familia → Ajustes)
   bloqueos: true, // algunas asignaturas se abren al ganar todos los niveles de otras (p. ej. las sílabas tras las vocales y las letras)
   nivelMaximo: 4, // dificultad máxima (1 a 4) según la edad; los niveles altos se abren ganando los anteriores
   tema: 'auto', // tema de temporada: 'auto' (según la fecha), 'ninguno' o el id de un tema fijo

@@ -119,7 +119,7 @@ export function pantallaPintar(raiz, { comun, decir, sonar, volver, guardar, sel
 
   // Herramientas
   const herramientas = new Map();
-  const elegirHerramienta = (id) => herramientas.forEach((b, k) => b.classList.toggle('elegido', k === id));
+  const elegirHerramienta = (id) => { zoom.apagarMano(); herramientas.forEach((b, k) => b.classList.toggle('elegido', k === id)); };
   const colores = el('div.paleta.paleta-pintar', ...PALETA_LIBRE.map(([nombre, c], i) => {
     const b = boton(el('span.gota', { style: { background: c } }), () => {
       color = c;

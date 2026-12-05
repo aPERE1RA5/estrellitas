@@ -661,3 +661,14 @@ selector de voz y aviso de copia de seguridad.
 - **Asignaturas cerradas** (notas 18 y 19): en el mapa, 🔒 en **Sílabas** y **Primeras palabras** hasta ganar todos los niveles (hasta el 3, dos victorias cada uno; el 4 es un extra)
   de **Vocales** y **Letras**, y en **Sumas y restas** hasta ganar los de **Números**. Se declara con `"requiere": ["vocales", "letras"]` en el JSON de la asignatura
   (`completada()` en `core/dificultad.js`) y se apaga en Familia → Ajustes. Tocar una cerrada dice con voz qué falta, sin avisos feos.
+
+## Rendimiento y revisión crítica (5 de diciembre)
+- **Publicación más ligera**: `tools/preparar-publicacion.mjs` minifica CSS y JS con csso y terser (682 KB → 401 KB) si están instalados
+  (en CI se instalan solos; en local: `npm i --prefix <carpeta> csso terser` y `MODULOS_TOOLS=<carpeta>/node_modules`). El repositorio sigue con código legible.
+- **Primera carga rápida**: el service worker guarda al instalar solo lo imprescindible; las 288 ilustraciones (3 MB) se guardan en segundo plano
+  cuando la app está en reposo (mensaje `precalentar`, `DIFERIDOS` en `sw.js`) y, mientras, se guardan al usarse.
+- **Pantallas bajo demanda**: Jugamos en familia, el taller, Familia y Mis imágenes se descargan al abrirlas (`cargar` en `app.js`).
+- **Ilustraciones**: `tools/optimizar-svg.mjs` (SVGO) las reduce (~9 %); ejecutarlo tras generar ilustraciones nuevas.
+- **Zoom único**: `ui/zoom.js` lo usan pintar libre, láminas y «Colorear mis personajes».
+- **Candado con dibujos**: el 🔒 del mapa muestra los iconos de lo que falta ganar. En Familia → Ajustes se puede abrir a mano una sola asignatura cerrada (`abiertas`).
+- **Pruebas**: `prueba-navegador` imprime el tiempo total y los pasos más lentos.

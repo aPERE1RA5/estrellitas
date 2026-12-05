@@ -42,15 +42,13 @@ export function crearZoom(visor, mundo, { sonar = () => {}, maximo = 4 } = {}) {
   visor.addEventListener('pointerup', soltar, true);
   visor.addEventListener('pointercancel', soltar, true);
 
-  const botonMano = boton('✋', () => {
-    mano = !mano;
-    botonMano.classList.toggle('elegido', mano);
-    sonar('toque');
-  }, { clase: 'herramienta', etiqueta: 'Mover el dibujo' });
+  const ponerMano = (si) => { mano = si; botonMano.classList.toggle('elegido', si); };
+  const botonMano = boton('✋', () => { ponerMano(!mano); sonar('toque'); }, { clase: 'herramienta', etiqueta: 'Mover el dibujo' });
   const botones = [
     boton('🔍', () => { if (zoom < maximo) { sonar('toque'); aplicar(zoom + 1); } }, { clase: 'herramienta', etiqueta: 'Acercar' }),
     boton('🔎', () => { if (zoom > 1) { sonar('toque'); aplicar(zoom - 1); } }, { clase: 'herramienta', etiqueta: 'Alejar' }),
     botonMano,
   ];
-  return { botones, get zoom() { return zoom; } };
+  // Al elegir otra herramienta (lápiz, goma…) se deja de mover el dibujo.
+  return { botones, apagarMano: () => ponerMano(false), get zoom() { return zoom; } };
 }

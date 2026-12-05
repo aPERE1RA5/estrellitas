@@ -76,7 +76,7 @@ function colorearLibre(raiz, { comun, lamina, volver, guardar }) {
   });
   // Herramientas: lápiz, bote de pintura, goma, grosor y deshacer.
   const herramientas = new Map();
-  const marcar = (id) => herramientas.forEach((b, k) => b.classList.toggle('elegido', k === id));
+  const marcar = (id) => { zoom.apagarMano(); herramientas.forEach((b, k) => b.classList.toggle('elegido', k === id)); };
   const herramienta = (id, icono, etiqueta, accion) => {
     const b = boton(icono, () => { sonar('toque'); accion(); }, { clase: `herramienta${id === modo ? ' elegido' : ''}`, etiqueta });
     herramientas.set(id, b);

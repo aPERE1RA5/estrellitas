@@ -189,6 +189,14 @@ await prueba('el catálogo del avatar tiene de todo gratis para crear su persona
   }
   const ids = Object.values(CATALOGO).flatMap((c) => c.opciones.map((o) => o.id));
   assert.equal(new Set(ids).size, ids.length, 'ids de avatar repetidos');
+  // Mascotas (adoptables) y complementos: más opciones y precios más altos que al principio (la familia pidió que costaran más).
+  assert.ok(CATALOGO.mascota.opciones.length >= 6 && CATALOGO.mascota.opciones.some((o) => !o.precio), 'mascotas: una gratis (ninguna) y varias para adoptar');
+  assert.ok(CATALOGO.complemento.opciones.length >= 20, 'pocos complementos');
+  const baratos = Object.values(CATALOGO).flatMap((c) => c.opciones).filter((o) => o.precio);
+  assert.ok(Math.min(...baratos.map((o) => o.precio)) >= 30, 'lo más barato de la tienda debería costar al menos 30 estrellas');
+  const { dibujarAvatar } = await import('../core/avatar.js');
+  const dibujos = new Set(CATALOGO.mascota.opciones.map((o) => dibujarAvatar({ mascota: o.id }).split('av').join('')));
+  assert.equal(dibujos.size, CATALOGO.mascota.opciones.length, 'cada mascota debe dibujarse distinto');
 });
 
 await prueba('geometría: remuestrear y seguir un trazo sin saltar a otra parte', () => {

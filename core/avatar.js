@@ -41,6 +41,8 @@ export const CATALOGO = {
       { id: 'color-turquesa', valor: '#26c6da', precio: 36 },
       { id: 'color-verde', valor: '#66bb6a', precio: 36 },
       { id: 'color-plata', valor: '#cfd8dc', precio: 45 },
+      { id: 'color-fucsia', valor: '#e91e8c', precio: 36 },
+      { id: 'color-naranja', valor: '#ff9800', precio: 36 },
     ],
   },
   ropa: {
@@ -61,6 +63,11 @@ export const CATALOGO = {
       { id: 'ropa-princesa', valor: { tipo: 'princesa', color: '#ba68c8', color2: '#ffe27a' }, precio: 54 },
       { id: 'ropa-hada', valor: { tipo: 'hada', color: '#4dd0e1', color2: '#ffffff' }, precio: 60 },
       { id: 'ropa-sirena', valor: { tipo: 'sirena', color: '#26a69a', color2: '#80deea' }, precio: 66 },
+      { id: 'ropa-lunares', valor: { tipo: 'vestido', color: '#e53935', color2: '#ffffff' }, precio: 24 },
+      { id: 'ropa-marinera', valor: { tipo: 'rayas', color: '#ffffff', color2: '#1e88e5' }, precio: 30 },
+      { id: 'ropa-vestido-azul', valor: { tipo: 'vestido', color: '#42a5f5', color2: '#ffffff' }, precio: 30 },
+      { id: 'ropa-bailarina', valor: { tipo: 'bailarina', color: '#f48fb1', color2: '#fce4ec' }, precio: 48 },
+      { id: 'ropa-astronauta', valor: { tipo: 'astronauta', color: '#ffffff', color2: '#cfd8dc' }, precio: 60 },
     ],
   },
   complemento: {
@@ -82,9 +89,35 @@ export const CATALOGO = {
       { id: 'comp-corona', valor: 'corona', precio: 45 },
       { id: 'comp-tiara', valor: 'tiara', precio: 54 },
       { id: 'comp-alas', valor: 'alas', precio: 60 },
+      { id: 'comp-cinta', valor: 'cinta', precio: 18 },
+      { id: 'comp-pendientes', valor: 'pendientes', precio: 24 },
+      { id: 'comp-estrellas', valor: 'estrellas', precio: 27 },
+      { id: 'comp-mariposa', valor: 'mariposa', precio: 33 },
+      { id: 'comp-gorro', valor: 'gorro', precio: 36 },
+      { id: 'comp-pirata', valor: 'pirata', precio: 42 },
+      { id: 'comp-conejo', valor: 'conejo', precio: 48 },
+      { id: 'comp-unicornio', valor: 'unicornio', precio: 66 },
+    ],
+  },
+  // Una mascota que acompaña al personaje (se «adopta» con estrellas).
+  mascota: {
+    icono: '🐾',
+    opciones: [
+      { id: 'masc-ninguna', valor: 'ninguna', precio: 0 },
+      { id: 'masc-pajaro', valor: 'pajaro', precio: 54 },
+      { id: 'masc-hamster', valor: 'hamster', precio: 54 },
+      { id: 'masc-perro', valor: 'perro', precio: 60 },
+      { id: 'masc-gato', valor: 'gato', precio: 60 },
+      { id: 'masc-conejo', valor: 'conejo', precio: 66 },
+      { id: 'masc-tortuga', valor: 'tortuga', precio: 72 },
     ],
   },
 };
+
+// Los precios de arriba están en «unidades»; se multiplican para que los complementos cuesten más estrellas (pedido de la
+// familia: se canjeaban demasiado rápido). Para ajustarlo, basta cambiar este factor.
+export const FACTOR_PRECIO = 2;
+for (const capa of Object.values(CATALOGO)) for (const o of capa.opciones) o.precio *= FACTOR_PRECIO;
 
 export const CAPAS = Object.keys(CATALOGO);
 
@@ -94,12 +127,14 @@ export const AVATAR_INICIAL = {
   peloColor: 'color-castano',
   ropa: 'ropa-roja',
   complemento: 'comp-ninguno',
+  mascota: 'masc-ninguna',
 };
 
 const valor = (capa, id) =>
   (CATALOGO[capa].opciones.find((o) => o.id === id) || CATALOGO[capa].opciones[0]).valor;
 
 let contador = 0;
+const TINTA = '#3a2f4d'; // color de los contornos (estilo cartoon)
 
 /** Devuelve el SVG (como texto) del avatar con la configuración dada. */
 export function dibujarAvatar(config = AVATAR_INICIAL, { dormido = false } = {}) {
@@ -109,6 +144,7 @@ export function dibujarAvatar(config = AVATAR_INICIAL, { dormido = false } = {})
   const pelo = valor('peloColor', c.peloColor);
   const ropa = valor('ropa', c.ropa);
   const comp = valor('complemento', c.complemento);
+  const mascota = valor('mascota', c.mascota);
   const uid = `av${++contador}`;
 
   return `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="avatar">
@@ -120,16 +156,24 @@ export function dibujarAvatar(config = AVATAR_INICIAL, { dormido = false } = {})
       <rect width="18" height="18" fill="${ropa.color}"/><circle cx="9" cy="9" r="3" fill="${ropa.color2 || '#fff'}"/>
     </pattern>
   </defs>
+  <g stroke="${TINTA}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
   ${alasTraseras(comp)}
   ${capaTrasera(ropa)}
   ${peloTrasero(estilo, pelo)}
   ${cuerpo(ropa, piel, uid)}
+  </g>
   <rect x="90" y="122" width="20" height="22" rx="6" fill="${piel}"/>
+  <path d="M90 134 Q100 142 110 134 L110 144 L90 144 Z" fill="#000" opacity="0.08"/>
+  <g stroke="${TINTA}" stroke-width="3">
   <circle cx="57" cy="92" r="9" fill="${piel}"/><circle cx="143" cy="92" r="9" fill="${piel}"/>
   <circle cx="100" cy="88" r="44" fill="${piel}"/>
-  ${cara(dormido)}
+  </g>
+  ${cara(dormido, pelo)}
+  <g stroke="${TINTA}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
   ${peloDelantero(estilo, pelo)}
+  </g>
   ${complemento(comp)}
+  ${mascotaSvg(mascota)}
 </svg>`;
 }
 
@@ -190,22 +234,39 @@ function cuerpo(ropa, piel, uid) {
       return `<path d="${camiseta}" fill="${ropa.color}"/>
         <g fill="${ropa.color2}" stroke="${ropa.color}" stroke-width="2">${[0, 1, 2].map((f) => [0, 1, 2, 3, 4].map((k) => `<path d="M${54 + k * 22 + (f % 2) * 11} ${164 + f * 12} a11 11 0 0 0 22 0 Z"/>`).join('')).join('')}</g>
         <path d="M70 148 Q100 168 130 148 L126 144 Q100 158 74 144 Z" fill="#ffd23f"/>`;
+    case 'bailarina':
+      return `<path d="${camiseta}" fill="${ropa.color}"/>${cuello}
+        <path d="M30 200 Q40 168 100 168 Q160 168 170 200 Z" fill="${ropa.color2}"/><path d="M36 200 Q48 176 100 176 Q152 176 164 200" fill="none" stroke="${ropa.color}" stroke-width="3"/>
+        <path d="M80 150 Q100 166 120 150" fill="none" stroke="#fff" stroke-width="4"/>`;
+    case 'astronauta':
+      return `<path d="${camiseta}" fill="${ropa.color}"/>${cuello}
+        <path d="M78 144 Q100 166 122 144" fill="none" stroke="#90a4ae" stroke-width="7"/>
+        <rect x="80" y="170" width="40" height="24" rx="6" fill="${ropa.color2}"/><circle cx="91" cy="182" r="4.5" fill="#ef5350"/><circle cx="109" cy="182" r="4.5" fill="#42a5f5"/>
+        <rect x="40" y="188" width="14" height="6" fill="#ef5350" stroke="none"/>`;
     default:
       return `<path d="${camiseta}" fill="${ropa.color}"/>${cuello}`;
   }
 }
 
-function cara(dormido) {
+function cara(dormido, pelo = '#6b4226') {
+  const cejas = `<g stroke="${pelo}" stroke-width="3.2" fill="none" stroke-linecap="round" opacity="0.9">
+    <path d="M73 78 Q84 71 94 77"/><path d="M106 77 Q116 71 127 78"/></g>`;
   const ojos = dormido
     ? `<g stroke="#3b2a20" stroke-width="3" fill="none" stroke-linecap="round">
-        <path d="M78 92 Q84 97 90 92"/><path d="M110 92 Q116 97 122 92"/></g>`
-    : `<g class="ojos"><circle cx="84" cy="92" r="5.5" fill="#3b2a20"/><circle cx="116" cy="92" r="5.5" fill="#3b2a20"/>
-  <circle cx="86" cy="90" r="1.8" fill="#fff"/><circle cx="118" cy="90" r="1.8" fill="#fff"/></g>`;
+        <path d="M76 92 Q84 99 92 92"/><path d="M108 92 Q116 99 124 92"/></g>`
+    : `<g class="ojos">
+  <ellipse cx="84" cy="92" rx="8" ry="9.5" fill="#fff" stroke="${TINTA}" stroke-width="2"/><ellipse cx="116" cy="92" rx="8" ry="9.5" fill="#fff" stroke="${TINTA}" stroke-width="2"/>
+  <circle cx="85" cy="93" r="5.6" fill="#5b3a29"/><circle cx="115" cy="93" r="5.6" fill="#5b3a29"/>
+  <circle cx="85" cy="93" r="2.8" fill="#1b1220"/><circle cx="115" cy="93" r="2.8" fill="#1b1220"/>
+  <circle cx="87.4" cy="89.6" r="2" fill="#fff"/><circle cx="117.4" cy="89.6" r="2" fill="#fff"/></g>`;
   return `
+  ${cejas}
   ${ojos}
-  <ellipse cx="73" cy="106" rx="8" ry="5" fill="#ff8fa3" opacity="0.55"/>
-  <ellipse cx="127" cy="106" rx="8" ry="5" fill="#ff8fa3" opacity="0.55"/>
-  <path d="M90 108 Q100 118 110 108" stroke="#6b3a2a" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+  <path d="M98 101 Q100 105 103 102" stroke="#b97a5a" stroke-width="2.4" fill="none" stroke-linecap="round" opacity="0.8"/>
+  <ellipse cx="72" cy="107" rx="8" ry="5" fill="#ff8fa3" opacity="0.5"/>
+  <ellipse cx="128" cy="107" rx="8" ry="5" fill="#ff8fa3" opacity="0.5"/>
+  <path d="M89 111 Q100 125 111 111 Q100 115 89 111 Z" fill="#b3363f" stroke="#6b3a2a" stroke-width="2.4" stroke-linejoin="round"/>
+  <ellipse cx="100" cy="117.5" rx="5" ry="2.6" fill="#ff8fa3"/>`;
 }
 
 function peloTrasero(estilo, color) {
@@ -247,7 +308,8 @@ function peloDelantero(estilo, color) {
   if (estilo === 'rizado') {
     return `<path d="M56 86 C54 48 78 38 100 38 C122 38 146 48 144 86 C136 70 124 66 112 66 C104 74 94 74 86 66 C74 66 62 72 56 86 Z" fill="${color}"/>`;
   }
-  return `<path d="M56 92 C52 50 76 38 100 38 C124 38 148 50 144 92 C138 72 128 62 116 60 C108 70 90 72 78 64 C68 70 60 80 56 92 Z" fill="${color}"/>`;
+  return `<path d="M56 92 C52 50 76 38 100 38 C124 38 148 50 144 92 C138 72 128 62 116 60 C108 70 90 72 78 64 C68 70 60 80 56 92 Z" fill="${color}"/>
+    <path d="M70 58 Q84 46 102 46" stroke="#fff" stroke-opacity="0.35" stroke-width="6" stroke-linecap="round" fill="none"/>`;
 }
 
 function complemento(tipo) {
@@ -287,6 +349,30 @@ function complemento(tipo) {
       return `<g stroke="#3d3557" stroke-width="3" stroke-linejoin="round"><path d="M56 64 C58 30 92 14 128 20 C116 30 120 44 142 64 Z" fill="#e53935"/><path d="M50 62 Q100 78 150 62 L152 76 Q100 92 48 76 Z" fill="#fff"/><circle cx="130" cy="20" r="10" fill="#fff"/></g>`;
     case 'bruja':
       return `<g stroke="#3d3557" stroke-width="3" stroke-linejoin="round"><ellipse cx="100" cy="56" rx="58" ry="11" fill="#4b2a8a"/><path d="M68 56 C84 52 90 28 102 4 C112 24 118 44 132 56 Z" fill="#6a3fb5"/><path d="M82 48 Q100 58 118 48 L116 36 Q100 44 84 36 Z" fill="#ffb300"/></g>`;
+    case 'cinta':
+      return `<path d="M56 74 Q100 26 144 74" fill="none" stroke="#e53935" stroke-width="9" stroke-linecap="round"/>
+        <path d="M56 74 Q100 26 144 74" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="5 9" stroke-linecap="round"/>`;
+    case 'pendientes':
+      return `<g stroke="${TINTA}" stroke-width="2"><circle cx="55" cy="108" r="6" fill="#ffd23f"/><circle cx="145" cy="108" r="6" fill="#ffd23f"/></g>`;
+    case 'estrellas':
+      return [[70, 54, 9], [132, 52, 9], [100, 40, 6]].map(([x, y, r]) => `<polygon points="${Array.from({ length: 10 }, (_, k) => { const rr = (k % 2 ? 0.45 : 1) * r; const a = ((-90 + 36 * k) * Math.PI) / 180; return `${(x + rr * Math.cos(a)).toFixed(1)},${(y + rr * Math.sin(a)).toFixed(1)}`; }).join(' ')}" fill="#ffd23f" stroke="#e0a100" stroke-width="2" stroke-linejoin="round"/>`).join('');
+    case 'mariposa':
+      return `<g stroke="${TINTA}" stroke-width="2.5" stroke-linejoin="round"><path d="M140 52 C122 34 116 58 138 58 Z" fill="#ba68c8"/><path d="M140 52 C158 34 164 58 142 58 Z" fill="#ba68c8"/>
+        <path d="M139 58 C126 74 144 78 140 62 Z" fill="#f48fb1"/><path d="M141 58 C154 74 136 78 140 62 Z" fill="#f48fb1"/><circle cx="140" cy="56" r="3" fill="${TINTA}"/></g>`;
+    case 'gorro':
+      return `<g stroke="${TINTA}" stroke-width="3" stroke-linejoin="round"><path d="M54 70 C54 22 146 22 146 70 Z" fill="#26a69a"/><rect x="50" y="62" width="100" height="18" rx="9" fill="#80cbc4"/>
+        <circle cx="100" cy="22" r="10" fill="#fff"/></g><path d="M66 56 L66 68 M82 46 L82 62 M118 46 L118 62 M134 56 L134 68" stroke="#00897b" stroke-width="3" stroke-linecap="round"/>`;
+    case 'pirata':
+      return `<g stroke="${TINTA}" stroke-width="3" stroke-linejoin="round"><path d="M54 70 C56 28 144 28 146 70 Q100 56 54 70 Z" fill="#d32f2f"/>
+        <path d="M144 62 L168 52 L162 74 L146 72 Z" fill="#d32f2f"/></g>
+        <g fill="#fff"><circle cx="74" cy="52" r="3"/><circle cx="96" cy="44" r="3"/><circle cx="120" cy="50" r="3"/><circle cx="134" cy="62" r="2.6"/></g>`;
+    case 'conejo':
+      return `<g stroke="${TINTA}" stroke-width="3"><ellipse cx="78" cy="14" rx="12" ry="30" fill="#fff" transform="rotate(-10 78 14)"/><ellipse cx="122" cy="14" rx="12" ry="30" fill="#fff" transform="rotate(10 122 14)"/></g>
+        <ellipse cx="78" cy="16" rx="5.5" ry="21" fill="#ffb3c6" transform="rotate(-10 78 16)"/><ellipse cx="122" cy="16" rx="5.5" ry="21" fill="#ffb3c6" transform="rotate(10 122 16)"/>`;
+    case 'unicornio':
+      return `<g stroke="${TINTA}" stroke-width="3" stroke-linejoin="round"><polygon points="100,0 88,46 112,46" fill="#ffe27a"/><path d="M95 30 L106 26 M92 40 L108 36" stroke="#e0a100" stroke-width="3" fill="none"/>
+        <path d="M60 54 L56 30 L76 44 Z" fill="#fff"/><path d="M140 54 L144 30 L124 44 Z" fill="#fff"/></g>
+        <path d="M62 50 L61 38 L70 45 Z" fill="#ffb3c6"/><path d="M138 50 L139 38 L130 45 Z" fill="#ffb3c6"/>`;
     case 'tiara':
       return `<path d="M64 56 L72 32 L86 46 L100 24 L114 46 L128 32 L136 56 Z" fill="#eceff1" stroke="#90a4ae" stroke-width="3" stroke-linejoin="round"/>
         <circle cx="100" cy="42" r="5.5" fill="#ff6fa5" stroke="#c2185b" stroke-width="1.5"/><circle cx="80" cy="48" r="3.5" fill="#4fc3f7"/><circle cx="120" cy="48" r="3.5" fill="#4fc3f7"/>`;
@@ -294,3 +380,62 @@ function complemento(tipo) {
       return '';
   }
 }
+
+/** Mascota que acompaña al personaje (abajo a la izquierda, a la mitad de tamaño). */
+function mascotaSvg(tipo) {
+  const dibujo = MASCOTAS[tipo];
+  return dibujo ? `<g transform="translate(2 118) scale(0.8)" stroke="${TINTA}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${dibujo}</g>` : '';
+}
+
+// Cada mascota se dibuja en una caja de 100×100 con los pies hacia y = 95.
+const MASCOTAS = {
+  perro: `<path d="M74 74 Q94 64 90 48" fill="none" stroke="#a8693a" stroke-width="8"/>
+    <ellipse cx="50" cy="76" rx="28" ry="18" fill="#c98f5a"/>
+    <ellipse cx="34" cy="90" rx="7" ry="5" fill="#c98f5a"/><ellipse cx="62" cy="90" rx="7" ry="5" fill="#c98f5a"/>
+    <ellipse cx="26" cy="44" rx="9" ry="17" fill="#8d5a34" transform="rotate(14 26 44)"/><ellipse cx="74" cy="44" rx="9" ry="17" fill="#8d5a34" transform="rotate(-14 74 44)"/>
+    <circle cx="50" cy="46" r="25" fill="#d9a06a"/>
+    <ellipse cx="50" cy="56" rx="13" ry="10" fill="#f6dcb9"/>
+    <circle cx="40" cy="42" r="3.4" fill="#2b2030" stroke="none"/><circle cx="60" cy="42" r="3.4" fill="#2b2030" stroke="none"/>
+    <ellipse cx="50" cy="51" rx="5" ry="3.6" fill="#2b2030"/><path d="M50 55 V59 M44 60 Q50 66 56 60" fill="none" stroke-width="2.4"/>
+    <path d="M47 62 Q50 72 53 62 Z" fill="#ff8fa3" stroke-width="2"/>`,
+  gato: `<path d="M76 80 Q98 74 92 52" fill="none" stroke="#7d84a3" stroke-width="8"/>
+    <ellipse cx="50" cy="78" rx="26" ry="17" fill="#9aa0bd"/>
+    <ellipse cx="36" cy="91" rx="7" ry="5" fill="#9aa0bd"/><ellipse cx="62" cy="91" rx="7" ry="5" fill="#9aa0bd"/>
+    <polygon points="26,38 28,12 46,28" fill="#9aa0bd"/><polygon points="74,38 72,12 54,28" fill="#9aa0bd"/>
+    <polygon points="30,32 31,19 41,28" fill="#ffb3c6" stroke="none"/><polygon points="70,32 69,19 59,28" fill="#ffb3c6" stroke="none"/>
+    <circle cx="50" cy="48" r="25" fill="#9aa0bd"/>
+    <path d="M42 26 V32 M50 24 V31 M58 26 V32" stroke="#6f7694" stroke-width="3" fill="none"/>
+    <ellipse cx="40" cy="46" rx="4.4" ry="5.4" fill="#aee67a"/><ellipse cx="60" cy="46" rx="4.4" ry="5.4" fill="#aee67a"/>
+    <ellipse cx="40" cy="46" rx="1.6" ry="4.2" fill="#2b2030" stroke="none"/><ellipse cx="60" cy="46" rx="1.6" ry="4.2" fill="#2b2030" stroke="none"/>
+    <polygon points="47,54 53,54 50,58" fill="#ff8fa3" stroke-width="2"/><path d="M50 58 Q46 63 42 60 M50 58 Q54 63 58 60" fill="none" stroke-width="2.2"/>
+    <path d="M30 54 L14 51 M30 58 L14 60 M70 54 L86 51 M70 58 L86 60" stroke-width="1.8" fill="none"/>`,
+  conejo: `<ellipse cx="38" cy="22" rx="9" ry="22" fill="#fff"/><ellipse cx="62" cy="22" rx="9" ry="22" fill="#fff"/>
+    <ellipse cx="38" cy="24" rx="4" ry="15" fill="#ffb3c6" stroke="none"/><ellipse cx="62" cy="24" rx="4" ry="15" fill="#ffb3c6" stroke="none"/>
+    <ellipse cx="50" cy="78" rx="26" ry="17" fill="#fff"/><circle cx="76" cy="80" r="8" fill="#fff"/>
+    <ellipse cx="36" cy="91" rx="8" ry="5" fill="#fff"/><ellipse cx="62" cy="91" rx="8" ry="5" fill="#fff"/>
+    <circle cx="50" cy="52" r="23" fill="#fff"/>
+    <circle cx="41" cy="49" r="3.4" fill="#2b2030" stroke="none"/><circle cx="59" cy="49" r="3.4" fill="#2b2030" stroke="none"/>
+    <ellipse cx="50" cy="57" rx="4" ry="3" fill="#ff8fa3"/><path d="M50 60 V64 M44 65 Q50 70 56 65" fill="none" stroke-width="2.2"/>
+    <ellipse cx="34" cy="60" rx="5" ry="3.4" fill="#ff8fa3" opacity="0.5" stroke="none"/><ellipse cx="66" cy="60" rx="5" ry="3.4" fill="#ff8fa3" opacity="0.5" stroke="none"/>`,
+  pajaro: `<path d="M18 78 L4 88 L22 86 Z" fill="#26a69a"/>
+    <ellipse cx="48" cy="62" rx="30" ry="28" fill="#ffd23f"/>
+    <path d="M30 66 Q44 88 66 70 Q58 56 40 56 Z" fill="#ffb300"/>
+    <circle cx="62" cy="48" r="4" fill="#2b2030" stroke="none"/><circle cx="63.4" cy="46.6" r="1.4" fill="#fff" stroke="none"/>
+    <polygon points="72,54 90,58 72,64" fill="#ff7043"/>
+    <path d="M44 34 Q40 22 48 20 Q50 28 54 34" fill="#ffb300"/>
+    <path d="M40 90 V96 M54 90 V96 M36 96 H44 M50 96 H58" stroke="#ff7043" stroke-width="3" fill="none"/>`,
+  hamster: `<ellipse cx="50" cy="72" rx="32" ry="24" fill="#e8b27a"/>
+    <ellipse cx="50" cy="80" rx="20" ry="15" fill="#fff3e0" stroke="none"/>
+    <circle cx="26" cy="46" r="9" fill="#e8b27a"/><circle cx="74" cy="46" r="9" fill="#e8b27a"/><circle cx="26" cy="46" r="4.4" fill="#ffb3c6" stroke="none"/><circle cx="74" cy="46" r="4.4" fill="#ffb3c6" stroke="none"/>
+    <circle cx="50" cy="56" r="24" fill="#e8b27a"/>
+    <ellipse cx="50" cy="64" rx="18" ry="12" fill="#fff3e0" stroke="none"/>
+    <circle cx="40" cy="52" r="3.4" fill="#2b2030" stroke="none"/><circle cx="60" cy="52" r="3.4" fill="#2b2030" stroke="none"/>
+    <ellipse cx="50" cy="60" rx="3.6" ry="2.6" fill="#ff8fa3"/><path d="M50 62 V66 M45 67 Q50 71 55 67" fill="none" stroke-width="2.2"/>
+    <ellipse cx="33" cy="63" rx="5" ry="3.4" fill="#ff8fa3" opacity="0.55" stroke="none"/><ellipse cx="67" cy="63" rx="5" ry="3.4" fill="#ff8fa3" opacity="0.55" stroke="none"/>`,
+  tortuga: `<ellipse cx="22" cy="78" rx="9" ry="7" fill="#8bc34a"/><circle cx="18" cy="62" r="2" fill="none" stroke="none"/>
+    <path d="M78 76 L94 82 L78 84 Z" fill="#8bc34a"/>
+    <ellipse cx="34" cy="92" rx="8" ry="5" fill="#8bc34a"/><ellipse cx="66" cy="92" rx="8" ry="5" fill="#8bc34a"/>
+    <path d="M14 86 C14 40 86 40 86 86 Z" fill="#43a047"/>
+    <path d="M32 84 C30 62 40 54 50 54 C60 54 70 62 68 84 M50 54 V84 M24 84 C24 72 28 66 34 62 M76 84 C76 72 72 66 66 62" fill="none" stroke="#2e7d32" stroke-width="3"/>
+    <circle cx="82" cy="60" r="13" fill="#8bc34a"/><circle cx="86" cy="57" r="3.2" fill="#2b2030" stroke="none"/><path d="M84 66 Q90 68 93 64" fill="none" stroke-width="2.2"/>`,
+};

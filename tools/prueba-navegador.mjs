@@ -1386,6 +1386,10 @@ await paso('la tienda del avatar se abre y cambia de pestaña', async () => {
   await p.click('[aria-label="Mi avatar"]');
   await p.click('.pestana >> nth=4');
   await p.waitForSelector('.rejilla-tienda .elemento');
+  // Mascotas: una pestaña propia (🐾) con varias para adoptar, que acompañan al personaje.
+  await p.click('.pestana[aria-label="mascota"]');
+  await p.waitForSelector('.rejilla-tienda .elemento');
+  comprobar((await p.$$('.rejilla-tienda .elemento')).length >= 6, 'debería haber al menos 6 opciones de mascota (la primera, ninguna)');
   await p.click('[aria-label="Inicio"]');
 });
 

@@ -69,6 +69,9 @@ una tablet. Es una PWA: se instala como una app y funciona sin conexión.
      Si falla dos veces, la palabra se parte en bloques que se iluminan y se dicen uno a uno.
    - **📦 Lugar** (Nociones espaciales, ya activa): «Pon el gato encima de la caja»: arrastra el animal a encima, debajo, dentro,
      a la izquierda o a la derecha. Al segundo fallo, el animal va solo y se dice dónde está.
+   - **🖼️ Escenas** (Nociones espaciales): «Busca la imagen en la que el gato está encima de la caja»: se toca la escenita que cuadra
+     (encima, debajo, dentro, izquierda, derecha, cerca, lejos, delante, detrás). A más nivel, más escenas entre las que elegir.
+     El 📦 Lugar también sube de dificultad: en los niveles 3 y 4 se piden dos o tres cosas a la vez («pon el gato encima y el perro debajo»).
    - **✏️ Trazar** (Trazos y laberintos). Lleva a la princesa, el conejito o el hada por un camino punteado hasta su
      meta (castillo, zanahoria…), con el dedo o el **S Pen**: rectas, curvas, zigzag, olas, bucles, círculo, espiral,
      escalera, almenas, corona, corazón, estrella y cruces. Es prelectoescritura: cuando lleguen las fotos de su clase,
@@ -92,7 +95,7 @@ una tablet. Es una PWA: se instala como una app y funciona sin conexión.
      si le cuesta, una menos (mínimo 2). Nunca se adelantan contenidos de otros cursos.
    - **Confusiones**: si suele confundir dos cosas (el 6 y el 9, la M y la N), se ponen juntas
      como opciones para que aprenda a distinguirlas.
-4. Tocando su avatar entra en la tienda, donde gasta las estrellas en peinados, ropa, lazo, gafas, sombrero o corona.
+4. Tocando su avatar entra en la tienda, donde gasta las estrellas en peinados, ropa, lazo, gafas, sombrero o corona. Los precios son el doble que al principio (`FACTOR_PRECIO` en `core/avatar.js`), hay 24 complementos, más ropa y colores de pelo, y se pueden **adoptar mascotas** (pájaro, hámster, perro, gato, conejo, tortuga) que acompañan al personaje. El avatar se dibuja con contornos y ojos con brillo (estilo cartoon).
    **Al terminar cada sesión** se ve el premio al que se acerca, puesto en su personaje y con una fila de estrellas
    (llenas = las que tiene). Cuando ya le alcanza, aparece un 🎁 que la lleva a la tienda con el premio ya puesto,
    listo para desbloquear.
@@ -633,3 +636,14 @@ animaciones; antes: crear su personaje al empezar, canjear premio al terminar, j
 límite de tiempo diario, ayudas progresivas, dificultad adaptativa,
 repaso de confusiones, abecedario completo, números hasta el 20 con marcos de diez,
 selector de voz y aviso de copia de seguridad.
+
+
+## Cambios tras las notas del modo prueba (5 de diciembre)
+- **Siguiente nivel**: al ganar una sesión con un nivel superior ya abierto, el botón ➡️ del final lleva al **mismo juego en el nivel siguiente** (con su número);
+  si no, sigue ofreciendo el siguiente juego.
+- **Pedir pista (💡) no cuenta como victoria**: no se sube de nivel con ayuda (los juegos llaman a `ctx.marcarPista()`; lo hacen palabras, sílabas con la fábrica y calcular).
+- **Laberintos**: el nivel 3 usa laberintos más grandes y con más cruces y callejones sin salida (`RAMAS_POR_NIVEL`); botones ↩️ (borrar hasta el último cruce) y 🔄 (empezar de nuevo).
+  La **ruta** de flechas tiene 🗑️ para borrar todo el camino.
+- **Sombras**: si la foto propia de un dibujo no está recortada (fondo opaco), la sombra usa el dibujo de la app (si no, saldría un cuadrado).
+- **Colorear mis personajes**: 🔍/🔎 acercan y alejan y ✋ mueve el dibujo. **Álbum**: tocar una pegatina, personaje o cuadro lo ve en grande.
+- **Clasificar**: tocar el nombre de una caja lo dice en voz alta.

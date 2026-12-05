@@ -65,6 +65,7 @@ una tablet. Es una PWA: se instala como una app y funciona sin conexión.
      quedan?» y «¿dónde hay más?». Con pasteles, fresas, galletas… Si falla dos veces, los dibujos se juntan, se quitan o se
      cuentan en voz alta, uno a uno. Empieza con totales de 3 y sube hasta 10 según cómo vaya.
    - **👏 Sílabas** (en Primeras palabras): se ve el dibujo, se dice la palabra y se palmea una vez por sílaba (👏) y ✅.
+   - **🧩 Fábrica de sílabas** (asignatura «Sílabas»): se dice una sílaba («pa») y se arrastra la consonante (o se toca la vocal) hasta la vocal que la completa. Al acertar, las letras se juntan, se dice la sílaba y «pa de pato». Una vocal equivocada no castiga: se dice la sílaba que sale («pe») y brilla la buena; al segundo fallo se juntan solas. Hay 6 consonantes (M P L S T N) con sus 5 vocales; la asignatura también tiene globos y elegir (¿con qué sílaba empieza el dibujo?).
      Si falla dos veces, la palabra se parte en bloques que se iluminan y se dicen uno a uno.
    - **📦 Lugar** (Nociones espaciales, ya activa): «Pon el gato encima de la caja»: arrastra el animal a encima, debajo, dentro,
      a la izquierda o a la derecha. Al segundo fallo, el animal va solo y se dice dónde está.
@@ -469,6 +470,7 @@ Cada asignatura lista sus juegos en `"juegos"`; `node tools/comprobar.mjs` avisa
 **Juegos «calcular», «sílabas», «lugar», «ordenar» e «intruso»**:
 - calcular: ítems `{ "calculo": { "op": "+", "a": 2, "b": 1 } }` (`+` sumar, `-` restar, `=` ¿dónde hay más?) y `"calcular": { "objetos": [...] }`.
 - sílabas: cada ítem de `palabras.json` lleva `"silabas": ["ga","to"]` (`tools/pruebas.mjs` comprueba que juntas forman la palabra).
+- fábrica: cada ítem de `silabas-lectura.json` es una sílaba `{ "id": "pa", "texto": "PA", "decir": "pa", "consonante": "P", "vocal": "A", "ejemplos": [{ "emoji": "🦆", "palabra": "pato" }] }` (los ejemplos deben empezar por la sílaba; `tools/pruebas.mjs` lo comprueba). Para otra consonante, añade sus 5 vocales. Opcional: `"fabrica": { "decir": "Junta las letras para decir {decir}." }`.
 - lugar: ítems `{ "lugar": { "zona": "arriba", "frase": "encima de" } }` y `"lugar": { "ancla": "📦", "animales": [...] }`.
 - ordenar: ítems `{ "ordenar": { "n": 3, "sentido": "menor" } }` y `"ordenar": { "objetos": [...] }`.
 - intruso: ítems `{ "intruso": true }` y `"intruso": { "grupos": [ { "id", "todos", "este", "elementos": [...] } ] }`.

@@ -46,8 +46,9 @@ import silabas from './silabas.js';
 import lugar from './lugar.js';
 import ordenar from './ordenar.js';
 import intruso from './intruso.js';
+import fabrica from './fabrica.js';
 
-export const JUEGOS = [elegir, globos, contar, memoria, clasificar, trazar, laberinto, unirPuntos, palabras, colorear, construir, serie, sombras, ruta, calcular, silabas, lugar, ordenar, intruso];
+export const JUEGOS = [elegir, globos, contar, memoria, clasificar, trazar, laberinto, unirPuntos, palabras, colorear, construir, serie, sombras, ruta, calcular, silabas, lugar, ordenar, intruso, fabrica];
 
 export const juegoPorId = (id) => JUEGOS.find((j) => j.id === id);
 
@@ -79,4 +80,5 @@ export const INFO_JUEGOS = {
   lugar: ['Lugar', 'Pon el animal encima, debajo, dentro…'],
   ordenar: ['Ordenar', 'Ordena por tamaño'],
   intruso: ['Intruso', '¿Cuál sobra? Busca el distinto'],
+  fabrica: ['Fábrica de sílabas', 'Junta la consonante con la vocal: P + A = pa'],
 };

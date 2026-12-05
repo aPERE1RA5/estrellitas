@@ -25,6 +25,7 @@ import sombras from '../games/sombras.js';
 import ruta, { rutaMasCorta, ejecutar } from '../games/ruta.js';
 import calcular, { fraseCalculo, resultado } from '../games/calcular.js';
 import silabas from '../games/silabas.js';
+import fabrica, { VOCALES } from '../games/fabrica.js';
 import lugar from '../games/lugar.js';
 import ordenar from '../games/ordenar.js';
 import intruso from '../games/intruso.js';
@@ -402,7 +403,7 @@ await prueba('lógica: series bien formadas, sombras válidas y rutas con soluci
 await prueba('fondos temáticos: cada asignatura activa tiene su fondo y es un SVG válido y ligero', async () => {
   const { asignaturas } = await (await import('./comun.mjs')).cargarContenido();
   for (const a of asignaturas.filter((x) => x.estado === 'activa')) assert.ok(hayFondo(a.id), `${a.id} no tiene fondo temático`);
-  for (const n of ['vocales', 'letras', 'numeros', 'formas-colores', 'trazos', 'palabras', 'logica', 'repaso', 'fin', 'reino']) {
+  for (const n of ['vocales', 'letras', 'numeros', 'formas-colores', 'trazos', 'palabras', 'silabas-lectura', 'logica', 'repaso', 'fin', 'reino']) {
     const svg = svgDeTema(n);
     assert.ok(svg.startsWith('<svg') && svg.endsWith('</svg>') && svg.length < 9000, `${n}: ${svg.length} bytes`);
     assert.ok(!/NaN|undefined/.test(svg), `${n}: valores raros`);
@@ -428,6 +429,16 @@ await prueba('cálculo, sílabas, lugar, ordenar e intruso: contenido válido y 
   for (const it of pa.items) assert.equal(it.silabas.join(''), it.texto.toLowerCase(), `${it.id}: sus sílabas no forman la palabra`);
   assert.ok(silabas.itemsValidos(pa, { opciones: 2 }).length >= 5, 'nivel bajo: 5 palabras de 1 o 2 sílabas');
   assert.ok(silabas.itemsValidos(pa, { opciones: 2 }).every((it) => it.silabas.length <= 2));
+  // Fábrica de sílabas: cada consonante tiene sus cinco vocales y sus ejemplos empiezan por la sílaba.
+  const sl = await leerJSON('content/infantil-4/silabas-lectura.json');
+  assert.ok(fabrica.admite(sl) && fabrica.itemsValidos(sl).length === sl.items.length);
+  for (const cons of new Set(sl.items.map((i) => i.consonante))) {
+    assert.deepEqual(sl.items.filter((i) => i.consonante === cons).map((i) => i.vocal), VOCALES, `${cons}: faltan vocales`);
+  }
+  for (const it of sl.items) {
+    assert.equal(it.texto, it.consonante + it.vocal, it.id);
+    for (const ej of it.ejemplos || []) assert.ok(ej.palabra.normalize('NFD').replace(/[\u0300-\u036f]/g, '').startsWith(it.id), `${ej.palabra} no empieza por ${it.id}`);
+  }
   // Lugar
   assert.ok(lugar.admite(ne) && lugar.itemsValidos(ne).length >= 5);
   assert.ok(lugar.frases(ne).includes('Pon el gato encima de la caja.'));

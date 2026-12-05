@@ -77,7 +77,7 @@ content/comun.json               frases comunes (felicitaciones, «casi»…)
 games/indice.js                  interfaz común de los juegos y registro
 games/<juego>.js                 un juego (elegir, globos, contar, memoria, clasificar, trazar, laberinto,
                                  unir-puntos, palabras, colorear, construir, serie, sombras, ruta, ordenar, intruso, calcular,
-                                 silabas, lugar = hechos)
+                                 silabas, lugar, fabrica = hechos)
 core/                            lógica sin interfaz: db, progreso, repaso, planificador, audio,
                                  sonidos, ajustes, avatar, tienda, imagenes, copia, frases, contenido,
                                  dificultad (opciones adaptativas), tiempo (límite diario),
@@ -250,6 +250,11 @@ Descartado: canciones y rimas.
   (avatar, foto de la familia con nombre, personaje, ficha de la app). Un juego nuevo: añádelo a `JUEGOS_MESA` y a la prueba en navegador.
 - **Mis imágenes por apartados**: cada uno dice «Se usa en: …». Personajes = `favoritos/`, fotos de la familia = `familia/` (con nombre en
   `estado.nombresImagenes`), dibujos = `dibujo/`, temas = `tema/`, cuadros = `dibujos/`. Una imagen nueva que se use en otro sitio: añádelo a su «Se usa en».
+
+## Sílabas para empezar a leer (asignatura `silabas-lectura`)
+Juego `fabrica` (consonante + vocal = sílaba), globos y elegir. Consonantes de partida: M P L S T N (la familia aún no sabe cuáles empiezan
+primero en su clase ni si dicen «eme» o «mmm»): **cuando lleguen los libros, reordenar/ampliar** (B, D, F, R, C/Q/G…) y no nombrar la consonante en voz,
+solo la sílaba. Ya hecho: unir y atrapar la sílaba. Pendiente: el tren de sílabas (explorar sin preguntas), misiones fuera de pantalla.
 
 ## Letras y números con otro estilo (solo para MOSTRARLOS)
 La familia puede subir un estilo propio (p. ej. letras de colores con animales, números monstruo): Familia → Mis imágenes → 🔤 Letras y números

@@ -46,7 +46,7 @@ const URL_APP = `http://127.0.0.1:${servidor.address().port}${BASE}`;
 
 const navegador = await chromium.launch();
 const contexto = await navegador.newContext({
-  viewport: { width: 1180, height: 820 }, hasTouch: true, reducedMotion: 'reduce', acceptDownloads: true,
+  viewport: process.env.VISTA ? { width: +process.env.VISTA.split('x')[0], height: +process.env.VISTA.split('x')[1] } : { width: 1180, height: 820 }, hasTouch: true, reducedMotion: 'reduce', acceptDownloads: true,
 });
 const p = await contexto.newPage();
 const errores = [];
@@ -157,7 +157,7 @@ const asignaturas = await p.$$eval('.baldosa:not(.repaso)', (bs) => bs.map((b) =
 await paso(`hay asignaturas en el inicio (${asignaturas.join(', ')})`, async () => comprobar(asignaturas.length > 0, 'ninguna'));
 
 // Lo que aparece al empezar cualquiera de los juegos (para comprobar que arrancan sin tener que jugarlos).
-const RAIZ_JUEGO = '.opcion, .juego-contar, .tablero, .juego-trazar, .juego-laberinto, .juego-puntos, .juego-clasificar, .juego-palabras, .juego-globos, .juego-colorear, .juego-construir, .juego-serie, .juego-sombras, .juego-ruta, .juego-calcular, .juego-silabas, .juego-lugar, .juego-ordenar, .juego-intruso, .menu-memoria';
+const RAIZ_JUEGO = '.opcion, .juego-contar, .tablero, .juego-trazar, .juego-laberinto, .juego-puntos, .juego-clasificar, .juego-palabras, .juego-fabrica, .juego-globos, .juego-colorear, .juego-construir, .juego-serie, .juego-sombras, .juego-ruta, .juego-calcular, .juego-silabas, .juego-lugar, .juego-ordenar, .juego-intruso, .menu-memoria';
 
 for (const nombre of asignaturas) {
   await paso(`«${nombre}» abre y arranca su primer juego`, async () => {
@@ -661,6 +661,37 @@ await paso('palabras: una letra equivocada vuelve, y arrastrando o tocando se fo
       await p.waitForTimeout(60);
     }
     await p.waitForFunction(() => document.querySelector('.fin') || document.querySelector('.hueco-letra:not(.lleno)'), null, { timeout: 15000 });
+  }
+  await p.waitForSelector('.estrella-fin');
+  await p.click('[aria-label="Inicio"]');
+});
+
+await paso('fábrica de sílabas: una vocal equivocada no se queda, y arrastrando o tocando la consonante se forma la sílaba', async () => {
+  await abrirJuego('Sílabas', 'fabrica');
+  for (let q = 0; ; q++) {
+    await p.waitForSelector('.ficha-consonante, .fin', { timeout: 15000 });
+    if (await p.$('.fin')) break;
+    const id = await p.$eval('.juego-fabrica', (x) => x.dataset.item);
+    if (process.env.CAPTURAS && q === 1) await p.screenshot({ path: path.join(process.env.CAPTURAS, 'fabrica-1.png') });
+    const buena = id[1].toUpperCase();
+    if (q === 0) {
+      const mala = await p.$eval('.vocal-fab', (_, b) => [...document.querySelectorAll('.vocal-fab')].find((v) => v.dataset.vocal !== b)?.dataset.vocal, buena);
+      await p.click(`.vocal-fab[data-vocal="${mala}"]`);
+      await p.waitForTimeout(400);
+      comprobar(!!(await p.$('.ficha-consonante')) && !(await p.$('.silaba-unida')), 'una vocal equivocada no debe unir las letras');
+      await p.waitForFunction(() => !document.querySelector('.vocal-fab.pista') ? false : true, null, { timeout: 15000 });
+    }
+    if (q % 2) {
+      await p.click(`.vocal-fab[data-vocal="${buena}"]`);
+    } else {
+      const fb = await p.locator('.ficha-consonante').boundingBox();
+      const vb = await p.locator(`.vocal-fab[data-vocal="${buena}"]`).boundingBox();
+      await trazarPor([[fb.x + fb.width / 2, fb.y + fb.height / 2], [vb.x + vb.width / 2, vb.y + vb.height / 2]], { pasos: 6 });
+    }
+    await p.waitForSelector('.silaba-unida', { timeout: 8000 });
+    if (process.env.CAPTURAS && q === 1) await p.screenshot({ path: path.join(process.env.CAPTURAS, 'fabrica-2.png') });
+    comprobar((await p.$eval('.silaba-unida', (x) => x.textContent)) === id.toUpperCase(), 'la sílaba unida debe ser ' + id.toUpperCase());
+    await p.waitForFunction(() => document.querySelector('.fin') || document.querySelector('.ficha-consonante'), null, { timeout: 20000 });
   }
   await p.waitForSelector('.estrella-fin');
   await p.click('[aria-label="Inicio"]');

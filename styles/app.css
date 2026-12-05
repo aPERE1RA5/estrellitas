@@ -1118,3 +1118,27 @@ div.hueco { border-radius: var(--radio); box-shadow: var(--sombra); }
 .v-letras { display: inline-flex; align-items: center; justify-content: center; gap: 0.04em; line-height: 1; }
 .v-letras img { height: 1.05em; width: auto; max-width: 100%; object-fit: contain; pointer-events: none; }
 .v-letras.n2 img { height: 0.85em; }
+
+/* Fábrica de sílabas: la consonante se lleva hasta su vocal. */
+.juego-fabrica { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; gap: var(--hueco); min-height: 0; width: 100%; animation: aparece-suave 0.35s ease-out; }
+.mesa-fabrica { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 28px 48px; width: min(100%, 900px); }
+.mesa-fabrica.unido { flex-direction: column; flex-wrap: nowrap; gap: 18px; }
+.sitio-consonante { width: 190px; height: 190px; display: flex; align-items: center; justify-content: center; border: 6px dashed #b9b0e3; border-radius: 34px; background: #f6f3ff; }
+.ficha-consonante { width: 166px; height: 166px; display: flex; align-items: center; justify-content: center; font-size: 124px; font-weight: 900; line-height: 1; color: var(--texto); background: #fff; border-radius: 32px; box-shadow: var(--sombra); touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.ficha-consonante.arrastrando { z-index: 50; cursor: grabbing; }
+.vocales-fab { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; }
+.vocal-fab { width: 132px; height: 132px; display: flex; align-items: center; justify-content: center; font: inherit; font-size: 92px; font-weight: 900; line-height: 1; color: var(--texto); background: var(--color, #fff); border: 0; border-radius: 28px; box-shadow: var(--sombra); cursor: pointer; }
+.vocal-fab.pista { animation: brillo 1.4s ease-in-out infinite; box-shadow: 0 0 0 10px rgba(255, 201, 40, 0.8), var(--sombra); }
+.silaba-unida { display: flex; align-items: stretch; gap: 0; font-size: 140px; font-weight: 900; line-height: 1; border-radius: 40px; overflow: hidden; box-shadow: var(--sombra); background: #fff; }
+.silaba-unida span { display: flex; align-items: center; justify-content: center; min-width: 170px; height: 190px; }
+.ejemplo-fab { font-size: 96px; animation: aparece 0.4s ease-out; }
+.ejemplo-fab .visual { width: 150px; height: 150px; }
+@media (orientation: portrait) { .mesa-fabrica { flex-direction: column; } .vocal-fab { width: 112px; height: 112px; } }
+@media (max-height: 700px) {
+  .sitio-consonante { width: 140px; height: 140px; }
+  .ficha-consonante { width: 120px; height: 120px; font-size: 90px; }
+  .vocal-fab { width: 96px; height: 96px; font-size: 66px; }
+  .silaba-unida { font-size: 96px; }
+  .silaba-unida span { min-width: 120px; height: 130px; }
+  .ejemplo-fab .visual { width: 100px; height: 100px; }
+}

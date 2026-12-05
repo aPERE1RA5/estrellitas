@@ -48,6 +48,7 @@ const TEMAS = {
   'formas-colores': { degradado: ['#fbf0fd', '#f2e2f8'], tinta: ['#ba68c8', '#ef5350', '#42a5f5', '#ffca28', '#66bb6a'], cosas: [FORMAS.circulo, FORMAS.cuadrado, FORMAS.triangulo, FORMAS.estrella, FORMAS.corazon] },
   trazos: { degradado: ['#eaf8f6', '#d3f0ec'], tinta: ['#26a69a', '#4db6ac', '#80cbc4'], cosas: [FORMAS.onda, FORMAS.lapiz, FORMAS.estrella, FORMAS.onda] },
   palabras: { degradado: ['#fffbe6', '#fff0b8'], tinta: ['#ffb300', '#ff8a65', '#4fc3f7'], cosas: [FORMAS.nube, ...'SOL PAN MAR'.split(' ').map(texto), FORMAS.estrella] },
+  'silabas-lectura': { degradado: ['#fff0f6', '#fde0ec'], tinta: ['#f06292', '#ba68c8', '#4fc3f7'], cosas: ['MA', 'PE', 'LI', 'SO', 'TU', 'NA'].map(texto) },
   logica: { degradado: ['#fdeef4', '#fadbe8'], tinta: ['#f06292', '#ba68c8', '#7986cb'], cosas: [FORMAS.puzle, FORMAS.flecha, FORMAS.circulo, FORMAS.triangulo, FORMAS.puzle] },
   calculo: { degradado: ['#fff4e1', '#ffe2b8'], tinta: ['#ffb74d', '#ff8a65', '#66bb6a'], cosas: ['+', '−', '3', '=', '5'].map(texto) },
   'nociones-espaciales': { degradado: ['#f1f4ff', '#dde6ff'], tinta: ['#7986cb', '#64b5f6', '#ffb74d'], cosas: [FORMAS.flecha, FORMAS.cuadrado, FORMAS.circulo, FORMAS.flecha] },

@@ -567,6 +567,9 @@ await paso('memoria: un fallo a propósito, las cartas se vuelven a tapar y se c
   const pares = await p.$$eval('.carta', (c) => c.map((x) => x.dataset.par));
   const ids = [...new Set(pares)];
   comprobar(ids.length >= 2 && ids.length * 2 === pares.length, 'cada ítem debe tener exactamente dos cartas');
+  comprobar([4, 6, 10, 15].includes(ids.length), `parejas según el nivel (hay ${ids.length})`);
+  const textos = await p.$$eval('.carta', (c) => c.map((x) => x.dataset.par + '|' + x.textContent.trim()));
+  comprobar(textos.every((t) => !/[\u{1F300}-\u{1FAFF}]/u.test(t)), 'en Letras las parejas son la misma letra, sin animales');
   const indices = (id) => pares.flatMap((v, i) => (v === id ? [i] : []));
   await p.locator('.carta').nth(indices(ids[0])[0]).click();
   await p.locator('.carta').nth(indices(ids[1])[0]).click();
@@ -576,6 +579,27 @@ await paso('memoria: un fallo a propósito, las cartas se vuelven a tapar y se c
     const [a, b] = indices(id);
     await p.locator('.carta').nth(a).click();
     await p.locator('.carta').nth(b).click();
+    await p.waitForSelector(`.carta.pareja[data-par="${id}"]`);
+    await p.waitForTimeout(300);
+  }
+  await p.waitForSelector('.fin', { timeout: 20000 });
+  await p.click('[aria-label="Inicio"]');
+});
+
+await paso('memoria en Palabras: letra y dibujo (la inicial con su dibujo)', async () => {
+  await p.click('[aria-label="Primeras palabras"]');
+  await p.waitForSelector('.elegir-juego');
+  await p.click('.elegir-juego [aria-label="memoria"]');
+  await p.click('.opcion-memoria[data-modo="normal"]'); // «Letras» = la inicial con su dibujo
+  await p.waitForSelector('.tablero');
+  const pares = await p.$$eval('.carta', (c) => c.map((x) => x.dataset.par));
+  const ids = [...new Set(pares)];
+  comprobar(ids.length >= 2 && ids.length * 2 === pares.length, 'cada ítem debe tener dos cartas');
+  const indices = (id) => pares.flatMap((v, i) => (v === id ? [i] : []));
+  for (const id of ids) {
+    const [x, y] = indices(id);
+    await p.locator('.carta').nth(x).click();
+    await p.locator('.carta').nth(y).click();
     await p.waitForSelector(`.carta.pareja[data-par="${id}"]`);
     await p.waitForTimeout(300);
   }

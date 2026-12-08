@@ -11,11 +11,17 @@
   "idioma": "es-ES",
   "juegos": [
     "palabras",
-    "silabas"
+    "silabas",
+    "memoria"
   ],
   "presentacion": "¡Vamos a formar palabras!",
   "palabras": {
     "distractores": 2
+  },
+  "memoria": {
+    "a": "inicial",
+    "b": "emoji",
+    "etiqueta": { "icono": "🔤", "nombre": "Letras" }
   },
   "items": [
     {

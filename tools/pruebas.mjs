@@ -15,7 +15,7 @@ import globos from '../games/globos.js';
 import { remuestrear, longitud, seguir, puntoCercano } from '../core/geometria.js';
 import { ABECEDARIO, nombreDeLetra } from '../core/numeros.js';
 import { claveEmoji, emojisDe } from '../core/emoji.js';
-import memoria, { cartasImagenes } from '../games/memoria.js';
+import memoria, { cartasImagenes, cartasDe, PAREJAS_POR_NIVEL } from '../games/memoria.js';
 import { calcularPremios, elegirPegatinas, elegirPersonaje, personajesGanados, TODAS, PAGINAS, MAX_POR_SESION } from '../core/coleccion.js';
 import { lugarSugerido, posicionesMapa } from '../ui/inicio.js';
 import colorear from '../games/colorear.js';
@@ -172,7 +172,7 @@ await prueba('memoria: parejas válidas, sin repetidos y con máximo', async () 
   const letras = await leerJSON('content/infantil-4/letras.json');
   assert.ok(memoria.admite(letras));
   const validos = memoria.itemsValidos(letras);
-  assert.ok(validos.length > 10 && !validos.some((i) => i.id === 'enye'), 'la Ñ no tiene dibujo: no es válida');
+  assert.ok(validos.length > 10 && validos.some((i) => i.id === 'enye'), 'la Ñ ya vale: las parejas son la misma letra, sin dibujo');
   assert.ok(memoria.admiteItems(letras, validos.slice(0, 4)));
   assert.ok(!memoria.admiteItems(letras, [validos[0], validos[0]]), 'sin ítems repetidos');
   assert.ok(!memoria.admiteItems(letras, validos.slice(0, 1)), 'hacen falta al menos 2 parejas');
@@ -571,6 +571,33 @@ await prueba('niveles con candado: se abre el siguiente al ganar 2 veces, nunca 
   assert.ok(r.sube && r.reg.desbloqueado === 4, 'con máximo 4 se abre el nivel 4 (el reto extra)');
   assert.deepEqual(migrar(null, 4), { elegido: 3, desbloqueado: 3, ganadas: {} }, 'lo que ya tenía (4 opciones) pasa al nivel 3');
   assert.deepEqual(migrar(null, undefined), { elegido: 1, desbloqueado: 1, ganadas: {} });
+});
+
+await prueba('memoria: pocas parejas en el nivel 1 y muchas solo en los niveles altos', () => {
+  assert.deepEqual([2, 3, 4, 5].map((o) => memoria.itemsPara(o)), [4, 6, 10, 15]);
+  assert.ok(PAREJAS_POR_NIVEL[2] < PAREJAS_POR_NIVEL[3] && PAREJAS_POR_NIVEL[3] < PAREJAS_POR_NIVEL[4]);
+});
+
+await prueba('memoria: en letras y vocales la pareja es la MISMA letra; en palabras, la inicial y el dibujo', async () => {
+  const letras = await leerJSON('content/infantil-4/letras.json');
+  const vocales = await leerJSON('content/infantil-4/vocales.json');
+  for (const asig of [letras, vocales]) {
+    for (const it of memoria.itemsValidos(asig).slice(0, 5)) {
+      const [a, b] = cartasDe(asig, it);
+      assert.deepEqual(a.visual, b.visual, 'las dos cartas son la misma letra');
+      assert.equal(a.decir, b.decir);
+    }
+  }
+  const palabras = await leerJSON('content/infantil-4/palabras.json');
+  assert.ok(memoria.admite(palabras), 'Primeras palabras tiene memoria');
+  const sol = palabras.items.find((i) => i.id === 'sol');
+  const sapo = palabras.items.find((i) => i.id === 'pan'); const pato = palabras.items.find((i) => i.id === 'pato');
+  assert.ok(sol && sapo && pato, 'hay dos palabras con la misma inicial');
+  const [letra, dibujo] = cartasDe(palabras, sol);
+  assert.deepEqual(letra.visual, { tipo: 'texto', valor: 'S' });
+  assert.equal(dibujo.visual.tipo, 'emoji');
+  assert.ok(memoria.admiteItems(palabras, [sol, sapo]));
+  assert.ok(!memoria.admiteItems(palabras, [pato, sapo]), 'dos palabras con la misma inicial se confundirían');
 });
 
 await prueba('memoria con imágenes: parejas idénticas, con fotos de la familia si las hay', async () => {

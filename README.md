@@ -143,7 +143,7 @@ Para un tema nuevo: su entrada en `TEMAS` (`core/temporadas.js`) y en `APARIENCI
 - **Final de sesión**: nivel de la asignatura (1 a 4, con aviso al subir), estrellitas de lo dominado y botón ➡️ para pasar al siguiente juego.
 - **Sumas y restas**: la explicación con los dibujos sale ya tras el primer fallo, hay un 💡 de ayuda a demanda y se pueden contar los dibujos tocándolos.
 - **Colorear libre**: lápiz (dedo o S Pen) que pinta dentro de cada zona, goma, grosores, deshacer y el bote de pintura.
-- **Memoria de parejas**: 10 parejas en el nivel 1, 12, 15 y 18 en el 4 (en casa juega con 15). En «Jugamos en familia», de 8 a 15 parejas (15 por defecto).
+- **Memoria de parejas**: 4 parejas en el nivel 1, 6, 10 y 15 en el 4 (los números altos, solo en los niveles altos; en casa juega con 15). En «Jugamos en familia», de 8 a 15 parejas (15 por defecto).
 - **Laberintos** de hasta 14×10 (solución de más de 70 casillas); desde el nivel 3 solo salen los grandes.
 - **Formar palabras**: en el nivel bajo cada hueco enseña su letra tenue (como calcar), en el medio la primera; el 💡 da pista cuando se quiera y tras el primer fallo se guía.
 
@@ -462,7 +462,7 @@ porque el español cambia el género y el plural. Si no hay un objeto de la list
 "memoria": { "a": "color", "b": "ejemplo.emoji" }   // color y objeto de ese color
 ```
 
-Solo juegan los ítems que tienen los dos campos (la Ñ, sin dibujo de ejemplo, se queda fuera). Se juega con hasta 6 parejas.
+En Letras y Vocales la pareja es **la misma letra** (A y A), sin dibujos; en Primeras palabras es **la inicial y su dibujo** (modo «Letras», cada inicial una sola vez). Parejas por nivel: 4, 6, 10 y 15 (los números altos, solo en los niveles 3 y 4).
 Cada asignatura lista sus juegos en `"juegos"`; `node tools/comprobar.mjs` avisa si un juego listado no puede jugarse.
 
 **Juegos de «Lógica»** (`content/infantil-4/logica.json`; los tres comparten asignatura y filtran sus ítems):

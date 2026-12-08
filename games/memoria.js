@@ -14,8 +14,8 @@ import { favoritos, fotosFamilia as fotosDeLaFamilia } from '../core/imagenes.js
 import { crearVisual } from '../ui/visual.js';
 import { visualDe } from './elegir.js';
 
-// Parejas por sesión según la dificultad (nivel 1 a 4): en casa juega con 15 y se le da bien, así que se empieza con bastantes.
-const PAREJAS_POR_NIVEL = { 2: 10, 3: 12, 4: 15, 5: 18 };
+// Parejas por sesión según la dificultad (nivel 1 a 4): pocas al empezar y muchas solo en los niveles altos (en casa juega con 15 y se le da bien).
+export const PAREJAS_POR_NIVEL = { 2: 4, 3: 6, 4: 10, 5: 15 };
 const DIBUJOS_EXTRA = ['🍓', '🧁', '🍪', '👑', '🎀', '🐰', '🌸', '💎', '🦄', '🐱', '🐶', '⭐', '🍎', '🐥'];
 
 /**
@@ -42,33 +42,47 @@ export function cartasImagenes(asignatura, items, fotos = [], azarFn = Math.rand
 function elegirModo(ctx) {
   const { contenedor, comun, senal, asignatura } = ctx;
   const et = asignatura.memoria.etiqueta;
+  // Cada opción enseña un ejemplo de sus dos cartas (A y A, o S y un sol; dos gatitos…): se distingue sin leer.
+  const ejemplo = ctx.items.map((it) => cartasDe(asignatura, it)).find(Boolean);
+  const gato = { tipo: 'emoji', valor: '🐱' };
+  const muestras = { normal: ejemplo ? ejemplo.map((c) => c.visual) : [], imagenes: [gato, gato] };
   return new Promise((resolver) => {
-    const opcion = (modo, icono, nombre) => {
-      const b = boton([el('span.icono-modo', icono), el('b', nombre)], () => { ctx.sonar('toque'); resolver(modo); }, { clase: 'baldosa opcion-memoria', etiqueta: nombre });
+    const opcion = (modo, nombre) => {
+      const cartas = muestras[modo].map((v) => el('span.mini-carta', crearVisual(v)));
+      const b = boton([el('span.mini-cartas', ...cartas), el('b', nombre)], () => { ctx.sonar('toque'); resolver(modo); }, { clase: 'opcion-memoria', etiqueta: nombre });
       b.dataset.modo = modo; // lo usa la prueba automática
       b.style.setProperty('--color', modo === 'normal' ? '#7e8bff' : '#f48fb1');
       return b;
     };
     contenedor.replaceChildren(el('div.menu-memoria',
       el('div.enunciado', boton('🔊', () => ctx.decir(comun.memoriaElige), { clase: 'altavoz', etiqueta: 'Repetir' })),
-      el('div.baldosas', opcion('normal', et.icono, et.nombre), opcion('imagenes', '🖼️', 'Imágenes'))));
+      el('div.opciones-memoria', opcion('normal', et.nombre), opcion('imagenes', 'Imágenes'))));
     senal.addEventListener('abort', () => resolver(null), { once: true });
     ctx.decir(comun.memoriaElige);
   });
 }
 
 /** Las dos cartas de un ítem, o null si le falta algo. `ejemplo` solo si se usa «ejemplo.…». */
-function cartasDe(asignatura, item, ejemplo = item.ejemplos?.[0], extra = {}) {
+export function cartasDe(asignatura, item, ejemplo = item.ejemplos?.[0], extra = {}) {
   const cfg = asignatura.memoria;
   if (!cfg) return null;
   const e = { asignatura: asignatura.id, ...extra };
-  const a = visualDe(cfg.a, item, ejemplo, e);
+  // «inicial»: la primera letra de la palabra del ítem (en «Primeras palabras»: la S y el sol).
+  const inicial = inicialDe(item);
+  const a = cfg.a === 'inicial' ? (inicial && { tipo: 'texto', valor: inicial }) : visualDe(cfg.a, item, ejemplo, e);
   const b = visualDe(cfg.b, item, ejemplo, e);
   if (!a || !b) return null;
+  // Cada carta dice lo que se ve: la letra, o el dibujo (con la palabra de su ejemplo o del propio ítem).
+  const decirB = cfg.b.startsWith('ejemplo') ? (ejemplo?.palabra || item.decir || item.id) : (item.decir || item.id);
   return [
-    { visual: a, decir: item.decir || item.id },
-    { visual: b, decir: ejemplo?.palabra || item.decir || item.id },
+    { visual: a, decir: cfg.a === 'inicial' ? inicial.toLowerCase() : (item.decir || item.id) },
+    { visual: b, decir: decirB },
   ];
+}
+
+/** Primera letra (mayúscula) de la palabra de un ítem, o '' si no tiene. */
+function inicialDe(item) {
+  return String(item.texto || '').trim().charAt(0).toUpperCase();
 }
 
 export default {
@@ -87,7 +101,9 @@ export default {
   },
 
   admiteItems(asignatura, items) {
+    const iniciales = asignatura.memoria?.a === 'inicial';
     return items.length >= 2 && new Set(items.map((i) => i.id)).size === items.length
+      && (!iniciales || new Set(items.map(inicialDe)).size === items.length) // dos palabras con la misma inicial se confundirían
       && items.every((it) => cartasDe(asignatura, it));
   },
 
@@ -103,8 +119,10 @@ export default {
 
   async jugar(ctx) {
     const { asignatura, contenedor, comun, senal } = ctx;
-    const items = [...new Map(ctx.items.map((i) => [i.id, i])).values()]
+    let items = [...new Map(ctx.items.map((i) => [i.id, i])).values()]
       .filter((it) => cartasDe(asignatura, it));
+    // Con letra + dibujo de la palabra, cada inicial sale una sola vez (si no, la S valdría para el sol y para el sapo).
+    if (asignatura.memoria.a === 'inicial') items = [...new Map(items.map((i) => [inicialDe(i), i])).values()];
     if (items.length < 2) return [];
 
     // Si la asignatura lo permite (números, letras, colores), primero elige: la suya de siempre o parejas de imágenes iguales.

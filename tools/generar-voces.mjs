@@ -17,7 +17,8 @@ import { mkdir, mkdtemp, rm, access } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { RAIZ, cargarContenido } from './comun.mjs';
-import { JUEGOS } from '../games/indice.js';
+import { cargarJuegos } from '../games/indice.js';
+const JUEGOS = await cargarJuegos();
 import { todasLasFrases } from '../core/frases.js';
 
 const arg = (nombre, defecto) => {

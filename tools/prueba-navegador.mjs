@@ -98,7 +98,7 @@ async function empezar() {
 
 /** Enciende o apaga la voz desde Familia (apagada, las pruebas de juegos van mucho más rápido). */
 async function conVoz(activa) {
-  await entrarFamilia();
+  await entrarFamilia('sonido');
   await p.getByLabel('Voz', { exact: true }).setChecked(activa);
   await p.click('[aria-label="Inicio"]');
   await p.waitForSelector('.inicio');
@@ -116,12 +116,20 @@ async function llenarCesta(n) {
   }
 }
 
-async function entrarFamilia() {
+/** Entra en Familia (resolviendo el reto) y, si se pide, abre una de sus pestañas. */
+async function entrarFamilia(id) {
   await p.click('[aria-label="Familia (adultos)"]');
   const [a, b] = (await p.textContent('.reto-pregunta')).match(/\d+/g).map(Number);
   for (const d of String(a * b)) await p.click(`.tecla:text-is("${d}")`);
   await p.click('.tecla:text-is("✓")');
   await p.waitForSelector('.pantalla.familia');
+  if (id) await pestana(id);
+}
+
+/** Abre una pestaña de Familia: progreso, tiempo, sonido, imagenes, copias o ajustes. */
+async function pestana(id) {
+  await p.click(`[data-pestana="${id}"]`);
+  await p.waitForSelector(`[data-panel="${id}"]:not([hidden])`);
 }
 
 const leerBD = (almacen) => p.evaluate((a) => new Promise((r) => {
@@ -168,6 +176,88 @@ await paso('bloqueos apagados para recorrer todas las asignaturas', async () => 
 
 const asignaturas = await p.$$eval('.baldosa:not(.repaso)', (bs) => bs.map((b) => b.getAttribute('aria-label')));
 await paso(`hay asignaturas en el inicio (${asignaturas.join(', ')})`, async () => comprobar(asignaturas.length > 0, 'ninguna'));
+
+await paso('música de ambiente: mapa según la temporada, taller y familia, nunca al aprender, descansa sola y se elige en Familia', async () => {
+  const suena = (id) => p.waitForFunction((x) => (document.documentElement.dataset.musica || '') === x, id, { timeout: 8000 })
+    .catch(async () => { throw new Error(`debería sonar «${id || 'nada'}» y suena «${await p.evaluate(() => document.documentElement.dataset.musica || 'nada')}»`); });
+  const conTema = (t) => p.evaluate(async (x) => (await import('./core/temporadas.js')).fijarTema(x), t);
+  const temaAntes = await p.evaluate(async () => (await import('./core/temporadas.js')).temaActual());
+  // El mapa sigue al tema de temporada (por defecto).
+  await suena(await p.evaluate(async () => (await import('./core/musica.js')).melodiaDeZona('mapa')));
+  await conTema('halloween');
+  await p.click('[aria-label="Taller de pintar y construir"]');
+  await suena('acuarela');
+  await p.click('[aria-label="Inicio"]');
+  await suena('calabazas');
+  await conTema(null);
+  await p.click('[aria-label="Jugamos en familia"]');
+  await suena('fiesta');
+  await p.click('[aria-label="Inicio"]');
+  await suena('paseo'); // sin tema
+  await p.click(`[aria-label="${asignaturas[0]}"]`);
+  await p.waitForSelector('.elegir-juego');
+  await suena(''); // mientras aprende, sin música
+  await p.click('[aria-label="Inicio"]');
+  await suena('paseo');
+  // Descanso: tras sonar un rato seguido se calla, también al cambiar de pantalla dentro del taller, y vuelve al salir.
+  await p.evaluate(async () => (await import('./core/ajustes.js')).guardarAjustes({ minutosMusica: 0.04 }));
+  await p.click('[aria-label="Taller de pintar y construir"]');
+  await suena('acuarela');
+  await suena('');
+  await p.click('[aria-label="Pintar"]');
+  await p.waitForSelector('.lienzo-pintar');
+  await p.waitForTimeout(300);
+  comprobar(!(await p.evaluate(() => document.documentElement.dataset.musica)), 'tras descansar no debe volver dentro del mismo sitio');
+  await p.evaluate(async () => (await import('./core/ajustes.js')).guardarAjustes({ minutosMusica: 5 }));
+  await p.click('[aria-label="Volver"]');
+  await p.click('[aria-label="Inicio"]');
+  await suena('paseo');
+  await entrarFamilia('sonido');
+  await suena('');
+  comprobar((await p.$$('.zona-musica select')).length === 4, 'faltan las 4 zonas en Familia');
+  comprobar(await p.$('[data-zona="mapa"] option[value="temporada"]'), 'falta «según el tema de temporada»');
+  await p.click('[data-melodia="copos"]');
+  await suena('copos');
+  await p.click('[data-melodia="copos"]'); // otra vez: para
+  await suena('');
+  // Una canción propia (un archivo de sonido corto hecho aquí): se guarda en la tablet y se elige para el taller.
+  const muestras = 8000;
+  const wav = Buffer.alloc(44 + muestras * 2);
+  wav.write('RIFF', 0); wav.writeUInt32LE(36 + muestras * 2, 4); wav.write('WAVEfmt ', 8); wav.writeUInt32LE(16, 16);
+  wav.writeUInt16LE(1, 20); wav.writeUInt16LE(1, 22); wav.writeUInt32LE(8000, 24); wav.writeUInt32LE(16000, 28);
+  wav.writeUInt16LE(2, 32); wav.writeUInt16LE(16, 34); wav.write('data', 36); wav.writeUInt32LE(muestras * 2, 40);
+  for (let k = 0; k < muestras; k++) wav.writeInt16LE(Math.round(3000 * Math.sin(k / 4)), 44 + k * 2);
+  const [selector] = await Promise.all([p.waitForEvent('filechooser'), p.click('text=Añadir canciones')]);
+  await selector.setFiles({ name: 'nuestra_cancion.wav', mimeType: 'audio/wav', buffer: wav });
+  await p.waitForSelector('.cancion');
+  const clave = await p.getAttribute('.cancion', 'data-cancion');
+  comprobar((await p.textContent('.cancion')).includes('nuestra cancion'), 'la canción no se llama como el archivo');
+  comprobar(await p.$(`[data-zona="taller"] option[value="${clave}"]`), 'la canción no se puede elegir para un sitio');
+  await p.selectOption('[data-zona="mapa"]', 'estrellas');
+  await p.selectOption('[data-zona="taller"]', clave);
+  await p.click('[aria-label="Inicio"]');
+  await suena('estrellas');
+  await p.click('[aria-label="Taller de pintar y construir"]');
+  await suena(clave);
+  await p.click('[aria-label="Inicio"]');
+  await entrarFamilia('sonido');
+  await p.click(`.cancion[data-cancion="${clave}"] [aria-label="Quitar la canción"]`); // (el diálogo se acepta solo)
+  await p.waitForFunction(() => !document.querySelector('.cancion'));
+  await p.selectOption('[data-zona="taller"]', 'ninguna');
+  await p.click('[aria-label="Inicio"]');
+  await p.click('[aria-label="Taller de pintar y construir"]');
+  await suena('');
+  await p.click('[aria-label="Inicio"]');
+  await entrarFamilia('sonido');
+  await p.selectOption('[data-zona="mapa"]', 'temporada');
+  await p.selectOption('[data-zona="taller"]', 'acuarela');
+  await p.getByLabel('Música de ambiente', { exact: true }).setChecked(false);
+  await p.click('[aria-label="Inicio"]');
+  await suena('');
+  await conTema(temaAntes);
+  // Se deja apagada para el resto de la prueba (y se comprueba que el ajuste se guarda).
+  comprobar((await p.evaluate(async () => (await import('./core/ajustes.js')).ajustes().musica)) === false, 'no se guarda «sin música»');
+});
 
 // Lo que aparece al empezar cualquiera de los juegos (para comprobar que arrancan sin tener que jugarlos).
 const RAIZ_JUEGO = '.opcion, .juego-contar, .tablero, .juego-trazar, .juego-laberinto, .juego-puntos, .juego-clasificar, .juego-palabras, .juego-fabrica, .juego-globos, .juego-colorear, .juego-construir, .juego-serie, .juego-sombras, .juego-ruta, .juego-calcular, .juego-silabas, .juego-lugar, .juego-escenas, .juego-ordenar, .juego-intruso, .menu-memoria';
@@ -968,7 +1058,7 @@ await paso('construir copiando: un color equivocado no se queda y se copia la to
 
 await paso('Letras y números con otro estilo: se suben por el nombre del archivo y se ven en vez de la letra', async () => {
   await p.waitForSelector('.mapa');
-  await entrarFamilia();
+  await entrarFamilia('imagenes');
   await p.click('text=Abrir mis imágenes');
   await p.waitForSelector('#seccion-letras'); // la pantalla se descarga al abrirla
   comprobar(!!(await p.$('#seccion-letras .usos')), 'el apartado de letras debe decir para qué se usa');
@@ -1369,7 +1459,7 @@ await paso('temas de temporada: se aplica el de la fecha, se puede cambiar en Fa
   const inicial = await estado();
   comprobar(inicial.tema && inicial.tema !== 'ninguno' && inicial.decorados === 6 && inicial.accesorio >= 1 && inicial.cielo, `tema inicial: ${JSON.stringify(inicial)}`);
   // Fijar Halloween desde Familia: cambia el tema al momento.
-  await entrarFamilia();
+  await entrarFamilia('imagenes');
   await p.selectOption('.tarjeta select:has(option[value="ninguno"])', 'halloween');
   await p.waitForFunction(() => document.body.dataset.tema === 'halloween');
   comprobar((await p.textContent('.tarjeta:has(h2:text("Temas de temporada")) .ayuda >> nth=1')).includes('Halloween'), 'Familia no dice qué tema se ve');
@@ -1378,21 +1468,21 @@ await paso('temas de temporada: se aplica el de la fecha, se puede cambiar en Fa
   const hallo = await estado();
   comprobar(hallo.tema === 'halloween' && hallo.decorados === 6 && hallo.cielo === '#2c2250', `Halloween: ${JSON.stringify(hallo)}`);
   // Con el tema ninguno, el mapa no lleva decorados ni accesorio.
-  await entrarFamilia();
+  await entrarFamilia('imagenes');
   await p.selectOption('.tarjeta select:has(option[value="ninguno"])', 'ninguno');
   await p.click('[aria-label="Inicio"]');
   await p.waitForSelector('.mapa');
   const ninguno = await estado();
   comprobar(ninguno.tema === 'ninguno' && ninguno.decorados === 0 && ninguno.accesorio === 0, `sin tema: ${JSON.stringify(ninguno)}`);
   // Dejarlo en automático para el resto de la prueba.
-  await entrarFamilia();
+  await entrarFamilia('imagenes');
   await p.selectOption('.tarjeta select:has(option[value="ninguno"])', 'auto');
   await p.click('[aria-label="Inicio"]');
   await p.waitForSelector('.mapa');
 
   // Imágenes propias para el tema: un decorado y el personaje de visita sustituyen a los dibujos de la app, y se pueden quitar.
   const png = await readFile(path.join(RAIZ, 'icons', 'icono-512.png'));
-  await entrarFamilia();
+  await entrarFamilia('imagenes');
   await p.click('text=Abrir mis imágenes');
   await p.click('.imagenes-tema summary');
   for (const hueco of ['deco-0', 'visita']) {
@@ -1411,7 +1501,7 @@ await paso('temas de temporada: se aplica el de la fecha, se puede cambiar en Fa
   comprobar((await p.$$('.bienvenida .visita-bienvenida img.img-tema')).length === 1, 'el personaje de visita no sale en la bienvenida');
   await p.click('.empezar');
   await p.waitForSelector('.mapa');
-  await entrarFamilia();
+  await entrarFamilia('imagenes');
   await p.click('text=Abrir mis imágenes');
   await p.click('.imagenes-tema summary');
   for (const hueco of ['deco-0', 'visita']) {
@@ -1465,7 +1555,7 @@ await paso('animaciones: destello al tocar, confeti al acertar, se limpian solas
     await p.waitForFunction(() => document.querySelectorAll('.particula').length === 0, null, { timeout: 6000 });
     // Apagarlas desde Familia: ya no salen partículas.
     await p.click('[aria-label="Inicio"]');
-    await entrarFamilia();
+    await entrarFamilia('ajustes');
     await p.getByLabel('Animaciones y efectos', { exact: false }).setChecked(false);
     comprobar(await p.evaluate(() => document.body.classList.contains('sin-animaciones')), 'no se apagaron las animaciones');
     await p.click('[aria-label="Inicio"]');
@@ -1474,7 +1564,7 @@ await paso('animaciones: destello al tocar, confeti al acertar, se limpian solas
     await p.waitForTimeout(600);
     comprobar((await p.locator('.particula').count()) === 0, 'salen partículas con las animaciones apagadas');
     await p.click('[aria-label="Inicio"]');
-    await entrarFamilia();
+    await entrarFamilia('ajustes');
     await p.getByLabel('Animaciones y efectos', { exact: false }).setChecked(true);
     await p.click('[aria-label="Inicio"]');
   } finally {
@@ -1514,9 +1604,18 @@ await paso('Familia: reto de adultos, progreso, tiempo de juego, voz y aviso de 
   comprobar(await p.$('text=Tiempo de juego'), 'falta el tiempo de juego');
   comprobar(await p.$('label:has-text("Voz en español") select'), 'falta el selector de voz');
   comprobar(await p.$('text=Haz una copia de seguridad'), 'falta el aviso de copia');
+  // Pestañas: seis, solo se ve una a la vez y el aviso de copia queda fuera (siempre visible).
+  comprobar((await p.$$('[data-pestana]')).length === 6, 'Familia debe tener 6 pestañas');
+  await pestana('tiempo');
+  comprobar(await p.isVisible('text=Tiempo de juego') && !(await p.isVisible('.fila-progreso')), 'la pestaña Tiempo no se ve sola');
+  comprobar(await p.isVisible('text=Haz una copia de seguridad'), 'el aviso de copia debe verse en todas las pestañas');
+  const botones = await p.$$eval('[data-pestana]', (bs) => bs.map((b) => b.getBoundingClientRect().height));
+  comprobar(botones.every((h) => h >= 64), `pestañas de menos de 64 px (${botones.join(', ')})`);
+  await pestana('progreso');
 });
 
 await paso('Mis imágenes: subir, recortar y guardar un favorito', async () => {
+  await pestana('imagenes');
   await p.click('text=Abrir mis imágenes');
   const [selector] = await Promise.all([p.waitForEvent('filechooser'), p.click('[aria-label="Añadir personajes"]')]);
   await selector.setFiles(path.join(RAIZ, 'icons', 'icono-512.png'));
@@ -1554,6 +1653,7 @@ await paso('Mis imágenes: subir, recortar y guardar un favorito', async () => {
 
 await paso('la copia de seguridad incluye progreso e imágenes', async () => {
   if (!(await p.$('.familia'))) await entrarFamilia();
+  await pestana('copias');
   const [descarga] = await Promise.all([p.waitForEvent('download'), p.click('text=Exportar copia')]);
   const copia = JSON.parse(await readFile(await descarga.path(), 'utf8'));
   comprobar(copia.progreso.length > 0 && copia.imagenes.length === 4 && copia.imagenes.filter((i) => i.clave.startsWith("dibujos/")).length === 2, 'copia incompleta');
@@ -1562,7 +1662,7 @@ await paso('la copia de seguridad incluye progreso e imágenes', async () => {
 
 await paso('Mis imágenes por apartados: una foto de la familia con su nombre sale como ficha en los juegos en familia', async () => {
   await p.waitForSelector('.mapa'); // el paso anterior termina con «Inicio»: esperar a que llegue antes de abrir Familia
-  await entrarFamilia();
+  await entrarFamilia('imagenes');
   await p.click('text=Abrir mis imágenes');
   await p.waitForSelector('#seccion-personajes');
   for (const id of ['personajes', 'familia', 'dibujos', 'temas', 'cuadros', 'sitio']) {
@@ -1695,6 +1795,7 @@ await paso('modo prueba: datos aparte, notas y salida sin tocar los datos reales
     };
   }));
   await p.evaluate(async () => (await import('./core/ajustes.js')).guardarAjustes({ preguntasPorSesion: 7 }));
+  await pestana('ajustes');
   await p.click('text=Entrar en modo prueba');
   await p.waitForSelector('.empezar');
   await p.click('.empezar');
@@ -1716,12 +1817,12 @@ await paso('modo prueba: datos aparte, notas y salida sin tocar los datos reales
   await p.waitForSelector('.mapa .lugar.baldosa');
   comprobar(!(await p.$('.lugar.bloqueado')), 'en modo prueba no debería haber asignaturas bloqueadas');
   // El adulto puede ver los 🔒 como los ve ella (Familia) y volver a abrirlo todo.
-  await entrarFamilia();
+  await entrarFamilia('ajustes');
   await p.locator('label.ajuste', { hasText: 'ver los candados' }).locator('input').check();
   await p.click('[aria-label="Inicio"]');
   await p.waitForSelector('.mapa .lugar.baldosa');
   comprobar(await p.$('.lugar.bloqueado'), 'simulando los bloqueos debería verse alguna asignatura cerrada');
-  await entrarFamilia();
+  await entrarFamilia('ajustes');
   await p.locator('label.ajuste', { hasText: 'ver los candados' }).locator('input').uncheck();
   await p.click('[aria-label="Inicio"]');
   await p.waitForSelector('.mapa .lugar.baldosa');
@@ -1762,7 +1863,7 @@ await paso('límite diario: al acabarse el tiempo «se van a dormir» y un adult
   await p.click('.empezar');
   await p.waitForSelector('.dormir');
   comprobar(!(await p.$('.baldosa')), 'con el tiempo agotado no debería poder jugar');
-  await entrarFamilia();
+  await entrarFamilia('tiempo');
   // Quitar el límite (más rápido que sumar minutos a un día entero) y volver.
   await p.selectOption('label:has-text("Límite al día") select', '0');
   await p.click('[aria-label="Inicio"]');

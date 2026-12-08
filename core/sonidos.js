@@ -4,7 +4,7 @@ import { ajustes } from './ajustes.js';
 
 let ctx = null;
 
-function contexto() {
+export function contexto() {
   if (!ctx) {
     const AC = self.AudioContext || self.webkitAudioContext;
     if (!AC) return null;

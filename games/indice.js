@@ -27,33 +27,58 @@
 // resultado = { item: 'a', acierto: true /* a la primera */, intentos: 1, confusiones: ['e'] }
 // jugar() devuelve la lista de resultados (puede ser más corta si se sale antes).
 
-import elegir from './elegir.js';
-import trazar from './trazar.js';
-import contar from './contar.js';
-import memoria from './memoria.js';
-import laberinto from './laberinto.js';
-import unirPuntos from './unir-puntos.js';
-import clasificar from './clasificar.js';
-import palabras from './palabras.js';
-import globos from './globos.js';
-import colorear from './colorear.js';
-import construir from './construir.js';
-import serie from './serie.js';
-import sombras from './sombras.js';
-import ruta from './ruta.js';
-import calcular from './calcular.js';
-import silabas from './silabas.js';
-import lugar from './lugar.js';
-import ordenar from './ordenar.js';
-import intruso from './intruso.js';
-import fabrica from './fabrica.js';
-import escenas from './escenas.js';
+// Cada juego se descarga y se lee SOLO cuando hace falta (al abrir una asignatura, un repaso o Familia):
+// el mapa arranca sin los ~170 KB de los juegos. Un juego nuevo: añádelo aquí con su import().
+const CARGADORES = {
+  elegir: () => import('./elegir.js'),
+  globos: () => import('./globos.js'),
+  contar: () => import('./contar.js'),
+  memoria: () => import('./memoria.js'),
+  clasificar: () => import('./clasificar.js'),
+  trazar: () => import('./trazar.js'),
+  laberinto: () => import('./laberinto.js'),
+  'unir-puntos': () => import('./unir-puntos.js'),
+  palabras: () => import('./palabras.js'),
+  colorear: () => import('./colorear.js'),
+  construir: () => import('./construir.js'),
+  serie: () => import('./serie.js'),
+  sombras: () => import('./sombras.js'),
+  ruta: () => import('./ruta.js'),
+  calcular: () => import('./calcular.js'),
+  silabas: () => import('./silabas.js'),
+  lugar: () => import('./lugar.js'),
+  ordenar: () => import('./ordenar.js'),
+  intruso: () => import('./intruso.js'),
+  fabrica: () => import('./fabrica.js'),
+  escenas: () => import('./escenas.js'),
+};
+export const IDS_JUEGOS = Object.keys(CARGADORES);
 
-export const JUEGOS = [elegir, globos, contar, memoria, clasificar, trazar, laberinto, unirPuntos, palabras, colorear, construir, serie, sombras, ruta, calcular, silabas, lugar, ordenar, intruso, fabrica, escenas];
+const cargados = new Map(); // id -> módulo del juego
+const pendientes = new Map(); // id -> promesa de carga
 
-export const juegoPorId = (id) => JUEGOS.find((j) => j.id === id);
+/** Juegos ya cargados, en el orden de CARGADORES (se completa con cargarJuegos). */
+export let JUEGOS = [];
 
-/** Juegos disponibles para una asignatura, en el orden de su JSON. */
+/** Carga los juegos con esos ids (todos si no se dice): hay que esperarla antes de juegosDe/juegoPorId. */
+export async function cargarJuegos(ids = IDS_JUEGOS) {
+  await Promise.all([...new Set(ids)].filter((id) => CARGADORES[id] && !cargados.has(id)).map((id) => {
+    if (!pendientes.has(id)) pendientes.set(id, CARGADORES[id]().then((m) => { cargados.set(id, m.default); }));
+    return pendientes.get(id);
+  }));
+  JUEGOS = IDS_JUEGOS.filter((id) => cargados.has(id)).map((id) => cargados.get(id));
+  return JUEGOS;
+}
+
+/** Carga los juegos que pueden hacer falta para estas asignaturas. */
+export const cargarJuegosDe = (asignaturas) => cargarJuegos(asignaturas.flatMap((a) => a.juegos || []));
+
+/** ¿Tiene la asignatura algún juego conocido? (para el mapa, sin cargar los juegos; comprobar.mjs asegura que alguno la admite) */
+export const tieneJuegos = (asignatura) => (asignatura.juegos || []).some((id) => CARGADORES[id]);
+
+export const juegoPorId = (id) => cargados.get(id);
+
+/** Juegos disponibles para una asignatura, en el orden de su JSON (solo los ya cargados: antes, cargarJuegosDe). */
 export function juegosDe(asignatura) {
   return (asignatura.juegos || [])
     .map(juegoPorId)

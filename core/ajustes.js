@@ -16,7 +16,11 @@ export const AJUSTES_POR_DEFECTO = {
   simularBloqueos: false, // solo en modo prueba: ver las asignaturas cerradas como las ve la niña (por defecto, abiertas para poder probarlo todo)
   nivelMaximo: 4, // dificultad máxima (1 a 4) según la edad; los niveles altos se abren ganando los anteriores
   tema: 'auto', // tema de temporada: 'auto' (según la fecha), 'ninguno' o el id de un tema fijo
-  temasDesactivados: [], // temas de temporada que la familia no quiere (p. ej. ['halloween'])
+  temasDesactivados: [],
+  musica: true, // música de ambiente en el inicio, el mapa, el taller y los juegos en familia (nunca mientras aprende)
+  volumenMusica: 0.5, // 0 – 1
+  minutosMusica: 5, // minutos seguidos que suena antes de descansar hasta cambiar de sitio (0 = no descansa)
+  musicaZonas: {}, // melodía por zona ({ mapa: 'paseo', taller: 'ninguna'… }); lo que falta, la de MUSICA_POR_DEFECTO // temas de temporada que la familia no quiere (p. ej. ['halloween'])
 };
 
 let actuales = { ...AJUSTES_POR_DEFECTO };

@@ -10,13 +10,15 @@ import { minutosHoy, restante, darMasTiempo } from '../core/tiempo.js';
 import { todasLasFrases } from '../core/frases.js';
 import { decir, hayGrabacion, listarVoces } from '../core/audio.js';
 import { esActiva } from '../core/contenido.js';
-import { JUEGOS } from '../games/indice.js';
+import { cargarJuegos } from '../games/indice.js';
 import { seccionModoPrueba } from './prueba.js';
 import { creditosIlustraciones } from './ilustraciones.js';
 import { enPrueba } from '../core/modo-prueba.js';
 import { TEMAS, IDS_TEMAS, TEMAS_OPCIONALES, temaActual } from '../core/temporadas.js';
 import { aplicarTema } from './temas.js';
 import { aplicarFondo } from './fondos.js';
+import { ZONAS, MELODIAS, MUSICA_POR_DEFECTO, MINUTOS_MUSICA, probarMelodia, pararMusica, actualizarMusica } from '../core/musica.js';
+import { clavesCanciones, nuevaCancion, borrarImagen, nombreImagen } from '../core/imagenes.js';
 
 /** Reto para adultos: una multiplicación con teclado numérico. */
 export function retoAdulto(raiz, { superado, volver }) {
@@ -178,11 +180,93 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
     textoTema,
     el('p.ayuda', {}, 'Para poner vuestras propias imágenes en los temas (decorados, lo que cae y el personaje de visita): Mis imágenes → 🎄 Temas de temporada.'));
 
+  // --- Música de ambiente (compuesta para la app; nunca suena mientras aprende) y canciones propias
+  const zonasMusica = { ...MUSICA_POR_DEFECTO, ...(aj.musicaZonas || {}) };
+  const selectoresZona = [];
+  const opcionesZona = (zona) => [
+    el('option', { value: 'temporada', selected: zonasMusica[zona] === 'temporada' }, '🗓️ Según el tema de temporada'),
+    ...Object.entries(MELODIAS).map(([id, m]) => el('option', { value: id, selected: zonasMusica[zona] === id }, `${m.icono} ${m.nombre}`)),
+    ...clavesCanciones().map((k) => el('option', { value: k, selected: zonasMusica[zona] === k }, `🎵 ${nombreImagen(k) || 'Canción'}`)),
+    el('option', { value: 'ninguna', selected: zonasMusica[zona] === 'ninguna' }, '🔇 Sin música'),
+  ];
+  const selectorZona = (zona) => {
+    const sel = el('select', {
+      'data-zona': zona,
+      onchange: async (e) => {
+        zonasMusica[zona] = e.target.value;
+        await guardarAjustes({ musicaZonas: { ...(ajustes().musicaZonas || {}), [zona]: e.target.value } });
+        pararMusica(0.3);
+      },
+    }, ...opcionesZona(zona));
+    selectoresZona.push([zona, sel]);
+    return el('label.ajuste.zona-musica', {}, `${ZONAS[zona].nombre} `, sel);
+  };
+  const repintarZonas = () => selectoresZona.forEach(([zona, sel]) => sel.replaceChildren(...opcionesZona(zona)));
+  const botonesEscuchar = [];
+  const botonEscuchar = (id, texto) => {
+    const b = boton(`▶️ ${texto}`, () => {
+      const suena = probarMelodia(id);
+      botonesEscuchar.forEach((x) => x.classList.remove('sonando'));
+      b.classList.toggle('sonando', suena);
+    }, { clase: 'normal escuchar-melodia', etiqueta: `Escuchar ${texto}` });
+    b.dataset.melodia = id;
+    botonesEscuchar.push(b);
+    return b;
+  };
+  // Canciones propias: se guardan en la tablet como las imágenes (base real, copia de seguridad) y nunca van al repositorio.
+  const listaCanciones = el('div.lista-canciones');
+  const pintarCanciones = () => {
+    listaCanciones.replaceChildren(...(clavesCanciones().length
+      ? clavesCanciones().map((k) => el('div.cancion', { 'data-cancion': k },
+          botonEscuchar(k, `🎵 ${nombreImagen(k) || 'Canción'}`),
+          boton('🗑️', async () => {
+            if (!confirm(`¿Quitar «${nombreImagen(k) || 'la canción'}» de la tablet?`)) return;
+            pararMusica(0.3);
+            await borrarImagen(k);
+            pintarCanciones();
+            repintarZonas();
+          }, { clase: 'mini', etiqueta: 'Quitar la canción' })))
+      : [el('p.ayuda', {}, 'Todavía no hay canciones vuestras.')]));
+  };
+  pintarCanciones();
+  const entradaCanciones = el('input', {
+    type: 'file', accept: 'audio/*', multiple: true, hidden: true, 'data-subir-canciones': '',
+    onchange: async (e) => {
+      for (const archivo of e.target.files) {
+        if (archivo.size > 20 * 1024 * 1024 && !confirm(`«${archivo.name}» pesa ${Math.round(archivo.size / 1048576)} MB: ocupará eso en la tablet y en las copias. ¿Añadirla igualmente?`)) continue;
+        await nuevaCancion(archivo, archivo.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim());
+      }
+      e.target.value = '';
+      pintarCanciones();
+      repintarZonas();
+    },
+  });
+  const musicaUI = el('section.tarjeta.ajustes-musica',
+    el('h2', {}, '🎵 Música'),
+    el('p.ayuda', {}, 'Melodías suaves compuestas para la app (sin derechos de autor ni descargas), o vuestras canciones. Suenan solo en la pantalla '
+      + 'de inicio, el mapa, el taller y «Jugamos en familia»; nunca mientras aprende. Bajan solas cuando habla la voz, descansan tras unos minutos '
+      + 'sonando (vuelven al cambiar de sitio) y se apagan despacio al acabarse el tiempo del día.'),
+    casilla('musica', 'Música de ambiente', () => actualizarMusica()),
+    el('label.ajuste', {}, 'Volumen de la música',
+      el('input', { type: 'range', min: 0.1, max: 1, step: 0.1, value: aj.volumenMusica ?? 0.5, onchange: async (e) => { await guardarAjustes({ volumenMusica: Number(e.target.value) }); actualizarMusica(); } })),
+    el('label.ajuste', {}, 'Descansa tras sonar ',
+      el('select', { 'data-minutos-musica': '', onchange: async (e) => { await guardarAjustes({ minutosMusica: Number(e.target.value) }); actualizarMusica(); } },
+        ...MINUTOS_MUSICA.map((n) => el('option', { value: n, selected: (aj.minutosMusica ?? 5) === n }, n ? `${n} minutos seguidos` : 'Nunca (suena sin parar)')))),
+    el('h3', {}, 'Qué suena en cada sitio'),
+    el('p.ayuda', {}, '«Según el tema de temporada»: copos de nieve en Navidad e invierno, calabazas en Halloween, hojas en otoño, playa en verano…'),
+    ...Object.keys(ZONAS).map(selectorZona),
+    el('h3', {}, 'Escuchar las melodías (otra vez para parar)'),
+    el('div.acciones-familia', Object.entries(MELODIAS).map(([id, m]) => botonEscuchar(id, `${m.icono} ${m.nombre}`))),
+    el('h3', {}, 'Vuestras canciones'),
+    el('p.ayuda', {}, 'Archivos de música de la tablet (mp3, m4a…). Se quedan solo en esta tablet y entran en la copia de seguridad. '
+      + 'Después, elegid en qué sitio suena cada una (arriba).'),
+    listaCanciones,
+    boton('➕ Añadir canciones', () => entradaCanciones.click(), { clase: 'normal verde' }),
+    entradaCanciones);
+
   const ajustesUI = el('section.tarjeta',
     el('h2', {}, 'Ajustes'),
     el('label.ajuste', {}, 'Curso ', selectorCurso),
-    casilla('sonidos', 'Efectos de sonido'),
-    casilla('voz', 'Voz'),
     casilla('bloqueos', 'Abrir Sílabas, Palabras y Sumas solo al ganar todos los niveles de Vocales, Letras y Números'),
     bd.MODO_PRUEBA ? casilla('simularBloqueos', 'Modo prueba: ver los candados como los ve ella (si no, todo abierto)') : null,
     // Abrir a mano una sola asignatura cerrada (por ejemplo, si ya sabe sumar).
@@ -198,17 +282,22 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
       `Abrir ya «${a.titulo}»`)),
     casilla('animaciones', 'Animaciones y efectos (confeti, destellos…)',
       (si) => document.body.classList.toggle('sin-animaciones', !si)),
-    el('label.ajuste', {}, 'Voz en español ', selectorVoz),
-    deslizador('velocidadVoz', 'Velocidad de la voz del navegador', 0.6, 1.2, 0.05),
-    deslizador('volumen', 'Volumen', 0, 1, 0.1),
     el('label.ajuste', {}, 'Preguntas por sesión ', selectorPreguntas),
     el('label.ajuste', {}, 'Dificultad máxima (según la edad) ', el('select', { onchange: (e) => guardarAjustes({ nivelMaximo: Number(e.target.value) }) },
       ...Array.from({ length: NIVELES }, (_, k) => el('option', { value: k + 1, selected: (aj.nivelMaximo ?? NIVELES) === k + 1 },
-        `Nivel ${k + 1}${k + 1 === 3 ? ' (previsto para 4-5 años)' : k + 1 === 4 ? ' (reto extra, por si le va muy bien)' : ''}`)))),
+        `Nivel ${k + 1}${k + 1 === 3 ? ' (previsto para 4-5 años)' : k + 1 === 4 ? ' (reto extra, por si le va muy bien)' : ''}`)))));
+
+  const vozUI = el('section.tarjeta',
+    el('h2', {}, '🗣️ Voz y efectos'),
+    casilla('sonidos', 'Efectos de sonido'),
+    casilla('voz', 'Voz'),
+    el('label.ajuste', {}, 'Voz en español ', selectorVoz),
+    deslizador('velocidadVoz', 'Velocidad de la voz del navegador', 0.6, 1.2, 0.05),
+    deslizador('volumen', 'Volumen de la voz y los efectos', 0, 1, 0.1),
     boton('Probar voz', () => decir('¡Hola! ¿A qué jugamos?'), { clase: 'normal' }));
 
   // --- Frases para grabar
-  const frases = todasLasFrases(asignaturas, comun, JUEGOS);
+  const frases = todasLasFrases(asignaturas, comun, await cargarJuegos()); // (Familia: todos los juegos, para la lista de frases)
   const listaFrases = el('ol.lista-frases');
   const detalles = el('details.tarjeta', {
     ontoggle: async (e) => {
@@ -264,12 +353,9 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
     el('p.ayuda', {}, 'Por apartados, según para qué sirve cada imagen: personajes (tipo Disney), fotos de la familia, fotos para los dibujos de la app, temas de temporada y sus cuadros. Se quedan solo en esta tablet.'),
     boton('Abrir mis imágenes', abrirImagenes, { clase: 'normal verde' }));
 
-  const mesa = el('section.tarjeta',
-    el('h2', {}, '🎲 Jugamos en familia'),
-    el('p.ayuda', {}, 'Juegos de mesa para jugar con ella (de 2 a 4, o contra la tablet): escaleras y toboganes, memoria, tres en raya, '
-      + 'cuatro en línea, dominó, bingo, adivina quién, dibuja y adivina, carrera de laberintos y puzle. No cuentan en el tiempo diario '
-      + 'y se pueden abrir desde aquí aunque se haya acabado el tiempo de hoy.'),
-    boton('Jugar en familia', abrirMesa, { clase: 'normal verde abrir-mesa' }));
+  // Jugamos en familia: botón siempre a mano en la cabecera (juegos de mesa; no cuentan en el tiempo diario
+  // y se abren aunque se haya acabado el de hoy).
+  const mesa = boton('🎲 Jugar en familia', abrirMesa, { clase: 'normal verde abrir-mesa', etiqueta: 'Jugar en familia' });
 
   const prueba = await seccionModoPrueba({ recargar, irDormir });
 
@@ -286,8 +372,38 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
         el('p.ayuda', {}, preparadas.map((a) => a.titulo).join(' · ')))
     : null;
 
+  // --- Pestañas: así no hay que recorrer una pantalla larguísima. Lo urgente (modo prueba activo, aviso de copia y
+  // Jugar en familia) queda siempre arriba. Se recuerda la última pestaña mientras la app esté abierta.
+  const PESTANAS = [
+    ['progreso', '📊 Progreso', [progreso, cuesta]],
+    ['tiempo', '⏰ Tiempo', [tiempo]],
+    ['sonido', '🔊 Sonido y voz', [musicaUI, vozUI, detalles]],
+    ['imagenes', '🖼️ Imágenes y temas', [imagenes, temasUI]],
+    ['copias', '💾 Copias', [copia]],
+    ['ajustes', '⚙️ Ajustes', [ajustesUI, enPrueba() ? null : prueba, creditos, pendientes]],
+  ];
+  let elegida = PESTANAS[0][0];
+  try { elegida = sessionStorage.getItem('familia-pestana') || elegida; } catch { /* sin almacenamiento: la primera */ }
+  if (!PESTANAS.some(([id]) => id === elegida)) elegida = PESTANAS[0][0];
+  const paneles = PESTANAS.map(([id, , secciones]) => el('div.panel-familia', { 'data-panel': id, hidden: id !== elegida }, ...secciones.filter(Boolean)));
+  const botonesPestana = PESTANAS.map(([id, texto]) => {
+    const b = boton(texto, () => mostrar(id), { clase: 'normal pestana-familia', etiqueta: texto.replace(/^\S+\s/, '') });
+    b.dataset.pestana = id;
+    b.setAttribute('role', 'tab');
+    return b;
+  });
+  function mostrar(id) {
+    elegida = id;
+    try { sessionStorage.setItem('familia-pestana', id); } catch { /* da igual */ }
+    paneles.forEach((pn) => { pn.hidden = pn.dataset.panel !== id; });
+    botonesPestana.forEach((b) => { b.classList.toggle('elegida', b.dataset.pestana === id); b.setAttribute('aria-selected', String(b.dataset.pestana === id)); });
+    cuerpo.scrollTop = 0;
+  }
+  const cuerpo = el('main.familia-cuerpo', enPrueba() ? prueba : null, avisoCopia, ...paneles);
+
   raiz.replaceChildren(el('div.pantalla.familia',
-    el('header.barra', boton('🏠', volver, { clase: 'redondo', etiqueta: 'Inicio' }), el('h1', {}, 'Familia')),
-    el('main.familia-cuerpo', enPrueba() ? prueba : null, avisoCopia, imagenes, mesa, tiempo, progreso, cuesta, temasUI, ajustesUI, detalles, copia,
-      enPrueba() ? null : prueba, creditos, pendientes)));
+    el('header.barra', boton('🏠', volver, { clase: 'redondo', etiqueta: 'Inicio' }), el('h1', {}, 'Familia'), mesa),
+    el('nav.pestanas-familia', { role: 'tablist' }, botonesPestana),
+    cuerpo));
+  mostrar(elegida);
 }

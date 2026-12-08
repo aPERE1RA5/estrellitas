@@ -4,7 +4,7 @@ import { confeti, lluvia } from './efectos.js';
 import { crearMascota } from './mascota.js';
 import { aplicarFondo } from './fondos.js';
 import { dibujarAvatar } from '../core/avatar.js';
-import { juegosDe, juegoPorId } from '../games/indice.js';
+import { juegosDe, juegoPorId, cargarJuegosDe } from '../games/indice.js';
 import { decir, callar } from '../core/audio.js';
 import { sonar } from '../core/sonidos.js';
 import { registrar, mapa, idRegistro } from '../core/progreso.js';
@@ -16,6 +16,7 @@ import { sumarEstrellas, estrellas, alCambiarEstrellas, avatarGuardado } from '.
  * Devuelve { resultados, ganadas, completa }
  */
 export async function ejecutarSesion(raiz, { plan, juegoId, comun, alSalir, presentacion }) {
+  await cargarJuegosDe(plan.map((p) => p.asignatura)); // los juegos se descargan al usarlos
   const temas = new Set(plan.map((p) => p.asignatura.id));
   aplicarFondo(temas.size === 1 ? [...temas][0] : 'repaso'); // repaso mezclado: su propio fondo
   const control = new AbortController();

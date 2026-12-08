@@ -753,4 +753,44 @@ await prueba('juegos en familia: bingo, adivina quién, carrera y puzle', () => 
   assert.deepEqual(mesa.ganadoresPorPuntos([3, 5, 5]), [1, 2]);
 });
 
+await prueba('música de ambiente: melodías bien escritas y una por zona', async () => {
+  const musica = await import('../core/musica.js');
+  const { MELODIAS, ZONAS, MUSICA_POR_DEFECTO, leerPartitura, tiemposDe, frecuencia, melodiaDeZona, zonaDePantalla } = musica;
+  assert.equal(Math.round(frecuencia('A4')), 440);
+  assert.equal(Math.round(frecuencia('C4')), 262);
+  assert.equal(Math.round(frecuencia('Bb4')), 466);
+  for (const [id, m] of Object.entries(MELODIAS)) {
+    const voz = tiemposDe(m.voz);
+    assert.equal(voz, tiemposDe(m.bajo), `${id}: la voz y el bajo duran lo mismo`);
+    const segundos = (voz * 60) / m.bpm;
+    assert.ok(segundos >= 15 && segundos <= 60, `${id}: una vuelta dura ${segundos.toFixed(0)} s`);
+    for (const n of leerPartitura(m.voz)) if (n.frec) assert.ok(n.frec > 250 && n.frec < 1600, `${id}: nota de la melodía fuera de rango (${n.frec.toFixed(0)} Hz)`);
+    for (const n of leerPartitura(m.bajo)) if (n.frec) assert.ok(n.frec > 60 && n.frec < 200, `${id}: bajo fuera de rango`);
+    assert.ok(m.nombre && m.icono, `${id}: con nombre e icono`);
+  }
+  const { MUSICA_TEMPORADA, SIN_TEMA } = musica;
+  const { IDS_TEMAS } = await import('../core/temporadas.js');
+  for (const t of IDS_TEMAS) assert.ok(MELODIAS[MUSICA_TEMPORADA[t]], `tema ${t}: con su melodía`);
+  for (const zona of Object.keys(ZONAS)) assert.ok(melodiaDeZona(zona, { musica: true }, { tema: null }), `${zona}: con melodía por defecto`);
+  // El mapa sigue al tema de temporada: copos en Navidad, calabazas en Halloween, paseo sin tema.
+  assert.equal(melodiaDeZona('mapa', { musica: true }, { tema: 'navidad' }), 'copos');
+  assert.equal(melodiaDeZona('mapa', { musica: true }, { tema: 'halloween' }), 'calabazas');
+  assert.equal(melodiaDeZona('mapa', { musica: true }, { tema: null }), SIN_TEMA);
+  assert.equal(melodiaDeZona('taller', { musica: true, musicaZonas: { taller: 'temporada' } }, { tema: 'verano' }), 'playa');
+  assert.equal(melodiaDeZona('mapa', { musica: true, musicaZonas: { mapa: 'copos' } }, { tema: 'verano' }), 'copos');
+  // Canción propia: suena si está en la tablet; si se borró, la de la zona por defecto.
+  const conCancion = { musica: true, musicaZonas: { taller: 'cancion/abc' } };
+  assert.equal(melodiaDeZona('taller', conCancion, { hayCancion: () => true }), 'cancion/abc');
+  assert.equal(melodiaDeZona('taller', conCancion, { hayCancion: () => false }), MUSICA_POR_DEFECTO.taller);
+  assert.equal(melodiaDeZona('taller', { musica: true, musicaZonas: { taller: 'ninguna' } }), null);
+  assert.equal(melodiaDeZona('mapa', { musica: false }), null);
+  assert.equal(melodiaDeZona(null, { musica: true }), null);
+  const clases = (...c) => ({ contains: (x) => c.includes(x) });
+  assert.equal(zonaDePantalla(clases('pantalla', 'inicio')), 'mapa');
+  assert.equal(zonaDePantalla(clases('pantalla', 'en-familia', 'mesa-juego')), 'mesa');
+  assert.equal(zonaDePantalla(clases('pantalla', 'pintar')), 'taller');
+  assert.equal(zonaDePantalla(clases('pantalla', 'sesion')), null, 'nunca mientras aprende');
+  assert.equal(zonaDePantalla(clases('pantalla', 'dormir')), null);
+});
+
 console.log(`\n${ok} pruebas correctas.`);

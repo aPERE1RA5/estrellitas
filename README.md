@@ -118,6 +118,38 @@ progreso por asignatura y su dificultad actual; lo que más le cuesta (y con qu�
 (curso, sonidos, **voz en español**: la mejor se elige sola, pero puedes escoger otra); la lista de frases;
 y la copia de seguridad (exportar, importar y borrar), con **aviso** si hace más de un mes que no la haces.
 
+## Música de ambiente
+
+Melodías suaves **compuestas para la app** y tocadas con Web Audio (`core/musica.js`), como los efectos: sin archivos, sin derechos de autor
+y sin conexión. Suenan solo en la **pantalla de inicio** (y al crear el personaje), el **mapa**, el **taller** y **«Jugamos en familia»**;
+**nunca mientras aprende** (preguntas, juegos de las asignaturas, álbum, Familia). Bajan solas al 30 % cuando habla la voz, se callan si la app
+pasa a segundo plano, **descansan** tras unos minutos sonando seguidas (5 por defecto; vuelven al cambiar de sitio) y se apagan despacio al
+acabarse el tiempo del día.
+
+En **Familia → 🔊 Sonido y voz**: apagarla, su volumen (aparte del de la voz y los efectos), cuándo descansa (2, 5 o 10 minutos, o nunca),
+qué suena en cada sitio y botones para escuchar cada melodía. Cada sitio puede llevar:
+- **🗓️ Según el tema de temporada** (lo que lleva el mapa por defecto): ❄️ copos en Navidad e invierno, 🎃 calabazas en Halloween,
+  🍂 hojas en otoño, 🏖️ playa en verano, 🎉 fiesta en Carnaval, 🎁 caja de música en primavera y 🗺️ paseo en la vuelta al cole o sin tema
+  (`MUSICA_TEMPORADA`; hay prueba de que cada tema tiene la suya).
+- Una de las 9 melodías: 🎁 Caja de música (inicio), 🗺️ Paseo por el mapa, 🎨 Acuarela (taller), 🎉 Fiesta en familia (juegos en familia),
+  🌙 Noche de estrellas, ❄️ Copos de nieve, 🎃 Calabazas traviesas, 🏖️ Día de playa y 🍂 Hojas que caen.
+- **🎵 Vuestras canciones**: «➕ Añadir canciones» sube archivos de música de la tablet (mp3, m4a…). Se guardan **solo en la tablet**, como las
+  imágenes (almacén `imagenes`, claves `cancion/…`, en la base real aunque estéis en modo prueba, y dentro de la copia de seguridad), con el
+  nombre del archivo. Si se borra una canción elegida, ese sitio vuelve a su melodía por defecto. Nunca van al repositorio.
+- 🔇 Sin música.
+
+Para añadir una melodía: una entrada en `MELODIAS` con `voz` y `bajo` en notas «NOTA/duración en tiempos» (`E5/1 G5/.5 -/1`, `-` es silencio).
+La prueba comprueba que la voz y el bajo duran lo mismo, que una vuelta dura de 15 a 60 s y que las notas están en un registro suave.
+La pantalla decide la zona (`ZONAS`, por las clases de `.pantalla`): una pantalla nueva del taller o de la mesa necesita su clase en `ZONAS`.
+Al abrir la app, Chrome solo deja sonar la música antes del primer toque si la app está **instalada** en la tablet; si no, empieza al tocar.
+
+## Familia en pestañas
+
+📊 Progreso (progreso y lo que más cuesta) · ⏰ Tiempo · 🔊 Sonido y voz (música, voz, efectos y frases para grabar) · 🖼️ Imágenes y temas ·
+💾 Copias · ⚙️ Ajustes (curso, candados, animaciones, preguntas, dificultad, modo prueba, créditos). Siempre a la vista, fuera de las pestañas:
+🎲 «Jugar en familia» (en la cabecera), el aviso de copia pendiente y el modo prueba cuando está activo. Se recuerda la última pestaña mientras
+la app sigue abierta. En la prueba en navegador: `entrarFamilia('sonido')` o `pestana('copias')` antes de tocar algo de una pestaña.
+
 ## Temas de temporada
 La app cambia sola de apariencia según la época (`core/temporadas.js` decide cuál toca; `ui/temas.js` y `ui/sprites.js` lo dibujan):
 vuelta al cole (septiembre), otoño (octubre y noviembre), **Halloween** (24 oct. – 1 nov.), **Navidad** (1 dic. – 6 ene.), invierno
@@ -345,6 +377,7 @@ core/                     Lógica sin interfaz
   geometria.js            Seguir trazos, remuestrear caminos (para trazar y unir puntos)
   audio.js                Grabaciones /audio/<id>.mp3 o voz del navegador
   sonidos.js              Efectos sintetizados con Web Audio (sin archivos)
+  musica.js               Música de ambiente compuesta (Web Audio): melodías, zonas y volumen bajo la voz
   (ui/efectos.js          Confeti, lluvia de estrellas, destellos: solo transform/opacity y se limpian solos)
   ajustes.js, copia.js, frases.js, contenido.js
 ui/                       Pantallas: inicio (mapa), sesión, álbum, taller, avatar/tienda, familia, mis imágenes
@@ -547,7 +580,9 @@ clave tiene una lista, se elige una frase al azar.
 
 Crea `games/<juego>.js` siguiendo la interfaz que se describe en `games/indice.js`:
 `admite(asignatura)` y `jugar(ctx)`, que devuelve `[{ item, acierto, intentos, confusiones }]`.
-Después regístralo en `JUEGOS` y añade su id a `"juegos"` en los JSON que lo usen.
+Después añade su `import()` a `CARGADORES` en `games/indice.js` (con la misma clave que su `id`) y su id a `"juegos"` en los JSON que lo usen.
+Los juegos **se descargan al abrir su asignatura** (`cargarJuegosDe`), no al arrancar: el mapa arranca con 227 KB de JS en vez de 416 KB.
+Fuera de una sesión, `juegosDe()` y `juegoPorId()` solo ven los juegos ya cargados (antes, `await cargarJuegos()` o `cargarJuegosDe([asignatura])`).
 De guardar el progreso, dar las estrellas y mostrar la barra de puntos se encarga la sesión (`ui/sesion.js`).
 
 ## Audio
@@ -601,7 +636,6 @@ licencia MIT; ver `LICENCIAS.md`, que también se muestra en Familia). Si falta 
 
 ## Pendiente
 
-- [ ] **Publicar**: pasar los cambios a `main` y activar GitHub Pages (ver arriba).
 - [ ] **Trazar las letras y los números** con el orden de su clase: el juego ya existe, solo faltan los `trazos` de cada letra
       (esperando las fotos de cómo las trazan en clase).
 - [ ] **Minilecciones animadas** («Aprende» antes de «Practica»), empezando por números y primeras sumas.
@@ -626,6 +660,10 @@ licencia MIT; ver `LICENCIAS.md`, que también se muestra en Familia). Si falta 
 - [ ] Juegos sobre su nombre (el nombre se guardaría solo en la tablet).
 - [ ] Gráfica de evolución en el tiempo en la pantalla Familia.
 - [ ] Probar a fondo en la Galaxy Tab S6 Lite (voces disponibles, tamaño, instalación, S Pen).
+- [ ] Dividir `styles/app.css` (88 KB, lo más pesado del arranque): lo de las pantallas poco usadas, que se cargue con ellas.
+- [ ] Revisión visual pantalla por pantalla para un acabado más profesional (con los complementos frontend-design y UI Design Review si se instalan),
+      sin perder lo infantil: nada que leer, botones de 64 px, colores alegres.
+- [ ] Mapa: «escenario completo» (falta la idea de la familia).
 
 Hecho recientemente: **Jugamos en familia** (10 juegos de mesa para 1-4 jugadores, personas o la tablet) y **Mis imágenes por
 apartados** (personajes, fotos de la familia con nombre, dibujos, temas, cuadros); antes: **mapa de aventura**, **álbum de pegatinas**, **taller** (pintar, colorear, construir),
@@ -715,3 +753,6 @@ Siguiente paso posible (sin aprobar): escenario completo sin camino.
 - **Rendimiento**: álbum, avatar, crear personaje y dormir se descargan al abrirse; las fotos que sube la familia ya se reducen a 512×512 (WebP/JPEG) al subirlas.
 - **Peso al arrancar (medido)**: 617 KB en 82 archivos (396 KB de JS minificado). Álbum, avatar, crear personaje y dormir suman solo 11,7 KB; lo que más pesa es `styles/app.css` (85 KB), `core/avatar.js` (31 KB) y `trazos.json` (28 KB). Los estilos de los juegos de mesa (`styles/mesa.css`, 24 KB) se descargan al abrir «Jugamos en familia» (`cargarEstilosMesa`).
 - **Notas del modo prueba (86ad795d) resueltas**: fichas de «Colorear mis personajes» en rejilla con desplazamiento (antes se pisaban); Adivina quién con preguntas de color de piel, modo **Duelo** (cada uno elige su personaje en secreto y adivina el del siguiente) y preguntas limitadas por jugador (4, 6 u 8 ⭐); puzle con fondo de colores para distinguir las piezas; **Dibuja y adivina eliminado** (no aportaba nada en la tablet; se pinta en el Taller); carrera de laberintos: el 💎 y las fichas ya no tapan el toque (la prueba ahora comprueba con `elementFromPoint`, no con clic forzado).
+- **Música de ambiente** (aprobada, opción 1): melodías propias por zona (inicio, mapa, taller y juegos en familia), nunca mientras aprende; se apaga o se elige por zona en Familia → 🔊 Sonido y voz.
+- **Tras la música (aprobado, 5 pasos)**: el mapa suena según el tema de temporada; la música descansa sola tras unos minutos; **cada juego se descarga al abrirlo**
+  (arranque: de 416 KB de JS en 62 archivos a 227 KB en 34); **Familia en pestañas**; **canciones propias** subidas desde la tablet.

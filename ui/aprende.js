@@ -4,14 +4,14 @@
 // Cada escena es «👀 mira» (la app lo hace y lo cuenta) o «✋ ahora tú» (ella lo hace tocando). Nunca hay un fallo
 // que castigar: si toca otra cosa, Estrellita se lo enseña otra vez. Ella decide cuándo seguir (➡️): sin prisas.
 // No suena música (no es una zona de música) y cuenta en el tiempo diario como cualquier juego.
-import { el, boton, esperar, azar, barajar, animar } from './dom.js';
+import { el, boton, esperar, azar, barajar, animar, esClaro } from './dom.js';
 import { crearVisual } from './visual.js';
 import { crearMascota, estadoMascota, alegrar } from './mascota.js';
 import { confeti, mover, hayEfectos } from './efectos.js';
 import { decir, callar } from '../core/audio.js';
 import { sonar } from '../core/sonidos.js';
 import { NUMEROS } from '../core/numeros.js';
-import { leccionesDe, objetosLeccion, escenasLeccion, frase, igualdad, marcarVista, leccionesVistas } from '../core/lecciones.js';
+import { leccionesDe, objetosLeccion, escenasLeccion, frase, igualdad, marcarVista, leccionesVistas, serieDe, letrasDe } from '../core/lecciones.js';
 
 const nombre = (k) => NUMEROS[k - 1] ?? String(k);
 const SALIR = Symbol('salir');
@@ -32,7 +32,7 @@ export async function pantallaAprende(raiz, { asignatura, comun, volver, practic
           const nueva = !vistas[`${asignatura.id}/${l.id}`];
           const b = boton([crearVisual(l.icono), nueva ? el('span.sello-nueva', { 'aria-hidden': 'true' }, '✨') : el('span.sello-vista', { 'aria-hidden': 'true' }, '⭐')],
             () => { sonar('toque'); jugarLeccion(raiz, { asignatura, comun, leccion: l, volver: elegirOtra, practicar }); },
-            { clase: `baldosa leccion${nueva ? ' nueva' : ''}`, etiqueta: `Lección ${i + 1}` });
+            { clase: `baldosa leccion${nueva ? ' nueva' : ''}${esClaro(asignatura.color) ? ' claro' : ''}`, etiqueta: `Lección ${i + 1}` });
           b.style.setProperty('--color', asignatura.color);
           b.style.setProperty('--i', i);
           b.dataset.leccion = l.id; // lo usa la prueba automática
@@ -355,13 +355,61 @@ export async function jugarLeccion(raiz, { asignatura, comun, leccion, volver, p
 
   // --- Letras: la letra, sus dibujos y la palabra con su primera letra destacada ---
   const letraGrande = (texto) => el('div.letra-aprende', crearVisual({ tipo: 'texto', valor: texto }));
-  /** Tarjeta de un dibujo; la palabra (con la inicial de color) se ve al decirla. */
-  const tarjeta = (ejemplo, { palabra = true } = {}) => {
-    const p = el('span.palabra-aprende', { 'aria-hidden': 'true' },
-      el('b.inicial', ejemplo.palabra.charAt(0).toUpperCase()), ejemplo.palabra.slice(1).toUpperCase());
-    if (!palabra) p.hidden = true;
-    return el('div.tarjeta-aprende', el('span.objeto-aprende', crearVisual({ tipo: 'emoji', valor: ejemplo.emoji })), p);
+  /** Tarjeta de un dibujo (emoji, o cualquier visual en `ejemplo.visual`); la palabra (con la inicial de color) se ve al decirla. */
+  const tarjeta = (ejemplo, { palabra = true, texto = true } = {}) => {
+    const hijos = [el('span.objeto-aprende', crearVisual(ejemplo.visual || { tipo: 'emoji', valor: ejemplo.emoji }))];
+    if (texto && ejemplo.palabra) {
+      const p = el('span.palabra-aprende', { 'aria-hidden': 'true' },
+        el('b.inicial', ejemplo.palabra.charAt(0).toUpperCase()), ejemplo.palabra.slice(1).toUpperCase());
+      if (!palabra) p.hidden = true;
+      hijos.push(p);
+    }
+    return el('div.tarjeta-aprende', hijos);
   };
+
+  /**
+   * «Ahora tú» con tarjetas: lista = [{ ejemplo, bueno, dice, texto }]. Ella toca las buenas; las otras solo se apartan
+   * (y se dice por qué): no hay fallo. Devuelve la frase de la última buena, cuando ya están todas.
+   */
+  async function tocarTarjetas(fila, lista, pide, { opciones = {} } = {}) {
+    const tarjetas = barajar([...lista]).map((d) => {
+      const t = tarjeta(d.ejemplo, { palabra: false, texto: d.texto !== false, ...opciones });
+      t.classList.add('por-tocar');
+      t.dataset.estado = 'por-tocar';
+      t.dataset.empieza = d.bueno ? 'si' : 'no'; // lo usa la prueba automática
+      t._datos = d;
+      return t;
+    });
+    fila.replaceChildren(...tarjetas);
+    const hecho = hasta((listo) => {
+      for (const t of tarjetas) {
+        t.addEventListener('click', () => {
+          if (t.dataset.estado !== 'por-tocar') return;
+          const d = t._datos;
+          t.classList.remove('por-tocar');
+          const pal = t.querySelector('.palabra-aprende');
+          if (pal) pal.hidden = false;
+          callar();
+          if (!d.bueno) {
+            t.dataset.estado = 'apartado';
+            t.classList.add('apartado');
+            sonar('casi');
+            estadoMascota(mascota, 'pensando', { volverA: 'idle', ms: 1500 });
+            decir(d.dice);
+            return;
+          }
+          t.dataset.estado = 'bien';
+          t.classList.add('bien');
+          animar(t, 'salta');
+          sonar('toque');
+          if (tarjetas.every((y) => !y._datos.bueno || y.dataset.estado === 'bien')) listo(d.dice);
+          else decir(d.dice);
+        });
+      }
+    });
+    await hablar(pide);
+    return hecho;
+  }
 
   async function letra(e) {
     const grande = letraGrande(e.texto);
@@ -385,46 +433,12 @@ export async function jugarLeccion(raiz, { asignatura, comun, leccion, volver, p
       return;
     }
     // Ahora tú: dos dibujos de su letra y dos de otras, mezclados. Los de otra letra solo se apartan (sin fallo).
-    const buenos = barajar([...e.buenos]).slice(0, 2);
-    const otros = barajar([...e.otros]).slice(0, 2);
-    const tarjetas = barajar([...buenos.map((x) => [x, null]), ...otros.map((o) => [o.ejemplo, o.decir])]).map(([x, otra]) => {
-      const t = tarjeta(x, { palabra: false });
-      t.classList.add('por-tocar');
-      t.dataset.empieza = otra ? 'no' : 'si'; // lo usa la prueba automática
-      t.dataset.estado = 'por-tocar';
-      t._datos = { x, otra };
-      return t;
-    });
-    fila.replaceChildren(...tarjetas);
-    const hecho = hasta((listo) => {
-      for (const t of tarjetas) {
-        t.addEventListener('click', () => {
-          if (t.dataset.estado !== 'por-tocar') return;
-          const { x, otra } = t._datos;
-          t.classList.remove('por-tocar');
-          t.querySelector('.palabra-aprende').hidden = false;
-          callar();
-          if (otra) {
-            t.dataset.estado = 'apartado';
-            t.classList.add('apartado');
-            sonar('casi');
-            estadoMascota(mascota, 'pensando', { volverA: 'idle', ms: 1500 });
-            decir(frase(comun, 'aprendeEmpiezaPor', { palabra: x.palabra, letra: otra }));
-            return;
-          }
-          t.dataset.estado = 'bien';
-          t.classList.add('bien');
-          animar(t, 'salta');
-          animar(grande, 'salta');
-          sonar('toque');
-          if (tarjetas.every((y) => y.dataset.empieza === 'no' || y.dataset.estado === 'bien')) listo(x);
-          else decir(x.palabra);
-        });
-      }
-    });
-    await hablar(frase(comun, 'aprendeTocaEmpiezan', { letra: e.decir }));
-    const ultima = await hecho;
-    await hablar(ultima.palabra);
+    const lista = [
+      ...barajar([...e.buenos]).slice(0, 2).map((x) => ({ ejemplo: x, bueno: true, dice: x.palabra })),
+      ...barajar([...e.otros]).slice(0, 2).map((o) => ({ ejemplo: o.ejemplo, bueno: false, dice: frase(comun, 'aprendeEmpiezaPor', { palabra: o.ejemplo.palabra, letra: o.decir }) })),
+    ];
+    const ultima = await tocarTarjetas(fila, lista, frase(comun, 'aprendeTocaEmpiezan', { letra: e.decir }));
+    await hablar(ultima);
     await hablar(frase(comun, 'aprendeTodasEmpiezan', { letra: e.decir }));
     await bien(grande);
   }
@@ -533,7 +547,160 @@ export async function jugarLeccion(raiz, { asignatura, comun, leccion, volver, p
     else alegrar(mascota);
   }
 
-  const ESCENAS = { contar, sumar, restar, comparar, letra, silabas, palabra };
+  // --- Colores: un color grande y las cosas que son de ese color ---
+  const COLORES_FORMA = ['#e53935', '#1e88e5', '#43a047', '#fdd835', '#ff9800', '#ba68c8'];
+  async function color(e) {
+    const grande = el('div.muestra-aprende', crearVisual({ tipo: 'color', valor: e.color }));
+    const fila = el('div.ejemplos-aprende');
+    tablero.replaceChildren(grande, fila);
+    animar(grande, 'salta');
+    await hablar(frase(comun, 'aprendeEsteColor', { color: e.decir }));
+    const dice = (x, c) => frase(comun, 'aprendeEsDeColor', { palabra: x.palabra, color: c });
+    if (e.modo === 'mira') {
+      for (const x of e.ejemplos) {
+        const t = tarjeta(x, { texto: false });
+        t.classList.add('aparece');
+        fila.append(t);
+        sonar('toque');
+        await hablar(dice(x, e.decir));
+        animar(grande, 'salta');
+        t.classList.add('bien');
+        await pausa(250);
+      }
+      alegrar(mascota);
+      return;
+    }
+    const lista = [
+      ...barajar([...e.buenos]).slice(0, 2).map((x) => ({ ejemplo: x, bueno: true, dice: dice(x, e.decir), texto: false })),
+      ...barajar([...e.otros]).slice(0, 2).map((o) => ({ ejemplo: o.ejemplo, bueno: false, dice: dice(o.ejemplo, o.decir), texto: false })),
+    ];
+    const ultima = await tocarTarjetas(fila, lista, frase(comun, 'aprendeTocaColor', { color: e.decir }));
+    await hablar(ultima);
+    await bien(grande);
+  }
+
+  // --- Formas: la forma grande, la misma en varios colores y tamaños; después ella toca esa forma entre otras ---
+  async function forma(e) {
+    const visualForma = (f, c) => ({ tipo: 'forma', valor: f, color: c });
+    const fila = el('div.ejemplos-aprende');
+    if (e.modo === 'mira') {
+      const grande = el('div.muestra-aprende', crearVisual(visualForma(e.forma, asignatura.color)));
+      tablero.replaceChildren(grande, fila);
+      animar(grande, 'salta');
+      await hablar(frase(comun, 'aprendeEstaForma', { forma: e.decir }));
+      for (const c of barajar([...COLORES_FORMA]).slice(0, 3)) {
+        const t = tarjeta({ visual: visualForma(e.forma, c) }, { texto: false });
+        t.classList.add('aparece');
+        fila.append(t);
+        sonar('toque');
+        await pausa(350);
+      }
+      await hablar(frase(comun, 'aprendeMismaForma', { forma: e.decir }));
+      alegrar(mascota);
+      return;
+    }
+    tablero.replaceChildren(fila);
+    const colores = barajar([...COLORES_FORMA]);
+    const lista = [
+      { ejemplo: { visual: visualForma(e.forma, colores[0]) }, bueno: true, dice: frase(comun, 'aprendeEstaForma', { forma: e.decir }), texto: false },
+      ...e.otras.slice(0, 2).map((o, i) => ({ ejemplo: { visual: visualForma(o.forma, colores[i + 1]) }, bueno: false, dice: frase(comun, 'aprendeEsaForma', { forma: o.decir }), texto: false })),
+    ];
+    const ultima = await tocarTarjetas(fila, lista, frase(comun, 'aprendeTocaForma', { forma: e.decir }));
+    await hablar(ultima);
+    await bien(fila);
+  }
+
+  // --- Series: una fila que se repite y un hueco; ¿qué viene después? ---
+  async function serie(e) {
+    const conjunto = barajar([...azar((asignatura.serie?.conjuntos || []).filter((c) => c.length >= 6))]);
+    const letras = letrasDe(e.patron);
+    const dib = Object.fromEntries(letras.map((l, i) => [l, conjunto[i]]));
+    const secuencia = serieDe(e.patron);
+    const buena = dib[secuencia[secuencia.length - 1]];
+    const celdas = secuencia.slice(0, -1).map((l) => el('span.celda-serie', dibujo(dib[l])));
+    const hueco = el('span.celda-serie.hueco-serie');
+    const opciones = el('div.opciones-serie');
+    tablero.replaceChildren(el('div.serie-aprende', ...celdas, hueco), opciones);
+    /** Las luces recorren la fila, de una en una, para que se vea cómo se repite. */
+    const recorrer = async () => {
+      for (const c of celdas) { c.classList.add('cuenta'); sonar('toque'); await pausa(450); c.classList.remove('cuenta'); }
+    };
+    const poner = () => { hueco.replaceChildren(dibujo(buena, '.aparece')); hueco.classList.remove('hueco-serie'); };
+    await hablar(comun.aprendeSerieMira);
+    await recorrer();
+    if (e.modo === 'mira') {
+      hueco.classList.add('pista');
+      await pausa(500);
+      poner();
+      await hablar(comun.aprendeSerieSigue);
+      alegrar(mascota);
+      return;
+    }
+    const botones = barajar([...letras]).map((l) => {
+      const b = boton(crearVisual({ tipo: 'emoji', valor: dib[l] }), null, { clase: 'opcion-serie', etiqueta: 'Dibujo' });
+      b.dataset.bueno = dib[l] === buena ? 'si' : 'no'; // lo usa la prueba automática
+      return b;
+    });
+    opciones.replaceChildren(...botones);
+    let repasando = false;
+    const acertado = hasta((listo) => {
+      for (const b of botones) {
+        b.addEventListener('click', async () => {
+          if (b.dataset.bueno === 'si') { b.disabled = true; listo(); return; }
+          if (repasando) return;
+          repasando = true;
+          sonar('casi');
+          animar(b, 'casi');
+          estadoMascota(mascota, 'pensando', { volverA: 'idle', ms: 1500 });
+          callar();
+          try { await hablar(comun.aprendeSerieCasi); await recorrer(); } catch (err) { if (err === SALIR) return; throw err; }
+          repasando = false;
+        });
+      }
+    });
+    await hablar(comun.aprendeSerieTu);
+    await acertado;
+    poner();
+    await pausa(300);
+    await bien(hueco);
+  }
+
+  // --- ¿Cuál sobra? Tres dibujos de una familia y uno que no ---
+  async function intruso(e) {
+    const g = e.grupo;
+    const otro = azar((asignatura.intruso?.grupos || []).filter((x) => x !== g));
+    const sobra = azar(otro.elementos);
+    const juntos = barajar([...g.elementos]).slice(0, 3);
+    const fila = el('div.ejemplos-aprende');
+    tablero.replaceChildren(fila);
+    if (e.modo === 'mira') {
+      const todos = barajar([...juntos.map((x) => ({ x, sobra: false })), { x: sobra, sobra: true }]).map((d) => {
+        const t = tarjeta({ emoji: d.x }, { texto: false });
+        t.classList.add('aparece');
+        return Object.assign(t, { _d: d });
+      });
+      fila.append(...todos);
+      await hablar(comun.intrusoMira);
+      await hablar(g.todos);
+      todos.filter((t) => !t._d.sobra).forEach((t) => t.classList.add('bien'));
+      await pausa(500);
+      const t = todos.find((x) => x._d.sobra);
+      t.classList.add('sobra-aprende');
+      sonar('toque');
+      await hablar(g.este);
+      alegrar(mascota);
+      return;
+    }
+    const lista = [
+      ...juntos.map((x) => ({ ejemplo: { emoji: x }, bueno: false, dice: comun.intrusoCasi, texto: false })),
+      { ejemplo: { emoji: sobra }, bueno: true, dice: g.este, texto: false },
+    ];
+    const ultima = await tocarTarjetas(fila, lista, comun.aprendeIntrusoTu);
+    await hablar(ultima);
+    await bien(fila);
+  }
+
+  const ESCENAS = { contar, sumar, restar, comparar, letra, silabas, palabra, color, forma, serie, intruso };
 
   // --- La lección ---
   try {

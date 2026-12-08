@@ -71,6 +71,85 @@
       }
     ]
   },
+  "aprende": {
+    "lecciones": [
+      {
+        "id": "color-rojo",
+        "icono": { "tipo": "color", "valor": "#e53935" },
+        "decir": "Vamos a conocer el color rojo.",
+        "tipo": "color",
+        "color": "rojo",
+        "con": ["amarillo", "azul"],
+        "juego": "clasificar"
+      },
+      {
+        "id": "color-amarillo",
+        "icono": { "tipo": "color", "valor": "#fdd835" },
+        "decir": "Vamos a conocer el color amarillo.",
+        "tipo": "color",
+        "color": "amarillo",
+        "con": ["rojo", "verde"],
+        "juego": "clasificar"
+      },
+      {
+        "id": "color-azul",
+        "icono": { "tipo": "color", "valor": "#1e88e5" },
+        "decir": "Vamos a conocer el color azul.",
+        "tipo": "color",
+        "color": "azul",
+        "con": ["rojo", "verde"],
+        "juego": "clasificar"
+      },
+      {
+        "id": "color-verde",
+        "icono": { "tipo": "color", "valor": "#43a047" },
+        "decir": "Vamos a conocer el color verde.",
+        "tipo": "color",
+        "color": "verde",
+        "con": ["azul", "amarillo"],
+        "juego": "clasificar"
+      },
+      {
+        "id": "forma-circulo",
+        "icono": {
+          "tipo": "forma",
+          "valor": "circulo",
+          "color": "#ba68c8"
+        },
+        "decir": "Vamos a conocer el círculo.",
+        "tipo": "forma",
+        "forma": "circulo",
+        "con": ["cuadrado", "triangulo"],
+        "juego": "elegir"
+      },
+      {
+        "id": "forma-cuadrado",
+        "icono": {
+          "tipo": "forma",
+          "valor": "cuadrado",
+          "color": "#ba68c8"
+        },
+        "decir": "Vamos a conocer el cuadrado.",
+        "tipo": "forma",
+        "forma": "cuadrado",
+        "con": ["circulo", "triangulo"],
+        "juego": "elegir"
+      },
+      {
+        "id": "forma-triangulo",
+        "icono": {
+          "tipo": "forma",
+          "valor": "triangulo",
+          "color": "#ba68c8"
+        },
+        "decir": "Vamos a conocer el triángulo.",
+        "tipo": "forma",
+        "forma": "triangulo",
+        "con": ["circulo", "cuadrado"],
+        "juego": "elegir"
+      }
+    ]
+  },
   "items": [
     {
       "id": "rojo",

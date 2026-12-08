@@ -98,3 +98,11 @@ export function aUnidades(lienzo, ev) {
   const q = p.matrixTransform(m.inverse());
   return [q.x, q.y];
 }
+
+/** ¿Es un color claro (#rrggbb)? Sobre él, el texto blanco apenas se lee: se usa texto oscuro (contraste > 4,5). */
+export function esClaro(hex) {
+  const n = parseInt(String(hex).slice(1), 16);
+  if (!/^#[0-9a-f]{6}$/i.test(hex)) return false;
+  const [r, g, b] = [n >> 16 & 255, n >> 8 & 255, n & 255].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.3;
+}

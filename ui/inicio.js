@@ -8,7 +8,7 @@
 // Estrellita reacciona al entrar en un lugar y el progreso se ve como farolillos que se encienden (todos = dominado).
 // Al principio del camino está la fuente del repaso ✨; al final, el taller (pintar y construir) y «Jugamos en familia»
 // (juegos de mesa). Arriba, el álbum.
-import { el, boton, esperar, svg, animar } from './dom.js';
+import { el, boton, esperar, svg, animar, esClaro } from './dom.js';
 import { crearVisual } from './visual.js';
 import { hayEfectos } from './efectos.js';
 import { dibujarAvatar } from '../core/avatar.js';
@@ -258,14 +258,14 @@ export function pantallaElegirJuego(raiz, { asignatura, juegos, comun, dificulta
           el('span.rotulo-juego', el('b', 'Aprende'), el('small', 'Estrellita lo explica antes de jugar')),
           el('span.lecciones-franja', { 'aria-hidden': 'true' }, ...(aprende.lecciones || []).map((l) =>
             el(`span.leccion-franja${l.nueva ? '.nueva' : ''}`, crearVisual(l.icono), el('i', l.nueva ? '✨' : '⭐'))))],
-        aprende.abrir, { clase: `baldosa con-rotulo aprende franja-aprende${aprende.nuevas ? ' nueva' : ''}`, etiqueta: 'Aprende' });
+        aprende.abrir, { clase: `baldosa con-rotulo aprende franja-aprende${aprende.nuevas ? ' nueva' : ''}${esClaro(asignatura.color) ? ' claro' : ''}`, etiqueta: 'Aprende' });
         b.style.setProperty('--color', asignatura.color);
         b.dataset.aprende = aprende.nuevas; // lo usa la prueba automática
         return b;
       })() : null,
       ...juegos.map((j) => {
         const [nombre, ayuda] = INFO_JUEGOS[j.id] || [j.id, ''];
-        const b = boton([crearVisual({ tipo: 'emoji', valor: j.icono }), el('span.rotulo-juego', el('b', nombre), el('small', ayuda))], () => elegir(j), { clase: 'baldosa con-rotulo', etiqueta: j.id });
+        const b = boton([crearVisual({ tipo: 'emoji', valor: j.icono }), el('span.rotulo-juego', el('b', nombre), el('small', ayuda))], () => elegir(j), { clase: `baldosa con-rotulo${esClaro(asignatura.color) ? ' claro' : ''}`, etiqueta: j.id });
         b.style.setProperty('--color', asignatura.color);
         return b;
       }))));

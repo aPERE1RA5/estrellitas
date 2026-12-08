@@ -16,8 +16,8 @@ Léela entera antes de cambiar nada. Está pensada para que cualquier sesión de
 - **Recomendaciones de la última revisión (sin aprobar aún; pregúntalas)**: separar de `app.css` los estilos del mapa vivo y de los temas
   de temporada; en Familia, cuánto falta para el siguiente trofeo («Letras: nivel 2 de 3»); igualar el tamaño de los iconos de texto (AEI, 123)
   y de dibujo en baldas y botones; que la familia pruebe en la tablet la duración de la celebración del trofeo con la voz real.
-- **Hecho después (rama `ccr-0b057593-cub3bf`)**: minilecciones de números y cálculo, y luego de vocales, letras, sílabas y palabras; franja «Aprende»
-  y lecciones vistas en Familia. **Pendiente apuntado por la familia: voz natural con Piper** (ver README, Pendiente, y `docs/VOCES-PIPER.md`).
+- **Hecho después (rama `ccr-0b057593-cub3bf`)**: minilecciones de números y cálculo, y luego de vocales, letras, sílabas, palabras, formas, colores y
+  lógica; franja «Aprende» y lecciones vistas en Familia; texto oscuro (`.baldosa.claro`) sobre los colores claros de asignatura. **Pendiente apuntado por la familia: voz natural con Piper** (ver README, Pendiente, y `docs/VOCES-PIPER.md`).
 - **Lo siguiente (aprobado por la familia)**: **minilecciones «Aprende»** (explicación animada con voz antes de practicar), empezando por
   números y primeras sumas (principio 4: *Aprende* antes de *Practica*; principio 5: material manipulativo antes que símbolos).
   Después, la revisión visual pantalla por pantalla con los complementos **frontend-design** y **UI Design Review** (la familia los
@@ -337,7 +337,9 @@ Franja «Aprende» (Estrellita y el icono de cada lección, ✨ nueva / ⭐ vist
 (clase `.baldosa.aprende.franja-aprende`); late mientras haya alguna sin ver. Familia → Progreso muestra las vistas (`.lecciones-familia`).
 `core/lecciones.js` (lógica pura con pruebas: escenas, frases, validación; vistas en `estado/lecciones`) y `ui/aprende.js` + `styles/aprende.css`
 (bajo demanda). Tipos: `contar` (con `base` 5/10), `sumar`, `restar`, `comparar`, `letra` (vocales y letras; «con» = letras que se mezclan), `silabas`
-(por `consonante`; no se nombra la consonante) y `palabra` (en trozos); estos tres sacan los datos de los ítems: `escenasLeccion(l, asignatura)`.
+(por `consonante`; no se nombra la consonante), `palabra` (en trozos), `color`, `forma`, `serie` (patrones A B C con `serie.conjuntos`) e `intruso`
+(ids de `intruso.grupos`); los que no son de números sacan sus datos de los ítems/ajustes de la asignatura: `escenasLeccion(l, asignatura)`.
+Las escenas de «ahora tú» con tarjetas comparten `tocarTarjetas` en `ui/aprende.js` (las que no valen solo se apartan y dicen por qué).
 El primer ejemplo «👀 mira», los demás «✋ ahora tú» (sin fallos posibles; en comparar, si toca la fila con menos, se ponen en parejas; en letra,
 un dibujo de otra letra se aparta y se dice por qué letra empieza). Frases `aprende…` en `comun.json`. Un tipo nuevo: su escena en `ESCENAS`
 de `ui/aprende.js`, sus escenas y frases en `core/lecciones.js` (y `erroresLecciones`), y su paso en la prueba en navegador. No cambies el `id`

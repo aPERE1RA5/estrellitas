@@ -29,13 +29,21 @@
 //   palabra   (palabras) la palabra en trozos (sus sílabas): cada trozo se ilumina y se dice, y luego se juntan:
 //             «ga… to… ¡gato!». La primera la hace la app; en las demás ella toca cada trozo.
 //             { "tipo": "palabra", "palabras": ["gato", "luna", "pato"] }
-// En sumar, restar, comparar y palabra, el primer ejemplo es «mira» y los siguientes son «ahora tú».
+//   color     (formas y colores) un color grande, «La fresa es de color rojo» con dos dibujos suyos; después ella toca las cosas
+//             de ese color (las de otro color se apartan y se dice de cuál son). { "tipo": "color", "color": "rojo", "con": ["amarillo", "azul"] }
+//   forma     una forma grande, «Esto es el círculo», y la misma forma en varios colores; después ella toca esa forma entre
+//             otras. { "tipo": "forma", "forma": "circulo", "con": ["cuadrado", "triangulo"] }
+//   serie     (lógica) una fila que se repite y un hueco: «¿qué viene después?». { "tipo": "serie", "series": ["AB", "AAB", "ABB"] }
+//             Los dibujos salen de «serie.conjuntos» de la asignatura. En «ahora tú» toca el que sigue (el otro se aparta y se repite la fila).
+//   intruso   (lógica) cuatro dibujos, tres de una familia y uno que no: «¿cuál sobra?». { "tipo": "intruso", "grupos": ["animales", "frutas"] }
+//             Los grupos son los de «intruso.grupos» de la asignatura.
+// En sumar, restar, comparar, palabra, serie e intruso, el primer ejemplo es «mira» y los siguientes son «ahora tú».
 // «juego» es el juego con el que practicar después (botón ▶️ del final).
 import { rellenar } from './frases.js';
 import { NUMEROS } from './numeros.js';
 import * as bd from './db.js';
 
-export const TIPOS_LECCION = ['contar', 'sumar', 'restar', 'comparar', 'letra', 'silabas', 'palabra'];
+export const TIPOS_LECCION = ['contar', 'sumar', 'restar', 'comparar', 'letra', 'silabas', 'palabra', 'color', 'forma', 'serie', 'intruso'];
 export const MAX_NUMERO = 20;
 
 const nombre = (k) => NUMEROS[k - 1] ?? String(k);
@@ -60,6 +68,18 @@ function otrasLetras(l, asignatura) {
   const i = items.findIndex((x) => x.id === l.letra);
   return [1, 2, 3].map((k) => items[(i + k) % items.length]).filter((x) => x && x.id !== l.letra);
 }
+/** Serie que se repite hasta tener al menos dos vueltas y una letra más (como en el juego «serie»): AB → A B A B A. */
+export const serieDe = (patron) => Array.from({ length: Math.max(5, patron.length * 2 + 1) }, (_, k) => patron[k % patron.length]);
+export const letrasDe = (patron) => [...new Set(patron)];
+const siguientes = (items, id, filtro, n = 2) => {
+  const i = items.findIndex((x) => x.id === id);
+  const salida = [];
+  for (let k = 1; k < items.length && salida.length < n; k++) {
+    const x = items[(i + k) % items.length];
+    if (x.id !== id && filtro(x)) salida.push(x);
+  }
+  return salida;
+};
 const silabaDe = (it) => ({ id: it.id, texto: it.texto, decir: it.decir, vocal: it.vocal, ejemplo: it.ejemplos?.[0] || null });
 const palabraDe = (it) => ({ id: it.id, texto: it.texto, decir: it.decir, emoji: it.emoji, silabas: it.silabas || [it.decir] });
 
@@ -81,6 +101,33 @@ export function escenasLeccion(l, asignatura) {
       { modo: 'mira', ...base, ejemplos: (it.ejemplos || []).slice(0, 3) },
       { modo: 'tu', ...base, buenos: it.ejemplos || [], otros: otrasLetras(l, asignatura).filter((o) => o.ejemplos?.length).map((o) => ({ ejemplo: o.ejemplos[0], decir: o.decir })) },
     ];
+  }
+  if (l.tipo === 'color') {
+    const it = itemDe(asignatura, l.color);
+    if (!it?.color) return [];
+    const otros = (l.con?.length ? l.con.map((id) => itemDe(asignatura, id)).filter(Boolean) : siguientes(asignatura.items, it.id, (x) => x.color && x.ejemplos?.length))
+      .filter((o) => o.ejemplos?.length);
+    const base = { tipo: 'color', id: it.id, decir: it.decir, color: it.color };
+    return [
+      { modo: 'mira', ...base, ejemplos: (it.ejemplos || []).slice(0, 2) },
+      { modo: 'tu', ...base, buenos: it.ejemplos || [], otros: otros.map((o) => ({ ejemplo: o.ejemplos[0], decir: o.decir })) },
+    ];
+  }
+  if (l.tipo === 'forma') {
+    const it = itemDe(asignatura, l.forma);
+    if (!it?.forma) return [];
+    const otras = (l.con?.length ? l.con.map((id) => itemDe(asignatura, id)).filter(Boolean) : siguientes(asignatura.items, it.id, (x) => x.forma));
+    const base = { tipo: 'forma', id: it.id, decir: it.decir, forma: it.forma };
+    return [
+      { modo: 'mira', ...base },
+      { modo: 'tu', ...base, otras: otras.map((o) => ({ id: o.id, forma: o.forma, decir: o.decir })) },
+    ];
+  }
+  if (l.tipo === 'serie') return (l.series || []).map((patron, i) => ({ modo: i === 0 ? 'mira' : 'tu', tipo: 'serie', patron }));
+  if (l.tipo === 'intruso') {
+    const grupos = asignatura?.intruso?.grupos || [];
+    return (l.grupos || []).map((id) => grupos.find((g) => g.id === id)).filter(Boolean)
+      .map((grupo, i) => ({ modo: i === 0 ? 'mira' : 'tu', tipo: 'intruso', grupo }));
   }
   if (l.tipo === 'silabas') {
     const silabas = (asignatura?.items || []).filter((i) => i.consonante === l.consonante).map(silabaDe);
@@ -128,7 +175,22 @@ export function frasesLeccion(l, comun, asignatura) {
   const f = new Set([l.decir]);
   const mas = (...claves) => claves.forEach(([c, d]) => f.add(frase(comun, c, d)));
   for (const e of escenasLeccion(l, asignatura)) {
-    if (e.tipo === 'letra') {
+    if (e.tipo === 'color') {
+      mas(['aprendeEsteColor', { color: e.decir }]);
+      if (e.modo === 'mira') e.ejemplos.forEach((x) => mas(['aprendeEsDeColor', { palabra: x.palabra, color: e.decir }]));
+      else {
+        mas(['aprendeTocaColor', { color: e.decir }]);
+        e.buenos.forEach((x) => mas(['aprendeEsDeColor', { palabra: x.palabra, color: e.decir }]));
+        e.otros.forEach((o) => mas(['aprendeEsDeColor', { palabra: o.ejemplo.palabra, color: o.decir }]));
+      }
+    } else if (e.tipo === 'forma') {
+      if (e.modo === 'mira') mas(['aprendeEstaForma', { forma: e.decir }], ['aprendeMismaForma', { forma: e.decir }]);
+      else { mas(['aprendeTocaForma', { forma: e.decir }], ['aprendeEstaForma', { forma: e.decir }]); e.otras.forEach((o) => mas(['aprendeEsaForma', { forma: o.decir }])); }
+    } else if (e.tipo === 'serie') {
+      mas(['aprendeSerieMira', {}], ['aprendeSerieSigue', {}], ['aprendeSerieTu', {}], ['aprendeSerieCasi', {}]);
+    } else if (e.tipo === 'intruso') {
+      f.add(comun.intrusoMira); f.add(comun.intrusoCasi); f.add(comun.aprendeIntrusoTu); f.add(e.grupo.todos); f.add(e.grupo.este);
+    } else if (e.tipo === 'letra') {
       mas(['aprendeEstaEs', { letra: e.decir }], ['aprendeTodasEmpiezan', { letra: e.decir }]);
       (e.modo === 'mira' ? e.ejemplos : e.buenos).forEach((x) => f.add(x.palabra));
       if (e.modo === 'tu') {
@@ -192,6 +254,23 @@ export function erroresLecciones(asignatura) {
       const p = l.palabras || [];
       if (p.length < 2) errores.push(`${donde}: necesita al menos 2 «palabras» (la primera la hace la app, las demás ella).`);
       for (const id of p) if (!item(id)?.silabas?.length) errores.push(`${donde}: la palabra «${id}» debe ser un ítem de la asignatura con «silabas».`);
+    } else if (l.tipo === 'color') {
+      if (!item(l.color)?.color) errores.push(`${donde}: «color» (${l.color}) debe ser un ítem de la asignatura con «color».`);
+      if (!item(l.color)?.ejemplos?.length) errores.push(`${donde}: el color «${l.color}» necesita ejemplos (dibujos de ese color).`);
+      for (const c of l.con || []) if (!item(c)?.ejemplos?.length || c === l.color) errores.push(`${donde}: en «con», «${c}» debe ser otro color con ejemplos.`);
+    } else if (l.tipo === 'forma') {
+      if (!item(l.forma)?.forma) errores.push(`${donde}: «forma» (${l.forma}) debe ser un ítem de la asignatura con «forma».`);
+      for (const c of l.con || []) if (!item(c)?.forma || c === l.forma) errores.push(`${donde}: en «con», «${c}» debe ser otra forma de la asignatura.`);
+    } else if (l.tipo === 'serie') {
+      const ss = l.series || [];
+      if (ss.length < 2) errores.push(`${donde}: necesita al menos 2 «series» (la primera la hace la app, las demás ella).`);
+      for (const p of ss) if (!/^[ABC]{2,5}$/.test(p) || letrasDe(p).length < 2) errores.push(`${donde}: la serie «${p}» no vale (letras A, B o C; al menos dos distintas).`);
+      if (!(asignatura.serie?.conjuntos || []).some((c) => c.length >= 6)) errores.push(`${donde}: la asignatura necesita «serie.conjuntos» con dibujos.`);
+    } else if (l.tipo === 'intruso') {
+      const gs = asignatura.intruso?.grupos || [];
+      if ((l.grupos || []).length < 2) errores.push(`${donde}: necesita al menos 2 «grupos» (el primero lo hace la app, los demás ella).`);
+      for (const id of l.grupos || []) if (!gs.some((g) => g.id === id)) errores.push(`${donde}: el grupo «${id}» no está en «intruso.grupos» de la asignatura.`);
+      if (gs.length < 2) errores.push(`${donde}: la asignatura necesita al menos 2 «intruso.grupos».`);
     } else if (l.tipo === 'contar') {
       const base = l.base || 0;
       if (!bien(l.hasta) || !(Number.isInteger(base) && base >= 0 && base < l.hasta)) errores.push(`${donde}: «hasta» (1 a ${MAX_NUMERO}) debe ser mayor que «base».`);

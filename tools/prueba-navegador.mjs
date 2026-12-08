@@ -1514,6 +1514,81 @@ await paso('aprende: letras (toca los que empiezan por la A), sílabas (la M se 
   await p.waitForSelector('.inicio');
 });
 
+await paso('aprende: colores, formas, series y «¿cuál sobra?»; texto oscuro en las baldosas de colores claros', async () => {
+  const alInicio = async () => {
+    for (let k = 0; k < 8 && !(await p.isVisible('[aria-label="Taller de pintar y construir"]')); k++) {
+      await p.click('[aria-label="Inicio"], [aria-label="Volver"]');
+      await p.waitForTimeout(700);
+    }
+    await p.waitForSelector('.inicio');
+  };
+  // Colores: toca las cosas rojas; la de otro color se aparta (sin fallo).
+  await p.click('[aria-label="Formas y colores"]');
+  await p.waitForSelector('.franja-aprende');
+  comprobar((await p.$$('.franja-aprende .leccion-franja')).length === 7, 'la franja de formas y colores tiene 7 lecciones');
+  await p.click('.baldosa.aprende');
+  await p.click('[data-leccion="color-rojo"]');
+  await p.waitForSelector('.leccion[data-modo="mira"] .accion-aprende [aria-label="Seguir"]', { timeout: 30000 });
+  comprobar(await p.$('.muestra-aprende .v-color'), 'se ve el color grande');
+  await seguirLeccion();
+  await p.waitForSelector('.tarjeta-aprende.por-tocar');
+  await p.click('.tarjeta-aprende[data-empieza="no"] >> nth=0');
+  comprobar(await p.$('.tarjeta-aprende.apartado') && !(await p.$('.fin-leccion')), 'la cosa de otro color se aparta y sigue');
+  for (const t of await p.$$('.tarjeta-aprende[data-empieza="si"]')) await t.click();
+  await p.waitForSelector('.fin-leccion', { timeout: 30000 });
+  // Formas: toca el círculo entre tres formas.
+  await p.click('.fin-leccion [aria-label="Volver"]');
+  await p.click('[data-leccion="forma-circulo"]');
+  await p.waitForSelector('.leccion[data-modo="mira"] .accion-aprende [aria-label="Seguir"]', { timeout: 30000 });
+  comprobar((await p.$$('.ejemplos-aprende .v-forma')).length === 3, 'el círculo en tres colores');
+  await seguirLeccion();
+  await p.waitForSelector('.tarjeta-aprende.por-tocar');
+  comprobar((await p.$$('.tarjeta-aprende .v-forma')).length === 3, 'tres formas para elegir');
+  await p.click('.tarjeta-aprende[data-empieza="no"] >> nth=0');
+  await p.click('.tarjeta-aprende[data-empieza="si"]');
+  await p.waitForSelector('.fin-leccion', { timeout: 30000 });
+  await alInicio();
+  // Lógica: series (toca lo que sigue; el otro se aparta) y ¿cuál sobra?
+  await p.click('[aria-label="Lógica"]');
+  await p.click('.baldosa.aprende');
+  await p.click('[data-leccion="series-1"]');
+  await p.waitForSelector('.leccion[data-modo="mira"] .accion-aprende [aria-label="Seguir"]', { timeout: 40000 });
+  comprobar((await p.$$('.celda-serie')).length === 5 && await p.$('.celda-serie:not(.hueco-serie) .aparece'), 'la serie AB: 4 dibujos y el hueco ya relleno');
+  await seguirLeccion();
+  for (let k = 0; k < 2; k++) {
+    await p.waitForSelector('.opcion-serie', { timeout: 40000 });
+    await p.click('.opcion-serie[data-bueno="no"]');
+    comprobar(!(await p.$('.fin-leccion, .accion-aprende [aria-label="Seguir"]')), 'el dibujo equivocado no avanza');
+    await p.click('.opcion-serie[data-bueno="si"]');
+    if (!k) await seguirLeccion();
+  }
+  await p.waitForSelector('.fin-leccion', { timeout: 40000 });
+  await p.click('.fin-leccion [aria-label="Volver"]');
+  await p.click('[data-leccion="que-sobra-1"]');
+  await p.waitForSelector('.leccion[data-modo="mira"] .accion-aprende [aria-label="Seguir"]', { timeout: 40000 });
+  comprobar((await p.$$('.tarjeta-aprende.bien')).length === 3 && await p.$('.tarjeta-aprende.sobra-aprende'), 'tres iguales y uno que sobra');
+  await seguirLeccion();
+  for (let k = 0; k < 2; k++) {
+    await p.waitForSelector('.tarjeta-aprende.por-tocar', { timeout: 40000 });
+    await p.click('.tarjeta-aprende[data-empieza="no"] >> nth=0');
+    comprobar(!(await p.$('.fin-leccion')), 'uno que no sobra solo se aparta');
+    await p.click('.tarjeta-aprende[data-empieza="si"]');
+    if (!k) await seguirLeccion();
+  }
+  await p.waitForSelector('.fin-leccion', { timeout: 40000 });
+  await alInicio();
+  // Contraste: sobre un color claro (Primeras palabras es amarillo) el rótulo no es blanco; sobre uno oscuro, sí.
+  const colorRotulo = async (nombre) => {
+    await p.click(`[aria-label="${nombre}"]`);
+    await p.waitForSelector('.elegir-juego .baldosa.con-rotulo:not(.aprende)');
+    const c = await p.$eval('.elegir-juego .baldosa.con-rotulo:not(.aprende) .rotulo-juego b', (b) => getComputedStyle(b).color);
+    await alInicio();
+    return c;
+  };
+  comprobar((await colorRotulo('Primeras palabras')) !== 'rgb(255, 255, 255)', 'sobre el amarillo, el rótulo es oscuro');
+  comprobar((await colorRotulo('Formas y colores')) === 'rgb(255, 255, 255)', 'sobre el morado, el rótulo sigue blanco');
+});
+
 await paso('sílabas: palmadas de más no valen, dos fallos enseñan las sílabas, y con las justas se acierta', async () => {
   await abrirJuego('Primeras palabras', 'silabas');
   let fallado = false;

@@ -1449,6 +1449,71 @@ await paso('aprende: sumar es juntar (➕), restar es quitar (conejito) y en par
   await p.waitForSelector('.inicio');
 });
 
+await paso('aprende: letras (toca los que empiezan por la A), sílabas (la M se junta con cada vocal), palabras en trozos y lecciones vistas en Familia', async () => {
+  // La franja «Aprende» enseña sus lecciones (✨ nuevas) encima de los juegos.
+  await p.click('[aria-label="Vocales"]');
+  await p.waitForSelector('.franja-aprende');
+  comprobar((await p.$$('.franja-aprende .leccion-franja.nueva')).length === 5, 'la franja debería enseñar 5 lecciones nuevas (A E I O U)');
+  await p.click('.baldosa.aprende');
+  await p.click('[data-leccion="la-a"]');
+  await p.waitForSelector('.leccion[data-modo="mira"] .accion-aprende [aria-label="Seguir"]', { timeout: 30000 });
+  comprobar((await p.$$('.tarjeta-aprende.bien')).length === 3, 'deberían verse 3 dibujos que empiezan por A');
+  comprobar((await p.textContent('.tarjeta-aprende .inicial')) === 'A', 'la palabra destaca su primera letra');
+  await seguirLeccion();
+  await p.waitForSelector('.tarjeta-aprende.por-tocar');
+  comprobar((await p.$$('.tarjeta-aprende[data-empieza="si"]')).length === 2 && (await p.$$('.tarjeta-aprende[data-empieza="no"]')).length === 2, 'dos dibujos de la A y dos de otra letra');
+  await p.click('.tarjeta-aprende[data-empieza="no"] >> nth=0'); // uno de otra letra: se aparta, sin fallo
+  comprobar(await p.$('.tarjeta-aprende.apartado') && !(await p.$('.fin-leccion')), 'el de otra letra se aparta y la lección sigue');
+  const buenas = await p.$$('.tarjeta-aprende[data-empieza="si"]');
+  await buenas[0].click();
+  comprobar(!(await p.$('.fin-leccion')), 'falta uno de la A');
+  await buenas[1].click();
+  await p.waitForSelector('.fin-leccion', { timeout: 30000 });
+  await p.click('.fin-leccion [aria-label="Volver"]');
+  await p.click('.barra [aria-label="Volver"]');
+  await p.waitForSelector('.franja-aprende .leccion-franja:not(.nueva)');
+  await p.click('[aria-label="Inicio"]');
+  // Sílabas: en «mira» se juntan MA y ME; en «ahora tú» ella toca cada vocal.
+  await p.click('[aria-label="Sílabas"]');
+  await p.click('.baldosa.aprende');
+  await p.click('[data-leccion="con-m"]');
+  await p.waitForSelector('.leccion[data-modo="mira"] .accion-aprende [aria-label="Seguir"]', { timeout: 30000 });
+  comprobar((await p.$$('.vocal-aprende.usada')).length === 2, 'la app junta dos vocales (MA, ME)');
+  await seguirLeccion();
+  await p.waitForSelector('.vocal-aprende.latiendo');
+  const vocales = await p.$$eval('.vocal-aprende', (v) => v.map((x) => x.dataset.vocal).join(''));
+  comprobar(vocales === 'AEIOU', `deberían salir las cinco vocales (${vocales})`);
+  for (const v of vocales) {
+    await p.click(`.vocal-aprende[data-vocal="${v}"]`);
+    await p.waitForSelector(`.vocal-aprende.usada[data-vocal="${v}"]`, { timeout: 20000 });
+  }
+  await p.waitForSelector('.fin-leccion', { timeout: 30000 });
+  await p.click('[aria-label="Practicar"]');
+  await p.waitForSelector('.pantalla.sesion', { timeout: 15000 });
+  await p.click('[aria-label="Inicio"]');
+  // Palabras: «to-ma-te» lo junta la app; «za-pa-to», ella toca cada trozo y después se juntan.
+  await p.click('[aria-label="Primeras palabras"]');
+  await p.click('.baldosa.aprende');
+  await p.click('[data-leccion="palabras-largas"]');
+  await p.waitForSelector('.leccion[data-modo="mira"] .accion-aprende [aria-label="Seguir"]', { timeout: 30000 });
+  comprobar((await p.textContent('.trozos-aprende.junta')).replace(/\s/g, '') === 'TOMATE', 'tomate, con sus trozos juntos');
+  await seguirLeccion();
+  await p.waitForSelector('.trozos-aprende.tocable');
+  comprobar((await p.$$('.trozo-aprende')).length === 3, 'zapato tiene tres trozos');
+  for (let k = 0; k < 3; k++) await p.click('.trozos-aprende.tocable');
+  await p.waitForSelector('.trozos-aprende.junta');
+  await p.click('.barra [aria-label="Volver"]');
+  await p.click('.barra [aria-label="Volver"]');
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.inicio');
+  // Familia → Progreso: qué lecciones ha visto y cuántas veces.
+  await entrarFamilia('progreso');
+  const vistas = await p.textContent('[data-lecciones="vocales"]');
+  comprobar(vistas.includes('1 de 5') && vistas.includes('×1'), `Familia debería decir que ha visto 1 de 5 lecciones de vocales (${vistas})`);
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.inicio');
+});
+
 await paso('sílabas: palmadas de más no valen, dos fallos enseñan las sílabas, y con las justas se acierta', async () => {
   await abrirJuego('Primeras palabras', 'silabas');
   let fallado = false;

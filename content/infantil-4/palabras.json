@@ -23,6 +23,34 @@
     "b": "emoji",
     "etiqueta": { "icono": "🔤", "nombre": "Letras" }
   },
+  "aprende": {
+    "lecciones": [
+      {
+        "id": "trozos",
+        "icono": { "tipo": "emoji", "valor": "🐱" },
+        "decir": "Las palabras tienen trozos. ¡Vamos a escucharlos!",
+        "tipo": "palabra",
+        "palabras": ["gato", "luna", "mano"],
+        "juego": "silabas"
+      },
+      {
+        "id": "mas-trozos",
+        "icono": { "tipo": "emoji", "valor": "🍓" },
+        "decir": "Más palabras con trozos. ¡Escucha!",
+        "tipo": "palabra",
+        "palabras": ["fresa", "perro", "tigre"],
+        "juego": "silabas"
+      },
+      {
+        "id": "palabras-largas",
+        "icono": { "tipo": "emoji", "valor": "🍅" },
+        "decir": "Estas palabras son largas: tienen tres trozos.",
+        "tipo": "palabra",
+        "palabras": ["tomate", "zapato", "corona"],
+        "juego": "silabas"
+      }
+    ]
+  },
   "items": [
     {
       "id": "sol",

@@ -4,7 +4,7 @@
 // Cada escena es «👀 mira» (la app lo hace y lo cuenta) o «✋ ahora tú» (ella lo hace tocando). Nunca hay un fallo
 // que castigar: si toca otra cosa, Estrellita se lo enseña otra vez. Ella decide cuándo seguir (➡️): sin prisas.
 // No suena música (no es una zona de música) y cuenta en el tiempo diario como cualquier juego.
-import { el, boton, esperar, azar, animar } from './dom.js';
+import { el, boton, esperar, azar, barajar, animar } from './dom.js';
 import { crearVisual } from './visual.js';
 import { crearMascota, estadoMascota, alegrar } from './mascota.js';
 import { confeti, mover, hayEfectos } from './efectos.js';
@@ -45,7 +45,7 @@ export async function pantallaAprende(raiz, { asignatura, comun, volver, practic
 export async function jugarLeccion(raiz, { asignatura, comun, leccion, volver, practicar }) {
   const control = new AbortController();
   const senal = control.signal;
-  const escenas = escenasLeccion(leccion);
+  const escenas = escenasLeccion(leccion, asignatura);
   const objetos = objetosLeccion(asignatura);
   let ultima = '';
 
@@ -353,7 +353,187 @@ export async function jugarLeccion(raiz, { asignatura, comun, leccion, volver, p
     await bien(mayor);
   }
 
-  const ESCENAS = { contar, sumar, restar, comparar };
+  // --- Letras: la letra, sus dibujos y la palabra con su primera letra destacada ---
+  const letraGrande = (texto) => el('div.letra-aprende', crearVisual({ tipo: 'texto', valor: texto }));
+  /** Tarjeta de un dibujo; la palabra (con la inicial de color) se ve al decirla. */
+  const tarjeta = (ejemplo, { palabra = true } = {}) => {
+    const p = el('span.palabra-aprende', { 'aria-hidden': 'true' },
+      el('b.inicial', ejemplo.palabra.charAt(0).toUpperCase()), ejemplo.palabra.slice(1).toUpperCase());
+    if (!palabra) p.hidden = true;
+    return el('div.tarjeta-aprende', el('span.objeto-aprende', crearVisual({ tipo: 'emoji', valor: ejemplo.emoji })), p);
+  };
+
+  async function letra(e) {
+    const grande = letraGrande(e.texto);
+    const fila = el('div.ejemplos-aprende');
+    tablero.replaceChildren(grande, fila);
+    animar(grande, 'salta');
+    await hablar(frase(comun, 'aprendeEstaEs', { letra: e.decir }));
+    if (e.modo === 'mira') {
+      for (const x of e.ejemplos) {
+        const t = tarjeta(x);
+        t.classList.add('aparece');
+        fila.append(t);
+        sonar('toque');
+        await hablar(x.palabra);
+        animar(grande, 'salta');
+        t.classList.add('bien');
+        await pausa(250);
+      }
+      await hablar(frase(comun, 'aprendeTodasEmpiezan', { letra: e.decir }));
+      alegrar(mascota);
+      return;
+    }
+    // Ahora tú: dos dibujos de su letra y dos de otras, mezclados. Los de otra letra solo se apartan (sin fallo).
+    const buenos = barajar([...e.buenos]).slice(0, 2);
+    const otros = barajar([...e.otros]).slice(0, 2);
+    const tarjetas = barajar([...buenos.map((x) => [x, null]), ...otros.map((o) => [o.ejemplo, o.decir])]).map(([x, otra]) => {
+      const t = tarjeta(x, { palabra: false });
+      t.classList.add('por-tocar');
+      t.dataset.empieza = otra ? 'no' : 'si'; // lo usa la prueba automática
+      t.dataset.estado = 'por-tocar';
+      t._datos = { x, otra };
+      return t;
+    });
+    fila.replaceChildren(...tarjetas);
+    const hecho = hasta((listo) => {
+      for (const t of tarjetas) {
+        t.addEventListener('click', () => {
+          if (t.dataset.estado !== 'por-tocar') return;
+          const { x, otra } = t._datos;
+          t.classList.remove('por-tocar');
+          t.querySelector('.palabra-aprende').hidden = false;
+          callar();
+          if (otra) {
+            t.dataset.estado = 'apartado';
+            t.classList.add('apartado');
+            sonar('casi');
+            estadoMascota(mascota, 'pensando', { volverA: 'idle', ms: 1500 });
+            decir(frase(comun, 'aprendeEmpiezaPor', { palabra: x.palabra, letra: otra }));
+            return;
+          }
+          t.dataset.estado = 'bien';
+          t.classList.add('bien');
+          animar(t, 'salta');
+          animar(grande, 'salta');
+          sonar('toque');
+          if (tarjetas.every((y) => y.dataset.empieza === 'no' || y.dataset.estado === 'bien')) listo(x);
+          else decir(x.palabra);
+        });
+      }
+    });
+    await hablar(frase(comun, 'aprendeTocaEmpiezan', { letra: e.decir }));
+    const ultima = await hecho;
+    await hablar(ultima.palabra);
+    await hablar(frase(comun, 'aprendeTodasEmpiezan', { letra: e.decir }));
+    await bien(grande);
+  }
+
+  // --- Sílabas: la consonante se queda y cada vocal viene a su lado: «ma», «me»… (la consonante no se nombra) ---
+  async function silabas(e) {
+    const hueco = el('div.hueco-silaba');
+    const consonante = el('div.letra-aprende.consonante', crearVisual({ tipo: 'texto', valor: e.consonante }));
+    const ejemplo = el('div.ejemplo-silaba');
+    const vocales = e.silabas.map((s) => {
+      const v = boton(crearVisual({ tipo: 'texto', valor: s.vocal }), null, { clase: 'vocal-aprende', etiqueta: `Letra ${s.vocal}` });
+      v.dataset.vocal = s.vocal; // lo usa la prueba automática
+      v.disabled = e.modo === 'mira';
+      return v;
+    });
+    const fila = el('div.vocales-aprende', vocales);
+    tablero.replaceChildren(el('div.silaba-aprende', consonante, hueco, ejemplo), fila);
+    const juntar = async (s, v) => {
+      await recolocar([v], () => hueco.append(v), 450);
+      hueco.classList.add('junta');
+      consonante.classList.add('junta');
+      sonar('toque');
+      await hablar(s.decir);
+      if (s.ejemplo) {
+        ejemplo.replaceChildren(tarjeta(s.ejemplo));
+        animar(ejemplo, 'salta');
+        await hablar(s.ejemplo.palabra);
+      }
+      await pausa(300);
+      hueco.classList.remove('junta');
+      consonante.classList.remove('junta');
+      ejemplo.replaceChildren();
+      await recolocar([v], () => fila.insertBefore(v, vocales.slice(vocales.indexOf(v) + 1).find((w) => w.parentNode === fila) || null), 450);
+      v.classList.add('usada');
+    };
+    if (e.modo === 'mira') {
+      for (let i = 0; i < e.silabas.length; i++) await juntar(e.silabas[i], vocales[i]);
+      alegrar(mascota);
+      return;
+    }
+    let ocupado = false;
+    const hecho = hasta((listo) => {
+      vocales.forEach((v, i) => {
+        v.classList.add('latiendo');
+        v.addEventListener('click', async () => {
+          if (ocupado) return;
+          ocupado = true;
+          callar();
+          v.classList.remove('latiendo');
+          try { await juntar(e.silabas[i], v); } catch (err) { if (err !== SALIR) throw err; return; }
+          ocupado = false;
+          if (vocales.every((w) => w.classList.contains('usada'))) listo();
+        });
+      });
+    });
+    await hablar(comun.aprendeTocaVocal);
+    await hecho;
+    await bien(consonante);
+  }
+
+  // --- Palabras en trozos: cada trozo se ilumina y se dice; luego se juntan y se dice la palabra ---
+  async function palabra(e) {
+    const dibujoP = el('div.dibujo-palabra', crearVisual({ tipo: 'emoji', valor: e.emoji }));
+    const trozos = e.silabas.map((s) => el('span.trozo-aprende', s.toUpperCase()));
+    const fila = el('div.trozos-aprende.separados', { 'aria-hidden': 'true' }, trozos);
+    tablero.replaceChildren(dibujoP, fila);
+    animar(dibujoP, 'salta');
+    const decirTrozo = async (t, i) => {
+      t.classList.add('dicho');
+      animar(t, 'salta');
+      sonar('toque');
+      await hablar(e.silabas[i]);
+    };
+    if (e.modo === 'mira') {
+      await hablar(comun.aprendeEscuchaTrozos);
+      for (let i = 0; i < trozos.length; i++) { await decirTrozo(trozos[i], i); await pausa(250); }
+    } else {
+      // Toque donde toque, se dice el trozo siguiente (en orden): no hay forma de equivocarse.
+      let k = 0;
+      const marcar = () => trozos.forEach((t, i) => t.classList.toggle('por-tocar', i === k));
+      marcar();
+      fila.classList.add('tocable');
+      const hecho = hasta((listo) => {
+        fila.addEventListener('click', () => {
+          if (k >= trozos.length) return;
+          const t = trozos[k];
+          t.classList.add('dicho');
+          animar(t, 'salta');
+          sonar('toque');
+          callar();
+          decir(e.silabas[k]);
+          k++;
+          marcar();
+          if (k === trozos.length) listo();
+        });
+      });
+      await hablar(comun.aprendeTocaTrozos);
+      await hecho;
+      await pausa(700);
+      fila.classList.remove('tocable');
+    }
+    await recolocar(trozos, () => { fila.classList.remove('separados'); fila.classList.add('junta'); });
+    animar(dibujoP, 'salta');
+    await hablar(frase(comun, 'aprendePalabraEs', { palabra: e.decir }));
+    if (e.modo === 'tu') await bien(fila);
+    else alegrar(mascota);
+  }
+
+  const ESCENAS = { contar, sumar, restar, comparar, letra, silabas, palabra };
 
   // --- La lección ---
   try {

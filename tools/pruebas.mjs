@@ -805,7 +805,7 @@ await prueba('trofeos: medalla al ganar todos los niveles y copa al dominarlo to
 });
 
 await prueba('aprende: minilecciones con «mira» y «ahora tú», frases y configuración comprobada', async () => {
-  const { escenasLeccion, frasesLeccion, erroresLecciones, nuevasDe, igualdad, frase, objetosLeccion } = await import('../core/lecciones.js');
+  const { escenasLeccion, frasesLeccion, erroresLecciones, nuevasDe, igualdad, frase, objetosLeccion, leccionesDe } = await import('../core/lecciones.js');
   const comun = JSON.parse(await (await import('node:fs/promises')).readFile(new URL('../content/comun.json', import.meta.url), 'utf8'));
   // Contar: primero la app pone los dibujos de uno en uno; después ella cuenta cada número de «practica».
   const contar15 = { id: 'x', tipo: 'contar', hasta: 5, practica: [3, 5], decir: 'Hola', icono: { tipo: 'texto', valor: '1-5' } };
@@ -837,6 +837,24 @@ await prueba('aprende: minilecciones con «mira» y «ahora tú», frases y conf
   for (const a of asignaturas) assert.deepEqual(erroresLecciones(a), [], a.id);
   assert.ok(asignaturas.find((a) => a.id === 'numeros').aprende.lecciones.length >= 3, 'números: 1-5, 6-10, 11-20');
   assert.ok(asignaturas.find((a) => a.id === 'calculo').aprende.lecciones.length >= 2, 'cálculo: sumar y restar');
+  // Letras, sílabas y palabras: los datos salen de los ítems de la asignatura.
+  const vocales = asignaturas.find((a) => a.id === 'vocales');
+  const la = { id: 'la-a', tipo: 'letra', letra: 'a', con: ['e', 'o'], decir: 'x', icono: { tipo: 'texto', valor: 'A' } };
+  const [mira, tu] = escenasLeccion(la, vocales);
+  assert.deepEqual([mira.modo, mira.ejemplos.length, tu.modo, tu.otros.map((o) => o.decir)], ['mira', 3, 'tu', ['e', 'o']]);
+  const fLetra = frasesLeccion(la, comun, vocales);
+  assert.ok(fLetra.includes('Esta es la a.') && fLetra.includes('Elefante empieza por la e.'), 'frases de la letra');
+  assert.equal(erroresLecciones({ items: vocales.items, juegos: [], aprende: { lecciones: [{ ...la, con: ['zz'] }] } }).length, 1, 'letra de «con» que no existe');
+  const silabas = asignaturas.find((a) => a.id === 'silabas-lectura');
+  const conM = escenasLeccion({ tipo: 'silabas', consonante: 'M' }, silabas);
+  assert.deepEqual(conM.map((e) => [e.modo, e.silabas.map((x) => x.decir).join(' ')]), [['mira', 'ma me'], ['tu', 'ma me mi mo mu']]);
+  assert.equal(erroresLecciones({ items: silabas.items, juegos: [], aprende: { lecciones: [{ ...la, tipo: 'silabas', consonante: 'Q' }] } }).length, 1, 'consonante sin sílabas');
+  const palabras = asignaturas.find((a) => a.id === 'palabras');
+  const trozos = { id: 't', tipo: 'palabra', palabras: ['gato', 'tomate'], decir: 'x', icono: { tipo: 'emoji', valor: '🐱' } };
+  assert.deepEqual(escenasLeccion(trozos, palabras).map((e) => [e.modo, e.silabas.join('-')]), [['mira', 'ga-to'], ['tu', 'to-ma-te']]);
+  assert.ok(frasesLeccion(trozos, comun, palabras).includes('Juntos: ¡tomate!'));
+  assert.equal(erroresLecciones({ items: palabras.items, juegos: [], aprende: { lecciones: [{ ...trozos, palabras: ['gato'] }] } }).length, 1, 'una sola palabra');
+  for (const id of ['vocales', 'letras', 'silabas-lectura', 'palabras']) assert.ok(leccionesDe(asignaturas.find((a) => a.id === id)).length >= 3, `${id}: lecciones`);
 });
 
 console.log(`\n${ok} pruebas correctas.`);

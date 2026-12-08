@@ -52,6 +52,58 @@
       }
     ]
   },
+  "aprende": {
+    "lecciones": [
+      {
+        "id": "con-m",
+        "icono": { "tipo": "texto", "valor": "MA" },
+        "decir": "Cuando las letras se juntan, suenan juntas. ¡Escucha!",
+        "tipo": "silabas",
+        "consonante": "M",
+        "juego": "fabrica"
+      },
+      {
+        "id": "con-p",
+        "icono": { "tipo": "texto", "valor": "PA" },
+        "decir": "Cuando las letras se juntan, suenan juntas. ¡Escucha!",
+        "tipo": "silabas",
+        "consonante": "P",
+        "juego": "fabrica"
+      },
+      {
+        "id": "con-l",
+        "icono": { "tipo": "texto", "valor": "LA" },
+        "decir": "Cuando las letras se juntan, suenan juntas. ¡Escucha!",
+        "tipo": "silabas",
+        "consonante": "L",
+        "juego": "fabrica"
+      },
+      {
+        "id": "con-s",
+        "icono": { "tipo": "texto", "valor": "SA" },
+        "decir": "Cuando las letras se juntan, suenan juntas. ¡Escucha!",
+        "tipo": "silabas",
+        "consonante": "S",
+        "juego": "fabrica"
+      },
+      {
+        "id": "con-t",
+        "icono": { "tipo": "texto", "valor": "TA" },
+        "decir": "Cuando las letras se juntan, suenan juntas. ¡Escucha!",
+        "tipo": "silabas",
+        "consonante": "T",
+        "juego": "fabrica"
+      },
+      {
+        "id": "con-n",
+        "icono": { "tipo": "texto", "valor": "NA" },
+        "decir": "Cuando las letras se juntan, suenan juntas. ¡Escucha!",
+        "tipo": "silabas",
+        "consonante": "N",
+        "juego": "fabrica"
+      }
+    ]
+  },
   "items": [
     {
       "id": "ma",

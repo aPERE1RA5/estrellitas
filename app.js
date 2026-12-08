@@ -207,9 +207,13 @@ async function abrirAsignatura(asignatura) {
   // Minilecciones «Aprende» (si la asignatura tiene): la baldosa late mientras haya alguna sin ver.
   // (core/lecciones.js se descarga solo para las asignaturas que tienen lecciones: no pesa en el arranque).
   const aprende = asignatura.aprende?.lecciones?.length
-    ? await import('./core/lecciones.js').then(async ({ leccionesVistas, nuevasDe }) => ({
-      nuevas: nuevasDe(await leccionesVistas(), asignatura).length, total: asignatura.aprende.lecciones.length, abrir: () => irAprende(asignatura),
-    }))
+    ? await import('./core/lecciones.js').then(async ({ leccionesVistas, nuevasDe }) => {
+      const nuevas = nuevasDe(await leccionesVistas(), asignatura);
+      return {
+        nuevas: nuevas.length, total: asignatura.aprende.lecciones.length, abrir: () => irAprende(asignatura),
+        lecciones: asignatura.aprende.lecciones.map((l) => ({ icono: l.icono, nueva: nuevas.includes(l) })),
+      };
+    })
     : null;
   // Siempre se pasa por aquí: elegir juego y nivel (los niveles altos están bloqueados hasta ganar los anteriores).
   pantallaElegirJuego(raiz, {

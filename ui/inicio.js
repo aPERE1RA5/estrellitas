@@ -252,10 +252,13 @@ export function pantallaElegirJuego(raiz, { asignatura, juegos, comun, dificulta
     el('header.barra', boton('🏠', volver, { clase: 'redondo', etiqueta: 'Inicio' }), selector),
     el('main.baldosas',
       // «Aprende» (minilecciones con Estrellita) va primero: Aprende antes de Practica. Late mientras haya lecciones nuevas.
+      // Es una franja a lo ancho (encima de los juegos): Estrellita, sus lecciones (✨ nueva, ⭐ vista) y una flecha a los juegos.
       aprende ? (() => {
         const b = boton([el('span.mascota-baldosa', crearMascota({ estado: aprende.nuevas ? 'saluda' : 'idle', tam: '100%' })),
-          el('span.rotulo-juego', el('b', 'Aprende'), el('small', 'Estrellita lo explica antes de jugar'))],
-        aprende.abrir, { clase: `baldosa con-rotulo aprende${aprende.nuevas ? ' nueva' : ''}`, etiqueta: 'Aprende' });
+          el('span.rotulo-juego', el('b', 'Aprende'), el('small', 'Estrellita lo explica antes de jugar')),
+          el('span.lecciones-franja', { 'aria-hidden': 'true' }, ...(aprende.lecciones || []).map((l) =>
+            el(`span.leccion-franja${l.nueva ? '.nueva' : ''}`, crearVisual(l.icono), el('i', l.nueva ? '✨' : '⭐'))))],
+        aprende.abrir, { clase: `baldosa con-rotulo aprende franja-aprende${aprende.nuevas ? ' nueva' : ''}`, etiqueta: 'Aprende' });
         b.style.setProperty('--color', asignatura.color);
         b.dataset.aprende = aprende.nuevas; // lo usa la prueba automática
         return b;

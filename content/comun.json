@@ -175,5 +175,13 @@
     "¡Muy bien! Ya lo sabes.",
     "¡Qué bien lo has hecho! Ya lo sabes."
   ],
-  "aprendePracticar": "¿Lo practicamos jugando? Toca el botón verde."
+  "aprendePracticar": "¿Lo practicamos jugando? Toca el botón verde.",
+  "aprendeEstaEs": "Esta es la {letra}.",
+  "aprendeTodasEmpiezan": "Todas empiezan por la {letra}.",
+  "aprendeTocaEmpiezan": "Toca los dibujos que empiezan por la {letra}.",
+  "aprendeEmpiezaPor": "{palabra} empieza por la {letra}.",
+  "aprendeTocaVocal": "Toca cada letra de abajo para juntarla.",
+  "aprendeEscuchaTrozos": "Las palabras tienen trozos. Escucha.",
+  "aprendeTocaTrozos": "Toca cada trozo para decirlo.",
+  "aprendePalabraEs": "Juntos: ¡{palabra}!"
 }

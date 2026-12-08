@@ -19,13 +19,23 @@
 //   sumar     dos platos, se juntan y se cuentan todos: «dos más uno son tres». El primer ejemplo lo hace la app;
 //   restar    el conejito se come unos y se cuentan los que quedan: «tres menos uno son dos».
 //   comparar  dos filas que parecen igual de largas; al ponerlos en parejas se ve dónde hay más.
-// En sumar, restar y comparar, el primer ejemplo es «mira» y los siguientes son «ahora tú».
+//   letra     (vocales y letras) «Esta es la a» y sus dibujos: «abeja, árbol, avión… todas empiezan por la a».
+//             Después ella toca los dibujos que empiezan por esa letra; entre ellos hay alguno de las letras de «con»
+//             (si toca uno de esos, Estrellita le dice por qué letra empieza y se aparta: nada en rojo).
+//             { "tipo": "letra", "letra": "a", "con": ["e", "o"] }
+//   silabas   (sílabas) la consonante y cada vocal se juntan: «ma, me, mi…» con un dibujo que empieza así. Las dos
+//             primeras las junta la app; después ella toca cada vocal. La consonante no se nombra (solo la sílaba).
+//             { "tipo": "silabas", "consonante": "M" }
+//   palabra   (palabras) la palabra en trozos (sus sílabas): cada trozo se ilumina y se dice, y luego se juntan:
+//             «ga… to… ¡gato!». La primera la hace la app; en las demás ella toca cada trozo.
+//             { "tipo": "palabra", "palabras": ["gato", "luna", "pato"] }
+// En sumar, restar, comparar y palabra, el primer ejemplo es «mira» y los siguientes son «ahora tú».
 // «juego» es el juego con el que practicar después (botón ▶️ del final).
 import { rellenar } from './frases.js';
 import { NUMEROS } from './numeros.js';
 import * as bd from './db.js';
 
-export const TIPOS_LECCION = ['contar', 'sumar', 'restar', 'comparar'];
+export const TIPOS_LECCION = ['contar', 'sumar', 'restar', 'comparar', 'letra', 'silabas', 'palabra'];
 export const MAX_NUMERO = 20;
 
 const nombre = (k) => NUMEROS[k - 1] ?? String(k);
@@ -42,12 +52,48 @@ export function objetosLeccion(asignatura) {
   return c.length ? c : ['⭐'];
 }
 
+const itemDe = (asignatura, id) => (asignatura?.items || []).find((i) => i.id === id);
+/** Letras con las que se mezclan los dibujos en «ahora tú» (las de «con» o, si no hay, las 3 siguientes). */
+function otrasLetras(l, asignatura) {
+  const items = asignatura?.items || [];
+  if (l.con?.length) return l.con.map((id) => itemDe(asignatura, id)).filter(Boolean);
+  const i = items.findIndex((x) => x.id === l.letra);
+  return [1, 2, 3].map((k) => items[(i + k) % items.length]).filter((x) => x && x.id !== l.letra);
+}
+const silabaDe = (it) => ({ id: it.id, texto: it.texto, decir: it.decir, vocal: it.vocal, ejemplo: it.ejemplos?.[0] || null });
+const palabraDe = (it) => ({ id: it.id, texto: it.texto, decir: it.decir, emoji: it.emoji, silabas: it.silabas || [it.decir] });
+
 /**
  * Escenas de una lección, en orden. Cada escena: { modo: 'mira' | 'tu', tipo, … }.
  *   contar:   mira { base, hasta }   ·  tu { base, n }
  *   sumar:    { a, b, total }  ·  restar: { a, b, resto }  ·  comparar: { a, b, mayor: 'a' | 'b' }
+ *   letra:    mira { texto, decir, ejemplos (3) }  ·  tu { texto, decir, buenos (sus dibujos), otros [{ ejemplo, decir }] }
+ *   silabas:  { consonante, silabas [{ id, texto, decir, vocal, ejemplo }] } (mira: las 2 primeras; tu: todas)
+ *   palabra:  { texto, decir, emoji, silabas }
+ * Las lecciones de letras, sílabas y palabras sacan sus datos de los ítems de la asignatura.
  */
-export function escenasLeccion(l) {
+export function escenasLeccion(l, asignatura) {
+  if (l.tipo === 'letra') {
+    const it = itemDe(asignatura, l.letra);
+    if (!it) return [];
+    const base = { tipo: 'letra', letra: it.id, texto: it.texto, decir: it.decir };
+    return [
+      { modo: 'mira', ...base, ejemplos: (it.ejemplos || []).slice(0, 3) },
+      { modo: 'tu', ...base, buenos: it.ejemplos || [], otros: otrasLetras(l, asignatura).filter((o) => o.ejemplos?.length).map((o) => ({ ejemplo: o.ejemplos[0], decir: o.decir })) },
+    ];
+  }
+  if (l.tipo === 'silabas') {
+    const silabas = (asignatura?.items || []).filter((i) => i.consonante === l.consonante).map(silabaDe);
+    if (!silabas.length) return [];
+    return [
+      { modo: 'mira', tipo: 'silabas', consonante: l.consonante, silabas: silabas.slice(0, 2) },
+      { modo: 'tu', tipo: 'silabas', consonante: l.consonante, silabas },
+    ];
+  }
+  if (l.tipo === 'palabra') {
+    return (l.palabras || []).map((id) => itemDe(asignatura, id)).filter(Boolean)
+      .map((it, i) => ({ modo: i === 0 ? 'mira' : 'tu', tipo: 'palabra', ...palabraDe(it) }));
+  }
   if (l.tipo === 'contar') {
     const base = l.base || 0;
     return [
@@ -78,11 +124,23 @@ export function igualdad(comun, e) {
 }
 
 /** Todas las frases que puede decir una lección (para la lista de grabaciones). */
-export function frasesLeccion(l, comun) {
+export function frasesLeccion(l, comun, asignatura) {
   const f = new Set([l.decir]);
   const mas = (...claves) => claves.forEach(([c, d]) => f.add(frase(comun, c, d)));
-  for (const e of escenasLeccion(l)) {
-    if (e.tipo === 'contar') {
+  for (const e of escenasLeccion(l, asignatura)) {
+    if (e.tipo === 'letra') {
+      mas(['aprendeEstaEs', { letra: e.decir }], ['aprendeTodasEmpiezan', { letra: e.decir }]);
+      (e.modo === 'mira' ? e.ejemplos : e.buenos).forEach((x) => f.add(x.palabra));
+      if (e.modo === 'tu') {
+        mas(['aprendeTocaEmpiezan', { letra: e.decir }]);
+        e.otros.forEach((o) => mas(['aprendeEmpiezaPor', { palabra: o.ejemplo.palabra, letra: o.decir }]));
+      }
+    } else if (e.tipo === 'silabas') {
+      for (const s of e.silabas) { f.add(s.decir); if (s.ejemplo) f.add(s.ejemplo.palabra); }
+    } else if (e.tipo === 'palabra') {
+      e.silabas.forEach((s) => f.add(s));
+      f.add(frase(comun, 'aprendePalabraEs', { palabra: e.decir }));
+    } else if (e.tipo === 'contar') {
       const hasta = e.modo === 'mira' ? e.hasta : e.n;
       if (e.base) mas(['aprendeAqui', { numero: e.base }]);
       for (let k = e.base + 1; k <= hasta; k++) {
@@ -108,7 +166,7 @@ export function frasesLeccion(l, comun) {
 }
 
 /** Frases de todas las lecciones de una asignatura (para todasLasFrases de core/frases.js). */
-export const frasesAprende = (asignatura, comun) => leccionesDe(asignatura).flatMap((l) => frasesLeccion(l, comun));
+export const frasesAprende = (asignatura, comun) => leccionesDe(asignatura).flatMap((l) => frasesLeccion(l, comun, asignatura));
 
 /** Errores de la configuración «aprende» de una asignatura (los muestra tools/comprobar.mjs). */
 export function erroresLecciones(asignatura) {
@@ -124,7 +182,17 @@ export function erroresLecciones(asignatura) {
     if (!l.icono?.tipo) errores.push(`${donde}: falta «icono» ({ "tipo": "texto", "valor": "1-5" }).`);
     if (l.juego && !(asignatura.juegos || []).includes(l.juego)) errores.push(`${donde}: «juego» (${l.juego}) no es un juego de la asignatura.`);
     const bien = (k) => Number.isInteger(k) && k >= 1 && k <= MAX_NUMERO;
-    if (l.tipo === 'contar') {
+    const item = (id) => (asignatura.items || []).find((i) => i.id === id);
+    if (l.tipo === 'letra') {
+      if (!item(l.letra)?.ejemplos?.length) errores.push(`${donde}: «letra» (${l.letra}) debe ser un ítem de la asignatura con ejemplos.`);
+      for (const c of l.con || []) if (!item(c)?.ejemplos?.length || c === l.letra) errores.push(`${donde}: en «con», «${c}» debe ser otra letra de la asignatura con ejemplos.`);
+    } else if (l.tipo === 'silabas') {
+      if (!(asignatura.items || []).some((i) => i.consonante === l.consonante)) errores.push(`${donde}: no hay sílabas con la consonante «${l.consonante}».`);
+    } else if (l.tipo === 'palabra') {
+      const p = l.palabras || [];
+      if (p.length < 2) errores.push(`${donde}: necesita al menos 2 «palabras» (la primera la hace la app, las demás ella).`);
+      for (const id of p) if (!item(id)?.silabas?.length) errores.push(`${donde}: la palabra «${id}» debe ser un ítem de la asignatura con «silabas».`);
+    } else if (l.tipo === 'contar') {
       const base = l.base || 0;
       if (!bien(l.hasta) || !(Number.isInteger(base) && base >= 0 && base < l.hasta)) errores.push(`${donde}: «hasta» (1 a ${MAX_NUMERO}) debe ser mayor que «base».`);
       if (!(l.practica || []).length || l.practica.some((n) => !bien(n) || n <= base)) errores.push(`${donde}: «practica» necesita números mayores que «base».`);

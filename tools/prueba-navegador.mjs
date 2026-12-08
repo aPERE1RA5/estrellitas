@@ -1899,6 +1899,15 @@ await paso('Familia: reto de adultos, progreso, tiempo de juego, voz y aviso de 
   comprobar(await p.$('.fila-progreso'), 'no hay filas de progreso');
   comprobar(await p.$('text=Tiempo de juego'), 'falta el tiempo de juego');
   comprobar(await p.$('label:has-text("Voz en español") select'), 'falta el selector de voz');
+  // Nota del modo prueba: la voz natural (grabada) se puede elegir; con una voz del navegador no se usan las grabaciones.
+  await pestana('sonido');
+  const opciones = await p.$$eval('[data-voz] option', (os) => os.map((o) => [o.value, o.selected]));
+  comprobar(opciones[0][0] === '__grabada' && opciones[0][1], `la voz natural debe ser la primera y la elegida: ${JSON.stringify(opciones)}`);
+  await p.selectOption('[data-voz]', '');
+  comprobar(await p.evaluate(async () => (await import('./core/ajustes.js')).ajustes().vozGrabada === false), 'elegir la del navegador debe apagar las grabaciones');
+  await p.selectOption('[data-voz]', '__grabada');
+  comprobar(await p.evaluate(async () => (await import('./core/ajustes.js')).ajustes().vozGrabada === true), 'elegir la voz natural debe encender las grabaciones');
+  await pestana('progreso');
   comprobar(await p.$('text=Haz una copia de seguridad'), 'falta el aviso de copia');
   // Pestañas: seis, solo se ve una a la vez y el aviso de copia queda fuera (siempre visible).
   comprobar((await p.$$('[data-pestana]')).length === 6, 'Familia debe tener 6 pestañas');

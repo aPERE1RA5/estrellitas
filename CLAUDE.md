@@ -313,7 +313,7 @@ y asignaturas cerradas con `requiere`.
 Copos y personaje de visita enormes en el mapa: `.img-tema` (imágenes propias de los temas) estaba en `adultos.css`, que solo se carga al entrar en
 Familia; ahora va en `app.css` (regla: **lo que se ve fuera de Familia no puede depender de `adultos.css`**). El personaje de visita se apoya en el
 borde de abajo (`translate: -50% -100%`) y no tapa nombres. «No suena cada frase en Sonido y voz»: esa versión aún no tenía las grabaciones
-(llegaron en el PR #19) y la voz del navegador de Android se salta frases al cortar una con otra; con los mp3 suena cada ▶️. Además, Sonido y voz tiene un botón por efecto (`NOMBRES_EFECTOS`/`probarEfecto` en `core/sonidos.js`).
+(llegaron en el PR #19) y la voz del navegador de Android se salta frases al cortar una con otra; con los mp3 suena cada ▶️. Sonido y voz: el selector «Voz en español» ofrece primero **🎙️ Voz natural de la app (grabada)** (ajuste `vozGrabada`, por defecto sí; con una voz del navegador `decir()` no usa `audio/`). Además tiene un botón por efecto (`NOMBRES_EFECTOS`/`probarEfecto` en `core/sonidos.js`).
 
 ## Imágenes de la familia: siempre en la base real
 Pedido por la familia: lo que suban desde la tablet (imágenes y sus nombres) **nunca** depende del modo prueba. `core/db.js` envía el almacén

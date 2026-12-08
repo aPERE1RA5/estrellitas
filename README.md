@@ -711,3 +711,4 @@ Siguiente paso posible (sin aprobar): escenario completo sin camino.
 - **Copia fuera de la tablet**: Familia → «📤 Enviar copia» (menú Compartir) o «Exportar copia». Aviso dentro de Familia a los 7 días y un punto naranja
   discreto en el botón 👪 del mapa mientras toque hacerla (si hay progreso o imágenes). Antes de cambios grandes, exportar una copia.
 - Lo único que borra todo: borrar los datos del sitio en Chrome o desinstalar la app; solo una copia exportada lo cubre.
+- **Modo prueba**: las asignaturas cerradas con 🔒 (`requiere`) se abren todas, para que el adulto pueda probar todos los juegos; fuera del modo prueba siguen cerradas.

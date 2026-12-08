@@ -1702,6 +1702,9 @@ await paso('modo prueba: datos aparte, notas y salida sin tocar los datos reales
     'las imágenes de la familia deben verse también en modo prueba');
   await p.click('[aria-label="Listo"]');
   await p.waitForSelector('.franja-prueba');
+  // En modo prueba no hay asignaturas cerradas (el adulto debe poder probar todos los juegos).
+  await p.waitForSelector('.mapa .lugar.baldosa');
+  comprobar(!(await p.$('.lugar.bloqueado')), 'en modo prueba no debería haber asignaturas bloqueadas');
   // Jugar una pregunta en modo prueba
   await p.click(`[aria-label="${asignaturas[0]}"]`);
   await p.waitForSelector('.elegir-juego');

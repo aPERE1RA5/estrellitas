@@ -1,7 +1,7 @@
 // Punto de entrada: carga datos y navega entre pantallas.
 import { el, boton, azar, esperar } from './ui/dom.js';
 import { crearMascota, alegrar } from './ui/mascota.js';
-import { pedirPersistencia, contar } from './core/db.js';
+import { pedirPersistencia, contar, MODO_PRUEBA } from './core/db.js';
 import { diasDesdeUltimaCopia, DIAS_AVISO_COPIA } from './core/copia.js';
 import { cargarAjustes, ajustes } from './core/ajustes.js';
 import { cargarTodas, cargarCursos, cargarComun, esActiva } from './core/contenido.js';
@@ -105,7 +105,8 @@ async function irInicio() {
   const regs = await mapa();
   // Asignaturas cerradas hasta ganar todos los niveles de las que piden (`requiere`), si la familia no lo ha apagado.
   const requeridas = [...new Set(delCurso.flatMap((a) => a.requiere || []))];
-  const difs = ajustes().bloqueos === false ? {} : await todasDificultades(requeridas);
+  // En modo prueba no hay asignaturas cerradas: el adulto tiene que poder probar todos los juegos.
+  const difs = ajustes().bloqueos === false || MODO_PRUEBA ? {} : await todasDificultades(requeridas);
   const bloqueadas = delCurso.map((a) => {
     if ((ajustes().abiertas || []).includes(a.id)) return null;
     const faltan = (a.requiere || []).filter((id) => difs[id] && !completada(difs[id]));

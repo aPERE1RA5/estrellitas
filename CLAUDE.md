@@ -20,7 +20,7 @@ Léela entera antes de cambiar nada. Está pensada para que cualquier sesión de
   idea para el «escenario completo» del mapa. Sugerido: instalar los complementos **frontend-design** y **UI Design Review** para una
   revisión visual (respetando las reglas infantiles de abajo).
 - **Medidas de referencia**: arranque hasta el mapa = 228 KB de JS en 35 archivos (los juegos se cargan al abrir su asignatura);
-  `styles/app.css` 55 KB (juegos.css 28 KB, adultos.css 4 KB y mesa.css 24 KB van aparte). `npm run todo` tarda unos 4 min: 45 pruebas de lógica y ~79 pasos en navegador.
+  `styles/app.css` 58 KB (juegos.css 28 KB, adultos.css 4 KB y mesa.css 24 KB van aparte). `npm run todo` tarda unos 4 min: 45 pruebas de lógica y ~79 pasos en navegador.
 - **Trampas conocidas**:
   - Los emojis del texto se cambian por `<img>`: en las pruebas no busques por emoji (`textContent` no lo tiene); usa texto, `aria-label` o `data-*`.
   - Un clic con `{ force: true }` en la prueba puede esconder fallos reales (pasó en la carrera de laberintos): usa clics reales.

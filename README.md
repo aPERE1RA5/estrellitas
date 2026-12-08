@@ -156,7 +156,7 @@ celebración de un trofeo».
 
 ## Estilos divididos (rendimiento)
 
-`styles/app.css` (55 KB) es lo único que se carga al abrir la app. Los estilos de los juegos de las asignaturas y del taller
+`styles/app.css` (58 KB, con los trofeos) es lo único que se carga al abrir la app. Los estilos de los juegos de las asignaturas y del taller
 (`styles/juegos.css`, 28 KB), de Familia y Mis imágenes (`styles/adultos.css`) y de Jugamos en familia (`styles/mesa.css`) se cargan con
 `cargarEstilos('<nombre>')` de `ui/estilos.js` al abrir su pantalla (una vez; la pantalla espera a que estén). Si un estilo nuevo es solo de
 un juego, va en `juegos.css`; si es de una pantalla de adultos, en `adultos.css`; lo del mapa, la sesión y lo común, en `app.css`.
@@ -683,7 +683,7 @@ licencia MIT; ver `LICENCIAS.md`, que también se muestra en Familia). Si falta 
       sin perder lo infantil: nada que leer, botones de 64 px, colores alegres.
 - [ ] Mapa: «escenario completo» (falta la idea de la familia).
 
-Hecho recientemente: **trofeos al ganar una asignatura entera** (🏅 y 🏆, con su página del álbum) y **estilos divididos** (app.css de 88 a 55 KB al arrancar); antes: **Jugamos en familia** (10 juegos de mesa para 1-4 jugadores, personas o la tablet) y **Mis imágenes por
+Hecho recientemente: **trofeos al ganar una asignatura entera** (🏅 y 🏆, con su página del álbum) y **estilos divididos** (app.css de 88 a 58 KB al arrancar); antes: **Jugamos en familia** (10 juegos de mesa para 1-4 jugadores, personas o la tablet) y **Mis imágenes por
 apartados** (personajes, fotos de la familia con nombre, dibujos, temas, cuadros); antes: **mapa de aventura**, **álbum de pegatinas**, **taller** (pintar, colorear, construir),
 juegos **colorear** y **construir**, **fotos propias para toda la app** (también varias a la vez por su nombre),
 ilustraciones con relieve en lugar de emojis y la mascota Estrellita; antes: **cinco juegos nuevos** (globos, clasificar, trazar con S Pen, laberintos y unir puntos, palabras) y

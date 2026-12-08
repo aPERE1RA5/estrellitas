@@ -22,6 +22,7 @@ export const PREFIJO_CUADROS = 'dibujos/';
 export const PREFIJO_TEMA = 'tema/';
 export const PREFIJO_FAMILIA = 'familia/';
 export const PREFIJO_LETRAS = 'letra/';
+export const PREFIJO_CANCION = 'cancion/'; // canciones propias de la familia para la música de ambiente (se guardan como las imágenes)
 
 const urls = new Map(); // clave -> objectURL (en memoria, para dibujar sin esperas)
 // Nombre opcional de una imagen («papá», «la abuela», «Elsa»): se dice en voz alta («le toca a papá»).
@@ -157,6 +158,16 @@ export async function nuevaFotoFamilia(blob) {
 export async function guardarImagen(clave, blob) {
   await bd.escribir('imagenes', { clave, blob, fecha: new Date().toISOString() });
   ponerUrl(clave, blob);
+}
+
+/** Canciones propias (claves cancion/…), en el orden en que se subieron. */
+export const clavesCanciones = () => [...urls.keys()].filter((k) => k.startsWith(PREFIJO_CANCION)).sort();
+
+export async function nuevaCancion(blob, nombre) {
+  const clave = PREFIJO_CANCION + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  await guardarImagen(clave, blob);
+  await ponerNombre(clave, nombre);
+  return clave;
 }
 
 export async function nuevoFavorito(blob) {

@@ -16,7 +16,7 @@ import { planAsignatura, planRepaso } from './core/planificador.js';
 import { avatarGuardado, avatarCreado, proximoPremio } from './core/tienda.js';
 import { dibujarAvatar } from './core/avatar.js';
 import { cargarImagenes, favoritos, clavesFavoritos, urlImagen } from './core/imagenes.js';
-import { juegosDe, INFO_JUEGOS } from './games/indice.js';
+import { juegosDe, cargarJuegosDe, tieneJuegos, INFO_JUEGOS } from './games/indice.js';
 import { pantallaInicio, pantallaElegirJuego } from './ui/inicio.js';
 import { ejecutarSesion, pantallaFin } from './ui/sesion.js';
 import { iniciarModoPrueba } from './ui/prueba.js';
@@ -48,7 +48,7 @@ async function arrancar() {
     cargarTodas(), cargarCursos(), cargarComun(), cargarImagenes().catch((e) => console.warn('Imágenes', e)),
   ]);
   aplicarTema(); // otra vez: ya están cargadas las imágenes propias de los temas (si las hay)
-  jugables = asignaturas.filter((a) => esActiva(a) && juegosDe(a).length);
+  jugables = asignaturas.filter((a) => esActiva(a) && tieneJuegos(a)); // los juegos se cargan al abrir cada asignatura
   iniciarAudio();
   vigilarMusica(raiz); // música de ambiente según la pantalla (inicio, mapa, taller y juegos en familia)
   pantallaBienvenida();
@@ -198,6 +198,7 @@ async function irFamilia() {
 async function abrirAsignatura(asignatura) {
   if (agotado()) return irInicio();
   sonar('toque');
+  await cargarJuegosDe([asignatura]); // solo los juegos de esta asignatura (el resto no se descarga)
   aplicarFondo(asignatura.id); // cada asignatura tiene su fondo (letras, números, formas…)
   const juegos = juegosDe(asignatura);
   // Siempre se pasa por aquí: elegir juego y nivel (los niveles altos están bloqueados hasta ganar los anteriores).
@@ -214,6 +215,7 @@ async function abrirAsignatura(asignatura) {
 }
 
 async function sesionAsignatura(asignatura, juegoId) {
+  await cargarJuegosDe([asignatura]);
   const juego = juegosDe(asignatura).find((j) => j.id === juegoId);
   // Cada juego puede pedir ítems concretos (contar: los que tienen cantidad) y un máximo (memoria: 6 parejas).
   const opciones = await nivelDe(asignatura.id); // dificultad adaptativa (2 a 4)

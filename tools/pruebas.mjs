@@ -768,9 +768,20 @@ await prueba('música de ambiente: melodías bien escritas y una por zona', asyn
     for (const n of leerPartitura(m.bajo)) if (n.frec) assert.ok(n.frec > 60 && n.frec < 200, `${id}: bajo fuera de rango`);
     assert.ok(m.nombre && m.icono, `${id}: con nombre e icono`);
   }
-  for (const zona of Object.keys(ZONAS)) assert.ok(MELODIAS[MUSICA_POR_DEFECTO[zona]], `${zona}: con melodía por defecto`);
-  assert.equal(melodiaDeZona('mapa', { musica: true }), MUSICA_POR_DEFECTO.mapa);
-  assert.equal(melodiaDeZona('mapa', { musica: true, musicaZonas: { mapa: 'copos' } }), 'copos');
+  const { MUSICA_TEMPORADA, SIN_TEMA } = musica;
+  const { IDS_TEMAS } = await import('../core/temporadas.js');
+  for (const t of IDS_TEMAS) assert.ok(MELODIAS[MUSICA_TEMPORADA[t]], `tema ${t}: con su melodía`);
+  for (const zona of Object.keys(ZONAS)) assert.ok(melodiaDeZona(zona, { musica: true }, { tema: null }), `${zona}: con melodía por defecto`);
+  // El mapa sigue al tema de temporada: copos en Navidad, calabazas en Halloween, paseo sin tema.
+  assert.equal(melodiaDeZona('mapa', { musica: true }, { tema: 'navidad' }), 'copos');
+  assert.equal(melodiaDeZona('mapa', { musica: true }, { tema: 'halloween' }), 'calabazas');
+  assert.equal(melodiaDeZona('mapa', { musica: true }, { tema: null }), SIN_TEMA);
+  assert.equal(melodiaDeZona('taller', { musica: true, musicaZonas: { taller: 'temporada' } }, { tema: 'verano' }), 'playa');
+  assert.equal(melodiaDeZona('mapa', { musica: true, musicaZonas: { mapa: 'copos' } }, { tema: 'verano' }), 'copos');
+  // Canción propia: suena si está en la tablet; si se borró, la de la zona por defecto.
+  const conCancion = { musica: true, musicaZonas: { taller: 'cancion/abc' } };
+  assert.equal(melodiaDeZona('taller', conCancion, { hayCancion: () => true }), 'cancion/abc');
+  assert.equal(melodiaDeZona('taller', conCancion, { hayCancion: () => false }), MUSICA_POR_DEFECTO.taller);
   assert.equal(melodiaDeZona('taller', { musica: true, musicaZonas: { taller: 'ninguna' } }), null);
   assert.equal(melodiaDeZona('mapa', { musica: false }), null);
   assert.equal(melodiaDeZona(null, { musica: true }), null);

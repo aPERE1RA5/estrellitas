@@ -2,7 +2,8 @@
 //   node tools/listar-frases.mjs            (lista en pantalla)
 //   node tools/listar-frases.mjs --faltan   (solo las que aún no tienen grabación)
 import { cargarContenido, grabaciones } from './comun.mjs';
-import { JUEGOS } from '../games/indice.js';
+import { cargarJuegos } from '../games/indice.js';
+const JUEGOS = await cargarJuegos();
 import { todasLasFrases } from '../core/frases.js';
 
 const { asignaturas, comun } = await cargarContenido();

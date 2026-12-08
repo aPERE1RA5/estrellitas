@@ -4,7 +4,8 @@
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { RAIZ, PUBLICOS, listar, existe, cargarContenido } from './comun.mjs';
-import { JUEGOS, juegosDe } from '../games/indice.js';
+import { cargarJuegos, juegosDe, IDS_JUEGOS } from '../games/indice.js';
+const JUEGOS = await cargarJuegos();
 import { modoValido } from '../games/elegir.js';
 import { todasLasFrases, idAudio } from '../core/frases.js';
 import { huecos } from '../core/imagenes.js';
@@ -105,6 +106,7 @@ for (const k of ['acierto', 'aciertoTarde', 'casi', 'pista', 'fin', 'bienvenida'
 }
 
 const idsJuegos = new Set(JUEGOS.map((j) => j.id));
+for (const id of IDS_JUEGOS) if (!JUEGOS.some((j) => j.id === id)) error(`games/indice.js: el cargador «${id}» no lleva al juego con ese id.`);
 for (const a of asignaturas) {
   const donde = `content/${a.curso}/${a.id}.json`;
   if (!cursos.find((c) => c.id === a.curso).asignaturas.includes(a.id)) error(`${donde}: el "id" no coincide con el nombre del archivo.`);

@@ -3,6 +3,31 @@
 Léela entera antes de cambiar nada. Está pensada para que cualquier sesión de Claude
 (o cualquier persona) pueda añadir conceptos, imágenes, juegos o cursos **sin romper la base**.
 
+## Empieza aquí: estado actual y cómo trabajar (traspaso entre sesiones, 8 dic. 2026)
+
+- **Publicación**: `main` se publica sola en https://apere1ra5.github.io/estrellitas/ (GitHub Pages). Se trabaja en la rama
+  `claude/estrellitas-educational-pwa-tyt6hx` y la familia fusiona el pull request (lo pide con «créame para que pueda fusionar»).
+  Tras fusionarse un PR: `git fetch origin main && git checkout -B claude/estrellitas-educational-pwa-tyt6hx origin/main` y seguir;
+  el push normal funciona (la rama remota queda por detrás de `main`). **No se puede forzar el push.**
+- **Cómo trabaja la familia**: prueba en la tablet en modo prueba y pega notas (receta «Te pego notas del modo prueba»); responde nota por nota.
+  Tras cada implementación: revisión crítica de toda la app con datos medidos y 3-5 recomendaciones **sin hacerlas** hasta que las aprueben.
+- **Último trabajo** (PR de la música, sin fusionar al escribir esto): música de ambiente (temporada, descanso, canciones propias), juegos
+  bajo demanda, Familia en pestañas. Antes (PR #12, fusionado): notas 86ad795d (personajes en rejilla, Adivina quién con piel y duelo, puzle,
+  laberinto tocable, Dibuja y adivina eliminado).
+- **Esperando a la familia**: fotos del orden de trazado de letras y de sus libros (reordenar consonantes de Sílabas); subir en la tablet los
+  lotes de fotos 11-13 (el pulpo pirata lleva pipa: no va al repositorio); aclarar la nota 3 antigua («categorías a elegir no se entienden»);
+  idea para el «escenario completo» del mapa. Sugerido: instalar los complementos **frontend-design** y **UI Design Review** para una
+  revisión visual (respetando las reglas infantiles de abajo).
+- **Medidas de referencia**: arranque hasta el mapa = 227 KB de JS en 34 archivos (los juegos se cargan al abrir su asignatura);
+  lo más pesado es `styles/app.css` (88 KB). `npm run todo` tarda unos 4 min: 44 pruebas de lógica y ~78 pasos en navegador.
+- **Trampas conocidas**:
+  - Los emojis del texto se cambian por `<img>`: en las pruebas no busques por emoji (`textContent` no lo tiene); usa texto, `aria-label` o `data-*`.
+  - Un clic con `{ force: true }` en la prueba puede esconder fallos reales (pasó en la carrera de laberintos): usa clics reales.
+  - Familia está en pestañas: en la prueba, `entrarFamilia('<pestaña>')` o `pestana('<id>')` antes de pulsar algo de ella.
+  - Los `fallo-*.png` de la prueba se quedan sin seguimiento en git: no los añadas (añade los archivos por su ruta, no con `git add -A`).
+  - En esta máquina, los scripts largos de Python/JS con `${…}` dentro de un heredoc de bash pueden bloquearse: escríbelos a un archivo
+    del directorio temporal y ejecútalo.
+
 ## Qué es y para quién
 
 - PWA educativa para **una niña de 4 años (2º de Educación Infantil, España)** que crecerá con ella
@@ -77,7 +102,7 @@ Léela entera antes de cambiar nada. Está pensada para que cualquier sesión de
 content/indice.json              cursos y sus asignaturas, en orden
 content/<curso>/<asignatura>.json  contenido (formato en README.md)
 content/comun.json               frases comunes (felicitaciones, «casi»…)
-games/indice.js                  interfaz común de los juegos y registro
+games/indice.js                  interfaz común de los juegos y registro (CARGADORES: cada juego con import() bajo demanda)
 games/<juego>.js                 un juego (elegir, globos, contar, memoria, clasificar, trazar, laberinto,
                                  unir-puntos, palabras, colorear, construir, serie, sombras, ruta, ordenar, intruso, calcular,
                                  silabas, lugar, fabrica, escenas = hechos)
@@ -114,7 +139,7 @@ npm run todo     # comprobar contenido + pruebas + prueba en navegador real
 - Mira capturas de pantalla de lo que cambies (tablet 1180×820 y 820×1180).
 - Actualiza el README (formato del contenido y lista **Pendiente**).
 - Commits pequeños y claros, en español.
-- **Rendimiento**: lo que se use poco y pese (pantallas de adultos, juegos de mesa) va con `import()` bajo demanda (`cargar` en `app.js`: taller, mesa, familia, imágenes, álbum, avatar, crear avatar y dormir); los archivos nuevos grandes
+- **Rendimiento**: lo que se use poco y pese (pantallas de adultos, juegos de mesa) va con `import()` bajo demanda (`cargar` en `app.js`: taller, mesa, familia, imágenes, álbum, avatar, crear avatar y dormir; y **cada juego** con `CARGADORES` en `games/indice.js`: `juegosDe()` solo ve los ya cargados, así que antes `await cargarJuegosDe([asignatura])`); los archivos nuevos grandes
   (ilustraciones) van en `DIFERIDOS` del service worker, no en la instalación. Los estilos de una pantalla pesada y poco usada se cargan con ella (como `styles/mesa.css`). Las animaciones por JS/CSS deben probarse con `prefers-reduced-motion` (la regla global
   pone `transition-duration: 0.01ms`, que retrasa un fotograma los cambios de `transform`: usa `transition: none` si el cambio debe ser inmediato).
 - **Revisión crítica de toda la app (obligatoria tras cada implementación)**: cuando termines un cambio, antes de dar el resumen, analiza la app
@@ -166,7 +191,7 @@ Mira cualquiera de los existentes como modelo (`games/globos.js` es el más cort
 - Arrastrar: usa `ui/arrastrar.js` (`arrastrable`, `dentroDe`). Dibujar con lápiz: SVG con `aUnidades` (convierte el puntero
   al `viewBox`), `touch-action: none` y `ui/lapiz.js` (`esPalma`). Nada de `transform` en contenedores con hijos `fixed`.
 - Pon atributos `data-*` en lo que la prueba automática deba encontrar (como `data-objetivo` o `data-dueno`).
-1. `games/<id>.js` con la interfaz de `games/indice.js`; regístralo en `JUEGOS`.
+1. `games/<id>.js` con la interfaz de `games/indice.js`; añade su `import()` a `CARGADORES` (clave = su `id`; se descarga al abrir su asignatura).
 2. Su configuración va en el JSON de la asignatura bajo una clave con el mismo nombre que el juego (como `"elegir"`).
 3. Implementa `frases(asignatura)` para que sus frases salgan en la lista de grabaciones.
 4. Pon `disponible: true` solo cuando funcione, y añade su paso a la prueba en navegador.
@@ -298,11 +323,18 @@ de 1-2 caracteres cuando están todos los necesarios; si no, se ve el texto. No 
 Los emojis del contenido se dibujan como SVG de `imagenes/emoji/` (`ui/ilustraciones.js`, automático). Si añades un emoji nuevo,
 ejecuta `tools/generar-ilustraciones.mjs` (ver README). En SVG de juegos usa `svgEmoji()`. Mascota: `ui/mascota.js` (`crearMascota`, `alegrar`).
 
-## Música de ambiente (aprobada por la familia: opción 1, melodías propias)
-`core/musica.js`: melodías compuestas para la app y tocadas con Web Audio (nada de archivos ni música con derechos en el repositorio).
+## Música de ambiente (aprobada por la familia: opción 1, melodías propias, más sus canciones)
+`core/musica.js`: 9 melodías compuestas para la app y tocadas con Web Audio (nada de archivos ni música con derechos en el repositorio).
 Solo en inicio, mapa, taller y Jugamos en familia (`ZONAS`, por la clase de la pantalla, la vigila `vigilarMusica` en `app.js`); **nunca mientras
-aprende**. Baja sola cuando habla `decir()` y se apaga despacio al dormir. Familia → 🎵 Música: apagar, volumen y melodía por zona
-(ajustes `musica`, `volumenMusica`, `musicaZonas`). Una pantalla nueva del taller o de la mesa: añade su clase a `ZONAS`.
+aprende**. Baja sola cuando habla `decir()`, descansa tras `minutosMusica` (vuelve al cambiar de zona) y se apaga despacio al dormir.
+Por zona (`musicaZonas`): una melodía, `'temporada'` (`MUSICA_TEMPORADA`: cada tema de temporada necesita la suya, hay prueba), una canción
+propia (`cancion/…` en el almacén `imagenes`: base real, copia de seguridad, nunca al repositorio) o `'ninguna'`. Una pantalla nueva del taller
+o de la mesa: añade su clase a `ZONAS`. `<html data-musica>` dice qué suena (lo usa la prueba).
+
+## Familia en pestañas
+Progreso, Tiempo, Sonido y voz, Imágenes y temas, Copias y Ajustes (`PESTANAS` en `ui/familia.js`); fuera de ellas, siempre visibles: «Jugar en
+familia» (cabecera), aviso de copia y modo prueba activo. Una sección nueva va en la pestaña que le toque. En la prueba en navegador, abre la
+pestaña antes de tocar nada de ella: `entrarFamilia('sonido')` o `pestana('copias')` (Playwright no pulsa lo que está oculto).
 
 ## Animaciones (`ui/efectos.js` y `styles/app.css`)
 

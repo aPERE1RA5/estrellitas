@@ -19,6 +19,7 @@ export const AJUSTES_POR_DEFECTO = {
   temasDesactivados: [],
   musica: true, // música de ambiente en el inicio, el mapa, el taller y los juegos en familia (nunca mientras aprende)
   volumenMusica: 0.5, // 0 – 1
+  minutosMusica: 5, // minutos seguidos que suena antes de descansar hasta cambiar de sitio (0 = no descansa)
   musicaZonas: {}, // melodía por zona ({ mapa: 'paseo', taller: 'ninguna'… }); lo que falta, la de MUSICA_POR_DEFECTO // temas de temporada que la familia no quiere (p. ej. ['halloween'])
 };
 

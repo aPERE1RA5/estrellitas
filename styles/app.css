@@ -322,6 +322,16 @@ details.tarjeta summary { cursor: pointer; min-height: 48px; }
 .acciones-familia { display: flex; flex-wrap: wrap; gap: 12px; }
 .escuchar-melodia.sonando { outline: 4px solid var(--primario); outline-offset: 2px; }
 .zona-musica select { max-width: 100%; }
+.lista-canciones { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.cancion { display: flex; align-items: center; gap: 8px; }
+/* Familia en pestañas */
+.pestanas-familia { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 var(--hueco) 10px; flex-shrink: 0; }
+.familia .barra .abrir-mesa { margin-left: auto; }
+.pestana-familia { white-space: nowrap; flex-shrink: 0; }
+.pestana-familia.elegida { background: var(--primario); color: #fff; }
+.panel-familia { grid-column: 1 / -1; display: grid; gap: var(--hueco); align-content: start;
+  align-items: start; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+.panel-familia[hidden] { display: none; }
 .lista-frases { padding-left: 24px; }
 .lista-frases li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 4px 0; }
 .lista-frases code { background: #f4f2fa; padding: 2px 6px; border-radius: 6px; font-size: 14px; }

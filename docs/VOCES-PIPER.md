@@ -4,7 +4,13 @@ Piper es un programa gratuito que convierte texto en voz **en tu propio ordenado
 Con él se generan los archivos `audio/<frase>.mp3` y la app los usa en lugar de la voz del navegador.
 Sirve para las **1.400 frases en español** de la app. El inglés sigue con la voz del navegador.
 
-**Voz recomendada: `es_ES-davefx-medium`.** Es de España y su licencia (CC0) permite subir los audios al repositorio
+**Voz usada en la app: `es_ES-sharvard-medium`, hablante 1 (mujer)**, CC BY 3.0 (crédito en `LICENCIAS.md`). Se generó con
+`py -3.12 -m pip install piper-tts` (Python 3.12 de 64 bits; con 3.13 o más nuevo no hay `onnxruntime`; en Windows hace falta el paquete «Visual C++ Redistributable x64»),
+`py -3.12 -m piper.download_voices es_ES-sharvard-medium --data-dir voces` y
+`node tools/generar-voces.mjs --voz es_ES-sharvard-medium --hablante 1 --piper "py -3.12 -m piper"`.
+La alternativa libre sin crédito es `es_ES-davefx-medium` (hablante único).
+
+**Otra voz recomendada: `es_ES-davefx-medium`.** Es de España y su licencia (CC0) permite subir los audios al repositorio
 público sin dar créditos. Otras con licencia libre: `es_ES-sharvard-medium` (CC BY 3.0, exige crédito) y
 `es_ES-carlfm-x_low` (dominio público, de calidad más baja). Las voces de México y Argentina tienen dudas sobre
 quién tiene los derechos: mejor evitarlas.

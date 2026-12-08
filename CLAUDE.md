@@ -17,7 +17,7 @@ Léela entera antes de cambiar nada. Está pensada para que cualquier sesión de
   de temporada; en Familia, cuánto falta para el siguiente trofeo («Letras: nivel 2 de 3»); igualar el tamaño de los iconos de texto (AEI, 123)
   y de dibujo en baldas y botones; que la familia pruebe en la tablet la duración de la celebración del trofeo con la voz real.
 - **Hecho después (rama `ccr-0b057593-cub3bf`)**: minilecciones de números y cálculo, y luego de vocales, letras, sílabas, palabras, formas, colores y
-  lógica; franja «Aprende» y lecciones vistas en Familia; texto oscuro (`.baldosa.claro`) sobre los colores claros de asignatura. **Pendiente apuntado por la familia: voz natural con Piper** (ver README, Pendiente, y `docs/VOCES-PIPER.md`).
+  lógica; franja «Aprende» y lecciones vistas en Familia; texto oscuro (`.baldosa.claro`) sobre los colores claros de asignatura. **Voz natural hecha**: `audio/` con las 2.271 frases (Piper, `es_ES-sharvard-medium`, hablante 1; CC BY 3.0 en `LICENCIAS.md`); tras cambiar frases, regenerar las nuevas (README, Pendiente, y `docs/VOCES-PIPER.md`).
 - **Revisión de diseño (rama `ccr-0b057593-cub3bf`, skill frontend-design)**: tipo de letra propio Nunito (`styles/fuentes/`, OFL, en `LICENCIAS.md`; `--fuente`), franja «Aprende» plana y en una sola fila,
   patrones de fondo sin dibujos cortados en el borde del mosaico (`POS` en `ui/temas.js`, `SITIOS` en `ui/fondos.js`: nada pasa de los 360 px) y más suaves.
 - **Lo siguiente (aprobado por la familia)**: **minilecciones «Aprende»** (explicación animada con voz antes de practicar), empezando por

@@ -9,6 +9,7 @@
 //   --datos <carpeta>         carpeta donde están las voces descargadas (por defecto: voces)
 //   --prueba N                genera solo N frases
 //   --todas                   regenera también las que ya existen (por defecto solo las que faltan)
+//   --hablante N              número de hablante si la voz tiene varios (es_ES-sharvard-medium: 0 = hombre, 1 = mujer)
 //   --piper "<comando>"       cómo se llama a Piper (por defecto: python -m piper)
 //   --seco                    no genera nada: solo dice cuántas frases faltan
 // Las frases en otros idiomas (inglés) se saltan: se siguen diciendo con la voz del navegador.
@@ -32,6 +33,7 @@ const limite = Number(arg('prueba', 0)) || Infinity;
 const todas = !!arg('todas', false);
 const seco = !!arg('seco', false);
 const piper = String(arg('piper', 'python -m piper')).split(' ');
+const hablante = arg('hablante', null);
 
 const { asignaturas, comun } = await cargarContenido();
 const existe = (f) => access(f).then(() => true, () => false);
@@ -64,7 +66,7 @@ const tmp = await mkdtemp(path.join(tmpdir(), 'piper-'));
 let hechas = 0;
 for (const f of lista) {
   const wav = path.join(tmp, `${f.id}.wav`);
-  const p = spawnSync(piper[0], [...piper.slice(1), '-m', voz, '--data-dir', datos, '-f', wav, '--', f.texto], { encoding: 'utf8' });
+  const p = spawnSync(piper[0], [...piper.slice(1), '-m', voz, '--data-dir', datos, ...(hablante != null ? ['-s', String(hablante)] : []), '-f', wav, '--', f.texto], { encoding: 'utf8' });
   if (p.status !== 0) {
     console.error(`✖ Piper falló con «${f.texto}»:\n${p.stderr || p.error}`);
     process.exit(1);

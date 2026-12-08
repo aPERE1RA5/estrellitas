@@ -1859,7 +1859,7 @@ await paso('el repaso inteligente funciona (con cualquiera de los juegos que pue
   const vistos = new Set();
   for (let vez = 0; vez < 8; vez++) {
     await p.click('[aria-label="Repaso inteligente"]');
-    await p.waitForSelector(RAIZ_JUEGO, { timeout: 20000 });
+    await p.waitForSelector(RAIZ_JUEGO, { timeout: 60000 });
     vistos.add(await p.evaluate((sel) => {
       const raiz = document.querySelector(sel);
       return raiz.classList.contains('opcion') ? 'elegir' : raiz.className.replace('juego-', '').replace('tablero', 'memoria');

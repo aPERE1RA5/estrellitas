@@ -31,3 +31,13 @@ Los gráficos de Twemoji son © Twitter, Inc. y otros colaboradores, y se usan b
 
 - Autoría: The Nunito Project Authors (https://github.com/googlefonts/nunito)
 - Licencia: SIL Open Font License 1.1 (https://openfontlicense.org). Se incluye en el repositorio, sin descargarse de internet.
+
+## Voz de las grabaciones (`audio/*.mp3`)
+
+Las grabaciones en español están generadas con Piper (https://github.com/rhasspy/piper) y la voz **es_ES-sharvard-medium**, hablante femenina (nº 1),
+entrenada con el corpus Sharvard.
+
+- Autoría: Aubanel, V., García Lecumberri, M. L. y Cooke, M. (2014), «The Sharvard Corpus: A phonemically-balanced Spanish sentence resource
+  for audiology», International Journal of Audiology, https://doi.org/10.3109/14992027.2014.907507. Datos: https://datashare.ed.ac.uk/handle/10283/574
+- Licencia: CC BY 3.0 (http://creativecommons.org/licenses/by/3.0/). Los audios son una obra derivada: el texto lo dice Piper con ese modelo, y se han
+  convertido a mp3 (22 kHz, mono).

@@ -724,10 +724,10 @@ licencia MIT; ver `LICENCIAS.md`, que también se muestra en Familia). Si falta 
 - [x] Minilecciones de **formas y colores** y de **lógica** (series y «¿cuál sobra?»).
 - [ ] Minilecciones de **nociones espaciales**, **cuerpo y emociones** y el resto de letras (las letras, en el orden de su clase).
 - [x] Contraste: sobre los colores claros de asignatura (amarillo, naranja, azul claro…) el texto de las baldosas es oscuro (`esClaro` en `ui/dom.js`).
-- [ ] **Voz natural en español con Piper** (pedida por la familia): generar en un ordenador los mp3 de las ~2.240 frases con la voz libre
-      `es_ES-davefx-medium` (CC0) siguiendo `docs/VOCES-PIPER.md` (`node tools/generar-voces.mjs`) y subirlos a `audio/`. La app ya los usa sola
-      cuando existen (si falta uno, voz del navegador). Pendiente: que la familia lo genere en su ordenador o lo apruebe para generarlo en la sesión
-      de Claude, si la red de la sesión deja descargar la voz (Hugging Face). Hay que regenerar las frases nuevas tras cada cambio de contenido.
+- [x] **Voz natural en español con Piper**: las 2.271 frases en español están grabadas (`audio/`, voz `es_ES-sharvard-medium`, hablante 1 = mujer,
+      CC BY 3.0 con crédito en `LICENCIAS.md`). La app las usa sola (si falta una, voz del navegador). **Tras cada cambio de contenido o de frases hay que
+      generar las nuevas**: `node tools/generar-voces.mjs --voz es_ES-sharvard-medium --hablante 1 --piper "py -3.12 -m piper"` (solo crea las que faltan;
+      `--seco` dice cuántas son). Pasos en `docs/VOCES-PIPER.md`. Las frases en inglés siguen con la voz del navegador.
 - [ ] Contenido de **Infantil 5 años** y **1º de Primaria**.
 - [ ] **Más juegos interactivos**: cocina (recetas para contar y ordenar), salón de belleza
       (colores), «encuentra las diferencias» y búsqueda en escenas, Simon (repetir secuencias), mitades que faltan (simetría),

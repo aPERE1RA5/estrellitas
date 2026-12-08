@@ -4,6 +4,7 @@
 import { el, boton, animar } from './dom.js';
 import { crearVisual } from './visual.js';
 import { PAGINAS, coleccion, personajesGanados } from '../core/coleccion.js';
+import { TROFEOS, trofeos as leerTrofeos, trofeosDe } from '../core/trofeos.js';
 import { clavesCuadros, clavesFavoritos, urlImagen } from '../core/imagenes.js';
 import { decir } from '../core/audio.js';
 import { sonar } from '../core/sonidos.js';
@@ -19,8 +20,9 @@ function ampliar(contenido, nombre) {
   animar(capa.firstChild, 'salta');
 }
 
-export async function pantallaAlbum(raiz, { comun, volver, pagina: inicial }) {
+export async function pantallaAlbum(raiz, { comun, volver, pagina: inicial, asignaturas = [] }) {
   const estadoColeccion = await coleccion();
+  const misTrofeos = await leerTrofeos();
   const tengo = new Set(estadoColeccion.pegatinas);
   const favs = clavesFavoritos();
   const ganados = new Set(personajesGanados(estadoColeccion, favs));
@@ -28,6 +30,8 @@ export async function pantallaAlbum(raiz, { comun, volver, pagina: inicial }) {
   const paginas = [...PAGINAS];
   if (favs.length) paginas.push({ id: 'personajes', icono: '🦸', titulo: 'Mis personajes' });
   if (cuadros.length) paginas.push({ id: 'cuadros', icono: '🖼️', titulo: 'Mis cuadros' });
+  // Trofeos: la página aparece con el primero (medalla o copa de una asignatura).
+  if (Object.keys(misTrofeos).length) paginas.push({ id: 'trofeos', icono: '🏆', titulo: 'Mis trofeos' });
   let actual = paginas.find((p) => p.id === inicial) || paginas[0];
 
   const hoja = el('main.hoja-album');
@@ -35,7 +39,7 @@ export async function pantallaAlbum(raiz, { comun, volver, pagina: inicial }) {
 
   function pintar() {
     pestanas.replaceChildren(...paginas.map((p) => {
-      const conseguidas = p.id === 'personajes' ? ganados.size : p.pegatinas ? p.pegatinas.filter((x) => tengo.has(x.id)).length : cuadros.length;
+      const conseguidas = p.id === 'personajes' ? ganados.size : p.pegatinas ? p.pegatinas.filter((x) => tengo.has(x.id)).length : p.id === 'trofeos' ? Object.keys(misTrofeos).length : cuadros.length;
       const b = boton([p.icono, el('small', {}, p.pegatinas ? `${conseguidas}/${p.pegatinas.length}` : p.id === 'personajes' ? `${conseguidas}/${favs.length}` : String(conseguidas))], () => {
         sonar('toque');
         actual = p;
@@ -54,6 +58,21 @@ export async function pantallaAlbum(raiz, { comun, volver, pagina: inicial }) {
           t.addEventListener('click', () => { if (tiene) { sonar('estrella'); ampliar(el('img', { src: urlImagen(k), alt: '' })); } else { animar(t, 'ladea'); decir(comun.albumFalta); } });
           return t;
         })));
+      return;
+    }
+    if (actual.id === 'trofeos') {
+      hoja.replaceChildren(el('div.estanteria-trofeos',
+        ...asignaturas.map((a, i) => el('div.balda-trofeo.rebota', { style: { '--i': i, '--color': a.color || '#ffc928' }, 'data-asignatura': a.id },
+          el('span.balda-asignatura', {}, crearVisual(a.icono || { tipo: 'emoji', valor: '⭐' })),
+          ...trofeosDe(misTrofeos, a.id).map(({ tipo, ganado }) => {
+            const b = boton(TROFEOS[tipo].icono, () => {
+              if (!ganado) { animar(b, 'ladea'); decir(comun.albumFalta); return; }
+              sonar('estrella');
+              decir(`${TROFEOS[tipo].nombre} de ${a.titulo}`);
+            }, { clase: `trofeo-balda${ganado ? ' ganado' : ' vacia'}`, etiqueta: ganado ? `${TROFEOS[tipo].nombre} de ${a.titulo}` : 'Trofeo por conseguir' });
+            if (ganado) b.dataset.trofeo = `${a.id}/${tipo}`;
+            return b;
+          })))));
       return;
     }
     if (actual.id === 'cuadros') {

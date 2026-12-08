@@ -12,6 +12,9 @@ import { crearZoom } from './zoom.js';
 import { crearLamina, crearPaleta, PALETA_LIBRE, svgAImagen } from './colorear.js';
 import { crearObra, crearPieza, columnaBajo, FORMAS_BLOQUE } from './bloques.js';
 import { confeti, hayEfectos } from './efectos.js';
+import { cargarEstilos } from './estilos.js';
+
+await cargarEstilos('juegos'); // sus estilos se descargan con la pantalla (no en el arranque)
 
 export function pantallaTaller(raiz, { comun, volver, alGuardar }) {
   const menu = () => pantallaTaller(raiz, { comun, volver, alGuardar });

@@ -90,6 +90,10 @@ export async function seccionModoPrueba({ recargar, irDormir }) {
     el('div.acciones-familia',
       boton('Darme 50 ⭐', async () => { await sumarEstrellas(50); resultado.textContent = '50 estrellas añadidas.'; }, { clase: 'normal' }),
       boton('Ver pantalla de «a dormir»', irDormir, { clase: 'normal' }),
+      boton('Ver la celebración de un trofeo', async () => {
+        const [{ celebrarTrofeos }, { cargarComun }] = await Promise.all([import('./sesion.js'), import('../core/contenido.js')]);
+        await celebrarTrofeos([{ tipo: 'medalla', titulo: 'Letras', icono: { tipo: 'emoji', valor: '🔤' }, color: '#ff8fab' }, { tipo: 'copa', titulo: 'Letras', icono: { tipo: 'emoji', valor: '🔤' }, color: '#ff8fab' }], await cargarComun());
+      }, { clase: 'normal' }),
       boton('Adelantar un día', async () => {
         await adelantarDia();
         resultado.textContent = 'Hecho: el repaso y el tiempo de juego se comportan como si fuera mañana.';

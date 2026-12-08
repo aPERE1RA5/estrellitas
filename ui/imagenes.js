@@ -17,6 +17,9 @@ import { seccionImagenesTema } from './imagenes-tema.js';
 import { aplicarTema } from './temas.js';
 import { aplicarFondo } from './fondos.js';
 import { sonar } from '../core/sonidos.js';
+import { cargarEstilos } from './estilos.js';
+
+await cargarEstilos('adultos'); // sus estilos se descargan con la pantalla (no en el arranque)
 
 /** Abre el selector de fotos de la tablet (galería o cámara). */
 export function elegirArchivos({ varios = false } = {}) {

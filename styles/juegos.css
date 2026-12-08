@@ -1,0 +1,331 @@
+/* Estilos de los juegos de las asignaturas y del taller.
+   Se carga con import de la pantalla que los usa (ui/estilos.js): no está en el arranque. */
+/* ---------- Juego «contar»: arrastrar a la cesta ---------- */
+.juego-contar { flex: 1; display: flex; flex-direction: column; align-items: center; gap: var(--hueco); min-height: 0; width: 100%; }
+.contar-cuerpo { flex: 1; display: flex; gap: var(--hueco); width: 100%; min-height: 0; }
+.mesa {
+  flex: 1.3; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 8px; padding: 12px;
+  background: repeating-linear-gradient(45deg, #fff4d6, #fff4d6 16px, #ffefc4 16px, #ffefc4 32px);
+  border-radius: 32px; overflow: hidden;
+}
+.hueco-mesa { width: var(--tam); height: var(--tam); border-radius: 50%; background: rgba(61, 53, 87, 0.05); flex: none; }
+.objeto {
+  width: 100%; height: 100%; display: flex; align-items: center; justify-content: center;
+  font-size: calc(var(--tam) * 0.72); line-height: 1; font-family: var(--emoji);
+  touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none;
+}
+.objeto.con-img img { width: 88%; height: 88%; object-fit: cover; border-radius: 22%; pointer-events: none; -webkit-user-drag: none; }
+/* ---------- Juego «memoria» ---------- */
+.juego-memoria { flex: 1; display: flex; width: 100%; min-height: 0; }
+.tablero {
+  flex: 1; display: grid; gap: var(--hueco); min-height: 0;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: repeat(var(--filas), minmax(0, 1fr));
+}
+@media (orientation: portrait) {
+  .tablero { grid-template-columns: repeat(var(--cols-v), minmax(0, 1fr)); grid-template-rows: repeat(var(--filas-v), minmax(0, 1fr)); }
+}
+.carta { all: unset; box-sizing: border-box; cursor: pointer; perspective: 800px; min-width: 64px; min-height: 64px; touch-action: manipulation; }
+.carta:focus-visible { outline: 4px solid var(--primario); outline-offset: 3px; border-radius: 28px; }
+.carta-interior { position: relative; display: block; width: 100%; height: 100%; transition: transform 0.45s; transform-style: preserve-3d; }
+.carta.volteada .carta-interior { transform: rotateY(180deg); }
+.cara {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border-radius: 28px;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: var(--sombra); overflow: hidden;
+  font-size: clamp(56px, 16vmin, 140px);
+}
+.dorso { background: linear-gradient(135deg, #8e7bff, #5b4bd6); color: #ffe27a; }
+.frente { background: #fff; transform: rotateY(180deg); }
+.frente .visual { width: 100%; height: 100%; }
+.frente .v-texto { font-size: 1em; }
+.carta.pareja { animation: salto 0.6s ease; }
+.carta.pareja .frente { background: #d9fbe6; box-shadow: 0 0 0 6px var(--verde), var(--sombra); }
+.carta.asoma .frente { box-shadow: 0 0 0 8px var(--amarillo), var(--sombra); }
+
+/* ---------- Juegos con lápiz: trazar, laberinto, unir puntos ---------- */
+.juego-trazar, .juego-laberinto, .juego-puntos { flex: 1; display: flex; flex-direction: column; align-items: center; gap: var(--hueco); min-height: 0; width: 100%; animation: aparece-suave 0.35s ease-out; }
+.zona-trazo { flex: 1; min-height: 0; width: 100%; position: relative; container-type: size; }
+/* ---------- Colorear ---------- */
+.juego-colorear { flex: 1; display: flex; flex-direction: column; align-items: center; gap: var(--hueco); min-height: 0; width: 100%; }
+.lamina {
+  position: absolute; top: 50%; left: 50%; translate: -50% -50%; --p: 1.25;
+  width: min(100%, calc(100cqh * var(--p))); aspect-ratio: var(--p);
+  background: #fff; border-radius: 28px; box-shadow: var(--sombra); touch-action: manipulation;
+}
+.lamina .parte { stroke: #3d3557; stroke-width: 1.6; stroke-linejoin: round; cursor: pointer; transition: fill 0.25s ease; }
+.lamina .parte.fondo { stroke: none; }
+.lamina .linea-lamina { fill: none; stroke: #3d3557; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.lamina .parte.objetivo { stroke: #ffb300; stroke-width: 3.2; stroke-dasharray: 5 3; animation: objetivo 1.4s linear infinite; }
+@keyframes objetivo { to { stroke-dashoffset: -16; } }
+.lamina .parte.rellena { animation: rellena 0.4s ease-out; transform-box: fill-box; transform-origin: center; }
+@keyframes rellena { 0% { scale: 0.96; } 60% { scale: 1.03; } 100% { scale: 1; } }
+.lamina .parte.casi { animation: ladea 0.6s ease; transform-box: fill-box; transform-origin: center; }
+.paleta { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; flex: none; max-width: 100%; }
+.color-paleta { width: 72px; height: 72px; border-radius: 50%; padding: 6px; background: #fff; }
+.color-paleta .gota { display: block; width: 100%; height: 100%; border-radius: 50%; box-shadow: inset 0 -5px 0 rgba(0, 0, 0, 0.15), inset 0 0 0 2px rgba(0, 0, 0, 0.08); }
+.color-paleta.elegido { box-shadow: 0 0 0 5px var(--primario), var(--sombra); scale: 1.12; }
+.color-paleta.pista { animation: latido 1s ease-in-out infinite; box-shadow: 0 0 0 6px #ffc928, var(--sombra); }
+
+/* ---------- Taller: pintar libre ---------- */
+.pantalla.taller { background: linear-gradient(#ede7f6, #e3f2fd); }
+.pintar { background: #f3eee4; }
+.pintar .barra { align-items: flex-start; }
+.paleta-pintar { flex: 1; justify-content: flex-start; }
+.paleta-pintar .color-paleta { width: 64px; height: 64px; }
+.mesa-pintar { flex: 1; min-height: 0; display: flex; gap: var(--hueco); align-items: stretch; }
+.marco-pintar { flex: 1; min-width: 0; min-height: 0; position: relative; container-type: size; }
+.lienzo-pintar {
+  position: absolute; top: 50%; left: 50%; translate: -50% -50%;
+  width: min(100%, calc(100cqh * 4 / 3)); aspect-ratio: 4 / 3;
+  background: #fff; border-radius: 18px; box-shadow: var(--sombra); touch-action: none; cursor: crosshair;
+}
+.visor-lamina, .visor-pintar { position: absolute; top: 50%; left: 50%; translate: -50% -50%; --p: 1.25; width: min(100%, calc(100cqh * var(--p))); aspect-ratio: var(--p);
+  background: #fff; border-radius: 24px; box-shadow: var(--sombra); overflow: hidden; touch-action: none; }
+.visor-pintar { --p: 1.3333; }
+.mundo-zoom { position: absolute; inset: 0; transform-origin: 0 0; transition: none; }
+.visor-zoom.con-zoom { box-shadow: 0 0 0 4px #ffc928, var(--sombra); }
+.mundo-zoom > .lamina, .mundo-zoom > .lienzo-pintar { position: static; translate: none; width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; box-shadow: none; display: block; }
+.herramientas-pintar { display: flex; flex-direction: column; gap: 10px; flex-wrap: wrap; align-content: flex-start; overflow-y: auto; }
+.herramienta { width: 68px; height: 68px; border-radius: 20px; font-size: 32px; padding: 0; }
+.herramienta.elegido { background: var(--amarillo); }
+.punto-grosor { display: block; border-radius: 50%; background: var(--texto); }
+.sellos { display: flex; gap: 8px; overflow-x: auto; flex: none; padding-bottom: 4px; }
+.sellos .herramienta .emoji-img { width: 44px; height: 44px; }
+@media (orientation: portrait) {
+  .mesa-pintar { flex-direction: column; }
+  .herramientas-pintar { flex-direction: row; justify-content: center; }
+}
+
+/* ---------- Construir con bloques ---------- */
+.juego-construir { flex: 1; display: flex; flex-direction: column; align-items: center; gap: var(--hueco); min-height: 0; width: 100%; }
+.zona-obra { flex: 1; min-height: 0; width: 100%; display: flex; align-items: flex-end; justify-content: center; gap: clamp(16px, 5vw, 60px); }
+.obra, .modelo-obra {
+  --bloque: min(78px, calc((100cqh - 20px) / var(--alto, 10)));
+  height: 100%; display: flex; flex-direction: column; justify-content: flex-end; flex: none;
+}
+.obra { width: calc(var(--cols, 1) * var(--bloque) * 1.5 + 20px); max-width: 100%; }
+.zona-obra { container-type: size; }
+.columnas-obra { flex: 1; display: flex; justify-content: space-around; align-items: stretch; position: relative; }
+.columna-obra {
+  width: calc(var(--bloque) * 1.3); display: flex; flex-direction: column-reverse; align-items: center;
+  border-radius: 14px 14px 0 0; background: rgba(255, 255, 255, 0.35);
+}
+.suelo-obra { height: 16px; border-radius: 8px; background: linear-gradient(#a1887f, #8d6e63); box-shadow: var(--sombra); }
+.bloque, .pieza-bloque { width: var(--bloque, 72px); height: var(--bloque, 72px); flex: none; }
+.bloque-dibujo { width: 100%; height: 100%; display: block; overflow: visible; }
+.b-cuerpo { fill: var(--c); stroke: rgba(0, 0, 0, 0.22); stroke-width: 3; }
+.b-brillo { fill: rgba(255, 255, 255, 0.35); }
+.b-hueco { fill: #fff8e1; stroke: rgba(0, 0, 0, 0.2); stroke-width: 3; }
+.bloque.cae { animation: cae 0.42s cubic-bezier(0.3, 1.4, 0.6, 1); }
+@keyframes cae { 0% { translate: 0 -120px; opacity: 0.3; } 70% { translate: 0 4px; opacity: 1; } 100% { translate: 0 0; } }
+.bandeja-bloques { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.pieza-bloque { --bloque: 72px; cursor: grab; touch-action: none; filter: drop-shadow(0 4px 0 rgba(61, 53, 87, 0.15)); }
+.pieza-bloque.arrastrando { position: fixed; z-index: 50; scale: 1.08; }
+.pieza-bloque.pista, .torre-modelo .bloque.pista { animation: brillo 1.4s ease-in-out infinite; filter: drop-shadow(0 0 10px #ffc928); }
+.pie-construir { display: flex; align-items: center; gap: var(--hueco); flex-wrap: wrap; justify-content: center; }
+.objetivo-torre {
+  font-size: 64px; font-weight: 900; color: #fff; background: #81c784; border-radius: 24px; padding: 0 26px; box-shadow: var(--sombra);
+}
+.guia-torre { position: absolute; bottom: 0; left: 50%; translate: -50% 0; display: flex; flex-direction: column-reverse; align-items: center; pointer-events: none; opacity: 0; transition: opacity 0.4s; }
+.guia-torre.visible { opacity: 1; }
+.guia-torre span { width: var(--bloque); height: var(--bloque); border: 4px dashed rgba(61, 53, 87, 0.3); border-radius: 12px; }
+.guia-torre span.cuenta { border-color: #ffb300; background: rgba(255, 201, 40, 0.18); }
+.torre-modelo { display: flex; flex-direction: column-reverse; align-items: center; padding: 0 12px; }
+.modelo-obra { --alto: 7; background: rgba(255, 255, 255, 0.55); border-radius: 18px 18px 0 0; padding-top: 10px; }
+.torre-modelo .bloque { --bloque: min(64px, calc((100cqh - 30px) / 7)); }
+.torre-modelo .bloque.toca { outline: 4px dashed #ffb300; outline-offset: 2px; border-radius: 10px; }
+.flecha-copiar { font-size: 48px; align-self: center; }
+.formas-bloque { display: flex; gap: 8px; flex: 1; justify-content: center; flex-wrap: wrap; }
+.forma-muestra { width: 46px; height: 46px; display: block; }
+.forma-muestra svg { --c: #b0bec5; }
+.construir-libre { background: linear-gradient(#e3f2fd, #fff8e1); }
+/* ---------- Lógica: serie, sombras y ruta ---------- */
+.juego-serie, .juego-sombras, .juego-ruta { flex: 1; display: flex; flex-direction: column; align-items: center; gap: var(--hueco); min-height: 0; width: 100%; animation: aparece-suave 0.35s ease-out; }
+.fila-serie { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; align-items: center; }
+.celda-serie { width: clamp(48px, min(11vmin, 9vw), 104px); aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: clamp(44px, 7.4vmin, 72px); background: #fff; border-radius: 22px; box-shadow: var(--sombra); font-family: var(--emoji); }
+.celda-serie .visual { width: 100%; height: 100%; }
+.hueco-serie { background: #f6f3ff; border: 6px dashed #b9b0e3; box-shadow: none; }
+.hueco-serie.lleno { border-style: solid; border-color: var(--verde); background: #d9fbe6; }
+.hueco-serie.pista, .ficha-serie.pista { animation: brillo 1.4s ease-in-out infinite; box-shadow: 0 0 0 8px rgba(255, 201, 40, 0.8), var(--sombra); }
+.opciones-serie { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; margin-top: 14px; }
+.ficha-serie { width: 110px; height: 110px; display: flex; align-items: center; justify-content: center; font-size: 78px; background: #fff; border-radius: 28px; box-shadow: var(--sombra); touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; font-family: var(--emoji); }
+.ficha-serie .visual { width: 100%; height: 100%; }
+.ficha-serie.arrastrando { z-index: 50; }
+
+.fila-sombras { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--hueco); width: 100%; }
+.sombra { width: clamp(110px, 18vmin, 170px); aspect-ratio: 1; background: #f6f3ff; border: 6px dashed #b9b0e3; border-radius: 28px; display: flex; align-items: center; justify-content: center; }
+.silueta { width: 80%; height: 80%; display: flex; align-items: center; justify-content: center; font-size: clamp(56px, 10vmin, 96px); line-height: 1; font-family: var(--emoji); }
+.silueta > .visual { width: 100%; height: 100%; filter: brightness(0) opacity(0.78); pointer-events: none; }
+.sombra.completa { border-style: solid; border-color: var(--verde); background: #d9fbe6; }
+.sombra.completa .silueta > .pieza { width: 100%; height: 100%; box-shadow: none; background: transparent; }
+.sombra.pista { animation: brillo 1.4s ease-in-out infinite; box-shadow: 0 0 0 10px rgba(255, 201, 40, 0.8); }
+
+.zona-ruta { flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; container-type: size; }
+.tablero-ruta {
+  --lado: min(100cqw / var(--cols), 100cqh / var(--filas), 180px);
+  position: relative; display: grid; grid-template-columns: repeat(var(--cols), var(--lado)); grid-template-rows: repeat(var(--filas), var(--lado));
+  gap: 0; border-radius: 22px; overflow: hidden; box-shadow: var(--sombra); background: #cfeeb8;
+}
+.celda-ruta { display: flex; align-items: center; justify-content: center; font-size: calc(var(--lado) * 0.62); line-height: 1; font-family: var(--emoji); border: 2px solid rgba(255, 255, 255, 0.55); background: #bfe6a4; }
+.celda-ruta:nth-child(even) { background: #c9ecb2; }
+.celda-ruta .visual { width: 88%; height: 88%; }
+.celda-ruta.meta { background: #ffe9a8; }
+.tablero-ruta.con-guia .celda-ruta[data-guia] { background: repeating-linear-gradient(45deg, #ffe08a, #ffe08a 8px, #fff1c4 8px, #fff1c4 16px); }
+.personaje-ruta {
+  position: absolute; left: calc(var(--c) * var(--lado)); top: calc(var(--f) * var(--lado)); width: var(--lado); height: var(--lado);
+  display: flex; align-items: center; justify-content: center; font-size: calc(var(--lado) * 0.62); transition: left 0.34s ease, top 0.34s ease; pointer-events: none; font-family: var(--emoji);
+}
+.personaje-ruta .visual { width: 88%; height: 88%; }
+.programa-ruta { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; min-height: 76px; }
+.paso-ruta { width: 68px; height: 68px; border: 5px dashed #b9b0e3; border-radius: 18px; background: #f6f3ff; display: flex; align-items: center; justify-content: center; font-size: 40px; font-family: var(--emoji); }
+.paso-ruta .visual { width: 100%; height: 100%; }
+.paso-ruta.con-flecha { border-style: solid; border-color: #6c5ce7; background: #fff; }
+.mandos-ruta { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; align-items: center; }
+.flecha-ruta, .herramienta-ruta { width: 84px; height: 84px; border-radius: 24px; font-size: 44px; padding: 0; }
+.flecha-ruta .visual, .herramienta-ruta .visual { width: 70%; height: 70%; }
+.ir-ruta { width: 112px; height: 84px; border-radius: 24px; font-size: 44px; padding: 0; }
+.juego-ruta.corriendo .mandos-ruta { opacity: 0.45; pointer-events: none; }
+.sombra.completa .silueta > .pieza.colocada { font-size: clamp(56px, 10vmin, 96px); border-radius: 0; }
+
+/* ---------- Calcular (sumas, restas y comparar con material) ---------- */
+.juego-calcular, .juego-silabas, .juego-lugar, .juego-ordenar, .juego-intruso { flex: 1; display: flex; flex-direction: column; align-items: center; gap: var(--hueco); min-height: 0; width: 100%; animation: aparece-suave 0.35s ease-out; }
+.escena-calc { display: flex; align-items: center; justify-content: center; gap: clamp(14px, 4vw, 48px); flex-wrap: wrap; }
+.grupo-calc { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: min(46vw, 460px); padding: 16px; border-radius: 28px; background: rgba(255, 255, 255, 0.8); box-shadow: var(--sombra); min-width: 100px; }
+.objeto-calc { width: clamp(64px, 11vmin, 104px); height: clamp(64px, 11vmin, 104px); display: flex; align-items: center; justify-content: center; font-size: clamp(50px, 8.6vmin, 82px); font-family: var(--emoji); transition: scale 0.25s ease, opacity 0.5s ease; }
+.objeto-calc .visual { width: 100%; height: 100%; }
+.objeto-calc.cuenta { scale: 1.35; filter: drop-shadow(0 0 10px #ffc928); }
+.objeto-calc.comido { opacity: 0.15; scale: 0.4; }
+.signo-calc { font-size: 64px; font-family: var(--emoji); }
+.grupo-calc.tocable { cursor: pointer; }
+.grupo-calc.tocable:active { scale: 0.97; }
+.grupo-calc.mas { box-shadow: 0 0 0 10px rgba(255, 201, 40, 0.8), var(--sombra); }
+.respuestas-calc { display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; }
+.numero-calc { width: 110px; height: 110px; border-radius: 30px; font-size: 64px; font-weight: 900; }
+.juego-calcular.explicando .respuestas-calc { opacity: 0.4; pointer-events: none; }
+
+/* ---------- Sílabas ---------- */
+.bloques-silabas { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.bloque-silaba { min-width: 96px; padding: 10px 22px; font-size: 56px; font-weight: 900; text-align: center; border-radius: 22px; background: #fff; box-shadow: var(--sombra); color: var(--texto); opacity: 0.25; transition: opacity 0.3s, scale 0.3s; }
+.juego-silabas:not(.explicando) .bloque-silaba { visibility: hidden; }
+.bloque-silaba.suena { opacity: 1; scale: 1.2; background: #fff3c4; }
+.palmadas { display: flex; gap: 8px; justify-content: center; min-height: 70px; font-size: 54px; font-family: var(--emoji); flex-wrap: wrap; }
+.palmada { animation: salto 0.45s ease; }
+.mandos-silabas { display: flex; gap: 24px; align-items: center; justify-content: center; }
+.boton-palmada { width: 180px; height: 180px; border-radius: 50%; font-size: 96px; background: #ffe08a; }
+
+/* ---------- Lugar (nociones espaciales) ---------- */
+.escena-lugar { display: grid; grid-template-columns: repeat(3, clamp(110px, 17vmin, 170px)); grid-template-rows: repeat(3, clamp(110px, 17vmin, 170px)); gap: 10px; }
+.sitio-lugar { border: 6px dashed #b9b0e3; border-radius: 28px; background: rgba(255, 255, 255, 0.55); display: flex; align-items: center; justify-content: center; position: relative; }
+.sitio-lugar.arriba { grid-column: 2; grid-row: 1; }
+.sitio-lugar.izquierda { grid-column: 1; grid-row: 2; }
+.sitio-lugar.dentro { grid-column: 2; grid-row: 2; border-style: solid; border-color: #d9b38c; background: #fbe8d0; }
+.sitio-lugar.derecha { grid-column: 3; grid-row: 2; }
+.sitio-lugar.abajo { grid-column: 2; grid-row: 3; }
+.caja-lugar { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: clamp(70px, 11vmin, 110px); opacity: 0.45; pointer-events: none; }
+.caja-lugar .visual, .pieza-lugar .visual { width: 100%; height: 100%; }
+.pieza-lugar { width: clamp(80px, 12vmin, 120px); height: clamp(80px, 12vmin, 120px); display: flex; align-items: center; justify-content: center; font-size: 80px; touch-action: none; cursor: grab; font-family: var(--emoji); user-select: none; -webkit-user-select: none; z-index: 2; }
+.pieza-lugar.puesta { cursor: default; width: 78%; height: 78%; }
+.sitio-lugar.pista { animation: brillo 1.4s ease-in-out infinite; box-shadow: 0 0 0 10px rgba(255, 201, 40, 0.8); }
+.mesa-lugar { display: flex; justify-content: center; gap: 18px; min-height: 130px; }
+
+/* ---------- Ordenar por tamaño ---------- */
+.fila-orden { display: flex; gap: 10px; align-items: flex-end; justify-content: center; padding: 14px; border-radius: 28px; background: rgba(255, 255, 255, 0.55); min-height: 220px; flex-wrap: wrap; }
+.hueco-orden { width: clamp(90px, 14vmin, 160px); height: clamp(150px, 22vmin, 220px); border: 5px dashed #b9b0e3; border-radius: 22px; display: flex; align-items: flex-end; justify-content: center; background: #f6f3ff; }
+.hueco-orden.lleno { border-style: solid; border-color: var(--verde); background: #d9fbe6; }
+.hueco-orden.pista { animation: brillo 1.4s ease-in-out infinite; box-shadow: 0 0 0 8px rgba(255, 201, 40, 0.8); }
+.mesa-orden { display: flex; gap: 18px; align-items: flex-end; justify-content: center; flex-wrap: wrap; }
+.pieza-orden { --u: clamp(70px, 12vmin, 120px); width: calc(var(--u) * var(--t)); height: calc(var(--u) * var(--t)); display: flex; align-items: center; justify-content: center; font-size: calc(var(--u) * var(--t) * 0.82); touch-action: none; cursor: grab; font-family: var(--emoji); user-select: none; -webkit-user-select: none; }
+.pieza-orden .visual { width: 100%; height: 100%; }
+.pieza-orden.puesta { cursor: default; }
+.hueco-orden .pieza-orden { width: calc(var(--u) * var(--t) * 0.9); height: calc(var(--u) * var(--t) * 0.9); }
+.pieza-orden.pista { filter: drop-shadow(0 0 12px #ffc928); }
+
+/* ---------- Intruso ---------- */
+.rejilla-intruso { display: flex; flex-wrap: wrap; gap: clamp(12px, 2.4vmin, 24px); justify-content: center; max-width: 920px; }
+.celda-intruso { width: clamp(100px, 16vmin, 160px); height: clamp(100px, 16vmin, 160px); border: 0; border-radius: 30px; background: #fff; box-shadow: var(--sombra); font-size: clamp(60px, 10vmin, 100px); display: flex; align-items: center; justify-content: center; cursor: pointer; font-family: var(--emoji); transition: scale 0.3s, opacity 0.3s; }
+.celda-intruso .visual { width: 100%; height: 100%; }
+.celda-intruso.juntos { box-shadow: 0 0 0 8px rgba(102, 187, 106, 0.8), var(--sombra); }
+.celda-intruso.sobra { opacity: 0.55; scale: 0.88; box-shadow: 0 0 0 8px rgba(255, 201, 40, 0.8), var(--sombra); }
+
+/* Colorear mis personajes */
+/* Los personajes a colorear: rejilla que se desplaza, con fichas de tamaño fijo (antes se aplastaban unas sobre otras). */
+.personajes-colorear {
+  flex: 1 1 0; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(clamp(120px, 17vmin, 180px), 1fr));
+  grid-auto-rows: max-content; align-content: start; justify-items: stretch; gap: clamp(10px, 2vmin, 20px); padding: 8px 6px 24px;
+}
+.personajes-colorear .personaje-elegir { background: #fff; width: 100%; max-width: none; aspect-ratio: 1; animation: none; font-size: 1em; }
+.personaje-elegir img { width: 86%; height: 86%; object-fit: contain; pointer-events: none; }
+.sin-personajes { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; }
+.colorear-personaje { background: linear-gradient(#fff8e1, #fde7f1); }
+.cuerpo-colorear-personaje { flex: 1; min-height: 0; display: flex; gap: var(--hueco); align-items: stretch; }
+.referencia-personaje { flex: 0 0 clamp(120px, 20vw, 240px); display: flex; align-items: flex-start; justify-content: center; background: #fff; border-radius: 24px; box-shadow: var(--sombra); padding: 10px; }
+.referencia-personaje img { width: 100%; height: auto; max-height: 100%; object-fit: contain; }
+.zona-personaje { flex: 1; min-width: 0; min-height: 0; position: relative; container-type: size; }
+.capas-colorear { position: absolute; top: 50%; left: 50%; translate: -50% -50%; width: min(100%, 100cqh); aspect-ratio: 1; background: #fff; border-radius: 24px; box-shadow: var(--sombra); overflow: hidden; touch-action: none; cursor: crosshair; }
+.capas-colorear canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.capas-colorear .capa-lineas { pointer-events: none; }
+@media (orientation: portrait) {
+  .cuerpo-colorear-personaje { flex-direction: column; }
+  .referencia-personaje { flex: 0 0 clamp(90px, 16vh, 170px); }
+  .referencia-personaje img { width: auto; height: 100%; }
+}
+.colorear-personaje .paleta-pintar { flex: none; justify-content: center; }
+
+/* Fábrica de sílabas: la consonante se lleva hasta su vocal. */
+.juego-fabrica { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; gap: var(--hueco); min-height: 0; width: 100%; animation: aparece-suave 0.35s ease-out; }
+.mesa-fabrica { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 28px 48px; width: min(100%, 900px); }
+.mesa-fabrica.unido { flex-direction: column; flex-wrap: nowrap; gap: 18px; }
+.sitio-consonante { width: 190px; height: 190px; display: flex; align-items: center; justify-content: center; border: 6px dashed #b9b0e3; border-radius: 34px; background: #f6f3ff; }
+.ficha-consonante { width: 166px; height: 166px; display: flex; align-items: center; justify-content: center; font-size: 124px; font-weight: 900; line-height: 1; color: var(--texto); background: #fff; border-radius: 32px; box-shadow: var(--sombra); touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.ficha-consonante.arrastrando { z-index: 50; cursor: grabbing; }
+.vocales-fab { display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; }
+.vocal-fab { width: 132px; height: 132px; display: flex; align-items: center; justify-content: center; font: inherit; font-size: 92px; font-weight: 900; line-height: 1; color: var(--texto); background: var(--color, #fff); border: 0; border-radius: 28px; box-shadow: var(--sombra); cursor: pointer; }
+.vocal-fab.pista { animation: brillo 1.4s ease-in-out infinite; box-shadow: 0 0 0 10px rgba(255, 201, 40, 0.8), var(--sombra); }
+.silaba-unida { display: flex; align-items: stretch; gap: 0; font-size: 140px; font-weight: 900; line-height: 1; border-radius: 40px; overflow: hidden; box-shadow: var(--sombra); background: #fff; }
+.silaba-unida span { display: flex; align-items: center; justify-content: center; min-width: 170px; height: 190px; }
+.ejemplo-fab { font-size: 96px; animation: aparece 0.4s ease-out; }
+.ejemplo-fab .visual { width: 150px; height: 150px; }
+@media (orientation: portrait) { .mesa-fabrica { flex-direction: column; } .vocal-fab { width: 112px; height: 112px; } }
+@media (max-height: 700px) {
+  .sitio-consonante { width: 140px; height: 140px; }
+  .ficha-consonante { width: 120px; height: 120px; font-size: 90px; }
+  .vocal-fab { width: 96px; height: 96px; font-size: 66px; }
+  .silaba-unida { font-size: 96px; }
+  .silaba-unida span { min-width: 120px; height: 130px; }
+  .ejemplo-fab .visual { width: 100px; height: 100px; }
+}
+
+.num-nivel { margin-left: 6px; font-size: 0.8em; }
+
+/* Colorear personaje: zoom (el visor recorta el «mundo» ampliado). */
+.mundo-colorear { position: absolute; inset: 0; transform-origin: 0 0; }
+.capas-colorear.con-zoom { box-shadow: 0 0 0 4px #ffc928, var(--sombra); }
+
+/* Escenas (nociones espaciales): elegir la escenita que cuadra. */
+.juego-escenas { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; gap: var(--hueco); min-height: 0; width: 100%; animation: aparece-suave 0.35s ease-out; }
+.opciones-escena { display: flex; flex-wrap: wrap; justify-content: center; gap: 22px; width: min(100%, 980px); }
+.opcion-escena { width: clamp(150px, 26vmin, 230px); height: clamp(150px, 26vmin, 230px); padding: 6px; border-radius: 30px; background: #fff; }
+.opcion-escena .mini-escena { width: 100%; height: 100%; display: block; }
+.opcion-escena.pista { animation: brillo 1.4s ease-in-out infinite; box-shadow: 0 0 0 10px rgba(255, 201, 40, 0.8), var(--sombra); }
+.opcion-escena.correcta { box-shadow: 0 0 0 8px var(--verde), var(--sombra); }
+
+/* ---------- Memoria: elegir con qué jugar (cada opción enseña un ejemplo de sus dos cartas) ---------- */
+.menu-memoria { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; min-height: 0; }
+.opciones-memoria { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(16px, 4vmin, 40px); }
+.opcion-memoria {
+  all: unset; box-sizing: border-box; cursor: pointer; touch-action: manipulation;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  width: clamp(200px, 38vmin, 360px); min-height: 64px; padding: 20px 16px; border-radius: 36px;
+  background: var(--color, #90caf9); color: #fff; box-shadow: var(--sombra);
+  font-size: clamp(22px, 4.5vmin, 36px); font-weight: 900; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.15);
+}
+.opcion-memoria:focus-visible { outline: 4px solid var(--primario); outline-offset: 4px; }
+.mini-cartas { display: flex; gap: 10px; }
+.mini-carta {
+  box-sizing: border-box; padding: 10px;
+  display: flex; align-items: center; justify-content: center; background: #fff; border-radius: 20px;
+  width: clamp(64px, 14vmin, 120px); height: clamp(64px, 14vmin, 120px); font-size: clamp(40px, 9vmin, 80px); color: #333; overflow: hidden;
+}
+.mini-carta .visual { width: 100%; height: 100%; }
+.mini-carta .v-texto { font-size: 1em; }
+

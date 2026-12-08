@@ -1,7 +1,11 @@
 // Ejecuta una sesión corta (unas 5 preguntas): barra superior, juego y pantalla final.
 import { el, boton, esperar, azar, animar } from './dom.js';
-import { confeti, lluvia } from './efectos.js';
+import { cargarEstilos } from './estilos.js';
+import { confeti, lluvia, hayEfectos } from './efectos.js';
+import { TROFEOS } from '../core/trofeos.js';
+import { rellenar } from '../core/frases.js';
 import { crearMascota } from './mascota.js';
+import { crearVisual } from './visual.js';
 import { aplicarFondo } from './fondos.js';
 import { dibujarAvatar } from '../core/avatar.js';
 import { juegosDe, juegoPorId, cargarJuegosDe } from '../games/indice.js';
@@ -16,7 +20,8 @@ import { sumarEstrellas, estrellas, alCambiarEstrellas, avatarGuardado } from '.
  * Devuelve { resultados, ganadas, completa }
  */
 export async function ejecutarSesion(raiz, { plan, juegoId, comun, alSalir, presentacion }) {
-  await cargarJuegosDe(plan.map((p) => p.asignatura)); // los juegos se descargan al usarlos
+  // Los juegos y sus estilos se descargan al usarlos (no están en el arranque).
+  await Promise.all([cargarJuegosDe(plan.map((p) => p.asignatura)), cargarEstilos('juegos')]);
   const temas = new Set(plan.map((p) => p.asignatura.id));
   aplicarFondo(temas.size === 1 ? [...temas][0] : 'repaso'); // repaso mezclado: su propio fondo
   const control = new AbortController();
@@ -150,8 +155,41 @@ function estrellaVoladora(zona, destino) {
   setTimeout(() => estrella.remove(), 2000);
 }
 
+/**
+ * Celebración especial al ganar un trofeo de una asignatura (🏅 todos los niveles, 🏆 todo dominado): por encima del final,
+ * con el trofeo grande y el icono de la asignatura, confeti y voz. Se cierra con ✅ (o sola al acabar de hablar si no la toca).
+ * trofeos: [{ tipo: 'medalla' | 'copa', titulo, icono, color }]. Devuelve una promesa que se cumple al cerrarse.
+ */
+export function celebrarTrofeos(trofeos, comun, { abrirAlbum } = {}) {
+  return new Promise((cerrado) => {
+    let k = 0;
+    const capa = el('div.celebracion-trofeo', { role: 'dialog', 'aria-label': 'Trofeo nuevo' });
+    document.body.append(capa);
+    const siguiente = async () => {
+      if (k >= trofeos.length) { capa.remove(); cerrado(); return; }
+      const t = trofeos[k++];
+      const info = TROFEOS[t.tipo];
+      const trofeo = el(`div.trofeo-grande.${t.tipo}`, { style: { '--color': t.color || '#ffc928' }, 'data-trofeo': t.tipo },
+        el('span.rayos', { 'aria-hidden': 'true' }),
+        el('span.trofeo-icono', {}, info.icono),
+        el('span.trofeo-asignatura', {}, crearVisual(t.icono || { tipo: 'emoji', valor: '⭐' })));
+      capa.replaceChildren(el('div.trofeo-caja',
+        trofeo,
+        el('div.mascota-trofeo', crearMascota({ estado: 'feliz', tam: 'clamp(90px, 18vmin, 170px)' })),
+        el('div.acciones',
+          abrirAlbum ? boton('📖', () => { capa.remove(); cerrado(); abrirAlbum('trofeos'); }, { clase: 'grande', etiqueta: 'Ver mis trofeos' }) : null,
+          boton('✅', siguiente, { clase: 'grande verde latiendo', etiqueta: 'Seguir' }))));
+      sonar('fin');
+      if (hayEfectos()) { confeti(trofeo, { cantidad: 40 }); lluvia({ cantidad: 30, emojis: [info.icono, '⭐', '✨', '🌟'] }); }
+      await decir(rellenar(comun[info.frase] || '', { asignatura: t.titulo }));
+      if (capa.isConnected) decir(comun.trofeoSeguir);
+    };
+    siguiente();
+  });
+}
+
 /** Pantalla de final de sesión: celebra lo conseguido. */
-export async function pantallaFin(raiz, { ganadas, avatarSVG, favorito, personajeNuevo = false, premio, pegatinas = [], progreso, siguiente, comun, otraVez, inicio, abrirAlbum }) {
+export async function pantallaFin(raiz, { ganadas, avatarSVG, favorito, personajeNuevo = false, premio, pegatinas = [], progreso, siguiente, comun, otraVez, inicio, abrirAlbum, trofeos = [] }) {
   aplicarFondo('fin');
   const estrellasGanadas = el('div.ganadas');
   // Premio al que se acerca: se ve puesto en el personaje, con una fila de estrellas
@@ -190,10 +228,16 @@ export async function pantallaFin(raiz, { ganadas, avatarSVG, favorito, personaj
       siguiente ? boton(siguiente.nivel ? ['➡️', el('b.num-nivel', {}, String(siguiente.nivel))] : '➡️', siguiente.alPulsar, { clase: 'grande verde', etiqueta: siguiente.nivel ? `Siguiente nivel: ${siguiente.nivel}` : `Siguiente juego: ${siguiente.nombre}` }) : null,
       otraVez ? boton('🔁', otraVez, { clase: siguiente ? 'grande' : 'grande verde', etiqueta: 'Otra vez' }) : null,
       boton('🏠', inicio, { clase: 'grande', etiqueta: 'Inicio' }))));
-  sonar('fin');
-  confeti(raiz.querySelector('.avatar-grande'), { cantidad: 26 });
-  lluvia();
+  // Un trofeo nuevo (asignatura entera ganada o dominada) se celebra antes que nada, por encima del final.
+  const trofeoCerrado = trofeos.length ? celebrarTrofeos(trofeos, comun, { abrirAlbum }) : null;
+  if (!trofeoCerrado) {
+    sonar('fin');
+    confeti(raiz.querySelector('.avatar-grande'), { cantidad: 26 });
+    lluvia();
+  }
   (async () => {
+    if (trofeoCerrado) await trofeoCerrado;
+    if (!raiz.querySelector('.pantalla.fin')) return; // se fue al álbum desde el trofeo
     await decir(azar(comun.fin));
     if (pegatinas.length) {
       await decir(azar(comun.pegatinaNueva));

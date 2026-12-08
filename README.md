@@ -143,6 +143,24 @@ La prueba comprueba que la voz y el bajo duran lo mismo, que una vuelta dura de 
 La pantalla decide la zona (`ZONAS`, por las clases de `.pantalla`): una pantalla nueva del taller o de la mesa necesita su clase en `ZONAS`.
 Al abrir la app, Chrome solo deja sonar la música antes del primer toque si la app está **instalada** en la tablet; si no, empieza al tocar.
 
+## Trofeos al ganar una asignatura entera
+
+Al terminar una sesión de una asignatura, si ya ha ganado **todos los niveles de su edad** (los tres; el reto extra no hace falta) gana la
+**🏅 medalla** de esa asignatura, y si **domina todos sus temas** (100 %), la **🏆 copa**. Se celebran **una sola vez**, por encima del final
+de siempre: el trofeo grande con el icono de la asignatura, rayos de luz, confeti, Estrellita contenta y la voz («¡Has ganado todos los
+niveles de Letras! ¡Una medalla para ti!»). Con ✅ sigue al final de siempre; con 📖 va a su álbum. Nada se pierde: si luego olvida algo, el
+trofeo se queda. En el **álbum** aparece la página **🏆 Mis trofeos** (con el primero): una balda por asignatura, con lo que falta en silueta.
+En Familia → Progreso salen junto a cada asignatura. Lógica pura en `core/trofeos.js` (con pruebas); se guardan en `estado/trofeos`
+(`{ "<asignatura>/<medalla|copa>": fecha }`), así que el modo prueba tiene los suyos. Para verla sin ganarla: modo prueba → «Ver la
+celebración de un trofeo».
+
+## Estilos divididos (rendimiento)
+
+`styles/app.css` (58 KB, con los trofeos) es lo único que se carga al abrir la app. Los estilos de los juegos de las asignaturas y del taller
+(`styles/juegos.css`, 28 KB), de Familia y Mis imágenes (`styles/adultos.css`) y de Jugamos en familia (`styles/mesa.css`) se cargan con
+`cargarEstilos('<nombre>')` de `ui/estilos.js` al abrir su pantalla (una vez; la pantalla espera a que estén). Si un estilo nuevo es solo de
+un juego, va en `juegos.css`; si es de una pantalla de adultos, en `adultos.css`; lo del mapa, la sesión y lo común, en `app.css`.
+
 ## Familia en pestañas
 
 📊 Progreso (progreso y lo que más cuesta) · ⏰ Tiempo · 🔊 Sonido y voz (música, voz, efectos y frases para grabar) · 🖼️ Imágenes y temas ·
@@ -372,6 +390,7 @@ core/                     Lógica sin interfaz
   tienda.js               Estrellas y desbloqueos
   imagenes.js             Dibujos y fotos propios guardados en la tablet (y su uso en los juegos)
   coleccion.js            Pegatinas del álbum: cuándo se ganan (puro, con pruebas)
+  trofeos.js              Medalla y copa por asignatura: cuándo se ganan (puro, con pruebas)
   mesa.js                 Juegos en familia: tableros, turnos y la tablet como jugadora (puro, con pruebas)
   emoji.js                Reconocer emojis y su código (para las ilustraciones)
   geometria.js            Seguir trazos, remuestrear caminos (para trazar y unir puntos)
@@ -386,7 +405,7 @@ ui/                       Pantallas: inicio (mapa), sesión, álbum, taller, ava
   ilustraciones.js, mascota.js                     Dibujos en lugar de emojis (y fotos) y Estrellita
   recortar.js             Recortador táctil y «aclarar papel»
   lapiz.js, arrastrar.js  Dedo o S Pen (se ignora la palma) y arrastre común de los juegos
-styles/app.css            Estilos (styles/mesa.css: juegos en familia)
+styles/app.css            Estilos del arranque (juegos.css, adultos.css y mesa.css se cargan con su pantalla: ui/estilos.js)
 icons/                    Iconos de la app (icono.svg es el original)
 audio/                    Grabaciones con tu voz (ver docs/GRABAR-AUDIO.md)
 tools/                    Herramientas para el ordenador (no se publican)
@@ -655,17 +674,16 @@ licencia MIT; ver `LICENCIAS.md`, que también se muestra en Familia). Si falta 
       (ya tienen ítems y modos; falta revisarlos y poner `"estado": "activa"`).
 - [ ] (Opcional; la familia ha decidido no grabar por ahora) Grabar las frases con voz propia (docs/GRABAR-AUDIO.md).
 - [ ] Opción de mayúsculas, minúsculas o letra ligada en las letras.
-- [ ] Más elementos para el avatar (temática de princesas, cocina y belleza) y premios al dominar una asignatura.
+- [ ] Más elementos para el avatar (temática de princesas, cocina y belleza).
 - [ ] Misiones en casa con foto y resumen semanal en Familia.
 - [ ] Juegos sobre su nombre (el nombre se guardaría solo en la tablet).
 - [ ] Gráfica de evolución en el tiempo en la pantalla Familia.
 - [ ] Probar a fondo en la Galaxy Tab S6 Lite (voces disponibles, tamaño, instalación, S Pen).
-- [ ] Dividir `styles/app.css` (88 KB, lo más pesado del arranque): lo de las pantallas poco usadas, que se cargue con ellas.
 - [ ] Revisión visual pantalla por pantalla para un acabado más profesional (con los complementos frontend-design y UI Design Review si se instalan),
       sin perder lo infantil: nada que leer, botones de 64 px, colores alegres.
 - [ ] Mapa: «escenario completo» (falta la idea de la familia).
 
-Hecho recientemente: **Jugamos en familia** (10 juegos de mesa para 1-4 jugadores, personas o la tablet) y **Mis imágenes por
+Hecho recientemente: **trofeos al ganar una asignatura entera** (🏅 y 🏆, con su página del álbum) y **estilos divididos** (app.css de 88 a 58 KB al arrancar); antes: **Jugamos en familia** (10 juegos de mesa para 1-4 jugadores, personas o la tablet) y **Mis imágenes por
 apartados** (personajes, fotos de la familia con nombre, dibujos, temas, cuadros); antes: **mapa de aventura**, **álbum de pegatinas**, **taller** (pintar, colorear, construir),
 juegos **colorear** y **construir**, **fotos propias para toda la app** (también varias a la vez por su nombre),
 ilustraciones con relieve en lugar de emojis y la mascota Estrellita; antes: **cinco juegos nuevos** (globos, clasificar, trazar con S Pen, laberintos y unir puntos, palabras) y

@@ -11,6 +11,7 @@ import { todasLasFrases } from '../core/frases.js';
 import { decir, hayGrabacion, listarVoces } from '../core/audio.js';
 import { esActiva } from '../core/contenido.js';
 import { cargarJuegos } from '../games/indice.js';
+import { trofeos as leerTrofeos, trofeosDe, TROFEOS } from '../core/trofeos.js';
 import { seccionModoPrueba } from './prueba.js';
 import { creditosIlustraciones } from './ilustraciones.js';
 import { enPrueba } from '../core/modo-prueba.js';
@@ -19,6 +20,9 @@ import { aplicarTema } from './temas.js';
 import { aplicarFondo } from './fondos.js';
 import { ZONAS, MELODIAS, MUSICA_POR_DEFECTO, MINUTOS_MUSICA, probarMelodia, pararMusica, actualizarMusica } from '../core/musica.js';
 import { clavesCanciones, nuevaCancion, borrarImagen, nombreImagen } from '../core/imagenes.js';
+import { cargarEstilos } from './estilos.js';
+
+await cargarEstilos('adultos'); // sus estilos se descargan con la pantalla (no en el arranque)
 
 /** Reto para adultos: una multiplicación con teclado numérico. */
 export function retoAdulto(raiz, { superado, volver }) {
@@ -53,6 +57,7 @@ export function retoAdulto(raiz, { superado, volver }) {
 export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, volver, recargar, irDormir, abrirImagenes, abrirMesa }) {
   const [regs, nivelesAsig, diasCopia, hayImagenes] = await Promise.all([mapa(), todasDificultades(asignaturas.map((x) => x.id)), diasDesdeUltimaCopia(), bd.contar('imagenes').then((n) => n > 0)]);
   const activas = asignaturas.filter(esActiva);
+  const misTrofeos = await leerTrofeos();
   const porId = new Map(asignaturas.map((a) => [a.id, a]));
 
   const textoItem = (asigId, itemId) => {
@@ -72,7 +77,7 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
   function filaProgreso(a) {
     const r = resumenAsignatura(a, regs);
     return el('div.fila-progreso',
-      el('div.fila-titulo', {}, el('span', {}, a.titulo), el('b', {}, `${r.porcentaje} %`)),
+      el('div.fila-titulo', {}, el('span', {}, a.titulo, ' ', ...trofeosDe(misTrofeos, a.id).filter((t) => t.ganado).map((t) => el('span.trofeo-familia', { title: TROFEOS[t.tipo].nombre }, TROFEOS[t.tipo].icono))), el('b', {}, `${r.porcentaje} %`)),
       el('div.barra-progreso', {}, el('span', { style: { width: `${r.porcentaje}%`, background: a.color } })),
       el('small', {}, `${r.dominados} de ${r.total} dominados · ${r.vistos} vistos` +
         (r.acierto != null ? ` · ${r.acierto} % a la primera` : '') +

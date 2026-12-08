@@ -118,6 +118,22 @@ progreso por asignatura y su dificultad actual; lo que más le cuesta (y con qu�
 (curso, sonidos, **voz en español**: la mejor se elige sola, pero puedes escoger otra); la lista de frases;
 y la copia de seguridad (exportar, importar y borrar), con **aviso** si hace más de un mes que no la haces.
 
+## Música de ambiente
+
+Melodías suaves **compuestas para la app** y tocadas con Web Audio (`core/musica.js`), como los efectos: sin archivos, sin derechos de autor
+y sin conexión. Suenan solo en la **pantalla de inicio** (y al crear el personaje), el **mapa**, el **taller** y **«Jugamos en familia»**;
+**nunca mientras aprende** (preguntas, juegos de las asignaturas, álbum, Familia). Bajan solas al 30 % cuando habla la voz, se callan si la app
+pasa a segundo plano y se apagan despacio al acabarse el tiempo del día.
+
+En **Familia → 🎵 Música**: apagarla, su volumen (aparte del de la voz y los efectos), qué melodía va en cada sitio (o «Sin música») y botones
+para escuchar cada una. Melodías: 🎁 Caja de música (inicio), 🗺️ Paseo por el mapa (mapa), 🎨 Acuarela (taller), 🎉 Fiesta en familia
+(juegos en familia), 🌙 Noche de estrellas y ❄️ Copos de nieve.
+
+Para añadir una melodía: una entrada en `MELODIAS` con `voz` y `bajo` en notas «NOTA/duración en tiempos» (`E5/1 G5/.5 -/1`, `-` es silencio).
+La prueba comprueba que la voz y el bajo duran lo mismo, que una vuelta dura de 15 a 60 s y que las notas están en un registro suave.
+La pantalla decide la zona (`ZONAS`, por las clases de `.pantalla`): una pantalla nueva del taller o de la mesa necesita su clase en `ZONAS`.
+Al abrir la app, Chrome solo deja sonar la música antes del primer toque si la app está **instalada** en la tablet; si no, empieza al tocar.
+
 ## Temas de temporada
 La app cambia sola de apariencia según la época (`core/temporadas.js` decide cuál toca; `ui/temas.js` y `ui/sprites.js` lo dibujan):
 vuelta al cole (septiembre), otoño (octubre y noviembre), **Halloween** (24 oct. – 1 nov.), **Navidad** (1 dic. – 6 ene.), invierno
@@ -345,6 +361,7 @@ core/                     Lógica sin interfaz
   geometria.js            Seguir trazos, remuestrear caminos (para trazar y unir puntos)
   audio.js                Grabaciones /audio/<id>.mp3 o voz del navegador
   sonidos.js              Efectos sintetizados con Web Audio (sin archivos)
+  musica.js               Música de ambiente compuesta (Web Audio): melodías, zonas y volumen bajo la voz
   (ui/efectos.js          Confeti, lluvia de estrellas, destellos: solo transform/opacity y se limpian solos)
   ajustes.js, copia.js, frases.js, contenido.js
 ui/                       Pantallas: inicio (mapa), sesión, álbum, taller, avatar/tienda, familia, mis imágenes
@@ -715,3 +732,4 @@ Siguiente paso posible (sin aprobar): escenario completo sin camino.
 - **Rendimiento**: álbum, avatar, crear personaje y dormir se descargan al abrirse; las fotos que sube la familia ya se reducen a 512×512 (WebP/JPEG) al subirlas.
 - **Peso al arrancar (medido)**: 617 KB en 82 archivos (396 KB de JS minificado). Álbum, avatar, crear personaje y dormir suman solo 11,7 KB; lo que más pesa es `styles/app.css` (85 KB), `core/avatar.js` (31 KB) y `trazos.json` (28 KB). Los estilos de los juegos de mesa (`styles/mesa.css`, 24 KB) se descargan al abrir «Jugamos en familia» (`cargarEstilosMesa`).
 - **Notas del modo prueba (86ad795d) resueltas**: fichas de «Colorear mis personajes» en rejilla con desplazamiento (antes se pisaban); Adivina quién con preguntas de color de piel, modo **Duelo** (cada uno elige su personaje en secreto y adivina el del siguiente) y preguntas limitadas por jugador (4, 6 u 8 ⭐); puzle con fondo de colores para distinguir las piezas; **Dibuja y adivina eliminado** (no aportaba nada en la tablet; se pinta en el Taller); carrera de laberintos: el 💎 y las fichas ya no tapan el toque (la prueba ahora comprueba con `elementFromPoint`, no con clic forzado).
+- **Música de ambiente** (aprobada, opción 1): melodías propias por zona (inicio, mapa, taller y juegos en familia), nunca mientras aprende; se apaga o se elige por zona en Familia → 🎵 Música.

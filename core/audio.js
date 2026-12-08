@@ -5,6 +5,7 @@
 // En local, sin ese índice, se prueba a descargar el archivo y se recuerda si falta.
 import { ajustes } from './ajustes.js';
 import { idAudio } from './frases.js';
+import { atenuarMusica } from './musica.js';
 
 let indice = null; // Set de ids disponibles, o null si no hay índice
 const urls = new Map(); // id -> objectURL ya descargado
@@ -55,6 +56,7 @@ export function callar() {
     reproductor = null;
   }
   if ('speechSynthesis' in self) speechSynthesis.cancel();
+  atenuarMusica(false);
 }
 
 /**
@@ -67,8 +69,9 @@ export async function decir(texto, { audio, idioma = 'es-ES' } = {}) {
   const miTurno = turno;
   const url = await urlGrabacion(audio || idAudio(texto));
   if (miTurno !== turno) return; // se pidió otra frase mientras tanto
-  if (url) return reproducir(url);
-  return hablar(texto, idioma);
+  atenuarMusica(true); // la música de fondo baja mientras habla
+  await (url ? reproducir(url) : hablar(texto, idioma));
+  if (miTurno === turno) atenuarMusica(false);
 }
 
 function reproducir(url) {

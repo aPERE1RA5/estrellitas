@@ -86,7 +86,8 @@ core/                            lógica sin interfaz: db, progreso, repaso, pla
                                  dificultad (opciones adaptativas), tiempo (límite diario),
                                  modo-prueba (datos aparte, notas y herramientas para el adulto), numeros
                                  (nombres de los números y de las letras), geometria (seguir trazos),
-                                 coleccion (pegatinas del álbum), emoji (códigos de emoji), mesa (juegos en familia: lógica pura)
+                                 coleccion (pegatinas del álbum), emoji (códigos de emoji), mesa (juegos en familia: lógica pura),
+                                 musica (música de ambiente compuesta, por zonas)
 ui/mesa/                         Jugamos en familia: index (menú), comun (jugadores, fichas, turnos, dado, final), un archivo por juego
 ui/                              pantallas: inicio (= mapa de aventura), album, taller, pintar, colorear + laminas,
                                  bloques, ilustraciones, mascota, fondos (fondos temáticos por asignatura), temas + sprites (temas de temporada y sus dibujos), sesion, avatar, crear-avatar, familia, imagenes, recortar, dormir, prueba, visual, dom,
@@ -296,6 +297,12 @@ de 1-2 caracteres cuando están todos los necesarios; si no, se ve el texto. No 
 ## Ilustraciones (sustituyen a los emojis)
 Los emojis del contenido se dibujan como SVG de `imagenes/emoji/` (`ui/ilustraciones.js`, automático). Si añades un emoji nuevo,
 ejecuta `tools/generar-ilustraciones.mjs` (ver README). En SVG de juegos usa `svgEmoji()`. Mascota: `ui/mascota.js` (`crearMascota`, `alegrar`).
+
+## Música de ambiente (aprobada por la familia: opción 1, melodías propias)
+`core/musica.js`: melodías compuestas para la app y tocadas con Web Audio (nada de archivos ni música con derechos en el repositorio).
+Solo en inicio, mapa, taller y Jugamos en familia (`ZONAS`, por la clase de la pantalla, la vigila `vigilarMusica` en `app.js`); **nunca mientras
+aprende**. Baja sola cuando habla `decir()` y se apaga despacio al dormir. Familia → 🎵 Música: apagar, volumen y melodía por zona
+(ajustes `musica`, `volumenMusica`, `musicaZonas`). Una pantalla nueva del taller o de la mesa: añade su clase a `ZONAS`.
 
 ## Animaciones (`ui/efectos.js` y `styles/app.css`)
 

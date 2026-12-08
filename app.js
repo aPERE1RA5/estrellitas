@@ -7,6 +7,7 @@ import { cargarAjustes, ajustes } from './core/ajustes.js';
 import { cargarTodas, cargarCursos, cargarComun, esActiva } from './core/contenido.js';
 import { iniciarAudio, decir, callar } from './core/audio.js';
 import { desbloquearSonido, sonar } from './core/sonidos.js';
+import { vigilarMusica } from './core/musica.js';
 import { mapa, resumenAsignatura } from './core/progreso.js';
 import { dominado } from './core/repaso.js';
 import { premiarSesion } from './core/coleccion.js';
@@ -49,6 +50,7 @@ async function arrancar() {
   aplicarTema(); // otra vez: ya están cargadas las imágenes propias de los temas (si las hay)
   jugables = asignaturas.filter((a) => esActiva(a) && juegosDe(a).length);
   iniciarAudio();
+  vigilarMusica(raiz); // música de ambiente según la pantalla (inicio, mapa, taller y juegos en familia)
   pantallaBienvenida();
 }
 

@@ -17,6 +17,7 @@ import { enPrueba } from '../core/modo-prueba.js';
 import { TEMAS, IDS_TEMAS, TEMAS_OPCIONALES, temaActual } from '../core/temporadas.js';
 import { aplicarTema } from './temas.js';
 import { aplicarFondo } from './fondos.js';
+import { ZONAS, MELODIAS, MUSICA_POR_DEFECTO, probarMelodia, pararMusica, actualizarMusica } from '../core/musica.js';
 
 /** Reto para adultos: una multiplicación con teclado numérico. */
 export function retoAdulto(raiz, { superado, volver }) {
@@ -178,6 +179,39 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
     textoTema,
     el('p.ayuda', {}, 'Para poner vuestras propias imágenes en los temas (decorados, lo que cae y el personaje de visita): Mis imágenes → 🎄 Temas de temporada.'));
 
+  // --- Música de ambiente (compuesta para la app; nunca suena mientras aprende)
+  const zonasMusica = { ...MUSICA_POR_DEFECTO, ...(aj.musicaZonas || {}) };
+  const selectorZona = (zona) => el('label.ajuste.zona-musica', {}, `${ZONAS[zona].nombre} `,
+    el('select', {
+      'data-zona': zona,
+      onchange: async (e) => {
+        await guardarAjustes({ musicaZonas: { ...(ajustes().musicaZonas || {}), [zona]: e.target.value } });
+        pararMusica(0.3);
+      },
+    },
+    ...Object.entries(MELODIAS).map(([id, m]) => el('option', { value: id, selected: zonasMusica[zona] === id }, `${m.icono} ${m.nombre}`)),
+    el('option', { value: 'ninguna', selected: zonasMusica[zona] === 'ninguna' }, '🔇 Sin música')));
+  const botonesEscuchar = Object.entries(MELODIAS).map(([id, m]) => {
+    const b = boton(`▶️ ${m.icono} ${m.nombre}`, () => {
+      const suena = probarMelodia(id);
+      botonesEscuchar.forEach((x) => x.classList.remove('sonando'));
+      b.classList.toggle('sonando', suena);
+    }, { clase: 'normal escuchar-melodia', etiqueta: `Escuchar ${m.nombre}` });
+    b.dataset.melodia = id;
+    return b;
+  });
+  const musicaUI = el('section.tarjeta.ajustes-musica',
+    el('h2', {}, '🎵 Música'),
+    el('p.ayuda', {}, 'Melodías suaves compuestas para la app (sin derechos de autor ni descargas). Suenan solo en la pantalla de inicio, el mapa, '
+      + 'el taller y «Jugamos en familia»; nunca mientras aprende. Bajan solas cuando habla la voz y se apagan despacio al acabarse el tiempo del día.'),
+    casilla('musica', 'Música de ambiente', () => actualizarMusica()),
+    el('label.ajuste', {}, 'Volumen de la música',
+      el('input', { type: 'range', min: 0.1, max: 1, step: 0.1, value: aj.volumenMusica ?? 0.5, onchange: async (e) => { await guardarAjustes({ volumenMusica: Number(e.target.value) }); actualizarMusica(); } })),
+    el('h3', {}, 'Qué suena en cada sitio'),
+    ...Object.keys(ZONAS).map(selectorZona),
+    el('h3', {}, 'Escuchar las melodías (otra vez para parar)'),
+    el('div.acciones-familia', botonesEscuchar));
+
   const ajustesUI = el('section.tarjeta',
     el('h2', {}, 'Ajustes'),
     el('label.ajuste', {}, 'Curso ', selectorCurso),
@@ -267,7 +301,7 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
   const mesa = el('section.tarjeta',
     el('h2', {}, '🎲 Jugamos en familia'),
     el('p.ayuda', {}, 'Juegos de mesa para jugar con ella (de 2 a 4, o contra la tablet): escaleras y toboganes, memoria, tres en raya, '
-      + 'cuatro en línea, dominó, bingo, adivina quién, dibuja y adivina, carrera de laberintos y puzle. No cuentan en el tiempo diario '
+      + 'cuatro en línea, dominó, bingo, adivina quién, carrera de laberintos y puzle. No cuentan en el tiempo diario '
       + 'y se pueden abrir desde aquí aunque se haya acabado el tiempo de hoy.'),
     boton('Jugar en familia', abrirMesa, { clase: 'normal verde abrir-mesa' }));
 
@@ -288,6 +322,6 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
 
   raiz.replaceChildren(el('div.pantalla.familia',
     el('header.barra', boton('🏠', volver, { clase: 'redondo', etiqueta: 'Inicio' }), el('h1', {}, 'Familia')),
-    el('main.familia-cuerpo', enPrueba() ? prueba : null, avisoCopia, imagenes, mesa, tiempo, progreso, cuesta, temasUI, ajustesUI, detalles, copia,
+    el('main.familia-cuerpo', enPrueba() ? prueba : null, avisoCopia, imagenes, mesa, tiempo, progreso, cuesta, temasUI, musicaUI, ajustesUI, detalles, copia,
       enPrueba() ? null : prueba, creditos, pendientes)));
 }

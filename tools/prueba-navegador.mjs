@@ -169,6 +169,44 @@ await paso('bloqueos apagados para recorrer todas las asignaturas', async () => 
 const asignaturas = await p.$$eval('.baldosa:not(.repaso)', (bs) => bs.map((b) => b.getAttribute('aria-label')));
 await paso(`hay asignaturas en el inicio (${asignaturas.join(', ')})`, async () => comprobar(asignaturas.length > 0, 'ninguna'));
 
+await paso('música de ambiente: suena en el mapa, el taller y en familia, nunca al aprender, y se elige en Familia', async () => {
+  const suena = (id) => p.waitForFunction((x) => (document.documentElement.dataset.musica || '') === x, id, { timeout: 4000 })
+    .catch(async () => { throw new Error(`debería sonar «${id || 'nada'}» y suena «${await p.evaluate(() => document.documentElement.dataset.musica || 'nada')}»`); });
+  await suena('paseo');
+  await p.click('[aria-label="Taller de pintar y construir"]');
+  await suena('acuarela');
+  await p.click('[aria-label="Inicio"]');
+  await suena('paseo');
+  await p.click('[aria-label="Jugamos en familia"]');
+  await suena('fiesta');
+  await p.click('[aria-label="Inicio"]');
+  await p.click(`[aria-label="${asignaturas[0]}"]`);
+  await p.waitForSelector('.elegir-juego');
+  await suena(''); // mientras aprende, sin música
+  await p.click('[aria-label="Inicio"]');
+  await suena('paseo');
+  await entrarFamilia();
+  await suena('');
+  comprobar((await p.$$('.zona-musica select')).length === 4, 'faltan las 4 zonas en Familia');
+  await p.click('[data-melodia="copos"]');
+  await suena('copos');
+  await p.click('[data-melodia="copos"]'); // otra vez: para
+  await suena('');
+  await p.selectOption('[data-zona="mapa"]', 'estrellas');
+  await p.selectOption('[data-zona="taller"]', 'ninguna');
+  await p.click('[aria-label="Inicio"]');
+  await suena('estrellas');
+  await p.click('[aria-label="Taller de pintar y construir"]');
+  await suena('');
+  await p.click('[aria-label="Inicio"]');
+  await entrarFamilia();
+  await p.getByLabel('Música de ambiente', { exact: true }).setChecked(false);
+  await p.click('[aria-label="Inicio"]');
+  await suena('');
+  // Se deja apagada para el resto de la prueba (y se comprueba que el ajuste se guarda).
+  comprobar((await p.evaluate(async () => (await import('./core/ajustes.js')).ajustes().musica)) === false, 'no se guarda «sin música»');
+});
+
 // Lo que aparece al empezar cualquiera de los juegos (para comprobar que arrancan sin tener que jugarlos).
 const RAIZ_JUEGO = '.opcion, .juego-contar, .tablero, .juego-trazar, .juego-laberinto, .juego-puntos, .juego-clasificar, .juego-palabras, .juego-fabrica, .juego-globos, .juego-colorear, .juego-construir, .juego-serie, .juego-sombras, .juego-ruta, .juego-calcular, .juego-silabas, .juego-lugar, .juego-escenas, .juego-ordenar, .juego-intruso, .menu-memoria';
 

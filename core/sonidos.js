@@ -65,3 +65,13 @@ export function sonar(nombre) {
     console.warn('Sonido', nombre, e);
   }
 }
+
+/** Efectos que se pueden oír uno a uno en Familia → Sonido y voz (nombre en la app → su clave). */
+export const NOMBRES_EFECTOS = { toque: 'Toque', acierto: 'Acierto', casi: 'Casi', estrella: 'Estrella', fin: 'Fin de sesión', compra: 'Compra', pop: 'Pop' };
+
+/** Suena un efecto aunque «Efectos de sonido» esté apagado (para probarlo desde Familia). */
+export function probarEfecto(nombre) {
+  const c = contexto();
+  if (!c || !EFECTOS[nombre]) return;
+  try { EFECTOS[nombre](c); } catch (e) { console.warn('Sonido', nombre, e); }
+}

@@ -220,6 +220,19 @@ await paso('música de ambiente: mapa según la temporada, taller y familia, nun
   await suena('copos');
   await p.click('[data-melodia="copos"]'); // otra vez: para
   await suena('');
+  // Nota del modo prueba: cada efecto se puede oír uno a uno (aunque los efectos estén apagados).
+  const efectos = await p.$$('[aria-label^="Escuchar el efecto"]');
+  comprobar(efectos.length === 7, `faltan botones de efectos: ${efectos.length}`);
+  const sonaron = await p.evaluate(async () => {
+    const { contexto } = await import('./core/sonidos.js');
+    const c = contexto();
+    let osciladores = 0;
+    const crear = c.createOscillator.bind(c);
+    c.createOscillator = () => { osciladores++; return crear(); };
+    for (const b of document.querySelectorAll('[aria-label^="Escuchar el efecto"]')) b.click();
+    return osciladores;
+  });
+  comprobar(sonaron >= 7, `cada botón de efecto debe sonar: ${sonaron} notas`);
   // Una canción propia (un archivo de sonido corto hecho aquí): se guarda en la tablet y se elige para el taller.
   const muestras = 8000;
   const wav = Buffer.alloc(44 + muestras * 2);
@@ -2160,6 +2173,43 @@ await paso('números grandes con marcos de diez', async () => {
     return [v.querySelectorAll('.marco-diez').length, v.querySelectorAll('.marco-diez > span:not(.hueco-vacio)').length];
   });
   comprobar(marcos[0] === 2 && marcos[1] === 14, `marcos ${marcos}`);
+});
+
+await paso('imágenes propias del tema (lo que cae, decorados, personaje de visita): en el mapa, del tamaño de su hueco y sin cortarse', async () => {
+  // Nota del modo prueba (versión 76c84342): sin entrar antes en Familia, salían a su tamaño real (copos enormes y personaje cortado).
+  await p.evaluate(async () => {
+    const { temaActual } = await import('./core/temporadas.js');
+    const im = await import('./core/imagenes.js');
+    const blob = await (await fetch('icons/icono-512.png')).blob();
+    for (const hueco of ['ambiente', 'visita', 'deco-0']) await im.guardarImagen(im.claveTema(temaActual(), hueco), blob);
+  });
+  await p.emulateMedia({ reducedMotion: 'no-preference' }); // lo que cae solo se ve con animaciones
+  await p.goto(`${URL_APP}?sw`);
+  await p.click('.empezar');
+  await p.waitForSelector('.inicio .visita-tema .img-tema');
+  await p.waitForTimeout(300);
+  const medidas = await p.evaluate(() => {
+    const grande = (sel) => [...document.querySelectorAll(sel)].map((img) => {
+      const r = img.getBoundingClientRect();
+      const h = img.parentElement.getBoundingClientRect();
+      return Math.round(Math.max(r.width - h.width, r.height - h.height));
+    });
+    const v = document.querySelector('.visita-tema').getBoundingClientRect();
+    return { ambiente: grande('#ambiente .img-tema'), visita: grande('.visita-tema .img-tema'), deco: grande('.decorado:not(.visita-tema) .img-tema'),
+      visitaDentro: v.bottom <= innerHeight + 1 && v.right <= innerWidth + 1 };
+  });
+  await p.emulateMedia({ reducedMotion: 'reduce' });
+  await p.evaluate(async () => {
+    const { temaActual } = await import('./core/temporadas.js');
+    const im = await import('./core/imagenes.js');
+    for (const hueco of ['ambiente', 'visita', 'deco-0']) await im.borrarImagen(im.claveTema(temaActual(), hueco));
+  });
+  comprobar(medidas.ambiente.length > 0 && [...medidas.ambiente, ...medidas.visita, ...medidas.deco].every((d) => d <= 1),
+    `cada imagen debe caber en su hueco: ${JSON.stringify(medidas)}`);
+  comprobar(medidas.visitaDentro, 'el personaje de visita debe verse entero');
+  await p.goto(`${URL_APP}?sw`);
+  await p.click('.empezar');
+  await p.waitForSelector('.inicio');
 });
 
 await paso('ilustraciones y mascota: los emojis se dibujan con imágenes y Estrellita aparece', async () => {

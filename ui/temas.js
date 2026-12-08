@@ -76,7 +76,7 @@ export function decoradosDelMapa() {
 export function visitaDelMapa() {
   const id = temaActual();
   const url = id && urlTema(id, 'visita');
-  return url ? { html: imagenHtml(url), x: 73, y: 94, s: 1.0 } : null;
+  return url ? { html: imagenHtml(url), x: 87, y: 99, s: 0.65 } : null;
 }
 
 // ---------- Capa de fondo (patrón de dibujos pequeños, repetido) ----------

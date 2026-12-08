@@ -53,8 +53,6 @@ div.hueco { border-radius: var(--radio); box-shadow: var(--sombra); }
 .boton.activo { background: var(--amarillo); }
 
 /* Imágenes propias de la familia para los temas */
-.img-tema { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; filter: drop-shadow(0 4px 0 rgba(61, 53, 87, 0.12)); }
-.visita-tema { z-index: 1; }
 .rejilla-tema { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 12px; margin: 10px 0; }
 .hueco-tema { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .hueco-tema .hueco { width: 100px; height: 100px; padding: 8px; }

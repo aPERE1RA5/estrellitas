@@ -183,5 +183,17 @@
   "aprendeTocaVocal": "Toca cada letra de abajo para juntarla.",
   "aprendeEscuchaTrozos": "Las palabras tienen trozos. Escucha.",
   "aprendeTocaTrozos": "Toca cada trozo para decirlo.",
-  "aprendePalabraEs": "Juntos: ¡{palabra}!"
+  "aprendePalabraEs": "Juntos: ¡{palabra}!",
+  "aprendeEsteColor": "Este es el color {color}.",
+  "aprendeEsDeColor": "{palabra} es de color {color}.",
+  "aprendeTocaColor": "Toca las cosas de color {color}.",
+  "aprendeEstaForma": "Esto es {forma}.",
+  "aprendeEsaForma": "Eso es {forma}.",
+  "aprendeMismaForma": "Puede ser de cualquier color: sigue siendo {forma}.",
+  "aprendeTocaForma": "Toca {forma}.",
+  "aprendeSerieMira": "Mira cómo se repite. ¿Qué viene después?",
+  "aprendeSerieSigue": "¡Este es el que sigue!",
+  "aprendeSerieTu": "Toca el dibujo que viene después.",
+  "aprendeSerieCasi": "Casi. Mira cómo se repite.",
+  "aprendeIntrusoTu": "Toca el que no es como los demás."
 }

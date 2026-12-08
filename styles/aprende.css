@@ -97,6 +97,20 @@
 .trozos-aprende.junta .trozo-aprende:last-child { padding-right: 26px; }
 .trozos-aprende.junta { border-radius: 26px; overflow: hidden; box-shadow: 0 0 0 8px rgba(255, 201, 40, 0.85), var(--sombra); }
 
+/* Colores, formas, series y «¿cuál sobra?» */
+.muestra-aprende { flex: none; width: clamp(120px, 22vmin, 210px); height: clamp(120px, 22vmin, 210px); display: flex; align-items: center; justify-content: center; font-size: clamp(100px, 18vmin, 180px); background: #fff; border-radius: 36px; box-shadow: 0 0 0 8px var(--color, #90caf9), var(--sombra); }
+.muestra-aprende .visual { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+.muestra-aprende .v-color { width: 78%; height: 78%; }
+.tarjeta-aprende .v-forma, .tarjeta-aprende .v-color { width: 100%; height: 100%; display: block; }
+.tarjeta-aprende.sobra-aprende { box-shadow: 0 0 0 7px rgba(255, 201, 40, 0.95), var(--sombra); animation: latido 1.3s ease-in-out infinite; }
+.serie-aprende { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(8px, 1.6vmin, 16px); max-width: min(100%, 980px); }
+.celda-serie { --tam: clamp(54px, 9vmin, 92px); width: calc(var(--tam) + 14px); height: calc(var(--tam) + 14px); display: flex; align-items: center; justify-content: center; background: rgba(255, 255, 255, 0.94); border-radius: 22px; box-shadow: var(--sombra); transition: scale 0.25s ease; }
+.celda-serie.cuenta { scale: 1.2; box-shadow: 0 0 0 6px rgba(255, 201, 40, 0.9), var(--sombra); }
+.celda-serie.hueco-serie { background: rgba(255, 255, 255, 0.4); box-shadow: none; border: 5px dashed rgba(61, 53, 87, 0.3); }
+.celda-serie.pista { border-color: #ffc928; }
+.opciones-serie { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(14px, 3vmin, 28px); min-height: 110px; }
+.opcion-serie { width: clamp(88px, 14vmin, 130px); height: clamp(88px, 14vmin, 130px); font-size: clamp(56px, 9vmin, 90px); background: #fff; border-radius: 28px; }
+
 @media (prefers-reduced-motion: reduce) { .igualdad-aprende span { animation-delay: 0s; } }
 
 /* Final */

@@ -161,7 +161,11 @@ restar es quitar (el conejito se come unos) y ¿dónde hay más? (dos filas que 
 («abeja, árbol, avión: todas empiezan por la a»); después ella toca los dibujos que empiezan por esa letra (si toca uno de otra letra, Estrellita
 le dice «elefante empieza por la e» y se aparta, sin rojo); **Sílabas** (M, P, L, S, T, N): la consonante se queda y cada vocal viene a su lado
 («ma», «me»… con un dibujo que empieza así; la consonante no se nombra, solo la sílaba): dos las junta la app y luego ella toca cada vocal;
-**Primeras palabras**: la palabra en trozos («ga… to… juntos: ¡gato!»), de dos y de tres trozos; ella toca cada trozo.
+**Primeras palabras**: la palabra en trozos («ga… to… juntos: ¡gato!»), de dos y de tres trozos; ella toca cada trozo;
+**Formas y colores**: cuatro colores (rojo, amarillo, azul, verde: «la fresa es de color rojo», y ella toca las cosas de ese color; las de otro
+color se apartan diciendo de cuál son) y tres formas (círculo, cuadrado, triángulo: «esto es el círculo», el mismo en varios colores, y ella
+toca esa forma entre otras); **Lógica**: series («¿qué viene después?»: las luces recorren la fila y el dibujo que sigue aparece en el hueco; ella
+toca el que sigue y, si toca el otro, se repite la fila) y «¿cuál sobra?» (tres de una familia y uno que no; ella toca el que sobra).
 
 En **Familia → Progreso**, debajo de cada asignatura con lecciones: cuántas ha visto y cuántas veces cada una (✨ = aún no).
 
@@ -637,7 +641,13 @@ puede poner su propio dibujo desde la tablet. La clave del hueco sale de la pala
     // silabas: los ítems con esa "consonante" (y su "vocal"); el primer ejemplo de cada sílaba es su dibujo.
     { "id": "con-m", "icono": { "tipo": "texto", "valor": "MA" }, "decir": "Cuando las letras se juntan…", "tipo": "silabas", "consonante": "M", "juego": "fabrica" },
     // palabra: ids de ítems con "silabas" (al menos 2 palabras: la primera la hace la app).
-    { "id": "trozos", "icono": { "tipo": "emoji", "valor": "🐱" }, "decir": "Las palabras tienen trozos…", "tipo": "palabra", "palabras": ["gato", "luna", "mano"], "juego": "silabas" }
+    { "id": "trozos", "icono": { "tipo": "emoji", "valor": "🐱" }, "decir": "Las palabras tienen trozos…", "tipo": "palabra", "palabras": ["gato", "luna", "mano"], "juego": "silabas" },
+    // color / forma (formas-colores): ids de ítems con "color" o "forma"; "con" = los otros que se mezclan en «ahora tú».
+    { "id": "color-rojo", "icono": { "tipo": "color", "valor": "#e53935" }, "decir": "Vamos a conocer el color rojo.", "tipo": "color", "color": "rojo", "con": ["amarillo", "azul"], "juego": "clasificar" },
+    { "id": "forma-circulo", "icono": { "tipo": "forma", "valor": "circulo", "color": "#ba68c8" }, "decir": "Vamos a conocer el círculo.", "tipo": "forma", "forma": "circulo", "con": ["cuadrado", "triangulo"], "juego": "elegir" },
+    // serie / intruso (lógica): patrones de letras A B C (dibujos de "serie.conjuntos") y ids de "intruso.grupos". El primero lo hace la app.
+    { "id": "series-1", "icono": { "tipo": "texto", "valor": "AB" }, "decir": "Algunas cosas se repiten siempre igual.", "tipo": "serie", "series": ["AB", "AAB", "ABB"], "juego": "serie" },
+    { "id": "que-sobra-1", "icono": { "tipo": "emoji", "valor": "🐶" }, "decir": "A veces uno no es como los demás.", "tipo": "intruso", "grupos": ["animales", "frutas", "vehiculos"], "juego": "intruso" }
   ]
 }
 ```
@@ -711,7 +721,9 @@ licencia MIT; ver `LICENCIAS.md`, que también se muestra en Familia). Si falta 
       (esperando las fotos de cómo las trazan en clase).
 - [x] **Minilecciones «Aprende»** de números (1-5, 6-10, 11-20) y de sumas y restas (juntar, quitar, ¿dónde hay más?).
 - [x] Minilecciones de **vocales, letras (M P L S T N), sílabas y palabras en trozos**; franja «Aprende» con sus lecciones; lecciones vistas en Familia.
-- [ ] Minilecciones de **formas y colores**, lógica y el resto de letras (cuando la familia lo apruebe; las letras, en el orden de su clase).
+- [x] Minilecciones de **formas y colores** y de **lógica** (series y «¿cuál sobra?»).
+- [ ] Minilecciones de **nociones espaciales**, **cuerpo y emociones** y el resto de letras (las letras, en el orden de su clase).
+- [x] Contraste: sobre los colores claros de asignatura (amarillo, naranja, azul claro…) el texto de las baldosas es oscuro (`esClaro` en `ui/dom.js`).
 - [ ] **Voz natural en español con Piper** (pedida por la familia): generar en un ordenador los mp3 de las ~2.240 frases con la voz libre
       `es_ES-davefx-medium` (CC0) siguiendo `docs/VOCES-PIPER.md` (`node tools/generar-voces.mjs`) y subirlos a `audio/`. La app ya los usa sola
       cuando existen (si falta uno, voz del navegador). Pendiente: que la familia lo genere en su ordenador o lo apruebe para generarlo en la sesión
@@ -741,7 +753,7 @@ licencia MIT; ver `LICENCIAS.md`, que también se muestra en Familia). Si falta 
       sin perder lo infantil: nada que leer, botones de 64 px, colores alegres.
 - [ ] Mapa: «escenario completo» (falta la idea de la familia).
 
-Hecho recientemente: **minilecciones de vocales, letras, sílabas y palabras**, franja «Aprende» y lecciones vistas en Familia; antes: **minilecciones «Aprende»** (números y primeras sumas, con «mira» y «ahora tú»); antes: **trofeos al ganar una asignatura entera** (🏅 y 🏆, con su página del álbum) y **estilos divididos** (app.css de 88 a 58 KB al arrancar); antes: **Jugamos en familia** (10 juegos de mesa para 1-4 jugadores, personas o la tablet) y **Mis imágenes por
+Hecho recientemente: **minilecciones de formas y colores, series y «¿cuál sobra?»** y texto oscuro sobre los colores claros; antes: **minilecciones de vocales, letras, sílabas y palabras**, franja «Aprende» y lecciones vistas en Familia; antes: **minilecciones «Aprende»** (números y primeras sumas, con «mira» y «ahora tú»); antes: **trofeos al ganar una asignatura entera** (🏅 y 🏆, con su página del álbum) y **estilos divididos** (app.css de 88 a 58 KB al arrancar); antes: **Jugamos en familia** (10 juegos de mesa para 1-4 jugadores, personas o la tablet) y **Mis imágenes por
 apartados** (personajes, fotos de la familia con nombre, dibujos, temas, cuadros); antes: **mapa de aventura**, **álbum de pegatinas**, **taller** (pintar, colorear, construir),
 juegos **colorear** y **construir**, **fotos propias para toda la app** (también varias a la vez por su nombre),
 ilustraciones con relieve en lugar de emojis y la mascota Estrellita; antes: **cinco juegos nuevos** (globos, clasificar, trazar con S Pen, laberintos y unir puntos, palabras) y

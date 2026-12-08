@@ -78,6 +78,42 @@
     "meta": "🏰",
     "obstaculo": "🌳"
   },
+  "aprende": {
+    "lecciones": [
+      {
+        "id": "series-1",
+        "icono": { "tipo": "texto", "valor": "AB" },
+        "decir": "Algunas cosas se repiten siempre igual. ¡Mira!",
+        "tipo": "serie",
+        "series": ["AB", "AAB", "ABB"],
+        "juego": "serie"
+      },
+      {
+        "id": "series-2",
+        "icono": { "tipo": "texto", "valor": "ABC" },
+        "decir": "Hay series más largas. ¡Mira cómo se repiten!",
+        "tipo": "serie",
+        "series": ["ABC", "AABB", "ABAC"],
+        "juego": "serie"
+      },
+      {
+        "id": "que-sobra-1",
+        "icono": { "tipo": "emoji", "valor": "🐶" },
+        "decir": "A veces uno no es como los demás. ¿Cuál sobra?",
+        "tipo": "intruso",
+        "grupos": ["animales", "frutas", "vehiculos"],
+        "juego": "intruso"
+      },
+      {
+        "id": "que-sobra-2",
+        "icono": { "tipo": "emoji", "valor": "👑" },
+        "decir": "Seguimos buscando el que sobra.",
+        "tipo": "intruso",
+        "grupos": ["princesas", "ropa", "cocina"],
+        "juego": "intruso"
+      }
+    ]
+  },
   "items": [
     {
       "id": "serie-ab",

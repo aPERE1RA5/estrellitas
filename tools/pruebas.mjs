@@ -855,6 +855,26 @@ await prueba('aprende: minilecciones con «mira» y «ahora tú», frases y conf
   assert.ok(frasesLeccion(trozos, comun, palabras).includes('Juntos: ¡tomate!'));
   assert.equal(erroresLecciones({ items: palabras.items, juegos: [], aprende: { lecciones: [{ ...trozos, palabras: ['gato'] }] } }).length, 1, 'una sola palabra');
   for (const id of ['vocales', 'letras', 'silabas-lectura', 'palabras']) assert.ok(leccionesDe(asignaturas.find((a) => a.id === id)).length >= 3, `${id}: lecciones`);
+  // Formas y colores, series y «¿cuál sobra?».
+  const fc = asignaturas.find((a) => a.id === 'formas-colores');
+  const [mc, tc] = escenasLeccion({ tipo: 'color', color: 'rojo', con: ['amarillo', 'azul'] }, fc);
+  assert.deepEqual([mc.modo, mc.ejemplos.length, tc.modo, tc.otros.length, tc.color], ['mira', 2, 'tu', 2, '#e53935']);
+  assert.ok(frasesLeccion({ id: 'c', tipo: 'color', color: 'rojo', decir: 'x', icono: { tipo: 'color', valor: '#f00' } }, comun, fc).includes('La fresa es de color rojo.'));
+  const [mf, tf] = escenasLeccion({ tipo: 'forma', forma: 'circulo' }, fc);
+  assert.deepEqual([mf.modo, tf.modo, tf.otras.length, tf.decir], ['mira', 'tu', 2, 'el círculo'], 'sin «con», toma las dos formas siguientes');
+  assert.equal(erroresLecciones({ items: fc.items, juegos: [], aprende: { lecciones: [{ id: 'x', tipo: 'color', color: 'circulo', decir: 'x', icono: { tipo: 'texto', valor: 'x' } }] } }).length >= 1, true, 'un color que no es color');
+  const lg = asignaturas.find((a) => a.id === 'logica');
+  const ser = escenasLeccion({ tipo: 'serie', series: ['AB', 'AAB'] }, lg);
+  assert.deepEqual(ser.map((e) => [e.modo, e.patron]), [['mira', 'AB'], ['tu', 'AAB']]);
+  const { serieDe, letrasDe } = await import('../core/lecciones.js');
+  assert.deepEqual(serieDe('AAB'), ['A', 'A', 'B', 'A', 'A', 'B', 'A']);
+  assert.deepEqual(letrasDe('ABAC'), ['A', 'B', 'C']);
+  assert.equal(erroresLecciones({ ...lg, aprende: { lecciones: [{ id: 'x', tipo: 'serie', series: ['AA', 'AB'], decir: 'x', icono: { tipo: 'texto', valor: 'x' } }] } }).length, 1, 'serie con una sola letra');
+  const sob = escenasLeccion({ tipo: 'intruso', grupos: ['frutas', 'animales'] }, lg);
+  assert.deepEqual(sob.map((e) => [e.modo, e.grupo.id]), [['mira', 'frutas'], ['tu', 'animales']]);
+  assert.ok(frasesLeccion({ id: 'i', tipo: 'intruso', grupos: ['frutas', 'animales'], decir: 'x', icono: { tipo: 'texto', valor: 'x' } }, comun, lg).includes('Todos son frutas.'));
+  assert.equal(erroresLecciones({ ...lg, aprende: { lecciones: [{ id: 'x', tipo: 'intruso', grupos: ['frutas', 'noexiste'], decir: 'x', icono: { tipo: 'texto', valor: 'x' } }] } }).length, 1, 'grupo que no existe');
+  assert.ok(leccionesDe(fc).length >= 7 && leccionesDe(lg).length >= 4, 'formas, colores y lógica tienen lecciones');
 });
 
 console.log(`\n${ok} pruebas correctas.`);

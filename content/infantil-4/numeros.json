@@ -19,6 +19,68 @@
     "modo": "torre"
   },
   "presentacion": "¡Vamos a jugar con los números!",
+  "aprende": {
+    "objetos": [
+      "🍓",
+      "🧁",
+      "🌸",
+      "🐰",
+      "💎",
+      "🍪"
+    ],
+    "lecciones": [
+      {
+        "id": "del-1-al-5",
+        "icono": {
+          "tipo": "cantidad",
+          "valor": 5,
+          "emoji": "🍓"
+        },
+        "decir": "Vamos a contar con Estrellita. Cada vez que ponemos uno más, el número crece.",
+        "tipo": "contar",
+        "hasta": 5,
+        "practica": [
+          3,
+          5
+        ],
+        "juego": "contar"
+      },
+      {
+        "id": "del-6-al-10",
+        "icono": {
+          "tipo": "cantidad",
+          "valor": 10,
+          "emoji": "🌸"
+        },
+        "decir": "Cinco, como los dedos de una mano. ¡Y seguimos contando!",
+        "tipo": "contar",
+        "base": 5,
+        "hasta": 10,
+        "practica": [
+          7,
+          10
+        ],
+        "juego": "contar"
+      },
+      {
+        "id": "del-11-al-20",
+        "icono": {
+          "tipo": "cantidad",
+          "valor": 20,
+          "emoji": "💎"
+        },
+        "decir": "Cuando tenemos diez, llenamos una caja. Y seguimos contando.",
+        "tipo": "contar",
+        "base": 10,
+        "hasta": 20,
+        "practica": [
+          12,
+          15
+        ],
+        "juego": "contar"
+      }
+    ]
+  },
   "emojisContar": [
     "🍎",
     "⭐",

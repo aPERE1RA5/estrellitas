@@ -13,6 +13,82 @@
     "calcular"
   ],
   "presentacion": "¡Vamos a contar y a calcular!",
+  "aprende": {
+    "lecciones": [
+      {
+        "id": "sumar-es-juntar",
+        "icono": {
+          "tipo": "texto",
+          "valor": "1+1"
+        },
+        "decir": "Sumar es juntar. ¡Mira!",
+        "tipo": "sumar",
+        "ejemplos": [
+          [
+            2,
+            1
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            2
+          ]
+        ],
+        "juego": "calcular"
+      },
+      {
+        "id": "restar-es-quitar",
+        "icono": {
+          "tipo": "texto",
+          "valor": "3-1"
+        },
+        "decir": "Restar es quitar. ¡Mira!",
+        "tipo": "restar",
+        "ejemplos": [
+          [
+            3,
+            1
+          ],
+          [
+            4,
+            2
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        "juego": "calcular"
+      },
+      {
+        "id": "donde-hay-mas",
+        "icono": {
+          "tipo": "emoji",
+          "valor": "🐰"
+        },
+        "decir": "¿Dónde hay más? Hay un truco: ponerlos en parejas.",
+        "tipo": "comparar",
+        "ejemplos": [
+          [
+            4,
+            2
+          ],
+          [
+            3,
+            5
+          ],
+          [
+            5,
+            4
+          ]
+        ],
+        "juego": "calcular"
+      }
+    ]
+  },
   "calcular": {
     "objetos": [
       "🧁",

@@ -22,6 +22,7 @@ import { pantallaInicio, pantallaElegirJuego } from './ui/inicio.js';
 import { ejecutarSesion, pantallaFin } from './ui/sesion.js';
 import { iniciarModoPrueba } from './ui/prueba.js';
 import { destello } from './ui/efectos.js';
+import { cargarEstilos } from './ui/estilos.js';
 import { iniciarIlustraciones } from './ui/ilustraciones.js';
 import { aplicarFondo } from './ui/fondos.js';
 import { aplicarTema, visitaDelMapa } from './ui/temas.js';
@@ -146,6 +147,7 @@ const cargar = {
   mesa: () => import('./ui/mesa/index.js'),
   familia: () => import('./ui/familia.js'),
   imagenes: () => import('./ui/imagenes.js'),
+  aprende: () => import('./ui/aprende.js'),
 };
 const retoAdulto = (...args) => cargar.familia().then((m) => m.retoAdulto(...args));
 
@@ -202,8 +204,20 @@ async function abrirAsignatura(asignatura) {
   await cargarJuegosDe([asignatura]); // solo los juegos de esta asignatura (el resto no se descarga)
   aplicarFondo(asignatura.id); // cada asignatura tiene su fondo (letras, números, formas…)
   const juegos = juegosDe(asignatura);
+  // Minilecciones «Aprende» (si la asignatura tiene): la baldosa late mientras haya alguna sin ver.
+  // (core/lecciones.js se descarga solo para las asignaturas que tienen lecciones: no pesa en el arranque).
+  const aprende = asignatura.aprende?.lecciones?.length
+    ? await import('./core/lecciones.js').then(async ({ leccionesVistas, nuevasDe }) => {
+      const nuevas = nuevasDe(await leccionesVistas(), asignatura);
+      return {
+        nuevas: nuevas.length, total: asignatura.aprende.lecciones.length, abrir: () => irAprende(asignatura),
+        lecciones: asignatura.aprende.lecciones.map((l) => ({ icono: l.icono, nueva: nuevas.includes(l) })),
+      };
+    })
+    : null;
   // Siempre se pasa por aquí: elegir juego y nivel (los niveles altos están bloqueados hasta ganar los anteriores).
   pantallaElegirJuego(raiz, {
+    aprende,
     asignatura,
     juegos,
     comun,
@@ -212,6 +226,25 @@ async function abrirAsignatura(asignatura) {
     elegirNivel: (n) => elegirNivel(asignatura.id, n),
     elegir: (j) => sesionAsignatura(asignatura, j.id),
     volver: irInicio,
+  });
+}
+
+// «Aprende»: explicación animada con voz antes de practicar. Al terminar, ▶️ lleva al juego con el que se practica.
+async function irAprende(asignatura) {
+  if (agotado()) return irInicio();
+  callar();
+  sonar('toque');
+  const [{ pantallaAprende }] = await Promise.all([cargar.aprende(), cargarEstilos('aprende')]);
+  pantallaAprende(raiz, {
+    asignatura,
+    comun,
+    volver: () => abrirAsignatura(asignatura),
+    practicar: async (juegoId) => {
+      if (agotado()) return irInicio();
+      await cargarJuegosDe([asignatura]);
+      const juegos = juegosDe(asignatura);
+      sesionAsignatura(asignatura, (juegos.find((j) => j.id === juegoId) || juegos[0]).id);
+    },
   });
 }
 

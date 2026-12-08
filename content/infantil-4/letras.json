@@ -62,6 +62,64 @@
       }
     ]
   },
+  "aprende": {
+    "lecciones": [
+      {
+        "id": "la-m",
+        "icono": { "tipo": "texto", "valor": "M" },
+        "decir": "Vamos a conocer la eme.",
+        "tipo": "letra",
+        "letra": "m",
+        "con": ["p", "s"],
+        "juego": "clasificar"
+      },
+      {
+        "id": "la-p",
+        "icono": { "tipo": "texto", "valor": "P" },
+        "decir": "Vamos a conocer la pe.",
+        "tipo": "letra",
+        "letra": "p",
+        "con": ["m", "t"],
+        "juego": "clasificar"
+      },
+      {
+        "id": "la-l",
+        "icono": { "tipo": "texto", "valor": "L" },
+        "decir": "Vamos a conocer la ele.",
+        "tipo": "letra",
+        "letra": "l",
+        "con": ["n", "s"],
+        "juego": "clasificar"
+      },
+      {
+        "id": "la-s",
+        "icono": { "tipo": "texto", "valor": "S" },
+        "decir": "Vamos a conocer la ese.",
+        "tipo": "letra",
+        "letra": "s",
+        "con": ["l", "m"],
+        "juego": "clasificar"
+      },
+      {
+        "id": "la-t",
+        "icono": { "tipo": "texto", "valor": "T" },
+        "decir": "Vamos a conocer la te.",
+        "tipo": "letra",
+        "letra": "t",
+        "con": ["p", "n"],
+        "juego": "clasificar"
+      },
+      {
+        "id": "la-n",
+        "icono": { "tipo": "texto", "valor": "N" },
+        "decir": "Vamos a conocer la ene.",
+        "tipo": "letra",
+        "letra": "n",
+        "con": ["l", "t"],
+        "juego": "clasificar"
+      }
+    ]
+  },
   "items": [
     {
       "id": "b",

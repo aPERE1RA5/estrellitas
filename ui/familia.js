@@ -7,6 +7,8 @@ import { ajustes, guardarAjustes } from '../core/ajustes.js';
 import { descargarCopia, compartirCopia, puedeCompartir, importar, borrarTodo, diasDesdeUltimaCopia, DIAS_AVISO_COPIA } from '../core/copia.js';
 import { todasDificultades, NIVELES } from '../core/dificultad.js';
 import { minutosHoy, restante, darMasTiempo } from '../core/tiempo.js';
+import { frasesAprende, leccionesDe, leccionesVistas } from '../core/lecciones.js';
+import { crearVisual } from './visual.js';
 import { todasLasFrases } from '../core/frases.js';
 import { decir, hayGrabacion, listarVoces } from '../core/audio.js';
 import { esActiva } from '../core/contenido.js';
@@ -57,7 +59,7 @@ export function retoAdulto(raiz, { superado, volver }) {
 export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, volver, recargar, irDormir, abrirImagenes, abrirMesa }) {
   const [regs, nivelesAsig, diasCopia, hayImagenes] = await Promise.all([mapa(), todasDificultades(asignaturas.map((x) => x.id)), diasDesdeUltimaCopia(), bd.contar('imagenes').then((n) => n > 0)]);
   const activas = asignaturas.filter(esActiva);
-  const misTrofeos = await leerTrofeos();
+  const [misTrofeos, vistas] = await Promise.all([leerTrofeos(), leccionesVistas()]);
   const porId = new Map(asignaturas.map((a) => [a.id, a]));
 
   const textoItem = (asigId, itemId) => {
@@ -81,7 +83,19 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
       el('div.barra-progreso', {}, el('span', { style: { width: `${r.porcentaje}%`, background: a.color } })),
       el('small', {}, `${r.dominados} de ${r.total} dominados · ${r.vistos} vistos` +
         (r.acierto != null ? ` · ${r.acierto} % a la primera` : '') +
-        ` · nivel ${nivelesAsig[a.id].elegido} (abierto hasta el ${nivelesAsig[a.id].desbloqueado} de ${nivelesAsig[a.id].maximo})`));
+        ` · nivel ${nivelesAsig[a.id].elegido} (abierto hasta el ${nivelesAsig[a.id].desbloqueado} de ${nivelesAsig[a.id].maximo})`),
+      filaLecciones(a));
+  }
+
+  /** Minilecciones «Aprende»: cuáles ha visto y cuántas veces (✨ = aún no). */
+  function filaLecciones(a) {
+    const lecciones = leccionesDe(a);
+    if (!lecciones.length) return null;
+    const veces = lecciones.map((l) => vistas[`${a.id}/${l.id}`] || 0);
+    return el('div.lecciones-familia', { 'data-lecciones': a.id },
+      el('small', {}, `Aprende: ${veces.filter(Boolean).length} de ${lecciones.length} lecciones vistas`),
+      ...lecciones.map((l, i) => el(`span.leccion-familia${veces[i] ? '' : '.sin-ver'}`, { title: veces[i] ? `Vista ${veces[i]} ${veces[i] === 1 ? 'vez' : 'veces'}` : 'Aún no la ha visto' },
+        crearVisual(l.icono), el('b', {}, veces[i] ? `×${veces[i]}` : '✨'))));
   }
 
   // --- Aviso de copia de seguridad (si nunca se ha hecho o hace más de un mes)
@@ -302,7 +316,7 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
     boton('Probar voz', () => decir('¡Hola! ¿A qué jugamos?'), { clase: 'normal' }));
 
   // --- Frases para grabar
-  const frases = todasLasFrases(asignaturas, comun, await cargarJuegos()); // (Familia: todos los juegos, para la lista de frases)
+  const frases = todasLasFrases(asignaturas, comun, await cargarJuegos(), [frasesAprende]); // (Familia: todos los juegos, para la lista de frases)
   const listaFrases = el('ol.lista-frases');
   const detalles = el('details.tarjeta', {
     ontoggle: async (e) => {

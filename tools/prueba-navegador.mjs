@@ -266,7 +266,7 @@ for (const nombre of asignaturas) {
   await paso(`«${nombre}» abre y arranca su primer juego`, async () => {
     await p.click(`[aria-label="${nombre}"]`);
     await p.waitForSelector('.elegir-juego');
-  await p.click('.elegir-juego .baldosa >> nth=0');
+  await p.click('.elegir-juego .baldosa:not(.aprende) >> nth=0');
     await p.waitForSelector(RAIZ_JUEGO, { timeout: 20000 });
     await p.click('[aria-label="Inicio"]');
     await p.waitForSelector('.inicio');
@@ -276,7 +276,7 @@ for (const nombre of asignaturas) {
 await paso('una sesión completa guarda el progreso y da estrellas', async () => {
   await p.click(`[aria-label="${asignaturas[0]}"]`);
   await p.waitForSelector('.elegir-juego');
-  await p.click('.elegir-juego .baldosa >> nth=0');
+  await p.click('.elegir-juego .baldosa:not(.aprende) >> nth=0');
   while (!(await p.$('.fin'))) await responderPregunta();
   const progreso = await leerBD('progreso');
   comprobar(progreso.length >= 3, `solo ${progreso.length} registros de progreso`);
@@ -295,7 +295,7 @@ await paso('una sesión completa guarda el progreso y da estrellas', async () =>
 await paso('al terminar una sesión se ve el premio al que se acerca', async () => {
   await p.click(`[aria-label="${asignaturas[0]}"]`);
   await p.waitForSelector('.elegir-juego');
-  await p.click('.elegir-juego .baldosa >> nth=0');
+  await p.click('.elegir-juego .baldosa:not(.aprende) >> nth=0');
   while (!(await p.$('.fin'))) await responderPregunta();
   await p.waitForSelector('.premio .progreso-premio');
   await p.click('[aria-label="Inicio"]');
@@ -316,7 +316,7 @@ await paso('trofeo: al ganar todos los niveles de una asignatura, celebración e
   const jugarUna = async () => {
     await p.click(`[aria-label="${asignaturas[0]}"]`);
     await p.waitForSelector('.elegir-juego');
-    await p.click('.elegir-juego .baldosa >> nth=0');
+    await p.click('.elegir-juego .baldosa:not(.aprende) >> nth=0');
     while (!(await p.$('.fin'))) await responderPregunta();
   };
   await jugarUna();
@@ -348,7 +348,7 @@ await paso('trofeo: al ganar todos los niveles de una asignatura, celebración e
 await paso('ayudas: tras fallar, la respuesta brilla y nunca se marca nada en rojo', async () => {
   await p.click(`[aria-label="${asignaturas[0]}"]`);
   await p.waitForSelector('.elegir-juego');
-  await p.click('.elegir-juego .baldosa >> nth=0');
+  await p.click('.elegir-juego .baldosa:not(.aprende) >> nth=0');
   await p.waitForSelector('.opcion:not(.descartada)');
   for (let i = 0; i < 2 && !(await p.$('.opcion.pista')); i++) {
     await p.tap('.opcion:not([data-respuesta]):not(.descartada)');
@@ -1350,6 +1350,170 @@ await paso('calcular: dos fallos enseñan la solución contando, y luego se acie
   await p.click('[aria-label="Inicio"]');
 });
 
+/** Cuenta tocando todos los dibujos que esperan (minilecciones «Aprende»). */
+async function contarTocando() {
+  await p.waitForSelector('.objeto-aprende.por-contar', { timeout: 20000 });
+  for (const o of await p.$$('.objeto-aprende.por-contar')) await o.click();
+}
+/** En una lección: espera la flecha ➡️ y la toca. */
+async function seguirLeccion() {
+  await p.click('.accion-aprende [aria-label="Seguir"]', { timeout: 20000 });
+}
+
+await paso('aprende: lección de contar (mira y ahora tú), queda vista y ▶️ lleva a practicar', async () => {
+  await p.click('[aria-label="Números del 1 al 20"]');
+  await p.waitForSelector('.elegir-juego .baldosa.aprende');
+  const nuevas = Number(await p.getAttribute('.baldosa.aprende', 'data-aprende'));
+  comprobar(nuevas >= 3 && await p.$('.baldosa.aprende.nueva'), `la baldosa Aprende debería latir con 3 lecciones nuevas (${nuevas})`);
+  await p.click('.baldosa.aprende');
+  await p.click('[data-leccion="del-1-al-5"]');
+  // 👀 Mira: la app pone las fresas de una en una hasta 5 y dice cada número.
+  await p.waitForSelector('.leccion[data-modo="mira"] .accion-aprende [aria-label="Seguir"]', { timeout: 20000 });
+  comprobar((await p.$$('.marco-aprende .objeto-aprende')).length === 5, 'deberían verse 5 dibujos');
+  comprobar((await p.textContent('.numero-aprende')) === '5', 'el número debería ser 5');
+  comprobar(!(await p.evaluate(() => document.documentElement.dataset.musica)), 'mientras aprende no suena música');
+  await seguirLeccion();
+  // ✋ Ahora tú: cuenta 3 y después 5, tocando cada dibujo (toque el que toque, se cuenta en orden).
+  for (const n of [3, 5]) {
+    await p.waitForSelector('.leccion[data-modo="tu"] .objeto-aprende.por-contar');
+    comprobar((await p.$$('.objeto-aprende.por-contar')).length === n, `debería haber ${n} por contar`);
+    const [ultimo, ...resto] = (await p.$$('.objeto-aprende.por-contar')).reverse();
+    for (const o of resto) await o.click();
+    comprobar(!(await p.$('.accion-aprende [aria-label="Seguir"], .fin-leccion')), 'sin contarlos todos no se sigue');
+    await ultimo.click();
+    await p.waitForFunction((k) => document.querySelector('.numero-aprende')?.textContent === String(k), n);
+    if (n === 3) await seguirLeccion();
+  }
+  await p.waitForSelector('.fin-leccion', { timeout: 20000 });
+  const vistas = await p.evaluate(async () => (await import('./core/lecciones.js')).leccionesVistas());
+  comprobar(vistas['numeros/del-1-al-5'] === 1, 'la lección debería quedar vista');
+  await p.click('.fin-leccion [aria-label="Volver"]');
+  await p.waitForSelector('.elegir-leccion');
+  comprobar(await p.$('[data-leccion="del-1-al-5"]:not(.nueva)') && await p.$('[data-leccion="del-6-al-10"].nueva'), 'la vista deja de latir; las otras siguen nuevas');
+  await p.click('[data-leccion="del-1-al-5"]');
+  await p.click('.barra [aria-label="Volver"]'); // salir a mitad: vuelve a la lista sin romper nada
+  await p.click('.barra [aria-label="Volver"]');
+  await p.waitForSelector('.elegir-juego');
+  comprobar(Number(await p.getAttribute('.baldosa.aprende', 'data-aprende')) === nuevas - 1, 'una lección nueva menos');
+  // ▶️ Practicar: al final de la lección lleva al juego con el que se practica (contar).
+  await p.click('.baldosa.aprende');
+  await p.click('[data-leccion="del-11-al-20"]');
+  await seguirLeccion();
+  for (const k of [0, 1]) { await contarTocando(); if (!k) await seguirLeccion(); }
+  await p.waitForSelector('.fin-leccion', { timeout: 20000 });
+  await p.click('[aria-label="Practicar"]');
+  await p.waitForSelector('.juego-contar', { timeout: 15000 });
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.inicio');
+});
+
+await paso('aprende: sumar es juntar (➕), restar es quitar (conejito) y en parejas se ve dónde hay más', async () => {
+  await p.click('[aria-label="Sumas y restas"]');
+  await p.click('.baldosa.aprende');
+  await p.click('[data-leccion="sumar-es-juntar"]');
+  await p.waitForSelector('.igualdad-aprende', { timeout: 30000 });
+  comprobar((await p.textContent('.igualdad-aprende')).replace(/\s/g, '') === '2+1=3', 'la igualdad de la suma debería ser 2+1=3');
+  await seguirLeccion();
+  await p.waitForSelector('[data-juntar]');
+  comprobar((await p.$$('.plato-aprende')).length === 2, 'antes de juntar hay dos platos');
+  await p.click('[data-juntar]');
+  await contarTocando();
+  await p.waitForSelector('.igualdad-aprende');
+  comprobar((await p.$$('.plato-aprende')).length === 1, 'al juntar queda un plato');
+  await p.click('.barra [aria-label="Volver"]');
+  await p.click('[data-leccion="restar-es-quitar"]');
+  await seguirLeccion();
+  await p.waitForSelector('.objeto-aprende.para-comer');
+  for (let k = 0; k < 2; k++) await p.click('.objeto-aprende.para-comer'); // 4 − 2
+  await p.evaluate(() => document.querySelector('.objeto-aprende.para-comer')?.click()); // uno de más: ya no se come
+  await contarTocando();
+  comprobar((await p.$$('.plato-aprende .objeto-aprende')).length === 2, 'deberían quedar 2');
+  await p.waitForSelector('.igualdad-aprende');
+  comprobar((await p.textContent('.igualdad-aprende')).replace(/\s/g, '') === '4−2=2', 'la igualdad de la resta debería ser 4−2=2');
+  await p.click('.barra [aria-label="Volver"]');
+  await p.click('[data-leccion="donde-hay-mas"]');
+  await seguirLeccion();
+  await p.waitForSelector('.fila-aprende.tocable');
+  await p.click('[data-fila="a"]'); // 3 frente a 5: casi; Estrellita los pone en parejas
+  await p.waitForSelector('.fila-aprende[data-fila="b"].mas', { timeout: 20000 });
+  comprobar((await p.$$('[data-fila="b"] .sin-pareja')).length === 2, 'en la fila de 5 deberían sobrar 2');
+  comprobar(!(await p.$('.accion-aprende [aria-label="Seguir"]')), 'tocar la fila con menos no hace seguir');
+  await p.click('[data-fila="b"]');
+  await seguirLeccion();
+  await p.waitForSelector('.fila-aprende.tocable');
+  await p.click('[data-fila="a"]'); // 5 frente a 4: la «a» tiene más
+  await p.waitForSelector('.fin-leccion', { timeout: 20000 });
+  await p.click('.fin-leccion [aria-label="Volver"]');
+  await p.click('.barra [aria-label="Volver"]');
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.inicio');
+});
+
+await paso('aprende: letras (toca los que empiezan por la A), sílabas (la M se junta con cada vocal), palabras en trozos y lecciones vistas en Familia', async () => {
+  // La franja «Aprende» enseña sus lecciones (✨ nuevas) encima de los juegos.
+  await p.click('[aria-label="Vocales"]');
+  await p.waitForSelector('.franja-aprende');
+  comprobar((await p.$$('.franja-aprende .leccion-franja.nueva')).length === 5, 'la franja debería enseñar 5 lecciones nuevas (A E I O U)');
+  await p.click('.baldosa.aprende');
+  await p.click('[data-leccion="la-a"]');
+  await p.waitForSelector('.leccion[data-modo="mira"] .accion-aprende [aria-label="Seguir"]', { timeout: 30000 });
+  comprobar((await p.$$('.tarjeta-aprende.bien')).length === 3, 'deberían verse 3 dibujos que empiezan por A');
+  comprobar((await p.textContent('.tarjeta-aprende .inicial')) === 'A', 'la palabra destaca su primera letra');
+  await seguirLeccion();
+  await p.waitForSelector('.tarjeta-aprende.por-tocar');
+  comprobar((await p.$$('.tarjeta-aprende[data-empieza="si"]')).length === 2 && (await p.$$('.tarjeta-aprende[data-empieza="no"]')).length === 2, 'dos dibujos de la A y dos de otra letra');
+  await p.click('.tarjeta-aprende[data-empieza="no"] >> nth=0'); // uno de otra letra: se aparta, sin fallo
+  comprobar(await p.$('.tarjeta-aprende.apartado') && !(await p.$('.fin-leccion')), 'el de otra letra se aparta y la lección sigue');
+  const buenas = await p.$$('.tarjeta-aprende[data-empieza="si"]');
+  await buenas[0].click();
+  comprobar(!(await p.$('.fin-leccion')), 'falta uno de la A');
+  await buenas[1].click();
+  await p.waitForSelector('.fin-leccion', { timeout: 30000 });
+  await p.click('.fin-leccion [aria-label="Volver"]');
+  await p.click('.barra [aria-label="Volver"]');
+  await p.waitForSelector('.franja-aprende .leccion-franja:not(.nueva)');
+  await p.click('[aria-label="Inicio"]');
+  // Sílabas: en «mira» se juntan MA y ME; en «ahora tú» ella toca cada vocal.
+  await p.click('[aria-label="Sílabas"]');
+  await p.click('.baldosa.aprende');
+  await p.click('[data-leccion="con-m"]');
+  await p.waitForSelector('.leccion[data-modo="mira"] .accion-aprende [aria-label="Seguir"]', { timeout: 30000 });
+  comprobar((await p.$$('.vocal-aprende.usada')).length === 2, 'la app junta dos vocales (MA, ME)');
+  await seguirLeccion();
+  await p.waitForSelector('.vocal-aprende.latiendo');
+  const vocales = await p.$$eval('.vocal-aprende', (v) => v.map((x) => x.dataset.vocal).join(''));
+  comprobar(vocales === 'AEIOU', `deberían salir las cinco vocales (${vocales})`);
+  for (const v of vocales) {
+    await p.click(`.vocal-aprende[data-vocal="${v}"]`);
+    await p.waitForSelector(`.vocal-aprende.usada[data-vocal="${v}"]`, { timeout: 20000 });
+  }
+  await p.waitForSelector('.fin-leccion', { timeout: 30000 });
+  await p.click('[aria-label="Practicar"]');
+  await p.waitForSelector('.pantalla.sesion', { timeout: 15000 });
+  await p.click('[aria-label="Inicio"]');
+  // Palabras: «to-ma-te» lo junta la app; «za-pa-to», ella toca cada trozo y después se juntan.
+  await p.click('[aria-label="Primeras palabras"]');
+  await p.click('.baldosa.aprende');
+  await p.click('[data-leccion="palabras-largas"]');
+  await p.waitForSelector('.leccion[data-modo="mira"] .accion-aprende [aria-label="Seguir"]', { timeout: 30000 });
+  comprobar((await p.textContent('.trozos-aprende.junta')).replace(/\s/g, '') === 'TOMATE', 'tomate, con sus trozos juntos');
+  await seguirLeccion();
+  await p.waitForSelector('.trozos-aprende.tocable');
+  comprobar((await p.$$('.trozo-aprende')).length === 3, 'zapato tiene tres trozos');
+  for (let k = 0; k < 3; k++) await p.click('.trozos-aprende.tocable');
+  await p.waitForSelector('.trozos-aprende.junta');
+  await p.click('.barra [aria-label="Volver"]');
+  await p.click('.barra [aria-label="Volver"]');
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.inicio');
+  // Familia → Progreso: qué lecciones ha visto y cuántas veces.
+  await entrarFamilia('progreso');
+  const vistas = await p.textContent('[data-lecciones="vocales"]');
+  comprobar(vistas.includes('1 de 5') && vistas.includes('×1'), `Familia debería decir que ha visto 1 de 5 lecciones de vocales (${vistas})`);
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.inicio');
+});
+
 await paso('sílabas: palmadas de más no valen, dos fallos enseñan las sílabas, y con las justas se acierta', async () => {
   await abrirJuego('Primeras palabras', 'silabas');
   let fallado = false;
@@ -1566,7 +1730,7 @@ await paso('canjear premio: con estrellas, el regalo lleva a la tienda y se desb
   await p.waitForSelector('.baldosa');
   await p.click(`[aria-label="${asignaturas[0]}"]`);
   await p.waitForSelector('.elegir-juego');
-  await p.click('.elegir-juego .baldosa >> nth=0');
+  await p.click('.elegir-juego .baldosa:not(.aprende) >> nth=0');
   while (!(await p.$('.fin'))) await responderPregunta();
   await p.waitForSelector('.premio.listo');
   await p.click('[aria-label="Canjear premio"]');
@@ -1584,7 +1748,7 @@ await paso('animaciones: destello al tocar, confeti al acertar, se limpian solas
   const jugarYAcertar = async () => {
     await p.click(`[aria-label="${asignaturas[0]}"]`, { force: true });
     await p.waitForSelector('.elegir-juego');
-  await p.click('.elegir-juego .baldosa >> nth=0', { force: true });
+  await p.click('.elegir-juego .baldosa:not(.aprende) >> nth=0', { force: true });
     await p.waitForSelector('.opcion');
     await p.tap('.opcion[data-respuesta]');
   };
@@ -1874,7 +2038,7 @@ await paso('modo prueba: datos aparte, notas y salida sin tocar los datos reales
   // Jugar una pregunta en modo prueba
   await p.click(`[aria-label="${asignaturas[0]}"]`);
   await p.waitForSelector('.elegir-juego');
-  await p.click('.elegir-juego .baldosa >> nth=0');
+  await p.click('.elegir-juego .baldosa:not(.aprende) >> nth=0');
   await responderPregunta();
   // Apuntar una nota
   await p.click('[aria-label="Anotar"]');
@@ -1946,7 +2110,7 @@ await paso('funciona sin conexión (service worker)', async () => {
   await p.click('.empezar');
   await p.click(`[aria-label="${asignaturas[0]}"]`);
   await p.waitForSelector('.elegir-juego');
-  await p.click('.elegir-juego .baldosa >> nth=0');
+  await p.click('.elegir-juego .baldosa:not(.aprende) >> nth=0');
   await p.waitForSelector('.opcion');
   await contexto.setOffline(false);
 });

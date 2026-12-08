@@ -8,6 +8,7 @@ import { cargarJuegos, juegosDe, IDS_JUEGOS } from '../games/indice.js';
 const JUEGOS = await cargarJuegos();
 import { modoValido } from '../games/elegir.js';
 import { todasLasFrases, idAudio } from '../core/frases.js';
+import { frasesAprende, erroresLecciones } from '../core/lecciones.js';
 import { huecos } from '../core/imagenes.js';
 import { ABECEDARIO } from '../core/numeros.js';
 import { EMOJI, claveEmoji } from '../core/emoji.js';
@@ -179,6 +180,7 @@ for (const a of asignaturas) {
     }
   }
   if (a.estado === 'activa' && !juegosDe(a).length) error(`${donde}: está activa pero ningún juego disponible la admite.`);
+  for (const e of erroresLecciones(a)) error(`${donde} («aprende»): ${e}`);
 }
 
 // 2. Frases: dos textos distintos no deben dar el mismo nombre de archivo.
@@ -193,7 +195,7 @@ for (const a of asignaturas) {
     }
   }
 }
-const frases = todasLasFrases(asignaturas, comun, JUEGOS);
+const frases = todasLasFrases(asignaturas, comun, JUEGOS, [frasesAprende]);
 
 // 2b. Huecos para dibujos propios: cada clave debe ser única (si no, un dibujo saldría en dos sitios).
 for (const a of asignaturas) {

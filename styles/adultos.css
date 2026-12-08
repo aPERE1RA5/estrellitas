@@ -14,6 +14,13 @@
 details.tarjeta summary { cursor: pointer; min-height: 48px; }
 .ayuda { color: var(--suave); font-size: 15px; margin: 8px 0 12px; }
 .fila-progreso { margin: 12px 0; }
+.lecciones-familia { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 4px; }
+.lecciones-familia small { margin-right: 4px; }
+.leccion-familia { display: inline-flex; align-items: center; gap: 3px; height: 34px; padding: 0 8px; font-size: 20px; background: #f3f0fb; border-radius: 10px; }
+.leccion-familia b { font-size: 14px; color: var(--primario); }
+.leccion-familia.sin-ver { opacity: 0.55; }
+.leccion-familia .v-texto { font-size: 0.8em; font-weight: 800; }
+.leccion-familia .emoji-img { width: 1em; height: 1em; }
 .titulo-curso { margin: 16px 0 4px; font-size: 16px; color: var(--primario); }
 .fila-titulo { display: flex; justify-content: space-between; }
 .barra-progreso { height: 14px; background: #eeeaf8; border-radius: 99px; overflow: hidden; margin: 6px 0; }

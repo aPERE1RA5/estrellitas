@@ -803,6 +803,19 @@ html, body {
 .rotulo-juego b { font-size: 26px; color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.18); }
 .rotulo-juego small { font-size: 15px; color: rgba(255, 255, 255, 0.95); text-shadow: 0 1px 0 rgba(0, 0, 0, 0.18); }
 .baldosa.con-rotulo .visual { font-size: 0.9em; }
+/* «Aprende» (minilecciones): Estrellita en la baldosa; late mientras haya lecciones nuevas. */
+.baldosa.aprende { background: linear-gradient(150deg, #fff3c4, var(--color, #90caf9) 70%); }
+/* Es una franja a lo ancho, encima de los juegos: se ve como el primer paso (Aprende → Practica). */
+.baldosa.franja-aprende { background: linear-gradient(90deg, var(--color, #90caf9) 40%, #fff3c4); grid-column: 1 / -1; max-width: min(100%, 980px); aspect-ratio: auto; flex-direction: row; justify-content: flex-start; gap: clamp(10px, 2.5vw, 26px); padding: 10px clamp(14px, 3vw, 30px); font-size: clamp(48px, 9vmin, 92px); }
+.baldosa.aprende .mascota-baldosa { width: 1.5em; flex: none; display: block; }
+.franja-aprende .rotulo-juego { align-items: flex-start; text-align: left; }
+.lecciones-franja { margin-left: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+.leccion-franja { position: relative; display: flex; align-items: center; justify-content: center; min-width: 72px; height: 72px; padding: 0 8px; font-size: 40px; color: var(--texto); background: rgba(255, 255, 255, 0.92); border-radius: 20px; }
+.leccion-franja .v-texto { font-size: 0.8em; white-space: nowrap; text-shadow: none; }
+.leccion-franja i { position: absolute; top: -10px; right: -8px; font-size: 24px; font-style: normal; }
+.leccion-franja.nueva { box-shadow: 0 0 0 4px rgba(255, 201, 40, 0.9); }
+.baldosa.aprende.nueva { animation: latido 1.6s ease-in-out infinite; box-shadow: 0 0 0 6px rgba(255, 201, 40, 0.75), var(--sombra); }
+@media (orientation: portrait) { .leccion-franja { min-width: 58px; height: 58px; font-size: 32px; } .franja-aprende .rotulo-juego small { display: none; } }
 
 /* Final: personaje nuevo, nivel y progreso */
 .favorito-premio.nuevo { box-shadow: 0 0 0 8px rgba(255, 201, 40, 0.8), 0 0 30px 10px rgba(255, 201, 40, 0.6); border-radius: 24px; }

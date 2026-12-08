@@ -62,6 +62,55 @@
       }
     ]
   },
+  "aprende": {
+    "lecciones": [
+      {
+        "id": "la-a",
+        "icono": { "tipo": "texto", "valor": "A" },
+        "decir": "Vamos a conocer la a.",
+        "tipo": "letra",
+        "letra": "a",
+        "con": ["e", "o"],
+        "juego": "clasificar"
+      },
+      {
+        "id": "la-e",
+        "icono": { "tipo": "texto", "valor": "E" },
+        "decir": "Vamos a conocer la e.",
+        "tipo": "letra",
+        "letra": "e",
+        "con": ["a", "i"],
+        "juego": "clasificar"
+      },
+      {
+        "id": "la-i",
+        "icono": { "tipo": "texto", "valor": "I" },
+        "decir": "Vamos a conocer la i.",
+        "tipo": "letra",
+        "letra": "i",
+        "con": ["u", "e"],
+        "juego": "clasificar"
+      },
+      {
+        "id": "la-o",
+        "icono": { "tipo": "texto", "valor": "O" },
+        "decir": "Vamos a conocer la o.",
+        "tipo": "letra",
+        "letra": "o",
+        "con": ["a", "u"],
+        "juego": "clasificar"
+      },
+      {
+        "id": "la-u",
+        "icono": { "tipo": "texto", "valor": "U" },
+        "decir": "Vamos a conocer la u.",
+        "tipo": "letra",
+        "letra": "u",
+        "con": ["o", "i"],
+        "juego": "clasificar"
+      }
+    ]
+  },
   "items": [
     {
       "id": "a",

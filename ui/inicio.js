@@ -218,7 +218,7 @@ export async function pantallaInicio(raiz, {
  * Elegir juego y nivel. Los niveles se abren ganando los anteriores (con `victorias` sesiones ganadas en el nivel más alto
  * abierto); los cerrados llevan candado. El nivel más alto posible lo marca la edad (Familia → Dificultad máxima).
  */
-export function pantallaElegirJuego(raiz, { asignatura, juegos, comun, dificultad, victorias = 2, elegirNivel, elegir, volver }) {
+export function pantallaElegirJuego(raiz, { asignatura, juegos, comun, dificultad, victorias = 2, elegirNivel, elegir, volver, aprende }) {
   let dif = dificultad;
   const selector = el('div.selector-nivel');
   const pintar = () => {
@@ -251,10 +251,24 @@ export function pantallaElegirJuego(raiz, { asignatura, juegos, comun, dificulta
   raiz.replaceChildren(el('div.pantalla.elegir-juego',
     el('header.barra', boton('🏠', volver, { clase: 'redondo', etiqueta: 'Inicio' }), selector),
     el('main.baldosas',
+      // «Aprende» (minilecciones con Estrellita) va primero: Aprende antes de Practica. Late mientras haya lecciones nuevas.
+      // Es una franja a lo ancho (encima de los juegos): Estrellita, sus lecciones (✨ nueva, ⭐ vista) y una flecha a los juegos.
+      aprende ? (() => {
+        const b = boton([el('span.mascota-baldosa', crearMascota({ estado: aprende.nuevas ? 'saluda' : 'idle', tam: '100%' })),
+          el('span.rotulo-juego', el('b', 'Aprende'), el('small', 'Estrellita lo explica antes de jugar')),
+          el('span.lecciones-franja', { 'aria-hidden': 'true' }, ...(aprende.lecciones || []).map((l) =>
+            el(`span.leccion-franja${l.nueva ? '.nueva' : ''}`, crearVisual(l.icono), el('i', l.nueva ? '✨' : '⭐'))))],
+        aprende.abrir, { clase: `baldosa con-rotulo aprende franja-aprende${aprende.nuevas ? ' nueva' : ''}`, etiqueta: 'Aprende' });
+        b.style.setProperty('--color', asignatura.color);
+        b.dataset.aprende = aprende.nuevas; // lo usa la prueba automática
+        return b;
+      })() : null,
       ...juegos.map((j) => {
         const [nombre, ayuda] = INFO_JUEGOS[j.id] || [j.id, ''];
         const b = boton([crearVisual({ tipo: 'emoji', valor: j.icono }), el('span.rotulo-juego', el('b', nombre), el('small', ayuda))], () => elegir(j), { clase: 'baldosa con-rotulo', etiqueta: j.id });
         b.style.setProperty('--color', asignatura.color);
         return b;
       }))));
+  // La sugiere (sin obligar) mientras no haya visto ninguna lección de aquí; después, la baldosa solo late.
+  if (aprende?.nuevas && aprende.nuevas === aprende.total) decir(comun?.aprendeSugerir || '');
 }

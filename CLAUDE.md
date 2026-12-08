@@ -16,6 +16,8 @@ Léela entera antes de cambiar nada. Está pensada para que cualquier sesión de
 - **Recomendaciones de la última revisión (sin aprobar aún; pregúntalas)**: separar de `app.css` los estilos del mapa vivo y de los temas
   de temporada; en Familia, cuánto falta para el siguiente trofeo («Letras: nivel 2 de 3»); igualar el tamaño de los iconos de texto (AEI, 123)
   y de dibujo en baldas y botones; que la familia pruebe en la tablet la duración de la celebración del trofeo con la voz real.
+- **Hecho después (rama `ccr-0b057593-cub3bf`)**: minilecciones de números y cálculo, y luego de vocales, letras, sílabas y palabras; franja «Aprende»
+  y lecciones vistas en Familia. **Pendiente apuntado por la familia: voz natural con Piper** (ver README, Pendiente, y `docs/VOCES-PIPER.md`).
 - **Lo siguiente (aprobado por la familia)**: **minilecciones «Aprende»** (explicación animada con voz antes de practicar), empezando por
   números y primeras sumas (principio 4: *Aprende* antes de *Practica*; principio 5: material manipulativo antes que símbolos).
   Después, la revisión visual pantalla por pantalla con los complementos **frontend-design** y **UI Design Review** (la familia los
@@ -117,12 +119,13 @@ core/                            lógica sin interfaz: db, progreso, repaso, pla
                                  modo-prueba (datos aparte, notas y herramientas para el adulto), numeros
                                  (nombres de los números y de las letras), geometria (seguir trazos),
                                  coleccion (pegatinas del álbum), emoji (códigos de emoji), mesa (juegos en familia: lógica pura),
-                                 musica (música de ambiente compuesta, por zonas), trofeos (medalla y copa por asignatura)
+                                 musica (música de ambiente compuesta, por zonas), trofeos (medalla y copa por asignatura),
+                                 lecciones (minilecciones «Aprende»: escenas, frases, lecciones vistas)
 ui/mesa/                         Jugamos en familia: index (menú), comun (jugadores, fichas, turnos, dado, final), un archivo por juego
 ui/                              pantallas: inicio (= mapa de aventura), album, taller, pintar, colorear + laminas,
                                  bloques, ilustraciones, mascota, fondos (fondos temáticos por asignatura), temas + sprites (temas de temporada y sus dibujos), sesion, avatar, crear-avatar, familia, imagenes, recortar, dormir, prueba, visual, dom,
                                  efectos (animaciones), lapiz (dedo/S Pen y palma), arrastrar (arrastre común),
-                                 estilos (cargar styles/<nombre>.css bajo demanda)
+                                 estilos (cargar styles/<nombre>.css bajo demanda), aprende (minilecciones: mira / ahora tú)
 tools/                           comprobar, pruebas, prueba-navegador, preparar-publicacion, listar-frases
 ```
 
@@ -273,7 +276,7 @@ Fase 3 (juegos):
 - [x] Memoria para dos (y 8 juegos de mesa más): **Jugamos en familia** (`ui/mesa/`, `core/mesa.js`).
 - [ ] Cocina y salón de belleza como escenarios; secuencias y patrones; palmear sílabas; nociones espaciales arrastrando.
 
-Fase 4: minilecciones «Aprende»; cuentos interactivos; misiones en casa con foto; resumen semanal en Familia;
+Fase 4: [x] minilecciones «Aprende» (números y sumas/restas; faltan letras, vocales, formas…); cuentos interactivos; misiones en casa con foto; resumen semanal en Familia;
 ilustraciones propias en SVG para sustituir a los emojis (la familia lo prefiere).
 
 Descartado: canciones y rimas.
@@ -328,6 +331,17 @@ de 1-2 caracteres cuando están todos los necesarios; si no, se ve el texto. No 
 ## Ilustraciones (sustituyen a los emojis)
 Los emojis del contenido se dibujan como SVG de `imagenes/emoji/` (`ui/ilustraciones.js`, automático). Si añades un emoji nuevo,
 ejecuta `tools/generar-ilustraciones.mjs` (ver README). En SVG de juegos usa `svgEmoji()`. Mascota: `ui/mascota.js` (`crearMascota`, `alegrar`).
+
+## Minilecciones «Aprende» (principios 4 y 5)
+Franja «Aprende» (Estrellita y el icono de cada lección, ✨ nueva / ⭐ vista) a lo ancho, encima de los juegos de una asignatura con `aprende.lecciones`
+(clase `.baldosa.aprende.franja-aprende`); late mientras haya alguna sin ver. Familia → Progreso muestra las vistas (`.lecciones-familia`).
+`core/lecciones.js` (lógica pura con pruebas: escenas, frases, validación; vistas en `estado/lecciones`) y `ui/aprende.js` + `styles/aprende.css`
+(bajo demanda). Tipos: `contar` (con `base` 5/10), `sumar`, `restar`, `comparar`, `letra` (vocales y letras; «con» = letras que se mezclan), `silabas`
+(por `consonante`; no se nombra la consonante) y `palabra` (en trozos); estos tres sacan los datos de los ítems: `escenasLeccion(l, asignatura)`.
+El primer ejemplo «👀 mira», los demás «✋ ahora tú» (sin fallos posibles; en comparar, si toca la fila con menos, se ponen en parejas; en letra,
+un dibujo de otra letra se aparta y se dice por qué letra empieza). Frases `aprende…` en `comun.json`. Un tipo nuevo: su escena en `ESCENAS`
+de `ui/aprende.js`, sus escenas y frases en `core/lecciones.js` (y `erroresLecciones`), y su paso en la prueba en navegador. No cambies el `id`
+de una lección publicada (se perdería que ya la vio).
 
 ## Música de ambiente (aprobada por la familia: opción 1, melodías propias, más sus canciones)
 `core/musica.js`: 9 melodías compuestas para la app y tocadas con Web Audio (nada de archivos ni música con derechos en el repositorio).

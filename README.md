@@ -143,6 +143,32 @@ La prueba comprueba que la voz y el bajo duran lo mismo, que una vuelta dura de 
 La pantalla decide la zona (`ZONAS`, por las clases de `.pantalla`): una pantalla nueva del taller o de la mesa necesita su clase en `ZONAS`.
 Al abrir la app, Chrome solo deja sonar la música antes del primer toque si la app está **instalada** en la tablet; si no, empieza al tocar.
 
+## Aprende: minilecciones con Estrellita
+
+Antes de practicar, cada asignatura puede tener **«Aprende»**: una franja a lo ancho, encima de los juegos, con Estrellita y el icono de cada
+lección (✨ nueva, ⭐ vista). Mientras haya alguna lección sin ver, la franja **late** y Estrellita la sugiere con la voz (sin obligar: se puede ir directa a jugar). Cada lección es una
+explicación corta, animada y con voz, **con los propios dibujos** (principio 5: material antes que símbolos):
+
+- **👀 Mira**: la app lo hace y lo cuenta en voz alta (cada dibujo se ilumina al decir su número).
+- **✋ Ahora tú**: ella lo hace tocando. No se puede fallar: cuenta tocando cada dibujo (toque el que toque, se cuenta en orden), junta con el
+  ➕, da de comer al conejito… Si en «¿dónde hay más?» toca la fila con menos, Estrellita los pone en parejas y se ve.
+- Ella decide cuándo seguir (➡️): sin prisas ni cronómetro. Al final, **▶️ Practicar** lleva al juego de esa asignatura que lo practica.
+
+Lecciones de ahora: **Números** 1-5 (uno más cada vez), 6-10 (desde una mano: «cinco y dos: siete») y 11-20 (desde un marco de diez lleno:
+«diez y tres: trece»), con marcos de diez como en clase; **Sumas y restas**: sumar es juntar («dos más uno son tres», con `2 + 1 = 3` al final),
+restar es quitar (el conejito se come unos) y ¿dónde hay más? (dos filas que parecen igual de largas; en parejas se ve cuál tiene más);
+**Vocales** (una por vocal) y **Letras** (M, P, L, S, T, N): «Esta es la a» y tres dibujos con su palabra y la primera letra destacada
+(«abeja, árbol, avión: todas empiezan por la a»); después ella toca los dibujos que empiezan por esa letra (si toca uno de otra letra, Estrellita
+le dice «elefante empieza por la e» y se aparta, sin rojo); **Sílabas** (M, P, L, S, T, N): la consonante se queda y cada vocal viene a su lado
+(«ma», «me»… con un dibujo que empieza así; la consonante no se nombra, solo la sílaba): dos las junta la app y luego ella toca cada vocal;
+**Primeras palabras**: la palabra en trozos («ga… to… juntos: ¡gato!»), de dos y de tres trozos; ella toca cada trozo.
+
+En **Familia → Progreso**, debajo de cada asignatura con lecciones: cuántas ha visto y cuántas veces cada una (✨ = aún no).
+
+No hay estrellas ni progreso que perder: solo se apunta que la ha visto (`estado/lecciones`, va en la copia de seguridad; el modo prueba tiene
+las suyas). No suena música (no es zona de música) y cuenta en el tiempo diario. Lógica pura en `core/lecciones.js` (con pruebas); pantalla en
+`ui/aprende.js` y `styles/aprende.css`, que **se descargan al abrir una lección** (no pesan en el arranque). Formato en «Formato del JSON».
+
 ## Trofeos al ganar una asignatura entera
 
 Al terminar una sesión de una asignatura, si ya ha ganado **todos los niveles de su edad** (los tres; el reto extra no hace falta) gana la
@@ -592,6 +618,32 @@ Cualquier `emoji` del contenido (de un ítem o de un ejemplo) es un hueco donde 
 puede poner su propio dibujo desde la tablet. La clave del hueco sale de la palabra del ejemplo
 (`vocales/a/abeja`): si cambias la palabra en el JSON, ese dibujo deja de usarse.
 
+**Aprende (minilecciones)**: en la asignatura, `aprende.lecciones` (y `aprende.objetos`, los dibujos con los que se cuenta; si no hay, los de
+`calcular` o `contar`). El primer ejemplo (o el «hasta» de contar) lo hace la app («👀 mira») y los demás ella («✋ ahora tú»).
+
+```jsonc
+"aprende": {
+  "objetos": ["🍓", "🧁"],
+  "lecciones": [
+    // contar: pone dibujos de uno en uno hasta "hasta"; con "base" (5 o 10) empieza con ese grupo («diez y tres: trece»).
+    // "practica": números que ella cuenta tocando. "juego": con qué se practica después (▶️).
+    { "id": "del-11-al-20", "icono": { "tipo": "cantidad", "valor": 20, "emoji": "💎" }, "decir": "Cuando tenemos diez…",
+      "tipo": "contar", "base": 10, "hasta": 20, "practica": [12, 15], "juego": "contar" },
+    // sumar / restar / comparar: "ejemplos" = parejas [a, b] (sumas hasta 10, restas con resultado, comparar dos cantidades distintas).
+    { "id": "sumar-es-juntar", "icono": { "tipo": "texto", "valor": "1+1" }, "decir": "Sumar es juntar. ¡Mira!",
+      "tipo": "sumar", "ejemplos": [[2, 1], [1, 2], [2, 2]], "juego": "calcular" },
+    // letra (vocales, letras): "letra" es el id del ítem; usa sus 3 primeros ejemplos. "con": letras cuyos dibujos se mezclan en «ahora tú».
+    { "id": "la-a", "icono": { "tipo": "texto", "valor": "A" }, "decir": "Vamos a conocer la a.", "tipo": "letra", "letra": "a", "con": ["e", "o"], "juego": "clasificar" },
+    // silabas: los ítems con esa "consonante" (y su "vocal"); el primer ejemplo de cada sílaba es su dibujo.
+    { "id": "con-m", "icono": { "tipo": "texto", "valor": "MA" }, "decir": "Cuando las letras se juntan…", "tipo": "silabas", "consonante": "M", "juego": "fabrica" },
+    // palabra: ids de ítems con "silabas" (al menos 2 palabras: la primera la hace la app).
+    { "id": "trozos", "icono": { "tipo": "emoji", "valor": "🐱" }, "decir": "Las palabras tienen trozos…", "tipo": "palabra", "palabras": ["gato", "luna", "mano"], "juego": "silabas" }
+  ]
+}
+```
+Las frases de las lecciones son las `aprende…` de `content/comun.json` (salen en la lista de grabaciones). `node tools/comprobar.mjs` las valida.
+El `id` de una lección no se debe cambiar (se perdería que ya la vio).
+
 **Frases comunes** (felicitaciones, ánimos…) en `content/comun.json`. Si una
 clave tiene una lista, se elige una frase al azar.
 
@@ -657,7 +709,13 @@ licencia MIT; ver `LICENCIAS.md`, que también se muestra en Familia). Si falta 
 
 - [ ] **Trazar las letras y los números** con el orden de su clase: el juego ya existe, solo faltan los `trazos` de cada letra
       (esperando las fotos de cómo las trazan en clase).
-- [ ] **Minilecciones animadas** («Aprende» antes de «Practica»), empezando por números y primeras sumas.
+- [x] **Minilecciones «Aprende»** de números (1-5, 6-10, 11-20) y de sumas y restas (juntar, quitar, ¿dónde hay más?).
+- [x] Minilecciones de **vocales, letras (M P L S T N), sílabas y palabras en trozos**; franja «Aprende» con sus lecciones; lecciones vistas en Familia.
+- [ ] Minilecciones de **formas y colores**, lógica y el resto de letras (cuando la familia lo apruebe; las letras, en el orden de su clase).
+- [ ] **Voz natural en español con Piper** (pedida por la familia): generar en un ordenador los mp3 de las ~2.240 frases con la voz libre
+      `es_ES-davefx-medium` (CC0) siguiendo `docs/VOCES-PIPER.md` (`node tools/generar-voces.mjs`) y subirlos a `audio/`. La app ya los usa sola
+      cuando existen (si falta uno, voz del navegador). Pendiente: que la familia lo genere en su ordenador o lo apruebe para generarlo en la sesión
+      de Claude, si la red de la sesión deja descargar la voz (Hugging Face). Hay que regenerar las frases nuevas tras cada cambio de contenido.
 - [ ] Contenido de **Infantil 5 años** y **1º de Primaria**.
 - [ ] **Más juegos interactivos**: cocina (recetas para contar y ordenar), salón de belleza
       (colores), «encuentra las diferencias» y búsqueda en escenas, Simon (repetir secuencias), mitades que faltan (simetría),
@@ -683,7 +741,7 @@ licencia MIT; ver `LICENCIAS.md`, que también se muestra en Familia). Si falta 
       sin perder lo infantil: nada que leer, botones de 64 px, colores alegres.
 - [ ] Mapa: «escenario completo» (falta la idea de la familia).
 
-Hecho recientemente: **trofeos al ganar una asignatura entera** (🏅 y 🏆, con su página del álbum) y **estilos divididos** (app.css de 88 a 58 KB al arrancar); antes: **Jugamos en familia** (10 juegos de mesa para 1-4 jugadores, personas o la tablet) y **Mis imágenes por
+Hecho recientemente: **minilecciones de vocales, letras, sílabas y palabras**, franja «Aprende» y lecciones vistas en Familia; antes: **minilecciones «Aprende»** (números y primeras sumas, con «mira» y «ahora tú»); antes: **trofeos al ganar una asignatura entera** (🏅 y 🏆, con su página del álbum) y **estilos divididos** (app.css de 88 a 58 KB al arrancar); antes: **Jugamos en familia** (10 juegos de mesa para 1-4 jugadores, personas o la tablet) y **Mis imágenes por
 apartados** (personajes, fotos de la familia con nombre, dibujos, temas, cuadros); antes: **mapa de aventura**, **álbum de pegatinas**, **taller** (pintar, colorear, construir),
 juegos **colorear** y **construir**, **fotos propias para toda la app** (también varias a la vez por su nombre),
 ilustraciones con relieve en lugar de emojis y la mascota Estrellita; antes: **cinco juegos nuevos** (globos, clasificar, trazar con S Pen, laberintos y unir puntos, palabras) y

@@ -282,7 +282,7 @@ export const cartonLleno = (carton, marcadas) => carton.every((v) => marcadas.in
 
 // ------------------------------------------------------------------------------------------------ Adivina quién
 
-/** Los personajes del tablero (se dibujan con el avatar de la app). Rasgos: pelo, largo, complemento. */
+/** Los personajes del tablero (se dibujan con el avatar de la app). Rasgos: pelo, largo, complemento y piel. */
 export const PERSONAJES_ADIVINA = [
   { id: 'p1', pelo: 'rubio', largo: true, comp: 'corona', piel: 'piel-1', ropa: 'ropa-princesa' },
   { id: 'p2', pelo: 'rubio', largo: false, comp: 'gafas', piel: 'piel-2', ropa: 'ropa-azul' },
@@ -309,6 +309,10 @@ export const PREGUNTAS_ADIVINA = [
   { id: 'castano', pregunta: '¿Tiene el pelo castaño?', si: 'Sí, tiene el pelo castaño.', no: 'No, no es castaño.', cumple: (p) => p.pelo === 'castano' },
   { id: 'negro', pregunta: '¿Tiene el pelo negro?', si: 'Sí, tiene el pelo negro.', no: 'No, no tiene el pelo negro.', cumple: (p) => p.pelo === 'negro' },
   { id: 'pelirrojo', pregunta: '¿Es pelirrojo?', si: 'Sí, es pelirrojo.', no: 'No, no es pelirrojo.', cumple: (p) => p.pelo === 'pelirrojo' },
+  // Color de piel (se dibuja como una carita de ese color).
+  { id: 'piel-clara', pregunta: '¿Tiene la piel clara?', si: 'Sí, tiene la piel clara.', no: 'No, no tiene la piel clara.', cumple: (p) => ['piel-1', 'piel-2'].includes(p.piel) },
+  { id: 'piel-media', pregunta: '¿Tiene la piel morenita?', si: 'Sí, tiene la piel morenita.', no: 'No, no tiene la piel morenita.', cumple: (p) => p.piel === 'piel-3' },
+  { id: 'piel-oscura', pregunta: '¿Tiene la piel oscura?', si: 'Sí, tiene la piel oscura.', no: 'No, no tiene la piel oscura.', cumple: (p) => ['piel-4', 'piel-5'].includes(p.piel) },
 ];
 
 export const preguntaPorId = (id) => PREGUNTAS_ADIVINA.find((q) => q.id === id);
@@ -331,26 +335,6 @@ export function mejorPregunta(candidatos, hechas = [], nivel = 'facil', azar = M
   if (nivel !== 'lista') return elegirUno(utiles, azar);
   const mitad = candidatos.length / 2;
   return utiles.reduce((m, q) => (Math.abs(candidatos.filter(q.cumple).length - mitad) < Math.abs(candidatos.filter(m.cumple).length - mitad) ? q : m));
-}
-
-// ------------------------------------------------------------------------------------------------ Dibuja y adivina
-
-/** Cosas fáciles de dibujar (emoji = dibujo de la app que se enseña a quien dibuja, o el que dibuja la tablet). */
-export const COSAS_DIBUJAR = [
-  { emoji: '🏠', nombre: 'una casa' }, { emoji: '☀️', nombre: 'el sol' }, { emoji: '🌸', nombre: 'una flor' },
-  { emoji: '🐱', nombre: 'un gato' }, { emoji: '🐟', nombre: 'un pez' }, { emoji: '🌳', nombre: 'un árbol' },
-  { emoji: '🚗', nombre: 'un coche' }, { emoji: '❤️', nombre: 'un corazón' }, { emoji: '⭐', nombre: 'una estrella' },
-  { emoji: '🌙', nombre: 'la luna' }, { emoji: '🍎', nombre: 'una manzana' }, { emoji: '🍦', nombre: 'un helado' },
-  { emoji: '⚽', nombre: 'una pelota' }, { emoji: '🦋', nombre: 'una mariposa' }, { emoji: '☁️', nombre: 'una nube' },
-  { emoji: '⛵', nombre: 'un barco' }, { emoji: '🎂', nombre: 'una tarta' }, { emoji: '🎈', nombre: 'un globo' },
-  { emoji: '🍄', nombre: 'una seta' }, { emoji: '🐌', nombre: 'un caracol' }, { emoji: '👑', nombre: 'una corona' },
-  { emoji: '🌈', nombre: 'un arcoíris' },
-];
-
-/** `n` opciones distintas para adivinar, con la buena entre ellas (desordenadas). */
-export function opcionesAdivinar(buena, todas, n = 4, azar = Math.random) {
-  const otras = todas.filter((c) => c !== buena).sort(() => azar() - 0.5).slice(0, n - 1);
-  return [buena, ...otras].sort(() => azar() - 0.5);
 }
 
 // ------------------------------------------------------------------------------------------------ Carrera de laberintos

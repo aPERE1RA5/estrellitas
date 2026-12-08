@@ -13,7 +13,7 @@ import { confeti } from '../efectos.js';
 
 const DIBUJOS = ['🦄', '🏰', '🌈', '🐱', '🦋', '🧁', '👸', '🐼'];
 
-/** La imagen recortada a un cuadrado (centrada, con fondo blanco), para que todas las piezas sean iguales. */
+/** La imagen recortada a un cuadrado (centrada, con fondo de colores), para que todas las piezas sean iguales. */
 function cuadrada(url, lado = 720) {
   return new Promise((resolver) => {
     const img = new Image();
@@ -21,7 +21,10 @@ function cuadrada(url, lado = 720) {
       const c = document.createElement('canvas');
       c.width = c.height = lado;
       const g = c.getContext('2d');
-      g.fillStyle = '#fff';
+      // Fondo de colores (no blanco): así las piezas que solo tienen fondo se distinguen unas de otras y se ve cuál va en cada hueco.
+      const fondo = g.createLinearGradient(0, 0, lado, lado);
+      [['#ffd1dc', 0], ['#ffe9a8', 0.25], ['#c8f0c8', 0.5], ['#b9e3ff', 0.75], ['#e0ccff', 1]].forEach(([c, p]) => fondo.addColorStop(p, c));
+      g.fillStyle = fondo;
       g.fillRect(0, 0, lado, lado);
       const esc = Math.max(lado / img.naturalWidth, lado / img.naturalHeight);
       const [w, h] = [img.naturalWidth * esc, img.naturalHeight * esc];

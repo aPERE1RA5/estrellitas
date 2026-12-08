@@ -42,7 +42,7 @@ export async function pantallaElegirPersonaje(raiz, { comun, volver, guardar, de
     el('header.barra', boton('⬅️', volver, { clase: 'redondo', etiqueta: 'Volver' }),
       el('span.ayuda.contador-personajes', `${ganados.size} de ${claves.length}`)),
     claves.length
-      ? el('main.baldosas.personajes-colorear', ...claves.map((k) => {
+      ? el('main.personajes-colorear', ...[...claves].sort((a, b) => Number(ganados.has(b)) - Number(ganados.has(a))).map((k) => { // primero los que ya se pueden colorear
         const tiene = ganados.has(k);
         const b = boton(el('img', { src: urlImagen(k), alt: '', draggable: 'false' }), () => {
           if (tiene) return abrir(k);

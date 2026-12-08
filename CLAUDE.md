@@ -11,14 +11,18 @@ Léela entera antes de cambiar nada. Está pensada para que cualquier sesión de
   el push normal funciona (la rama remota queda por detrás de `main`). **No se puede forzar el push.**
 - **Cómo trabaja la familia**: prueba en la tablet en modo prueba y pega notas (receta «Te pego notas del modo prueba»); responde nota por nota.
   Tras cada implementación: revisión crítica de toda la app con datos medidos y 3-5 recomendaciones **sin hacerlas** hasta que las aprueben.
-- **Último trabajo** (PR de trofeos, sin fusionar al escribir esto): estilos divididos (`ui/estilos.js`) y trofeos por asignatura.
-  Antes (PR #13, fusionado): música de ambiente, juegos bajo demanda, Familia en pestañas.
+- **Último trabajo** (todo fusionado en `main`): PR #14, estilos divididos (`ui/estilos.js`) y trofeos por asignatura (🏅/🏆, página
+  «Mis trofeos» del álbum). PR #13: música de ambiente, juegos bajo demanda, Familia en pestañas. No hay nada pendiente de fusionar.
+- **Recomendaciones de la última revisión (sin aprobar aún; pregúntalas)**: separar de `app.css` los estilos del mapa vivo y de los temas
+  de temporada; en Familia, cuánto falta para el siguiente trofeo («Letras: nivel 2 de 3»); igualar el tamaño de los iconos de texto (AEI, 123)
+  y de dibujo en baldas y botones; que la familia pruebe en la tablet la duración de la celebración del trofeo con la voz real.
 - **Lo siguiente (aprobado por la familia)**: **minilecciones «Aprende»** (explicación animada con voz antes de practicar), empezando por
-  números y primeras sumas. Después, la revisión visual con los complementos si están instalados.
+  números y primeras sumas (principio 4: *Aprende* antes de *Practica*; principio 5: material manipulativo antes que símbolos).
+  Después, la revisión visual pantalla por pantalla con los complementos **frontend-design** y **UI Design Review** (la familia los
+  instala antes de la sesión nueva), sin perder lo infantil: nada que leer, botones de 64 px, colores alegres.
 - **Esperando a la familia**: fotos del orden de trazado de letras y de sus libros (reordenar consonantes de Sílabas); subir en la tablet los
   lotes de fotos 11-13 (el pulpo pirata lleva pipa: no va al repositorio); aclarar la nota 3 antigua («categorías a elegir no se entienden»);
-  idea para el «escenario completo» del mapa. Sugerido: instalar los complementos **frontend-design** y **UI Design Review** para una
-  revisión visual (respetando las reglas infantiles de abajo).
+  idea para el «escenario completo» del mapa.
 - **Medidas de referencia**: arranque hasta el mapa = 228 KB de JS en 35 archivos (los juegos se cargan al abrir su asignatura);
   `styles/app.css` 58 KB (juegos.css 28 KB, adultos.css 4 KB y mesa.css 24 KB van aparte). `npm run todo` tarda unos 4 min: 45 pruebas de lógica y ~79 pasos en navegador.
 - **Trampas conocidas**:

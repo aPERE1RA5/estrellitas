@@ -18,6 +18,8 @@ Léela entera antes de cambiar nada. Está pensada para que cualquier sesión de
   y de dibujo en baldas y botones; que la familia pruebe en la tablet la duración de la celebración del trofeo con la voz real.
 - **Hecho después (rama `ccr-0b057593-cub3bf`)**: minilecciones de números y cálculo, y luego de vocales, letras, sílabas, palabras, formas, colores y
   lógica; franja «Aprende» y lecciones vistas en Familia; texto oscuro (`.baldosa.claro`) sobre los colores claros de asignatura. **Pendiente apuntado por la familia: voz natural con Piper** (ver README, Pendiente, y `docs/VOCES-PIPER.md`).
+- **Revisión de diseño (rama `ccr-0b057593-cub3bf`, skill frontend-design)**: tipo de letra propio Nunito (`styles/fuentes/`, OFL, en `LICENCIAS.md`; `--fuente`), franja «Aprende» plana y en una sola fila,
+  patrones de fondo sin dibujos cortados en el borde del mosaico (`POS` en `ui/temas.js`, `SITIOS` en `ui/fondos.js`: nada pasa de los 360 px) y más suaves.
 - **Lo siguiente (aprobado por la familia)**: **minilecciones «Aprende»** (explicación animada con voz antes de practicar), empezando por
   números y primeras sumas (principio 4: *Aprende* antes de *Practica*; principio 5: material manipulativo antes que símbolos).
   Después, la revisión visual pantalla por pantalla con los complementos **frontend-design** y **UI Design Review** (la familia los

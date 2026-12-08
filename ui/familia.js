@@ -184,6 +184,7 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
     casilla('sonidos', 'Efectos de sonido'),
     casilla('voz', 'Voz'),
     casilla('bloqueos', 'Abrir Sílabas, Palabras y Sumas solo al ganar todos los niveles de Vocales, Letras y Números'),
+    bd.MODO_PRUEBA ? casilla('simularBloqueos', 'Modo prueba: ver los candados como los ve ella (si no, todo abierto)') : null,
     // Abrir a mano una sola asignatura cerrada (por ejemplo, si ya sabe sumar).
     ...activas.filter((a) => (a.requiere || []).length).map((a) => el('label.ajuste', {},
       el('input', {

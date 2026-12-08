@@ -13,6 +13,7 @@ export const AJUSTES_POR_DEFECTO = {
   curso: null, // id del curso actual (null = el primero con contenido)
   abiertas: [], // asignaturas con `requiere` que la familia ha abierto a mano (Familia → Ajustes)
   bloqueos: true, // algunas asignaturas se abren al ganar todos los niveles de otras (p. ej. las sílabas tras las vocales y las letras)
+  simularBloqueos: false, // solo en modo prueba: ver las asignaturas cerradas como las ve la niña (por defecto, abiertas para poder probarlo todo)
   nivelMaximo: 4, // dificultad máxima (1 a 4) según la edad; los niveles altos se abren ganando los anteriores
   tema: 'auto', // tema de temporada: 'auto' (según la fecha), 'ninguno' o el id de un tema fijo
   temasDesactivados: [], // temas de temporada que la familia no quiere (p. ej. ['halloween'])

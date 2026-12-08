@@ -1,7 +1,7 @@
 // Punto de entrada: carga datos y navega entre pantallas.
 import { el, boton, azar, esperar } from './ui/dom.js';
 import { crearMascota, alegrar } from './ui/mascota.js';
-import { pedirPersistencia, contar } from './core/db.js';
+import { pedirPersistencia, contar, MODO_PRUEBA } from './core/db.js';
 import { diasDesdeUltimaCopia, DIAS_AVISO_COPIA } from './core/copia.js';
 import { cargarAjustes, ajustes } from './core/ajustes.js';
 import { cargarTodas, cargarCursos, cargarComun, esActiva } from './core/contenido.js';
@@ -17,11 +17,7 @@ import { dibujarAvatar } from './core/avatar.js';
 import { cargarImagenes, favoritos, clavesFavoritos, urlImagen } from './core/imagenes.js';
 import { juegosDe, INFO_JUEGOS } from './games/indice.js';
 import { pantallaInicio, pantallaElegirJuego } from './ui/inicio.js';
-import { pantallaAlbum } from './ui/album.js';
 import { ejecutarSesion, pantallaFin } from './ui/sesion.js';
-import { pantallaAvatar } from './ui/avatar.js';
-import { pantallaCrearAvatar } from './ui/crear-avatar.js';
-import { pantallaDormir } from './ui/dormir.js';
 import { iniciarModoPrueba } from './ui/prueba.js';
 import { destello } from './ui/efectos.js';
 import { iniciarIlustraciones } from './ui/ilustraciones.js';
@@ -78,8 +74,8 @@ function pantallaBienvenida() {
     visita ? el('span.visita-bienvenida', { 'aria-hidden': 'true', html: visita.html }) : null));
 }
 
-function irCrearAvatar() {
-  pantallaCrearAvatar(raiz, {
+async function irCrearAvatar() {
+  (await cargar.crearAvatar()).pantallaCrearAvatar(raiz, {
     comun,
     terminado: () => {
       decir(comun.creado);
@@ -105,7 +101,8 @@ async function irInicio() {
   const regs = await mapa();
   // Asignaturas cerradas hasta ganar todos los niveles de las que piden (`requiere`), si la familia no lo ha apagado.
   const requeridas = [...new Set(delCurso.flatMap((a) => a.requiere || []))];
-  const difs = ajustes().bloqueos === false ? {} : await todasDificultades(requeridas);
+  // En modo prueba no hay asignaturas cerradas: el adulto tiene que poder probar todos los juegos.
+  const difs = ajustes().bloqueos === false || (MODO_PRUEBA && !ajustes().simularBloqueos) ? {} : await todasDificultades(requeridas);
   const bloqueadas = delCurso.map((a) => {
     if ((ajustes().abiertas || []).includes(a.id)) return null;
     const faltan = (a.requiere || []).filter((id) => difs[id] && !completada(difs[id]));
@@ -124,20 +121,24 @@ async function irInicio() {
     abrirTaller: () => irTaller(),
     abrirMesa: () => irMesa(),
     abrirRepaso,
-    abrirAvatar: () => pantallaAvatar(raiz, { comun, volver: irInicio }),
+    abrirAvatar: () => abrirAvatar(),
     abrirFamilia: () => retoAdulto(raiz, { superado: irFamilia, volver: irInicio }),
   });
 }
 
-function irAlbum(pagina) {
+async function irAlbum(pagina) {
   callar();
   aplicarFondo('base');
   sonar('toque');
-  pantallaAlbum(raiz, { comun, volver: irInicio, pagina });
+  (await cargar.album()).pantallaAlbum(raiz, { comun, volver: irInicio, pagina });
 }
 
 // Pantallas poco usadas (y pesadas): se descargan y se leen solo cuando se abren, para que el mapa arranque antes.
 const cargar = {
+  album: () => import('./ui/album.js'),
+  avatar: () => import('./ui/avatar.js'),
+  crearAvatar: () => import('./ui/crear-avatar.js'),
+  dormir: () => import('./ui/dormir.js'),
   taller: () => import('./ui/taller.js'),
   mesa: () => import('./ui/mesa/index.js'),
   familia: () => import('./ui/familia.js'),
@@ -154,17 +155,22 @@ async function irTaller() {
 }
 
 // Jugamos en familia: no comprueba el tiempo (se juega con un adulto y no cuenta en el límite diario).
+async function abrirAvatar(preseleccion) {
+  const { pantallaAvatar } = await cargar.avatar();
+  pantallaAvatar(raiz, { comun, volver: irInicio, ...(preseleccion ? { preseleccion } : {}) });
+}
 async function irMesa(volver = irInicio) {
   callar();
   aplicarFondo('base');
   sonar('toque');
-  const [{ pantallaMesa }, avatar] = await Promise.all([cargar.mesa(), avatarGuardado()]);
+  const [{ pantallaMesa, cargarEstilosMesa }, avatar] = await Promise.all([cargar.mesa(), avatarGuardado()]);
+  await cargarEstilosMesa(); // los estilos de los juegos de mesa (24 KB) solo se descargan al abrir «Jugamos en familia»
   pantallaMesa(raiz, { comun, avatar, volver });
 }
 
 // Se acabó el tiempo de hoy: despedida amable. Solo un adulto puede dar más tiempo (Familia).
 async function irDormir() {
-  pantallaDormir(raiz, {
+  (await cargar.dormir()).pantallaDormir(raiz, {
     comun,
     avatar: await avatarGuardado(),
     abrirFamilia: () => retoAdulto(raiz, { superado: irFamilia, volver: irInicio }),
@@ -212,7 +218,7 @@ async function sesionAsignatura(asignatura, juegoId) {
   const solo = juego?.itemsValidos ? new Set(juego.itemsValidos(asignatura, { opciones }).map((i) => i.id)) : null;
   // Un juego puede fijar cuántos ítems lleva cada sesión según la dificultad (memoria: 10 a 18 parejas).
   const n = juego?.itemsPara ? juego.itemsPara(opciones) : Math.min(ajustes().preguntasPorSesion, juego?.maxItems || Infinity);
-  const plan = planAsignatura(asignatura, await mapa(), n, { solo, unicos: !!juego?.unicos });
+  const plan = planAsignatura(asignatura, await mapa(), n, { solo, unicos: !!juego?.unicos, clave: juego?.claveUnica && asignatura.memoria?.a === 'inicial' ? (it) => juego.claveUnica(asignatura, it) : undefined });
   jugarSesion({ plan, juegoId, presentacion: { texto: asignatura.presentacion, idioma: asignatura.idioma } },
     () => sesionAsignatura(asignatura, juegoId));
 }
@@ -264,7 +270,7 @@ async function jugarSesion(opciones, otraVez) {
     precio: p.precio,
     saldo: p.saldo,
     puedeCanjear: p.puedeCanjear,
-    canjear: () => { aplicarFondo('base'); pantallaAvatar(raiz, { comun, volver: irInicio, preseleccion: { capa: p.capa, id: p.id } }); },
+    canjear: () => { aplicarFondo('base'); abrirAvatar({ capa: p.capa, id: p.id }); },
   };
   pantallaFin(raiz, {
     ganadas,

@@ -143,7 +143,7 @@ Para un tema nuevo: su entrada en `TEMAS` (`core/temporadas.js`) y en `APARIENCI
 - **Final de sesión**: nivel de la asignatura (1 a 4, con aviso al subir), estrellitas de lo dominado y botón ➡️ para pasar al siguiente juego.
 - **Sumas y restas**: la explicación con los dibujos sale ya tras el primer fallo, hay un 💡 de ayuda a demanda y se pueden contar los dibujos tocándolos.
 - **Colorear libre**: lápiz (dedo o S Pen) que pinta dentro de cada zona, goma, grosores, deshacer y el bote de pintura.
-- **Memoria de parejas**: 10 parejas en el nivel 1, 12, 15 y 18 en el 4 (en casa juega con 15). En «Jugamos en familia», de 8 a 15 parejas (15 por defecto).
+- **Memoria de parejas**: 4 parejas en el nivel 1, 6, 10 y 15 en el 4 (los números altos, solo en los niveles altos; en casa juega con 15). En «Jugamos en familia», de 8 a 15 parejas (15 por defecto).
 - **Laberintos** de hasta 14×10 (solución de más de 70 casillas); desde el nivel 3 solo salen los grandes.
 - **Formar palabras**: en el nivel bajo cada hueco enseña su letra tenue (como calcar), en el medio la primera; el 💡 da pista cuando se quiera y tras el primer fallo se guía.
 
@@ -462,7 +462,7 @@ porque el español cambia el género y el plural. Si no hay un objeto de la list
 "memoria": { "a": "color", "b": "ejemplo.emoji" }   // color y objeto de ese color
 ```
 
-Solo juegan los ítems que tienen los dos campos (la Ñ, sin dibujo de ejemplo, se queda fuera). Se juega con hasta 6 parejas.
+En Letras y Vocales la pareja es **la misma letra** (A y A), sin dibujos; en Primeras palabras es **la inicial y su dibujo** (modo «Letras», cada inicial una sola vez). Parejas por nivel: 4, 6, 10 y 15 (los números altos, solo en los niveles 3 y 4).
 Cada asignatura lista sus juegos en `"juegos"`; `node tools/comprobar.mjs` avisa si un juego listado no puede jugarse.
 
 **Juegos de «Lógica»** (`content/infantil-4/logica.json`; los tres comparten asignatura y filtran sus ítems):
@@ -711,3 +711,8 @@ Siguiente paso posible (sin aprobar): escenario completo sin camino.
 - **Copia fuera de la tablet**: Familia → «📤 Enviar copia» (menú Compartir) o «Exportar copia». Aviso dentro de Familia a los 7 días y un punto naranja
   discreto en el botón 👪 del mapa mientras toque hacerla (si hay progreso o imágenes). Antes de cambios grandes, exportar una copia.
 - Lo único que borra todo: borrar los datos del sitio en Chrome o desinstalar la app; solo una copia exportada lo cubre.
+- **Modo prueba**: las asignaturas cerradas con 🔒 (`requiere`) se abren todas, para que el adulto pueda probar todos los juegos; fuera del modo prueba siguen cerradas.
+- **Palabras protegidas**: `tools/palabras-protegidas.json` impide cambiar la `palabra` de un ejemplo ya publicado (de ella depende el dibujo propio de la familia). `node tools/comprobar.mjs --fijar-ids` añade las nuevas.
+- **Modo prueba y bloqueos**: en Familia aparece «ver los candados como los ve ella» (solo en modo prueba) para comprobar cómo se abren Sílabas, Palabras y Sumas.
+- **Rendimiento**: álbum, avatar, crear personaje y dormir se descargan al abrirse; las fotos que sube la familia ya se reducen a 512×512 (WebP/JPEG) al subirlas.
+- **Peso al arrancar (medido)**: 617 KB en 82 archivos (396 KB de JS minificado). Álbum, avatar, crear personaje y dormir suman solo 11,7 KB; lo que más pesa es `styles/app.css` (85 KB), `core/avatar.js` (31 KB) y `trazos.json` (28 KB). Los estilos de los juegos de mesa (`styles/mesa.css`, 24 KB) se descargan al abrir «Jugamos en familia» (`cargarEstilosMesa`).

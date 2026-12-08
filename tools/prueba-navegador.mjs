@@ -372,7 +372,8 @@ await paso('memoria por turnos: pareja = sigue jugando; al acabar, gana quien ti
     for (const i of pares.flatMap((v, k) => (v === par ? [k] : []))) {
       await tocarHasta(`.carta[data-indice="${i}"]`, async () => !!(await p.$(`.carta[data-indice="${i}"].volteada`)));
     }
-    await p.waitForSelector(`.carta.pareja[data-par="${par}"] >> nth=1`);
+    // La última pareja termina la partida y la pantalla final puede tapar el tablero antes de mirarlo.
+    await p.waitForFunction((v) => document.querySelectorAll(`.carta.pareja[data-par="${v}"]`).length >= 2 || document.querySelector('.mesa-fin'), par);
   }
   await p.waitForSelector('.mesa-fin', { timeout: 20000 });
   comprobar((await p.textContent('.marcador-jugador[data-jugador="0"] .puntos-jugador').catch(() => '6')) !== '', 'puntos');
@@ -409,7 +410,6 @@ await paso('bingo: la bola se canta, se marca en el cartón y al llenarlo ¡bing
       await celda.click();
       await p.waitForSelector(`.celda-bingo.marcada[data-valor="${v}"]`);
     }
-    await p.waitForTimeout(200);
   }
   await p.waitForSelector('.mesa-fin');
   await volverAlMenuMesa();
@@ -567,6 +567,9 @@ await paso('memoria: un fallo a propósito, las cartas se vuelven a tapar y se c
   const pares = await p.$$eval('.carta', (c) => c.map((x) => x.dataset.par));
   const ids = [...new Set(pares)];
   comprobar(ids.length >= 2 && ids.length * 2 === pares.length, 'cada ítem debe tener exactamente dos cartas');
+  comprobar([4, 6, 10, 15].includes(ids.length), `parejas según el nivel (hay ${ids.length})`);
+  const textos = await p.$$eval('.carta', (c) => c.map((x) => x.dataset.par + '|' + x.textContent.trim()));
+  comprobar(textos.every((t) => !/[\u{1F300}-\u{1FAFF}]/u.test(t)), 'en Letras las parejas son la misma letra, sin animales');
   const indices = (id) => pares.flatMap((v, i) => (v === id ? [i] : []));
   await p.locator('.carta').nth(indices(ids[0])[0]).click();
   await p.locator('.carta').nth(indices(ids[1])[0]).click();
@@ -576,6 +579,27 @@ await paso('memoria: un fallo a propósito, las cartas se vuelven a tapar y se c
     const [a, b] = indices(id);
     await p.locator('.carta').nth(a).click();
     await p.locator('.carta').nth(b).click();
+    await p.waitForSelector(`.carta.pareja[data-par="${id}"]`);
+    await p.waitForTimeout(300);
+  }
+  await p.waitForSelector('.fin', { timeout: 20000 });
+  await p.click('[aria-label="Inicio"]');
+});
+
+await paso('memoria en Palabras: letra y dibujo (la inicial con su dibujo)', async () => {
+  await p.click('[aria-label="Primeras palabras"]');
+  await p.waitForSelector('.elegir-juego');
+  await p.click('.elegir-juego [aria-label="memoria"]');
+  await p.click('.opcion-memoria[data-modo="normal"]'); // «Letras» = la inicial con su dibujo
+  await p.waitForSelector('.tablero');
+  const pares = await p.$$eval('.carta', (c) => c.map((x) => x.dataset.par));
+  const ids = [...new Set(pares)];
+  comprobar(ids.length >= 2 && ids.length * 2 === pares.length, 'cada ítem debe tener dos cartas');
+  const indices = (id) => pares.flatMap((v, i) => (v === id ? [i] : []));
+  for (const id of ids) {
+    const [x, y] = indices(id);
+    await p.locator('.carta').nth(x).click();
+    await p.locator('.carta').nth(y).click();
     await p.waitForSelector(`.carta.pareja[data-par="${id}"]`);
     await p.waitForTimeout(300);
   }
@@ -1702,6 +1726,20 @@ await paso('modo prueba: datos aparte, notas y salida sin tocar los datos reales
     'las imágenes de la familia deben verse también en modo prueba');
   await p.click('[aria-label="Listo"]');
   await p.waitForSelector('.franja-prueba');
+  // En modo prueba no hay asignaturas cerradas (el adulto debe poder probar todos los juegos).
+  await p.waitForSelector('.mapa .lugar.baldosa');
+  comprobar(!(await p.$('.lugar.bloqueado')), 'en modo prueba no debería haber asignaturas bloqueadas');
+  // El adulto puede ver los 🔒 como los ve ella (Familia) y volver a abrirlo todo.
+  await entrarFamilia();
+  await p.locator('label.ajuste', { hasText: 'ver los candados' }).locator('input').check();
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.mapa .lugar.baldosa');
+  comprobar(await p.$('.lugar.bloqueado'), 'simulando los bloqueos debería verse alguna asignatura cerrada');
+  await entrarFamilia();
+  await p.locator('label.ajuste', { hasText: 'ver los candados' }).locator('input').uncheck();
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.mapa .lugar.baldosa');
+  comprobar(!(await p.$('.lugar.bloqueado')), 'al quitar la simulación todo vuelve a estar abierto');
   // Jugar una pregunta en modo prueba
   await p.click(`[aria-label="${asignaturas[0]}"]`);
   await p.waitForSelector('.elegir-juego');

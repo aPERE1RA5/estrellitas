@@ -1,0 +1,306 @@
+{
+ "vocales/a": [
+  "abeja",
+  "árbol",
+  "avión",
+  "ardilla"
+ ],
+ "vocales/e": [
+  "elefante",
+  "estrella",
+  "erizo",
+  "escoba"
+ ],
+ "vocales/i": [
+  "isla",
+  "imán",
+  "iguana",
+  "iglesia"
+ ],
+ "vocales/o": [
+  "oso",
+  "oveja",
+  "oreja",
+  "ola"
+ ],
+ "vocales/u": [
+  "uvas",
+  "unicornio",
+  "uno"
+ ],
+ "letras/b": [
+  "barco",
+  "bebé",
+  "bota",
+  "búho"
+ ],
+ "letras/c": [
+  "casa",
+  "coche",
+  "conejo",
+  "cama"
+ ],
+ "letras/d": [
+  "dado",
+  "delfín",
+  "diente",
+  "dinosaurio"
+ ],
+ "letras/f": [
+  "foca",
+  "flor",
+  "fresa",
+  "fuego"
+ ],
+ "letras/g": [
+  "gato",
+  "gallina",
+  "gafas",
+  "globo"
+ ],
+ "letras/h": [
+  "helado",
+  "hoja",
+  "huevo",
+  "hormiga"
+ ],
+ "letras/j": [
+  "jirafa",
+  "jabón",
+  "juguete"
+ ],
+ "letras/k": [
+  "kiwi",
+  "koala",
+  "kárate"
+ ],
+ "letras/l": [
+  "luna",
+  "león",
+  "limón",
+  "lápiz"
+ ],
+ "letras/m": [
+  "mono",
+  "manzana",
+  "mariposa",
+  "mano"
+ ],
+ "letras/n": [
+  "nube",
+  "nariz",
+  "naranja",
+  "nieve"
+ ],
+ "letras/p": [
+  "pato",
+  "perro",
+  "pera",
+  "pez"
+ ],
+ "letras/q": [
+  "queso"
+ ],
+ "letras/r": [
+  "ratón",
+  "rosa",
+  "regalo",
+  "reloj"
+ ],
+ "letras/s": [
+  "sol",
+  "sapo",
+  "seta",
+  "serpiente"
+ ],
+ "letras/t": [
+  "tomate",
+  "tortuga",
+  "tren",
+  "tigre"
+ ],
+ "letras/v": [
+  "vaca",
+  "vaso",
+  "volcán",
+  "violín"
+ ],
+ "letras/y": [
+  "yoyó",
+  "yate"
+ ],
+ "letras/z": [
+  "zapato",
+  "zanahoria",
+  "zorro",
+  "zumo"
+ ],
+ "formas-colores/rojo": [
+  "la fresa",
+  "el tomate"
+ ],
+ "formas-colores/amarillo": [
+  "el plátano",
+  "el pollito"
+ ],
+ "formas-colores/azul": [
+  "la ballena",
+  "el arándano"
+ ],
+ "formas-colores/verde": [
+  "la rana",
+  "el brócoli"
+ ],
+ "formas-colores/naranja": [
+  "la naranja",
+  "la zanahoria"
+ ],
+ "formas-colores/rosa": [
+  "el cerdito",
+  "la flor"
+ ],
+ "formas-colores/morado": [
+  "las uvas",
+  "la berenjena"
+ ],
+ "formas-colores/marron": [
+  "el oso",
+  "la castaña"
+ ],
+ "silabas-lectura/ma": [
+  "mano",
+  "manzana",
+  "mariposa"
+ ],
+ "silabas-lectura/me": [
+  "melón",
+  "medalla"
+ ],
+ "silabas-lectura/mi": [
+  "miel"
+ ],
+ "silabas-lectura/mo": [
+  "mono",
+  "moto",
+  "mochila"
+ ],
+ "silabas-lectura/mu": [
+  "mundo",
+  "música"
+ ],
+ "silabas-lectura/pa": [
+  "pato",
+  "pan"
+ ],
+ "silabas-lectura/pe": [
+  "pera",
+  "pez",
+  "pelota"
+ ],
+ "silabas-lectura/pi": [
+  "piña",
+  "pie",
+  "piano"
+ ],
+ "silabas-lectura/po": [
+  "pollo"
+ ],
+ "silabas-lectura/pu": [
+  "pulpo",
+  "puzle"
+ ],
+ "silabas-lectura/la": [
+  "lápiz",
+  "lazo"
+ ],
+ "silabas-lectura/le": [
+  "león",
+  "leche"
+ ],
+ "silabas-lectura/li": [
+  "limón",
+  "libro"
+ ],
+ "silabas-lectura/lo": [
+  "loro",
+  "lobo"
+ ],
+ "silabas-lectura/lu": [
+  "luna",
+  "luz",
+  "lupa"
+ ],
+ "silabas-lectura/sa": [
+  "sal",
+  "sandía"
+ ],
+ "silabas-lectura/se": [
+  "seta",
+  "semáforo"
+ ],
+ "silabas-lectura/si": [
+  "silla",
+  "sirena"
+ ],
+ "silabas-lectura/so": [
+  "sol",
+  "sopa"
+ ],
+ "silabas-lectura/su": [
+  "suma"
+ ],
+ "silabas-lectura/ta": [
+  "taza",
+  "tarta",
+  "tambor"
+ ],
+ "silabas-lectura/te": [
+  "teléfono",
+  "tenedor"
+ ],
+ "silabas-lectura/ti": [
+  "tigre",
+  "tijeras",
+  "tiburón"
+ ],
+ "silabas-lectura/to": [
+  "tomate",
+  "toro",
+  "tortuga"
+ ],
+ "silabas-lectura/tu": [
+  "tulipán"
+ ],
+ "silabas-lectura/na": [
+  "naranja",
+  "nariz"
+ ],
+ "silabas-lectura/ni": [
+  "nido",
+  "niño"
+ ],
+ "silabas-lectura/no": [
+  "noche",
+  "nota"
+ ],
+ "silabas-lectura/nu": [
+  "nube",
+  "nuez"
+ ],
+ "animales-estaciones/primavera": [
+  "el tulipán",
+  "la abeja"
+ ],
+ "animales-estaciones/verano": [
+  "la playa",
+  "el helado"
+ ],
+ "animales-estaciones/otono": [
+  "la seta",
+  "el paraguas"
+ ],
+ "animales-estaciones/invierno": [
+  "el muñeco de nieve",
+  "la bufanda"
+ ]
+}

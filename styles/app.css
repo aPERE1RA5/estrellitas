@@ -1233,3 +1233,23 @@ div.hueco { border-radius: var(--radio); box-shadow: var(--sombra); }
 /* Punto discreto en el botón de Familia cuando toca hacer una copia de seguridad */
 .punto-aviso { position: absolute; top: 6px; right: 6px; width: 16px; height: 16px; border-radius: 50%; background: #ff9800; border: 3px solid #fff; }
 .avatar-boton, .derecha .redondo { position: relative; }
+
+/* ---------- Memoria: elegir con qué jugar (cada opción enseña un ejemplo de sus dos cartas) ---------- */
+.menu-memoria { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; min-height: 0; }
+.opciones-memoria { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(16px, 4vmin, 40px); }
+.opcion-memoria {
+  all: unset; box-sizing: border-box; cursor: pointer; touch-action: manipulation;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  width: clamp(200px, 38vmin, 360px); min-height: 64px; padding: 20px 16px; border-radius: 36px;
+  background: var(--color, #90caf9); color: #fff; box-shadow: var(--sombra);
+  font-size: clamp(22px, 4.5vmin, 36px); font-weight: 900; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.15);
+}
+.opcion-memoria:focus-visible { outline: 4px solid var(--primario); outline-offset: 4px; }
+.mini-cartas { display: flex; gap: 10px; }
+.mini-carta {
+  box-sizing: border-box; padding: 10px;
+  display: flex; align-items: center; justify-content: center; background: #fff; border-radius: 20px;
+  width: clamp(64px, 14vmin, 120px); height: clamp(64px, 14vmin, 120px); font-size: clamp(40px, 9vmin, 80px); color: #333; overflow: hidden;
+}
+.mini-carta .visual { width: 100%; height: 100%; }
+.mini-carta .v-texto { font-size: 1em; }

@@ -4,6 +4,7 @@ import { crearMascota, alegrar } from './ui/mascota.js';
 import { pedirPersistencia, contar, MODO_PRUEBA } from './core/db.js';
 import { diasDesdeUltimaCopia, DIAS_AVISO_COPIA } from './core/copia.js';
 import { cargarAjustes, ajustes } from './core/ajustes.js';
+import { premiarTrofeos } from './core/trofeos.js';
 import { cargarTodas, cargarCursos, cargarComun, esActiva } from './core/contenido.js';
 import { iniciarAudio, decir, callar } from './core/audio.js';
 import { desbloquearSonido, sonar } from './core/sonidos.js';
@@ -132,7 +133,7 @@ async function irAlbum(pagina) {
   callar();
   aplicarFondo('base');
   sonar('toque');
-  (await cargar.album()).pantallaAlbum(raiz, { comun, volver: irInicio, pagina });
+  (await cargar.album()).pantallaAlbum(raiz, { comun, volver: irInicio, pagina, asignaturas: jugables });
 }
 
 // Pantallas poco usadas (y pesadas): se descargan y se leen solo cuando se abren, para que el mapa arranque antes.
@@ -248,8 +249,13 @@ async function jugarSesion(opciones, otraVez) {
   // Progreso de la asignatura que se ha jugado: nivel (de 1 a 3), estrellitas de lo dominado y juego siguiente.
   let progreso = null;
   let siguiente = null;
+  let trofeos = [];
   if (unica) {
     const dif = await dificultadDe(unica.id);
+    // Trofeos de la asignatura (🏅 todos los niveles de su edad, 🏆 todo dominado): se celebran una sola vez.
+    const nuevos = await premiarTrofeos({ asignatura: unica.id, completada: completada(dif), porcentaje: resumenAsignatura(unica, regs).porcentaje })
+      .catch((e) => { console.error(e); return []; });
+    trofeos = nuevos.map((tipo) => ({ tipo, titulo: unica.titulo, icono: unica.icono, color: unica.color }));
     progreso = {
       icono: unica.titulo, nivel: difAntes.elegido, maximo: dif.maximo, sube: dif.desbloqueado > difAntes.desbloqueado,
       nuevo: dif.desbloqueado, porcentaje: resumenAsignatura(unica, regs).porcentaje,
@@ -286,6 +292,7 @@ async function jugarSesion(opciones, otraVez) {
     favorito: personaje ? urlImagen(personaje) : favoritos().length ? azar(favoritos()) : null,
     personajeNuevo: !!personaje,
     progreso,
+    trofeos,
     siguiente: agotado() ? null : siguiente,
     // Si se acabó el tiempo, la sesión termina igual de bien, pero sin «otra vez».
     otraVez: agotado() ? null : otraVez,

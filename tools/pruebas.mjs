@@ -793,4 +793,15 @@ await prueba('música de ambiente: melodías bien escritas y una por zona', asyn
   assert.equal(zonaDePantalla(clases('pantalla', 'dormir')), null);
 });
 
+await prueba('trofeos: medalla al ganar todos los niveles y copa al dominarlo todo, una sola vez', async () => {
+  const { trofeosNuevos, trofeosDe } = await import('../core/trofeos.js');
+  assert.deepEqual(trofeosNuevos({}, { asignatura: 'letras', completada: false, porcentaje: 40 }), []);
+  assert.deepEqual(trofeosNuevos({}, { asignatura: 'letras', completada: true, porcentaje: 40 }), ['medalla']);
+  assert.deepEqual(trofeosNuevos({}, { asignatura: 'letras', completada: true, porcentaje: 100 }), ['medalla', 'copa']);
+  assert.deepEqual(trofeosNuevos({ 'letras/medalla': '2026-12-08' }, { asignatura: 'letras', completada: true, porcentaje: 100 }), ['copa']);
+  assert.deepEqual(trofeosNuevos({ 'letras/medalla': 'x', 'letras/copa': 'y' }, { asignatura: 'letras', completada: true, porcentaje: 100 }), []);
+  assert.deepEqual(trofeosNuevos({ 'numeros/medalla': 'x' }, { asignatura: 'letras', completada: true, porcentaje: 0 }), ['medalla'], 'cada asignatura tiene los suyos');
+  assert.deepEqual(trofeosDe({ 'letras/copa': 'y' }, 'letras'), [{ tipo: 'medalla', ganado: false }, { tipo: 'copa', ganado: true }]);
+});
+
 console.log(`\n${ok} pruebas correctas.`);

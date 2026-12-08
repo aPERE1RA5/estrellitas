@@ -301,6 +301,50 @@ await paso('al terminar una sesión se ve el premio al que se acerca', async () 
   await p.click('[aria-label="Inicio"]');
 });
 
+await paso('trofeo: al ganar todos los niveles de una asignatura, celebración especial (una sola vez) y se guarda en el álbum', async () => {
+  // La primera asignatura, con todos los niveles de su edad ganados salvo la última partida: la sesión siguiente da la 🏅.
+  const id = await p.evaluate(async (titulo) => {
+    const { cargarTodas } = await import('./core/contenido.js');
+    const a = (await cargarTodas()).find((x) => x.titulo === titulo);
+    const { VICTORIAS_PARA_SUBIR } = await import('./core/dificultad.js');
+    const bd = await import('./core/db.js');
+    const dif = (await bd.leer('estado', 'dificultad')) || {};
+    dif[a.id] = { ...(dif[a.id] || {}), elegido: 1, desbloqueado: 3, ganadas: { 1: VICTORIAS_PARA_SUBIR, 2: VICTORIAS_PARA_SUBIR, 3: VICTORIAS_PARA_SUBIR } };
+    await bd.escribir('estado', dif, 'dificultad');
+    return a.id;
+  }, asignaturas[0]);
+  const jugarUna = async () => {
+    await p.click(`[aria-label="${asignaturas[0]}"]`);
+    await p.waitForSelector('.elegir-juego');
+    await p.click('.elegir-juego .baldosa >> nth=0');
+    while (!(await p.$('.fin'))) await responderPregunta();
+  };
+  await jugarUna();
+  await p.waitForSelector('.celebracion-trofeo [data-trofeo="medalla"]');
+  const ok = await p.$eval('.celebracion-trofeo [aria-label="Seguir"]', (b) => b.getBoundingClientRect().height >= 64);
+  comprobar(ok, 'el botón de seguir debe medir al menos 64 px');
+  await p.click('.celebracion-trofeo [aria-label="Seguir"]');
+  await p.waitForFunction(() => !document.querySelector('.celebracion-trofeo'));
+  comprobar(await p.isVisible('.pantalla.fin'), 'tras el trofeo debe verse el final de siempre');
+  await p.click('[aria-label="Inicio"]');
+  // Otra sesión: ya no se repite la celebración.
+  await jugarUna();
+  await p.waitForTimeout(800);
+  comprobar(!(await p.$('.celebracion-trofeo')), 'el trofeo solo se celebra una vez');
+  await p.click('[aria-label="Inicio"]');
+  // En el álbum, la página de trofeos con la medalla puesta y la copa por conseguir.
+  await p.click('[aria-label="Mi álbum"]');
+  await p.click('[data-pagina="trofeos"]');
+  await p.waitForSelector(`[data-trofeo="${id}/medalla"]`);
+  comprobar(await p.$(`.balda-trofeo[data-asignatura="${id}"] .trofeo-balda.vacia`), 'la copa que falta debe verse en silueta');
+  await p.click('[aria-label="Inicio"]');
+  // El resto de pasos no debe toparse con celebraciones: todos los trofeos, ya ganados.
+  await p.evaluate(async (ids) => {
+    const bd = await import('./core/db.js');
+    await bd.escribir('estado', Object.fromEntries(ids.flatMap((x) => [[`${x}/medalla`, 'prueba'], [`${x}/copa`, 'prueba']])), 'trofeos');
+  }, await p.evaluate(async () => (await (await import('./core/contenido.js')).cargarTodas()).map((x) => x.id)));
+});
+
 await paso('ayudas: tras fallar, la respuesta brilla y nunca se marca nada en rojo', async () => {
   await p.click(`[aria-label="${asignaturas[0]}"]`);
   await p.waitForSelector('.elegir-juego');

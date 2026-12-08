@@ -1,0 +1,56 @@
+/* Estilos de las pantallas de adultos: Familia y Mis imágenes.
+   Se carga con import de la pantalla que los usa (ui/estilos.js): no está en el arranque. */
+/* ---------- Familia (adultos) ---------- */
+.familia, .reto { -webkit-user-select: text; user-select: text; }
+.familia { overflow: hidden; }
+.familia-cuerpo {
+  flex: 1; overflow-y: auto; display: grid; gap: var(--hueco);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); align-content: start;
+  font-size: 17px;
+}
+.tarjeta { background: var(--tarjeta); border-radius: 20px; padding: 18px 20px; box-shadow: var(--sombra); }
+.tarjeta.aviso { background: #fff6d6; box-shadow: 0 0 0 3px var(--amarillo), var(--sombra); }
+.tarjeta h2 { margin: 0 0 8px; font-size: 21px; display: inline; }
+details.tarjeta summary { cursor: pointer; min-height: 48px; }
+.ayuda { color: var(--suave); font-size: 15px; margin: 8px 0 12px; }
+.fila-progreso { margin: 12px 0; }
+.titulo-curso { margin: 16px 0 4px; font-size: 16px; color: var(--primario); }
+.fila-titulo { display: flex; justify-content: space-between; }
+.barra-progreso { height: 14px; background: #eeeaf8; border-radius: 99px; overflow: hidden; margin: 6px 0; }
+.barra-progreso span { display: block; height: 100%; border-radius: 99px; }
+.lista-dificiles { list-style: none; padding: 0; margin: 0; }
+.lista-dificiles li { display: flex; gap: 12px; align-items: center; padding: 6px 0; border-bottom: 1px solid #f0edf7; }
+.item-dificil { font-size: 30px; min-width: 48px; text-align: center; font-family: var(--fuente), var(--emoji); }
+.ajuste { display: flex; align-items: center; gap: 12px; min-height: 56px; }
+.ajuste input[type="checkbox"] { width: 32px; height: 32px; }
+.ajuste input[type="range"] { flex: 1; min-width: 120px; height: 40px; }
+.ajuste select { font-size: 18px; min-height: 48px; }
+.acciones-familia { display: flex; flex-wrap: wrap; gap: 12px; }
+.escuchar-melodia.sonando { outline: 4px solid var(--primario); outline-offset: 2px; }
+.zona-musica select { max-width: 100%; }
+.lista-canciones { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.cancion { display: flex; align-items: center; gap: 8px; }
+/* ---------- Mis imágenes ---------- */
+.familia-cuerpo.una-columna { grid-template-columns: 1fr; }
+.rejilla-imagenes { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 14px; margin-top: 12px; }
+.hueco-celda { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.hueco-celda small { font-size: 14px; color: var(--suave); }
+.hueco { position: relative; width: 100%; aspect-ratio: 1; font-size: 56px; padding: 0; overflow: hidden; background: #f6f3ff; }
+.hueco img { width: 100%; height: 100%; object-fit: cover; }
+.hueco.anadir { font-size: 44px; background: #e9fbef; }
+div.hueco { border-radius: var(--radio); box-shadow: var(--sombra); }
+.hueco .quitar {
+  position: absolute; right: 4px; top: 4px; min-width: 48px; min-height: 48px; width: 48px; height: 48px;
+  font-size: 22px; border-radius: 50%; background: rgba(255, 255, 255, 0.92);
+}
+.boton.activo { background: var(--amarillo); }
+
+/* Imágenes propias de la familia para los temas */
+.img-tema { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; filter: drop-shadow(0 4px 0 rgba(61, 53, 87, 0.12)); }
+.visita-tema { z-index: 1; }
+.rejilla-tema { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 12px; margin: 10px 0; }
+.hueco-tema { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.hueco-tema .hueco { width: 100px; height: 100px; padding: 8px; }
+.hueco-tema .hueco svg, .hueco-tema .hueco img { width: 100%; height: 100%; object-fit: contain; }
+.hueco-tema small { text-align: center; font-size: 14px; color: var(--suave); }
+

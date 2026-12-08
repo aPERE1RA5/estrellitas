@@ -11,15 +11,16 @@ Léela entera antes de cambiar nada. Está pensada para que cualquier sesión de
   el push normal funciona (la rama remota queda por detrás de `main`). **No se puede forzar el push.**
 - **Cómo trabaja la familia**: prueba en la tablet en modo prueba y pega notas (receta «Te pego notas del modo prueba»); responde nota por nota.
   Tras cada implementación: revisión crítica de toda la app con datos medidos y 3-5 recomendaciones **sin hacerlas** hasta que las aprueben.
-- **Último trabajo** (PR de la música, sin fusionar al escribir esto): música de ambiente (temporada, descanso, canciones propias), juegos
-  bajo demanda, Familia en pestañas. Antes (PR #12, fusionado): notas 86ad795d (personajes en rejilla, Adivina quién con piel y duelo, puzle,
-  laberinto tocable, Dibuja y adivina eliminado).
+- **Último trabajo** (PR de trofeos, sin fusionar al escribir esto): estilos divididos (`ui/estilos.js`) y trofeos por asignatura.
+  Antes (PR #13, fusionado): música de ambiente, juegos bajo demanda, Familia en pestañas.
+- **Lo siguiente (aprobado por la familia)**: **minilecciones «Aprende»** (explicación animada con voz antes de practicar), empezando por
+  números y primeras sumas. Después, la revisión visual con los complementos si están instalados.
 - **Esperando a la familia**: fotos del orden de trazado de letras y de sus libros (reordenar consonantes de Sílabas); subir en la tablet los
   lotes de fotos 11-13 (el pulpo pirata lleva pipa: no va al repositorio); aclarar la nota 3 antigua («categorías a elegir no se entienden»);
   idea para el «escenario completo» del mapa. Sugerido: instalar los complementos **frontend-design** y **UI Design Review** para una
   revisión visual (respetando las reglas infantiles de abajo).
-- **Medidas de referencia**: arranque hasta el mapa = 227 KB de JS en 34 archivos (los juegos se cargan al abrir su asignatura);
-  lo más pesado es `styles/app.css` (88 KB). `npm run todo` tarda unos 4 min: 44 pruebas de lógica y ~78 pasos en navegador.
+- **Medidas de referencia**: arranque hasta el mapa = 228 KB de JS en 35 archivos (los juegos se cargan al abrir su asignatura);
+  `styles/app.css` 55 KB (juegos.css 28 KB, adultos.css 4 KB y mesa.css 24 KB van aparte). `npm run todo` tarda unos 4 min: 45 pruebas de lógica y ~79 pasos en navegador.
 - **Trampas conocidas**:
   - Los emojis del texto se cambian por `<img>`: en las pruebas no busques por emoji (`textContent` no lo tiene); usa texto, `aria-label` o `data-*`.
   - Un clic con `{ force: true }` en la prueba puede esconder fallos reales (pasó en la carrera de laberintos): usa clics reales.
@@ -112,11 +113,12 @@ core/                            lógica sin interfaz: db, progreso, repaso, pla
                                  modo-prueba (datos aparte, notas y herramientas para el adulto), numeros
                                  (nombres de los números y de las letras), geometria (seguir trazos),
                                  coleccion (pegatinas del álbum), emoji (códigos de emoji), mesa (juegos en familia: lógica pura),
-                                 musica (música de ambiente compuesta, por zonas)
+                                 musica (música de ambiente compuesta, por zonas), trofeos (medalla y copa por asignatura)
 ui/mesa/                         Jugamos en familia: index (menú), comun (jugadores, fichas, turnos, dado, final), un archivo por juego
 ui/                              pantallas: inicio (= mapa de aventura), album, taller, pintar, colorear + laminas,
                                  bloques, ilustraciones, mascota, fondos (fondos temáticos por asignatura), temas + sprites (temas de temporada y sus dibujos), sesion, avatar, crear-avatar, familia, imagenes, recortar, dormir, prueba, visual, dom,
-                                 efectos (animaciones), lapiz (dedo/S Pen y palma), arrastrar (arrastre común)
+                                 efectos (animaciones), lapiz (dedo/S Pen y palma), arrastrar (arrastre común),
+                                 estilos (cargar styles/<nombre>.css bajo demanda)
 tools/                           comprobar, pruebas, prueba-navegador, preparar-publicacion, listar-frases
 ```
 
@@ -140,7 +142,7 @@ npm run todo     # comprobar contenido + pruebas + prueba en navegador real
 - Actualiza el README (formato del contenido y lista **Pendiente**).
 - Commits pequeños y claros, en español.
 - **Rendimiento**: lo que se use poco y pese (pantallas de adultos, juegos de mesa) va con `import()` bajo demanda (`cargar` en `app.js`: taller, mesa, familia, imágenes, álbum, avatar, crear avatar y dormir; y **cada juego** con `CARGADORES` en `games/indice.js`: `juegosDe()` solo ve los ya cargados, así que antes `await cargarJuegosDe([asignatura])`); los archivos nuevos grandes
-  (ilustraciones) van en `DIFERIDOS` del service worker, no en la instalación. Los estilos de una pantalla pesada y poco usada se cargan con ella (como `styles/mesa.css`). Las animaciones por JS/CSS deben probarse con `prefers-reduced-motion` (la regla global
+  (ilustraciones) van en `DIFERIDOS` del service worker, no en la instalación. Los estilos de una pantalla pesada y poco usada se cargan con ella: `cargarEstilos('<nombre>')` de `ui/estilos.js` (`juegos.css`: juegos de asignaturas y taller; `adultos.css`: Familia y Mis imágenes; `mesa.css`). Lo que es de un juego va en `juegos.css`, no en `app.css`. Las animaciones por JS/CSS deben probarse con `prefers-reduced-motion` (la regla global
   pone `transition-duration: 0.01ms`, que retrasa un fotograma los cambios de `transform`: usa `transition: none` si el cambio debe ser inmediato).
 - **Revisión crítica de toda la app (obligatoria tras cada implementación)**: cuando termines un cambio, antes de dar el resumen, analiza la app
   en su conjunto (no solo lo que tocaste), **critica sus puntos débiles con franqueza** y **recomienda mejoras concretas** en: eficiencia y
@@ -250,7 +252,7 @@ Fase 1b (tras las primeras pruebas en la tablet):
 Fase 2 (motivación):
 - [x] Mapa de aventura (`ui/inicio.js`): nubes que se abren al tocarlas, nada bloqueado, el personaje solo sugiere.
 - [x] Colección / álbum (`core/coleccion.js`, `ui/album.js`): reino, animales, cocina, belleza; por dominar temas y practicar.
-- [ ] Celebración especial al dominar una asignatura entera.
+- [x] Celebración especial al dominar una asignatura entera: **trofeos** (`core/trofeos.js`; 🏅 todos los niveles, 🏆 todo dominado; una sola vez; página «Mis trofeos» del álbum).
 
 Fase 3 (juegos): 
 - [x] Juegos hechos: **globos**, **clasificar**, **trazar** (S Pen; trazos básicos), **laberinto** (generado, hasta 9×7),

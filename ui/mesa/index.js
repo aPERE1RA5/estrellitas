@@ -2,6 +2,7 @@
 // Son juego libre, como el taller: sin estrellas, sin progreso, sin límite de tiempo (no cuentan en el tiempo diario,
 // porque se juegan con un adulto) y nadie pierde nada: al final todos celebran.
 import { el, boton } from '../dom.js';
+import { cargarEstilos } from '../estilos.js';
 import { decir, callar } from '../../core/audio.js';
 import { sonar } from '../../core/sonidos.js';
 import { elegirJugadores, finPartida, iconoJuego } from './comun.js';
@@ -24,15 +25,8 @@ const quienes = (j) => (j.min === j.max ? `${j.min}` : `${j.min}-${j.max}`);
 
 /** Descarga los estilos de los juegos de mesa la primera vez (no pesan en el arranque). */
 export function cargarEstilosMesa() {
-  const existente = document.querySelector('link[data-mesa]');
-  if (existente?.sheet) return Promise.resolve();
-  return new Promise((resolver) => {
-    const enlace = existente || Object.assign(document.createElement('link'), { rel: 'stylesheet', href: new URL('../../styles/mesa.css', import.meta.url).href });
-    enlace.dataset.mesa = '1';
-    enlace.addEventListener('load', resolver, { once: true });
-    enlace.addEventListener('error', resolver, { once: true }); // sin estilos se ve peor, pero se puede jugar
-    if (!existente) document.head.append(enlace);
-  });
+  // mesa.css (24 KB) y juegos.css (la memoria por turnos usa las cartas de la memoria) solo se descargan al abrir «Jugamos en familia».
+  return Promise.all([cargarEstilos('mesa'), cargarEstilos('juegos')]);
 }
 
 export function pantallaMesa(raiz, { comun, avatar, volver }) {

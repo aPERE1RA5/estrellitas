@@ -163,7 +163,8 @@ async function irMesa(volver = irInicio) {
   callar();
   aplicarFondo('base');
   sonar('toque');
-  const [{ pantallaMesa }, avatar] = await Promise.all([cargar.mesa(), avatarGuardado()]);
+  const [{ pantallaMesa, cargarEstilosMesa }, avatar] = await Promise.all([cargar.mesa(), avatarGuardado()]);
+  await cargarEstilosMesa(); // los estilos de los juegos de mesa (24 KB) solo se descargan al abrir «Jugamos en familia»
   pantallaMesa(raiz, { comun, avatar, volver });
 }
 

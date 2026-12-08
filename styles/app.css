@@ -1247,6 +1247,7 @@ div.hueco { border-radius: var(--radio); box-shadow: var(--sombra); }
 .opcion-memoria:focus-visible { outline: 4px solid var(--primario); outline-offset: 4px; }
 .mini-cartas { display: flex; gap: 10px; }
 .mini-carta {
+  box-sizing: border-box; padding: 10px;
   display: flex; align-items: center; justify-content: center; background: #fff; border-radius: 20px;
   width: clamp(64px, 14vmin, 120px); height: clamp(64px, 14vmin, 120px); font-size: clamp(40px, 9vmin, 80px); color: #333; overflow: hidden;
 }

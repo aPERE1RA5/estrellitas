@@ -1,0 +1,407 @@
+// Minilecciones «Aprende»: explicación animada con voz y con los propios dibujos, antes de practicar.
+// La lógica (qué escenas tiene cada lección y qué se dice) está en core/lecciones.js; aquí solo se dibuja y se anima.
+//
+// Cada escena es «👀 mira» (la app lo hace y lo cuenta) o «✋ ahora tú» (ella lo hace tocando). Nunca hay un fallo
+// que castigar: si toca otra cosa, Estrellita se lo enseña otra vez. Ella decide cuándo seguir (➡️): sin prisas.
+// No suena música (no es una zona de música) y cuenta en el tiempo diario como cualquier juego.
+import { el, boton, esperar, azar, animar } from './dom.js';
+import { crearVisual } from './visual.js';
+import { crearMascota, estadoMascota, alegrar } from './mascota.js';
+import { confeti, mover, hayEfectos } from './efectos.js';
+import { decir, callar } from '../core/audio.js';
+import { sonar } from '../core/sonidos.js';
+import { NUMEROS } from '../core/numeros.js';
+import { leccionesDe, objetosLeccion, escenasLeccion, frase, igualdad, marcarVista, leccionesVistas } from '../core/lecciones.js';
+
+const nombre = (k) => NUMEROS[k - 1] ?? String(k);
+const SALIR = Symbol('salir');
+
+/** Elegir lección (si hay varias) o empezar la única. */
+export async function pantallaAprende(raiz, { asignatura, comun, volver, practicar }) {
+  const lecciones = leccionesDe(asignatura);
+  if (lecciones.length === 1) return jugarLeccion(raiz, { asignatura, comun, leccion: lecciones[0], volver, practicar });
+  const vistas = await leccionesVistas();
+  const mascota = crearMascota({ estado: 'saluda', tam: 'clamp(90px, 16vmin, 170px)' });
+  const elegirOtra = () => pantallaAprende(raiz, { asignatura, comun, volver, practicar });
+  raiz.replaceChildren(el('div.pantalla.aprende.elegir-leccion',
+    el('header.barra', boton('⬅️', () => { callar(); volver(); }, { clase: 'redondo', etiqueta: 'Volver' })),
+    el('main.lecciones',
+      el('div.mascota-leccion', mascota),
+      el('div.baldosas',
+        ...lecciones.map((l, i) => {
+          const nueva = !vistas[`${asignatura.id}/${l.id}`];
+          const b = boton([crearVisual(l.icono), nueva ? el('span.sello-nueva', { 'aria-hidden': 'true' }, '✨') : el('span.sello-vista', { 'aria-hidden': 'true' }, '⭐')],
+            () => { sonar('toque'); jugarLeccion(raiz, { asignatura, comun, leccion: l, volver: elegirOtra, practicar }); },
+            { clase: `baldosa leccion${nueva ? ' nueva' : ''}`, etiqueta: `Lección ${i + 1}` });
+          b.style.setProperty('--color', asignatura.color);
+          b.style.setProperty('--i', i);
+          b.dataset.leccion = l.id; // lo usa la prueba automática
+          return b;
+        })))));
+  decir(comun.aprendeElige);
+}
+
+/** Juega una lección entera: sus escenas, una detrás de otra, y el final con «practicar». */
+export async function jugarLeccion(raiz, { asignatura, comun, leccion, volver, practicar }) {
+  const control = new AbortController();
+  const senal = control.signal;
+  const escenas = escenasLeccion(leccion);
+  const objetos = objetosLeccion(asignatura);
+  let ultima = '';
+
+  const puntos = escenas.map((e) => el(`span.punto${e.modo === 'tu' ? '.tu' : ''}`));
+  const mascota = crearMascota({ estado: 'saluda', tam: 'clamp(80px, 15vmin, 160px)' });
+  const tablero = el('div.tablero-aprende');
+  const indicador = el('span.modo-aprende', { 'aria-hidden': 'true' });
+  const accion = el('div.accion-aprende');
+  const pantalla = el('div.pantalla.aprende.leccion',
+    el('header.barra',
+      boton('⬅️', () => { control.abort(); callar(); volver(); }, { clase: 'redondo', etiqueta: 'Volver' }),
+      el('div.puntos', puntos),
+      el('div.derecha', boton('🔊', () => ultima && decir(ultima), { clase: 'redondo altavoz-leccion', etiqueta: 'Repetir' }))),
+    el('main.escenario-aprende', el('div.mascota-leccion', mascota), tablero),
+    el('footer.pie-aprende', indicador, accion));
+  pantalla.dataset.leccion = leccion.id;
+  pantalla.style.setProperty('--color', asignatura.color);
+  raiz.replaceChildren(pantalla);
+
+  // --- Herramientas comunes de las escenas ---
+  const seguir = () => { if (senal.aborted || !pantalla.isConnected) throw SALIR; };
+  const hablar = async (texto) => {
+    seguir();
+    if (texto) ultima = texto;
+    await decir(texto);
+    seguir();
+  };
+  const pausa = async (ms) => { await esperar(ms, senal); seguir(); };
+  /** Espera a que se cumpla algo que dispara ella (un toque); se corta si sale. */
+  const hasta = (registrar) => new Promise((resolver, rechazar) => {
+    senal.addEventListener('abort', () => rechazar(SALIR), { once: true });
+    registrar(resolver);
+  });
+  const dibujo = (emoji, clase = '') => el(`span.objeto-aprende${clase}`, crearVisual({ tipo: 'emoji', valor: emoji }));
+  const numero = () => el('div.numero-aprende', { 'aria-hidden': 'true' });
+  const ponerNumero = (nodo, k) => { nodo.textContent = k ? String(k) : ''; nodo.classList.toggle('visible', !!k); if (k) animar(nodo, 'salta'); };
+
+  /** FLIP: aplica un cambio de sitio y anima cada dibujo desde donde estaba (si hay animaciones). */
+  async function recolocar(nodos, cambio, ms = 600) {
+    const antes = nodos.map((n) => n.getBoundingClientRect());
+    cambio();
+    if (!hayEfectos()) return;
+    nodos.forEach((n, i) => {
+      const d = n.getBoundingClientRect();
+      mover(n, [{ translate: `${antes[i].left - d.left}px ${antes[i].top - d.top}px` }, { translate: '0 0' }], { duration: ms });
+    });
+    await pausa(ms);
+  }
+
+  /** La app cuenta en voz alta: cada dibujo se ilumina al decir su número. */
+  async function contarSolo(nodos, desde = 0, marcador) {
+    let k = desde;
+    for (const o of nodos) {
+      o.classList.add('cuenta');
+      sonar('toque');
+      k++;
+      if (marcador) ponerNumero(marcador, k);
+      await hablar(nombre(k));
+      o.classList.remove('cuenta');
+      o.classList.add('contado');
+    }
+    return k;
+  }
+
+  /** Ella cuenta tocando: cada toque ilumina un dibujo y la app dice el número siguiente (en orden, toque el que toque). */
+  async function contarTocando(nodos, desde = 0, marcador) {
+    nodos.forEach((o) => { o.classList.add('por-contar'); o.dataset.estado = 'por-contar'; });
+    let k = desde;
+    await hasta((listo) => {
+      for (const o of nodos) {
+        o.addEventListener('click', () => {
+          if (o.dataset.estado !== 'por-contar') return;
+          o.dataset.estado = 'contado';
+          o.classList.remove('por-contar');
+          o.classList.add('contado');
+          animar(o, 'salta');
+          sonar('toque');
+          k++;
+          if (marcador) ponerNumero(marcador, k);
+          if (nodos.every((x) => x.dataset.estado === 'contado')) listo();
+          else decir(nombre(k));
+        });
+      }
+    });
+    await hablar(nombre(k));
+    return k;
+  }
+
+  /** «2 + 1 = 3» aparece por partes, y se dice entero. */
+  async function mostrarIgualdad(e) {
+    const ig = igualdad(comun, e);
+    const fila = el('div.igualdad-aprende', { 'aria-hidden': 'true' },
+      ...ig.partes.map((p, i) => el(`span${typeof p === 'number' ? '.cifra' : '.signo'}`, { style: { '--i': i } }, String(p))));
+    tablero.append(fila);
+    await hablar(ig.frase);
+  }
+
+  const bien = async (origen) => {
+    sonar('acierto');
+    alegrar(mascota);
+    if (hayEfectos()) confeti(origen || tablero, { cantidad: 18 });
+    await pausa(400);
+  };
+
+  /** Marcos de diez (como en clase): dos filas de cinco. Con 5 o menos, una sola fila. */
+  function marcos(total) {
+    const porMarco = total <= 5 ? 5 : 10;
+    const huecos = [];
+    const caja = el('div.marcos-aprende');
+    for (let i = 0; i < Math.ceil(total / porMarco); i++) {
+      const marco = el(`div.marco-aprende${porMarco === 5 ? '.cinco' : ''}`);
+      for (let j = 0; j < porMarco; j++) {
+        const h = el('span.hueco-aprende');
+        huecos.push(h);
+        marco.append(h);
+      }
+      caja.append(marco);
+    }
+    return { caja, huecos };
+  }
+
+  // --- Escenas ---
+  async function contar(e) {
+    const objeto = azar(objetos);
+    const total = e.modo === 'mira' ? e.hasta : e.n;
+    const { caja, huecos } = marcos(total);
+    const marcador = numero();
+    tablero.replaceChildren(caja, marcador);
+    const base = huecos.slice(0, e.base).map((h) => { const o = dibujo(objeto, '.contado'); h.append(o); return o; });
+    if (e.base) {
+      ponerNumero(marcador, e.base);
+      base.forEach((o) => animar(o, 'salta'));
+      await hablar(frase(comun, 'aprendeAqui', { numero: e.base }));
+    }
+    if (e.modo === 'mira') {
+      for (let k = e.base + 1; k <= e.hasta; k++) {
+        const o = dibujo(objeto, '.aparece.cuenta');
+        huecos[k - 1].append(o);
+        ponerNumero(marcador, k);
+        sonar('toque');
+        await hablar(e.base ? frase(comun, 'aprendeBaseMas', { base: e.base, extra: k - e.base, numero: k }) : nombre(k));
+        o.classList.remove('cuenta');
+        o.classList.add('contado');
+        await pausa(250);
+      }
+      alegrar(mascota);
+      return;
+    }
+    const nuevos = huecos.slice(e.base, e.n).map((h) => { const o = dibujo(objeto); h.append(o); return o; });
+    await hablar(comun[e.base ? 'aprendeSigueContando' : 'aprendeContarTu']);
+    await contarTocando(nuevos, e.base, marcador);
+    await hablar(frase(comun, 'aprendeHay', { numero: e.n }));
+    await bien(marcador);
+  }
+
+  async function sumar(e) {
+    const objeto = azar(objetos);
+    const platoA = el('div.plato-aprende', Array.from({ length: e.a }, () => dibujo(objeto)));
+    const platoB = el('div.plato-aprende', Array.from({ length: e.b }, () => dibujo(objeto)));
+    const mas = boton('➕', null, { clase: 'signo-aprende', etiqueta: 'Juntar' });
+    mas.disabled = true;
+    tablero.replaceChildren(el('div.suma-aprende', platoA, mas, platoB));
+    const deA = [...platoA.children];
+    const deB = [...platoB.children];
+    animar(platoA, 'salta');
+    await hablar(frase(comun, 'aprendeAqui', { numero: e.a }));
+    if (e.modo === 'mira') await contarSolo(deA);
+    animar(platoB, 'salta');
+    await hablar(frase(comun, 'aprendeYAqui', { numero: e.b }));
+    if (e.modo === 'mira') await contarSolo(deB);
+    if (e.modo === 'tu') {
+      mas.disabled = false;
+      mas.classList.add('latiendo');
+      mas.dataset.juntar = ''; // lo usa la prueba automática
+      const tocado = hasta((listo) => mas.addEventListener('click', listo, { once: true }));
+      await hablar(comun.aprendeTocaJuntar);
+      await tocado;
+      sonar('toque');
+    } else {
+      await hablar(comun.aprendeJuntamos);
+    }
+    const todos = [...deA, ...deB];
+    todos.forEach((o) => o.classList.remove('contado'));
+    await recolocar(todos, () => { platoA.append(...deB); mas.remove(); platoB.remove(); });
+    platoA.classList.add('junto');
+    const marcador = numero();
+    platoA.after(marcador);
+    if (e.modo === 'mira') {
+      await hablar(comun.aprendeContamosTodos);
+      await contarSolo(todos, 0, marcador);
+    } else {
+      await hablar(comun.aprendeCuentaTodos);
+      await contarTocando(todos, 0, marcador);
+      await bien(platoA);
+    }
+    await mostrarIgualdad(e);
+  }
+
+  async function restar(e) {
+    const objeto = azar(objetos);
+    const plato = el('div.plato-aprende', Array.from({ length: e.a }, () => dibujo(objeto)));
+    const conejo = el('div.conejo-aprende', crearVisual({ tipo: 'emoji', valor: '🐰' }));
+    tablero.replaceChildren(el('div.resta-aprende', plato, conejo));
+    const todos = [...plato.children];
+    await hablar(frase(comun, 'aprendeAqui', { numero: e.a }));
+    if (e.modo === 'mira') await contarSolo(todos);
+    const comer = async (o) => {
+      const c = conejo.getBoundingClientRect();
+      const d = o.getBoundingClientRect();
+      o.classList.remove('para-comer');
+      o.classList.add('comido');
+      o.dataset.estado = 'comido';
+      sonar('toque');
+      animar(conejo, 'salta');
+      mover(o, [{ translate: '0 0', scale: 1 }, { translate: `${c.left - d.left}px ${c.top - d.top}px`, scale: 0.2 }], { duration: 450 });
+      await esperar(hayEfectos() ? 450 : 0, senal);
+      o.remove();
+    };
+    let quedan;
+    if (e.modo === 'mira') {
+      await hablar(frase(comun, 'aprendeComeConejo', { numero: e.b }));
+      for (const o of todos.slice(-e.b)) { await comer(o); await pausa(200); }
+      quedan = todos.slice(0, e.resto);
+      quedan.forEach((o) => o.classList.remove('contado'));
+      await hablar(comun.aprendeQuedan);
+      await contarSolo(quedan);
+    } else {
+      todos.forEach((o) => { o.classList.add('para-comer'); o.dataset.estado = 'para-comer'; });
+      const comidos = [];
+      const hecho = hasta((listo) => {
+        for (const o of todos) {
+          o.addEventListener('click', () => {
+            if (o.dataset.estado !== 'para-comer' || comidos.length >= e.b) return;
+            comidos.push(o);
+            comer(o);
+            if (comidos.length === e.b) listo();
+          });
+        }
+      });
+      await hablar(frase(comun, 'aprendeDaConejo', { numero: e.b }));
+      await hecho;
+      await pausa(500);
+      quedan = todos.filter((o) => !comidos.includes(o));
+      quedan.forEach((o) => { o.classList.remove('para-comer'); delete o.dataset.estado; });
+      await hablar(comun.aprendeCuentaQuedan);
+      await contarTocando(quedan);
+      await bien(plato);
+    }
+    await mostrarIgualdad(e);
+  }
+
+  async function comparar(e) {
+    const [ea, eb] = (() => { const x = azar(objetos); const y = azar(objetos.filter((o) => o !== x)) || x; return [x, y]; })();
+    const fila = (k, emoji, letra) => {
+      const f = el('div.fila-aprende.separados', Array.from({ length: k }, () => dibujo(emoji)));
+      f.dataset.fila = letra; // lo usa la prueba automática
+      return f;
+    };
+    const A = fila(e.a, ea, 'a');
+    const B = fila(e.b, eb, 'b');
+    const mayor = e.mayor === 'a' ? A : B;
+    tablero.replaceChildren(el('div.comparar-aprende', A, B));
+    let parejas = null; // la promesa de ponerlos en parejas (una sola vez)
+    const emparejar = () => (parejas ||= (async () => {
+      await hablar(comun.aprendeParejas);
+      const todos = [...A.children, ...B.children];
+      await recolocar(todos, () => { A.classList.remove('separados'); B.classList.remove('separados'); });
+      const n = Math.min(e.a, e.b);
+      for (let i = 0; i < n; i++) {
+        A.children[i].classList.add('pareja');
+        B.children[i].classList.add('pareja');
+        sonar('toque');
+        await pausa(300);
+      }
+      [...mayor.children].slice(n).forEach((o) => o.classList.add('sin-pareja'));
+      mayor.classList.add('mas');
+      await hablar(frase(comun, 'aprendeMasAqui', { numero: Math.max(e.a, e.b) }));
+    })());
+    if (e.modo === 'mira') {
+      await hablar(comun.aprendeDondeMas);
+      await pausa(400);
+      await emparejar();
+      return;
+    }
+    A.classList.add('tocable');
+    B.classList.add('tocable');
+    const acertado = hasta((listo) => {
+      for (const f of [A, B]) {
+        f.addEventListener('click', async () => {
+          if (f === mayor) { listo(); return; }
+          sonar('casi');
+          animar(f, 'casi');
+          estadoMascota(mascota, 'pensando', { volverA: 'idle', ms: 1500 });
+          if (!parejas) {
+            callar();
+            parejas = hablar(comun.aprendeCasiParejas).then(() => { parejas = null; return emparejar(); });
+            parejas.catch(() => {}); // si sale a mitad
+          }
+        });
+      }
+    });
+    await hablar(comun.aprendeTocaMas);
+    await acertado;
+    await emparejar();
+    await bien(mayor);
+  }
+
+  const ESCENAS = { contar, sumar, restar, comparar };
+
+  // --- La lección ---
+  try {
+    await hablar(leccion.decir);
+    for (let i = 0; i < escenas.length; i++) {
+      const e = escenas[i];
+      puntos.forEach((p, k) => p.classList.toggle('actual', k === i));
+      pantalla.dataset.escena = i;
+      pantalla.dataset.modo = e.modo;
+      indicador.textContent = e.modo === 'mira' ? '👀' : '✋';
+      animar(indicador, 'salta');
+      accion.replaceChildren();
+      if (e.modo === 'tu' && escenas[i - 1]?.modo !== 'tu') await hablar(comun.aprendeAhoraTu);
+      await ESCENAS[e.tipo](e);
+      puntos[i].classList.remove('actual');
+      puntos[i].classList.add(e.modo === 'tu' ? 'estrella' : 'hecho');
+      if (i < escenas.length - 1) {
+        const flecha = boton('➡️', null, { clase: 'grande verde latiendo', etiqueta: 'Seguir' });
+        accion.replaceChildren(flecha);
+        const tocado = hasta((listo) => flecha.addEventListener('click', listo, { once: true }));
+        if (i === 0) hablar(comun.aprendeFlecha).catch(() => {});
+        await tocado;
+        callar();
+        sonar('toque');
+      }
+    }
+    await marcarVista(asignatura.id, leccion.id).catch((err) => console.error('No se pudo apuntar la lección', err));
+    finLeccion();
+  } catch (err) {
+    if (err !== SALIR) throw err;
+  }
+
+  function finLeccion() {
+    indicador.textContent = '';
+    estadoMascota(mascota, 'feliz', { volverA: 'feliz' });
+    const otraVez = () => jugarLeccion(raiz, { asignatura, comun, leccion, volver, practicar });
+    accion.replaceChildren();
+    tablero.replaceChildren(el('div.fin-leccion',
+      el('div.estrellas-leccion', { 'aria-hidden': 'true' }, '⭐ ⭐ ⭐'),
+      el('div.acciones',
+        practicar && leccion.juego ? boton('▶️', () => { callar(); practicar(leccion.juego); }, { clase: 'grande verde latiendo', etiqueta: 'Practicar' }) : null,
+        boton('🔁', () => { callar(); otraVez(); }, { clase: 'grande', etiqueta: 'Otra vez' }),
+        boton('⬅️', () => { callar(); volver(); }, { clase: 'grande', etiqueta: 'Volver' }))));
+    sonar('fin');
+    if (hayEfectos()) confeti(mascota, { cantidad: 26 });
+    (async () => {
+      await decir(azar(comun.aprendeFin));
+      if (practicar && leccion.juego && pantalla.isConnected && tablero.querySelector('.fin-leccion')) await decir(comun.aprendePracticar);
+    })();
+  }
+}

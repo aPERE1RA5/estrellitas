@@ -19,6 +19,7 @@ import path from 'node:path';
 import { RAIZ, cargarContenido } from './comun.mjs';
 import { cargarJuegos } from '../games/indice.js';
 const JUEGOS = await cargarJuegos();
+import { frasesAprende } from '../core/lecciones.js';
 import { todasLasFrases } from '../core/frases.js';
 
 const arg = (nombre, defecto) => {
@@ -38,7 +39,7 @@ const salida = path.join(RAIZ, 'audio');
 await mkdir(salida, { recursive: true });
 
 const pendientes = [];
-for (const f of todasLasFrases(asignaturas, comun, JUEGOS)) {
+for (const f of todasLasFrases(asignaturas, comun, JUEGOS, [frasesAprende])) {
   if (f.idioma && !f.idioma.startsWith('es')) continue;
   if (!todas && (await existe(path.join(salida, `${f.id}.mp3`)))) continue;
   pendientes.push(f);

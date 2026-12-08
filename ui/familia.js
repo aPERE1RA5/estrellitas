@@ -7,6 +7,7 @@ import { ajustes, guardarAjustes } from '../core/ajustes.js';
 import { descargarCopia, compartirCopia, puedeCompartir, importar, borrarTodo, diasDesdeUltimaCopia, DIAS_AVISO_COPIA } from '../core/copia.js';
 import { todasDificultades, NIVELES } from '../core/dificultad.js';
 import { minutosHoy, restante, darMasTiempo } from '../core/tiempo.js';
+import { frasesAprende } from '../core/lecciones.js';
 import { todasLasFrases } from '../core/frases.js';
 import { decir, hayGrabacion, listarVoces } from '../core/audio.js';
 import { esActiva } from '../core/contenido.js';
@@ -302,7 +303,7 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
     boton('Probar voz', () => decir('¡Hola! ¿A qué jugamos?'), { clase: 'normal' }));
 
   // --- Frases para grabar
-  const frases = todasLasFrases(asignaturas, comun, await cargarJuegos()); // (Familia: todos los juegos, para la lista de frases)
+  const frases = todasLasFrases(asignaturas, comun, await cargarJuegos(), [frasesAprende]); // (Familia: todos los juegos, para la lista de frases)
   const listaFrases = el('ol.lista-frases');
   const detalles = el('details.tarjeta', {
     ontoggle: async (e) => {

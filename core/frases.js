@@ -28,9 +28,11 @@ export function leerRuta(obj, ruta) {
 /**
  * Lista de todas las frases que puede decir la app, sin repetir.
  * juegos: lista de módulos de juego (cada uno puede tener frases(asignatura)).
+ * otras: más fuentes de frases por asignatura, (asignatura, comun) => [textos] (p. ej. las lecciones «Aprende»,
+ *   frasesAprende de core/lecciones.js: se pasan desde fuera para que este archivo, que se carga al arrancar, no las arrastre).
  * Devuelve [{ id, texto, idioma, origen }]
  */
-export function todasLasFrases(asignaturas, comun, juegos) {
+export function todasLasFrases(asignaturas, comun, juegos, otras = []) {
   const vistas = new Map();
   const anadir = (texto, idioma, origen) => {
     if (!texto) return;
@@ -42,6 +44,7 @@ export function todasLasFrases(asignaturas, comun, juegos) {
   }
   for (const a of asignaturas) {
     anadir(a.presentacion, a.idioma || 'es-ES', a.titulo);
+    for (const fuente of otras) for (const t of fuente(a, comun)) anadir(t, a.idioma || 'es-ES', a.titulo);
     for (const j of juegos) {
       if (!j.frases || !(a.juegos || []).includes(j.id) || !j.admite(a)) continue;
       for (const t of j.frases(a)) anadir(t, a.idioma || 'es-ES', a.titulo);

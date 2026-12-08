@@ -803,6 +803,10 @@ html, body {
 .rotulo-juego b { font-size: 26px; color: #fff; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.18); }
 .rotulo-juego small { font-size: 15px; color: rgba(255, 255, 255, 0.95); text-shadow: 0 1px 0 rgba(0, 0, 0, 0.18); }
 .baldosa.con-rotulo .visual { font-size: 0.9em; }
+/* «Aprende» (minilecciones): Estrellita en la baldosa; late mientras haya lecciones nuevas. */
+.baldosa.aprende { background: linear-gradient(150deg, #fff3c4, var(--color, #90caf9) 70%); }
+.baldosa.aprende .mascota-baldosa { width: 1.25em; display: block; }
+.baldosa.aprende.nueva { animation: latido 1.6s ease-in-out infinite; box-shadow: 0 0 0 6px rgba(255, 201, 40, 0.75), var(--sombra); }
 
 /* Final: personaje nuevo, nivel y progreso */
 .favorito-premio.nuevo { box-shadow: 0 0 0 8px rgba(255, 201, 40, 0.8), 0 0 30px 10px rgba(255, 201, 40, 0.6); border-radius: 24px; }

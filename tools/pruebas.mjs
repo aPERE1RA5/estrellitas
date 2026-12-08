@@ -804,4 +804,39 @@ await prueba('trofeos: medalla al ganar todos los niveles y copa al dominarlo to
   assert.deepEqual(trofeosDe({ 'letras/copa': 'y' }, 'letras'), [{ tipo: 'medalla', ganado: false }, { tipo: 'copa', ganado: true }]);
 });
 
+await prueba('aprende: minilecciones con «mira» y «ahora tú», frases y configuración comprobada', async () => {
+  const { escenasLeccion, frasesLeccion, erroresLecciones, nuevasDe, igualdad, frase, objetosLeccion } = await import('../core/lecciones.js');
+  const comun = JSON.parse(await (await import('node:fs/promises')).readFile(new URL('../content/comun.json', import.meta.url), 'utf8'));
+  // Contar: primero la app pone los dibujos de uno en uno; después ella cuenta cada número de «practica».
+  const contar15 = { id: 'x', tipo: 'contar', hasta: 5, practica: [3, 5], decir: 'Hola', icono: { tipo: 'texto', valor: '1-5' } };
+  assert.deepEqual(escenasLeccion(contar15).map((e) => e.modo), ['mira', 'tu', 'tu']);
+  assert.deepEqual(escenasLeccion(contar15)[1], { modo: 'tu', tipo: 'contar', base: 0, n: 3 });
+  // Con base 10: «diez y tres: trece» (así se entienden los números del 11 al 20).
+  const decenas = { ...contar15, base: 10, hasta: 20, practica: [12] };
+  assert.ok(frasesLeccion(decenas, comun).includes('Diez y tres: trece.'));
+  assert.ok(frasesLeccion(decenas, comun).includes('Aquí hay diez.'));
+  // Sumar, restar y comparar: el primer ejemplo lo hace la app, los demás ella.
+  const sumar = { id: 's', tipo: 'sumar', ejemplos: [[2, 1], [1, 2]], decir: 'Sumar es juntar.', icono: { tipo: 'texto', valor: '1+1' } };
+  assert.deepEqual(escenasLeccion(sumar).map((e) => [e.modo, e.total]), [['mira', 3], ['tu', 3]]);
+  assert.deepEqual(igualdad(comun, escenasLeccion(sumar)[0]), { partes: [2, '+', 1, '=', 3], frase: 'Dos más uno son tres.' });
+  assert.equal(igualdad(comun, { tipo: 'restar', a: 4, b: 2, resto: 2 }).frase, 'Cuatro menos dos son dos.');
+  assert.equal(escenasLeccion({ tipo: 'comparar', ejemplos: [[2, 5]] })[0].mayor, 'b');
+  assert.equal(frase(comun, 'aprendeHay', { numero: 12 }), '¡Hay doce!');
+  // Sin errores en las lecciones de verdad; y los errores típicos se detectan.
+  assert.deepEqual(erroresLecciones({ juegos: ['calcular'], aprende: { lecciones: [sumar] } }), []);
+  assert.equal(erroresLecciones({ juegos: [], aprende: { lecciones: [{ ...sumar, ejemplos: [[9, 5], [1, 1]] }] } }).length, 1, 'suma de más de 10');
+  assert.equal(erroresLecciones({ juegos: [], aprende: { lecciones: [{ ...contar15, practica: [] }] } }).length, 1, 'contar sin práctica');
+  assert.equal(erroresLecciones({ juegos: [], aprende: { lecciones: [sumar, sumar] } }).length, 1, 'lección repetida');
+  assert.equal(erroresLecciones({ juegos: [], aprende: { lecciones: [{ ...sumar, juego: 'calcular' }] } }).length, 1, 'juego que no es de la asignatura');
+  // Lecciones nuevas: las que aún no ha visto (para que la baldosa «Aprende» lata).
+  const asig = { id: 'numeros', aprende: { lecciones: [contar15, { ...contar15, id: 'y' }] } };
+  assert.deepEqual(nuevasDe({ 'numeros/x': 1 }, asig).map((l) => l.id), ['y']);
+  assert.deepEqual(nuevasDe({}, { id: 'letras' }), []);
+  assert.deepEqual(objetosLeccion({ calcular: { objetos: ['🍓', '🧁'] } }), ['🍓', '🧁']);
+  const { asignaturas } = await (await import('./comun.mjs')).cargarContenido();
+  for (const a of asignaturas) assert.deepEqual(erroresLecciones(a), [], a.id);
+  assert.ok(asignaturas.find((a) => a.id === 'numeros').aprende.lecciones.length >= 3, 'números: 1-5, 6-10, 11-20');
+  assert.ok(asignaturas.find((a) => a.id === 'calculo').aprende.lecciones.length >= 2, 'cálculo: sumar y restar');
+});
+
 console.log(`\n${ok} pruebas correctas.`);

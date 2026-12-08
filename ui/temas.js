@@ -81,8 +81,8 @@ export function visitaDelMapa() {
 
 // ---------- Capa de fondo (patrón de dibujos pequeños, repetido) ----------
 const LADO = 360;
-const POS = [[20, 14, 62, -10], [150, 36, 54, 8], [262, 12, 60, 12], [92, 126, 56, 6], [214, 148, 64, -8], [302, 120, 50, 14],
-  [12, 228, 58, 10], [132, 250, 62, -6], [250, 276, 54, 8], [62, 312, 56, -12], [180, 330, 50, 10], [300, 300, 58, -4]];
+const POS = [[20, 22, 62, -10], [150, 36, 54, 8], [262, 20, 60, 12], [92, 126, 56, 6], [214, 148, 64, -8], [302, 120, 50, 14],
+  [12, 228, 58, 10], [132, 250, 62, -6], [250, 276, 54, 8], [62, 288, 56, -12], [180, 296, 50, 10], [300, 286, 58, -4]];
 
 /** SVG (texto) del patrón de fondo de un tema, o null. */
 export function patronDelTema(id) {
@@ -92,7 +92,7 @@ export function patronDelTema(id) {
     const dentro = sprite(a.patron[k % a.patron.length]).replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
     return `<g transform="translate(${x} ${y}) rotate(${g} ${t / 2} ${t / 2}) scale(${t / 100})">${dentro}</g>`;
   });
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${LADO}" height="${LADO}" viewBox="0 0 ${LADO} ${LADO}"><g opacity="0.3">${piezas.join('')}</g></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${LADO}" height="${LADO}" viewBox="0 0 ${LADO} ${LADO}"><g opacity="0.22">${piezas.join('')}</g></svg>`;
 }
 
 /** Valor CSS de `background-image` con el patrón del tema actual, o null. */

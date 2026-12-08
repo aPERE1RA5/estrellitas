@@ -26,3 +26,8 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 - Licencia: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
 
 Los gráficos de Twemoji son © Twitter, Inc. y otros colaboradores, y se usan bajo la licencia CC BY 4.0.
+
+## Nunito (tipo de letra, `styles/fuentes/nunito-latin.woff2`)
+
+- Autoría: The Nunito Project Authors (https://github.com/googlefonts/nunito)
+- Licencia: SIL Open Font License 1.1 (https://openfontlicense.org). Se incluye en el repositorio, sin descargarse de internet.

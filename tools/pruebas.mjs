@@ -712,7 +712,7 @@ await prueba('juegos en familia: dominó', () => {
   assert.deepEqual(mesa.ganadoresPorMenos([2, 1, 1]), [1, 2]);
 });
 
-await prueba('juegos en familia: bingo, adivina quién, dibuja, carrera y puzle', () => {
+await prueba('juegos en familia: bingo, adivina quién, carrera y puzle', () => {
   const valores = Array.from({ length: 20 }, (_, i) => i + 1);
   const cartones = mesa.cartonesBingo(4, valores, 6, Math.random);
   assert.equal(cartones.length, 4);
@@ -736,10 +736,6 @@ await prueba('juegos en familia: bingo, adivina quién, dibuja, carrera y puzle'
   assert.deepEqual(quedan, [secreto], 'preguntando bien, se llega al secreto');
   assert.ok(hechas.length <= 5, `con pocas preguntas (${hechas.length})`);
   assert.equal(mesa.mejorPregunta([secreto], [], 'lista'), null);
-
-  const ops = mesa.opcionesAdivinar(mesa.COSAS_DIBUJAR[0], mesa.COSAS_DIBUJAR, 4);
-  assert.equal(new Set(ops).size, 4);
-  assert.ok(ops.includes(mesa.COSAS_DIBUJAR[0]));
 
   // Carrera: un pasillo recto 0-1-2-3-4.
   const vecinos = (c) => [c - 1, c + 1].filter((x) => x >= 0 && x <= 4);

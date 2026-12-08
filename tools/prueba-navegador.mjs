@@ -320,10 +320,10 @@ async function volverAlMenuMesa() {
   await p.waitForSelector('.mesa-menu');
 }
 
-await paso('jugamos en familia: lugar en el mapa, 11 juegos, elegir jugadores (persona o tablet) y fichas', async () => {
+await paso('jugamos en familia: lugar en el mapa, 10 juegos, elegir jugadores (persona o tablet) y fichas', async () => {
   await p.click('[aria-label="Jugamos en familia"]');
   await p.waitForSelector('.mesa-menu');
-  comprobar((await p.$$('.mesa-menu .baldosa')).length === 11, 'deberían salir 11 juegos');
+  comprobar((await p.$$('.mesa-menu .baldosa')).length === 10, 'deberían salir 10 juegos');
   await abrirMesa('tres', [YO, PERSONA]);
   await p.click('[aria-label="Volver"]');
   await p.waitForSelector('.mesa-elegir');
@@ -427,41 +427,19 @@ await paso('adivina quién: la respuesta tumba a los que no encajan y se adivina
   await volverAlMenuMesa();
 });
 
-await paso('dibuja y adivina: la tablet dibuja y se adivina entre 4', async () => {
-  await abrirMesa('dibuja', [YO], { opciones: { quien: 'tablet' } });
-  for (let r = 0; r < 5; r++) {
-    await p.waitForSelector('.opcion-dibuja[data-buena="1"]');
-    const mala = await p.$('.opcion-dibuja[data-buena="0"]');
-    await mala.click();
-    comprobar(!!(await p.$('.opcion-dibuja.apartada')), 'la opción equivocada se aparta (sin castigo)');
-    await p.click('.opcion-dibuja[data-buena="1"]');
-    await p.waitForFunction(() => !document.querySelector('.opcion-dibuja.apartada') || document.querySelector('.mesa-fin'), null, { timeout: 15000 });
-  }
-  await p.waitForSelector('.mesa-fin');
-  comprobar((await p.$$('.podio-jugador.ganador')).length === 1, 'juego de equipo: todos ganan');
-  // Dibujamos nosotros: primero lo ve solo quien dibuja, luego el lienzo.
-  await p.click('[aria-label="Otros juegos"]');
-  await abrirMesa('dibuja', [YO, PERSONA], { opciones: { quien: 'personas' } });
-  await p.click('[aria-label="Ver qué hay que dibujar"]');
-  await p.click('[aria-label="Ya lo sé: a dibujar"]');
-  await p.waitForSelector('.lienzo-dibuja');
-  const caja = await (await p.$('.lienzo-dibuja')).boundingBox();
-  await p.mouse.move(caja.x + 50, caja.y + 50);
-  await p.mouse.down();
-  await p.mouse.move(caja.x + 200, caja.y + 150, { steps: 5 });
-  await p.mouse.up();
-  await p.click('[aria-label="¡Lo han adivinado!"]');
-  await p.waitForSelector('.revelado-dibuja');
-  await volverAlMenuMesa();
-});
-
 await paso('carrera de laberintos: el dado dice cuántos pasos y se va a una casilla que brilla', async () => {
   await abrirMesa('carrera', [YO], { opciones: { tamano: 'pequeno' } });
   const antes = await p.$eval('.ficha-carrera', (f) => f.style.left + f.style.top);
   await tocarHasta('.dado', async () => !!(await p.$('.alcanzable')));
   const n = Number(await p.getAttribute('.dado', 'data-valor'));
   comprobar((await p.$$('.alcanzable')).length >= 1 && (await p.$$('.alcanzable')).length <= 4 * n, 'casillas alcanzables');
-  await p.click('.alcanzable >> nth=-1', { force: true });
+  // De verdad tocable: en el centro de cada casilla que brilla, lo que hay encima es la zona de toque (no el 💎, una pared ni una ficha).
+  const tapadas = await p.$$eval('.alcanzable', (l) => l.filter((r) => {
+    const b = r.getBoundingClientRect();
+    return !document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)?.classList.contains('toque-carrera');
+  }).length);
+  comprobar(tapadas === 0, `${tapadas} casillas que brillan están tapadas y no se pueden tocar`);
+  await p.click('.toque-carrera >> nth=-1'); // clic real (sin forzar): comprueba que el toque llega
   await p.waitForFunction((a) => { const f = document.querySelector('.ficha-carrera'); return f.style.left + f.style.top !== a; }, antes);
   await volverAlMenuMesa();
 });
@@ -1628,6 +1606,14 @@ await paso('colorear mis personajes: dibujo de líneas con el original al lado, 
   await p.click('[aria-label="Taller de pintar y construir"]');
   await p.click('[aria-label="Colorear mis personajes"]');
   await p.waitForSelector('.personaje-elegir');
+  // Las fichas se ven enteras y no se pisan (antes se aplastaban unas sobre otras al haber muchos personajes).
+  const solapes = await p.$$eval('.personaje-elegir', (l) => {
+    const r = l.map((x) => x.getBoundingClientRect());
+    let malas = r.filter((b) => b.width < 100 || b.height < 100).length;
+    for (let i = 1; i < r.length; i++) if (r[i].top < r[i - 1].bottom - 2 && r[i].left < r[i - 1].right - 2 && r[i].right > r[i - 1].left + 2) malas++;
+    return malas;
+  });
+  comprobar(solapes === 0, `${solapes} fichas de personajes aplastadas o solapadas`);
   // Sin ganar ninguno, todos están bloqueados (silueta) y tocarlos no abre nada.
   comprobar((await p.$$('.personaje-elegir:not(.bloqueado)')).length === 0, 'sin haberlos ganado, ningún personaje debería poder colorearse');
   await p.click('.personaje-elegir >> nth=0');

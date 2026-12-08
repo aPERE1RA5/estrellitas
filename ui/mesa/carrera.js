@@ -49,6 +49,7 @@ export default {
 
     const dibujo = svg('svg', { class: 'laberinto-carrera', viewBox: `-1 -1 ${cols * C + 2} ${filas * C + 2}` });
     const capaBrillos = svg('g', { class: 'brillos' });
+    const capaToques = svg('g', { class: 'toques-carrera' }); // por encima de todo: el 💎, las paredes y las fichas no tapan el toque
     const paredes = [];
     for (let f = 0; f < filas; f++) {
       for (let c = 0; c < cols; c++) {
@@ -66,6 +67,7 @@ export default {
       svg('path', { class: 'paredes-carrera', d: paredes.join('') }),
       svg('rect', { class: 'borde-carrera', x: 0, y: 0, width: cols * C, height: filas * C, rx: 1 }),
       svgEmoji('💎', (tesoro % cols) * C + C / 2, Math.floor(tesoro / cols) * C + C / 2, C * 0.8, 'tesoro-carrera').nodo,
+      capaToques,
     );
     const marco = el('div.marco-carrera', { style: { aspectRatio: `${cols} / ${filas}` } }, dibujo);
     const pos = jugadores.map((_, k) => salidas[k]);
@@ -104,12 +106,18 @@ export default {
             const r = svg('rect', {
               class: `alcanzable${c === tesoro ? ' es-tesoro' : ''}`, x: (c % cols) * C + 1.5, y: Math.floor(c / cols) * C + 1.5, width: C - 3, height: C - 3, rx: 3,
             });
-            r.dataset.celda = c; // lo usa la prueba automática
-            r.addEventListener('click', () => resolver(c));
             return r;
+          }));
+          // Zonas de toque transparentes, encima del tesoro: se puede tocar el 💎 mismo y ganar.
+          capaToques.replaceChildren(...[...alcance.keys()].map((c) => {
+            const t = svg('rect', { class: 'toque-carrera', x: (c % cols) * C, y: Math.floor(c / cols) * C, width: C, height: C });
+            t.dataset.celda = c; // lo usa la prueba automática
+            t.addEventListener('click', () => resolver(c));
+            return t;
           }));
         });
         capaBrillos.replaceChildren();
+        capaToques.replaceChildren();
       }
       if (!vivo()) return;
       const camino = caminoEntre(lab, pos[turno], destino).slice(1);

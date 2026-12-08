@@ -238,7 +238,7 @@ Fase 3 (juegos):
 - [x] Sumas y restas con material (`calculo`), sílabas, lugar (nociones espaciales activa), ordenar por tamaño, intruso.
 - [ ] Pendientes de la lista aprobada: diferencias y búsqueda en escenas, Simon, memoria para dos, mitades (simetría), laberinto con llaves,
       matrices, sudoku de animales, balanza, vestir según la pista, rutinas, emociones/cuentos, escenas con pegatinas, misiones en casa.
-- [x] Memoria para dos (y 9 juegos de mesa más): **Jugamos en familia** (`ui/mesa/`, `core/mesa.js`).
+- [x] Memoria para dos (y 8 juegos de mesa más): **Jugamos en familia** (`ui/mesa/`, `core/mesa.js`).
 - [ ] Cocina y salón de belleza como escenarios; secuencias y patrones; palmear sílabas; nociones espaciales arrastrando.
 
 Fase 4: minilecciones «Aprende»; cuentos interactivos; misiones en casa con foto; resumen semanal en Familia;

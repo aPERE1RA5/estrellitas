@@ -25,6 +25,8 @@ function iconoPregunta(q) {
     sombrero: '<svg viewBox="36 4 128 58"><rect x="66" y="10" width="68" height="38" rx="10" fill="#8d6e63"/><rect x="66" y="34" width="68" height="8" fill="#ffca28"/><ellipse cx="100" cy="48" rx="60" ry="10" fill="#795548"/></svg>',
   }[q.id];
   if (propios) return el('span.icono-pregunta', { html: propios });
+  const PIEL = { 'piel-clara': '#ffe0c7', 'piel-media': '#d9a37a', 'piel-oscura': '#7d4e31' };
+  if (PIEL[q.id]) return el('span.icono-pregunta', { html: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="${PIEL[q.id]}" stroke="#0002" stroke-width="3"/><circle cx="36" cy="44" r="5" fill="#333"/><circle cx="64" cy="44" r="5" fill="#333"/><path d="M34 62 Q50 76 66 62" stroke="#333" stroke-width="5" fill="none" stroke-linecap="round"/></svg>` });
   const emoji = { corona: '👑', lazo: '🎀' }[q.id];
   if (emoji) return el('span.icono-pregunta', emoji);
   if (q.id === 'largo') {
@@ -36,10 +38,11 @@ function iconoPregunta(q) {
 export default {
   id: 'adivina',
   reglas: [
-    "Cada jugador (o la tablet) piensa en un personaje secreto de los 12 que hay.",
-    "Por turnos se hace una pregunta, por ejemplo «¿lleva gafas?». La respuesta es ✅ sí o ➖ no.",
+    "Hay 12 personajes. Cada jugador (o la tablet) tiene un personaje secreto que hay que adivinar.",
+    "Por turnos se hace una pregunta, por ejemplo «¿lleva gafas?» o «¿tiene la piel clara?». La respuesta es ✅ sí o ➖ no.",
+    "Cada jugador tiene pocas preguntas (las estrellas ⭐ que se ven): cuando se acaban, solo se puede adivinar tocando a un personaje.",
     "Los personajes que no encajan se tumban.",
-    "Cuando se sabe quién es, se toca ese personaje. Si se acierta, ¡todos celebran!",
+    "En «Duelo», cada uno elige el suyo en secreto y adivina el del siguiente jugador. Si se acierta, ¡todos celebran!",
   ],
   nombre: 'Adivina quién',
   icono: '🕵️',
@@ -47,13 +50,25 @@ export default {
   max: 4,
   maquina: true,
   opciones: [
+    { id: 'modo', icono: '⚔️', valores: [
+      { valor: 'juntos', icono: '👪', etiqueta: 'Todos juntos: un personaje secreto' },
+      { valor: 'duelo', icono: '⚔️', etiqueta: 'Duelo: cada uno elige el suyo en secreto' },
+    ] },
     { id: 'secreto', icono: '🤫', valores: [
       { valor: 'tablet', icono: '🤖', etiqueta: 'La tablet elige el personaje secreto' },
       { valor: 'persona', icono: '🙈', etiqueta: 'Una persona elige el personaje secreto' },
     ] },
+    { id: 'preguntas', icono: '❓', valores: [
+      { valor: 6, icono: '6', etiqueta: '6 preguntas para cada uno' },
+      { valor: 4, icono: '4', etiqueta: '4 preguntas para cada uno' },
+      { valor: 8, icono: '8', etiqueta: '8 preguntas para cada uno' },
+    ] },
   ],
 
   async jugar(raiz, { jugadores, nivel, opciones, comun, volver, terminar, azar = Math.random }) {
+    const n = jugadores.length;
+    const duelo = opciones.modo === 'duelo' && n >= 2; // en duelo, cada jugador tiene su secreto y su propio tablero
+    const limite = Number(opciones.preguntas) || 6;
     const marcador = crearMarcador(jugadores);
     const { zona, vivo } = pantallaJuego(raiz, { clase: 'juego-adivina', marcador, volver });
     let esperando = null;
@@ -64,52 +79,93 @@ export default {
       return { p, b };
     });
     const rejilla = el('div.rejilla-adivina', ...cartas.map((c) => c.b));
+    const elegirUnoAlAzar = () => PERSONAJES_ADIVINA[Math.floor(azar() * PERSONAJES_ADIVINA.length)];
 
-    // 1. El secreto.
-    let secreto;
-    if (opciones.secreto === 'persona') {
+    // Un tablero por jugador (en duelo) o uno para todos: personajes tumbados y preguntas ya hechas.
+    const tableros = Array.from({ length: duelo ? n : 1 }, () => ({ tumbados: new Set(), hechas: new Map() }));
+    const gastadas = jugadores.map(() => 0); // preguntas que lleva cada uno
+    const tableroDe = (t) => tableros[duelo ? t : 0];
+    const objetivoDe = (t) => (duelo ? (t + 1) % n : 0); // en duelo, cada uno adivina el secreto del siguiente
+    const secretos = [];
+
+    // 1. Los secretos.
+    const elegirSecreto = (t) => {
       const tapa = el('div.tapa-secreto', el('span.icono-tapa', '🙈'),
         boton('👀', () => { tapa.remove(); sonar('toque'); }, { clase: 'grande verde', etiqueta: 'Ver los personajes para elegir' }));
       zona.replaceChildren(el('div.elegir-secreto', rejilla, tapa));
+      return new Promise((r) => { esperando = (x) => x.tipo === 'personaje' && r(x.p); });
+    };
+    if (duelo) {
+      decir(comun.adivinaDuelo);
+      for (let t = 0; t < n && vivo(); t++) {
+        if (jugadores[t].maquina) { secretos[t] = elegirUnoAlAzar(); continue; }
+        await anunciarTurno(marcador, jugadores, t, comun);
+        await decir(comun.adivinaPasa);
+        secretos[t] = await elegirSecreto(t);
+        esperando = null;
+        sonar('estrella');
+      }
+      if (!vivo()) return;
+    } else if (opciones.secreto === 'persona') {
       decir(comun.adivinaPersona);
-      secreto = await new Promise((r) => { esperando = (x) => x.tipo === 'personaje' && r(x.p); });
+      secretos[0] = await elegirSecreto(0);
       esperando = null;
       sonar('estrella');
       if (!vivo()) return;
     } else {
-      secreto = PERSONAJES_ADIVINA[Math.floor(azar() * PERSONAJES_ADIVINA.length)];
+      secretos[0] = elegirUnoAlAzar();
     }
-    zona.dataset.secreto = secreto.id; // lo usa la prueba automática
 
-    // 2. El tablero: personajes y preguntas.
-    const hechas = [];
+    // 2. El tablero: personajes, preguntas y las preguntas que le quedan a quien juega.
+    const contador = el('div.contador-preguntas', { 'aria-hidden': 'true' });
     const botones = new Map(PREGUNTAS_ADIVINA.map((q) => {
       const b = boton([iconoPregunta(q), el('span.respuesta')], () => esperando?.({ tipo: 'pregunta', q }), { clase: 'pregunta-adivina', etiqueta: q.pregunta });
       b.dataset.pregunta = q.id;
       return [q.id, b];
     }));
-    zona.replaceChildren(rejilla, el('div.preguntas-adivina', ...botones.values()));
-    const enPie = () => cartas.filter((c) => !c.b.classList.contains('tumbado'));
-    let explicadas = 0;
+    zona.replaceChildren(rejilla, el('div.lado-adivina', contador, el('div.preguntas-adivina', ...botones.values())));
+    const quedan = (t) => limite - gastadas[t];
+    /** Muestra el tablero de quien juega (sus tumbados y sus preguntas) y cuántas preguntas le quedan. */
+    const pintarTurno = (t) => {
+      const tb = tableroDe(t);
+      for (const c of cartas) c.b.classList.toggle('tumbado', tb.tumbados.has(c.p.id));
+      for (const q of PREGUNTAS_ADIVINA) {
+        const b = botones.get(q.id);
+        const r = tb.hechas.get(q.id);
+        b.classList.toggle('hecha', r !== undefined);
+        b.classList.toggle('si', r === true);
+        b.classList.toggle('no', r === false);
+        b.querySelector('.respuesta').textContent = r === undefined ? '' : r ? '✅' : '➖';
+      }
+      contador.replaceChildren(...Array.from({ length: limite }, (_, i) => el('span', i < quedan(t) ? '⭐' : '☆')));
+      zona.classList.toggle('sin-preguntas', quedan(t) <= 0);
+      zona.dataset.secreto = secretos[objetivoDe(t)].id; // lo usa la prueba automática
+    };
+    const enPie = (t) => cartas.filter((c) => !tableroDe(t).tumbados.has(c.p.id));
 
-    await decir(opciones.secreto === 'persona' ? comun.adivinaPregunta : comun.adivinaIntro);
+    await decir(duelo || opciones.secreto === 'persona' ? comun.adivinaPregunta : comun.adivinaIntro);
     let turno = 0;
     let repite = false;
+    let explicadas = 0;
     while (vivo()) {
+      pintarTurno(turno);
       if (!repite) await anunciarTurno(marcador, jugadores, turno, comun);
       repite = false;
+      const tb = tableroDe(turno);
+      const secreto = secretos[objetivoDe(turno)];
+      if (quedan(turno) <= 0 && enPie(turno).length > 1) await decir(comun.adivinaSinPreguntas);
       let accion;
       if (jugadores[turno].maquina) {
         await pensar(marcador, turno, 1000);
-        const quedan = enPie().map((c) => c.p);
-        const q = quedan.length > 1 ? mejorPregunta(quedan, hechas, nivel, azar) : null;
-        accion = q ? { tipo: 'pregunta', q } : { tipo: 'personaje', p: quedan[Math.floor(azar() * quedan.length)] };
+        const posibles = enPie(turno).map((c) => c.p);
+        const q = posibles.length > 1 && quedan(turno) > 0 ? mejorPregunta(posibles, [...tb.hechas.keys()], nivel, azar) : null;
+        accion = q ? { tipo: 'pregunta', q } : { tipo: 'personaje', p: posibles[Math.floor(azar() * posibles.length)] };
       } else {
         zona.classList.add('esperando');
         accion = await new Promise((r) => {
           esperando = (x) => {
-            if (x.tipo === 'pregunta' && hechas.includes(x.q.id)) return;
-            if (x.tipo === 'personaje' && cartas.find((c) => c.p === x.p).b.classList.contains('tumbado')) return;
+            if (x.tipo === 'pregunta' && (tb.hechas.has(x.q.id) || quedan(turno) <= 0)) return;
+            if (x.tipo === 'personaje' && tb.tumbados.has(x.p.id)) return;
             r(x);
           };
         });
@@ -129,37 +185,41 @@ export default {
           if (vivo()) terminar({ ganadores: [turno] });
           return;
         }
+        tb.tumbados.add(accion.p.id);
         carta.b.classList.add('tumbado');
         sonar('casi');
         await decir(comun.adivinaNoEs);
       } else {
         const { q } = accion;
         const si = !!q.cumple(secreto);
-        hechas.push(q.id);
+        tb.hechas.set(q.id, si);
+        gastadas[turno]++;
         const b = botones.get(q.id);
         b.classList.add('hecha', si ? 'si' : 'no');
         b.querySelector('.respuesta').textContent = si ? '✅' : '➖';
         b.classList.add('preguntando');
+        contador.replaceChildren(...Array.from({ length: limite }, (_, i) => el('span', i < quedan(turno) ? '⭐' : '☆')));
         await decir(q.pregunta);
         await decir(si ? q.si : q.no);
         b.classList.remove('preguntando');
-        const fuera = cartas.filter((c) => !c.b.classList.contains('tumbado') && !filtrarAdivina([c.p], q, si).length);
+        const fuera = cartas.filter((c) => !tb.tumbados.has(c.p.id) && !filtrarAdivina([c.p], q, si).length);
         if (fuera.length) {
           if (explicadas++ < 2) decir(comun.adivinaTumbar);
           for (const c of fuera) {
+            tb.tumbados.add(c.p.id);
             c.b.classList.add('tumbado');
             sonar('toque');
             await esperar(180);
           }
         }
-        if (enPie().length === 1) {
+        if (enPie(turno).length === 1) {
           await decir(comun.adivinaUno);
           repite = true; // quien lo ha descubierto, lo adivina
           continue;
         }
       }
       await esperar(500);
-      turno = siguienteTurno(turno, jugadores.length);
+      turno = siguienteTurno(turno, n);
     }
   },
 };

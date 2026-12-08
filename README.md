@@ -203,7 +203,6 @@ La app recuerda la última elección.
 | Dominó | 2-4 | Emparejar: de dibujos, de puntos (0 a 5) o con vuestras fotos; las que encajan brillan |
 | 🎱 Bingo | 1-4 | Reconocer números del 1 al 20 o dibujos; la casilla brilla si no la ve |
 | 🕵️ Adivina quién | 1-4 | Razonar por descarte: cada respuesta tumba a los que no encajan (y se explica) |
-| ✏️ Dibuja y adivina | 1-4 | Dibujar con el S Pen y adivinar; o la tablet dibuja poco a poco y se adivina entre 4 |
 | 🌀 Carrera de laberintos | 1-4 | Dado + buscar el camino al tesoro del centro; las casillas a las que llega brillan |
 | 🧩 Puzle en equipo | 1-4 | 4, 9 o 16 piezas de vuestras fotos, sus personajes, sus cuadros o dibujos |
 
@@ -612,8 +611,7 @@ licencia MIT; ver `LICENCIAS.md`, que también se muestra en Familia). Si falta 
       laberinto con llaves y puertas, matrices «A es a B», sudoku de animales, balanza, vestir según la pista, ordenar el día
       (rutinas), emociones y cuentos con decisiones, componer escenas con pegatinas y misiones en casa con foto.
 - [ ] Fotos vuestras para los dibujos (Familia → Mis imágenes → Fotos para los dibujos de la app, o pasándomelas para el repositorio).
-- [ ] Juegos en familia: más tableros (parchís sencillo), escaleras y oca con temas (cocina, princesas) y
-      jugar «dibuja y adivina» por equipos.
+- [ ] Juegos en familia: más tableros (parchís sencillo), escaleras y oca con temas (cocina, princesas).
 - [ ] Más láminas para colorear y páginas del álbum (princesas, cocina, maquillaje).
 - [ ] Más **laberintos** (con trampas de color, llaves y puertas) y dibujos para **unir puntos** (con princesas y animales).
 - [ ] Contenido de **nociones espaciales**: hacen falta imágenes de escenas (el visual `imagen` ya existe).
@@ -629,7 +627,7 @@ licencia MIT; ver `LICENCIAS.md`, que también se muestra en Familia). Si falta 
 - [ ] Gráfica de evolución en el tiempo en la pantalla Familia.
 - [ ] Probar a fondo en la Galaxy Tab S6 Lite (voces disponibles, tamaño, instalación, S Pen).
 
-Hecho recientemente: **Jugamos en familia** (11 juegos de mesa para 1-4 jugadores, personas o la tablet) y **Mis imágenes por
+Hecho recientemente: **Jugamos en familia** (10 juegos de mesa para 1-4 jugadores, personas o la tablet) y **Mis imágenes por
 apartados** (personajes, fotos de la familia con nombre, dibujos, temas, cuadros); antes: **mapa de aventura**, **álbum de pegatinas**, **taller** (pintar, colorear, construir),
 juegos **colorear** y **construir**, **fotos propias para toda la app** (también varias a la vez por su nombre),
 ilustraciones con relieve en lugar de emojis y la mascota Estrellita; antes: **cinco juegos nuevos** (globos, clasificar, trazar con S Pen, laberintos y unir puntos, palabras) y
@@ -716,3 +714,4 @@ Siguiente paso posible (sin aprobar): escenario completo sin camino.
 - **Modo prueba y bloqueos**: en Familia aparece «ver los candados como los ve ella» (solo en modo prueba) para comprobar cómo se abren Sílabas, Palabras y Sumas.
 - **Rendimiento**: álbum, avatar, crear personaje y dormir se descargan al abrirse; las fotos que sube la familia ya se reducen a 512×512 (WebP/JPEG) al subirlas.
 - **Peso al arrancar (medido)**: 617 KB en 82 archivos (396 KB de JS minificado). Álbum, avatar, crear personaje y dormir suman solo 11,7 KB; lo que más pesa es `styles/app.css` (85 KB), `core/avatar.js` (31 KB) y `trazos.json` (28 KB). Los estilos de los juegos de mesa (`styles/mesa.css`, 24 KB) se descargan al abrir «Jugamos en familia» (`cargarEstilosMesa`).
+- **Notas del modo prueba (86ad795d) resueltas**: fichas de «Colorear mis personajes» en rejilla con desplazamiento (antes se pisaban); Adivina quién con preguntas de color de piel, modo **Duelo** (cada uno elige su personaje en secreto y adivina el del siguiente) y preguntas limitadas por jugador (4, 6 u 8 ⭐); puzle con fondo de colores para distinguir las piezas; **Dibuja y adivina eliminado** (no aportaba nada en la tablet; se pinta en el Taller); carrera de laberintos: el 💎 y las fichas ya no tapan el toque (la prueba ahora comprueba con `elementFromPoint`, no con clic forzado).

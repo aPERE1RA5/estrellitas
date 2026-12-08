@@ -8,11 +8,19 @@ const candidatosDe = (asignatura, regs) =>
 /**
  * Sesión de una asignatura: n preguntas priorizando lo que toca repasar.
  * Opciones (las pide el juego): solo = conjunto de ids de ítems válidos para ese juego;
+ * clave = función que agrupa ítems que no pueden estar juntos (solo uno de cada grupo);
  * unicos = que ningún ítem se repita (entonces n no pasa del número de ítems válidos).
  */
-export function planAsignatura(asignatura, regs, n, { solo, unicos } = {}) {
+export function planAsignatura(asignatura, regs, n, { solo, unicos, clave } = {}) {
   let candidatos = candidatosDe(asignatura, regs);
   if (solo) candidatos = candidatos.filter((c) => solo.has(c.item.id));
+  // clave(item) = lo que no puede repetirse en la sesión (p. ej. la inicial: dos palabras con la P se confundirían): uno al azar de cada grupo.
+  if (clave) {
+    const grupos = new Map();
+    for (const c of candidatos) grupos.set(clave(c.item), [...(grupos.get(clave(c.item)) || []), c]);
+    candidatos = [...grupos.values()].map((g) => g[Math.floor(Math.random() * g.length)]);
+    unicos = true;
+  }
   if (unicos) n = Math.min(n, candidatos.length);
   return elegir(candidatos, n).map(({ asignatura, item }) => ({ asignatura, item }));
 }

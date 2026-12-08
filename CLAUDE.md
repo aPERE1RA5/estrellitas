@@ -64,6 +64,7 @@ Léela entera antes de cambiar nada. Está pensada para que cualquier sesión de
     `palabra` de un ejemplo hace que su dibujo propio deje de usarse.
 - **Ids protegidos**: `tools/ids-protegidos.json` lista los `asignatura/item` ya publicados y `tools/comprobar.mjs` falla si falta alguno.
   Tras añadir ítems o asignaturas, ejecuta `node tools/comprobar.mjs --fijar-ids` y súbelo. Nunca lo edites a mano para quitar ids.
+- **Palabras protegidas**: `tools/palabras-protegidas.json` lista las `palabra` de ejemplo ya publicadas (de ellas depende el dibujo propio de la familia) y `tools/comprobar.mjs` falla si alguna cambia o desaparece: añade una palabra nueva en vez de sustituirla. Se actualiza con el mismo `--fijar-ids`.
 - **Cambios en la base de datos** (`core/db.js`): solo añadir almacenes o campos, subiendo `VERSION_BD`
   y creándolos en `onupgradeneeded` sin borrar nada. Si cambia el formato de la copia de seguridad,
   sube `VERSION` en `core/copia.js` y **sigue aceptando las copias antiguas**.
@@ -112,7 +113,7 @@ npm run todo     # comprobar contenido + pruebas + prueba en navegador real
 - Mira capturas de pantalla de lo que cambies (tablet 1180×820 y 820×1180).
 - Actualiza el README (formato del contenido y lista **Pendiente**).
 - Commits pequeños y claros, en español.
-- **Rendimiento**: lo que se use poco y pese (pantallas de adultos, juegos de mesa) va con `import()` bajo demanda (`cargar` en `app.js`); los archivos nuevos grandes
+- **Rendimiento**: lo que se use poco y pese (pantallas de adultos, juegos de mesa) va con `import()` bajo demanda (`cargar` en `app.js`: taller, mesa, familia, imágenes, álbum, avatar, crear avatar y dormir); los archivos nuevos grandes
   (ilustraciones) van en `DIFERIDOS` del service worker, no en la instalación. Las animaciones por JS/CSS deben probarse con `prefers-reduced-motion` (la regla global
   pone `transition-duration: 0.01ms`, que retrasa un fotograma los cambios de `transform`: usa `transition: none` si el cambio debe ser inmediato).
 - **Revisión crítica de toda la app (obligatoria tras cada implementación)**: cuando termines un cambio, antes de dar el resumen, analiza la app

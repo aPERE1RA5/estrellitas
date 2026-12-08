@@ -72,6 +72,34 @@ for (const id of new Set(repetidos)) error(`La asignatura "${id}" está en más 
   }
 }
 
+// Palabras protegidas: el dibujo propio de la familia se guarda con la clave «asignatura/ítem/palabra del ejemplo».
+// Si se cambia esa palabra, el dibujo deja de usarse sin avisar: por eso las ya publicadas no pueden cambiar ni desaparecer.
+{
+  const RUTA = path.join(RAIZ, 'tools/palabras-protegidas.json');
+  const actuales = {};
+  for (const a of asignaturas) {
+    for (const it of a.items || []) {
+      const palabras = (it.ejemplos || []).map((e) => e.palabra).filter(Boolean);
+      if (palabras.length) actuales[`${a.id}/${it.id}`] = palabras;
+    }
+  }
+  const guardadas = JSON.parse(await readFile(RUTA, 'utf8').catch(() => '{}'));
+  for (const [clave, palabras] of Object.entries(guardadas)) {
+    const hoy = actuales[clave];
+    if (!hoy) continue; // si desaparece el ítem ya avisa la comprobación de ids
+    const faltan = palabras.filter((w) => !hoy.includes(w));
+    if (faltan.length) error(`Imágenes de la familia en peligro: en "${clave}" ya no están las palabras ${faltan.map((w) => `"${w}"`).join(', ')} (cambiarlas hace que sus dibujos propios dejen de usarse; añade la nueva palabra en vez de sustituir la antigua).`);
+  }
+  if (process.argv.includes('--fijar-ids')) {
+    const unidas = { ...guardadas };
+    for (const [clave, palabras] of Object.entries(actuales)) unidas[clave] = [...new Set([...(guardadas[clave] || []), ...palabras])];
+    await writeFile(RUTA, JSON.stringify(unidas, null, 1) + '\n');
+    console.log(`✔ tools/palabras-protegidas.json actualizado (${Object.keys(unidas).length} ítems con ejemplos).`);
+  } else if (Object.entries(actuales).some(([c, ws]) => ws.some((w) => !(guardadas[c] || []).includes(w)))) {
+    aviso('Hay palabras de ejemplo nuevas sin proteger: ejecuta «node tools/comprobar.mjs --fijar-ids» y sube tools/palabras-protegidas.json.');
+  }
+}
+
 for (const k of ['acierto', 'aciertoTarde', 'casi', 'pista', 'fin', 'bienvenida', 'repaso', 'dormir']) {
   if (!comun[k]) error(`content/comun.json: falta "${k}".`);
 }

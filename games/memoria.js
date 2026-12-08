@@ -100,6 +100,8 @@ export default {
     return !!asignatura.memoria && this.itemsValidos(asignatura).length >= 3;
   },
 
+  /** Ítems que no pueden jugar juntos comparten clave (en «Letras» de Primeras palabras: la inicial). */
+  claveUnica: (asignatura, item) => (asignatura.memoria?.a === 'inicial' ? inicialDe(item) : item.id),
   admiteItems(asignatura, items) {
     const iniciales = asignatura.memoria?.a === 'inicial';
     return items.length >= 2 && new Set(items.map((i) => i.id)).size === items.length

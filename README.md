@@ -712,3 +712,6 @@ Siguiente paso posible (sin aprobar): escenario completo sin camino.
   discreto en el botón 👪 del mapa mientras toque hacerla (si hay progreso o imágenes). Antes de cambios grandes, exportar una copia.
 - Lo único que borra todo: borrar los datos del sitio en Chrome o desinstalar la app; solo una copia exportada lo cubre.
 - **Modo prueba**: las asignaturas cerradas con 🔒 (`requiere`) se abren todas, para que el adulto pueda probar todos los juegos; fuera del modo prueba siguen cerradas.
+- **Palabras protegidas**: `tools/palabras-protegidas.json` impide cambiar la `palabra` de un ejemplo ya publicado (de ella depende el dibujo propio de la familia). `node tools/comprobar.mjs --fijar-ids` añade las nuevas.
+- **Modo prueba y bloqueos**: en Familia aparece «ver los candados como los ve ella» (solo en modo prueba) para comprobar cómo se abren Sílabas, Palabras y Sumas.
+- **Rendimiento**: álbum, avatar, crear personaje y dormir se descargan al abrirse; las fotos que sube la familia ya se reducen a 512×512 (WebP/JPEG) al subirlas.

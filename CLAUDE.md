@@ -315,6 +315,11 @@ Familia; ahora va en `app.css` (regla: **lo que se ve fuera de Familia no puede 
 borde de abajo (`translate: -50% -100%`) y no tapa nombres. «No suena cada frase en Sonido y voz»: esa versión aún no tenía las grabaciones
 (llegaron en el PR #19) y la voz del navegador de Android se salta frases al cortar una con otra; con los mp3 suena cada ▶️. Sonido y voz: el selector «Voz en español» ofrece primero **🎙️ Voz natural de la app (grabada)** (ajuste `vozGrabada`, por defecto sí; con una voz del navegador `decir()` no usa `audio/`). Además tiene un botón por efecto (`NOMBRES_EFECTOS`/`probarEfecto` en `core/sonidos.js`).
 
+## Notas del modo prueba ya resueltas (versión 0283087d)
+«⚠️ Error automático: Symbol(salir)» en una minilección: al salir con ⬅️ mientras la voz pedía qué tocar, la espera del toque (`hasta` en
+`ui/aprende.js`) se rechazaba sin que nadie la esperase aún. Ahora se marca como atendida al crearla. Regla: toda promesa que se crea antes
+de esperarla y puede rechazarse al salir debe llevar su `.catch`. La prueba en navegador sale a mitad de «ahora tú» y comprueba que no queda error.
+
 ## Imágenes de la familia: siempre en la base real
 Pedido por la familia: lo que suban desde la tablet (imágenes y sus nombres) **nunca** depende del modo prueba. `core/db.js` envía el almacén
 `imagenes` y la clave `nombresImagenes` a la base real aunque `MODO_PRUEBA` esté activo. No guardes imágenes de la familia en otro sitio. Lo mismo para los **ajustes** (`CLAVES_DE_FAMILIA` en `core/db.js`):

@@ -1485,6 +1485,24 @@ await paso('aprende: letras (toca los que empiezan por la A), sílabas (la M se 
   await p.click('.fin-leccion [aria-label="Volver"]');
   await p.click('.barra [aria-label="Volver"]');
   await p.waitForSelector('.franja-aprende .leccion-franja:not(.nueva)');
+  // Salir a mitad de «ahora tú» (mientras pide qué tocar) no deja promesas sueltas (nota «Symbol(salir)», versión 0283087d).
+  await p.evaluate(() => { window.__rechazos = []; addEventListener('unhandledrejection', (e) => window.__rechazos.push(String(e.reason))); });
+  await p.click('.baldosa.aprende');
+  await p.click('[data-leccion="la-a"]');
+  await p.waitForSelector('.leccion[data-modo="mira"] .accion-aprende [aria-label="Seguir"]', { timeout: 30000 });
+  // Pulsa ⬅️ justo cuando salen las tarjetas (la voz aún está pidiendo qué tocar).
+  await p.evaluate(() => new MutationObserver((_, o) => {
+    if (!document.querySelector('.tarjeta-aprende.por-tocar')) return;
+    o.disconnect();
+    document.querySelector('.leccion .barra [aria-label="Volver"]').click();
+  }).observe(document.body, { childList: true, subtree: true }));
+  await seguirLeccion();
+  await p.waitForSelector('.elegir-leccion');
+  await p.waitForTimeout(1500);
+  const rechazos = await p.evaluate(() => window.__rechazos);
+  comprobar(rechazos.length === 0, `salir a mitad de la lección no debería dejar errores (${rechazos.join(', ')})`);
+  await p.click('.barra [aria-label="Volver"]');
+  await p.waitForSelector('.franja-aprende');
   await p.click('[aria-label="Inicio"]');
   // Sílabas: en «mira» se juntan MA y ME; en «ahora tú» ella toca cada vocal.
   await p.click('[aria-label="Sílabas"]');

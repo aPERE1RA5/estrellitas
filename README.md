@@ -791,6 +791,9 @@ selector de voz y aviso de copia de seguridad.
   (en CI se instalan solos; en local: `npm i --prefix <carpeta> csso terser` y `MODULOS_TOOLS=<carpeta>/node_modules`). El repositorio sigue con código legible.
 - **Primera carga rápida**: el service worker guarda al instalar solo lo imprescindible; las 288 ilustraciones (3 MB) se guardan en segundo plano
   cuando la app está en reposo (mensaje `precalentar`, `DIFERIDOS` en `sw.js`) y, mientras, se guardan al usarse.
+- **Voz sin frenar la instalación**: las 2.271 grabaciones (25 MB) no se bajan al instalar (la app queda instalada con 2 MB): se guardan
+  después, de 6 en 6, en su propia caché `estrellitas-voz-1`, que **no se borra al publicar otra versión** (antes la tablet volvía a bajar los
+  25 MB con cada PR). Las que se usan antes se guardan al pedirlas. Si se regeneran todas con otra voz, sube `VOZ` en `sw.js`.
 - **Pantallas bajo demanda**: Jugamos en familia, el taller, Familia y Mis imágenes se descargan al abrirlas (`cargar` en `app.js`).
 - **Ilustraciones**: `tools/optimizar-svg.mjs` (SVGO) las reduce (~9 %); ejecutarlo tras generar ilustraciones nuevas.
 - **Zoom único**: `ui/zoom.js` lo usan pintar libre, láminas y «Colorear mis personajes».

@@ -2255,6 +2255,20 @@ await paso('ilustraciones y mascota: los emojis se dibujan con imágenes y Estre
   comprobar(r.total > 0 && r.rotas === 0, `ilustraciones: ${JSON.stringify(r)}`);
 });
 
+await paso('instalación ligera: la voz se guarda después, en su propia caché (no se vuelve a bajar en cada versión)', async () => {
+  await p.waitForFunction(() => navigator.serviceWorker?.controller, null, { timeout: 10000 });
+  const cuenta = () => p.evaluate(async () => {
+    const r = {};
+    for (const c of await caches.keys()) r[c] = (await (await caches.open(c)).keys()).filter((x) => x.url.endsWith('.mp3')).length;
+    return r;
+  });
+  await p.waitForFunction(async () => (await caches.keys()).includes('estrellitas-voz-1'), null, { timeout: 30000, polling: 500 });
+  await p.waitForFunction(async () => (await (await caches.open('estrellitas-voz-1')).keys()).length >= 20, null, { timeout: 30000, polling: 500 });
+  const c = await cuenta();
+  const version = Object.keys(c).find((k) => k.startsWith('estrellitas-') && !k.startsWith('estrellitas-voz-'));
+  comprobar(version && c[version] === 0, `la caché de la versión no debería llevar grabaciones (${JSON.stringify(c)})`);
+});
+
 await paso('funciona sin conexión (service worker)', async () => {
   await p.waitForFunction(() => navigator.serviceWorker?.controller, null, { timeout: 10000 });
   await contexto.setOffline(true);

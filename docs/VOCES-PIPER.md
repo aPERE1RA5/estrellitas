@@ -99,3 +99,7 @@ convence, bórralo de `audio/` y se usará la voz del navegador para esa frase.
 - Al añadir contenido nuevo, volver a ejecutar el paso 5: solo genera las frases nuevas.
 - La carpeta `voces/` está en `.gitignore` (pesa mucho).
 - La voz CC0 permite publicar los mp3; con otra voz, mirar su MODEL_CARD y `docs/LICENSING.md` de Piper antes de subirlos.
+
+## Al cambiar de voz
+La tablet guarda las grabaciones en una caché que no se borra al publicar otra versión. Si se regeneran **todas** con otra voz,
+sube el número de `VOZ` en `sw.js` (`estrellitas-voz-1` → `estrellitas-voz-2`) para que la tablet descarte las antiguas. Para frases nuevas no hace falta.

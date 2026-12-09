@@ -104,6 +104,8 @@ Léela entera antes de cambiar nada. Está pensada para que cualquier sesión de
   sube `VERSION` en `core/copia.js` y **sigue aceptando las copias antiguas**.
 - Botones de al menos **64 px**; probar en horizontal y vertical.
 - El service worker se rellena solo al publicar (`tools/preparar-publicacion.mjs`): no hay que mantener listas de archivos.
+- **Grabaciones de voz** (`audio/*.mp3`): nunca al instalar. Van en la caché `VOZ` de `sw.js` (`estrellitas-voz-1`), que sobrevive a las versiones;
+  se llenan en segundo plano (`precalentar`). Si se regeneran **todas** con otra voz, sube el número de `VOZ`; si solo se añaden frases, no hace falta.
 
 ## Mapa del código
 

@@ -11,6 +11,7 @@ import { frasesAprende, leccionesDe, leccionesVistas } from '../core/lecciones.j
 import { crearVisual } from './visual.js';
 import { todasLasFrases } from '../core/frases.js';
 import { decir, hayGrabacion, listarVoces } from '../core/audio.js';
+import { NOMBRES_EFECTOS, probarEfecto } from '../core/sonidos.js';
 import { esActiva } from '../core/contenido.js';
 import { cargarJuegos } from '../games/indice.js';
 import { trofeos as leerTrofeos, trofeosDe, TROFEOS } from '../core/trofeos.js';
@@ -158,12 +159,21 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
   const selectorCurso = el('select', { onchange: (e) => guardarAjustes({ curso: e.target.value }) },
     ...cursosConContenido.map((c) => el('option', { value: c.id, selected: (aj.curso || cursosConContenido[0]?.id) === c.id }, c.titulo)));
   // Voces en español de la tablet, de mejor a peor (se cargan de forma asíncrona).
-  const selectorVoz = el('select', { onchange: (e) => guardarAjustes({ vozNombre: e.target.value || null }) });
+  // La primera es la voz natural grabada con Piper (audio/); las demás son las del navegador (solo para frases sin grabación o si se prefiere otra).
+  const selectorVoz = el('select', {
+    'data-voz': '',
+    onchange: (e) => {
+      const v = e.target.value;
+      guardarAjustes(v === '__grabada' ? { vozGrabada: true } : { vozGrabada: false, vozNombre: v || null });
+    },
+  });
   const pintarVoces = () => {
+    const grabada = ajustes().vozGrabada !== false;
     selectorVoz.replaceChildren(
-      el('option', { value: '' }, 'Automática (la mejor)'),
+      el('option', { value: '__grabada', selected: grabada }, '🎙️ Voz natural de la app (grabada)'),
+      el('option', { value: '', selected: !grabada && !ajustes().vozNombre }, 'Voz del navegador: automática (la mejor)'),
       ...listarVoces('es-ES').map((v) =>
-        el('option', { value: v.voiceURI, selected: ajustes().vozNombre === v.voiceURI }, `${v.name} (${v.lang})`)));
+        el('option', { value: v.voiceURI, selected: !grabada && ajustes().vozNombre === v.voiceURI }, `Voz del navegador: ${v.name} (${v.lang})`)));
   };
   pintarVoces();
   if ('speechSynthesis' in self) speechSynthesis.addEventListener('voiceschanged', pintarVoces);
@@ -311,9 +321,12 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
     casilla('sonidos', 'Efectos de sonido'),
     casilla('voz', 'Voz'),
     el('label.ajuste', {}, 'Voz en español ', selectorVoz),
-    deslizador('velocidadVoz', 'Velocidad de la voz del navegador', 0.6, 1.2, 0.05),
+    deslizador('velocidadVoz', 'Velocidad de la voz del navegador (la grabada no cambia)', 0.6, 1.2, 0.05),
     deslizador('volumen', 'Volumen de la voz y los efectos', 0, 1, 0.1),
-    boton('Probar voz', () => decir('¡Hola! ¿A qué jugamos?'), { clase: 'normal' }));
+    boton('Probar voz', () => decir('¡Hola! ¿A qué jugamos?'), { clase: 'normal' }),
+    el('h3', {}, 'Escuchar cada efecto'),
+    el('div.acciones-familia', Object.entries(NOMBRES_EFECTOS).map(([id, nombre]) =>
+      boton(`🔔 ${nombre}`, () => probarEfecto(id), { clase: 'normal', etiqueta: `Escuchar el efecto ${nombre}` }))));
 
   // --- Frases para grabar
   const frases = todasLasFrases(asignaturas, comun, await cargarJuegos(), [frasesAprende]); // (Familia: todos los juegos, para la lista de frases)
@@ -328,7 +341,7 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
           el('code', {}, `${f.id}.mp3`),
           el('span', {}, ` ${f.texto} `),
           el('small', {}, `(${f.origen})`),
-          boton('▶️', () => decir(f.texto, { idioma: f.idioma }), { clase: 'mini', etiqueta: 'Escuchar' })));
+          boton('▶️', () => decir(f.texto, { idioma: f.idioma, audio: f.id }), { clase: 'mini', etiqueta: 'Escuchar' })));
         hayGrabacion(f.id).then((si) => (marca.textContent = si ? '✅' : '⬜'));
       }
     },

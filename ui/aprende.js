@@ -74,11 +74,18 @@ export async function jugarLeccion(raiz, { asignatura, comun, leccion, volver, p
     seguir();
   };
   const pausa = async (ms) => { await esperar(ms, senal); seguir(); };
-  /** Espera a que se cumpla algo que dispara ella (un toque); se corta si sale. */
-  const hasta = (registrar) => new Promise((resolver, rechazar) => {
-    senal.addEventListener('abort', () => rechazar(SALIR), { once: true });
-    registrar(resolver);
-  });
+  /**
+   * Espera a que se cumpla algo que dispara ella (un toque); se corta si sale. Se crea antes de pedirlo en voz alta,
+   * así que si sale mientras habla nadie la está esperando aún: se marca como atendida para que no quede un error suelto.
+   */
+  const hasta = (registrar) => {
+    const promesa = new Promise((resolver, rechazar) => {
+      senal.addEventListener('abort', () => rechazar(SALIR), { once: true });
+      registrar(resolver);
+    });
+    promesa.catch(() => {});
+    return promesa;
+  };
   const dibujo = (emoji, clase = '') => el(`span.objeto-aprende${clase}`, crearVisual({ tipo: 'emoji', valor: emoji }));
   const numero = () => el('div.numero-aprende', { 'aria-hidden': 'true' });
   const ponerNumero = (nodo, k) => { nodo.textContent = k ? String(k) : ''; nodo.classList.toggle('visible', !!k); if (k) animar(nodo, 'salta'); };

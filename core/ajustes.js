@@ -9,6 +9,7 @@ export const AJUSTES_POR_DEFECTO = {
   preguntasPorSesion: 5,
   animaciones: true, // animaciones y efectos (confeti, destellos…); se apagan en Familia
   minutosDiarios: 15, // límite de juego al día (0 = sin límite)
+  vozGrabada: true, // usar las grabaciones naturales de audio/ (false = siempre la voz del navegador)
   vozNombre: null, // voz elegida en Familia (null = la mejor automática)
   curso: null, // id del curso actual (null = el primero con contenido)
   abiertas: [], // asignaturas con `requiere` que la familia ha abierto a mano (Familia → Ajustes)

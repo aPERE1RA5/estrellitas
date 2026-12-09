@@ -67,7 +67,7 @@ export async function decir(texto, { audio, idioma = 'es-ES' } = {}) {
   if (!texto || !ajustes().voz) return;
   callar();
   const miTurno = turno;
-  const url = await urlGrabacion(audio || idAudio(texto));
+  const url = ajustes().vozGrabada === false ? null : await urlGrabacion(audio || idAudio(texto));
   if (miTurno !== turno) return; // se pidió otra frase mientras tanto
   atenuarMusica(true); // la música de fondo baja mientras habla
   await (url ? reproducir(url) : hablar(texto, idioma));

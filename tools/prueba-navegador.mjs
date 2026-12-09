@@ -220,6 +220,19 @@ await paso('música de ambiente: mapa según la temporada, taller y familia, nun
   await suena('copos');
   await p.click('[data-melodia="copos"]'); // otra vez: para
   await suena('');
+  // Nota del modo prueba: cada efecto se puede oír uno a uno (aunque los efectos estén apagados).
+  const efectos = await p.$$('[aria-label^="Escuchar el efecto"]');
+  comprobar(efectos.length === 7, `faltan botones de efectos: ${efectos.length}`);
+  const sonaron = await p.evaluate(async () => {
+    const { contexto } = await import('./core/sonidos.js');
+    const c = contexto();
+    let osciladores = 0;
+    const crear = c.createOscillator.bind(c);
+    c.createOscillator = () => { osciladores++; return crear(); };
+    for (const b of document.querySelectorAll('[aria-label^="Escuchar el efecto"]')) b.click();
+    return osciladores;
+  });
+  comprobar(sonaron >= 7, `cada botón de efecto debe sonar: ${sonaron} notas`);
   // Una canción propia (un archivo de sonido corto hecho aquí): se guarda en la tablet y se elige para el taller.
   const muestras = 8000;
   const wav = Buffer.alloc(44 + muestras * 2);
@@ -1472,6 +1485,24 @@ await paso('aprende: letras (toca los que empiezan por la A), sílabas (la M se 
   await p.click('.fin-leccion [aria-label="Volver"]');
   await p.click('.barra [aria-label="Volver"]');
   await p.waitForSelector('.franja-aprende .leccion-franja:not(.nueva)');
+  // Salir a mitad de «ahora tú» (mientras pide qué tocar) no deja promesas sueltas (nota «Symbol(salir)», versión 0283087d).
+  await p.evaluate(() => { window.__rechazos = []; addEventListener('unhandledrejection', (e) => window.__rechazos.push(String(e.reason))); });
+  await p.click('.baldosa.aprende');
+  await p.click('[data-leccion="la-a"]');
+  await p.waitForSelector('.leccion[data-modo="mira"] .accion-aprende [aria-label="Seguir"]', { timeout: 30000 });
+  // Pulsa ⬅️ justo cuando salen las tarjetas (la voz aún está pidiendo qué tocar).
+  await p.evaluate(() => new MutationObserver((_, o) => {
+    if (!document.querySelector('.tarjeta-aprende.por-tocar')) return;
+    o.disconnect();
+    document.querySelector('.leccion .barra [aria-label="Volver"]').click();
+  }).observe(document.body, { childList: true, subtree: true }));
+  await seguirLeccion();
+  await p.waitForSelector('.elegir-leccion');
+  await p.waitForTimeout(1500);
+  const rechazos = await p.evaluate(() => window.__rechazos);
+  comprobar(rechazos.length === 0, `salir a mitad de la lección no debería dejar errores (${rechazos.join(', ')})`);
+  await p.click('.barra [aria-label="Volver"]');
+  await p.waitForSelector('.franja-aprende');
   await p.click('[aria-label="Inicio"]');
   // Sílabas: en «mira» se juntan MA y ME; en «ahora tú» ella toca cada vocal.
   await p.click('[aria-label="Sílabas"]');
@@ -1886,6 +1917,15 @@ await paso('Familia: reto de adultos, progreso, tiempo de juego, voz y aviso de 
   comprobar(await p.$('.fila-progreso'), 'no hay filas de progreso');
   comprobar(await p.$('text=Tiempo de juego'), 'falta el tiempo de juego');
   comprobar(await p.$('label:has-text("Voz en español") select'), 'falta el selector de voz');
+  // Nota del modo prueba: la voz natural (grabada) se puede elegir; con una voz del navegador no se usan las grabaciones.
+  await pestana('sonido');
+  const opciones = await p.$$eval('[data-voz] option', (os) => os.map((o) => [o.value, o.selected]));
+  comprobar(opciones[0][0] === '__grabada' && opciones[0][1], `la voz natural debe ser la primera y la elegida: ${JSON.stringify(opciones)}`);
+  await p.selectOption('[data-voz]', '');
+  comprobar(await p.evaluate(async () => (await import('./core/ajustes.js')).ajustes().vozGrabada === false), 'elegir la del navegador debe apagar las grabaciones');
+  await p.selectOption('[data-voz]', '__grabada');
+  comprobar(await p.evaluate(async () => (await import('./core/ajustes.js')).ajustes().vozGrabada === true), 'elegir la voz natural debe encender las grabaciones');
+  await pestana('progreso');
   comprobar(await p.$('text=Haz una copia de seguridad'), 'falta el aviso de copia');
   // Pestañas: seis, solo se ve una a la vez y el aviso de copia queda fuera (siempre visible).
   comprobar((await p.$$('[data-pestana]')).length === 6, 'Familia debe tener 6 pestañas');
@@ -2160,6 +2200,43 @@ await paso('números grandes con marcos de diez', async () => {
     return [v.querySelectorAll('.marco-diez').length, v.querySelectorAll('.marco-diez > span:not(.hueco-vacio)').length];
   });
   comprobar(marcos[0] === 2 && marcos[1] === 14, `marcos ${marcos}`);
+});
+
+await paso('imágenes propias del tema (lo que cae, decorados, personaje de visita): en el mapa, del tamaño de su hueco y sin cortarse', async () => {
+  // Nota del modo prueba (versión 76c84342): sin entrar antes en Familia, salían a su tamaño real (copos enormes y personaje cortado).
+  await p.evaluate(async () => {
+    const { temaActual } = await import('./core/temporadas.js');
+    const im = await import('./core/imagenes.js');
+    const blob = await (await fetch('icons/icono-512.png')).blob();
+    for (const hueco of ['ambiente', 'visita', 'deco-0']) await im.guardarImagen(im.claveTema(temaActual(), hueco), blob);
+  });
+  await p.emulateMedia({ reducedMotion: 'no-preference' }); // lo que cae solo se ve con animaciones
+  await p.goto(`${URL_APP}?sw`);
+  await p.click('.empezar');
+  await p.waitForSelector('.inicio .visita-tema .img-tema');
+  await p.waitForTimeout(300);
+  const medidas = await p.evaluate(() => {
+    const grande = (sel) => [...document.querySelectorAll(sel)].map((img) => {
+      const r = img.getBoundingClientRect();
+      const h = img.parentElement.getBoundingClientRect();
+      return Math.round(Math.max(r.width - h.width, r.height - h.height));
+    });
+    const v = document.querySelector('.visita-tema').getBoundingClientRect();
+    return { ambiente: grande('#ambiente .img-tema'), visita: grande('.visita-tema .img-tema'), deco: grande('.decorado:not(.visita-tema) .img-tema'),
+      visitaDentro: v.bottom <= innerHeight + 1 && v.right <= innerWidth + 1 };
+  });
+  await p.emulateMedia({ reducedMotion: 'reduce' });
+  await p.evaluate(async () => {
+    const { temaActual } = await import('./core/temporadas.js');
+    const im = await import('./core/imagenes.js');
+    for (const hueco of ['ambiente', 'visita', 'deco-0']) await im.borrarImagen(im.claveTema(temaActual(), hueco));
+  });
+  comprobar(medidas.ambiente.length > 0 && [...medidas.ambiente, ...medidas.visita, ...medidas.deco].every((d) => d <= 1),
+    `cada imagen debe caber en su hueco: ${JSON.stringify(medidas)}`);
+  comprobar(medidas.visitaDentro, 'el personaje de visita debe verse entero');
+  await p.goto(`${URL_APP}?sw`);
+  await p.click('.empezar');
+  await p.waitForSelector('.inicio');
 });
 
 await paso('ilustraciones y mascota: los emojis se dibujan con imágenes y Estrellita aparece', async () => {

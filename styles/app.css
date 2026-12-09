@@ -794,6 +794,11 @@ html, body {
 #ambiente { position: fixed; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; }
 .ambiente-pieza { position: absolute; top: -60px; opacity: 0.8; animation: ambiente var(--t, 20s) linear infinite; }
 .ambiente-pieza svg { width: 100%; height: 100%; display: block; }
+/* Imágenes propias de la familia en los temas (lo que cae, decorados, personaje de visita): siempre del tamaño de su hueco.
+   Van aquí y no en adultos.css, que solo se carga al entrar en Familia (antes salían enormes en el mapa). */
+.img-tema { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; filter: drop-shadow(0 4px 0 rgba(61, 53, 87, 0.12)); }
+.visita-tema { z-index: 1; translate: -50% -100%; } /* apoyado en el borde de abajo: nunca se corta */
+@media (orientation: portrait) { .visita-tema { left: 62% !important; } } /* en vertical, entre el regalo y el taller */
 @keyframes ambiente { from { translate: 0 0; rotate: 0deg; } to { translate: var(--dx, 30px) calc(100vh + 120px); rotate: var(--g, 180deg); } }
 .sin-animaciones #ambiente { display: none; }
 @media (prefers-reduced-motion: reduce) { #ambiente { display: none; } }

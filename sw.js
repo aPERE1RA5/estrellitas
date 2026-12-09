@@ -8,19 +8,19 @@ const VERSION = 'dev';
 const ARCHIVOS = []; // se rellena al publicar: lo imprescindible, se guarda al instalar
 const DIFERIDOS = []; // se rellena al publicar: ilustraciones, se guardan en segundo plano (mensaje «precalentar»)
 const CACHE = `estrellitas-${VERSION}`;
+// Las grabaciones de voz van en una caché propia que NO se borra al publicar otra versión (son 25 MB: la tablet
+// no tiene que volver a bajarlas cada vez). Si se regeneran con otra voz, sube el número para descartar las viejas.
+const VOZ = 'estrellitas-voz-1';
+const esGrabacion = (url) => /\/audio\/[^/]+\.mp3$/.test(new URL(url).pathname);
 
 self.addEventListener('install', (evento) => {
   evento.waitUntil((async () => {
     const cache = await caches.open(CACHE);
+    // Solo lo imprescindible: la app se instala enseguida. Las grabaciones llegan después, poco a poco («precalentar»).
     await cache.addAll(['./', ...ARCHIVOS]);
-    // Grabaciones de voz (lista generada al publicar).
     try {
-      const r = await fetch('audio/indice.json', { cache: 'no-store' });
-      if (r.ok) {
-        await cache.put('audio/indice.json', r.clone());
-        const { archivos } = await r.json();
-        await cache.addAll(archivos.map((id) => `audio/${id}.mp3`));
-      }
+      const r = await fetch('audio/lista.txt', { cache: 'no-store' });
+      if (r.ok) await cache.put('audio/lista.txt', r);
     } catch {
       /* sin grabaciones: se usará la voz del navegador */
     }
@@ -30,25 +30,62 @@ self.addEventListener('install', (evento) => {
 
 self.addEventListener('activate', (evento) => {
   evento.waitUntil((async () => {
+    const voz = await caches.open(VOZ);
     for (const nombre of await caches.keys()) {
-      if (nombre.startsWith('estrellitas-') && nombre !== CACHE) await caches.delete(nombre);
+      if (!nombre.startsWith('estrellitas-') || nombre === CACHE || nombre === VOZ) continue;
+      // Versiones antiguas guardaban las grabaciones en su caché: se pasan a la de voz antes de borrarla.
+      if (!nombre.startsWith('estrellitas-voz-')) {
+        const vieja = await caches.open(nombre);
+        for (const peticion of await vieja.keys()) {
+          if (esGrabacion(peticion.url) && !(await voz.match(peticion))) await voz.put(peticion, await vieja.match(peticion));
+        }
+      }
+      await caches.delete(nombre);
     }
     await self.clients.claim();
   })());
 });
 
-// La app avisa cuando ya está cargada: entonces se guardan, poco a poco, las ilustraciones que aún no están (sin frenar nada).
+const pausa = (ms) => new Promise((r) => setTimeout(r, ms));
+// Lista compacta de grabaciones (copia de leerLista de core/frases.js: el service worker no es un módulo).
+function leerLista(texto) {
+  let anterior = '';
+  return texto.split('\n').filter(Boolean).map((linea) => (anterior = anterior.slice(0, parseInt(linea[0], 36)) + linea.slice(1)));
+}
+
+// La app avisa cuando ya está cargada: entonces se guardan, poco a poco y sin frenar nada, las ilustraciones
+// y las grabaciones de voz que aún no están (las que se usan antes ya se habrán guardado al pedirlas).
+let precalentando = null;
 self.addEventListener('message', (evento) => {
   if (evento.data !== 'precalentar') return;
-  evento.waitUntil((async () => {
-    const cache = await caches.open(CACHE);
-    const faltan = [];
-    for (const f of DIFERIDOS) if (!(await cache.match(f))) faltan.push(f);
-    for (let i = 0; i < faltan.length; i += 12) {
-      await Promise.all(faltan.slice(i, i + 12).map((f) => cache.add(f).catch(() => {})));
-    }
-  })());
+  precalentando ||= precalentar().finally(() => { precalentando = null; });
+  evento.waitUntil(precalentando);
 });
+
+async function precalentar() {
+  const cache = await caches.open(CACHE);
+  await guardarPocoAPoco(cache, DIFERIDOS, 12);
+  const lista = await cache.match('audio/lista.txt');
+  if (!lista) return;
+  const ids = new Set(leerLista(await lista.text()));
+  const voz = await caches.open(VOZ);
+  // Fuera las grabaciones de frases que ya no existen.
+  for (const peticion of await voz.keys()) {
+    const id = new URL(peticion.url).pathname.split('/').pop().replace(/\.mp3$/, '');
+    if (!ids.has(id)) await voz.delete(peticion);
+  }
+  await guardarPocoAPoco(voz, [...ids].map((id) => `audio/${id}.mp3`), 6, 50);
+}
+
+/** Guarda en la caché los archivos que falten, de `tanda` en `tanda` (con un respiro entre tandas). */
+async function guardarPocoAPoco(cache, archivos, tanda, respiro = 0) {
+  const faltan = [];
+  for (const f of archivos) if (!(await cache.match(f))) faltan.push(f);
+  for (let i = 0; i < faltan.length; i += tanda) {
+    await Promise.all(faltan.slice(i, i + tanda).map((f) => cache.add(f).catch(() => {})));
+    if (respiro) await pausa(respiro);
+  }
+}
 
 // Primero la caché (rápido y sin conexión); si no está, red y se guarda.
 self.addEventListener('fetch', (evento) => {
@@ -56,7 +93,7 @@ self.addEventListener('fetch', (evento) => {
   if (peticion.method !== 'GET' || new URL(peticion.url).origin !== self.location.origin) return;
 
   evento.respondWith((async () => {
-    const cache = await caches.open(CACHE);
+    const cache = await caches.open(esGrabacion(peticion.url) ? VOZ : CACHE);
     const esNavegacion = peticion.mode === 'navigate';
     const enCache = await cache.match(esNavegacion ? './' : peticion, { ignoreSearch: true });
     if (enCache) return enCache;

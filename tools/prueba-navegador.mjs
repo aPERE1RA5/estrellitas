@@ -23,7 +23,7 @@ const carpeta = path.resolve(process.argv[2] || '_site');
 const BASE = '/estrellitas/'; // como en GitHub Pages
 const TIPOS = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css',
-  '.svg': 'image/svg+xml', '.png': 'image/png', '.mp3': 'audio/mpeg', '.webmanifest': 'application/manifest+json',
+  '.svg': 'image/svg+xml', '.png': 'image/png', '.mp3': 'audio/mpeg', '.txt': 'text/plain', '.webmanifest': 'application/manifest+json',
 };
 
 // Servidor estático mínimo
@@ -2253,6 +2253,35 @@ await paso('ilustraciones y mascota: los emojis se dibujan con imágenes y Estre
     return { total: imgs.length, rotas: imgs.filter((i) => i.complete && i.naturalWidth === 0).length };
   });
   comprobar(r.total > 0 && r.rotas === 0, `ilustraciones: ${JSON.stringify(r)}`);
+});
+
+await paso('arranque ligero: todo el contenido en una sola descarga y la lista compacta de grabaciones se lee bien', async () => {
+  const r = await p.evaluate(async () => {
+    const nombres = performance.getEntriesByType('resource').map((e) => new URL(e.name).pathname);
+    const { hayGrabacion } = await import('./core/audio.js');
+    return {
+      sueltos: nombres.filter((n) => /\/content\/.+\.json$/.test(n) && !n.endsWith('/todo.json')),
+      paquete: nombres.some((n) => n.endsWith('/content/todo.json')),
+      conVoz: await hayGrabacion('abeja'),
+      sinVoz: await hayGrabacion('esta-frase-no-existe'),
+    };
+  });
+  comprobar(r.paquete && r.sueltos.length === 0, `el contenido debería llegar solo en content/todo.json (sueltos: ${r.sueltos.join(', ')})`);
+  comprobar(r.conVoz === true && r.sueltos.length === 0 && r.sinVoz === false, `la lista de grabaciones debería leerse bien (${JSON.stringify(r)})`);
+});
+
+await paso('instalación ligera: la voz se guarda después, en su propia caché (no se vuelve a bajar en cada versión)', async () => {
+  await p.waitForFunction(() => navigator.serviceWorker?.controller, null, { timeout: 10000 });
+  const cuenta = () => p.evaluate(async () => {
+    const r = {};
+    for (const c of await caches.keys()) r[c] = (await (await caches.open(c)).keys()).filter((x) => x.url.endsWith('.mp3')).length;
+    return r;
+  });
+  await p.waitForFunction(async () => (await caches.keys()).includes('estrellitas-voz-1'), null, { timeout: 30000, polling: 500 });
+  await p.waitForFunction(async () => (await (await caches.open('estrellitas-voz-1')).keys()).length >= 20, null, { timeout: 30000, polling: 500 });
+  const c = await cuenta();
+  const version = Object.keys(c).find((k) => k.startsWith('estrellitas-') && !k.startsWith('estrellitas-voz-'));
+  comprobar(version && c[version] === 0, `la caché de la versión no debería llevar grabaciones (${JSON.stringify(c)})`);
 });
 
 await paso('funciona sin conexión (service worker)', async () => {

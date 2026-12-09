@@ -1,10 +1,10 @@
 // Voz: reproduce /audio/<id>.mp3 si existe; si no, usa la voz del navegador.
 //
-// Al publicar, el workflow genera audio/indice.json con la lista de grabaciones,
+// Al publicar, el workflow genera audio/lista.txt con la lista de grabaciones (compacta: ver leerLista en frases.js),
 // así la app sabe cuáles existen sin pedir archivos que no están.
 // En local, sin ese índice, se prueba a descargar el archivo y se recuerda si falta.
 import { ajustes } from './ajustes.js';
-import { idAudio } from './frases.js';
+import { idAudio, leerLista } from './frases.js';
 import { atenuarMusica } from './musica.js';
 
 let indice = null; // Set de ids disponibles, o null si no hay índice
@@ -15,8 +15,9 @@ let turno = 0; // para cancelar frases anteriores
 
 export async function iniciarAudio() {
   try {
-    const r = await fetch('audio/indice.json');
-    if (r.ok) indice = new Set((await r.json()).archivos);
+    const r = await fetch('audio/lista.txt');
+    const tipo = r.headers.get('content-type') || '';
+    if (r.ok && !tipo.includes('text/html')) indice = new Set(leerLista(await r.text()));
   } catch {
     indice = null;
   }

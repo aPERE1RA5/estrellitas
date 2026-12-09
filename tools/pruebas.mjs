@@ -1,7 +1,7 @@
 // Pruebas rápidas de la lógica (sin navegador).   node tools/pruebas.mjs
 import assert from 'node:assert/strict';
 import { registroNuevo, actualizar, dominado, elegir } from '../core/repaso.js';
-import { idAudio, rellenar } from '../core/frases.js';
+import { idAudio, rellenar, comprimirLista, leerLista } from '../core/frases.js';
 import { modoValido, visualDe } from '../games/elegir.js';
 import { huecos, claveEjemplo, urlImagen, normalizar, dibujosDelContenido, dibujoPorNombre, claveDibujo } from '../core/imagenes.js';
 import { siguienteNivel, esVictoria, aplicarSesion, migrar, opcionesDeNivel, completada, VICTORIAS_PARA_SUBIR } from '../core/dificultad.js';
@@ -875,6 +875,14 @@ await prueba('aprende: minilecciones con «mira» y «ahora tú», frases y conf
   assert.ok(frasesLeccion({ id: 'i', tipo: 'intruso', grupos: ['frutas', 'animales'], decir: 'x', icono: { tipo: 'texto', valor: 'x' } }, comun, lg).includes('Todos son frutas.'));
   assert.equal(erroresLecciones({ ...lg, aprende: { lecciones: [{ id: 'x', tipo: 'intruso', grupos: ['frutas', 'noexiste'], decir: 'x', icono: { tipo: 'texto', valor: 'x' } }] } }).length, 1, 'grupo que no existe');
   assert.ok(leccionesDe(fc).length >= 7 && leccionesDe(lg).length >= 4, 'formas, colores y lógica tienen lecciones');
+});
+
+await prueba('lista de grabaciones compacta: se lee igual que la original (también prefijos de más de 35 letras)', async () => {
+  const ids = ['a', 'abeja', 'abeja-empieza-por-la-a', 'ahi-no', 'b', 'uno-dos-tres-cuatro-cinco-seis-siete-ocho', 'uno-dos-tres-cuatro-cinco-seis-siete-ocho-nueve', 'z'];
+  const texto = comprimirLista([...ids].reverse());
+  assert.deepEqual(leerLista(texto), ids);
+  assert.ok(texto.length < ids.join('\n').length, 'ocupa menos');
+  assert.deepEqual(leerLista(''), []);
 });
 
 console.log(`\n${ok} pruebas correctas.`);

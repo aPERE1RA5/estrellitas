@@ -72,7 +72,8 @@ function pantallaBienvenida() {
         return irCrearAvatar();
       }
       decir(comun.bienvenida);
-      await esperar(700);
+      inicioPreparado = datosInicio();
+      await Promise.all([esperar(700), inicioPreparado.catch(() => {})]);
       irInicio();
     }, { clase: 'empezar', etiqueta: 'Empezar' }),
     visita ? el('span.visita-bienvenida', { 'aria-hidden': 'true', html: visita.html }) : null));
@@ -95,10 +96,30 @@ function cursoActual() {
   return cursos.find((c) => c.id === elegido && conJuegos(c.id)) || cursos.find((c) => conJuegos(c.id));
 }
 
+// Los datos del mapa se pueden ir leyendo antes de pintarlo (en la portada, mientras Estrellita salta): así no se suman las esperas.
+let inicioPreparado = null;
+
 async function irInicio() {
   callar();
   aplicarFondo('base');
   if (agotado()) return irDormir();
+  const datos = await (inicioPreparado || datosInicio());
+  inicioPreparado = null;
+  pantallaInicio(raiz, {
+    ...datos,
+    abrirAsignatura,
+    precargar: prepararAsignatura,
+    abrirAlbum: () => irAlbum(),
+    abrirTaller: () => irTaller(),
+    abrirMesa: () => irMesa(),
+    abrirRepaso,
+    abrirAvatar: () => abrirAvatar(),
+    abrirFamilia: () => retoAdulto(raiz, { superado: irFamilia, volver: irInicio }),
+  });
+  precargarEnReposo(datos.asignaturas);
+}
+
+async function datosInicio() {
   const curso = cursoActual();
   // En el mapa, las asignaturas de su curso. El repaso ✨ mezcla todas las ya vistas.
   const delCurso = jugables.filter((a) => a.curso === curso?.id);
@@ -115,19 +136,42 @@ async function irInicio() {
     return { faltan, iconos: faltan.map((id) => jugables.find((x) => x.id === id)?.icono).filter(Boolean), texto: `Este lugar se abre cuando ganes todos los niveles de ${nombres.join(' y ')}.` };
   });
   const copiaPendiente = (regs.size > 0 || (await contar('imagenes')) > 0) && ((await diasDesdeUltimaCopia()) ?? Infinity) > DIAS_AVISO_COPIA;
-  pantallaInicio(raiz, {
-    copiaPendiente,
-    asignaturas: delCurso,
-    bloqueadas,
-    resumenes: delCurso.map((a) => resumenAsignatura(a, regs)),
-    abrirAsignatura,
-    abrirAlbum: () => irAlbum(),
-    abrirTaller: () => irTaller(),
-    abrirMesa: () => irMesa(),
-    abrirRepaso,
-    abrirAvatar: () => abrirAvatar(),
-    abrirFamilia: () => retoAdulto(raiz, { superado: irFamilia, volver: irInicio }),
-  });
+  return { copiaPendiente, asignaturas: delCurso, bloqueadas, resumenes: delCurso.map((a) => resumenAsignatura(a, regs)) };
+}
+
+/**
+ * Lo que necesita una asignatura para abrirse (sus juegos y, si tiene, las lecciones). Se pide en cuanto toca el lugar
+ * (a la vez que el saltito) o antes, en reposo: así al abrirla ya está todo y no se nota la carga.
+ */
+const preparadas = new Map();
+function prepararAsignatura(asignatura) {
+  if (!preparadas.has(asignatura.id)) {
+    const promesa = Promise.all([
+      cargarJuegosDe([asignatura]),
+      asignatura.aprende?.lecciones?.length ? import('./core/lecciones.js') : null,
+    ]);
+    promesa.catch(() => preparadas.delete(asignatura.id));
+    preparadas.set(asignatura.id, promesa);
+  }
+  return preparadas.get(asignatura.id);
+}
+
+/** Con el mapa ya en pantalla y la tablet sin hacer nada, se van preparando (de una en una) las asignaturas y las pantallas que más usa. */
+let enReposo = false;
+function precargarEnReposo(delCurso) {
+  if (enReposo) return;
+  enReposo = true;
+  const tareas = [
+    ...delCurso.map((a) => () => prepararAsignatura(a)),
+    () => cargar.album(), () => cargar.avatar(), () => cargar.taller(), () => cargar.aprende(),
+  ];
+  const cuandoPueda = (fn) => ('requestIdleCallback' in self ? requestIdleCallback(fn, { timeout: 3000 }) : setTimeout(fn, 300));
+  const siguiente = () => {
+    const tarea = tareas.shift();
+    if (!tarea) return;
+    cuandoPueda(() => Promise.resolve(tarea()).catch(() => {}).finally(siguiente));
+  };
+  setTimeout(siguiente, 1500); // que primero se pinte el mapa y empiece su música
 }
 
 async function irAlbum(pagina) {
@@ -201,27 +245,26 @@ async function irFamilia() {
 async function abrirAsignatura(asignatura) {
   if (agotado()) return irInicio();
   sonar('toque');
-  await cargarJuegosDe([asignatura]); // solo los juegos de esta asignatura (el resto no se descarga)
+  // Sus juegos y lecciones (normalmente ya preparados: ver prepararAsignatura) y su nivel, todo a la vez.
+  const [[, lecciones], dificultad] = await Promise.all([prepararAsignatura(asignatura), dificultadDe(asignatura.id)]);
   aplicarFondo(asignatura.id); // cada asignatura tiene su fondo (letras, números, formas…)
   const juegos = juegosDe(asignatura);
   // Minilecciones «Aprende» (si la asignatura tiene): la baldosa late mientras haya alguna sin ver.
-  // (core/lecciones.js se descarga solo para las asignaturas que tienen lecciones: no pesa en el arranque).
-  const aprende = asignatura.aprende?.lecciones?.length
-    ? await import('./core/lecciones.js').then(async ({ leccionesVistas, nuevasDe }) => {
-      const nuevas = nuevasDe(await leccionesVistas(), asignatura);
-      return {
-        nuevas: nuevas.length, total: asignatura.aprende.lecciones.length, abrir: () => irAprende(asignatura),
-        lecciones: asignatura.aprende.lecciones.map((l) => ({ icono: l.icono, nueva: nuevas.includes(l) })),
-      };
-    })
-    : null;
+  let aprende = null;
+  if (lecciones) {
+    const nuevas = lecciones.nuevasDe(await lecciones.leccionesVistas(), asignatura);
+    aprende = {
+      nuevas: nuevas.length, total: asignatura.aprende.lecciones.length, abrir: () => irAprende(asignatura),
+      lecciones: asignatura.aprende.lecciones.map((l) => ({ icono: l.icono, nueva: nuevas.includes(l) })),
+    };
+  }
   // Siempre se pasa por aquí: elegir juego y nivel (los niveles altos están bloqueados hasta ganar los anteriores).
   pantallaElegirJuego(raiz, {
     aprende,
     asignatura,
     juegos,
     comun,
-    dificultad: await dificultadDe(asignatura.id),
+    dificultad,
     victorias: VICTORIAS_PARA_SUBIR,
     elegirNivel: (n) => elegirNivel(asignatura.id, n),
     elegir: (j) => sesionAsignatura(asignatura, j.id),

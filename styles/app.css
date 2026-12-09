@@ -398,10 +398,13 @@ html, body {
 }
 
 /* El personaje está vivo: respira y parpadea (solo el grande y el compañero, no las miniaturas de la tienda). */
-.avatar-grande svg, .avatar-companero svg { animation: respirar-avatar 5s ease-in-out infinite; transform-origin: 50% 100%; }
-.avatar-grande .ojos, .avatar-companero .ojos { transform-box: fill-box; transform-origin: center; animation: parpadeo-ojos 5s infinite; }
+/* Respira en la caja HTML (no en el <svg>) y parpadea con una clase que pone ui/mascota.js un instante: una animación infinita dentro
+   de un dibujo SVG lo repinta en cada fotograma (ver la nota de rendimiento de .mascota). */
+.avatar-grande, .avatar-companero { transform-origin: 50% 100%; animation: respirar-avatar 5s ease-in-out infinite; }
+.avatar-grande .ojos, .avatar-companero .ojos { transform-box: fill-box; transform-origin: center; }
+.parpadea .ojos { animation: parpadeo-ojos 0.25s ease-in-out; }
 @keyframes respirar-avatar { 0%, 100% { scale: 1; } 50% { scale: 1.025; } }
-@keyframes parpadeo-ojos { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(0.08); } }
+@keyframes parpadeo-ojos { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.08); } }
 
 /* Compañero en la barra de la sesión: celebra con ella y se anima si falla. */
 .derecha { display: flex; align-items: center; gap: 12px; }
@@ -425,23 +428,28 @@ html, body {
 .contador-estrellas.salta { animation: salto 0.45s ease; }
 
 /* Estrellita, la mascota (ui/mascota.js) */
-.mascota { display: inline-block; width: var(--m, 160px); aspect-ratio: 1; line-height: 0; }
+.mascota { display: inline-block; width: var(--m, 160px); aspect-ratio: 1; line-height: 0;
+  transform-origin: 50% 86%; animation: m-flota 3.4s ease-in-out infinite; }
+/* Rendimiento: lo que se anima SIN PARAR va en la caja HTML (.mascota: la tarjeta gráfica la mueve sola), nunca en el <svg> ni en sus piezas: una animación
+   infinita dentro del dibujo obligaba a repintarlo en cada fotograma (89 % del procesador de la tablet con el mapa quieto, frente a un 3 %).
+   Dentro del dibujo, solo animaciones que acaban (parpadeo: una clase que pone ui/mascota.js un instante; saludo: 3 veces). */
 .mascota svg { width: 100%; height: 100%; overflow: visible; }
-.m-cuerpo { transform-origin: 100px 172px; animation: m-flota 3.4s ease-in-out infinite; }
-.m-ojos { transform-box: fill-box; transform-origin: center; animation: m-parpadeo 4.5s infinite; }
+.m-cuerpo { transform-origin: 100px 172px; }
+.m-ojos { transform-box: fill-box; transform-origin: center; }
+.mascota.parpadea .m-ojos { animation: m-parpadeo 0.25s ease-in-out; }
 .m-boca-feliz, .m-boca-pensando, .m-brillos { opacity: 0; }
 .m-brazo-d { transform-origin: 134px 124px; }
 .m-brazo-i { transform-origin: 66px 124px; }
-.mascota.saluda .m-brazo-d { animation: m-saluda 0.9s ease-in-out infinite; }
+.mascota.saluda .m-brazo-d { animation: m-saluda 0.9s ease-in-out 3; }
 .mascota.feliz .m-boca, .mascota.pensando .m-boca { opacity: 0; }
 .mascota.feliz .m-boca-feliz, .mascota.pensando .m-boca-pensando, .mascota.feliz .m-brillos { opacity: 1; }
 .mascota.feliz .m-cuerpo { animation: m-salta 0.7s ease-in-out 2; }
 .mascota.feliz .m-brazo { animation: m-hurra 0.35s ease-in-out 4; }
 .mascota.feliz .m-sombra { animation: m-sombra 0.7s ease-in-out 2; transform-origin: 100px 186px; }
 .mascota.feliz .m-brillos path { animation: m-brillo 0.7s ease-in-out 2; transform-box: fill-box; transform-origin: center; }
-.mascota.pensando .m-cuerpo { animation: m-piensa 2.4s ease-in-out infinite; }
+.mascota.pensando .m-cuerpo { animation: m-piensa 2.4s ease-in-out; } /* no infinita: el estado «pensando» se quita solo a los 1,5 s */
 @keyframes m-flota { 0%, 100% { translate: 0 0; rotate: -1.5deg; } 50% { translate: 0 -7px; rotate: 1.5deg; } }
-@keyframes m-parpadeo { 0%, 93%, 100% { scale: 1 1; } 96% { scale: 1 0.08; } }
+@keyframes m-parpadeo { 0%, 100% { scale: 1 1; } 50% { scale: 1 0.08; } }
 @keyframes m-saluda { 0%, 100% { rotate: 0deg; } 50% { rotate: -38deg; } }
 @keyframes m-hurra { 0%, 100% { rotate: 0deg; } 50% { rotate: -22deg; } }
 @keyframes m-salta {
@@ -693,7 +701,7 @@ html, body {
 .lugar.dominado .isla { box-shadow: 0 0 0 6px #ffd54f, 0 0 22px 8px rgba(255, 200, 40, 0.55), var(--sombra); }
 .lugar.dominado .farol.encendida { animation: brillo-farol 3s ease-in-out infinite; animation-delay: calc(var(--k) * 0.3s); }
 @keyframes brillo-farol { 0%, 100% { opacity: 1; } 50% { opacity: 0.75; } }
-.lugar.pulsa-lugar .isla { animation: pulsa-lugar 0.32s ease-out; }
+.lugar.pulsa-lugar .isla { animation: pulsa-lugar 0.2s ease-out; }
 @keyframes pulsa-lugar { 0% { scale: 1; } 45% { scale: 1.12; } 100% { scale: 1; } }
 /* Bichitos que pasean (por debajo de los lugares) y gracias de los decorados */
 .bicho { position: absolute; z-index: 0; width: max(44px, calc(var(--tam) * 0.38)); height: max(44px, calc(var(--tam) * 0.38)); font-size: max(36px, calc(var(--tam) * 0.32));

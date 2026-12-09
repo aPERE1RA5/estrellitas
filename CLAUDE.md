@@ -331,6 +331,18 @@ carga por la mezcla, en ese momento (una vez por minuto como mucho). `sw.js` ins
 **`tools/prueba-actualizacion.mjs`** (en `npm run todo` y en la comprobación de GitHub) simula una versión nueva con la app abierta: cualquier
 cambio en `sw.js` o en cómo se cargan los módulos debe pasarla. Ojo en las pruebas: `waitForFunction` con una función `async` no espera (da por buena la promesa).
 
+## Rendimiento en la tablet (nota de la familia: «arranca lento y cada cosa tarda en abrirse»)
+Medido con el procesador 6 veces más lento (`CPU ×6`, como la Tab S6 Lite) y la app instalada con su service worker:
+- **Causa principal**: una animación infinita **dentro de un `<svg>`** (el parpadeo de Estrellita, y respirar/parpadear del avatar acompañante) repintaba
+  el dibujo entero en cada fotograma: con el mapa quieto el hilo principal estaba ocupado el **89 %** (en juego, el 33 %), así que cada toque esperaba su turno.
+  Ahora lo que no para va en la caja HTML (`.mascota`, `.avatar-grande`, `.avatar-companero`: la tarjeta gráfica lo mueve sola) y los parpadeos son una clase
+  `.parpadea` que `ui/mascota.js` pone un instante cada ~4,5 s: **2 %**. La prueba en navegador falla si hay una animación infinita dentro de un SVG en el mapa.
+- **Regla**: nada que no acabe nunca se anima dentro de un SVG ni sobre sus piezas; anima la caja HTML que lo contiene (`translate`/`rotate`/`scale`/`opacity`).
+- Abrir una asignatura: sus juegos y lecciones se piden al apoyar el dedo (`pointerdown`) y, en reposo, `precargarEnReposo()` los deja listos de uno en uno
+  (`prepararAsignatura` en `app.js`); el mapa se prepara en la portada mientras Estrellita salta (`datosInicio`); el service worker abre cada caché una vez
+  y consulta lo guardado de una sola vez (antes 2.559 consultas en cada arranque).
+- Esperas al tocar un lugar: 180 ms (300 si es una nube). Medir con: carpeta `_site` + Playwright + `Emulation.setCPUThrottlingRate`.
+
 ## Imágenes de la familia: siempre en la base real
 Pedido por la familia: lo que suban desde la tablet (imágenes y sus nombres) **nunca** depende del modo prueba. `core/db.js` envía el almacén
 `imagenes` y la clave `nombresImagenes` a la base real aunque `MODO_PRUEBA` esté activo. No guardes imágenes de la familia en otro sitio. Lo mismo para los **ajustes** (`CLAVES_DE_FAMILIA` en `core/db.js`):

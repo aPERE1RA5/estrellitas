@@ -52,6 +52,21 @@ function dibujo(n) {
 </svg>`;
 }
 
+// Parpadeo: un solo temporizador para todas las Estrellitas y avatares en pantalla (cada ~4,5 s, un instante). Ver la nota de rendimiento
+// en styles/app.css: una animación infinita dentro del dibujo hacía repintarlo en cada fotograma.
+function vigilarParpadeo() {
+  setInterval(() => {
+    const todas = document.querySelectorAll('.mascota.idle, .avatar-grande:not(.dormido), .avatar-companero');
+    if (!todas.length || document.hidden) return;
+    todas.forEach((m) => {
+      m.classList.add('parpadea');
+      setTimeout(() => m.classList.remove('parpadea'), 300);
+    });
+  }, 4500);
+}
+
+if (typeof document !== 'undefined') vigilarParpadeo(); // al cargar el módulo (se carga al arrancar); en las pruebas de Node no hay página
+
 /** Crea a Estrellita. `tam` = ancho (cualquier medida CSS); `estado`: idle | saluda | feliz | pensando. */
 export function crearMascota({ estado = 'idle', tam = '160px' } = {}) {
   const m = el('span.mascota', { role: 'img', 'aria-label': 'Estrellita', html: dibujo(++cuenta) });

@@ -386,6 +386,12 @@ await paso('mapa vivo: farolillos de progreso, decorados que hacen una gracia y 
     comprobar(await deco.evaluate((d) => [...d.classList].some((c) => c.startsWith('gracia-'))), 'tocar un decorado debería hacer una gracia');
     comprobar(!(await p.$('.elegir-juego')), 'tocar un decorado no abre nada');
   }
+  // Rendimiento en la tablet: una animación que no acaba NUNCA va dentro de un dibujo SVG (lo repinta entero en cada fotograma:
+  // con la mascota así, el mapa quieto ocupaba el 89 % del procesador de la tablet y todo tardaba en responder).
+  const dentroDeSvg = await p.evaluate(() => document.getAnimations()
+    .filter((a) => a.effect?.getComputedTiming().iterations === Infinity && a.effect.target?.closest?.('svg') && a.effect.target.tagName.toLowerCase() !== 'svg')
+    .map((a) => `${a.animationName} en ${a.effect.target.getAttribute('class') || a.effect.target.tagName}`));
+  comprobar(dentroDeSvg.length === 0, `el mapa no debería tener animaciones infinitas dentro de un SVG (${dentroDeSvg.join(', ')})`);
   // Aviso discreto de copia de seguridad en el botón de Familia (hay progreso y nunca se ha exportado una copia).
   comprobar(await p.$('[aria-label="Familia (adultos)"] .punto-aviso'), 'el botón de Familia debería avisar cuando falta una copia');
   comprobar((await p.$$('.lugar .juguete')).length >= 3, 'los lugares más usados deberían tener su objeto con personalidad');

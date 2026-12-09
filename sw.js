@@ -19,8 +19,8 @@ self.addEventListener('install', (evento) => {
     // Solo lo imprescindible: la app se instala enseguida. Las grabaciones llegan después, poco a poco («precalentar»).
     await cache.addAll(['./', ...ARCHIVOS]);
     try {
-      const r = await fetch('audio/indice.json', { cache: 'no-store' });
-      if (r.ok) await cache.put('audio/indice.json', r);
+      const r = await fetch('audio/lista.txt', { cache: 'no-store' });
+      if (r.ok) await cache.put('audio/lista.txt', r);
     } catch {
       /* sin grabaciones: se usará la voz del navegador */
     }
@@ -47,6 +47,11 @@ self.addEventListener('activate', (evento) => {
 });
 
 const pausa = (ms) => new Promise((r) => setTimeout(r, ms));
+// Lista compacta de grabaciones (copia de leerLista de core/frases.js: el service worker no es un módulo).
+function leerLista(texto) {
+  let anterior = '';
+  return texto.split('\n').filter(Boolean).map((linea) => (anterior = anterior.slice(0, parseInt(linea[0], 36)) + linea.slice(1)));
+}
 
 // La app avisa cuando ya está cargada: entonces se guardan, poco a poco y sin frenar nada, las ilustraciones
 // y las grabaciones de voz que aún no están (las que se usan antes ya se habrán guardado al pedirlas).
@@ -60,9 +65,9 @@ self.addEventListener('message', (evento) => {
 async function precalentar() {
   const cache = await caches.open(CACHE);
   await guardarPocoAPoco(cache, DIFERIDOS, 12);
-  const indice = await cache.match('audio/indice.json');
-  if (!indice) return;
-  const ids = new Set((await indice.json()).archivos || []);
+  const lista = await cache.match('audio/lista.txt');
+  if (!lista) return;
+  const ids = new Set(leerLista(await lista.text()));
   const voz = await caches.open(VOZ);
   // Fuera las grabaciones de frases que ya no existen.
   for (const peticion of await voz.keys()) {

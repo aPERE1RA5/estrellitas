@@ -27,7 +27,8 @@ Léela entera antes de cambiar nada. Está pensada para que cualquier sesión de
 - **Esperando a la familia**: fotos del orden de trazado de letras y de sus libros (reordenar consonantes de Sílabas); subir en la tablet los
   lotes de fotos 11-13 (el pulpo pirata lleva pipa: no va al repositorio); aclarar la nota 3 antigua («categorías a elegir no se entienden»);
   idea para el «escenario completo» del mapa.
-- **Medidas de referencia**: arranque hasta el mapa = 228 KB de JS en 35 archivos (los juegos se cargan al abrir su asignatura);
+- **Medidas de referencia**: arranque hasta el mapa = 228 KB de JS en 35 archivos (los juegos se cargan al abrir su asignatura), el contenido en un solo
+  `content/todo.json` (59 KB) y la lista de grabaciones `audio/lista.txt` (28 KB); instalación = 2 MB (la voz, 25 MB, llega después);
   `styles/app.css` 58 KB (juegos.css 28 KB, adultos.css 4 KB y mesa.css 24 KB van aparte). `npm run todo` tarda unos 4 min: 45 pruebas de lógica y ~79 pasos en navegador.
 - **Trampas conocidas**:
   - Los emojis del texto se cambian por `<img>`: en las pruebas no busques por emoji (`textContent` no lo tiene); usa texto, `aria-label` o `data-*`.

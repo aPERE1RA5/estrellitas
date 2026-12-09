@@ -10,15 +10,27 @@
 
 const cache = new Map();
 
+// Al publicar, todo el contenido va junto en content/todo.json (una sola descarga, sin espacios). Sin publicar
+// (el código tal cual) no existe: entonces se lee cada archivo.
+let paquete = null;
+function cargarPaquete() {
+  paquete ||= fetch('content/todo.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  return paquete;
+}
+
 async function cargarJSON(ruta) {
   if (cache.has(ruta)) return cache.get(ruta);
-  const promesa = fetch(ruta).then((r) => {
-    if (!r.ok) throw new Error(`No se pudo cargar ${ruta} (${r.status})`);
-    return r.json();
-  });
+  const promesa = cargarPaquete().then((todo) => todo[ruta] || leerArchivo(ruta));
   cache.set(ruta, promesa);
   promesa.catch(() => cache.delete(ruta));
   return promesa;
+}
+
+function leerArchivo(ruta) {
+  return fetch(ruta).then((r) => {
+    if (!r.ok) throw new Error(`No se pudo cargar ${ruta} (${r.status})`);
+    return r.json();
+  });
 }
 
 /** Frases comunes (felicitaciones, ánimos…). */

@@ -1,11 +1,13 @@
 // Prepara la carpeta que se publica en GitHub Pages.
 //   node tools/preparar-publicacion.mjs _site
 // - Copia solo los archivos de la app (sin tools/, docs/, README…).
-// - Genera audio/indice.json con las grabaciones que haya en /audio.
+// - Genera audio/lista.txt (lista compacta) con las grabaciones que haya en /audio.
+// - Compacta los JSON y junta todo el contenido en content/todo.json (una sola descarga al arrancar).
 // - Rellena en sw.js la versión y la lista de archivos para funcionar sin conexión.
 import { cp, mkdir, rm, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { RAIZ, PUBLICOS, listar, grabaciones } from './comun.mjs';
+import { comprimirLista } from '../core/frases.js';
 
 const destino = path.resolve(process.argv[2] || '_site');
 await rm(destino, { recursive: true, force: true });
@@ -50,12 +52,31 @@ await minificar();
 const audios = await grabaciones();
 await mkdir(path.join(destino, 'audio'), { recursive: true });
 for (const id of audios) await cp(path.join(RAIZ, 'audio', `${id}.mp3`), path.join(destino, 'audio', `${id}.mp3`));
-await writeFile(path.join(destino, 'audio', 'indice.json'), JSON.stringify({ archivos: audios }) + '\n');
+await writeFile(path.join(destino, 'audio', 'lista.txt'), comprimirLista(audios));
+
+// JSON sin espacios (en el repositorio siguen legibles): el contenido pesa la mitad.
+let jsonAntes = 0;
+let jsonDespues = 0;
+for (const f of archivos.filter((x) => x.endsWith('.json'))) {
+  const ruta = path.join(destino, f);
+  const original = await readFile(ruta, 'utf8');
+  const min = JSON.stringify(JSON.parse(original));
+  jsonAntes += original.length;
+  jsonDespues += min.length;
+  await writeFile(ruta, min);
+}
+// Todo el contenido (índice, frases comunes y asignaturas) en un solo archivo: el mapa y el repaso lo necesitan entero al
+// arrancar, y una descarga es más rápida que 16. core/contenido.js lo usa si existe (en local, sin publicar, lee cada archivo).
+const deContenido = archivos.filter((f) => f.startsWith('content/') && f.endsWith('.json'));
+const todo = {};
+for (const f of deContenido) todo[f] = JSON.parse(await readFile(path.join(destino, f), 'utf8'));
+await writeFile(path.join(destino, 'content', 'todo.json'), JSON.stringify(todo));
+console.log(`✔ JSON compactados: ${(jsonAntes / 1024).toFixed(0)} KB → ${(jsonDespues / 1024).toFixed(0)} KB; contenido en content/todo.json`);
 
 const version = (process.env.GITHUB_SHA || '').slice(0, 8) || new Date().toISOString().replace(/\D/g, '').slice(0, 14);
 // Lo imprescindible se guarda al instalar; las ilustraciones (3 MB) se guardan después, en segundo plano, para que la primera carga sea rápida.
 const esDiferido = (f) => f.startsWith('imagenes/emoji/');
-const enCache = [...archivos.filter((f) => f !== 'sw.js' && !esDiferido(f)), 'version.json'];
+const enCache = [...archivos.filter((f) => f !== 'sw.js' && !esDiferido(f) && !deContenido.includes(f)), 'content/todo.json', 'version.json'];
 const diferidos = archivos.filter(esDiferido);
 const rutaSW = path.join(destino, 'sw.js');
 let sw = await readFile(rutaSW, 'utf8');

@@ -52,3 +52,20 @@ export function todasLasFrases(asignaturas, comun, juegos, otras = []) {
   }
   return [...vistas.values()];
 }
+
+// Lista de grabaciones compacta (audio/lista.txt): ordenada, una por línea, y cada línea empieza con cuántas letras comparte
+// con la anterior (un carácter en base 36, hasta 35) seguido del resto. 62 KB → 28 KB. La misma lectura está copiada en sw.js.
+export function comprimirLista(ids) {
+  let anterior = '';
+  return [...ids].sort().map((id) => {
+    let k = 0;
+    while (k < 35 && k < anterior.length && k < id.length && anterior[k] === id[k]) k++;
+    anterior = id;
+    return k.toString(36) + id.slice(k);
+  }).join('\n');
+}
+
+export function leerLista(texto) {
+  let anterior = '';
+  return texto.split('\n').filter(Boolean).map((linea) => (anterior = anterior.slice(0, parseInt(linea[0], 36)) + linea.slice(1)));
+}

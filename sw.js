@@ -17,7 +17,8 @@ self.addEventListener('install', (evento) => {
   evento.waitUntil((async () => {
     const cache = await caches.open(CACHE);
     // Solo lo imprescindible: la app se instala enseguida. Las grabaciones llegan después, poco a poco («precalentar»).
-    await cache.addAll(['./', ...ARCHIVOS]);
+    // `reload`: siempre del servidor, nunca de la caché del navegador (podría dar un archivo de la versión anterior).
+    await cache.addAll(['./', ...ARCHIVOS].map((f) => new Request(f, { cache: 'reload' })));
     try {
       const r = await fetch('audio/lista.txt', { cache: 'no-store' });
       if (r.ok) await cache.put('audio/lista.txt', r);

@@ -797,6 +797,8 @@ selector de voz y aviso de copia de seguridad.
 - **Contenido en una sola descarga**: al publicar, los JSON se guardan sin espacios (118 KB → 67 KB) y todo el contenido va junto en
   `content/todo.json` (`core/contenido.js` lo usa si existe; sin publicar, lee cada archivo). La lista de grabaciones es `audio/lista.txt`,
   compacta (62 KB → 28 KB; `comprimirLista`/`leerLista` en `core/frases.js`, copiada en `sw.js`). Arranque: 18 descargas de datos (180 KB) → 4 (96 KB).
+- **Versión nueva con la app abierta**: la app se recarga sola al pasar a segundo plano (o, si antes falla una carga por mezclar versiones,
+  en ese momento). Lo comprueba `node tools/prueba-actualizacion.mjs _site` (incluida en `npm run todo`).
 - **Pantallas bajo demanda**: Jugamos en familia, el taller, Familia y Mis imágenes se descargan al abrirlas (`cargar` en `app.js`).
 - **Ilustraciones**: `tools/optimizar-svg.mjs` (SVGO) las reduce (~9 %); ejecutarlo tras generar ilustraciones nuevas.
 - **Zoom único**: `ui/zoom.js` lo usan pintar libre, láminas y «Colorear mis personajes».

@@ -10,7 +10,7 @@
     "pruebas": "node tools/pruebas.mjs",
     "publicacion": "node tools/preparar-publicacion.mjs _site",
     "optimizar-svg": "node tools/optimizar-svg.mjs --modulos \"$MODULOS_TOOLS\"",
-    "navegador": "node tools/preparar-publicacion.mjs _site && node tools/prueba-navegador.mjs _site",
-    "todo": "node tools/comprobar.mjs && node tools/pruebas.mjs && node tools/preparar-publicacion.mjs _site && node tools/prueba-navegador.mjs _site"
+    "navegador": "node tools/preparar-publicacion.mjs _site && node tools/prueba-navegador.mjs _site && node tools/prueba-actualizacion.mjs _site",
+    "todo": "node tools/comprobar.mjs && node tools/pruebas.mjs && node tools/preparar-publicacion.mjs _site && node tools/prueba-navegador.mjs _site && node tools/prueba-actualizacion.mjs _site"
   }
 }

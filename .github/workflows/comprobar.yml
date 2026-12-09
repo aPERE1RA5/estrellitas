@@ -32,6 +32,8 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Probar la app en el navegador
         run: node tools/prueba-navegador.mjs _site
+      - name: Probar la actualización con la app abierta
+        run: node tools/prueba-actualizacion.mjs _site
       - name: Guardar capturas si la prueba falla
         if: failure()
         uses: actions/upload-artifact@v4

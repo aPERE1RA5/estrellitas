@@ -2277,9 +2277,10 @@ await paso('instalación ligera: la voz se guarda después, en su propia caché 
     for (const c of await caches.keys()) r[c] = (await (await caches.open(c)).keys()).filter((x) => x.url.endsWith('.mp3')).length;
     return r;
   });
-  await p.waitForFunction(async () => (await caches.keys()).includes('estrellitas-voz-1'), null, { timeout: 30000, polling: 500 });
-  await p.waitForFunction(async () => (await (await caches.open('estrellitas-voz-1')).keys()).length >= 20, null, { timeout: 30000, polling: 500 });
-  const c = await cuenta();
+  // (waitForFunction no espera a una condición asíncrona: daría por buena la promesa; por eso se pregunta en bucle.)
+  let c = {};
+  for (const fin = Date.now() + 30000; Date.now() < fin && !((c['estrellitas-voz-1'] || 0) >= 20); await p.waitForTimeout(500)) c = await cuenta();
+  comprobar((c['estrellitas-voz-1'] || 0) >= 20, `las grabaciones deberían ir guardándose en estrellitas-voz-1 (${JSON.stringify(c)})`);
   const version = Object.keys(c).find((k) => k.startsWith('estrellitas-') && !k.startsWith('estrellitas-voz-'));
   comprobar(version && c[version] === 0, `la caché de la versión no debería llevar grabaciones (${JSON.stringify(c)})`);
 });

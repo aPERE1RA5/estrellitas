@@ -338,11 +338,39 @@ function registrarServiceWorker() {
   // En local (localhost) no se usa, para ver los cambios al momento. Añade ?sw a la URL para probarlo.
   const local = ['localhost', '127.0.0.1'].includes(location.hostname);
   if (local && !new URLSearchParams(location.search).has('sw')) return;
+  vigilarVersionNueva();
   navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then((reg) => {
     // Con la app ya en marcha y la tablet sin hacer nada, se guardan las ilustraciones restantes.
     const avisar = () => reg.active?.postMessage('precalentar');
     if ('requestIdleCallback' in self) requestIdleCallback(avisar, { timeout: 8000 }); else setTimeout(avisar, 4000);
   }).catch((e) => console.warn('Service worker', e));
+}
+
+/**
+ * Versión nueva con la app abierta: el service worker nuevo toma el control y lo que se carga bajo demanda (Familia, juegos…)
+ * llega ya de la versión nueva, mientras lo cargado al arrancar sigue siendo de la vieja. Mezclarlas falla («does not provide an
+ * export named…», nota de la versión 5af17f57). Así que la app se recarga sola en cuanto pasa a segundo plano (no se nota),
+ * y si antes de eso falla una carga por la mezcla, se recarga en ese momento (una vez por minuto como mucho).
+ */
+function vigilarVersionNueva() {
+  const habia = !!navigator.serviceWorker.controller; // sin él es la primera instalación: no hay nada que mezclar
+  let nueva = false;
+  const recargar = () => {
+    const ultima = Number(sessionStorage.getItem('recargaVersion') || 0);
+    if (Date.now() - ultima < 60000) return false;
+    sessionStorage.setItem('recargaVersion', String(Date.now()));
+    location.reload();
+    return true;
+  };
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!habia) return;
+    nueva = true;
+    document.documentElement.dataset.versionNueva = 'si'; // lo usa la prueba automática
+    if (document.hidden) recargar();
+  });
+  document.addEventListener('visibilitychange', () => { if (nueva && document.hidden) recargar(); });
+  const esMezcla = (m) => /does not provide an export named|dynamically imported module|Importing a module script failed/i.test(m || '');
+  addEventListener('unhandledrejection', (e) => { if ((nueva || habia) && esMezcla(e.reason?.message) && recargar()) e.preventDefault(); });
 }
 
 // Un destello pequeño donde toca la pantalla (no en las pantallas de adultos ni al dormir).

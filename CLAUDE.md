@@ -29,7 +29,7 @@ Léela entera antes de cambiar nada. Está pensada para que cualquier sesión de
   idea para el «escenario completo» del mapa.
 - **Medidas de referencia**: arranque hasta el mapa = 228 KB de JS en 35 archivos (los juegos se cargan al abrir su asignatura), el contenido en un solo
   `content/todo.json` (59 KB) y la lista de grabaciones `audio/lista.txt` (28 KB); instalación = 2 MB (la voz, 25 MB, llega después);
-  `styles/app.css` 58 KB (juegos.css 28 KB, adultos.css 4 KB y mesa.css 24 KB van aparte). `npm run todo` tarda unos 4 min: 45 pruebas de lógica y ~79 pasos en navegador.
+  `styles/app.css` 58 KB (juegos.css 28 KB, adultos.css 4 KB y mesa.css 24 KB van aparte). `npm run todo` tarda unos 7 min: 47 pruebas de lógica, ~82 pasos en navegador y la prueba de actualización.
 - **Trampas conocidas**:
   - Los emojis del texto se cambian por `<img>`: en las pruebas no busques por emoji (`textContent` no lo tiene); usa texto, `aria-label` o `data-*`.
   - Un clic con `{ force: true }` en la prueba puede esconder fallos reales (pasó en la carrera de laberintos): usa clics reales.
@@ -131,7 +131,7 @@ ui/                              pantallas: inicio (= mapa de aventura), album, 
                                  bloques, ilustraciones, mascota, fondos (fondos temáticos por asignatura), temas + sprites (temas de temporada y sus dibujos), sesion, avatar, crear-avatar, familia, imagenes, recortar, dormir, prueba, visual, dom,
                                  efectos (animaciones), lapiz (dedo/S Pen y palma), arrastrar (arrastre común),
                                  estilos (cargar styles/<nombre>.css bajo demanda), aprende (minilecciones: mira / ahora tú)
-tools/                           comprobar, pruebas, prueba-navegador, preparar-publicacion, listar-frases
+tools/                           comprobar, pruebas, prueba-navegador, prueba-actualizacion, preparar-publicacion, listar-frases
 ```
 
 Ideas clave:
@@ -322,6 +322,14 @@ borde de abajo (`translate: -50% -100%`) y no tapa nombres. «No suena cada fras
 «⚠️ Error automático: Symbol(salir)» en una minilección: al salir con ⬅️ mientras la voz pedía qué tocar, la espera del toque (`hasta` en
 `ui/aprende.js`) se rechazaba sin que nadie la esperase aún. Ahora se marca como atendida al crearla. Regla: toda promesa que se crea antes
 de esperarla y puede rechazarse al salir debe llevar su `.catch`. La prueba en navegador sale a mitad de «ahora tú» y comprueba que no queda error.
+
+## Notas del modo prueba ya resueltas (versión 5af17f57)
+«⚠️ Error automático: … does not provide an export named 'probarEfecto'» (5 veces, al abrir Familia): se publicó una versión con la app abierta;
+el service worker nuevo tomó el control y lo cargado bajo demanda (Familia) llegó de la versión nueva mientras `core/sonidos.js`, cargado al
+arrancar, seguía siendo el viejo. Ahora `vigilarVersionNueva()` (`app.js`) recarga la app sola al pasar a segundo plano y, si antes falla una
+carga por la mezcla, en ese momento (una vez por minuto como mucho). `sw.js` instala con `cache: 'reload'` (nada de la caché del navegador).
+**`tools/prueba-actualizacion.mjs`** (en `npm run todo` y en la comprobación de GitHub) simula una versión nueva con la app abierta: cualquier
+cambio en `sw.js` o en cómo se cargan los módulos debe pasarla. Ojo en las pruebas: `waitForFunction` con una función `async` no espera (da por buena la promesa).
 
 ## Imágenes de la familia: siempre en la base real
 Pedido por la familia: lo que suban desde la tablet (imágenes y sus nombres) **nunca** depende del modo prueba. `core/db.js` envía el almacén

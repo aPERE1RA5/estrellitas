@@ -17,7 +17,8 @@ self.addEventListener('install', (evento) => {
   evento.waitUntil((async () => {
     const cache = await caches.open(CACHE);
     // Solo lo imprescindible: la app se instala enseguida. Las grabaciones llegan después, poco a poco («precalentar»).
-    await cache.addAll(['./', ...ARCHIVOS]);
+    // `reload`: siempre del servidor, nunca de la caché del navegador (podría dar un archivo de la versión anterior).
+    await cache.addAll(['./', ...ARCHIVOS].map((f) => new Request(f, { cache: 'reload' })));
     try {
       const r = await fetch('audio/lista.txt', { cache: 'no-store' });
       if (r.ok) await cache.put('audio/lista.txt', r);
@@ -79,13 +80,23 @@ async function precalentar() {
 
 /** Guarda en la caché los archivos que falten, de `tanda` en `tanda` (con un respiro entre tandas). */
 async function guardarPocoAPoco(cache, archivos, tanda, respiro = 0) {
-  const faltan = [];
-  for (const f of archivos) if (!(await cache.match(f))) faltan.push(f);
+  // Lo que ya está se mira de una vez (antes era un `match` por archivo: 2.559 consultas en cada arranque, que frenaban
+  // todo lo demás que pide la app al service worker justo cuando la niña empieza a tocar).
+  const hay = new Set((await cache.keys()).map((q) => new URL(q.url).pathname));
+  const base = new URL(self.registration.scope).pathname;
+  const faltan = archivos.filter((f) => !hay.has(base + f));
   for (let i = 0; i < faltan.length; i += tanda) {
     await Promise.all(faltan.slice(i, i + tanda).map((f) => cache.add(f).catch(() => {})));
     if (respiro) await pausa(respiro);
   }
 }
+
+// Las cachés se abren una vez y se reutilizan (cada toque de la app pide archivos: módulos, dibujos, voz).
+const abiertas = new Map();
+const abrir = (nombre) => {
+  if (!abiertas.has(nombre)) abiertas.set(nombre, caches.open(nombre));
+  return abiertas.get(nombre);
+};
 
 // Primero la caché (rápido y sin conexión); si no está, red y se guarda.
 self.addEventListener('fetch', (evento) => {
@@ -93,9 +104,11 @@ self.addEventListener('fetch', (evento) => {
   if (peticion.method !== 'GET' || new URL(peticion.url).origin !== self.location.origin) return;
 
   evento.respondWith((async () => {
-    const cache = await caches.open(esGrabacion(peticion.url) ? VOZ : CACHE);
+    const url = new URL(peticion.url);
+    const cache = await abrir(esGrabacion(peticion.url) ? VOZ : CACHE);
     const esNavegacion = peticion.mode === 'navigate';
-    const enCache = await cache.match(esNavegacion ? './' : peticion, { ignoreSearch: true });
+    // ignoreSearch obliga a recorrer la caché: solo cuando la dirección lleva «?…».
+    const enCache = await cache.match(esNavegacion ? './' : peticion, url.search ? { ignoreSearch: true } : undefined);
     if (enCache) return enCache;
     try {
       const respuesta = await fetch(peticion);

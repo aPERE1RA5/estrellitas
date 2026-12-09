@@ -66,6 +66,7 @@ function caminoSuave(p) {
 
 export async function pantallaInicio(raiz, {
   asignaturas, resumenes = [], bloqueadas = [], abrirAsignatura, abrirRepaso, abrirAvatar, abrirFamilia, abrirAlbum, abrirTaller, abrirMesa, copiaPendiente = false,
+  precargar = () => {},
 }) {
   const [n, avatar, col] = await Promise.all([estrellas(), avatarGuardado(), coleccion()]);
   const sugerida = lugarSugerido(resumenes, bloqueadas);
@@ -77,7 +78,7 @@ export async function pantallaInicio(raiz, {
     const b = ev?.currentTarget;
     if (b) animar(b, 'pulsa-lugar');
     if (mascota) alegrar(mascota);
-    if (hayEfectos()) await esperar(320);
+    if (hayEfectos()) await esperar(180);
     accion();
   };
   const repaso = boton(el('span.isla', crearVisual({ tipo: 'emoji', valor: '✨' })), entrar(abrirRepaso), {
@@ -111,6 +112,7 @@ export async function pantallaInicio(raiz, {
         decir(cierre.texto);
         return;
       }
+      precargar(a); // sus juegos se cargan mientras da el saltito (no después)
       animar(b, 'pulsa-lugar');
       if (mascota) alegrar(mascota);
       if (b.classList.contains('nublado')) {
@@ -118,11 +120,12 @@ export async function pantallaInicio(raiz, {
         b.classList.remove('nublado');
         b.classList.add('despejando');
         sonar('estrella');
-        if (hayEfectos()) await esperar(450);
-      } else if (hayEfectos()) await esperar(320);
+        if (hayEfectos()) await esperar(300);
+      } else if (hayEfectos()) await esperar(180);
       abrirAsignatura(a);
     }, { clase: `lugar baldosa${nube ? ' nublado' : ''}${cierre ? ' bloqueado' : ''}${dominado ? ' dominado' : ''}`, etiqueta: a.titulo });
     b.style.setProperty('--color', a.color || '#90caf9');
+    if (!cierre) b.addEventListener('pointerdown', () => precargar(a), { passive: true }); // aún antes: al apoyar el dedo
     const juguete = JUGUETES[a.id];
     if (juguete) b.append(el(`span.juguete.j-${juguete[1]}`, { 'aria-hidden': 'true' }, crearVisual({ tipo: 'emoji', valor: juguete[0] })));
     b.dataset.dominado = r.porcentaje; // lo usa la prueba automática

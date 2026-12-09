@@ -29,7 +29,7 @@ Léela entera antes de cambiar nada. Está pensada para que cualquier sesión de
   idea para el «escenario completo» del mapa.
 - **Medidas de referencia**: arranque hasta el mapa = 228 KB de JS en 35 archivos (los juegos se cargan al abrir su asignatura), el contenido en un solo
   `content/todo.json` (59 KB) y la lista de grabaciones `audio/lista.txt` (28 KB); instalación = 2 MB (la voz, 25 MB, llega después);
-  `styles/app.css` 58 KB (juegos.css 28 KB, adultos.css 4 KB y mesa.css 24 KB van aparte). `npm run todo` tarda unos 4 min: 45 pruebas de lógica y ~79 pasos en navegador.
+  `styles/app.css` 58 KB (juegos.css 28 KB, adultos.css 4 KB y mesa.css 24 KB van aparte). `npm run todo` tarda unos 7 min: 47 pruebas de lógica, ~82 pasos en navegador y la prueba de actualización.
 - **Trampas conocidas**:
   - Los emojis del texto se cambian por `<img>`: en las pruebas no busques por emoji (`textContent` no lo tiene); usa texto, `aria-label` o `data-*`.
   - Un clic con `{ force: true }` en la prueba puede esconder fallos reales (pasó en la carrera de laberintos): usa clics reales.
@@ -131,7 +131,7 @@ ui/                              pantallas: inicio (= mapa de aventura), album, 
                                  bloques, ilustraciones, mascota, fondos (fondos temáticos por asignatura), temas + sprites (temas de temporada y sus dibujos), sesion, avatar, crear-avatar, familia, imagenes, recortar, dormir, prueba, visual, dom,
                                  efectos (animaciones), lapiz (dedo/S Pen y palma), arrastrar (arrastre común),
                                  estilos (cargar styles/<nombre>.css bajo demanda), aprende (minilecciones: mira / ahora tú)
-tools/                           comprobar, pruebas, prueba-navegador, preparar-publicacion, listar-frases
+tools/                           comprobar, pruebas, prueba-navegador, prueba-actualizacion, preparar-publicacion, listar-frases
 ```
 
 Ideas clave:
@@ -322,6 +322,26 @@ borde de abajo (`translate: -50% -100%`) y no tapa nombres. «No suena cada fras
 «⚠️ Error automático: Symbol(salir)» en una minilección: al salir con ⬅️ mientras la voz pedía qué tocar, la espera del toque (`hasta` en
 `ui/aprende.js`) se rechazaba sin que nadie la esperase aún. Ahora se marca como atendida al crearla. Regla: toda promesa que se crea antes
 de esperarla y puede rechazarse al salir debe llevar su `.catch`. La prueba en navegador sale a mitad de «ahora tú» y comprueba que no queda error.
+
+## Notas del modo prueba ya resueltas (versión 5af17f57)
+«⚠️ Error automático: … does not provide an export named 'probarEfecto'» (5 veces, al abrir Familia): se publicó una versión con la app abierta;
+el service worker nuevo tomó el control y lo cargado bajo demanda (Familia) llegó de la versión nueva mientras `core/sonidos.js`, cargado al
+arrancar, seguía siendo el viejo. Ahora `vigilarVersionNueva()` (`app.js`) recarga la app sola al pasar a segundo plano y, si antes falla una
+carga por la mezcla, en ese momento (una vez por minuto como mucho). `sw.js` instala con `cache: 'reload'` (nada de la caché del navegador).
+**`tools/prueba-actualizacion.mjs`** (en `npm run todo` y en la comprobación de GitHub) simula una versión nueva con la app abierta: cualquier
+cambio en `sw.js` o en cómo se cargan los módulos debe pasarla. Ojo en las pruebas: `waitForFunction` con una función `async` no espera (da por buena la promesa).
+
+## Rendimiento en la tablet (nota de la familia: «arranca lento y cada cosa tarda en abrirse»)
+Medido con el procesador 6 veces más lento (`CPU ×6`, como la Tab S6 Lite) y la app instalada con su service worker:
+- **Causa principal**: una animación infinita **dentro de un `<svg>`** (el parpadeo de Estrellita, y respirar/parpadear del avatar acompañante) repintaba
+  el dibujo entero en cada fotograma: con el mapa quieto el hilo principal estaba ocupado el **89 %** (en juego, el 33 %), así que cada toque esperaba su turno.
+  Ahora lo que no para va en la caja HTML (`.mascota`, `.avatar-grande`, `.avatar-companero`: la tarjeta gráfica lo mueve sola) y los parpadeos son una clase
+  `.parpadea` que `ui/mascota.js` pone un instante cada ~4,5 s: **2 %**. La prueba en navegador falla si hay una animación infinita dentro de un SVG en el mapa.
+- **Regla**: nada que no acabe nunca se anima dentro de un SVG ni sobre sus piezas; anima la caja HTML que lo contiene (`translate`/`rotate`/`scale`/`opacity`).
+- Abrir una asignatura: sus juegos y lecciones se piden al apoyar el dedo (`pointerdown`) y, en reposo, `precargarEnReposo()` los deja listos de uno en uno
+  (`prepararAsignatura` en `app.js`); el mapa se prepara en la portada mientras Estrellita salta (`datosInicio`); el service worker abre cada caché una vez
+  y consulta lo guardado de una sola vez (antes 2.559 consultas en cada arranque).
+- Esperas al tocar un lugar: 180 ms (300 si es una nube). Medir con: carpeta `_site` + Playwright + `Emulation.setCPUThrottlingRate`.
 
 ## Imágenes de la familia: siempre en la base real
 Pedido por la familia: lo que suban desde la tablet (imágenes y sus nombres) **nunca** depende del modo prueba. `core/db.js` envía el almacén

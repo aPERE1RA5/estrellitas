@@ -386,6 +386,12 @@ await paso('mapa vivo: farolillos de progreso, decorados que hacen una gracia y 
     comprobar(await deco.evaluate((d) => [...d.classList].some((c) => c.startsWith('gracia-'))), 'tocar un decorado debería hacer una gracia');
     comprobar(!(await p.$('.elegir-juego')), 'tocar un decorado no abre nada');
   }
+  // Rendimiento en la tablet: una animación que no acaba NUNCA va dentro de un dibujo SVG (lo repinta entero en cada fotograma:
+  // con la mascota así, el mapa quieto ocupaba el 89 % del procesador de la tablet y todo tardaba en responder).
+  const dentroDeSvg = await p.evaluate(() => document.getAnimations()
+    .filter((a) => a.effect?.getComputedTiming().iterations === Infinity && a.effect.target?.closest?.('svg') && a.effect.target.tagName.toLowerCase() !== 'svg')
+    .map((a) => `${a.animationName} en ${a.effect.target.getAttribute('class') || a.effect.target.tagName}`));
+  comprobar(dentroDeSvg.length === 0, `el mapa no debería tener animaciones infinitas dentro de un SVG (${dentroDeSvg.join(', ')})`);
   // Aviso discreto de copia de seguridad en el botón de Familia (hay progreso y nunca se ha exportado una copia).
   comprobar(await p.$('[aria-label="Familia (adultos)"] .punto-aviso'), 'el botón de Familia debería avisar cuando falta una copia');
   comprobar((await p.$$('.lugar .juguete')).length >= 3, 'los lugares más usados deberían tener su objeto con personalidad');
@@ -2277,9 +2283,10 @@ await paso('instalación ligera: la voz se guarda después, en su propia caché 
     for (const c of await caches.keys()) r[c] = (await (await caches.open(c)).keys()).filter((x) => x.url.endsWith('.mp3')).length;
     return r;
   });
-  await p.waitForFunction(async () => (await caches.keys()).includes('estrellitas-voz-1'), null, { timeout: 30000, polling: 500 });
-  await p.waitForFunction(async () => (await (await caches.open('estrellitas-voz-1')).keys()).length >= 20, null, { timeout: 30000, polling: 500 });
-  const c = await cuenta();
+  // (waitForFunction no espera a una condición asíncrona: daría por buena la promesa; por eso se pregunta en bucle.)
+  let c = {};
+  for (const fin = Date.now() + 30000; Date.now() < fin && !((c['estrellitas-voz-1'] || 0) >= 20); await p.waitForTimeout(500)) c = await cuenta();
+  comprobar((c['estrellitas-voz-1'] || 0) >= 20, `las grabaciones deberían ir guardándose en estrellitas-voz-1 (${JSON.stringify(c)})`);
   const version = Object.keys(c).find((k) => k.startsWith('estrellitas-') && !k.startsWith('estrellitas-voz-'));
   comprobar(version && c[version] === 0, `la caché de la versión no debería llevar grabaciones (${JSON.stringify(c)})`);
 });

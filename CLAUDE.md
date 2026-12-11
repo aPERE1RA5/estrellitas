@@ -3,16 +3,19 @@
 Léela entera antes de cambiar nada. Está pensada para que cualquier sesión de Claude
 (o cualquier persona) pueda añadir conceptos, imágenes, juegos o cursos **sin romper la base**.
 
-## Empieza aquí: estado actual y cómo trabajar (traspaso entre sesiones, 8 dic. 2026)
+## Empieza aquí: estado actual y cómo trabajar (traspaso entre sesiones, 11 dic. 2026)
 
-- **Publicación**: `main` se publica sola en https://apere1ra5.github.io/estrellitas/ (GitHub Pages). Se trabaja en la rama
-  `claude/estrellitas-educational-pwa-tyt6hx` y la familia fusiona el pull request (lo pide con «créame para que pueda fusionar»).
-  Tras fusionarse un PR: `git fetch origin main && git checkout -B claude/estrellitas-educational-pwa-tyt6hx origin/main` y seguir;
-  el push normal funciona (la rama remota queda por detrás de `main`). **No se puede forzar el push.**
+- **Publicación**: `main` se publica sola en https://apere1ra5.github.io/estrellitas/ (GitHub Pages). La familia fusiona los pull requests
+  (lo pide con «créame para que pueda fusionar»); **no se crea PR si no lo piden**. Rama de trabajo de las últimas sesiones: `ccr-0b057593-cub3bf`
+  (o la que indique la sesión). Tras fusionarse un PR: `git fetch origin main` y sigue desde `origin/main`. **No se puede forzar el push.**
 - **Cómo trabaja la familia**: prueba en la tablet en modo prueba y pega notas (receta «Te pego notas del modo prueba»); responde nota por nota.
   Tras cada implementación: revisión crítica de toda la app con datos medidos y 3-5 recomendaciones **sin hacerlas** hasta que las aprueben.
-- **Último trabajo** (todo fusionado en `main`): PR #14, estilos divididos (`ui/estilos.js`) y trofeos por asignatura (🏅/🏆, página
-  «Mis trofeos» del álbum). PR #13: música de ambiente, juegos bajo demanda, Familia en pestañas. No hay nada pendiente de fusionar.
+- **Último trabajo**: PR #22 «Más fluida»: mapa y juegos de 89 %/33 % a 2 % de procesador (animaciones fuera de los SVG), precarga de asignaturas,
+  service worker más ligero y arreglo de las versiones mezcladas al actualizar con la app abierta (ver «Rendimiento en la tablet»). Antes: voz natural,
+  minilecciones «Aprende», trofeos, música, Familia en pestañas. Comprobar si el PR #22 ya está fusionado antes de empezar.
+- **Pendiente de aprobar (revisión crítica del PR #22; pregúntalo)**: pausar las animaciones del mapa cuando no se ve (al abrir un juego);
+  abrir el álbum con lo primero visible y cargar el resto después (hoy ~770 ms a CPU ×6); separar de `app.css` los estilos del mapa y de los temas;
+  **medir en la tablet real** (Chrome en el PC → `chrome://inspect`, pestaña Rendimiento). Medir en el entorno: `tools/medir/` (README dentro).
 - **Recomendaciones de la última revisión (sin aprobar aún; pregúntalas)**: separar de `app.css` los estilos del mapa vivo y de los temas
   de temporada; en Familia, cuánto falta para el siguiente trofeo («Letras: nivel 2 de 3»); igualar el tamaño de los iconos de texto (AEI, 123)
   y de dibujo en baldas y botones; que la familia pruebe en la tablet la duración de la celebración del trofeo con la voz real.

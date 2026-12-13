@@ -292,6 +292,11 @@ La lógica de los juegos (tableros, turnos y cómo juega la tablet) está en `co
 
 En Familia → **Mis imágenes** cada apartado dice **para qué se usa** lo que subes (todo se queda solo en la tablet):
 
+- **🧒 Mi personaje (ella)**: su ilustración (hecha por la familia, p. ej. con Gemini) en varias poses, una por hueco fijo (`yo/pie`, `yo/tobogan`,
+  `yo/mochila`, `yo/canta`, `yo/lado`, `yo/espalda`). Se elige todo de golpe: el nombre del archivo dice la pose (`pie.png`, `tobogan.png`…), mejor PNG
+  con fondo transparente. **Sale en**: el mapa (marca dónde toca jugar), el botón de Mi avatar y la barra de los juegos (cabeza y hombros, pose `pie`),
+  la portada (`mochila`), Mi avatar (grande, con el avatar de dibujos y lo que se prueba en un círculo pequeño) y el final de cada sesión (`tobogan`).
+  Si falta una pose, se ve el avatar de dibujos de siempre. **Nunca va al repositorio** (es ella): se queda en la tablet y en la copia de seguridad.
 - **🦸 Personajes** (tipo Disney y parecidos): premio al terminar una sesión (se ganan jugando y quedan en su álbum),
   Taller → **Colorear mis personajes** (solo los ganados), fichas, memoria, dominó y puzle de **Jugamos en familia**,
   memoria con imágenes, contar y sellos al pintar. Se les puede poner nombre (✏️).
@@ -717,6 +722,10 @@ licencia MIT; ver `LICENCIAS.md`, que también se muestra en Familia). Si falta 
 
 ## Pendiente
 
+- [x] **Mi personaje**: su ilustración en el mapa, Mi avatar, la portada y el final de sesión (apartado de Mis imágenes; poses sueltas, ver «Tus imágenes»).
+- [ ] **Looks completos con su ilustración** (aprobación de la familia pendiente): la ropa y los complementos del avatar de dibujos no encajan en una
+      ilustración de acuarela, así que cada disfraz sería un dibujo suyo completo (princesa, hada, astronauta, pirata…) hecho con Gemini (órdenes en
+      `fotos-privadas/PROMPTS-GEMINI.md`, que no se sube). Se cobrarían en estrellas como ahora; los ids de lo ya comprado no cambian.
 - [ ] **Trazar las letras y los números** con el orden de su clase: el juego ya existe, solo faltan los `trazos` de cada letra
       (esperando las fotos de cómo las trazan en clase).
 - [x] **Minilecciones «Aprende»** de números (1-5, 6-10, 11-20) y de sumas y restas (juntar, quitar, ¿dónde hay más?).

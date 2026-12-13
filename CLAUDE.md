@@ -130,7 +130,7 @@ core/                            lógica sin interfaz: db, progreso, repaso, pla
                                  musica (música de ambiente compuesta, por zonas), trofeos (medalla y copa por asignatura),
                                  lecciones (minilecciones «Aprende»: escenas, frases, lecciones vistas)
 ui/mesa/                         Jugamos en familia: index (menú), comun (jugadores, fichas, turnos, dado, final), un archivo por juego
-ui/                              pantallas: inicio (= mapa de aventura), album, taller, pintar, colorear + laminas,
+ui/                              pantallas: yo (su ilustración, «Mi personaje»), inicio (= mapa de aventura), album, taller, pintar, colorear + laminas,
                                  bloques, ilustraciones, mascota, fondos (fondos temáticos por asignatura), temas + sprites (temas de temporada y sus dibujos), sesion, avatar, crear-avatar, familia, imagenes, recortar, dormir, prueba, visual, dom,
                                  efectos (animaciones), lapiz (dedo/S Pen y palma), arrastrar (arrastre común),
                                  estilos (cargar styles/<nombre>.css bajo demanda), aprende (minilecciones: mira / ahora tú)
@@ -345,6 +345,15 @@ Medido con el procesador 6 veces más lento (`CPU ×6`, como la Tab S6 Lite) y l
   (`prepararAsignatura` en `app.js`); el mapa se prepara en la portada mientras Estrellita salta (`datosInicio`); el service worker abre cada caché una vez
   y consulta lo guardado de una sola vez (antes 2.559 consultas en cada arranque).
 - Esperas al tocar un lugar: 180 ms (300 si es una nube). Medir con: carpeta `_site` + Playwright + `Emulation.setCPUThrottlingRate`.
+
+## Mi personaje (su ilustración; nunca en el repositorio)
+La familia tiene una ilustración de la niña (hoja de personaje hecha con Gemini). **Es ella: no va al repositorio** (regla de «nada personal»); entra por
+Familia → Mis imágenes → 🧒 Mi personaje (`POSES_YO`, claves `yo/<pose>` en el almacén `imagenes`: base real, copia de seguridad). `ui/yo.js` (`dibujarYo(pose, recorte)`)
+devuelve un SVG con la imagen o `null`; quien lo usa pone su avatar de dibujos como alternativa: mapa (`pin-avatar`), botón y barra de juegos (`pie`, recorte `cabeza`),
+portada (`mochila`), final de sesión (`tobogan`) y Mi avatar (`pie`, con el avatar de dibujos pequeño en `.disfraz-mini`). Los ids de las poses (`pie`, `tobogan`…) son claves
+guardadas: no se cambian. El avatar de dibujos (`core/avatar.js`, ids de la tienda) se mantiene: lo comprado no se pierde. Siguiente paso previsto (sin aprobar):
+**looks completos** (un dibujo suyo por disfraz, hechos con Gemini; órdenes en `fotos-privadas/PROMPTS-GEMINI.md`, que no se sube) como capa nueva de la tienda.
+Las imágenes se recortaron de la hoja con un script que quita el papel por relleno desde el borde (los huecos grandes encerrados, como entre las piernas, también se quitan).
 
 ## Imágenes de la familia: siempre en la base real
 Pedido por la familia: lo que suban desde la tablet (imágenes y sus nombres) **nunca** depende del modo prueba. `core/db.js` envía el almacén

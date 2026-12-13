@@ -11,6 +11,7 @@
 //   familia/xxxx      -> «Fotos de la familia»: fichas de cada jugador (con su nombre), memoria, puzle, dominó, bingo
 //   dibujo/1f431      -> una foto que sustituye a ese dibujo (aquí, el gato 🐱) EN TODA LA APP
 //   letra/A, letra/7  -> otro estilo para esa letra (mayúscula) o número cuando se MUESTRA en los juegos
+//   yo/pie, yo/mochila… -> «Mi personaje»: su ilustración en distintas poses (mapa, Mi avatar, portada, final de sesión)
 //   dibujos/xxxx      -> lo que ella pinta en el taller de pintura («Mis cuadros»)
 import * as bd from './db.js';
 import { idAudio } from './frases.js';
@@ -22,6 +23,7 @@ export const PREFIJO_CUADROS = 'dibujos/';
 export const PREFIJO_TEMA = 'tema/';
 export const PREFIJO_FAMILIA = 'familia/';
 export const PREFIJO_LETRAS = 'letra/';
+export const PREFIJO_YO = 'yo/';
 export const PREFIJO_CANCION = 'cancion/'; // canciones propias de la familia para la música de ambiente (se guardan como las imágenes)
 
 const urls = new Map(); // clave -> objectURL (en memoria, para dibujar sin esperas)
@@ -58,6 +60,26 @@ export async function ponerNombre(clave, nombre) {
   nombres = { ...nombres };
   if (limpio) nombres[clave] = limpio; else delete nombres[clave];
   await bd.escribir('estado', nombres, CLAVE_NOMBRES);
+}
+
+/**
+ * «Mi personaje»: su ilustración (hecha por la familia, solo en la tablet) en varias poses. Cada pose tiene su clave fija yo/<id>.
+ * Si falta, la app usa su avatar de dibujos de siempre. Los ids no se cambian: son las claves de lo guardado.
+ */
+export const POSES_YO = [
+  { id: 'pie', icono: '🧍', nombre: 'De pie, sonriendo', uso: 'mapa, botón de Mi avatar, barra de los juegos' },
+  { id: 'tobogan', icono: '🙌', nombre: 'Brazos arriba (celebra)', uso: 'final de cada sesión' },
+  { id: 'mochila', icono: '🎒', nombre: 'Andando con mochila', uso: 'portada' },
+  { id: 'canta', icono: '🎤', nombre: 'Cantando', uso: 'reservada' },
+  { id: 'lado', icono: '👤', nombre: 'De lado', uso: 'reservada' },
+  { id: 'espalda', icono: '🔙', nombre: 'De espaldas', uso: 'reservada' },
+];
+export const claveYo = (pose) => PREFIJO_YO + pose;
+export const urlYo = (pose) => urls.get(PREFIJO_YO + pose) || null;
+/** «pie.png», «Canta.jpg» → 'pie' / 'canta'; cualquier otro nombre → null. */
+export function poseDeArchivo(nombre) {
+  const base = normalizar(String(nombre).split(/[\\/]/).pop());
+  return POSES_YO.find((p) => p.id === base)?.id || null;
 }
 
 /** Clave y URL del estilo propio de una letra (A-Z, Ñ) o de un número (0-9) cuando se muestra en los juegos. */

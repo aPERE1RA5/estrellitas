@@ -16,6 +16,7 @@ import { nivelDe, dificultadDe, elegirNivel, completada, todasDificultades, VICT
 import { planAsignatura, planRepaso } from './core/planificador.js';
 import { avatarGuardado, avatarCreado, proximoPremio } from './core/tienda.js';
 import { dibujarAvatar } from './core/avatar.js';
+import { dibujarYo } from './ui/yo.js';
 import { cargarImagenes, favoritos, clavesFavoritos, urlImagen } from './core/imagenes.js';
 import { juegosDe, cargarJuegosDe, tieneJuegos, INFO_JUEGOS } from './games/indice.js';
 import { pantallaInicio, pantallaElegirJuego } from './ui/inicio.js';
@@ -61,6 +62,7 @@ function pantallaBienvenida() {
   const mascota = crearMascota({ estado: 'saluda', tam: '100%' });
   // Si la familia ha puesto un personaje de visita para el tema de ahora, aparece junto a Estrellita.
   const visita = visitaDelMapa();
+  const yoBienvenida = dibujarYo('mochila'); // su ilustración, si la familia la ha subido
   raiz.replaceChildren(el('div.pantalla.bienvenida',
     boton(mascota, async () => {
       desbloquearSonido();
@@ -76,7 +78,8 @@ function pantallaBienvenida() {
       await Promise.all([esperar(700), inicioPreparado.catch(() => {})]);
       irInicio();
     }, { clase: 'empezar', etiqueta: 'Empezar' }),
-    visita ? el('span.visita-bienvenida', { 'aria-hidden': 'true', html: visita.html }) : null));
+    yoBienvenida ? el('span.visita-bienvenida.yo-bienvenida', { 'aria-hidden': 'true', html: yoBienvenida }) : null,
+    visita && !yoBienvenida ? el('span.visita-bienvenida', { 'aria-hidden': 'true', html: visita.html }) : null));
 }
 
 async function irCrearAvatar() {
@@ -364,7 +367,7 @@ async function jugarSesion(opciones, otraVez) {
     premio,
     pegatinas,
     abrirAlbum: irAlbum,
-    avatarSVG: dibujarAvatar(avatar),
+    avatarSVG: dibujarYo('tobogan') || dibujarAvatar(avatar),
     favorito: personaje ? urlImagen(personaje) : favoritos().length ? azar(favoritos()) : null,
     personajeNuevo: !!personaje,
     progreso,

@@ -1153,6 +1153,48 @@ await paso('Letras y números con otro estilo: se suben por el nombre del archiv
   await p.waitForSelector('.mapa');
 });
 
+await paso('Mi personaje: sus poses se suben por el nombre del archivo y ella sale en el mapa y en Mi avatar', async () => {
+  await p.waitForSelector('.mapa');
+  comprobar(!(await p.$('.avatar-boton image')), 'sin su ilustración, el botón de Mi avatar usa el avatar de dibujos');
+  await entrarFamilia('imagenes');
+  await p.click('text=Abrir mis imágenes');
+  await p.waitForSelector('#seccion-yo');
+  comprobar(!!(await p.$('#seccion-yo .usos')), 'Mi personaje debe decir para qué se usa');
+  const png = await readFile(path.join(RAIZ, 'icons', 'icono-512.png'));
+  const [varias] = await Promise.all([p.waitForEvent('filechooser'), p.click('.anadir-poses')]);
+  await varias.setFiles([
+    { name: 'pie.png', mimeType: 'image/png', buffer: png },
+    { name: 'Tobogan.png', mimeType: 'image/png', buffer: png },
+    { name: 'mochila.png', mimeType: 'image/png', buffer: png },
+    { name: 'foto.png', mimeType: 'image/png', buffer: png },
+  ]);
+  await p.waitForSelector('#seccion-yo .informe-yo:not(:empty)');
+  const informe = await p.textContent('#seccion-yo .informe-yo');
+  comprobar(/\(3\): pie, tobogan, mochila/.test(informe) && /foto\.png/.test(informe), `informe de poses: ${informe}`);
+  comprobar((await p.$$('#seccion-yo .hueco.con-imagen')).length === 3, 'deben verse 3 poses subidas');
+  await p.click('[aria-label="Volver"]');
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.mapa');
+  comprobar(!!(await p.$('.avatar-boton image')), 'con su ilustración, el botón de Mi avatar la muestra');
+  comprobar(!!(await p.$('.pin-avatar image')), 'con su ilustración, ella marca en el mapa dónde toca jugar');
+  await p.click('[aria-label="Mi avatar"]');
+  await p.waitForSelector('.avatar-grande.con-yo image');
+  comprobar(!!(await p.$('.avatar-grande.con-yo .disfraz-mini svg')), 'Mi avatar muestra también el avatar de dibujos en pequeño');
+  const pie = await p.evaluate(async () => {
+    const { dibujarYo } = await import('./ui/yo.js');
+    return { mochila: !!dibujarYo('mochila'), canta: dibujarYo('canta') };
+  });
+  comprobar(pie.mochila && pie.canta === null, `poses: ${JSON.stringify(pie)}`);
+  // Quitarlas para no alterar los pasos siguientes.
+  await p.evaluate(async () => {
+    const im = await import('./core/imagenes.js');
+    for (const pose of ['pie', 'tobogan', 'mochila']) await im.borrarImagen(`yo/${pose}`);
+  });
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.mapa');
+  comprobar(!(await p.$('.avatar-boton image')), 'al quitarla, vuelve el avatar de dibujos');
+});
+
 await paso('álbum: hay pegatinas conseguidas al terminar sesiones', async () => {
   await p.click('[aria-label="Mi álbum"]');
   await p.waitForSelector('.album');

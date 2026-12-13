@@ -274,6 +274,12 @@ html, body {
 /* ---------- Tienda / avatar ---------- */
 .tienda-cuerpo { flex: 1; display: flex; gap: var(--hueco); min-height: 0; }
 .tienda-vista { flex: 0 0 38%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--hueco); }
+.avatar-grande.con-yo { position: relative; }
+.avatar-grande.con-yo .disfraz-mini {
+  position: absolute; right: 9%; bottom: 14%; width: 30%; aspect-ratio: 1; border-radius: 50%; background: #fff;
+  border: 4px solid #fff; box-shadow: var(--sombra); overflow: hidden;
+}
+.avatar-grande.con-yo .disfraz-mini svg { width: 100%; height: 100%; }
 .tienda-vista .avatar-grande { width: min(100%, 44vmin); background: #e8f4ff; border-radius: 50%; overflow: hidden; padding: 5% 5% 0; }
 .barra-compra { min-height: 96px; display: flex; gap: 16px; align-items: center; }
 .comprar.insuficiente { background: #ece9f3; color: var(--suave); }
@@ -640,7 +646,7 @@ html, body {
 .emoji-img.foto { object-fit: cover; border-radius: 22%; }
 .fotos-app details { margin-top: 0.6rem; }
 .fotos-app summary { cursor: pointer; padding: 0.4rem 0; }
-.informe-fotos:empty { display: none; }
+.informe-fotos:empty, .informe-yo:empty { display: none; }
 
 /* ---------- Mapa de aventura (inicio) ---------- */
 .inicio { background: linear-gradient(var(--mapa-1, #cdeffd) 0%, var(--mapa-2, #e9f9ff) 30%, var(--mapa-3, #dff5d5) 62%, var(--mapa-4, #c6ebb4) 100%); }
@@ -816,6 +822,7 @@ html, body {
 .bienvenida { flex-direction: row; gap: 4vmin; }
 .visita-bienvenida { width: 36vmin; height: 52vmin; display: flex; align-items: flex-end; flex: none; animation: m-flota 3.8s ease-in-out infinite; animation-delay: -1.2s; pointer-events: none; }
 .visita-bienvenida .img-tema { width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
+.yo-bienvenida svg { width: 100%; height: 100%; display: block; }
 .v-cantidad img.emoji-img { width: 1em; height: 1em; border-radius: 0; }
 
 /* Rótulos (para los adultos) en el mapa y en la elección de juego */

@@ -5,6 +5,7 @@ import { estrellas, desbloqueados, comprar, avatarGuardado, guardarAvatar } from
 import { sonar } from '../core/sonidos.js';
 import { decir } from '../core/audio.js';
 import { confeti } from './efectos.js';
+import { dibujarYo } from './yo.js';
 
 /** preseleccion: { capa, id } para llegar con un elemento ya puesto (p. ej. el premio al terminar). */
 export async function pantallaAvatar(raiz, { comun, volver, preseleccion }) {
@@ -22,7 +23,10 @@ export async function pantallaAvatar(raiz, { comun, volver, preseleccion }) {
   const barraCompra = el('div.barra-compra');
 
   function pintar() {
-    vista.innerHTML = dibujarAvatar(prueba);
+    // Con su ilustración subida, ella es la protagonista y el avatar de dibujos (con lo que se prueba o compra) va en un círculo pequeño.
+    const yo = dibujarYo('pie');
+    vista.classList.toggle('con-yo', !!yo);
+    vista.innerHTML = yo ? `${yo}<span class="disfraz-mini">${dibujarAvatar(prueba)}</span>` : dibujarAvatar(prueba);
     contador.textContent = saldo;
     pestanas.replaceChildren(...CAPAS.map((c) =>
       boton(CATALOGO[c].icono, () => { capa = c; sonar('toque'); pintar(); }, {

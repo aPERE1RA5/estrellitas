@@ -95,7 +95,7 @@ una tablet. Es una PWA: se instala como una app y funciona sin conexión.
      si le cuesta, una menos (mínimo 2). Nunca se adelantan contenidos de otros cursos.
    - **Confusiones**: si suele confundir dos cosas (el 6 y el 9, la M y la N), se ponen juntas
      como opciones para que aprenda a distinguirlas.
-4. Tocando su avatar entra en la tienda, donde gasta las estrellas en peinados, ropa, lazo, gafas, sombrero o corona. Los precios son el doble que al principio (`FACTOR_PRECIO` en `core/avatar.js`), hay 24 complementos, más ropa y colores de pelo, y se pueden **adoptar mascotas** (pájaro, hámster, perro, gato, conejo, tortuga) que acompañan al personaje. El avatar se dibuja con contornos y ojos con brillo (estilo cartoon).
+4. Tocando su avatar entra en la tienda, donde gasta las estrellas en **looks** (disfraces completos suyos: princesa, hada, astronauta, pirata, cocinera, pintora, bailarina, sirena, conejita, unicornio, invierno, superheroína), **mascotas** (pájaro, hámster, perro, gato, conejo, tortuga) y **compañeros que flotan** a su lado (mariposa, hadita, globo, nube, dragón, pájaro de la estrella). Todo cuesta entre 80 y 140 estrellas. Ella es el avatar: su ilustración (la sube la familia, ver «Mi personaje»); el avatar de dibujos antiguo ya no existe.
    **Al terminar cada sesión** se ve el premio al que se acerca, puesto en su personaje y con una fila de estrellas
    (llenas = las que tiene). Cuando ya le alcanza, aparece un 🎁 que la lleva a la tienda con el premio ya puesto,
    listo para desbloquear.
@@ -216,8 +216,7 @@ Para un tema nuevo: su entrada en `TEMAS` (`core/temporadas.js`) y en `APARIENCI
 
 ## Cambios tras las notas del modo prueba (3 dic.)
 - **Cantidades con ilustraciones** (el 9 solo mostraba una manzana: las ilustraciones se estiraban al tamaño de la carta).
-- **Avatar**: 10 peinados, 10 colores de pelo, 15 prendas (delantal, pintora, abrigo, princesa, hada, sirena…) y 16 complementos (gorro de cocinero,
-  orejas de gato, diadema, antifaz, Papá Noel, bruja, tiara, alas…). Los precios son 3 veces mayores: las estrellas se ganaban demasiado rápido.
+- **Avatar** (versión antigua, ya retirada: ahora es su ilustración con looks, mascotas y compañeros; ver «Mi personaje»).
 - **Mis personajes**: los favoritos se ganan como pegatinas (uno cada vez que una sesión da pegatinas) y se ven en el álbum; los que faltan, en silueta.
 - **Rótulos** con el nombre de cada asignatura en el mapa y de cada juego (con una frase de para qué sirve) al elegir juego.
 - **Final de sesión**: nivel de la asignatura (1 a 4, con aviso al subir), estrellitas de lo dominado y botón ➡️ para pasar al siguiente juego.
@@ -292,11 +291,15 @@ La lógica de los juegos (tableros, turnos y cómo juega la tablet) está en `co
 
 En Familia → **Mis imágenes** cada apartado dice **para qué se usa** lo que subes (todo se queda solo en la tablet):
 
-- **🧒 Mi personaje (ella)**: su ilustración (hecha por la familia, p. ej. con Gemini) en varias poses, una por hueco fijo (`yo/pie`, `yo/tobogan`,
-  `yo/mochila`, `yo/canta`, `yo/lado`, `yo/espalda`). Se elige todo de golpe: el nombre del archivo dice la pose (`pie.png`, `tobogan.png`…), mejor PNG
-  con fondo transparente. **Sale en**: el mapa (marca dónde toca jugar), el botón de Mi avatar y la barra de los juegos (cabeza y hombros, pose `pie`),
-  la portada (`mochila`), Mi avatar (grande, con el avatar de dibujos y lo que se prueba en un círculo pequeño) y el final de cada sesión (`tobogan`).
-  Si falta una pose, se ve el avatar de dibujos de siempre. **Nunca va al repositorio** (es ella): se queda en la tablet y en la copia de seguridad.
+- **🧒 Mi personaje (ella)**: su ilustración (hecha por la familia, p. ej. con Gemini), una imagen por hueco fijo (`yo/<nombre>`). Se sube **todo de golpe** con
+  «Añadir varias imágenes»: el nombre del archivo dice cuál es (PNG con fondo transparente; mayúsculas, tildes y extensión no importan):
+  - **Su look de siempre**: `pie` (mapa, barra de juegos, Mi avatar), `celebra` (o `look-base-celebra`; final de sesión, trofeos, compras), `saluda` (portada y primer saludo), `duerme` (pantalla de «a dormir»; con el conejito), y reservadas `tobogan`, `mochila`, `canta`, `lado`, `espalda`.
+  - **Looks** (12): `look-<id>-pie` y `look-<id>-celebra` (princesa, hada, astronauta, pirata, cocinera, pintora, bailarina, sirena, conejita, unicornio, invierno, superheroina).
+    Con un look puesto, todos los sitios usan su `pie` (la cabeza en los círculos pequeños) y su `celebra` al terminar y al comprar; si falta `celebra`, usa `pie`.
+  - **Mascotas** (6): `mascota-<id>` (pajaro, hamster, perro, gato, conejo, tortuga): salen abajo a la derecha de Mi avatar, el final de sesión y la compra.
+  - **Compañeros que flotan** (6): `comp-<id>` (mariposa, hada, globo, nube, dragon, pajaro): arriba a la izquierda, con un balanceo suave.
+  Sin la imagen de un look se ve un dibujo de reserva (una estrella con cara); la tienda sigue funcionando. **Nunca va al repositorio** (es ella): se queda en la tablet y en la copia de seguridad.
+  **Para añadir un look nuevo**: una línea en `LOOKS` de `core/avatar.js` y sus dos imágenes; el resto (tienda, pruebas, nombres de archivo) sale solo.
 - **🦸 Personajes** (tipo Disney y parecidos): premio al terminar una sesión (se ganan jugando y quedan en su álbum),
   Taller → **Colorear mis personajes** (solo los ganados), fichas, memoria, dominó y puzle de **Jugamos en familia**,
   memoria con imágenes, contar y sellos al pintar. Se les puede poner nombre (✏️).
@@ -421,7 +424,7 @@ core/                     Lógica sin interfaz
   progreso.js             Aciertos y fallos por ítem
   repaso.js               Repetición espaciada (cajas de Leitner)
   planificador.js         Qué se pregunta en cada sesión
-  avatar.js               Avatar SVG por capas y catálogo de elementos
+  avatar.js               Catálogo del avatar: looks, mascotas y compañeros (datos y precios; el dibujo está en ui/yo.js)
   tienda.js               Estrellas y desbloqueos
   imagenes.js             Dibujos y fotos propios guardados en la tablet (y su uso en los juegos)
   coleccion.js            Pegatinas del álbum: cuándo se ganan (puro, con pruebas)
@@ -723,13 +726,10 @@ licencia MIT; ver `LICENCIAS.md`, que también se muestra en Familia). Si falta 
 ## Pendiente
 
 - [x] **Mi personaje**: su ilustración en el mapa, Mi avatar, la portada y el final de sesión (apartado de Mis imágenes; poses sueltas, ver «Tus imágenes»).
-- [ ] **Avatar nuevo con su ilustración (APROBADO por la familia, a la espera de las hojas de Gemini)**: el avatar de dibujos (piel, pelo, ropa,
-      complementos, mascotas de `core/avatar.js`) **desaparece por completo**; la niña aún no ha usado la app, así que no hay progreso que conservar.
-      Solo existirá ella: por defecto con su ropa original (poses `yo/…`) y, con la tienda, **looks completos** (un dibujo suyo por disfraz: princesa, hada,
-      astronauta…) y **mascotas** (dibujos sueltos que se colocan a su lado), cantidad «normal» (unos 12 looks y 6 mascotas) y más caros en estrellas.
-      Con un look puesto, todos los sitios usan su pose de pie con ese look (mapa, barra, final de sesión, Mi avatar). Órdenes en `fotos-privadas/PROMPTS-GEMINI.md` (no se sube).
-      Al hacerlo: quitar `ui/crear-avatar.js` y el avatar de dibujos (también en las fichas de Jugamos en familia, que usarán sus fotos/dibujos), mantener que la copia de
-      seguridad antigua se siga aceptando, y retirar los ids de la tienda antigua sin romper la lectura de copias viejas.
+- [x] **Avatar nuevo con su ilustración**: hecho. Ella es el avatar, con **looks** completos, **mascotas** y **compañeros que flotan** (`core/avatar.js`, `ui/yo.js`,
+      `ui/avatar.js`); el avatar de dibujos y `ui/crear-avatar.js` se han retirado (los 12 personajes de «Adivina quién» se dibujan ahora con `ui/mesa/personajes.js`).
+      La primera vez ella saluda y explica la tienda (`ui/saludo.js`, guardado `estado/saludoHecho`). Los guardados viejos se aceptan (`avatarValido`).
+      Pendiente de la familia: subir las imágenes (zips) y probar en la tablet; pendiente de hacer: voz natural (Piper) de las frases nuevas `saludoAvatar` y `saludoTienda`.
 - [ ] **Trazar las letras y los números** con el orden de su clase: el juego ya existe, solo faltan los `trazos` de cada letra
       (esperando las fotos de cómo las trazan en clase).
 - [x] **Minilecciones «Aprende»** de números (1-5, 6-10, 11-20) y de sumas y restas (juntar, quitar, ¿dónde hay más?).

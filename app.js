@@ -14,9 +14,8 @@ import { dominado } from './core/repaso.js';
 import { premiarSesion } from './core/coleccion.js';
 import { nivelDe, dificultadDe, elegirNivel, completada, todasDificultades, VICTORIAS_PARA_SUBIR } from './core/dificultad.js';
 import { planAsignatura, planRepaso } from './core/planificador.js';
-import { avatarGuardado, avatarCreado, proximoPremio } from './core/tienda.js';
-import { dibujarAvatar } from './core/avatar.js';
-import { dibujarYo } from './ui/yo.js';
+import { avatarGuardado, saludoHecho, marcarSaludoHecho, proximoPremio } from './core/tienda.js';
+import { dibujarAvatar, tieneImagen } from './ui/yo.js';
 import { cargarImagenes, favoritos, clavesFavoritos, urlImagen } from './core/imagenes.js';
 import { juegosDe, cargarJuegosDe, tieneJuegos, INFO_JUEGOS } from './games/indice.js';
 import { pantallaInicio, pantallaElegirJuego } from './ui/inicio.js';
@@ -58,20 +57,21 @@ async function arrancar() {
 }
 
 // La primera pantalla pide un toque: así el navegador permite el sonido y la voz.
-function pantallaBienvenida() {
+async function pantallaBienvenida() {
   const mascota = crearMascota({ estado: 'saluda', tam: '100%' });
   // Si la familia ha puesto un personaje de visita para el tema de ahora, aparece junto a Estrellita.
   const visita = visitaDelMapa();
-  const yoBienvenida = dibujarYo('mochila'); // su ilustración, si la familia la ha subido
+  const avatar = await avatarGuardado();
+  const yoBienvenida = tieneImagen(avatar) ? dibujarAvatar(avatar, { pose: 'mochila', acompanantes: false }) : null; // su ilustración, si la familia la ha subido
   raiz.replaceChildren(el('div.pantalla.bienvenida',
     boton(mascota, async () => {
       desbloquearSonido();
       sonar('estrella');
       alegrar(mascota); // salta contenta un momento antes de pasar
-      // La primera vez, antes de jugar, crea su personaje.
-      if (!(await avatarCreado())) {
+      // La primera vez, antes de jugar, ella saluda y explica la tienda.
+      if (!(await saludoHecho())) {
         await esperar(700);
-        return irCrearAvatar();
+        return irSaludo();
       }
       decir(comun.bienvenida);
       inicioPreparado = datosInicio();
@@ -82,11 +82,13 @@ function pantallaBienvenida() {
     visita && !yoBienvenida ? el('span.visita-bienvenida', { 'aria-hidden': 'true', html: visita.html }) : null));
 }
 
-async function irCrearAvatar() {
-  (await cargar.crearAvatar()).pantallaCrearAvatar(raiz, {
+async function irSaludo() {
+  const avatar = await avatarGuardado();
+  (await cargar.saludo()).pantallaSaludo(raiz, {
     comun,
-    terminado: () => {
-      decir(comun.creado);
+    avatar,
+    terminado: async () => {
+      await marcarSaludoHecho();
       irInicio();
     },
   });
@@ -188,7 +190,7 @@ async function irAlbum(pagina) {
 const cargar = {
   album: () => import('./ui/album.js'),
   avatar: () => import('./ui/avatar.js'),
-  crearAvatar: () => import('./ui/crear-avatar.js'),
+  saludo: () => import('./ui/saludo.js'),
   dormir: () => import('./ui/dormir.js'),
   taller: () => import('./ui/taller.js'),
   mesa: () => import('./ui/mesa/index.js'),
@@ -355,7 +357,7 @@ async function jugarSesion(opciones, otraVez) {
   // El premio al que se acerca (o que ya puede canjear): se ve con el personaje puesto.
   const p = await proximoPremio();
   const premio = p && {
-    svg: dibujarAvatar({ ...avatar, [p.capa]: p.id }),
+    svg: dibujarAvatar({ ...avatar, [p.capa]: p.id }, { acompanantes: true }),
     precio: p.precio,
     saldo: p.saldo,
     puedeCanjear: p.puedeCanjear,
@@ -367,7 +369,7 @@ async function jugarSesion(opciones, otraVez) {
     premio,
     pegatinas,
     abrirAlbum: irAlbum,
-    avatarSVG: dibujarYo('tobogan') || dibujarAvatar(avatar),
+    avatarSVG: dibujarAvatar(avatar, { pose: 'celebra' }),
     favorito: personaje ? urlImagen(personaje) : favoritos().length ? azar(favoritos()) : null,
     personajeNuevo: !!personaje,
     progreso,

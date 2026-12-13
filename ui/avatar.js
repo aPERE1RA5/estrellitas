@@ -1,21 +1,22 @@
 // Pantalla del avatar y la tienda: probar elementos y desbloquearlos con estrellas.
 import { el, boton, animar } from './dom.js';
-import { CATALOGO, CAPAS, dibujarAvatar } from '../core/avatar.js';
+import { CATALOGO, CAPAS, opcionDe } from '../core/avatar.js';
 import { estrellas, desbloqueados, comprar, avatarGuardado, guardarAvatar } from '../core/tienda.js';
 import { sonar } from '../core/sonidos.js';
 import { decir } from '../core/audio.js';
 import { confeti } from './efectos.js';
-import { dibujarYo } from './yo.js';
+import { dibujarAvatar, imagenDeCapa } from './yo.js';
 
 /** preseleccion: { capa, id } para llegar con un elemento ya puesto (p. ej. el premio al terminar). */
 export async function pantallaAvatar(raiz, { comun, volver, preseleccion }) {
   let guardado = await avatarGuardado();
   let prueba = { ...guardado }; // lo que se ve (puede incluir algo aún sin comprar)
-  let capa = preseleccion?.capa || 'peloEstilo';
+  let capa = preseleccion?.capa || 'look';
   if (preseleccion) prueba = { ...prueba, [preseleccion.capa]: preseleccion.id };
   let tengo = await desbloqueados();
   let saldo = await estrellas();
 
+  let celebrando = false; // un momento tras comprar: ella celebra con los brazos arriba
   const vista = el('div.avatar-grande');
   const contador = el('b', {}, String(saldo));
   const pestanas = el('nav.pestanas');
@@ -23,19 +24,20 @@ export async function pantallaAvatar(raiz, { comun, volver, preseleccion }) {
   const barraCompra = el('div.barra-compra');
 
   function pintar() {
-    // Con su ilustración subida, ella es la protagonista y el avatar de dibujos (con lo que se prueba o compra) va en un círculo pequeño.
-    const yo = dibujarYo('pie');
-    vista.classList.toggle('con-yo', !!yo);
-    vista.innerHTML = yo ? `${yo}<span class="disfraz-mini">${dibujarAvatar(prueba)}</span>` : dibujarAvatar(prueba);
+    vista.innerHTML = dibujarAvatar(prueba, { pose: celebrando ? 'celebra' : 'pie' });
     contador.textContent = saldo;
     pestanas.replaceChildren(...CAPAS.map((c) =>
       boton(CATALOGO[c].icono, () => { capa = c; sonar('toque'); pintar(); }, {
         clase: `pestana${c === capa ? ' activa' : ''}`,
-        etiqueta: c,
+        etiqueta: CATALOGO[c].nombre,
       })));
+    rejilla.classList.toggle('rejilla-looks', capa === 'look');
     rejilla.replaceChildren(...CATALOGO[capa].opciones.map((op) => {
       const bloqueado = !tengo.has(op.id);
-      const b = boton(el('span.avatar-mini', { html: dibujarAvatar({ ...prueba, [capa]: op.id }) }), () => elegirOpcion(op), {
+      const imagen = imagenDeCapa(capa, op.id);
+      const miniatura = imagen ? `<img src="${imagen}" alt="" draggable="false">` : `<span class="icono-opcion">${op.icono}</span>`;
+      const b = boton(el('span.avatar-mini', { html: miniatura }), () => elegirOpcion(op), {
+        etiqueta: op.nombre,
         clase: `elemento${prueba[capa] === op.id ? ' elegido' : ''}${bloqueado ? ' bloqueado' : ''}`,
       });
       if (bloqueado) b.append(el('span.precio', {}, `⭐${op.precio}`));
@@ -46,7 +48,7 @@ export async function pantallaAvatar(raiz, { comun, volver, preseleccion }) {
 
   // Si lo que se está probando no está comprado, aparece el botón de desbloquear.
   function pintarCompra() {
-    const pendiente = CAPAS.map((c) => CATALOGO[c].opciones.find((o) => o.id === prueba[c])).find((o) => !tengo.has(o.id));
+    const pendiente = CAPAS.map((c) => opcionDe(c, prueba[c])).find((o) => !tengo.has(o.id));
     if (!pendiente) return barraCompra.replaceChildren();
     const alcanza = saldo >= pendiente.precio;
     barraCompra.replaceChildren(
@@ -84,8 +86,10 @@ export async function pantallaAvatar(raiz, { comun, volver, preseleccion }) {
       sonar('compra');
       confeti(vista, { cantidad: 24 });
       decir(comun.comprado);
+      celebrando = true;
       pintar();
       animar(vista, 'salta');
+      setTimeout(() => { celebrando = false; if (vista.isConnected) pintar(); }, 2200);
     }
   }
 

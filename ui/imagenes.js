@@ -209,12 +209,23 @@ export function pantallaImagenes(raiz, { asignaturas, volver }) {
   }
   contarDibujos();
 
-  // «Mi personaje»: su ilustración, una imagen por pose (yo/pie, yo/tobogan…). El nombre del archivo dice la pose: pie.png, tobogan.png…
-  const rejillaYo = el('div.rejilla-imagenes.rejilla-yo');
+  // «Mi personaje»: su ilustración (poses, looks, mascotas y compañeros), una imagen por hueco. El nombre del archivo dice cuál es.
+  const GRUPOS_YO = [
+    ['poses', '🧍 Poses de su look de siempre'],
+    ['looks', '👗 Looks (de pie y celebrando)'],
+    ['mascotas', '🐾 Mascotas'],
+    ['companias', '✨ Compañeros que flotan'],
+  ];
+  const gruposYo = el('div.grupos-yo');
   const contadorYo = el('span.ayuda');
   const informeYo = el('p.ayuda.informe-yo');
   function pintarYo() {
-    rejillaYo.replaceChildren(...POSES_YO.map((p) => tarjetaHueco({ clave: claveYo(p.id), emoji: p.icono, etiqueta: p.nombre }, pintarYo)));
+    gruposYo.replaceChildren(...GRUPOS_YO.map(([grupo, titulo]) => {
+      const lista = POSES_YO.filter((p) => p.grupo === grupo);
+      return el('details', { open: grupo === 'poses' },
+        el('summary', el('b', titulo), el('span.ayuda', ` · ${lista.filter((p) => urlImagen(claveYo(p.id))).length} de ${lista.length}`)),
+        el('div.rejilla-imagenes.rejilla-yo', ...lista.map((p) => tarjetaHueco({ clave: claveYo(p.id), emoji: p.icono, etiqueta: p.nombre }, pintarYo))));
+    }));
     contadorYo.textContent = ` · ${POSES_YO.filter((p) => urlImagen(claveYo(p.id))).length} de ${POSES_YO.length}`;
   }
   pintarYo();
@@ -232,20 +243,20 @@ export function pantallaImagenes(raiz, { asignaturas, volver }) {
     if (hechas.length) sonar('compra');
     informeYo.textContent = [
       hechas.length ? `🧒 Mi personaje (${hechas.length}): ${hechas.join(', ')}.` : '',
-      fallidas.length ? `❔ Sin pose reconocida (${fallidas.length}): ${fallidas.join(', ')}. Deben llamarse ${POSES_YO.map((p) => p.id).join(', ')} (.png).` : '',
+      fallidas.length ? `❔ Nombre no reconocido (${fallidas.length}): ${fallidas.join(', ')}. Ejemplos de nombres válidos: pie, saluda, duerme, look-hada-pie, look-hada-celebra, mascota-gato, comp-nube (.png).` : '',
     ].filter(Boolean).join(' ');
     pintarYo();
   }
   const seccionYo = el('section.tarjeta#seccion-yo',
     el('h2', '🧒 Mi personaje (ella)'),
-    usos('El mapa (donde toca jugar), el botón de Mi avatar, la barra de los juegos, la portada y el final de cada sesión.'),
+    usos('El mapa (donde toca jugar), el botón de Mi avatar, la barra de los juegos, la portada, el final de cada sesión y la tienda (looks, mascotas y compañeros).'),
     el('p.ayuda',
-      'Su ilustración, una imagen por pose, con fondo transparente (PNG). Elige todas a la vez: el nombre del archivo dice la pose (',
-      POSES_YO.map((p) => `${p.id}.png`).join(', '), '). También puedes tocar un hueco para poner o cambiar una sola. Si falta alguna, se ve su avatar de dibujos de siempre. ',
-      'Solo se guarda en esta tablet (y en la copia de seguridad), nunca en internet.'),
-    boton('🧒 Añadir varias poses', variasPoses, { clase: 'normal verde anadir-poses' }),
+      'Su ilustración, con fondo transparente (PNG). Elige todas a la vez: el nombre del archivo dice cuál es (pie.png, saluda.png, duerme.png, ',
+      'look-princesa-pie.png, look-princesa-celebra.png, mascota-gato.png, comp-nube.png…). También puedes tocar un hueco para poner o cambiar una sola. ',
+      'Si falta la imagen de un look, se ve un dibujo de reserva. Solo se guarda en esta tablet (y en la copia de seguridad), nunca en internet.'),
+    boton('🧒 Añadir varias imágenes', variasPoses, { clase: 'normal verde anadir-poses' }),
     informeYo,
-    el('details', { open: true }, el('summary', el('b', 'Poses'), contadorYo), rejillaYo));
+    gruposYo);
 
   // Estilo de las letras y los números cuando se MUESTRAN en los juegos (no para escribir): A.png … Z.png, 0.png … 9.png.
   const rejillaLetras = el('div.rejilla-imagenes.rejilla-letras');

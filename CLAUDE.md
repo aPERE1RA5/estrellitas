@@ -10,6 +10,9 @@ Léela entera antes de cambiar nada. Está pensada para que cualquier sesión de
   (o la que indique la sesión). Tras fusionarse un PR: `git fetch origin main` y sigue desde `origin/main`. **No se puede forzar el push.**
 - **Cómo trabaja la familia**: prueba en la tablet en modo prueba y pega notas (receta «Te pego notas del modo prueba»); responde nota por nota.
   Tras cada implementación: revisión crítica de toda la app con datos medidos y 3-5 recomendaciones **sin hacerlas** hasta que las aprueben.
+- **Último trabajo (rama `ccr-0b057593-cub3bf`, sin fusionar aún)**: **avatar nuevo** = su ilustración con looks, mascotas y compañeros que flotan (ver «Mi personaje»);
+  el avatar de dibujos y `ui/crear-avatar.js` ya no existen; primer saludo `ui/saludo.js`. **Esperando a la familia**: subir los zips de imágenes (looks pie/celebra,
+  poses, mascotas y compañeros; los entrega la sesión, no van al repositorio) y probar en la tablet. Voz natural de `saludoAvatar` y `saludoTienda` por generar (suenan con la voz del navegador).
 - **Último trabajo**: PR #22 «Más fluida»: mapa y juegos de 89 %/33 % a 2 % de procesador (animaciones fuera de los SVG), precarga de asignaturas,
   service worker más ligero y arreglo de las versiones mezcladas al actualizar con la app abierta (ver «Rendimiento en la tablet»). Antes: voz natural,
   minilecciones «Aprende», trofeos, música, Familia en pestañas. Comprobar si el PR #22 ya está fusionado antes de empezar.
@@ -131,7 +134,7 @@ core/                            lógica sin interfaz: db, progreso, repaso, pla
                                  lecciones (minilecciones «Aprende»: escenas, frases, lecciones vistas)
 ui/mesa/                         Jugamos en familia: index (menú), comun (jugadores, fichas, turnos, dado, final), un archivo por juego
 ui/                              pantallas: yo (su ilustración, «Mi personaje»), inicio (= mapa de aventura), album, taller, pintar, colorear + laminas,
-                                 bloques, ilustraciones, mascota, fondos (fondos temáticos por asignatura), temas + sprites (temas de temporada y sus dibujos), sesion, avatar, crear-avatar, familia, imagenes, recortar, dormir, prueba, visual, dom,
+                                 bloques, ilustraciones, mascota, fondos (fondos temáticos por asignatura), temas + sprites (temas de temporada y sus dibujos), sesion, avatar (tienda), saludo, yo (dibuja su avatar), familia, imagenes, recortar, dormir, prueba, visual, dom,
                                  efectos (animaciones), lapiz (dedo/S Pen y palma), arrastrar (arrastre común),
                                  estilos (cargar styles/<nombre>.css bajo demanda), aprende (minilecciones: mira / ahora tú)
 tools/                           comprobar, pruebas, prueba-navegador, prueba-actualizacion, preparar-publicacion, listar-frases
@@ -156,7 +159,7 @@ npm run todo     # comprobar contenido + pruebas + prueba en navegador real
 - Mira capturas de pantalla de lo que cambies (tablet 1180×820 y 820×1180).
 - Actualiza el README (formato del contenido y lista **Pendiente**).
 - Commits pequeños y claros, en español.
-- **Rendimiento**: lo que se use poco y pese (pantallas de adultos, juegos de mesa) va con `import()` bajo demanda (`cargar` en `app.js`: taller, mesa, familia, imágenes, álbum, avatar, crear avatar y dormir; y **cada juego** con `CARGADORES` en `games/indice.js`: `juegosDe()` solo ve los ya cargados, así que antes `await cargarJuegosDe([asignatura])`); los archivos nuevos grandes
+- **Rendimiento**: lo que se use poco y pese (pantallas de adultos, juegos de mesa) va con `import()` bajo demanda (`cargar` en `app.js`: taller, mesa, familia, imágenes, álbum, avatar, saludo y dormir; y **cada juego** con `CARGADORES` en `games/indice.js`: `juegosDe()` solo ve los ya cargados, así que antes `await cargarJuegosDe([asignatura])`); los archivos nuevos grandes
   (ilustraciones) van en `DIFERIDOS` del service worker, no en la instalación. Los estilos de una pantalla pesada y poco usada se cargan con ella: `cargarEstilos('<nombre>')` de `ui/estilos.js` (`juegos.css`: juegos de asignaturas y taller; `adultos.css`: Familia y Mis imágenes; `mesa.css`). Lo que es de un juego va en `juegos.css`, no en `app.css`. Las animaciones por JS/CSS deben probarse con `prefers-reduced-motion` (la regla global
   pone `transition-duration: 0.01ms`, que retrasa un fotograma los cambios de `transform`: usa `transition: none` si el cambio debe ser inmediato).
 - **Revisión crítica de toda la app (obligatoria tras cada implementación)**: cuando termines un cambio, antes de dar el resumen, analiza la app
@@ -238,7 +241,7 @@ Decidido por la familia (pendiente de hacer):
 
 La familia probó la app publicada y anotó:
 1. El personaje debe **crearse desde cero la primera vez** (elegir cómo es y la ropa inicial) → hecho
-   (`ui/crear-avatar.js`; los peinados y la ropa gratis cubren cualquier aspecto, sin etiquetas de sexo).
+   (sustituido después por el primer saludo y la tienda de looks: `ui/saludo.js`).
 2. Las **baldosas del inicio son básicas** → se resuelve con el **mapa de aventura** (aprobado; es lo siguiente).
 3. **Los juegos eran básicos** («solo elegir entre opciones, nada divertido o interactivo») → **prioridad alta**:
    más juegos interactivos. Hechos `contar` (arrastrar a la cesta) y `memoria`; siguen trazar con S Pen,
@@ -348,12 +351,16 @@ Medido con el procesador 6 veces más lento (`CPU ×6`, como la Tab S6 Lite) y l
 
 ## Mi personaje (su ilustración; nunca en el repositorio)
 La familia tiene una ilustración de la niña (hoja de personaje hecha con Gemini). **Es ella: no va al repositorio** (regla de «nada personal»); entra por
-Familia → Mis imágenes → 🧒 Mi personaje (`POSES_YO`, claves `yo/<pose>` en el almacén `imagenes`: base real, copia de seguridad). `ui/yo.js` (`dibujarYo(pose, recorte)`)
-devuelve un SVG con la imagen o `null`; quien lo usa pone su avatar de dibujos como alternativa: mapa (`pin-avatar`), botón y barra de juegos (`pie`, recorte `cabeza`),
-portada (`mochila`), final de sesión (`tobogan`) y Mi avatar (`pie`, con el avatar de dibujos pequeño en `.disfraz-mini`). Los ids de las poses (`pie`, `tobogan`…) son claves
-guardadas: no se cambian. **Decidido por la familia: el avatar de dibujos (`core/avatar.js`, ids de la tienda) se retirará del todo** (la niña aún no ha usado la app: no hay progreso que conservar) y solo existirá ella con
-**looks completos** y mascotas sueltas (ver «Pendiente» del README; a la espera de las hojas de Gemini). Hasta entonces el avatar de dibujos sigue como alternativa. Antes: **looks completos** (un dibujo suyo por disfraz, hechos con Gemini; órdenes en `fotos-privadas/PROMPTS-GEMINI.md`, que no se sube) como capa nueva de la tienda.
-Las imágenes se recortaron de la hoja con un script que quita el papel por relleno desde el borde (los huecos grandes encerrados, como entre las piernas, también se quitan).
+Familia → Mis imágenes → 🧒 Mi personaje (`POSES_YO` en `core/imagenes.js`, claves `yo/<nombre>` en el almacén `imagenes`: base real, copia de seguridad).
+**El avatar de dibujos antiguo ya no existe**: el avatar es ella, con **looks completos**, **mascotas** y **compañeros que flotan** (catálogo y precios en `core/avatar.js`;
+capas `look`, `mascota`, `compania`; ids `look-<id>`, `masc-<id>`, `compa-<id>`: se guardan al comprar, no se cambian). `ui/yo.js` → `dibujarAvatar(config, { pose, recorte, acompanantes })`
+devuelve siempre algo que dibujar (su imagen o un dibujo de reserva) y, con `recorte: 'entera'`, la mascota (`.av-mascota`) y el compañero (`.av-compania`, flota moviendo su caja HTML) sobre el mismo cuadrado de 512.
+Nombres de archivo: base `pie`, `celebra` (= `look-base-celebra`), `saluda`, `duerme` (+ reservadas `tobogan`, `mochila`, `canta`, `lado`, `espalda`); looks `look-<id>-pie` / `look-<id>-celebra`; `mascota-<id>`; `comp-<id>`.
+Usos: mapa, botón y barra de juegos y fichas de Jugamos en familia = `pie` en recorte `cabeza`; Mi avatar = `pie` (y `celebra` unos segundos al comprar); final de sesión = `celebra`; portada = `mochila`/`saluda`
+(solo si hay imagen); «a dormir» = `duerme` (si falta, su `pie`). Un look nuevo: una línea en `LOOKS` y sus dos imágenes; la prueba comprueba nombres únicos y reconocidos.
+Primer contacto: `ui/saludo.js` (saluda + explica la tienda con iconos y voz; `estado/saludoHecho`). Los 12 personajes de «Adivina quién» se dibujan con `ui/mesa/personajes.js` (el SVG antiguo, solo para ese juego).
+Las imágenes se recortaron de las hojas con un script que quita el papel por relleno desde el borde; para trajes blancos (cocinera, conejita…) no se quitan los huecos encerrados, y los huecos que sí
+deben ser transparentes (entre las piernas, diadema de gato) se quitan aparte: **al recortar, comprueba huecos entre piernas, brazos y accesorios**.
 
 ## Imágenes de la familia: siempre en la base real
 Pedido por la familia: lo que suban desde la tablet (imágenes y sus nombres) **nunca** depende del modo prueba. `core/db.js` envía el almacén

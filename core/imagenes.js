@@ -11,11 +11,12 @@
 //   familia/xxxx      -> «Fotos de la familia»: fichas de cada jugador (con su nombre), memoria, puzle, dominó, bingo
 //   dibujo/1f431      -> una foto que sustituye a ese dibujo (aquí, el gato 🐱) EN TODA LA APP
 //   letra/A, letra/7  -> otro estilo para esa letra (mayúscula) o número cuando se MUESTRA en los juegos
-//   yo/pie, yo/mochila… -> «Mi personaje»: su ilustración en distintas poses (mapa, Mi avatar, portada, final de sesión)
+//   yo/pie, yo/look-hada-pie, yo/mascota-gato, yo/comp-nube… -> «Mi personaje»: su ilustración (poses, looks, mascotas y compañeros)
 //   dibujos/xxxx      -> lo que ella pinta en el taller de pintura («Mis cuadros»)
 import * as bd from './db.js';
 import { idAudio } from './frases.js';
 import { claveEmoji } from './emoji.js';
+import { imagenesDelAvatar } from './avatar.js';
 
 export const PREFIJO_FAVORITOS = 'favoritos/';
 export const PREFIJO_DIBUJO = 'dibujo/';
@@ -63,23 +64,31 @@ export async function ponerNombre(clave, nombre) {
 }
 
 /**
- * «Mi personaje»: su ilustración (hecha por la familia, solo en la tablet) en varias poses. Cada pose tiene su clave fija yo/<id>.
- * Si falta, la app usa su avatar de dibujos de siempre. Los ids no se cambian: son las claves de lo guardado.
+ * «Mi personaje»: su ilustración (hecha por la familia, solo en la tablet), una imagen por pose, look, mascota o compañero.
+ * Cada una tiene su clave fija yo/<id>. Los ids no se cambian: son las claves de lo guardado.
+ * Su look de siempre («base») usa las poses de abajo; cada look comprado, `look-<id>-pie` y `look-<id>-celebra`;
+ * las mascotas, `mascota-<id>`, y los compañeros que flotan, `comp-<id>` (ver core/avatar.js).
  */
 export const POSES_YO = [
-  { id: 'pie', icono: '🧍', nombre: 'De pie, sonriendo', uso: 'mapa, botón de Mi avatar, barra de los juegos' },
-  { id: 'tobogan', icono: '🙌', nombre: 'Brazos arriba (celebra)', uso: 'final de cada sesión' },
-  { id: 'mochila', icono: '🎒', nombre: 'Andando con mochila', uso: 'portada' },
-  { id: 'canta', icono: '🎤', nombre: 'Cantando', uso: 'reservada' },
-  { id: 'lado', icono: '👤', nombre: 'De lado', uso: 'reservada' },
-  { id: 'espalda', icono: '🔙', nombre: 'De espaldas', uso: 'reservada' },
+  { id: 'pie', grupo: 'poses', icono: '🧍', nombre: 'De pie, sonriendo', uso: 'mapa, barra de los juegos, Mi avatar' },
+  { id: 'look-base-celebra', grupo: 'poses', icono: '🙌', nombre: 'Brazos arriba (celebra)', uso: 'final de cada sesión, trofeos' },
+  { id: 'saluda', grupo: 'poses', icono: '👋', nombre: 'Saludando', uso: 'portada y primer saludo' },
+  { id: 'duerme', grupo: 'poses', icono: '😴', nombre: 'Con el conejito (duerme)', uso: 'pantalla de «a dormir»' },
+  { id: 'tobogan', grupo: 'poses', icono: '🛝', nombre: 'En el tobogán', uso: 'reservada' },
+  { id: 'mochila', grupo: 'poses', icono: '🎒', nombre: 'Andando con mochila', uso: 'portada (si no hay «saluda»)' },
+  { id: 'canta', grupo: 'poses', icono: '🎤', nombre: 'Cantando', uso: 'reservada' },
+  { id: 'lado', grupo: 'poses', icono: '👤', nombre: 'De lado', uso: 'reservada' },
+  { id: 'espalda', grupo: 'poses', icono: '🔙', nombre: 'De espaldas', uso: 'reservada' },
+  ...imagenesDelAvatar(),
 ];
 export const claveYo = (pose) => PREFIJO_YO + pose;
 export const urlYo = (pose) => urls.get(PREFIJO_YO + pose) || null;
-/** «pie.png», «Canta.jpg» → 'pie' / 'canta'; cualquier otro nombre → null. */
+const ALIAS_YO = { celebra: 'look-base-celebra', 'look-base-pie': 'pie' };
+/** «pie.png», «look-hada-celebra.jpg», «mascota-gato.png»… → su id; cualquier otro nombre → null. */
 export function poseDeArchivo(nombre) {
   const base = normalizar(String(nombre).split(/[\\/]/).pop());
-  return POSES_YO.find((p) => p.id === base)?.id || null;
+  const id = ALIAS_YO[base] || base;
+  return POSES_YO.find((p) => p.id === id)?.id || null;
 }
 
 /** Clave y URL del estilo propio de una letra (A-Z, Ñ) o de un número (0-9) cuando se muestra en los juegos. */

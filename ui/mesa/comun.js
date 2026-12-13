@@ -4,7 +4,7 @@
 // Fichas: su personaje (avatar), las fotos de la familia (con su nombre: «le toca a papá»), los personajes subidos
 // (tipo Disney) y unas fichas de la app (unicornio, gatito…). Cualquier jugador puede ser «la tablet» (🤖).
 import { el, boton, esperar, animar } from '../dom.js';
-import { dibujarAvatar } from '../../core/avatar.js';
+import { dibujarAvatar } from '../yo.js';
 import { clavesFamilia, clavesFavoritos, urlImagen, nombreImagen } from '../../core/imagenes.js';
 import { rellenar } from '../../core/frases.js';
 import { leer, escribir } from '../../core/db.js';
@@ -44,7 +44,7 @@ export function fichasDisponibles(avatar) {
 
 /** Dibujo de una ficha (para el marcador, el tablero, la pantalla de elegir…). */
 export function dibujoFicha(ficha, clase = '') {
-  const nodo = ficha.tipo === 'avatar' ? el('span.ficha-dibujo', { html: dibujarAvatar(ficha.avatar) })
+  const nodo = ficha.tipo === 'avatar' ? el('span.ficha-dibujo', { html: dibujarAvatar(ficha.avatar, { recorte: 'cabeza' }) })
     : ficha.tipo === 'imagen' ? el('span.ficha-dibujo', el('img', { src: ficha.url, alt: '', draggable: 'false' }))
       : el('span.ficha-dibujo.ficha-emoji', ficha.emoji);
   if (clase) nodo.classList.add(...clase.split(' '));

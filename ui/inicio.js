@@ -11,8 +11,7 @@
 import { el, boton, esperar, svg, animar, esClaro } from './dom.js';
 import { crearVisual } from './visual.js';
 import { hayEfectos } from './efectos.js';
-import { dibujarAvatar } from '../core/avatar.js';
-import { dibujarYo } from './yo.js';
+import { dibujarAvatar } from './yo.js';
 import { estrellas, avatarGuardado } from '../core/tienda.js';
 import { coleccion } from '../core/coleccion.js';
 import { crearMascota, alegrar, estadoMascota } from './mascota.js';
@@ -132,7 +131,7 @@ export async function pantallaInicio(raiz, {
     b.dataset.dominado = r.porcentaje; // lo usa la prueba automática
     if (i === sugerida) {
       b.classList.add('sugerida');
-      b.append(el('span.pin-avatar', { 'aria-hidden': 'true', html: dibujarYo('pie', 'cabeza') || dibujarAvatar(avatar) }));
+      b.append(el('span.pin-avatar', { 'aria-hidden': 'true', html: dibujarAvatar(avatar, { recorte: 'cabeza' }) }));
     }
     lugares.push(b);
   });
@@ -205,7 +204,7 @@ export async function pantallaInicio(raiz, {
 
   raiz.replaceChildren(el('div.pantalla.inicio',
     el('header.barra',
-      boton(el('span.avatar-mini', { html: dibujarYo('pie', 'cabeza') || dibujarAvatar(avatar) }), abrirAvatar, { clase: 'redondo avatar-boton', etiqueta: 'Mi avatar' }),
+      boton(el('span.avatar-mini', { html: dibujarAvatar(avatar, { recorte: 'cabeza' }) }), abrirAvatar, { clase: 'redondo avatar-boton', etiqueta: 'Mi avatar' }),
       el('div.centro-barra', rincon, el('span.contador-estrellas', {}, '⭐ ', el('b', {}, String(n)))),
       el('div.derecha', album, boton(['👪', copiaPendiente ? el('span.punto-aviso', { 'aria-hidden': 'true' }) : null], abrirFamilia, { clase: 'redondo discreto', etiqueta: 'Familia (adultos)' }))),
     mapa));

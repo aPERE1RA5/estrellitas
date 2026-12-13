@@ -11,7 +11,7 @@ import { urlImagen, nombreImagen, PREFIJO_CANCION } from './imagenes.js';
 
 /** Zonas con música: qué pantallas (clases de `.pantalla`) cuentan como cada una. */
 export const ZONAS = {
-  inicio: { nombre: 'Pantalla de inicio (y crear su personaje)', pantallas: ['bienvenida', 'crear-avatar'] },
+  inicio: { nombre: 'Pantalla de inicio (y primer saludo)', pantallas: ['bienvenida', 'saludo'] },
   mapa: { nombre: 'Mapa', pantallas: ['inicio'] },
   taller: { nombre: 'Taller (pintar, colorear, construir)', pantallas: ['taller', 'pintar', 'colorear-libre', 'construir-libre', 'colorear-personaje'] },
   mesa: { nombre: 'Jugamos en familia', pantallas: ['en-familia'] },

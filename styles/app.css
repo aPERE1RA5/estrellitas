@@ -455,6 +455,14 @@ html, body {
    infinita dentro del dibujo obligaba a repintarlo en cada fotograma (89 % del procesador de la tablet con el mapa quieto, frente a un 3 %).
    Dentro del dibujo, solo animaciones que acaban (parpadeo: una clase que pone ui/mascota.js un instante; saludo: 3 veces). */
 .mascota svg { width: 100%; height: 100%; overflow: visible; }
+/* Con las imágenes de la familia: la caja HTML flota igual; saltar y saludar se hacen con la imagen entera (transform-free: translate/rotate). */
+.mascota .m-img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; transform-origin: 50% 86%; }
+.mascota.feliz .m-img, .mascota.celebra .m-img { animation: m-salta-img 0.7s ease-in-out 2; }
+.mascota.saluda .m-img { animation: m-saluda-img 0.9s ease-in-out 3; }
+.mascota.pensando .m-img { animation: m-piensa-img 1.4s ease-in-out; }
+@keyframes m-salta-img { 0%, 100% { translate: 0 0; scale: 1; } 50% { translate: 0 -12%; scale: 1.04; } }
+@keyframes m-saluda-img { 0%, 100% { rotate: 0deg; } 50% { rotate: -6deg; } }
+@keyframes m-piensa-img { 0%, 100% { rotate: 0deg; } 50% { rotate: 5deg; } }
 .m-cuerpo { transform-origin: 100px 172px; }
 .m-ojos { transform-box: fill-box; transform-origin: center; }
 .mascota.parpadea .m-ojos { animation: m-parpadeo 0.25s ease-in-out; }
@@ -897,3 +905,5 @@ html, body {
 
 /* El ambiente (nieve, hojas…) solo cae en el mapa: sobre juegos y lecciones distrae y gasta batería. */
 body:not(:has(.pantalla.inicio)) #ambiente { display: none; }
+
+.estrella-duerme { width: clamp(90px, 16vmin, 170px); height: auto; margin-top: 8px; pointer-events: none; }

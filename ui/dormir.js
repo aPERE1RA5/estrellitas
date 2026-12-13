@@ -5,6 +5,7 @@ import { el, boton } from './dom.js';
 import { dibujarAvatar } from './yo.js';
 import { decir } from '../core/audio.js';
 import { sonar } from '../core/sonidos.js';
+import { urlYo } from '../core/imagenes.js';
 
 export function pantallaDormir(raiz, { comun, avatar, abrirFamilia }) {
   const cielo = el('div.cielo', { 'aria-hidden': 'true' },
@@ -18,7 +19,9 @@ export function pantallaDormir(raiz, { comun, avatar, abrirFamilia }) {
     el('main.dormir-cuerpo',
       el('div.luna', { 'aria-hidden': 'true' }, '🌙'),
       el('div.avatar-grande.dormido', { html: dibujarAvatar(avatar, { pose: 'duerme', acompanantes: false }) }),
-      el('div.zzz', { 'aria-hidden': 'true' }, 'z z z'))));
+      urlYo('estrella-duerme')
+        ? el('img.estrella-duerme', { src: urlYo('estrella-duerme'), alt: '', draggable: 'false' }) // Estrellita durmiendo (imagen de la familia)
+        : el('div.zzz', { 'aria-hidden': 'true' }, 'z z z'))));
   sonar('fin');
   decir(comun.dormir);
 }

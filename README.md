@@ -291,6 +291,7 @@ La lógica de los juegos (tableros, turnos y cómo juega la tablet) está en `co
 
 En Familia → **Mis imágenes** cada apartado dice **para qué se usa** lo que subes (todo se queda solo en la tablet):
 
+- **⭐ Estrellita (la mascota)**: `estrella-idle`, `estrella-saluda`, `estrella-feliz`, `estrella-pensando`, `estrella-duerme`, `estrella-celebra` y `estrella-<tema>` (colegio, otono, halloween, navidad, invierno, carnaval, primavera, verano). Sustituyen al dibujo de la app.
 - **🗓️ Ella de temporada**: `tema-colegio.png`, `tema-otono`, `tema-halloween`, `tema-navidad`, `tema-invierno`, `tema-carnaval`, `tema-primavera`, `tema-verano` (ella andando con la mochila vestida de la época): portada y mapa durante esa temporada. Se suben con «🧒 Añadir varias imágenes».
 - **👪 Álbum «Mi familia»**: las fotos de 👪 Fotos de la familia se ven en grande (con su nombre dicho en voz) en una página del álbum. «📷 Añadir varias imágenes» manda a ese apartado los archivos llamados `familia-1.png`, `familia-2.png`…
 - **🧒 Mi personaje (ella)**: su ilustración (hecha por la familia, p. ej. con Gemini), una imagen por hueco fijo (`yo/<nombre>`). Se sube **todo de golpe** con

@@ -16,12 +16,12 @@ Léela entera antes de cambiar nada. Está pensada para que cualquier sesión de
 - **Último trabajo**: PR #22 «Más fluida»: mapa y juegos de 89 %/33 % a 2 % de procesador (animaciones fuera de los SVG), precarga de asignaturas,
   service worker más ligero y arreglo de las versiones mezcladas al actualizar con la app abierta (ver «Rendimiento en la tablet»). Antes: voz natural,
   minilecciones «Aprende», trofeos, música, Familia en pestañas. Comprobar si el PR #22 ya está fusionado antes de empezar.
-- **Pendiente de aprobar (revisión crítica del PR #22; pregúntalo)**: pausar las animaciones del mapa cuando no se ve (al abrir un juego);
-  abrir el álbum con lo primero visible y cargar el resto después (hoy ~770 ms a CPU ×6); separar de `app.css` los estilos del mapa y de los temas;
-  **medir en la tablet real** (Chrome en el PC → `chrome://inspect`, pestaña Rendimiento). Medir en el entorno: `tools/medir/` (README dentro).
-- **Recomendaciones de la última revisión (sin aprobar aún; pregúntalas)**: separar de `app.css` los estilos del mapa vivo y de los temas
-  de temporada; en Familia, cuánto falta para el siguiente trofeo («Letras: nivel 2 de 3»); igualar el tamaño de los iconos de texto (AEI, 123)
-  y de dibujo en baldas y botones; que la familia pruebe en la tablet la duración de la celebración del trofeo con la voz real.
+- **Hecho tras la revisión del PR del avatar**: miniaturas de 256 px (`yo/mini/<id>`, `urlYoMini`, `asegurarMiniaturas`: la tienda decodifica 4× menos; no van a la copia de seguridad, se rehacen solas);
+  el ambiente de la temporada (`#ambiente`) solo cae en el mapa (`body:not(:has(.pantalla.inicio))`); `app.css` 66 → 57 KB (globos, palabras, clasificar, unir y laberinto → `juegos.css`; página del álbum y trofeos → `album.css`,
+  que carga `irAlbum`); guía para medir en la tablet real en `tools/medir/README.md` (no se puede hacer desde el entorno: lo hace la familia o un adulto con el cable).
+- **Pendiente de aprobar (pregúntalo)**: en Familia, cuánto falta para el siguiente trofeo («Letras: nivel 2 de 3»); igualar el tamaño de los iconos de texto (AEI, 123)
+  y de dibujo en baldas y botones; abrir el álbum con lo primero visible y cargar el resto después (hoy ~770 ms a CPU ×6); que la familia pruebe en la tablet la duración
+  de la celebración del trofeo con la voz real; voz natural de `saludoAvatar`/`saludoTienda`.
 - **Hecho después (rama `ccr-0b057593-cub3bf`)**: minilecciones de números y cálculo, y luego de vocales, letras, sílabas, palabras, formas, colores y
   lógica; franja «Aprende» y lecciones vistas en Familia; texto oscuro (`.baldosa.claro`) sobre los colores claros de asignatura. **Voz natural hecha**: `audio/` con las 2.271 frases (Piper, `es_ES-sharvard-medium`, hablante 1; CC BY 3.0 en `LICENCIAS.md`); tras cambiar frases, regenerar las nuevas (README, Pendiente, y `docs/VOCES-PIPER.md`).
 - **Revisión de diseño (rama `ccr-0b057593-cub3bf`, skill frontend-design)**: tipo de letra propio Nunito (`styles/fuentes/`, OFL, en `LICENCIAS.md`; `--fuente`), franja «Aprende» plana y en una sola fila,
@@ -35,7 +35,7 @@ Léela entera antes de cambiar nada. Está pensada para que cualquier sesión de
   idea para el «escenario completo» del mapa.
 - **Medidas de referencia**: arranque hasta el mapa = 228 KB de JS en 35 archivos (los juegos se cargan al abrir su asignatura), el contenido en un solo
   `content/todo.json` (59 KB) y la lista de grabaciones `audio/lista.txt` (28 KB); instalación = 2 MB (la voz, 25 MB, llega después);
-  `styles/app.css` 58 KB (juegos.css 28 KB, adultos.css 4 KB y mesa.css 24 KB van aparte). `npm run todo` tarda unos 7 min: 47 pruebas de lógica, ~82 pasos en navegador y la prueba de actualización.
+  `styles/app.css` 57 KB (juegos.css 36 KB, album.css 2 KB, adultos.css 4 KB y mesa.css 24 KB van aparte). `npm run todo` tarda unos 7 min: 47 pruebas de lógica, ~82 pasos en navegador y la prueba de actualización.
 - **Trampas conocidas**:
   - Los emojis del texto se cambian por `<img>`: en las pruebas no busques por emoji (`textContent` no lo tiene); usa texto, `aria-label` o `data-*`.
   - Un clic con `{ force: true }` en la prueba puede esconder fallos reales (pasó en la carrera de laberintos): usa clics reales.
@@ -160,7 +160,7 @@ npm run todo     # comprobar contenido + pruebas + prueba en navegador real
 - Actualiza el README (formato del contenido y lista **Pendiente**).
 - Commits pequeños y claros, en español.
 - **Rendimiento**: lo que se use poco y pese (pantallas de adultos, juegos de mesa) va con `import()` bajo demanda (`cargar` en `app.js`: taller, mesa, familia, imágenes, álbum, avatar, saludo y dormir; y **cada juego** con `CARGADORES` en `games/indice.js`: `juegosDe()` solo ve los ya cargados, así que antes `await cargarJuegosDe([asignatura])`); los archivos nuevos grandes
-  (ilustraciones) van en `DIFERIDOS` del service worker, no en la instalación. Los estilos de una pantalla pesada y poco usada se cargan con ella: `cargarEstilos('<nombre>')` de `ui/estilos.js` (`juegos.css`: juegos de asignaturas y taller; `adultos.css`: Familia y Mis imágenes; `mesa.css`). Lo que es de un juego va en `juegos.css`, no en `app.css`. Las animaciones por JS/CSS deben probarse con `prefers-reduced-motion` (la regla global
+  (ilustraciones) van en `DIFERIDOS` del service worker, no en la instalación. Los estilos de una pantalla pesada y poco usada se cargan con ella: `cargarEstilos('<nombre>')` de `ui/estilos.js` (`juegos.css`: juegos de asignaturas y taller; `adultos.css`: Familia y Mis imágenes; `album.css`: el álbum; `mesa.css`). Lo que es de un juego va en `juegos.css`, no en `app.css`. Las animaciones por JS/CSS deben probarse con `prefers-reduced-motion` (la regla global
   pone `transition-duration: 0.01ms`, que retrasa un fotograma los cambios de `transform`: usa `transition: none` si el cambio debe ser inmediato).
 - **Revisión crítica de toda la app (obligatoria tras cada implementación)**: cuando termines un cambio, antes de dar el resumen, analiza la app
   en su conjunto (no solo lo que tocaste), **critica sus puntos débiles con franqueza** y **recomienda mejoras concretas** en: eficiencia y

@@ -64,6 +64,49 @@ export async function asegurarYo(ids) {
   for (const r of filas) if (r?.blob && !urls.has(r.clave)) ponerUrl(r.clave, r.blob);
   for (const id of faltan) yoVistas.add(id);
 }
+
+// Miniaturas (256 px) de las imágenes de «Mi personaje» para las rejillas de la tienda: decodificar 12 de 512 px costaba ~90 ms (CPU ×6).
+// Se crean la primera vez que se ven y se guardan en la base (yo/mini/…; no entran en la copia de seguridad: se rehacen solas).
+const PREFIJO_MINI = PREFIJO_YO + 'mini/';
+const miniVistas = new Set();
+export const urlYoMini = (id) => urls.get(PREFIJO_MINI + id) || null;
+async function hacerMiniatura(blob) {
+  const grande = await createImageBitmap(blob);
+  const ancho = Math.min(256, grande.width);
+  const lienzo = document.createElement('canvas');
+  lienzo.width = ancho;
+  lienzo.height = Math.round((grande.height * ancho) / grande.width);
+  lienzo.getContext('2d').drawImage(grande, 0, 0, lienzo.width, lienzo.height);
+  grande.close?.();
+  return new Promise((ok) => lienzo.toBlob(ok, 'image/webp', 0.85));
+}
+/** Deja listas en memoria las miniaturas de esas imágenes (creándolas si faltan). Si algo falla, se usa la imagen grande. */
+export async function asegurarMiniaturas(ids) {
+  const faltan = [...new Set(ids)].filter((id) => !miniVistas.has(id));
+  if (!faltan.length) return;
+  for (const id of faltan) miniVistas.add(id);
+  const filas = await bd.leerVarios('imagenes', faltan.map((id) => PREFIJO_MINI + id));
+  const sin = [];
+  filas.forEach((r, i) => { if (r?.blob) ponerUrl(PREFIJO_MINI + faltan[i], r.blob); else sin.push(faltan[i]); });
+  if (!sin.length) return;
+  await asegurarYo(sin);
+  for (const id of sin) {
+    const grande = await bd.leer('imagenes', PREFIJO_YO + id).catch(() => null);
+    if (!grande?.blob) continue;
+    try {
+      const mini = await hacerMiniatura(grande.blob);
+      if (!mini) continue;
+      await bd.escribir('imagenes', { clave: PREFIJO_MINI + id, blob: mini, fecha: grande.fecha });
+      ponerUrl(PREFIJO_MINI + id, mini);
+    } catch { /* se usará la grande */ }
+  }
+}
+async function olvidarMini(id) {
+  miniVistas.delete(id);
+  if (urls.has(PREFIJO_MINI + id)) { URL.revokeObjectURL(urls.get(PREFIJO_MINI + id)); urls.delete(PREFIJO_MINI + id); }
+  await bd.borrar('imagenes', PREFIJO_MINI + id).catch(() => {});
+}
+
 /** Todas las de «Mi personaje» (para Mis imágenes, que las enseña todas). */
 export const cargarTodoYo = () => asegurarYo(POSES_YO.map((p) => p.id));
 
@@ -203,7 +246,11 @@ export async function nuevaFotoFamilia(blob) {
 export async function guardarImagen(clave, blob) {
   await bd.escribir('imagenes', { clave, blob, fecha: new Date().toISOString() });
   ponerUrl(clave, blob);
-  if (clave.startsWith(PREFIJO_YO)) yoVistas.add(clave.slice(PREFIJO_YO.length));
+  if (clave.startsWith(PREFIJO_YO) && !clave.startsWith(PREFIJO_MINI)) {
+    const id = clave.slice(PREFIJO_YO.length);
+    yoVistas.add(id);
+    await olvidarMini(id); // la miniatura se rehace con la imagen nueva
+  }
 }
 
 /** Canciones propias (claves cancion/…), en el orden en que se subieron. */
@@ -226,6 +273,7 @@ export async function borrarImagen(clave) {
   await bd.borrar('imagenes', clave);
   if (urls.has(clave)) URL.revokeObjectURL(urls.get(clave));
   urls.delete(clave);
+  if (clave.startsWith(PREFIJO_YO)) await olvidarMini(clave.slice(PREFIJO_YO.length));
   if (nombres[clave]) await ponerNombre(clave, '');
 }
 
@@ -266,7 +314,7 @@ function base64ABlob(datos, tipo) {
 export async function exportarImagenes() {
   const lista = [];
   for (const r of await bd.todos('imagenes')) {
-    if (r.blob) lista.push({ clave: r.clave, tipo: r.blob.type, fecha: r.fecha, datos: await blobABase64(r.blob) });
+    if (r.blob && !r.clave.startsWith(PREFIJO_MINI)) lista.push({ clave: r.clave, tipo: r.blob.type, fecha: r.fecha, datos: await blobABase64(r.blob) });
   }
   return lista;
 }
@@ -277,9 +325,10 @@ export async function importarImagenes(lista) {
   for (const u of urls.values()) URL.revokeObjectURL(u);
   urls.clear();
   yoVistas.clear();
+  miniVistas.clear();
   let n = 0;
   for (const im of lista || []) {
-    if (!im?.clave || !im.datos) continue;
+    if (!im?.clave || !im.datos || im.clave.startsWith(PREFIJO_MINI)) continue;
     await guardarImagen(im.clave, base64ABlob(im.datos, im.tipo || 'image/jpeg'));
     n++;
   }

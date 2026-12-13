@@ -184,7 +184,8 @@ async function irAlbum(pagina) {
   callar();
   aplicarFondo('base');
   sonar('toque');
-  (await cargar.album()).pantallaAlbum(raiz, { comun, volver: irInicio, pagina, asignaturas: jugables });
+  const [album] = await Promise.all([cargar.album(), cargarEstilos('album')]);
+  album.pantallaAlbum(raiz, { comun, volver: irInicio, pagina, asignaturas: jugables });
 }
 
 // Pantallas poco usadas (y pesadas): se descargan y se leen solo cuando se abren, para que el mapa arranque antes.

@@ -1,7 +1,7 @@
 // Ella: su ilustración (imágenes que sube la familia desde la tablet, apartado yo/…; nunca en el repositorio).
 // `dibujarAvatar(config, { pose, recorte, acompanantes })` devuelve siempre algo que dibujar (texto HTML):
 // su look con la mascota a un lado y el compañero que flota; si falta la imagen del look, un dibujo sencillo de reserva.
-import { urlYo } from '../core/imagenes.js';
+import { urlYo, urlYoMini } from '../core/imagenes.js';
 import { AVATAR_INICIAL, opcionDe } from '../core/avatar.js';
 
 // Las imágenes se guardan en un cuadrado de 512×512 con la figura entera y centrada.
@@ -71,3 +71,10 @@ export function dibujarAvatar(config = AVATAR_INICIAL, { pose = 'pie', recorte =
 /** Solo la mascota o el compañero (para las miniaturas de la tienda): su imagen, o null. */
 export const imagenDeCapa = (capa, id) => (capa === 'look' ? urlDeLook(opcionDe('look', id)) : urlDe(capa, id));
 
+
+/** Imagen pequeña (miniatura de 256 px) de una opción de la tienda; si aún no existe, la grande. */
+export function miniaturaDeCapa(capa, id) {
+  const o = opcionDe(capa, id);
+  const archivo = capa === 'look' ? (o.valor === 'base' ? 'pie' : o.pie) : o.archivo;
+  return (archivo && urlYoMini(archivo)) || imagenDeCapa(capa, id);
+}

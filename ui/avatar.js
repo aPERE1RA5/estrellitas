@@ -1,12 +1,12 @@
 // Pantalla del avatar y la tienda: probar elementos y desbloquearlos con estrellas.
 import { el, boton, animar } from './dom.js';
 import { CATALOGO, CAPAS, opcionDe, imagenesDeOpcion, imagenesDelAvatarPuesto } from '../core/avatar.js';
-import { asegurarYo } from '../core/imagenes.js';
+import { asegurarYo, asegurarMiniaturas } from '../core/imagenes.js';
 import { estrellas, desbloqueados, comprar, avatarGuardado, guardarAvatar } from '../core/tienda.js';
 import { sonar } from '../core/sonidos.js';
 import { decir } from '../core/audio.js';
 import { confeti } from './efectos.js';
-import { dibujarAvatar, imagenDeCapa } from './yo.js';
+import { dibujarAvatar, miniaturaDeCapa } from './yo.js';
 
 /** preseleccion: { capa, id } para llegar con un elemento ya puesto (p. ej. el premio al terminar). */
 export async function pantallaAvatar(raiz, { comun, volver, preseleccion }) {
@@ -26,7 +26,9 @@ export async function pantallaAvatar(raiz, { comun, volver, preseleccion }) {
 
   // Las imágenes de lo que se enseña se leen de la base justo antes (solo las de la pestaña abierta y lo que lleva puesto).
   async function mostrar() {
-    await asegurarYo([...CATALOGO[capa].opciones.flatMap((o) => imagenesDeOpcion(capa, o.id)), ...imagenesDelAvatarPuesto(prueba)]);
+    // Rejilla: solo miniaturas (256 px); la imagen grande, la de lo que lleva puesto o está probando.
+    await asegurarYo(imagenesDelAvatarPuesto(prueba));
+    await asegurarMiniaturas(CATALOGO[capa].opciones.map((o) => imagenesDeOpcion(capa, o.id)[0]).filter(Boolean));
     pintar();
   }
 
@@ -41,7 +43,7 @@ export async function pantallaAvatar(raiz, { comun, volver, preseleccion }) {
     rejilla.classList.toggle('rejilla-looks', capa === 'look');
     rejilla.replaceChildren(...CATALOGO[capa].opciones.map((op) => {
       const bloqueado = !tengo.has(op.id);
-      const imagen = imagenDeCapa(capa, op.id);
+      const imagen = miniaturaDeCapa(capa, op.id);
       const miniatura = imagen ? `<img src="${imagen}" alt="" draggable="false" decoding="async" loading="lazy">` : `<span class="icono-opcion">${op.icono}</span>`;
       const b = boton(el('span.avatar-mini', { html: miniatura }), () => elegirOpcion(op), {
         etiqueta: op.nombre,

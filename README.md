@@ -186,8 +186,8 @@ celebración de un trofeo».
 
 ## Estilos divididos (rendimiento)
 
-`styles/app.css` (58 KB, con los trofeos) es lo único que se carga al abrir la app. Los estilos de los juegos de las asignaturas y del taller
-(`styles/juegos.css`, 28 KB), de Familia y Mis imágenes (`styles/adultos.css`) y de Jugamos en familia (`styles/mesa.css`) se cargan con
+`styles/app.css` (57 KB) es lo único que se carga al abrir la app. Los estilos de los juegos de las asignaturas y del taller
+(`styles/juegos.css`, 36 KB), del álbum (`styles/album.css`), de Familia y Mis imágenes (`styles/adultos.css`) y de Jugamos en familia (`styles/mesa.css`) se cargan con
 `cargarEstilos('<nombre>')` de `ui/estilos.js` al abrir su pantalla (una vez; la pantalla espera a que estén). Si un estilo nuevo es solo de
 un juego, va en `juegos.css`; si es de una pantalla de adultos, en `adultos.css`; lo del mapa, la sesión y lo común, en `app.css`.
 
@@ -444,7 +444,7 @@ ui/                       Pantallas: inicio (mapa), sesión, álbum, taller, ava
   ilustraciones.js, mascota.js                     Dibujos en lugar de emojis (y fotos) y Estrellita
   recortar.js             Recortador táctil y «aclarar papel»
   lapiz.js, arrastrar.js  Dedo o S Pen (se ignora la palma) y arrastre común de los juegos
-styles/app.css            Estilos del arranque (juegos.css, adultos.css y mesa.css se cargan con su pantalla: ui/estilos.js)
+styles/app.css            Estilos del arranque (juegos.css, album.css, adultos.css y mesa.css se cargan con su pantalla: ui/estilos.js)
 icons/                    Iconos de la app (icono.svg es el original)
 audio/                    Grabaciones con tu voz (ver docs/GRABAR-AUDIO.md)
 tools/                    Herramientas para el ordenador (no se publican)

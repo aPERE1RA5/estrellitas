@@ -17,8 +17,8 @@ const ctx = await nav.newContext({ viewport: { width: 1333, height: 800 } });
 const p = await ctx.newPage();
 await p.goto(`http://127.0.0.1:${srv.address().port}/?sw`);
 await p.click('.empezar');
-await p.waitForSelector('.crear-avatar, .baldosa');
-if (await p.$('.crear-avatar')) await p.click('[aria-label="Listo"]');
+await p.waitForSelector('.saludo-seguir, .baldosa');
+if (await p.$('.saludo-seguir')) { await p.click('.saludo-seguir', { force: true }); await p.waitForSelector('.saludo-tienda'); await p.click('.saludo-seguir:not(.oculto)', { force: true }); } // primer saludo
 await p.waitForSelector('[aria-label="Taller de pintar y construir"]');
 await p.waitForTimeout(3000);
 await p.click('[aria-label="Taller de pintar y construir"]', { force: true });

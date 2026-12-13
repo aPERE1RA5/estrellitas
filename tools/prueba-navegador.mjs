@@ -939,6 +939,8 @@ await paso('fábrica de sílabas: una vocal equivocada no se queda, y arrastrand
 
 await paso('globos: un globo equivocado se menea, los tres pedidos revientan y se completa', async () => {
   await abrirJuego('Letras', 'globos');
+  // El ambiente de la temporada (nieve, hojas…) no cae sobre un juego: solo en el mapa.
+  comprobar(await p.evaluate(() => { const a = document.querySelector('#ambiente'); return !a || getComputedStyle(a).display === 'none'; }), 'el ambiente sigue cayendo sobre un juego');
   let fallado = false;
   for (;;) {
     await p.waitForFunction(() => document.querySelector('.fin') || document.querySelectorAll('.globo[data-objetivo]:not(.reventado)').length === 3,
@@ -1974,6 +1976,12 @@ await paso('tienda: con sus imágenes subidas, compra un look, una mascota y un 
   await p.click('[aria-label="Mi avatar"]');
   await p.waitForSelector('.rejilla-tienda .elemento');
   await p.waitForSelector('.elemento[aria-label="Hada"] img');
+  // La rejilla usa miniaturas: se crean la primera vez que se ve la pestaña y se guardan (yo/mini/…).
+  await p.waitForFunction(() => new Promise((ok) => {
+    const r = indexedDB.open('estrellitas'); // base real
+    r.onsuccess = () => { try { const q = r.result.transaction('imagenes').objectStore('imagenes').get('yo/mini/look-hada-pie'); q.onsuccess = () => ok(!!q.result?.blob); q.onerror = () => ok(false); } catch { ok(false); } };
+    r.onerror = () => ok(false);
+  }), null, { timeout: 8000 }).catch(() => { throw new Error('no se creó la miniatura yo/mini/look-hada-pie'); });
   await p.click('[aria-label="Inicio"]');
   await p.waitForSelector('.mapa');
   await p.click('[aria-label="Mi avatar"]');

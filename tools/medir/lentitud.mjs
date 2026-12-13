@@ -25,8 +25,8 @@ p.on('console', (m) => { if (m.text().startsWith('T ')) console.log('    ', m.te
 // 1) Primera vez (sin limitar): instalar, crear personaje y dejar que se guarde toda la voz.
 await p.goto(URL_APP);
 await p.click('.empezar');
-await p.waitForSelector('.crear-avatar, .baldosa');
-if (await p.$('.crear-avatar')) await p.click('[aria-label="Listo"]');
+await p.waitForSelector('.saludo-seguir, .baldosa');
+if (await p.$('.saludo-seguir')) { await p.click('.saludo-seguir', { force: true }); await p.waitForSelector('.saludo-tienda'); await p.click('.saludo-seguir:not(.oculto)', { force: true }); } // primer saludo
 await p.waitForSelector('.baldosa');
 for (let i = 0; i < 240; i++) {
   const n = await p.evaluate(async () => ((await caches.keys()).includes('estrellitas-voz-1') ? (await (await caches.open('estrellitas-voz-1')).keys()).length : 0));

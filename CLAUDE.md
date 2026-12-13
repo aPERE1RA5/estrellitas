@@ -362,6 +362,8 @@ Primer contacto: `ui/saludo.js` (saluda + explica la tienda con iconos y voz; `e
 Las imágenes se recortaron de las hojas con un script que quita el papel por relleno desde el borde; para trajes blancos (cocinera, conejita…) no se quitan los huecos encerrados, y los huecos que sí
 deben ser transparentes (entre las piernas, diadema de gato) se quitan aparte: **al recortar, comprueba huecos entre piernas, brazos y accesorios**.
 
+**Ella de temporada**: `tema-<id>` (uno por tema de `core/temporadas.js`: colegio, otono, halloween, navidad, invierno, carnaval, primavera, verano; ella andando con la mochila vestida de la época; grupo `temporada` de Mis imágenes). Salen en la portada (`poseDeTemporada()` en `ui/temas.js`, antes que `mochila`) y en el mapa como «visita» junto a Estrellita si la familia no ha subido otra (`visitaDelMapa`). Se cargan con el arranque (`asegurarTemaYo`). Estrellita sigue con su accesorio de temporada.
+
 **Carga perezosa**: `cargarImagenes()` lee todo salvo `yo/` (`bd.todosSin`) y solo el avatar puesto (`asegurarYo(imagenesDelAvatarPuesto(...))`); el resto de `yo/` se lee bajo demanda
 (`leerVarios`). `dibujarAvatar` es síncrono: **antes de dibujar algo que quizá no esté cargado (tienda, vista previa de premio, Mis imágenes = `cargarTodoYo()`) haz `await asegurarYo(ids)`**.
 Álbum «Mi familia»: `familia/…` con su nombre (`nombreImagen`); en «📷 Añadir varias imágenes», archivos `familia-1.png`… van directos a esa colección.

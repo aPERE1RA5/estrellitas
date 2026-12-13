@@ -219,6 +219,7 @@ export function pantallaImagenes(raiz, { asignaturas, volver }) {
   // «Mi personaje»: su ilustración (poses, looks, mascotas y compañeros), una imagen por hueco. El nombre del archivo dice cuál es.
   const GRUPOS_YO = [
     ['poses', '🧍 Poses de su look de siempre'],
+    ['temporada', '🗓️ Ella de temporada (andando con la mochila)'],
     ['looks', '👗 Looks (de pie y celebrando)'],
     ['mascotas', '🐾 Mascotas'],
     ['companias', '✨ Compañeros que flotan'],

@@ -17,7 +17,7 @@ import { planAsignatura, planRepaso } from './core/planificador.js';
 import { avatarGuardado, saludoHecho, marcarSaludoHecho, proximoPremio } from './core/tienda.js';
 import { dibujarAvatar, tieneImagen } from './ui/yo.js';
 import { imagenesDeOpcion } from './core/avatar.js';
-import { cargarImagenes, asegurarYo, cargarTodoYo, favoritos, clavesFavoritos, urlImagen } from './core/imagenes.js';
+import { cargarImagenes, asegurarYo, asegurarTemaYo, cargarTodoYo, favoritos, clavesFavoritos, urlImagen } from './core/imagenes.js';
 import { juegosDe, cargarJuegosDe, tieneJuegos, INFO_JUEGOS } from './games/indice.js';
 import { pantallaInicio, pantallaElegirJuego } from './ui/inicio.js';
 import { ejecutarSesion, pantallaFin } from './ui/sesion.js';
@@ -26,7 +26,7 @@ import { destello } from './ui/efectos.js';
 import { cargarEstilos } from './ui/estilos.js';
 import { iniciarIlustraciones } from './ui/ilustraciones.js';
 import { aplicarFondo } from './ui/fondos.js';
-import { aplicarTema, visitaDelMapa } from './ui/temas.js';
+import { aplicarTema, visitaDelMapa, poseDeTemporada } from './ui/temas.js';
 import { cargarTiempo, iniciarContador, agotado } from './core/tiempo.js';
 
 const raiz = document.getElementById('app');
@@ -61,9 +61,10 @@ async function arrancar() {
 async function pantallaBienvenida() {
   const mascota = crearMascota({ estado: 'saluda', tam: '100%' });
   // Si la familia ha puesto un personaje de visita para el tema de ahora, aparece junto a Estrellita.
+  await asegurarTemaYo().catch(() => {});
   const visita = visitaDelMapa();
   const avatar = await avatarGuardado();
-  const yoBienvenida = tieneImagen(avatar) ? dibujarAvatar(avatar, { pose: 'mochila', acompanantes: false }) : null; // su ilustración, si la familia la ha subido
+  const yoBienvenida = poseDeTemporada() || (tieneImagen(avatar) ? dibujarAvatar(avatar, { pose: 'mochila', acompanantes: false }) : null); // vestida de la temporada, o su ilustración si la familia la ha subido
   raiz.replaceChildren(el('div.pantalla.bienvenida',
     boton(mascota, async () => {
       desbloquearSonido();
@@ -111,6 +112,7 @@ async function irInicio() {
   if (agotado()) return irDormir();
   const datos = await (inicioPreparado || datosInicio());
   inicioPreparado = null;
+  await asegurarTemaYo().catch(() => {}); // ella vestida de la temporada (si cambió el tema en Familia)
   pantallaInicio(raiz, {
     ...datos,
     abrirAsignatura,

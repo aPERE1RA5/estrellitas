@@ -2377,6 +2377,26 @@ await paso('imágenes propias del tema (lo que cae, decorados, personaje de visi
   await p.waitForSelector('.inicio');
 });
 
+await paso('ella de temporada: la imagen tema-<tema> sale en la portada y junto a Estrellita en el mapa', async () => {
+  await p.evaluate(async () => {
+    const { temaActual } = await import('./core/temporadas.js');
+    const im = await import('./core/imagenes.js');
+    await im.guardarImagen(im.claveYo(`tema-${temaActual()}`), await (await fetch('icons/icono-512.png')).blob());
+  });
+  await p.goto(`${URL_APP}?sw`);
+  await p.waitForSelector('.bienvenida .yo-bienvenida image');
+  await p.click('.empezar');
+  await p.waitForSelector('.inicio .visita-tema .img-tema');
+  await p.evaluate(async () => {
+    const { temaActual } = await import('./core/temporadas.js');
+    const im = await import('./core/imagenes.js');
+    await im.borrarImagen(im.claveYo(`tema-${temaActual()}`));
+  });
+  await p.goto(`${URL_APP}?sw`);
+  await p.click('.empezar');
+  await p.waitForSelector('.inicio');
+});
+
 await paso('ilustraciones y mascota: los emojis se dibujan con imágenes y Estrellita aparece', async () => {
   await p.setViewportSize({ width: 1180, height: 820 });
   await p.reload();

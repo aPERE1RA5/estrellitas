@@ -2377,6 +2377,49 @@ await paso('imágenes propias del tema (lo que cae, decorados, personaje de visi
   await p.waitForSelector('.inicio');
 });
 
+await paso('ella de temporada: la imagen tema-<tema> sale en la portada y junto a Estrellita en el mapa', async () => {
+  await p.evaluate(async () => {
+    const { temaActual } = await import('./core/temporadas.js');
+    const im = await import('./core/imagenes.js');
+    await im.guardarImagen(im.claveYo(`tema-${temaActual()}`), await (await fetch('icons/icono-512.png')).blob());
+  });
+  await p.goto(`${URL_APP}?sw`);
+  await p.waitForSelector('.bienvenida .yo-bienvenida image');
+  await p.click('.empezar');
+  await p.waitForSelector('.inicio .visita-tema .img-tema');
+  await p.evaluate(async () => {
+    const { temaActual } = await import('./core/temporadas.js');
+    const im = await import('./core/imagenes.js');
+    await im.borrarImagen(im.claveYo(`tema-${temaActual()}`));
+  });
+  await p.goto(`${URL_APP}?sw`);
+  await p.click('.empezar');
+  await p.waitForSelector('.inicio');
+});
+
+await paso('Estrellita con imágenes de la familia: se ven en lugar del dibujo, cambian de estado y sin ellas vuelve el dibujo', async () => {
+  await p.evaluate(async () => {
+    const im = await import('./core/imagenes.js');
+    await im.guardarImagen(im.claveYo('estrella-idle'), await (await fetch('icons/icono-512.png')).blob());
+    await im.guardarImagen(im.claveYo('estrella-feliz'), await (await fetch('icons/icono-192.png')).blob());
+  });
+  await p.goto(`${URL_APP}?sw`);
+  await p.waitForSelector('.empezar .mascota.con-imagen .m-img');
+  const antes = await p.getAttribute('.empezar .mascota .m-img', 'src');
+  await p.evaluate(async () => { const m = await import('./ui/mascota.js'); m.alegrar(document.querySelector('.empezar .mascota')); });
+  await p.waitForFunction((a) => document.querySelector('.empezar .mascota .m-img').getAttribute('src') !== a, antes);
+  comprobar(await p.$('.empezar .mascota.feliz'), 'Estrellita no pasó a feliz');
+  await p.evaluate(async () => {
+    const im = await import('./core/imagenes.js');
+    await im.borrarImagen(im.claveYo('estrella-idle'));
+    await im.borrarImagen(im.claveYo('estrella-feliz'));
+  });
+  await p.goto(`${URL_APP}?sw`);
+  await p.waitForSelector('.empezar .mascota svg');
+  await p.click('.empezar');
+  await p.waitForSelector('.inicio');
+});
+
 await paso('ilustraciones y mascota: los emojis se dibujan con imágenes y Estrellita aparece', async () => {
   await p.setViewportSize({ width: 1180, height: 820 });
   await p.reload();

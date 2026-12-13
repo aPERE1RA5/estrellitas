@@ -16,6 +16,7 @@
 import * as bd from './db.js';
 import { idAudio } from './frases.js';
 import { claveEmoji } from './emoji.js';
+import { temaActual, IDS_TEMAS } from './temporadas.js';
 import { imagenesDelAvatar, imagenesDelAvatarPuesto, avatarValido } from './avatar.js';
 
 export const PREFIJO_FAVORITOS = 'favoritos/';
@@ -52,7 +53,7 @@ export async function cargarImagenes() {
   // Lo de «Mi personaje» (yo/…, unos 33 KB cada imagen) se carga bajo demanda: al arrancar solo lo que lleva puesto.
   for (const r of await bd.todosSin('imagenes', PREFIJO_YO)) if (r.blob) ponerUrl(r.clave, r.blob);
   nombres = (await bd.leer('estado', CLAVE_NOMBRES)) || {};
-  await asegurarYo(imagenesDelAvatarPuesto(avatarValido(await bd.leer('estado', 'avatar'))));
+  await asegurarYo([...imagenesDelAvatarPuesto(avatarValido(await bd.leer('estado', 'avatar'))), ...(temaActual() ? ['tema-' + temaActual()] : []), ...imagenesDeEstrellita()]);
 }
 
 const yoVistas = new Set(); // ids de yo/… ya leídos de la base (estén o no subidos)
@@ -107,6 +108,10 @@ async function olvidarMini(id) {
   await bd.borrar('imagenes', PREFIJO_MINI + id).catch(() => {});
 }
 
+/** Deja lista la imagen de ella vestida del tema de temporada de ahora (el tema puede cambiar desde Familia). */
+export const asegurarTemaYo = () => asegurarYo(temaActual() ? ['tema-' + temaActual()] : []);
+/** Lo que Estrellita necesita al arrancar (todo menos `duerme`, que se pide al ir a dormir). */
+export const imagenesDeEstrellita = () => [...ESTADOS_ESTRELLA.filter((e) => e !== 'duerme').map((e) => `estrella-${e}`), ...(temaActual() ? [`estrella-${temaActual()}`] : [])];
 /** Todas las de «Mi personaje» (para Mis imágenes, que las enseña todas). */
 export const cargarTodoYo = () => asegurarYo(POSES_YO.map((p) => p.id));
 
@@ -126,6 +131,11 @@ export async function ponerNombre(clave, nombre) {
  * Su look de siempre («base») usa las poses de abajo; cada look comprado, `look-<id>-pie` y `look-<id>-celebra`;
  * las mascotas, `mascota-<id>`, y los compañeros que flotan, `comp-<id>` (ver core/avatar.js).
  */
+/** Estrellita (la mascota) en el estilo de ella: un estado por imagen, y una por tema de temporada con su accesorio. */
+export const ESTADOS_ESTRELLA = ['idle', 'saluda', 'feliz', 'pensando', 'duerme', 'celebra'];
+const NOMBRE_ESTADO = { idle: 'tranquila', saluda: 'saludando', feliz: 'muy feliz', pensando: 'pensando', duerme: 'durmiendo', celebra: 'celebrando' };
+const ICONO_ESTADO = { idle: '🙂', saluda: '👋', feliz: '😄', pensando: '🤔', duerme: '😴', celebra: '🎉' };
+const ICONO_TEMA = { colegio: '🎒', otono: '🍂', halloween: '🎃', navidad: '🎅', invierno: '⛄', carnaval: '🎭', primavera: '🌸', verano: '☀️' };
 export const POSES_YO = [
   { id: 'pie', grupo: 'poses', icono: '🧍', nombre: 'De pie, sonriendo', uso: 'mapa, barra de los juegos, Mi avatar' },
   { id: 'look-base-celebra', grupo: 'poses', icono: '🙌', nombre: 'Brazos arriba (celebra)', uso: 'final de cada sesión, trofeos' },
@@ -136,6 +146,10 @@ export const POSES_YO = [
   { id: 'canta', grupo: 'poses', icono: '🎤', nombre: 'Cantando', uso: 'reservada' },
   { id: 'lado', grupo: 'poses', icono: '👤', nombre: 'De lado', uso: 'reservada' },
   { id: 'espalda', grupo: 'poses', icono: '🔙', nombre: 'De espaldas', uso: 'reservada' },
+  ...ESTADOS_ESTRELLA.map((e) => ({ id: `estrella-${e}`, grupo: 'estrellita', icono: ICONO_ESTADO[e], nombre: `Estrellita ${NOMBRE_ESTADO[e]}`, uso: 'la mascota: portada, mapa, final de sesión' })),
+  ...IDS_TEMAS.map((t) => ({ id: `estrella-${t}`, grupo: 'estrellita', icono: ICONO_TEMA[t] || '🗓️', nombre: `Estrellita de temporada · ${t}`, uso: 'la mascota con el accesorio de esa época' })),
+  // Ella andando con la mochila vestida de la temporada (una por tema de temporada, ver core/temporadas.js): portada y mapa.
+  ...IDS_TEMAS.map((t) => ({ id: `tema-${t}`, grupo: 'temporada', icono: ICONO_TEMA[t] || '🗓️', nombre: `De temporada · ${t}`, uso: 'portada y mapa durante esa época' })),
   ...imagenesDelAvatar(),
 ];
 export const claveYo = (pose) => PREFIJO_YO + pose;

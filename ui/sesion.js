@@ -175,7 +175,7 @@ export function celebrarTrofeos(trofeos, comun, { abrirAlbum } = {}) {
         el('span.trofeo-asignatura', {}, crearVisual(t.icono || { tipo: 'emoji', valor: '⭐' })));
       capa.replaceChildren(el('div.trofeo-caja',
         trofeo,
-        el('div.mascota-trofeo', crearMascota({ estado: 'feliz', tam: 'clamp(90px, 18vmin, 170px)' })),
+        el('div.mascota-trofeo', crearMascota({ estado: 'celebra', tam: 'clamp(90px, 18vmin, 170px)' })),
         el('div.acciones',
           abrirAlbum ? boton('📖', () => { capa.remove(); cerrado(); abrirAlbum('trofeos'); }, { clase: 'grande', etiqueta: 'Ver mis trofeos' }) : null,
           boton('✅', siguiente, { clase: 'grande verde latiendo', etiqueta: 'Seguir' }))));
@@ -206,7 +206,7 @@ export async function pantallaFin(raiz, { ganadas, avatarSVG, favorito, personaj
       el('div.avatar-grande.baila', { html: avatarSVG }),
       // Si hay dibujos favoritos, uno aparece como premio junto al avatar.
       favorito ? el(`div.favorito-premio.salta${personajeNuevo ? '.nuevo' : ''}`, el('img', { src: favorito, alt: '' })) : null,
-      el('div.mascota-fin', crearMascota({ estado: 'feliz', tam: 'clamp(110px, 22vmin, 220px)' }))),
+      el('div.mascota-fin', crearMascota({ estado: 'celebra', tam: 'clamp(110px, 22vmin, 220px)' }))),
     estrellasGanadas,
     // Pegatinas nuevas para el álbum (por dominar temas o por practicar): al tocarlas se abre el álbum.
     pegatinas.length ? el('div.pegatinas-nuevas',

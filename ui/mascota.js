@@ -8,6 +8,8 @@
 // Todo se apaga con «Animaciones y efectos» (Familia) o «reducir movimiento»: queda quieta pero se ve igual.
 import { el } from './dom.js';
 import { accesorioMascota } from './temas.js';
+import { urlYo } from '../core/imagenes.js';
+import { temaActual } from '../core/temporadas.js';
 
 let cuenta = 0;
 
@@ -67,23 +69,41 @@ function vigilarParpadeo() {
 
 if (typeof document !== 'undefined') vigilarParpadeo(); // al cargar el módulo (se carga al arrancar); en las pruebas de Node no hay página
 
-/** Crea a Estrellita. `tam` = ancho (cualquier medida CSS); `estado`: idle | saluda | feliz | pensando. */
+// Si la familia ha subido las imágenes de Estrellita (Mis imágenes → ⭐ Estrellita), se ven en lugar del dibujo de la app.
+// Con tema de temporada, tranquila y saludando llevan su accesorio (estrella-<tema>). Los estados sin imagen usan la tranquila.
+const CLASE_SVG = { celebra: 'feliz', duerme: 'idle' }; // el dibujo de la app solo conoce idle, saluda, feliz y pensando
+function imagenDe(estado) {
+  const tema = temaActual();
+  if ((estado === 'idle' || estado === 'saluda') && tema && urlYo(`estrella-${tema}`)) return urlYo(`estrella-${tema}`);
+  const por = estado === 'celebra' ? ['celebra', 'feliz'] : [estado];
+  for (const e of [...por, 'idle']) if (urlYo(`estrella-${e}`)) return urlYo(`estrella-${e}`);
+  return null;
+}
+const imgHtml = (url) => `<img class="m-img" src="${url}" alt="" draggable="false" decoding="async">`;
+
+/** Crea a Estrellita. `tam` = ancho (cualquier medida CSS); `estado`: idle | saluda | feliz | pensando | duerme | celebra. */
 export function crearMascota({ estado = 'idle', tam = '160px' } = {}) {
-  const m = el('span.mascota', { role: 'img', 'aria-label': 'Estrellita', html: dibujo(++cuenta) });
+  const url = imagenDe(estado);
+  const m = el('span.mascota', { role: 'img', 'aria-label': 'Estrellita', html: url ? imgHtml(url) : dibujo(++cuenta) });
   m.style.setProperty('--m', tam);
-  m.classList.add(estado);
+  if (url) m.classList.add('con-imagen');
+  m.classList.add(url ? estado : (CLASE_SVG[estado] || estado));
   return m;
 }
 
 /** Cambia su estado (y, si se indica, vuelve a otro pasado un rato). */
 export function estadoMascota(m, estado, { volverA = 'idle', ms = 1500 } = {}) {
-  m.classList.remove('idle', 'saluda', 'feliz', 'pensando');
+  m.classList.remove('idle', 'saluda', 'feliz', 'pensando', 'duerme', 'celebra');
   void m.offsetWidth; // reinicia las animaciones
-  m.classList.add(estado);
+  if (m.classList.contains('con-imagen')) {
+    const url = imagenDe(estado);
+    const img = m.querySelector('.m-img');
+    if (img && url && img.getAttribute('src') !== url) img.src = url;
+    m.classList.add(estado);
+  } else m.classList.add(CLASE_SVG[estado] || estado);
   clearTimeout(m._volver);
   if (estado !== volverA) m._volver = setTimeout(() => estadoMascota(m, volverA), ms);
 }
 
 /** Se pone contenta: salta y le salen brillos. */
 export const alegrar = (m) => estadoMascota(m, 'feliz', { volverA: 'idle', ms: 1500 });
-

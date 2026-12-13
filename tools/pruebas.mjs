@@ -219,6 +219,9 @@ await prueba('el catálogo del avatar: looks, mascotas y compañeros con ids y a
   const puesto = imagenesDelAvatarPuesto({ look: 'look-hada', mascota: 'masc-gato', compania: 'compa-nube' });
   assert.ok(puesto.includes('look-hada-pie') && puesto.includes('mascota-gato') && puesto.includes('comp-nube') && puesto.includes('duerme'));
   assert.ok(!puesto.includes('look-sirena-pie'), 'solo lo puesto');
+  const { IDS_TEMAS } = await import('../core/temporadas.js');
+  assert.ok(IDS_TEMAS.every((t) => poseDeArchivo(`tema-${t}.png`) === `tema-${t}`), 'cada tema de temporada tiene su hueco de «ella de temporada»');
+  assert.ok(['estrella-idle', 'estrella-celebra', ...IDS_TEMAS.map((t) => `estrella-${t}`)].every((id) => poseDeArchivo(`${id}.webp`) === id), 'Estrellita: sus estados y sus temas tienen hueco');
   assert.ok(POSES_YO.every((p) => nombres.includes(p.id)) && base.every((id) => nombres.includes(id)), 'todo id de imagen tiene hueco en Mis imágenes');
 });
 

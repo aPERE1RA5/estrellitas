@@ -6,7 +6,7 @@
 import { ajustes } from '../core/ajustes.js';
 import { temaPara, fijarTema, temaActual, TEMAS } from '../core/temporadas.js';
 import { sprite, hojaForma } from './sprites.js';
-import { urlTema } from '../core/imagenes.js';
+import { urlTema, urlYo } from '../core/imagenes.js';
 
 // Cada tema: colores del cielo y del suelo del mapa (4 franjas), los 6 decorados de las esquinas del mapa,
 // los dibujos del patrón de fondo, el accesorio de Estrellita y lo que cae de ambiente.
@@ -75,7 +75,8 @@ export function decoradosDelMapa() {
 /** Personaje «de visita» del tema actual (imagen propia de la familia), junto a Estrellita en el mapa, o null. */
 export function visitaDelMapa() {
   const id = temaActual();
-  const url = id && urlTema(id, 'visita');
+  // Primero la imagen que la familia haya puesto para el tema; si no, ella misma vestida de la temporada (tema-<id>).
+  const url = id && (urlTema(id, 'visita') || urlYo(`tema-${id}`));
   return url ? { html: imagenHtml(url), x: 87, y: 99, s: 0.65 } : null;
 }
 
@@ -179,3 +180,10 @@ export function aplicarTema(fecha = new Date()) {
 }
 
 export const nombreDelTema = (id) => TEMAS[id]?.nombre || 'Ninguno';
+
+/** Ella andando con la mochila vestida de la temporada de ahora (SVG para la portada), o null si no hay imagen. */
+export function poseDeTemporada() {
+  const id = temaActual();
+  const url = id && urlYo(`tema-${id}`);
+  return url ? `<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ella"><image href="${url}" x="0" y="0" width="512" height="512"/></svg>` : null;
+}

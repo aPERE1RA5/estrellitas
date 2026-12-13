@@ -17,7 +17,7 @@ import { planAsignatura, planRepaso } from './core/planificador.js';
 import { avatarGuardado, saludoHecho, marcarSaludoHecho, proximoPremio } from './core/tienda.js';
 import { dibujarAvatar, tieneImagen } from './ui/yo.js';
 import { imagenesDeOpcion } from './core/avatar.js';
-import { cargarImagenes, asegurarYo, asegurarTemaYo, cargarTodoYo, favoritos, clavesFavoritos, urlImagen } from './core/imagenes.js';
+import { cargarImagenes, asegurarFondos, asegurarYo, asegurarTemaYo, cargarTodoYo, favoritos, clavesFavoritos, urlImagen } from './core/imagenes.js';
 import { juegosDe, cargarJuegosDe, tieneJuegos, INFO_JUEGOS } from './games/indice.js';
 import { pantallaInicio, pantallaElegirJuego } from './ui/inicio.js';
 import { ejecutarSesion, pantallaFin } from './ui/sesion.js';
@@ -257,6 +257,7 @@ async function abrirAsignatura(asignatura) {
   sonar('toque');
   // Sus juegos y lecciones (normalmente ya preparados: ver prepararAsignatura) y su nivel, todo a la vez.
   const [[, lecciones], dificultad] = await Promise.all([prepararAsignatura(asignatura), dificultadDe(asignatura.id)]);
+  await asegurarFondos([asignatura.id]);
   aplicarFondo(asignatura.id); // cada asignatura tiene su fondo (letras, números, formas…)
   const juegos = juegosDe(asignatura);
   // Minilecciones «Aprende» (si la asignatura tiene): la baldosa late mientras haya alguna sin ver.

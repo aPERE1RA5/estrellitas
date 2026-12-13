@@ -368,6 +368,8 @@ deben ser transparentes (entre las piernas, diadema de gato) se quitan aparte: *
 
 **Islas del mapa**: `isla-<id>` (grupo `islas` de Mis imágenes; `IDS_ISLAS` en `core/imagenes.js`: repaso, taller, mesa y cada asignatura) sustituyen al círculo de color y su icono dentro del mismo botón `.lugar` (`isla()` en `ui/inicio.js`; nube, candado, farolillos y halo siguen siendo capas de la app; cerrado/no explorado = filtro). Se cargan en `asegurarTemaYo`. Zip: `fotos-privadas/islas-mapa.zip`.
 
+**Fondos ilustrados**: `fondo-<nombre>` (grupo `fondos`; `IDS_FONDOS`: una por asignatura activa, `repaso`, `fin` y `reino`) sustituyen al degradado y sus dibujitos en `aplicarFondo` (`ui/fondos.js`, `background-size: cover`). Antes de aplicar uno: `await asegurarFondos([nombre])` (`yo/` es perezoso). 1280×853, ~30 KB cada uno. Zip: `fotos-privadas/fondos-asignaturas.zip`.
+
 **Estrellita con imágenes de la familia** (`estrella-idle|saluda|feliz|pensando|duerme|celebra` y `estrella-<tema>` con su accesorio; grupo `estrellita` de Mis imágenes): si están subidas, `crearMascota` (`ui/mascota.js`) dibuja una `<img class="m-img">` en lugar del SVG
 (clase `con-imagen`; los estados sin imagen usan la tranquila; con tema activo, tranquila y saludando llevan `estrella-<tema>`); `celebra` (final de sesión y trofeos) cae en `feliz` y `duerme` sale en «a dormir». Sin imágenes, todo sigue igual con el dibujo. El parpadeo no existe en modo imagen.
 

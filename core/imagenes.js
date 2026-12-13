@@ -110,6 +110,10 @@ async function olvidarMini(id) {
 
 /** Deja lista la imagen de ella vestida del tema de temporada de ahora (el tema puede cambiar desde Familia). */
 export const asegurarTemaYo = () => asegurarYo([...(temaActual() ? ['tema-' + temaActual()] : []), ...IDS_ISLAS.map((i) => `isla-${i}`)]);
+/** Deja listos los fondos ilustrados de esas pantallas (por nombre de fondo: «letras», «fin»…) antes de `aplicarFondo`. */
+export const asegurarFondos = (nombres) => asegurarYo(nombres.map((n) => `fondo-${n}`));
+/** URL del fondo ilustrado de la familia para ese nombre, o null (se ve el degradado con dibujitos de la app). */
+export const urlFondo = (nombre) => urlYo(`fondo-${nombre}`);
 /** Lo que Estrellita necesita al arrancar (todo menos `duerme`, que se pide al ir a dormir). */
 export const imagenesDeEstrellita = () => [...ESTADOS_ESTRELLA.filter((e) => e !== 'duerme').map((e) => `estrella-${e}`), ...(temaActual() ? [`estrella-${temaActual()}`] : [])];
 /** Todas las de «Mi personaje» (para Mis imágenes, que las enseña todas). */
@@ -139,6 +143,9 @@ const ICONO_TEMA = { colegio: '🎒', otono: '🍂', halloween: '🎃', navidad:
 /** Lugares del mapa con isla ilustrada: el nombre del archivo es isla-<id>. */
 export const IDS_ISLAS = ['repaso', 'vocales', 'letras', 'numeros', 'formas-colores', 'trazos', 'palabras', 'silabas-lectura', 'logica',
   'nociones-espaciales', 'calculo', 'taller', 'mesa', 'ingles', 'animales-estaciones', 'cuerpo-emociones'];
+/** Fondos de pantalla ilustrados (13): uno por asignatura, el del repaso, el del final de sesión y el del reino. */
+export const IDS_FONDOS = ['vocales', 'letras', 'numeros', 'formas-colores', 'trazos', 'palabras', 'silabas-lectura', 'logica', 'calculo',
+  'nociones-espaciales', 'repaso', 'fin', 'reino'];
 export const POSES_YO = [
   { id: 'pie', grupo: 'poses', icono: '🧍', nombre: 'De pie, sonriendo', uso: 'mapa, barra de los juegos, Mi avatar' },
   { id: 'look-base-celebra', grupo: 'poses', icono: '🙌', nombre: 'Brazos arriba (celebra)', uso: 'final de cada sesión, trofeos' },
@@ -155,6 +162,7 @@ export const POSES_YO = [
   ...IDS_TEMAS.map((t) => ({ id: `tema-${t}`, grupo: 'temporada', icono: ICONO_TEMA[t] || '🗓️', nombre: `De temporada · ${t}`, uso: 'portada y mapa durante esa época' })),
   // Islas del mapa (medallones circulares): sustituyen al círculo de color y su icono en cada lugar.
   ...IDS_ISLAS.map((id) => ({ id: `isla-${id}`, grupo: 'islas', icono: '🏝️', nombre: `Isla · ${id}`, uso: 'el lugar en el mapa' })),
+  ...IDS_FONDOS.map((id) => ({ id: `fondo-${id}`, grupo: 'fondos', icono: '🖼️', nombre: `Fondo · ${id}`, uso: 'detrás de las preguntas de esa asignatura' })),
   ...imagenesDelAvatar(),
 ];
 export const claveYo = (pose) => PREFIJO_YO + pose;

@@ -2442,6 +2442,30 @@ await paso('islas del mapa con imágenes de la familia: sustituyen al círculo y
   comprobar(!(await p.$('.lugar .isla-img')), 'sin imágenes debe volver el círculo de la app');
 });
 
+await paso('fondo ilustrado de la familia: sustituye al degradado al abrir su asignatura y se quita sin dejar restos', async () => {
+  await p.evaluate(async () => {
+    const im = await import('./core/imagenes.js');
+    await im.guardarImagen(im.claveYo('fondo-vocales'), await (await fetch('icons/icono-512.png')).blob());
+  });
+  await p.goto(`${URL_APP}?sw`);
+  await p.click('.empezar');
+  await p.waitForSelector('.inicio .lugar');
+  await p.click('[aria-label="Vocales"]');
+  await p.waitForSelector('.baldosa.juego, .juegos, .baldosa');
+  await p.waitForFunction(() => document.body.dataset.fondo === 'vocales' && document.body.style.backgroundImage.includes('blob:'));
+  await p.evaluate(async () => {
+    const im = await import('./core/imagenes.js');
+    await im.borrarImagen(im.claveYo('fondo-vocales'));
+  });
+  await p.goto(`${URL_APP}?sw`);
+  await p.click('.empezar');
+  await p.waitForSelector('.inicio .lugar');
+  await p.click('[aria-label="Vocales"]');
+  await p.waitForFunction(() => document.body.dataset.fondo === 'vocales' && !document.body.style.backgroundImage.includes('blob:'));
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.inicio');
+});
+
 await paso('ilustraciones y mascota: los emojis se dibujan con imágenes y Estrellita aparece', async () => {
   await p.setViewportSize({ width: 1180, height: 820 });
   await p.reload();

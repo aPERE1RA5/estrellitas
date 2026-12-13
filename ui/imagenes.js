@@ -229,6 +229,7 @@ export function pantallaImagenes(raiz, { asignaturas, volver }) {
     ['estrellita', '⭐ Estrellita (la mascota, en el estilo de ella)'],
     ['temporada', '🗓️ Ella de temporada (andando con la mochila)'],
     ['islas', '🏝️ Islas del mapa (un medallón por lugar)'],
+    ['fondos', '🖼️ Fondos de las asignaturas'],
     ['looks', '👗 Looks (de pie y celebrando)'],
     ['mascotas', '🐾 Mascotas'],
     ['companias', '✨ Compañeros que flotan'],

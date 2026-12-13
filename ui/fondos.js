@@ -6,6 +6,7 @@
 // Para un tema nuevo: añade su entrada en TEMAS (colores del degradado, tinta y lista de elementos).
 
 import { capaDeFondo, tamanoCapa } from './temas.js';
+import { urlFondo } from '../core/imagenes.js';
 
 const FUENTE = "ui-rounded, 'SF Pro Rounded', Nunito, Quicksand, 'Segoe UI', system-ui, sans-serif";
 const LADO = 360;
@@ -80,12 +81,17 @@ export function aplicarFondo(nombre) {
   const capaTema = capaDeFondo();
   const imagenes = [];
   const tamanos = [];
-  if (capaTema) { imagenes.push(capaTema); tamanos.push(tamanoCapa); }
-  if (t?.degradado) {
+  const propio = t?.degradado ? urlFondo(nombre) : null; // fondo ilustrado de la familia: sustituye al degradado, a sus dibujitos y a la capa de temporada
+  if (capaTema && !propio) { imagenes.push(capaTema); tamanos.push(tamanoCapa); }
+  if (propio) {
+    imagenes.push(`url("${propio}")`);
+    tamanos.push('cover');
+  } else if (t?.degradado) {
     imagenes.push(`url("data:image/svg+xml,${encodeURIComponent(svgDeTema(nombre))}")`, `linear-gradient(180deg, ${t.degradado[0]}, ${t.degradado[1]})`);
     tamanos.push(`${LADO}px ${LADO}px`, '100% 100%');
   }
   estilo.backgroundImage = imagenes.join(', ');
   estilo.backgroundSize = tamanos.join(', ');
+  estilo.backgroundPosition = propio ? 'center' : '';
   document.body.dataset.fondo = t?.degradado ? nombre : 'base';
 }

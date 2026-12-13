@@ -7,6 +7,7 @@ import { rellenar } from '../core/frases.js';
 import { crearMascota } from './mascota.js';
 import { crearVisual } from './visual.js';
 import { aplicarFondo } from './fondos.js';
+import { asegurarFondos } from '../core/imagenes.js';
 import { dibujarAvatar } from './yo.js';
 import { juegosDe, juegoPorId, cargarJuegosDe } from '../games/indice.js';
 import { decir, callar } from '../core/audio.js';
@@ -23,7 +24,9 @@ export async function ejecutarSesion(raiz, { plan, juegoId, comun, alSalir, pres
   // Los juegos y sus estilos se descargan al usarlos (no están en el arranque).
   await Promise.all([cargarJuegosDe(plan.map((p) => p.asignatura)), cargarEstilos('juegos')]);
   const temas = new Set(plan.map((p) => p.asignatura.id));
-  aplicarFondo(temas.size === 1 ? [...temas][0] : 'repaso'); // repaso mezclado: su propio fondo
+  const fondo = temas.size === 1 ? [...temas][0] : 'repaso';
+  await asegurarFondos([fondo]);
+  aplicarFondo(fondo); // repaso mezclado: su propio fondo
   const control = new AbortController();
   const senal = control.signal;
 
@@ -190,6 +193,7 @@ export function celebrarTrofeos(trofeos, comun, { abrirAlbum } = {}) {
 
 /** Pantalla de final de sesión: celebra lo conseguido. */
 export async function pantallaFin(raiz, { ganadas, avatarSVG, favorito, personajeNuevo = false, premio, pegatinas = [], progreso, siguiente, comun, otraVez, inicio, abrirAlbum, trofeos = [] }) {
+  await asegurarFondos(['fin']);
   aplicarFondo('fin');
   const estrellasGanadas = el('div.ganadas');
   // Premio al que se acerca: se ve puesto en el personaje, con una fila de estrellas

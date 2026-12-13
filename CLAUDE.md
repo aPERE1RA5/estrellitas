@@ -351,8 +351,8 @@ La familia tiene una ilustración de la niña (hoja de personaje hecha con Gemin
 Familia → Mis imágenes → 🧒 Mi personaje (`POSES_YO`, claves `yo/<pose>` en el almacén `imagenes`: base real, copia de seguridad). `ui/yo.js` (`dibujarYo(pose, recorte)`)
 devuelve un SVG con la imagen o `null`; quien lo usa pone su avatar de dibujos como alternativa: mapa (`pin-avatar`), botón y barra de juegos (`pie`, recorte `cabeza`),
 portada (`mochila`), final de sesión (`tobogan`) y Mi avatar (`pie`, con el avatar de dibujos pequeño en `.disfraz-mini`). Los ids de las poses (`pie`, `tobogan`…) son claves
-guardadas: no se cambian. El avatar de dibujos (`core/avatar.js`, ids de la tienda) se mantiene: lo comprado no se pierde. Siguiente paso previsto (sin aprobar):
-**looks completos** (un dibujo suyo por disfraz, hechos con Gemini; órdenes en `fotos-privadas/PROMPTS-GEMINI.md`, que no se sube) como capa nueva de la tienda.
+guardadas: no se cambian. **Decidido por la familia: el avatar de dibujos (`core/avatar.js`, ids de la tienda) se retirará del todo** (la niña aún no ha usado la app: no hay progreso que conservar) y solo existirá ella con
+**looks completos** y mascotas sueltas (ver «Pendiente» del README; a la espera de las hojas de Gemini). Hasta entonces el avatar de dibujos sigue como alternativa. Antes: **looks completos** (un dibujo suyo por disfraz, hechos con Gemini; órdenes en `fotos-privadas/PROMPTS-GEMINI.md`, que no se sube) como capa nueva de la tienda.
 Las imágenes se recortaron de la hoja con un script que quita el papel por relleno desde el borde (los huecos grandes encerrados, como entre las piernas, también se quitan).
 
 ## Imágenes de la familia: siempre en la base real

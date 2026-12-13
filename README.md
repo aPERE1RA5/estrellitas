@@ -723,9 +723,13 @@ licencia MIT; ver `LICENCIAS.md`, que también se muestra en Familia). Si falta 
 ## Pendiente
 
 - [x] **Mi personaje**: su ilustración en el mapa, Mi avatar, la portada y el final de sesión (apartado de Mis imágenes; poses sueltas, ver «Tus imágenes»).
-- [ ] **Looks completos con su ilustración** (aprobación de la familia pendiente): la ropa y los complementos del avatar de dibujos no encajan en una
-      ilustración de acuarela, así que cada disfraz sería un dibujo suyo completo (princesa, hada, astronauta, pirata…) hecho con Gemini (órdenes en
-      `fotos-privadas/PROMPTS-GEMINI.md`, que no se sube). Se cobrarían en estrellas como ahora; los ids de lo ya comprado no cambian.
+- [ ] **Avatar nuevo con su ilustración (APROBADO por la familia, a la espera de las hojas de Gemini)**: el avatar de dibujos (piel, pelo, ropa,
+      complementos, mascotas de `core/avatar.js`) **desaparece por completo**; la niña aún no ha usado la app, así que no hay progreso que conservar.
+      Solo existirá ella: por defecto con su ropa original (poses `yo/…`) y, con la tienda, **looks completos** (un dibujo suyo por disfraz: princesa, hada,
+      astronauta…) y **mascotas** (dibujos sueltos que se colocan a su lado), cantidad «normal» (unos 12 looks y 6 mascotas) y más caros en estrellas.
+      Con un look puesto, todos los sitios usan su pose de pie con ese look (mapa, barra, final de sesión, Mi avatar). Órdenes en `fotos-privadas/PROMPTS-GEMINI.md` (no se sube).
+      Al hacerlo: quitar `ui/crear-avatar.js` y el avatar de dibujos (también en las fichas de Jugamos en familia, que usarán sus fotos/dibujos), mantener que la copia de
+      seguridad antigua se siga aceptando, y retirar los ids de la tienda antigua sin romper la lectura de copias viejas.
 - [ ] **Trazar las letras y los números** con el orden de su clase: el juego ya existe, solo faltan los `trazos` de cada letra
       (esperando las fotos de cómo las trazan en clase).
 - [x] **Minilecciones «Aprende»** de números (1-5, 6-10, 11-20) y de sumas y restas (juntar, quitar, ¿dónde hay más?).

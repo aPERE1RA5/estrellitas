@@ -2420,6 +2420,28 @@ await paso('Estrellita con imágenes de la familia: se ven en lugar del dibujo, 
   await p.waitForSelector('.inicio');
 });
 
+await paso('islas del mapa con imágenes de la familia: sustituyen al círculo y siguen siendo el mismo botón', async () => {
+  await p.evaluate(async () => {
+    const im = await import('./core/imagenes.js');
+    await im.guardarImagen(im.claveYo('isla-vocales'), await (await fetch('icons/icono-192.png')).blob());
+    await im.guardarImagen(im.claveYo('isla-repaso'), await (await fetch('icons/icono-192.png')).blob());
+  });
+  await p.goto(`${URL_APP}?sw`);
+  await p.click('.empezar');
+  await p.waitForSelector('.inicio .lugar .isla-img');
+  comprobar(await p.$('.lugar[aria-label="Repaso inteligente"] .isla.con-imagen'), 'el repaso no usa su isla');
+  comprobar(await p.$('.lugar .isla:not(.con-imagen)'), 'las islas sin imagen deben seguir con su círculo');
+  await p.evaluate(async () => {
+    const im = await import('./core/imagenes.js');
+    await im.borrarImagen(im.claveYo('isla-vocales'));
+    await im.borrarImagen(im.claveYo('isla-repaso'));
+  });
+  await p.goto(`${URL_APP}?sw`);
+  await p.click('.empezar');
+  await p.waitForSelector('.inicio .lugar');
+  comprobar(!(await p.$('.lugar .isla-img')), 'sin imágenes debe volver el círculo de la app');
+});
+
 await paso('ilustraciones y mascota: los emojis se dibujan con imágenes y Estrellita aparece', async () => {
   await p.setViewportSize({ width: 1180, height: 820 });
   await p.reload();

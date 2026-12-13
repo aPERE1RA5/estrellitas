@@ -364,6 +364,10 @@ deben ser transparentes (entre las piernas, diadema de gato) se quitan aparte: *
 
 **Ella de temporada**: `tema-<id>` (uno por tema de `core/temporadas.js`: colegio, otono, halloween, navidad, invierno, carnaval, primavera, verano; ella andando con la mochila vestida de la época; grupo `temporada` de Mis imágenes). Salen en la portada (`poseDeTemporada()` en `ui/temas.js`, antes que `mochila`) y en el mapa como «visita» junto a Estrellita si la familia no ha subido otra (`visitaDelMapa`). Se cargan con el arranque (`asegurarTemaYo`). Estrellita sigue con su accesorio de temporada.
 
+**Decorados de temporada con sus imágenes**: en «📷 Añadir varias imágenes», `deco-<tema>-1…6` (decorados 1-6) y `deco-<tema>-cae` (lo que cae) van a `tema/<tema>/deco-k|ambiente` (`huecoTemaDeArchivo` en `core/imagenes.js`); el zip lo entrega la sesión (`fotos-privadas/decorados-temporada.zip`, nunca al repositorio).
+
+**Islas del mapa**: `isla-<id>` (grupo `islas` de Mis imágenes; `IDS_ISLAS` en `core/imagenes.js`: repaso, taller, mesa y cada asignatura) sustituyen al círculo de color y su icono dentro del mismo botón `.lugar` (`isla()` en `ui/inicio.js`; nube, candado, farolillos y halo siguen siendo capas de la app; cerrado/no explorado = filtro). Se cargan en `asegurarTemaYo`. Zip: `fotos-privadas/islas-mapa.zip`.
+
 **Estrellita con imágenes de la familia** (`estrella-idle|saluda|feliz|pensando|duerme|celebra` y `estrella-<tema>` con su accesorio; grupo `estrellita` de Mis imágenes): si están subidas, `crearMascota` (`ui/mascota.js`) dibuja una `<img class="m-img">` en lugar del SVG
 (clase `con-imagen`; los estados sin imagen usan la tranquila; con tema activo, tranquila y saludando llevan `estrella-<tema>`); `celebra` (final de sesión y trofeos) cae en `feliz` y `duerme` sale en «a dormir». Sin imágenes, todo sigue igual con el dibujo. El parpadeo no existe en modo imagen.
 

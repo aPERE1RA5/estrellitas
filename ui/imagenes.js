@@ -12,7 +12,7 @@ import { urlIlustracion } from './ilustraciones.js';
 import {
   huecos, urlImagen, guardarImagen, borrarImagen, nuevoFavorito, clavesFavoritos,
   dibujosDelContenido, dibujoPorNombre, normalizar, claveDibujo, clavesFamilia, nuevaFotoFamilia, nombreImagen, ponerNombre, clavesCuadros,
-  claveLetra, urlLetra, letraDeArchivo, LETRAS_Y_NUMEROS, POSES_YO, claveYo, poseDeArchivo,
+  claveLetra, urlLetra, letraDeArchivo, huecoTemaDeArchivo, claveTema, LETRAS_Y_NUMEROS, POSES_YO, claveYo, poseDeArchivo,
 } from '../core/imagenes.js';
 import { seccionImagenesTema } from './imagenes-tema.js';
 import { aplicarTema } from './temas.js';
@@ -167,6 +167,7 @@ export function pantallaImagenes(raiz, { asignaturas, volver }) {
     const archivos = await elegirArchivos({ varios: true });
     const letras = [];
     const poses = [];
+    const temas = [];
     const puestas = [];
     const favs = [];
     const famil = [];
@@ -175,12 +176,16 @@ export function pantallaImagenes(raiz, { asignaturas, volver }) {
       try {
         const blob = await recorteCentrado(archivo);
         const letra = letraDeArchivo(archivo.name);
-        const pose = letra ? null : poseDeArchivo(archivo.name);
-        const deFamilia = !letra && !pose && /^familia(-|\s|\d|$)/.test(normalizar(archivo.name)); // familia-1.png, familia-papa.png…
-        const d = letra || pose || deFamilia ? null : dibujoPorNombre(dibujos, archivo.name);
+        const hTema = letra ? null : huecoTemaDeArchivo(archivo.name);
+        const pose = letra || hTema ? null : poseDeArchivo(archivo.name);
+        const deFamilia = !letra && !pose && !hTema && /^familia(-|\s|\d|$)/.test(normalizar(archivo.name)); // familia-1.png, familia-papa.png…
+        const d = letra || pose || hTema || deFamilia ? null : dibujoPorNombre(dibujos, archivo.name);
         if (deFamilia) {
           await nuevaFotoFamilia(blob);
           famil.push(archivo.name.replace(/\.[^.]+$/, ''));
+        } else if (hTema) {
+          await guardarImagen(claveTema(hTema.tema, hTema.hueco), blob);
+          temas.push(`${hTema.tema} ${hTema.hueco}`);
         } else if (pose) {
           await guardarImagen(claveYo(pose), blob);
           poses.push(pose);
@@ -198,9 +203,10 @@ export function pantallaImagenes(raiz, { asignaturas, volver }) {
         fallidas.push(archivo.name);
       }
     }
-    if (puestas.length || favs.length || letras.length || poses.length || famil.length) sonar('compra');
+    if (puestas.length || favs.length || letras.length || poses.length || famil.length || temas.length) sonar('compra');
     informe.textContent = [
       famil.length ? `👪 Fotos de la familia (${famil.length}): ${famil.join(', ')}. Ponles su nombre con ✏️ en el apartado de la familia.` : '',
+      temas.length ? `🎄 Decorados de temporada (${temas.length}).` : '',
       poses.length ? `🧒 Mi personaje (${poses.length}): ${poses.join(', ')}.` : '',
       letras.length ? `🔤 Estilo de letras y números (${letras.length}): ${letras.join(' ')}.` : '',
       puestas.length ? `✅ Sustituyen a su dibujo en toda la app (${puestas.length}): ${puestas.join(', ')}.` : '',
@@ -213,6 +219,7 @@ export function pantallaImagenes(raiz, { asignaturas, volver }) {
     pintarLetras();
     pintarYo();
     contarDibujos();
+    if (temas.length) aplicarTema();
   }
   contarDibujos();
 
@@ -221,6 +228,7 @@ export function pantallaImagenes(raiz, { asignaturas, volver }) {
     ['poses', '🧍 Poses de su look de siempre'],
     ['estrellita', '⭐ Estrellita (la mascota, en el estilo de ella)'],
     ['temporada', '🗓️ Ella de temporada (andando con la mochila)'],
+    ['islas', '🏝️ Islas del mapa (un medallón por lugar)'],
     ['looks', '👗 Looks (de pie y celebrando)'],
     ['mascotas', '🐾 Mascotas'],
     ['companias', '✨ Compañeros que flotan'],

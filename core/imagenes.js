@@ -109,7 +109,7 @@ async function olvidarMini(id) {
 }
 
 /** Deja lista la imagen de ella vestida del tema de temporada de ahora (el tema puede cambiar desde Familia). */
-export const asegurarTemaYo = () => asegurarYo(temaActual() ? ['tema-' + temaActual()] : []);
+export const asegurarTemaYo = () => asegurarYo([...(temaActual() ? ['tema-' + temaActual()] : []), ...IDS_ISLAS.map((i) => `isla-${i}`)]);
 /** Lo que Estrellita necesita al arrancar (todo menos `duerme`, que se pide al ir a dormir). */
 export const imagenesDeEstrellita = () => [...ESTADOS_ESTRELLA.filter((e) => e !== 'duerme').map((e) => `estrella-${e}`), ...(temaActual() ? [`estrella-${temaActual()}`] : [])];
 /** Todas las de «Mi personaje» (para Mis imágenes, que las enseña todas). */
@@ -136,6 +136,9 @@ export const ESTADOS_ESTRELLA = ['idle', 'saluda', 'feliz', 'pensando', 'duerme'
 const NOMBRE_ESTADO = { idle: 'tranquila', saluda: 'saludando', feliz: 'muy feliz', pensando: 'pensando', duerme: 'durmiendo', celebra: 'celebrando' };
 const ICONO_ESTADO = { idle: '🙂', saluda: '👋', feliz: '😄', pensando: '🤔', duerme: '😴', celebra: '🎉' };
 const ICONO_TEMA = { colegio: '🎒', otono: '🍂', halloween: '🎃', navidad: '🎅', invierno: '⛄', carnaval: '🎭', primavera: '🌸', verano: '☀️' };
+/** Lugares del mapa con isla ilustrada: el nombre del archivo es isla-<id>. */
+export const IDS_ISLAS = ['repaso', 'vocales', 'letras', 'numeros', 'formas-colores', 'trazos', 'palabras', 'silabas-lectura', 'logica',
+  'nociones-espaciales', 'calculo', 'taller', 'mesa', 'ingles', 'animales-estaciones', 'cuerpo-emociones'];
 export const POSES_YO = [
   { id: 'pie', grupo: 'poses', icono: '🧍', nombre: 'De pie, sonriendo', uso: 'mapa, barra de los juegos, Mi avatar' },
   { id: 'look-base-celebra', grupo: 'poses', icono: '🙌', nombre: 'Brazos arriba (celebra)', uso: 'final de cada sesión, trofeos' },
@@ -150,6 +153,8 @@ export const POSES_YO = [
   ...IDS_TEMAS.map((t) => ({ id: `estrella-${t}`, grupo: 'estrellita', icono: ICONO_TEMA[t] || '🗓️', nombre: `Estrellita de temporada · ${t}`, uso: 'la mascota con el accesorio de esa época' })),
   // Ella andando con la mochila vestida de la temporada (una por tema de temporada, ver core/temporadas.js): portada y mapa.
   ...IDS_TEMAS.map((t) => ({ id: `tema-${t}`, grupo: 'temporada', icono: ICONO_TEMA[t] || '🗓️', nombre: `De temporada · ${t}`, uso: 'portada y mapa durante esa época' })),
+  // Islas del mapa (medallones circulares): sustituyen al círculo de color y su icono en cada lugar.
+  ...IDS_ISLAS.map((id) => ({ id: `isla-${id}`, grupo: 'islas', icono: '🏝️', nombre: `Isla · ${id}`, uso: 'el lugar en el mapa' })),
   ...imagenesDelAvatar(),
 ];
 export const claveYo = (pose) => PREFIJO_YO + pose;
@@ -160,6 +165,15 @@ export function poseDeArchivo(nombre) {
   const base = normalizar(String(nombre).split(/[\\/]/).pop());
   const id = ALIAS_YO[base] || base;
   return POSES_YO.find((p) => p.id === id)?.id || null;
+}
+
+/** «deco-navidad-1.webp» … «deco-navidad-6» → 'deco-0'…'deco-5'; «deco-navidad-cae» → 'ambiente'. Devuelve { tema, hueco } o null. */
+export function huecoTemaDeArchivo(nombre) {
+  const m = /^deco-([a-z]+)-(\d|cae)$/.exec(normalizar(String(nombre).split(/[\\/]/).pop()));
+  if (!m || !IDS_TEMAS.includes(m[1])) return null;
+  if (m[2] === 'cae') return { tema: m[1], hueco: 'ambiente' };
+  const k = Number(m[2]);
+  return k >= 1 && k <= 6 ? { tema: m[1], hueco: `deco-${k - 1}` } : null;
 }
 
 /** Clave y URL del estilo propio de una letra (A-Z, Ñ) o de un número (0-9) cuando se muestra en los juegos. */

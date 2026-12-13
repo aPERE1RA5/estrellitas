@@ -1,4 +1,5 @@
 // Pantalla "Mis imágenes" (dentro de Familia, solo adultos), por apartados según PARA QUÉ se usa cada imagen:
+// - 🧒 Mi personaje: su ilustración en varias poses, cada una en su hueco fijo (clave yo/…)
 // - 🦸 Personajes (tipo Disney): premio al terminar, álbum, colorear en grande, juegos en familia… (clave favoritos/…)
 // - 👪 Fotos de la familia: fichas de los jugadores (con su nombre), memoria, puzle, dominó… (clave familia/…)
 // - 📷 Fotos para los dibujos de la app: sustituyen a un dibujo en todos los juegos (clave dibujo/…)
@@ -10,8 +11,8 @@ import { recortarImagen, recorteCentrado } from './recortar.js';
 import { urlIlustracion } from './ilustraciones.js';
 import {
   huecos, urlImagen, guardarImagen, borrarImagen, nuevoFavorito, clavesFavoritos,
-  dibujosDelContenido, dibujoPorNombre, claveDibujo, clavesFamilia, nuevaFotoFamilia, nombreImagen, ponerNombre, clavesCuadros,
-  claveLetra, urlLetra, letraDeArchivo, LETRAS_Y_NUMEROS,
+  dibujosDelContenido, dibujoPorNombre, normalizar, claveDibujo, clavesFamilia, nuevaFotoFamilia, nombreImagen, ponerNombre, clavesCuadros,
+  claveLetra, urlLetra, letraDeArchivo, LETRAS_Y_NUMEROS, POSES_YO, claveYo, poseDeArchivo,
 } from '../core/imagenes.js';
 import { seccionImagenesTema } from './imagenes-tema.js';
 import { aplicarTema } from './temas.js';
@@ -165,15 +166,25 @@ export function pantallaImagenes(raiz, { asignaturas, volver }) {
   async function variasPorNombre() {
     const archivos = await elegirArchivos({ varios: true });
     const letras = [];
+    const poses = [];
     const puestas = [];
     const favs = [];
+    const famil = [];
     const fallidas = [];
     for (const archivo of archivos) {
       try {
         const blob = await recorteCentrado(archivo);
         const letra = letraDeArchivo(archivo.name);
-        const d = letra ? null : dibujoPorNombre(dibujos, archivo.name);
-        if (letra) {
+        const pose = letra ? null : poseDeArchivo(archivo.name);
+        const deFamilia = !letra && !pose && /^familia(-|\s|\d|$)/.test(normalizar(archivo.name)); // familia-1.png, familia-papa.png…
+        const d = letra || pose || deFamilia ? null : dibujoPorNombre(dibujos, archivo.name);
+        if (deFamilia) {
+          await nuevaFotoFamilia(blob);
+          famil.push(archivo.name.replace(/\.[^.]+$/, ''));
+        } else if (pose) {
+          await guardarImagen(claveYo(pose), blob);
+          poses.push(pose);
+        } else if (letra) {
           await guardarImagen(claveLetra(letra), blob);
           letras.push(letra);
         } else if (d) {
@@ -187,8 +198,10 @@ export function pantallaImagenes(raiz, { asignaturas, volver }) {
         fallidas.push(archivo.name);
       }
     }
-    if (puestas.length || favs.length || letras.length) sonar('compra');
+    if (puestas.length || favs.length || letras.length || poses.length || famil.length) sonar('compra');
     informe.textContent = [
+      famil.length ? `👪 Fotos de la familia (${famil.length}): ${famil.join(', ')}. Ponles su nombre con ✏️ en el apartado de la familia.` : '',
+      poses.length ? `🧒 Mi personaje (${poses.length}): ${poses.join(', ')}.` : '',
       letras.length ? `🔤 Estilo de letras y números (${letras.length}): ${letras.join(' ')}.` : '',
       puestas.length ? `✅ Sustituyen a su dibujo en toda la app (${puestas.length}): ${puestas.join(', ')}.` : '',
       favs.length ? `🦸 A Personajes (${favs.length}): ${favs.join(', ')}. Se ganan jugando, se colorean en grande y salen en los juegos en familia.` : '',
@@ -196,10 +209,61 @@ export function pantallaImagenes(raiz, { asignaturas, volver }) {
     ].filter(Boolean).join(' ');
     if (rejillaDibujos.childElementCount) rejillaDibujos.replaceChildren(...dibujos.map(tarjetaDibujo));
     pintarFavoritos();
+    familia.pintar();
     pintarLetras();
+    pintarYo();
     contarDibujos();
   }
   contarDibujos();
+
+  // «Mi personaje»: su ilustración (poses, looks, mascotas y compañeros), una imagen por hueco. El nombre del archivo dice cuál es.
+  const GRUPOS_YO = [
+    ['poses', '🧍 Poses de su look de siempre'],
+    ['looks', '👗 Looks (de pie y celebrando)'],
+    ['mascotas', '🐾 Mascotas'],
+    ['companias', '✨ Compañeros que flotan'],
+  ];
+  const gruposYo = el('div.grupos-yo');
+  const contadorYo = el('span.ayuda');
+  const informeYo = el('p.ayuda.informe-yo');
+  function pintarYo() {
+    gruposYo.replaceChildren(...GRUPOS_YO.map(([grupo, titulo]) => {
+      const lista = POSES_YO.filter((p) => p.grupo === grupo);
+      return el('details', { open: grupo === 'poses' },
+        el('summary', el('b', titulo), el('span.ayuda', ` · ${lista.filter((p) => urlImagen(claveYo(p.id))).length} de ${lista.length}`)),
+        el('div.rejilla-imagenes.rejilla-yo', ...lista.map((p) => tarjetaHueco({ clave: claveYo(p.id), emoji: p.icono, etiqueta: p.nombre }, pintarYo))));
+    }));
+    contadorYo.textContent = ` · ${POSES_YO.filter((p) => urlImagen(claveYo(p.id))).length} de ${POSES_YO.length}`;
+  }
+  pintarYo();
+  async function variasPoses() {
+    const hechas = [];
+    const fallidas = [];
+    for (const archivo of await elegirArchivos({ varios: true })) {
+      const pose = poseDeArchivo(archivo.name);
+      if (!pose) { fallidas.push(archivo.name); continue; }
+      try {
+        await guardarImagen(claveYo(pose), await recorteCentrado(archivo));
+        hechas.push(pose);
+      } catch { fallidas.push(archivo.name); }
+    }
+    if (hechas.length) sonar('compra');
+    informeYo.textContent = [
+      hechas.length ? `🧒 Mi personaje (${hechas.length}): ${hechas.join(', ')}.` : '',
+      fallidas.length ? `❔ Nombre no reconocido (${fallidas.length}): ${fallidas.join(', ')}. Ejemplos de nombres válidos: pie, saluda, duerme, look-hada-pie, look-hada-celebra, mascota-gato, comp-nube (.png).` : '',
+    ].filter(Boolean).join(' ');
+    pintarYo();
+  }
+  const seccionYo = el('section.tarjeta#seccion-yo',
+    el('h2', '🧒 Mi personaje (ella)'),
+    usos('El mapa (donde toca jugar), el botón de Mi avatar, la barra de los juegos, la portada, el final de cada sesión y la tienda (looks, mascotas y compañeros).'),
+    el('p.ayuda',
+      'Su ilustración, con fondo transparente (PNG). Elige todas a la vez: el nombre del archivo dice cuál es (pie.png, saluda.png, duerme.png, ',
+      'look-princesa-pie.png, look-princesa-celebra.png, mascota-gato.png, comp-nube.png…). También puedes tocar un hueco para poner o cambiar una sola. ',
+      'Si falta la imagen de un look, se ve un dibujo de reserva. Solo se guarda en esta tablet (y en la copia de seguridad), nunca en internet.'),
+    boton('🧒 Añadir varias imágenes', variasPoses, { clase: 'normal verde anadir-poses' }),
+    informeYo,
+    gruposYo);
 
   // Estilo de las letras y los números cuando se MUESTRAN en los juegos (no para escribir): A.png … Z.png, 0.png … 9.png.
   const rejillaLetras = el('div.rejilla-imagenes.rejilla-letras');
@@ -282,6 +346,7 @@ export function pantallaImagenes(raiz, { asignaturas, volver }) {
 
   const seccion = (id, titulo, textoUsos, ...resto) => el(`section.tarjeta#seccion-${id}`, el('h2', titulo), usos(textoUsos), ...resto);
   const apartados = [
+    ['yo', '🧒 Mi personaje', 'Su ilustración: mapa, portada, avatar'],
     ['personajes', '🦸 Personajes', 'Princesas, personajes de dibujos…'],
     ['familia', '👪 Fotos de la familia', 'Papá, mamá, los abuelos, la mascota…'],
     ['letras', '🔤 Letras y números', 'Otro estilo al mostrarlas en los juegos'],
@@ -304,6 +369,7 @@ export function pantallaImagenes(raiz, { asignaturas, volver }) {
     el('header.barra', boton('⬅️', volver, { clase: 'redondo', etiqueta: 'Volver' }), el('h1', 'Mis imágenes')),
     el('main.familia-cuerpo.una-columna',
       indice,
+      seccionYo,
       seccion('personajes', '🦸 Personajes (tipo Disney y parecidos)',
         'Premio al terminar una sesión (se ganan jugando y quedan en su álbum) · Taller → Colorear mis personajes (en grande, solo los ganados) · '
         + 'fichas, memoria, dominó y puzle de Jugamos en familia · memoria con imágenes · contar · sellos al pintar.',

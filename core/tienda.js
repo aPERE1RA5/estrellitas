@@ -1,7 +1,7 @@
 // Estrellas y tienda de desbloqueo.
 // Se gana 1 estrella por cada ítem acertado a la primera y se gastan en el avatar.
 import * as bd from './db.js';
-import { CATALOGO, AVATAR_INICIAL } from './avatar.js';
+import { CATALOGO, avatarValido } from './avatar.js';
 
 const oyentes = new Set();
 
@@ -50,20 +50,20 @@ export async function comprar(idElemento) {
 }
 
 export async function avatarGuardado() {
-  return { ...AVATAR_INICIAL, ...((await bd.leer('estado', 'avatar')) || {}) };
+  return avatarValido(await bd.leer('estado', 'avatar'));
 }
 
 export async function guardarAvatar(config) {
   await bd.escribir('estado', config, 'avatar');
 }
 
-/** ¿Ya ha creado su personaje? (la primera vez que se abre la app se le pide crearlo) */
-export async function avatarCreado() {
-  return !!(await bd.leer('estado', 'avatarCreado')) || !!(await bd.leer('estado', 'avatar'));
+/** ¿Ya ha tenido su primer saludo (y la explicación de la tienda)? Solo se hace una vez. */
+export async function saludoHecho() {
+  return !!(await bd.leer('estado', 'saludoHecho'));
 }
 
-export async function marcarAvatarCreado() {
-  await bd.escribir('estado', true, 'avatarCreado');
+export async function marcarSaludoHecho() {
+  await bd.escribir('estado', true, 'saludoHecho');
 }
 
 /**

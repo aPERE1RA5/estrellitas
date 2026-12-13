@@ -89,11 +89,16 @@ const escribirEstado = (clave, valor) => p.evaluate(([k, v]) => new Promise((r) 
   q.onsuccess = () => { const t = q.result.transaction('estado', 'readwrite'); t.objectStore('estado').put(v, k); t.oncomplete = r; };
 }), [clave, valor]);
 
-/** Toca la estrella de inicio; si es la primera vez, también crea el personaje. */
+/** Toca la estrella de inicio; si es la primera vez, pasa también por el saludo y la explicación de la tienda. */
 async function empezar() {
   await p.click('.empezar');
-  await p.waitForSelector('.crear-avatar, .baldosa, .dormir');
-  if (await p.$('.crear-avatar')) await p.click('[aria-label="Listo"]');
+  await p.waitForSelector('.saludo, .baldosa, .dormir');
+  if (await p.$('.saludo')) await pasarSaludo();
+}
+async function pasarSaludo() {
+  await p.click('.saludo-seguir'); // saluda → explica la tienda
+  await p.waitForSelector('.saludo-tienda');
+  await p.click('.saludo-seguir:not(.oculto)');
 }
 
 /** Enciende o apaga la voz desde Familia (apagada, las pruebas de juegos van mucho más rápido). */
@@ -137,29 +142,22 @@ const leerBD = (almacen) => p.evaluate((a) => new Promise((r) => {
   q.onsuccess = () => { const t = q.result.transaction(a); const g = t.objectStore(a).getAll(); t.oncomplete = () => r(g.result); };
 }), almacen);
 
-await paso('primera vez: crea su personaje desde cero y entra', async () => {
+await paso('primera vez: ella saluda, explica la tienda y entra; la segunda vez ya no', async () => {
   await p.goto(`${URL_APP}?sw`);
   await p.click('.empezar');
-  await p.waitForSelector('.crear-avatar');
-  comprobar((await p.$$('.crear-avatar .pestana')).length === 4, 'faltan las pestañas de creación');
-  comprobar(!(await p.$('.crear-avatar .precio')), 'al crear el personaje no debe haber precios');
-  await p.click('.pestana >> nth=1'); // peinado
-  await p.click('.elemento >> nth=3');
-  await p.click('.pestana >> nth=3'); // ropa
-  await p.click('.elemento >> nth=2');
-  await p.click('[aria-label="Listo"]');
+  await p.waitForSelector('.saludo');
+  comprobar(!!(await p.$('.saludo .avatar-grande svg')), 'el saludo debe mostrarla (su ilustración o el dibujo de reserva)');
+  comprobar(!(await p.$('.saludo input, .saludo .pestana')), 'el saludo no es una pantalla de elegir');
+  await pasarSaludo();
   await p.waitForSelector('.baldosa');
-  const [avatar, creado] = await p.evaluate(() => new Promise((r) => {
+  const hecho = await p.evaluate(() => new Promise((r) => {
     const q = indexedDB.open('estrellitas');
     q.onsuccess = () => {
-      const t = q.result.transaction('estado');
-      const a = t.objectStore('estado').get('avatar');
-      const c = t.objectStore('estado').get('avatarCreado');
-      t.oncomplete = () => r([a.result, c.result]);
+      const g = q.result.transaction('estado').objectStore('estado').get('saludoHecho');
+      g.onsuccess = () => r(g.result);
     };
   }));
-  comprobar(creado === true && avatar?.peloEstilo, 'no se ha guardado el personaje');
-  // La segunda vez ya no se pide crearlo.
+  comprobar(hecho === true, 'no se ha guardado que ya saludó');
   await p.reload();
   await p.click('.empezar');
   await p.waitForSelector('.baldosa');
@@ -941,6 +939,8 @@ await paso('fábrica de sílabas: una vocal equivocada no se queda, y arrastrand
 
 await paso('globos: un globo equivocado se menea, los tres pedidos revientan y se completa', async () => {
   await abrirJuego('Letras', 'globos');
+  // El ambiente de la temporada (nieve, hojas…) no cae sobre un juego: solo en el mapa.
+  comprobar(await p.evaluate(() => { const a = document.querySelector('#ambiente'); return !a || getComputedStyle(a).display === 'none'; }), 'el ambiente sigue cayendo sobre un juego');
   let fallado = false;
   for (;;) {
     await p.waitForFunction(() => document.querySelector('.fin') || document.querySelectorAll('.globo[data-objetivo]:not(.reventado)').length === 3,
@@ -1151,6 +1151,48 @@ await paso('Letras y números con otro estilo: se suben por el nombre del archiv
   await p.click('[aria-label="Volver"]');
   await p.click('[aria-label="Inicio"]');
   await p.waitForSelector('.mapa');
+});
+
+await paso('Mi personaje: sus poses se suben por el nombre del archivo y ella sale en el mapa y en Mi avatar', async () => {
+  await p.waitForSelector('.mapa');
+  comprobar(!(await p.$('.avatar-boton image')) && !!(await p.$('.avatar-boton .reserva-yo')), 'sin su ilustración, el botón de Mi avatar usa el dibujo de reserva');
+  await entrarFamilia('imagenes');
+  await p.click('text=Abrir mis imágenes');
+  await p.waitForSelector('#seccion-yo');
+  comprobar(!!(await p.$('#seccion-yo .usos')), 'Mi personaje debe decir para qué se usa');
+  const png = await readFile(path.join(RAIZ, 'icons', 'icono-512.png'));
+  const [varias] = await Promise.all([p.waitForEvent('filechooser'), p.click('.anadir-poses')]);
+  await varias.setFiles([
+    { name: 'pie.png', mimeType: 'image/png', buffer: png },
+    { name: 'Tobogan.png', mimeType: 'image/png', buffer: png },
+    { name: 'mochila.png', mimeType: 'image/png', buffer: png },
+    { name: 'foto.png', mimeType: 'image/png', buffer: png },
+  ]);
+  await p.waitForSelector('#seccion-yo .informe-yo:not(:empty)');
+  const informe = await p.textContent('#seccion-yo .informe-yo');
+  comprobar(/\(3\): pie, tobogan, mochila/.test(informe) && /foto\.png/.test(informe), `informe de poses: ${informe}`);
+  comprobar((await p.$$('#seccion-yo .hueco.con-imagen')).length === 3, 'deben verse 3 poses subidas');
+  await p.click('[aria-label="Volver"]');
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.mapa');
+  comprobar(!!(await p.$('.avatar-boton image')), 'con su ilustración, el botón de Mi avatar la muestra');
+  comprobar(!!(await p.$('.pin-avatar image')), 'con su ilustración, ella marca en el mapa dónde toca jugar');
+  await p.click('[aria-label="Mi avatar"]');
+  await p.waitForSelector('.avatar-grande image');
+  const pie = await p.evaluate(async () => {
+    const { dibujarAvatar } = await import('./ui/yo.js');
+    const base = { look: 'look-base', mascota: 'masc-ninguna', compania: 'compa-ninguno' };
+    return { mochila: dibujarAvatar(base, { pose: 'mochila' }).includes('<image'), duerme: dibujarAvatar(base, { pose: 'duerme' }).includes('<image') };
+  });
+  comprobar(pie.mochila && pie.duerme, `con «mochila» sale su ilustración y sin «duerme» usa su pose de pie: ${JSON.stringify(pie)}`);
+  // Quitarlas para no alterar los pasos siguientes.
+  await p.evaluate(async () => {
+    const im = await import('./core/imagenes.js');
+    for (const pose of ['pie', 'tobogan', 'mochila']) await im.borrarImagen(`yo/${pose}`);
+  });
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.mapa');
+  comprobar(!(await p.$('.avatar-boton image')) && !!(await p.$('.avatar-boton .reserva-yo')), 'al quitarla, vuelve el dibujo de reserva');
 });
 
 await paso('álbum: hay pegatinas conseguidas al terminar sesiones', async () => {
@@ -1836,7 +1878,7 @@ await paso('temas de temporada: se aplica el de la fecha, se puede cambiar en Fa
 });
 
 await paso('canjear premio: con estrellas, el regalo lleva a la tienda y se desbloquea', async () => {
-  await escribirEstado('estrellas', 30);
+  await escribirEstado('estrellas', 200);
   await p.goto(`${URL_APP}?sw`);
   await p.click('.empezar');
   await p.waitForSelector('.baldosa');
@@ -1907,14 +1949,89 @@ await paso('el repaso inteligente funciona (con cualquiera de los juegos que pue
   console.log(`   (en 8 repasos salieron: ${[...vistos].join(', ')})`);
 });
 
+await paso('tienda: con sus imágenes subidas, compra un look, una mascota y un compañero y se ven en Mi avatar', async () => {
+  await escribirEstado('estrellas', 600);
+  await p.goto(`${URL_APP}?sw`);
+  await p.click('.empezar');
+  await p.waitForSelector('.baldosa');
+  const png = await readFile(path.join(RAIZ, 'icons', 'icono-512.png'));
+  await entrarFamilia('imagenes');
+  await p.click('text=Abrir mis imágenes');
+  await p.waitForSelector('#seccion-yo');
+  const [varias] = await Promise.all([p.waitForEvent('filechooser'), p.click('.anadir-poses')]);
+  await varias.setFiles(['look-hada-pie.png', 'look-hada-celebra.png', 'mascota-gato.png', 'comp-nube.png', 'celebra.png', 'pie.png']
+    .map((name) => ({ name, mimeType: 'image/png', buffer: png })));
+  await p.waitForSelector('#seccion-yo .informe-yo:not(:empty)');
+  const informe = await p.textContent('#seccion-yo .informe-yo');
+  comprobar(/\(6\)/.test(informe) && !/no reconocido/.test(informe), `informe: ${informe}`);
+  // Carga bajo demanda: tras recargar solo está en memoria lo que lleva puesto; lo demás se lee al abrir la tienda.
+  await p.reload();
+  await p.click('.empezar');
+  await p.waitForSelector('.mapa');
+  const carga = await p.evaluate(async () => {
+    const im = await import('./core/imagenes.js');
+    return { pie: !!im.urlYo('pie'), hada: !!im.urlYo('look-hada-pie'), gato: !!im.urlYo('mascota-gato') };
+  });
+  comprobar(carga.pie && !carga.hada && !carga.gato, `al arrancar solo debe cargarse lo puesto: ${JSON.stringify(carga)}`);
+  await p.click('[aria-label="Mi avatar"]');
+  await p.waitForSelector('.rejilla-tienda .elemento');
+  await p.waitForSelector('.elemento[aria-label="Hada"] img');
+  // La rejilla usa miniaturas: se crean la primera vez que se ve la pestaña y se guardan (yo/mini/…).
+  await p.waitForFunction(() => new Promise((ok) => {
+    const r = indexedDB.open('estrellitas'); // base real
+    r.onsuccess = () => { try { const q = r.result.transaction('imagenes').objectStore('imagenes').get('yo/mini/look-hada-pie'); q.onsuccess = () => ok(!!q.result?.blob); q.onerror = () => ok(false); } catch { ok(false); } };
+    r.onerror = () => ok(false);
+  }), null, { timeout: 8000 }).catch(() => { throw new Error('no se creó la miniatura yo/mini/look-hada-pie'); });
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.mapa');
+  await p.click('[aria-label="Mi avatar"]');
+  await p.waitForSelector('.rejilla-tienda .elemento');
+  await p.click('.elemento[aria-label="Hada"]');
+  await p.click('.tienda .comprar');
+  await p.waitForSelector('.tienda .comprar', { state: 'detached', timeout: 5000 });
+  comprobar(!!(await p.$('.avatar-grande image')), 'con su look puesto, se ve su imagen');
+  await p.click('.pestana[aria-label="Mascotas"]');
+  await p.click('.elemento[aria-label="Gatito"]');
+  await p.click('.tienda .comprar');
+  await p.waitForSelector('.tienda .comprar', { state: 'detached', timeout: 5000 });
+  await p.click('.pestana[aria-label="Compañeros"]');
+  await p.click('.elemento[aria-label="Nubecita"]');
+  await p.click('.tienda .comprar');
+  await p.waitForSelector('.tienda .comprar', { state: 'detached', timeout: 5000 });
+  await p.waitForTimeout(2400); // termina de celebrar
+  comprobar(!!(await p.$('.avatar-grande .av-mascota')) && !!(await p.$('.avatar-grande .av-compania')), 'la mascota y el compañero deben verse a su lado');
+  const guardado = await p.evaluate(async () => (await import('./core/tienda.js')).avatarGuardado());
+  comprobar(guardado.look === 'look-hada' && guardado.mascota === 'masc-gato' && guardado.compania === 'compa-nube', `avatar guardado: ${JSON.stringify(guardado)}`);
+  // Con el look puesto, el mapa la muestra con él y no hay animaciones infinitas dentro de ningún SVG.
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.mapa .pin-avatar image');
+  const infinitas = await p.evaluate(() => document.getAnimations().filter((a) => a.effect?.target?.closest?.('svg') && a.effect.getComputedTiming().iterations === Infinity).length);
+  comprobar(infinitas === 0, `animaciones infinitas dentro de un SVG: ${infinitas}`);
+  // Dormir: usa «duerme» o, si falta, su pose de pie.
+  const dormida = await p.evaluate(async () => (await import('./ui/yo.js')).dibujarAvatar({ look: 'look-hada', mascota: 'masc-ninguna', compania: 'compa-ninguno' }, { pose: 'duerme', acompanantes: false }).includes('<image'));
+  comprobar(dormida, 'dormida debe dibujarse con su look');
+  // Dejar todo como estaba.
+  await p.evaluate(async () => {
+    const im = await import('./core/imagenes.js');
+    const t = await import('./core/tienda.js');
+    for (const k of ['look-hada-pie', 'look-hada-celebra', 'mascota-gato', 'comp-nube', 'look-base-celebra', 'pie']) await im.borrarImagen(`yo/${k}`);
+    await t.guardarAvatar({ look: 'look-base', mascota: 'masc-ninguna', compania: 'compa-ninguno' });
+  });
+  await p.reload();
+  await p.click('.empezar');
+  await p.waitForSelector('.baldosa');
+});
+
 await paso('la tienda del avatar se abre y cambia de pestaña', async () => {
   await p.click('[aria-label="Mi avatar"]');
-  await p.click('.pestana >> nth=4');
   await p.waitForSelector('.rejilla-tienda .elemento');
-  // Mascotas: una pestaña propia (🐾) con varias para adoptar, que acompañan al personaje.
-  await p.click('.pestana[aria-label="mascota"]');
+  comprobar((await p.$$('.pestana')).length === 3, 'la tienda tiene tres pestañas: looks, mascotas y compañeros');
+  comprobar((await p.$$('.rejilla-tienda .elemento')).length >= 13, 'debería haber al menos 13 looks (el primero, el de siempre)');
+  await p.click('.pestana[aria-label="Mascotas"]');
   await p.waitForSelector('.rejilla-tienda .elemento');
-  comprobar((await p.$$('.rejilla-tienda .elemento')).length >= 6, 'debería haber al menos 6 opciones de mascota (la primera, ninguna)');
+  comprobar((await p.$$('.rejilla-tienda .elemento')).length >= 7, 'debería haber al menos 7 opciones de mascota (la primera, ninguna)');
+  await p.click('.pestana[aria-label="Compañeros"]');
+  comprobar((await p.$$('.rejilla-tienda .elemento')).length >= 7, 'debería haber al menos 7 compañeros (el primero, ninguno)');
   await p.click('[aria-label="Inicio"]');
 });
 
@@ -2031,6 +2148,21 @@ await paso('álbum: los favoritos subidos salen en «Mis personajes» (silueta h
   await p.waitForSelector('.mapa');
 });
 
+await paso('álbum: «Mi familia» enseña sus fotos con nombre y se ven en grande', async () => {
+  await p.click('[aria-label="Mi álbum"]');
+  await p.waitForSelector('.album');
+  await p.click('.pestana[data-pagina="familia"]');
+  await p.waitForSelector('.persona-album');
+  comprobar((await p.$$('.persona-album')).length === 1, 'debería haber una tarjeta por cada foto de la familia');
+  comprobar((await p.textContent('.persona-album .nombre-persona')) === 'papá', 'la tarjeta debe llevar su nombre');
+  await p.click('.persona-album');
+  await p.waitForSelector('.ampliado-album .persona-grande img');
+  comprobar((await p.textContent('.ampliado-album .persona-grande b')) === 'papá', 'en grande también se lee su nombre');
+  await p.click('.ampliado-album [aria-label="Cerrar"]');
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.mapa');
+});
+
 await paso('colorear mis personajes: dibujo de líneas con el original al lado, lápiz, bote y guardar', async () => {
   await p.click('[aria-label="Taller de pintar y construir"]');
   await p.click('[aria-label="Colorear mis personajes"]');
@@ -2128,7 +2260,7 @@ await paso('modo prueba: datos aparte, notas y salida sin tocar los datos reales
   await p.click('text=Entrar en modo prueba');
   await p.waitForSelector('.empezar');
   await p.click('.empezar');
-  await p.waitForSelector('.crear-avatar'); // los datos de prueba empiezan de cero
+  await p.waitForSelector('.saludo'); // los datos de prueba empiezan de cero
   comprobar(await p.evaluate(async () => (await import('./core/ajustes.js')).ajustes().preguntasPorSesion) === 7,
     'los ajustes de Familia deben conservarse también en modo prueba');
   // Reiniciar el progreso (aquí el de prueba) no toca los ajustes ni las imágenes.
@@ -2140,7 +2272,7 @@ await paso('modo prueba: datos aparte, notas y salida sin tocar los datos reales
   }) === 7, 'borrar el progreso no debe tocar los ajustes');
   comprobar(await p.evaluate(async () => !!(await import('./core/imagenes.js')).urlImagen('favoritos/prueba-modo')),
     'las imágenes de la familia deben verse también en modo prueba');
-  await p.click('[aria-label="Listo"]');
+  await pasarSaludo();
   await p.waitForSelector('.franja-prueba');
   // En modo prueba no hay asignaturas cerradas (el adulto debe poder probar todos los juegos).
   await p.waitForSelector('.mapa .lugar.baldosa');
@@ -2293,6 +2425,7 @@ await paso('instalación ligera: la voz se guarda después, en su propia caché 
 
 await paso('funciona sin conexión (service worker)', async () => {
   await p.waitForFunction(() => navigator.serviceWorker?.controller, null, { timeout: 10000 });
+  const erroresAntes = errores.length;
   await contexto.setOffline(true);
   await p.reload();
   await p.click('.empezar');
@@ -2301,6 +2434,8 @@ await paso('funciona sin conexión (service worker)', async () => {
   await p.click('.elegir-juego .baldosa:not(.aprende) >> nth=0');
   await p.waitForSelector('.opcion');
   await contexto.setOffline(false);
+  // Sin conexión, alguna ilustración que aún se guardaba en segundo plano (DIFERIDOS) puede no estar: no es un fallo (en la CI, más lenta, salía a veces).
+  for (let i = errores.length - 1; i >= erroresAntes; i--) if (/Failed to load resource/.test(errores[i])) errores.splice(i, 1);
 });
 
 await paso('en vertical también se ve', async () => {

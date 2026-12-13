@@ -2,7 +2,7 @@
 // Es una despedida amable, no un castigo: el avatar duerme bajo la luna y las estrellas.
 // Solo un adulto (desde Familia) puede dar más tiempo.
 import { el, boton } from './dom.js';
-import { dibujarAvatar } from '../core/avatar.js';
+import { dibujarAvatar } from './yo.js';
 import { decir } from '../core/audio.js';
 import { sonar } from '../core/sonidos.js';
 
@@ -17,7 +17,7 @@ export function pantallaDormir(raiz, { comun, avatar, abrirFamilia }) {
     el('header.barra', el('span'), boton('👪', abrirFamilia, { clase: 'redondo discreto', etiqueta: 'Familia (adultos)' })),
     el('main.dormir-cuerpo',
       el('div.luna', { 'aria-hidden': 'true' }, '🌙'),
-      el('div.avatar-grande.dormido', { html: dibujarAvatar(avatar, { dormido: true }) }),
+      el('div.avatar-grande.dormido', { html: dibujarAvatar(avatar, { pose: 'duerme', acompanantes: false }) }),
       el('div.zzz', { 'aria-hidden': 'true' }, 'z z z'))));
   sonar('fin');
   decir(comun.dormir);

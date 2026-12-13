@@ -119,6 +119,24 @@ export async function todos(nombre) {
   return aPromesa(a.getAll());
 }
 
+/** Todos los valores cuya clave (texto) NO empieza por `prefijo`: sirve para no leer de golpe lo que se carga bajo demanda. */
+export async function todosSin(nombre, prefijo) {
+  const a = await almacen(nombre, 'readonly');
+  if (!a) return [...memoria[nombre].entries()].filter(([k]) => !String(k).startsWith(prefijo)).map(([, v]) => structuredClone(v));
+  const [antes, despues] = await Promise.all([
+    aPromesa(a.getAll(IDBKeyRange.upperBound(prefijo, true))),
+    aPromesa(a.getAll(IDBKeyRange.lowerBound(`${prefijo}\uffff`, true))),
+  ]);
+  return [...antes, ...despues];
+}
+
+/** Lee varios valores por su clave, en una sola transacción (los que no existan salen como undefined). */
+export async function leerVarios(nombre, claves) {
+  const a = await almacen(nombre, 'readonly');
+  if (!a) return claves.map((k) => structuredClone(memoria[nombre].get(k)));
+  return Promise.all(claves.map((k) => aPromesa(a.get(k))));
+}
+
 /** Devuelve todas las parejas [clave, valor] de un almacén. */
 export async function entradas(nombre) {
   const a = await almacen(nombre, 'readonly');

@@ -7,7 +7,7 @@ import { rellenar } from '../core/frases.js';
 import { crearMascota } from './mascota.js';
 import { crearVisual } from './visual.js';
 import { aplicarFondo } from './fondos.js';
-import { dibujarAvatar } from '../core/avatar.js';
+import { dibujarAvatar } from './yo.js';
 import { juegosDe, juegoPorId, cargarJuegosDe } from '../games/indice.js';
 import { decir, callar } from '../core/audio.js';
 import { sonar } from '../core/sonidos.js';
@@ -34,7 +34,7 @@ export async function ejecutarSesion(raiz, { plan, juegoId, comun, alSalir, pres
     animar(contador, 'salta');
   });
   // Su personaje, en la barra, celebra con ella y se anima si falla (nunca se enfada).
-  const companero = el('span.avatar-companero', { html: dibujarAvatar(await avatarGuardado()) });
+  const companero = el('span.avatar-companero', { html: dibujarAvatar(await avatarGuardado(), { recorte: 'cabeza' }) });
   const reaccionar = (tipo) => animar(companero, tipo === 'bien' ? 'salta' : 'ladea');
   const sonarYReaccionar = (nombre) => {
     sonar(nombre);

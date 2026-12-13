@@ -182,21 +182,44 @@ await prueba('memoria: parejas válidas, sin repetidos y con máximo', async () 
   assert.equal(pocos.length, 3, 'n no pasa del número de ítems válidos');
 });
 
-await prueba('el catálogo del avatar tiene de todo gratis para crear su personaje', async () => {
-  const { CATALOGO } = await import('../core/avatar.js');
-  for (const capa of ['piel', 'peloEstilo', 'peloColor', 'ropa']) {
-    assert.ok(CATALOGO[capa].opciones.filter((o) => !o.precio).length >= 3, `pocas opciones gratis en ${capa}`);
-  }
+await prueba('el catálogo del avatar: looks, mascotas y compañeros con ids y archivos únicos y precios altos', async () => {
+  const { CATALOGO, CAPAS, AVATAR_INICIAL, avatarValido, opcionDe, imagenesDelAvatar } = await import('../core/avatar.js');
+  assert.deepEqual(CAPAS, ['look', 'mascota', 'compania']);
   const ids = Object.values(CATALOGO).flatMap((c) => c.opciones.map((o) => o.id));
   assert.equal(new Set(ids).size, ids.length, 'ids de avatar repetidos');
-  // Mascotas (adoptables) y complementos: más opciones y precios más altos que al principio (la familia pidió que costaran más).
-  assert.ok(CATALOGO.mascota.opciones.length >= 6 && CATALOGO.mascota.opciones.some((o) => !o.precio), 'mascotas: una gratis (ninguna) y varias para adoptar');
-  assert.ok(CATALOGO.complemento.opciones.length >= 20, 'pocos complementos');
+  for (const capa of CAPAS) {
+    const gratis = CATALOGO[capa].opciones.filter((o) => !o.precio);
+    assert.equal(gratis.length, 1, `en ${capa} solo lo de inicio es gratis`);
+    assert.equal(gratis[0].id, AVATAR_INICIAL[capa]);
+  }
+  assert.ok(CATALOGO.look.opciones.length >= 13 && CATALOGO.mascota.opciones.length >= 7 && CATALOGO.compania.opciones.length >= 7);
   const baratos = Object.values(CATALOGO).flatMap((c) => c.opciones).filter((o) => o.precio);
-  assert.ok(Math.min(...baratos.map((o) => o.precio)) >= 30, 'lo más barato de la tienda debería costar al menos 30 estrellas');
-  const { dibujarAvatar } = await import('../core/avatar.js');
-  const dibujos = new Set(CATALOGO.mascota.opciones.map((o) => dibujarAvatar({ mascota: o.id }).split('av').join('')));
-  assert.equal(dibujos.size, CATALOGO.mascota.opciones.length, 'cada mascota debe dibujarse distinto');
+  assert.ok(Math.min(...baratos.map((o) => o.precio)) >= 60, 'lo más barato de la tienda debería costar al menos 60 estrellas');
+  // Un guardado antiguo (otras capas, ids que ya no existen) se convierte en uno válido.
+  assert.deepEqual(avatarValido({ piel: 'piel-3', ropa: 'ropa-roja', mascota: 'masc-gato', look: 'look-inexistente' }),
+    { look: 'look-base', mascota: 'masc-gato', compania: 'compa-ninguno' });
+  assert.equal(opcionDe('look', 'nada').id, 'look-base');
+  // Nombres de archivo: únicos y reconocidos por «Añadir varias» (con alias para el look de siempre).
+  const { POSES_YO, poseDeArchivo } = await import('../core/imagenes.js');
+  const nombres = POSES_YO.map((p) => p.id);
+  assert.equal(new Set(nombres).size, nombres.length, 'nombres de imagen repetidos');
+  assert.equal(imagenesDelAvatar().length, 12 * 2 + 6 + 6, 'cada look lleva pie y celebra; cada mascota y compañero, una');
+  for (const [archivo, id] of [['Pie.PNG', 'pie'], ['celebra.png', 'look-base-celebra'], ['look-hada-celebra.png', 'look-hada-celebra'],
+    ['Mascota-Gato.jpg', 'mascota-gato'], ['comp-nube.png', 'comp-nube'], ['saluda.png', 'saluda'], ['duerme.png', 'duerme']]) {
+    assert.equal(poseDeArchivo(archivo), id, archivo);
+  }
+  assert.equal(poseDeArchivo('gato.png'), null);
+  // Carga bajo demanda: lo que hace falta para dibujar un avatar.
+  const { imagenesDeOpcion, imagenesDelAvatarPuesto } = await import('../core/avatar.js');
+  const base = imagenesDelAvatarPuesto(AVATAR_INICIAL);
+  assert.ok(['pie', 'look-base-celebra', 'saluda', 'duerme'].every((id) => base.includes(id)), 'el look de siempre carga todas sus poses');
+  assert.deepEqual(imagenesDeOpcion('look', 'look-hada'), ['look-hada-pie', 'look-hada-celebra']);
+  assert.deepEqual(imagenesDeOpcion('mascota', 'masc-gato'), ['mascota-gato']);
+  assert.deepEqual(imagenesDeOpcion('compania', 'compa-ninguno'), []);
+  const puesto = imagenesDelAvatarPuesto({ look: 'look-hada', mascota: 'masc-gato', compania: 'compa-nube' });
+  assert.ok(puesto.includes('look-hada-pie') && puesto.includes('mascota-gato') && puesto.includes('comp-nube') && puesto.includes('duerme'));
+  assert.ok(!puesto.includes('look-sirena-pie'), 'solo lo puesto');
+  assert.ok(POSES_YO.every((p) => nombres.includes(p.id)) && base.every((id) => nombres.includes(id)), 'todo id de imagen tiene hueco en Mis imágenes');
 });
 
 await prueba('geometría: remuestrear y seguir un trazo sin saltar a otra parte', () => {

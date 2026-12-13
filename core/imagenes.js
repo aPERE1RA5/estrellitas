@@ -11,10 +11,12 @@
 //   familia/xxxx      -> «Fotos de la familia»: fichas de cada jugador (con su nombre), memoria, puzle, dominó, bingo
 //   dibujo/1f431      -> una foto que sustituye a ese dibujo (aquí, el gato 🐱) EN TODA LA APP
 //   letra/A, letra/7  -> otro estilo para esa letra (mayúscula) o número cuando se MUESTRA en los juegos
+//   yo/pie, yo/look-hada-pie, yo/mascota-gato, yo/comp-nube… -> «Mi personaje»: su ilustración (poses, looks, mascotas y compañeros)
 //   dibujos/xxxx      -> lo que ella pinta en el taller de pintura («Mis cuadros»)
 import * as bd from './db.js';
 import { idAudio } from './frases.js';
 import { claveEmoji } from './emoji.js';
+import { imagenesDelAvatar, imagenesDelAvatarPuesto, avatarValido } from './avatar.js';
 
 export const PREFIJO_FAVORITOS = 'favoritos/';
 export const PREFIJO_DIBUJO = 'dibujo/';
@@ -22,6 +24,7 @@ export const PREFIJO_CUADROS = 'dibujos/';
 export const PREFIJO_TEMA = 'tema/';
 export const PREFIJO_FAMILIA = 'familia/';
 export const PREFIJO_LETRAS = 'letra/';
+export const PREFIJO_YO = 'yo/';
 export const PREFIJO_CANCION = 'cancion/'; // canciones propias de la familia para la música de ambiente (se guardan como las imágenes)
 
 const urls = new Map(); // clave -> objectURL (en memoria, para dibujar sin esperas)
@@ -46,9 +49,66 @@ function ponerUrl(clave, blob) {
 /** Cargar al arrancar la app. */
 export async function cargarImagenes() {
   await bd.migrarImagenesDePrueba().catch(() => {}); // modo prueba: las imágenes de la familia viven en la base real
-  for (const r of await bd.todos('imagenes')) if (r.blob) ponerUrl(r.clave, r.blob);
+  // Lo de «Mi personaje» (yo/…, unos 33 KB cada imagen) se carga bajo demanda: al arrancar solo lo que lleva puesto.
+  for (const r of await bd.todosSin('imagenes', PREFIJO_YO)) if (r.blob) ponerUrl(r.clave, r.blob);
   nombres = (await bd.leer('estado', CLAVE_NOMBRES)) || {};
+  await asegurarYo(imagenesDelAvatarPuesto(avatarValido(await bd.leer('estado', 'avatar'))));
 }
+
+const yoVistas = new Set(); // ids de yo/… ya leídos de la base (estén o no subidos)
+/** Lee de la base las imágenes de «Mi personaje» que aún no están en memoria. Hay que esperarla antes de dibujar algo nuevo. */
+export async function asegurarYo(ids) {
+  const faltan = [...new Set(ids)].filter((id) => !yoVistas.has(id));
+  if (!faltan.length) return;
+  const filas = await bd.leerVarios('imagenes', faltan.map((id) => PREFIJO_YO + id));
+  for (const r of filas) if (r?.blob && !urls.has(r.clave)) ponerUrl(r.clave, r.blob);
+  for (const id of faltan) yoVistas.add(id);
+}
+
+// Miniaturas (256 px) de las imágenes de «Mi personaje» para las rejillas de la tienda: decodificar 12 de 512 px costaba ~90 ms (CPU ×6).
+// Se crean la primera vez que se ven y se guardan en la base (yo/mini/…; no entran en la copia de seguridad: se rehacen solas).
+const PREFIJO_MINI = PREFIJO_YO + 'mini/';
+const miniVistas = new Set();
+export const urlYoMini = (id) => urls.get(PREFIJO_MINI + id) || null;
+async function hacerMiniatura(blob) {
+  const grande = await createImageBitmap(blob);
+  const ancho = Math.min(256, grande.width);
+  const lienzo = document.createElement('canvas');
+  lienzo.width = ancho;
+  lienzo.height = Math.round((grande.height * ancho) / grande.width);
+  lienzo.getContext('2d').drawImage(grande, 0, 0, lienzo.width, lienzo.height);
+  grande.close?.();
+  return new Promise((ok) => lienzo.toBlob(ok, 'image/webp', 0.85));
+}
+/** Deja listas en memoria las miniaturas de esas imágenes (creándolas si faltan). Si algo falla, se usa la imagen grande. */
+export async function asegurarMiniaturas(ids) {
+  const faltan = [...new Set(ids)].filter((id) => !miniVistas.has(id));
+  if (!faltan.length) return;
+  for (const id of faltan) miniVistas.add(id);
+  const filas = await bd.leerVarios('imagenes', faltan.map((id) => PREFIJO_MINI + id));
+  const sin = [];
+  filas.forEach((r, i) => { if (r?.blob) ponerUrl(PREFIJO_MINI + faltan[i], r.blob); else sin.push(faltan[i]); });
+  if (!sin.length) return;
+  await asegurarYo(sin);
+  for (const id of sin) {
+    const grande = await bd.leer('imagenes', PREFIJO_YO + id).catch(() => null);
+    if (!grande?.blob) continue;
+    try {
+      const mini = await hacerMiniatura(grande.blob);
+      if (!mini) continue;
+      await bd.escribir('imagenes', { clave: PREFIJO_MINI + id, blob: mini, fecha: grande.fecha });
+      ponerUrl(PREFIJO_MINI + id, mini);
+    } catch { /* se usará la grande */ }
+  }
+}
+async function olvidarMini(id) {
+  miniVistas.delete(id);
+  if (urls.has(PREFIJO_MINI + id)) { URL.revokeObjectURL(urls.get(PREFIJO_MINI + id)); urls.delete(PREFIJO_MINI + id); }
+  await bd.borrar('imagenes', PREFIJO_MINI + id).catch(() => {});
+}
+
+/** Todas las de «Mi personaje» (para Mis imágenes, que las enseña todas). */
+export const cargarTodoYo = () => asegurarYo(POSES_YO.map((p) => p.id));
 
 /** Nombre que la familia ha puesto a una imagen (o ''). */
 export const nombreImagen = (clave) => nombres[clave] || '';
@@ -58,6 +118,34 @@ export async function ponerNombre(clave, nombre) {
   nombres = { ...nombres };
   if (limpio) nombres[clave] = limpio; else delete nombres[clave];
   await bd.escribir('estado', nombres, CLAVE_NOMBRES);
+}
+
+/**
+ * «Mi personaje»: su ilustración (hecha por la familia, solo en la tablet), una imagen por pose, look, mascota o compañero.
+ * Cada una tiene su clave fija yo/<id>. Los ids no se cambian: son las claves de lo guardado.
+ * Su look de siempre («base») usa las poses de abajo; cada look comprado, `look-<id>-pie` y `look-<id>-celebra`;
+ * las mascotas, `mascota-<id>`, y los compañeros que flotan, `comp-<id>` (ver core/avatar.js).
+ */
+export const POSES_YO = [
+  { id: 'pie', grupo: 'poses', icono: '🧍', nombre: 'De pie, sonriendo', uso: 'mapa, barra de los juegos, Mi avatar' },
+  { id: 'look-base-celebra', grupo: 'poses', icono: '🙌', nombre: 'Brazos arriba (celebra)', uso: 'final de cada sesión, trofeos' },
+  { id: 'saluda', grupo: 'poses', icono: '👋', nombre: 'Saludando', uso: 'portada y primer saludo' },
+  { id: 'duerme', grupo: 'poses', icono: '😴', nombre: 'Con el conejito (duerme)', uso: 'pantalla de «a dormir»' },
+  { id: 'tobogan', grupo: 'poses', icono: '🛝', nombre: 'En el tobogán', uso: 'reservada' },
+  { id: 'mochila', grupo: 'poses', icono: '🎒', nombre: 'Andando con mochila', uso: 'portada (si no hay «saluda»)' },
+  { id: 'canta', grupo: 'poses', icono: '🎤', nombre: 'Cantando', uso: 'reservada' },
+  { id: 'lado', grupo: 'poses', icono: '👤', nombre: 'De lado', uso: 'reservada' },
+  { id: 'espalda', grupo: 'poses', icono: '🔙', nombre: 'De espaldas', uso: 'reservada' },
+  ...imagenesDelAvatar(),
+];
+export const claveYo = (pose) => PREFIJO_YO + pose;
+export const urlYo = (pose) => urls.get(PREFIJO_YO + pose) || null;
+const ALIAS_YO = { celebra: 'look-base-celebra', 'look-base-pie': 'pie' };
+/** «pie.png», «look-hada-celebra.jpg», «mascota-gato.png»… → su id; cualquier otro nombre → null. */
+export function poseDeArchivo(nombre) {
+  const base = normalizar(String(nombre).split(/[\\/]/).pop());
+  const id = ALIAS_YO[base] || base;
+  return POSES_YO.find((p) => p.id === id)?.id || null;
 }
 
 /** Clave y URL del estilo propio de una letra (A-Z, Ñ) o de un número (0-9) cuando se muestra en los juegos. */
@@ -158,6 +246,11 @@ export async function nuevaFotoFamilia(blob) {
 export async function guardarImagen(clave, blob) {
   await bd.escribir('imagenes', { clave, blob, fecha: new Date().toISOString() });
   ponerUrl(clave, blob);
+  if (clave.startsWith(PREFIJO_YO) && !clave.startsWith(PREFIJO_MINI)) {
+    const id = clave.slice(PREFIJO_YO.length);
+    yoVistas.add(id);
+    await olvidarMini(id); // la miniatura se rehace con la imagen nueva
+  }
 }
 
 /** Canciones propias (claves cancion/…), en el orden en que se subieron. */
@@ -180,6 +273,7 @@ export async function borrarImagen(clave) {
   await bd.borrar('imagenes', clave);
   if (urls.has(clave)) URL.revokeObjectURL(urls.get(clave));
   urls.delete(clave);
+  if (clave.startsWith(PREFIJO_YO)) await olvidarMini(clave.slice(PREFIJO_YO.length));
   if (nombres[clave]) await ponerNombre(clave, '');
 }
 
@@ -220,7 +314,7 @@ function base64ABlob(datos, tipo) {
 export async function exportarImagenes() {
   const lista = [];
   for (const r of await bd.todos('imagenes')) {
-    if (r.blob) lista.push({ clave: r.clave, tipo: r.blob.type, fecha: r.fecha, datos: await blobABase64(r.blob) });
+    if (r.blob && !r.clave.startsWith(PREFIJO_MINI)) lista.push({ clave: r.clave, tipo: r.blob.type, fecha: r.fecha, datos: await blobABase64(r.blob) });
   }
   return lista;
 }
@@ -230,9 +324,11 @@ export async function importarImagenes(lista) {
   await bd.vaciar('imagenes');
   for (const u of urls.values()) URL.revokeObjectURL(u);
   urls.clear();
+  yoVistas.clear();
+  miniVistas.clear();
   let n = 0;
   for (const im of lista || []) {
-    if (!im?.clave || !im.datos) continue;
+    if (!im?.clave || !im.datos || im.clave.startsWith(PREFIJO_MINI)) continue;
     await guardarImagen(im.clave, base64ABlob(im.datos, im.tipo || 'image/jpeg'));
     n++;
   }

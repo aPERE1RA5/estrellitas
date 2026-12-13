@@ -5,7 +5,7 @@ import { el, boton, animar } from './dom.js';
 import { crearVisual } from './visual.js';
 import { PAGINAS, coleccion, personajesGanados } from '../core/coleccion.js';
 import { TROFEOS, trofeos as leerTrofeos, trofeosDe } from '../core/trofeos.js';
-import { clavesCuadros, clavesFavoritos, urlImagen } from '../core/imagenes.js';
+import { clavesCuadros, clavesFavoritos, clavesFamilia, nombreImagen, urlImagen } from '../core/imagenes.js';
 import { decir } from '../core/audio.js';
 import { sonar } from '../core/sonidos.js';
 
@@ -27,8 +27,10 @@ export async function pantallaAlbum(raiz, { comun, volver, pagina: inicial, asig
   const favs = clavesFavoritos();
   const ganados = new Set(personajesGanados(estadoColeccion, favs));
   const cuadros = clavesCuadros();
+  const familia = clavesFamilia();
   const paginas = [...PAGINAS];
   if (favs.length) paginas.push({ id: 'personajes', icono: '🦸', titulo: 'Mis personajes' });
+  if (familia.length) paginas.push({ id: 'familia', icono: '👪', titulo: 'Mi familia' });
   if (cuadros.length) paginas.push({ id: 'cuadros', icono: '🖼️', titulo: 'Mis cuadros' });
   // Trofeos: la página aparece con el primero (medalla o copa de una asignatura).
   if (Object.keys(misTrofeos).length) paginas.push({ id: 'trofeos', icono: '🏆', titulo: 'Mis trofeos' });
@@ -39,7 +41,7 @@ export async function pantallaAlbum(raiz, { comun, volver, pagina: inicial, asig
 
   function pintar() {
     pestanas.replaceChildren(...paginas.map((p) => {
-      const conseguidas = p.id === 'personajes' ? ganados.size : p.pegatinas ? p.pegatinas.filter((x) => tengo.has(x.id)).length : p.id === 'trofeos' ? Object.keys(misTrofeos).length : cuadros.length;
+      const conseguidas = p.id === 'personajes' ? ganados.size : p.id === 'familia' ? familia.length : p.pegatinas ? p.pegatinas.filter((x) => tengo.has(x.id)).length : p.id === 'trofeos' ? Object.keys(misTrofeos).length : cuadros.length;
       const b = boton([p.icono, el('small', {}, p.pegatinas ? `${conseguidas}/${p.pegatinas.length}` : p.id === 'personajes' ? `${conseguidas}/${favs.length}` : String(conseguidas))], () => {
         sonar('toque');
         actual = p;
@@ -56,6 +58,24 @@ export async function pantallaAlbum(raiz, { comun, volver, pagina: inicial, asig
           const t = el(`div.personaje-album${tiene ? '' : '.vacia'}.rebota`, { style: { '--i': i } }, el('img', { src: urlImagen(k), alt: '' }));
           if (tiene) t.dataset.personaje = k; // lo usa la prueba automática
           t.addEventListener('click', () => { if (tiene) { sonar('estrella'); ampliar(el('img', { src: urlImagen(k), alt: '' })); } else { animar(t, 'ladea'); decir(comun.albumFalta); } });
+          return t;
+        })));
+      return;
+    }
+    if (actual.id === 'familia') {
+      // Las fotos de la familia (las que sube Familia → Mis imágenes): se ven en grande y se dice quién es.
+      hoja.replaceChildren(el('div.rejilla-album.familia-album',
+        ...familia.map((k, i) => {
+          const nombre = nombreImagen(k);
+          const t = el('button.persona-album.rebota', { type: 'button', style: { '--i': i }, 'aria-label': nombre || 'Familia' },
+            el('img', { src: urlImagen(k), alt: '', decoding: 'async' }),
+            nombre ? el('span.nombre-persona', {}, nombre) : null);
+          t.dataset.persona = k; // lo usa la prueba automática
+          t.addEventListener('click', () => {
+            sonar('estrella');
+            ampliar(el('div.persona-grande', el('img', { src: urlImagen(k), alt: '' }), nombre ? el('b', {}, nombre) : null), nombre);
+            if (nombre) decir(nombre);
+          });
           return t;
         })));
       return;

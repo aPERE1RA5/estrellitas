@@ -1,0 +1,25 @@
+/* Álbum de pegatinas y estantería de trofeos: se carga solo al abrir el álbum (antes en app.css). */
+/* ---------- Álbum de pegatinas ---------- */
+.album { background: linear-gradient(#fff3e0, #fde7f1); }
+.pestanas-album { display: flex; gap: 10px; flex: 1; justify-content: center; flex-wrap: wrap; }
+.pestana { flex-direction: column; min-width: 88px; padding: 6px 12px; font-size: 34px; gap: 2px; border-radius: 22px; }
+.pestana small { font-size: 15px; font-weight: 800; color: var(--suave); }
+.pestana.activa { background: var(--amarillo); }
+.pestana.activa small { color: var(--texto); }
+.hoja-album { flex: 1; min-height: 0; overflow-y: auto; background: #fffdf8; border-radius: var(--radio); box-shadow: var(--sombra); padding: var(--hueco); }
+.rejilla-album {
+  display: grid; gap: var(--hueco); justify-items: center;
+  grid-template-columns: repeat(auto-fill, minmax(clamp(96px, 16vmin, 150px), 1fr));
+}
+.rejilla-album.cuadros { grid-template-columns: repeat(auto-fill, minmax(clamp(150px, 26vmin, 260px), 1fr)); }
+
+/* Álbum: estantería de trofeos, una balda por asignatura (lo que falta, en silueta: nunca como perdido) */
+.estanteria-trofeos { display: grid; gap: var(--hueco); grid-template-columns: repeat(auto-fill, minmax(clamp(220px, 30vmin, 300px), 1fr)); align-content: start; overflow-y: auto; flex: 1; min-height: 0; padding: 4px; }
+.balda-trofeo { display: flex; align-items: center; justify-content: space-around; gap: 8px; padding: 12px; border-radius: 24px; background: #fff; box-shadow: inset 0 -10px 0 color-mix(in srgb, var(--color) 45%, #fff), var(--sombra); }
+.balda-asignatura { font-size: clamp(40px, 7vmin, 60px); font-family: var(--emoji); min-width: 1.2em; text-align: center; flex: none; }
+.balda-asignatura .v-texto { font-family: var(--fuente); font-size: 0.6em; white-space: nowrap; }
+.balda-asignatura img { width: 1em; height: 1em; }
+.trofeo-balda { font-size: clamp(44px, 8vmin, 68px); min-width: 72px; min-height: 72px; background: transparent; box-shadow: none; }
+.trofeo-balda.vacia { filter: grayscale(1) brightness(1.15) opacity(0.35); }
+.trofeo-balda.ganado { filter: drop-shadow(0 4px 10px rgba(255, 180, 0, 0.55)); }
+.trofeo-familia { font-family: var(--emoji); }

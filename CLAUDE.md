@@ -3,19 +3,25 @@
 Léela entera antes de cambiar nada. Está pensada para que cualquier sesión de Claude
 (o cualquier persona) pueda añadir conceptos, imágenes, juegos o cursos **sin romper la base**.
 
-## Empieza aquí: estado actual y cómo trabajar (traspaso entre sesiones, 8 dic. 2026)
+## Empieza aquí: estado actual y cómo trabajar (traspaso entre sesiones, 11 dic. 2026)
 
-- **Publicación**: `main` se publica sola en https://apere1ra5.github.io/estrellitas/ (GitHub Pages). Se trabaja en la rama
-  `claude/estrellitas-educational-pwa-tyt6hx` y la familia fusiona el pull request (lo pide con «créame para que pueda fusionar»).
-  Tras fusionarse un PR: `git fetch origin main && git checkout -B claude/estrellitas-educational-pwa-tyt6hx origin/main` y seguir;
-  el push normal funciona (la rama remota queda por detrás de `main`). **No se puede forzar el push.**
+- **Publicación**: `main` se publica sola en https://apere1ra5.github.io/estrellitas/ (GitHub Pages). La familia fusiona los pull requests
+  (lo pide con «créame para que pueda fusionar»); **no se crea PR si no lo piden**. Rama de trabajo de las últimas sesiones: `ccr-0b057593-cub3bf`
+  (o la que indique la sesión). Tras fusionarse un PR: `git fetch origin main` y sigue desde `origin/main`. **No se puede forzar el push.**
 - **Cómo trabaja la familia**: prueba en la tablet en modo prueba y pega notas (receta «Te pego notas del modo prueba»); responde nota por nota.
   Tras cada implementación: revisión crítica de toda la app con datos medidos y 3-5 recomendaciones **sin hacerlas** hasta que las aprueben.
-- **Último trabajo** (todo fusionado en `main`): PR #14, estilos divididos (`ui/estilos.js`) y trofeos por asignatura (🏅/🏆, página
-  «Mis trofeos» del álbum). PR #13: música de ambiente, juegos bajo demanda, Familia en pestañas. No hay nada pendiente de fusionar.
-- **Recomendaciones de la última revisión (sin aprobar aún; pregúntalas)**: separar de `app.css` los estilos del mapa vivo y de los temas
-  de temporada; en Familia, cuánto falta para el siguiente trofeo («Letras: nivel 2 de 3»); igualar el tamaño de los iconos de texto (AEI, 123)
-  y de dibujo en baldas y botones; que la familia pruebe en la tablet la duración de la celebración del trofeo con la voz real.
+- **Último trabajo (PR del avatar nuevo)**: página **«Mi familia»** del álbum (fotos de `familia/` en grande con su nombre en voz) y **carga perezosa de `yo/`** (ver «Mi personaje»). Antes: **avatar nuevo** = su ilustración con looks, mascotas y compañeros que flotan (ver «Mi personaje»);
+  el avatar de dibujos y `ui/crear-avatar.js` ya no existen; primer saludo `ui/saludo.js`. **Esperando a la familia**: subir los zips de imágenes (looks pie/celebra,
+  poses, mascotas y compañeros; los entrega la sesión, no van al repositorio) y probar en la tablet. Voz natural de `saludoAvatar` y `saludoTienda` por generar (suenan con la voz del navegador).
+- **Último trabajo**: PR #22 «Más fluida»: mapa y juegos de 89 %/33 % a 2 % de procesador (animaciones fuera de los SVG), precarga de asignaturas,
+  service worker más ligero y arreglo de las versiones mezcladas al actualizar con la app abierta (ver «Rendimiento en la tablet»). Antes: voz natural,
+  minilecciones «Aprende», trofeos, música, Familia en pestañas. Comprobar si el PR #22 ya está fusionado antes de empezar.
+- **Hecho tras la revisión del PR del avatar**: miniaturas de 256 px (`yo/mini/<id>`, `urlYoMini`, `asegurarMiniaturas`: la tienda decodifica 4× menos; no van a la copia de seguridad, se rehacen solas);
+  el ambiente de la temporada (`#ambiente`) solo cae en el mapa (`body:not(:has(.pantalla.inicio))`); `app.css` 66 → 57 KB (globos, palabras, clasificar, unir y laberinto → `juegos.css`; página del álbum y trofeos → `album.css`,
+  que carga `irAlbum`); guía para medir en la tablet real en `tools/medir/README.md` (no se puede hacer desde el entorno: lo hace la familia o un adulto con el cable).
+- **Pendiente de aprobar (pregúntalo)**: en Familia, cuánto falta para el siguiente trofeo («Letras: nivel 2 de 3»); igualar el tamaño de los iconos de texto (AEI, 123)
+  y de dibujo en baldas y botones; abrir el álbum con lo primero visible y cargar el resto después (hoy ~770 ms a CPU ×6); que la familia pruebe en la tablet la duración
+  de la celebración del trofeo con la voz real; voz natural de `saludoAvatar`/`saludoTienda`.
 - **Hecho después (rama `ccr-0b057593-cub3bf`)**: minilecciones de números y cálculo, y luego de vocales, letras, sílabas, palabras, formas, colores y
   lógica; franja «Aprende» y lecciones vistas en Familia; texto oscuro (`.baldosa.claro`) sobre los colores claros de asignatura. **Voz natural hecha**: `audio/` con las 2.271 frases (Piper, `es_ES-sharvard-medium`, hablante 1; CC BY 3.0 en `LICENCIAS.md`); tras cambiar frases, regenerar las nuevas (README, Pendiente, y `docs/VOCES-PIPER.md`).
 - **Revisión de diseño (rama `ccr-0b057593-cub3bf`, skill frontend-design)**: tipo de letra propio Nunito (`styles/fuentes/`, OFL, en `LICENCIAS.md`; `--fuente`), franja «Aprende» plana y en una sola fila,
@@ -29,7 +35,7 @@ Léela entera antes de cambiar nada. Está pensada para que cualquier sesión de
   idea para el «escenario completo» del mapa.
 - **Medidas de referencia**: arranque hasta el mapa = 228 KB de JS en 35 archivos (los juegos se cargan al abrir su asignatura), el contenido en un solo
   `content/todo.json` (59 KB) y la lista de grabaciones `audio/lista.txt` (28 KB); instalación = 2 MB (la voz, 25 MB, llega después);
-  `styles/app.css` 58 KB (juegos.css 28 KB, adultos.css 4 KB y mesa.css 24 KB van aparte). `npm run todo` tarda unos 7 min: 47 pruebas de lógica, ~82 pasos en navegador y la prueba de actualización.
+  `styles/app.css` 57 KB (juegos.css 36 KB, album.css 2 KB, adultos.css 4 KB y mesa.css 24 KB van aparte). `npm run todo` tarda unos 7 min: 47 pruebas de lógica, ~82 pasos en navegador y la prueba de actualización.
 - **Trampas conocidas**:
   - Los emojis del texto se cambian por `<img>`: en las pruebas no busques por emoji (`textContent` no lo tiene); usa texto, `aria-label` o `data-*`.
   - Un clic con `{ force: true }` en la prueba puede esconder fallos reales (pasó en la carrera de laberintos): usa clics reales.
@@ -127,8 +133,8 @@ core/                            lógica sin interfaz: db, progreso, repaso, pla
                                  musica (música de ambiente compuesta, por zonas), trofeos (medalla y copa por asignatura),
                                  lecciones (minilecciones «Aprende»: escenas, frases, lecciones vistas)
 ui/mesa/                         Jugamos en familia: index (menú), comun (jugadores, fichas, turnos, dado, final), un archivo por juego
-ui/                              pantallas: inicio (= mapa de aventura), album, taller, pintar, colorear + laminas,
-                                 bloques, ilustraciones, mascota, fondos (fondos temáticos por asignatura), temas + sprites (temas de temporada y sus dibujos), sesion, avatar, crear-avatar, familia, imagenes, recortar, dormir, prueba, visual, dom,
+ui/                              pantallas: yo (su ilustración, «Mi personaje»), inicio (= mapa de aventura), album, taller, pintar, colorear + laminas,
+                                 bloques, ilustraciones, mascota, fondos (fondos temáticos por asignatura), temas + sprites (temas de temporada y sus dibujos), sesion, avatar (tienda), saludo, yo (dibuja su avatar), familia, imagenes, recortar, dormir, prueba, visual, dom,
                                  efectos (animaciones), lapiz (dedo/S Pen y palma), arrastrar (arrastre común),
                                  estilos (cargar styles/<nombre>.css bajo demanda), aprende (minilecciones: mira / ahora tú)
 tools/                           comprobar, pruebas, prueba-navegador, prueba-actualizacion, preparar-publicacion, listar-frases
@@ -153,8 +159,8 @@ npm run todo     # comprobar contenido + pruebas + prueba en navegador real
 - Mira capturas de pantalla de lo que cambies (tablet 1180×820 y 820×1180).
 - Actualiza el README (formato del contenido y lista **Pendiente**).
 - Commits pequeños y claros, en español.
-- **Rendimiento**: lo que se use poco y pese (pantallas de adultos, juegos de mesa) va con `import()` bajo demanda (`cargar` en `app.js`: taller, mesa, familia, imágenes, álbum, avatar, crear avatar y dormir; y **cada juego** con `CARGADORES` en `games/indice.js`: `juegosDe()` solo ve los ya cargados, así que antes `await cargarJuegosDe([asignatura])`); los archivos nuevos grandes
-  (ilustraciones) van en `DIFERIDOS` del service worker, no en la instalación. Los estilos de una pantalla pesada y poco usada se cargan con ella: `cargarEstilos('<nombre>')` de `ui/estilos.js` (`juegos.css`: juegos de asignaturas y taller; `adultos.css`: Familia y Mis imágenes; `mesa.css`). Lo que es de un juego va en `juegos.css`, no en `app.css`. Las animaciones por JS/CSS deben probarse con `prefers-reduced-motion` (la regla global
+- **Rendimiento**: lo que se use poco y pese (pantallas de adultos, juegos de mesa) va con `import()` bajo demanda (`cargar` en `app.js`: taller, mesa, familia, imágenes, álbum, avatar, saludo y dormir; y **cada juego** con `CARGADORES` en `games/indice.js`: `juegosDe()` solo ve los ya cargados, así que antes `await cargarJuegosDe([asignatura])`); los archivos nuevos grandes
+  (ilustraciones) van en `DIFERIDOS` del service worker, no en la instalación. Los estilos de una pantalla pesada y poco usada se cargan con ella: `cargarEstilos('<nombre>')` de `ui/estilos.js` (`juegos.css`: juegos de asignaturas y taller; `adultos.css`: Familia y Mis imágenes; `album.css`: el álbum; `mesa.css`). Lo que es de un juego va en `juegos.css`, no en `app.css`. Las animaciones por JS/CSS deben probarse con `prefers-reduced-motion` (la regla global
   pone `transition-duration: 0.01ms`, que retrasa un fotograma los cambios de `transform`: usa `transition: none` si el cambio debe ser inmediato).
 - **Revisión crítica de toda la app (obligatoria tras cada implementación)**: cuando termines un cambio, antes de dar el resumen, analiza la app
   en su conjunto (no solo lo que tocaste), **critica sus puntos débiles con franqueza** y **recomienda mejoras concretas** en: eficiencia y
@@ -235,7 +241,7 @@ Decidido por la familia (pendiente de hacer):
 
 La familia probó la app publicada y anotó:
 1. El personaje debe **crearse desde cero la primera vez** (elegir cómo es y la ropa inicial) → hecho
-   (`ui/crear-avatar.js`; los peinados y la ropa gratis cubren cualquier aspecto, sin etiquetas de sexo).
+   (sustituido después por el primer saludo y la tienda de looks: `ui/saludo.js`).
 2. Las **baldosas del inicio son básicas** → se resuelve con el **mapa de aventura** (aprobado; es lo siguiente).
 3. **Los juegos eran básicos** («solo elegir entre opciones, nada divertido o interactivo») → **prioridad alta**:
    más juegos interactivos. Hechos `contar` (arrastrar a la cesta) y `memoria`; siguen trazar con S Pen,
@@ -342,6 +348,23 @@ Medido con el procesador 6 veces más lento (`CPU ×6`, como la Tab S6 Lite) y l
   (`prepararAsignatura` en `app.js`); el mapa se prepara en la portada mientras Estrellita salta (`datosInicio`); el service worker abre cada caché una vez
   y consulta lo guardado de una sola vez (antes 2.559 consultas en cada arranque).
 - Esperas al tocar un lugar: 180 ms (300 si es una nube). Medir con: carpeta `_site` + Playwright + `Emulation.setCPUThrottlingRate`.
+
+## Mi personaje (su ilustración; nunca en el repositorio)
+La familia tiene una ilustración de la niña (hoja de personaje hecha con Gemini). **Es ella: no va al repositorio** (regla de «nada personal»); entra por
+Familia → Mis imágenes → 🧒 Mi personaje (`POSES_YO` en `core/imagenes.js`, claves `yo/<nombre>` en el almacén `imagenes`: base real, copia de seguridad).
+**El avatar de dibujos antiguo ya no existe**: el avatar es ella, con **looks completos**, **mascotas** y **compañeros que flotan** (catálogo y precios en `core/avatar.js`;
+capas `look`, `mascota`, `compania`; ids `look-<id>`, `masc-<id>`, `compa-<id>`: se guardan al comprar, no se cambian). `ui/yo.js` → `dibujarAvatar(config, { pose, recorte, acompanantes })`
+devuelve siempre algo que dibujar (su imagen o un dibujo de reserva) y, con `recorte: 'entera'`, la mascota (`.av-mascota`) y el compañero (`.av-compania`, flota moviendo su caja HTML) sobre el mismo cuadrado de 512.
+Nombres de archivo: base `pie`, `celebra` (= `look-base-celebra`), `saluda`, `duerme` (+ reservadas `tobogan`, `mochila`, `canta`, `lado`, `espalda`); looks `look-<id>-pie` / `look-<id>-celebra`; `mascota-<id>`; `comp-<id>`.
+Usos: mapa, botón y barra de juegos y fichas de Jugamos en familia = `pie` en recorte `cabeza`; Mi avatar = `pie` (y `celebra` unos segundos al comprar); final de sesión = `celebra`; portada = `mochila`/`saluda`
+(solo si hay imagen); «a dormir» = `duerme` (si falta, su `pie`). Un look nuevo: una línea en `LOOKS` y sus dos imágenes; la prueba comprueba nombres únicos y reconocidos.
+Primer contacto: `ui/saludo.js` (saluda + explica la tienda con iconos y voz; `estado/saludoHecho`). Los 12 personajes de «Adivina quién» se dibujan con `ui/mesa/personajes.js` (el SVG antiguo, solo para ese juego).
+Las imágenes se recortaron de las hojas con un script que quita el papel por relleno desde el borde; para trajes blancos (cocinera, conejita…) no se quitan los huecos encerrados, y los huecos que sí
+deben ser transparentes (entre las piernas, diadema de gato) se quitan aparte: **al recortar, comprueba huecos entre piernas, brazos y accesorios**.
+
+**Carga perezosa**: `cargarImagenes()` lee todo salvo `yo/` (`bd.todosSin`) y solo el avatar puesto (`asegurarYo(imagenesDelAvatarPuesto(...))`); el resto de `yo/` se lee bajo demanda
+(`leerVarios`). `dibujarAvatar` es síncrono: **antes de dibujar algo que quizá no esté cargado (tienda, vista previa de premio, Mis imágenes = `cargarTodoYo()`) haz `await asegurarYo(ids)`**.
+Álbum «Mi familia»: `familia/…` con su nombre (`nombreImagen`); en «📷 Añadir varias imágenes», archivos `familia-1.png`… van directos a esa colección.
 
 ## Imágenes de la familia: siempre en la base real
 Pedido por la familia: lo que suban desde la tablet (imágenes y sus nombres) **nunca** depende del modo prueba. `core/db.js` envía el almacén

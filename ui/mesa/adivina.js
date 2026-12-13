@@ -5,14 +5,14 @@
 import { el, boton, esperar } from '../dom.js';
 import { decir } from '../../core/audio.js';
 import { sonar } from '../../core/sonidos.js';
-import { dibujarAvatar } from '../../core/avatar.js';
+import { dibujarPersonaje } from './personajes.js';
 import { PERSONAJES_ADIVINA, PREGUNTAS_ADIVINA, filtrarAdivina, mejorPregunta, siguienteTurno } from '../../core/mesa.js';
 import { crearMarcador, pantallaJuego, anunciarTurno, pensar } from './comun.js';
 import { confeti } from '../efectos.js';
 
 const COLOR_PELO = { rubio: '#e8c068', castano: '#6b4226', negro: '#2b2222', pelirrojo: '#c8572b' };
 
-/** El avatar de la app con los rasgos del personaje. */
+/** Los rasgos del personaje, en el formato de ./personajes.js. */
 export const avatarDe = (p) => ({
   piel: p.piel, peloEstilo: p.largo ? 'pelo-largo' : 'pelo-corto', peloColor: `color-${p.pelo}`, ropa: p.ropa, complemento: `comp-${p.comp}`,
 });
@@ -73,7 +73,7 @@ export default {
     const { zona, vivo } = pantallaJuego(raiz, { clase: 'juego-adivina', marcador, volver });
     let esperando = null;
     const cartas = PERSONAJES_ADIVINA.map((p) => {
-      const b = el('button.personaje-adivina', { type: 'button', 'aria-label': 'Personaje', html: dibujarAvatar(avatarDe(p)) });
+      const b = el('button.personaje-adivina', { type: 'button', 'aria-label': 'Personaje', html: dibujarPersonaje(avatarDe(p)) });
       b.dataset.personaje = p.id;
       b.addEventListener('click', () => esperando?.({ tipo: 'personaje', p }));
       return { p, b };

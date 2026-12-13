@@ -103,6 +103,10 @@ export async function asegurarMiniaturas(ids) {
     } catch { /* se usará la grande */ }
   }
 }
+/** Imágenes que se ven pequeñas (islas del mapa, pegatinas, iconos de juegos, «Adivina quién»): usan su miniatura de 256 px. */
+export const CON_MINIATURA = /^(isla|peg|juego|adivina)-/;
+/** La miniatura si ya está lista; si no, la imagen grande. */
+export const urlIcono = (id) => urlYoMini(id) || urlYo(id);
 async function olvidarMini(id) {
   miniVistas.delete(id);
   if (urls.has(PREFIJO_MINI + id)) { URL.revokeObjectURL(urls.get(PREFIJO_MINI + id)); urls.delete(PREFIJO_MINI + id); }
@@ -110,13 +114,16 @@ async function olvidarMini(id) {
 }
 
 /** Deja lista la imagen de ella vestida del tema de temporada de ahora (el tema puede cambiar desde Familia). */
-export const asegurarTemaYo = () => asegurarYo([...(temaActual() ? ['tema-' + temaActual()] : []), ...IDS_ISLAS.map((i) => `isla-${i}`), ...IDS_PREMIOS, ...IDS_JUEGOS.map((j) => `juego-${j}`)]);
+export const asegurarTemaYo = () => Promise.all([
+  asegurarYo([...(temaActual() ? ['tema-' + temaActual()] : []), ...IDS_PREMIOS]),
+  asegurarMiniaturas([...IDS_ISLAS.map((i) => `isla-${i}`), ...IDS_JUEGOS.map((j) => `juego-${j}`)]),
+]);
 /** Deja listos los fondos ilustrados de esas pantallas (por nombre de fondo: «letras», «fin»…) antes de `aplicarFondo`. */
 export const asegurarFondos = (nombres) => asegurarYo(nombres.map((n) => `fondo-${n}`));
 /** URL del fondo ilustrado de la familia para ese nombre, o null (se ve el degradado con dibujitos de la app). */
 export const urlFondo = (nombre) => urlYo(`fondo-${nombre}`);
 /** Deja listas las pegatinas ilustradas de esos ids del álbum (o todas si no se dice). */
-export const asegurarPegatinas = (ids = PEGATINAS.map((x) => x.id)) => asegurarYo(ids.map((i) => `peg-${i}`));
+export const asegurarPegatinas = (ids = PEGATINAS.map((x) => x.id)) => asegurarMiniaturas(ids.map((i) => `peg-${i}`));
 /** URL de la ilustración de la familia (pegatina «peg-…», trofeo, regalo o personaje) o null. */
 export const urlPremio = (id) => urlYo(id);
 /** Lo que Estrellita necesita al arrancar (todo menos `duerme`, que se pide al ir a dormir). */
@@ -301,6 +308,7 @@ export async function guardarImagen(clave, blob) {
     const id = clave.slice(PREFIJO_YO.length);
     yoVistas.add(id);
     await olvidarMini(id); // la miniatura se rehace con la imagen nueva
+    if (CON_MINIATURA.test(id)) await asegurarMiniaturas([id]).catch(() => {}); // al subirla, para no pagarla al abrir la pantalla
   }
 }
 

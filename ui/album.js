@@ -5,12 +5,12 @@ import { el, boton, animar } from './dom.js';
 import { crearVisual } from './visual.js';
 import { PAGINAS, coleccion, personajesGanados } from '../core/coleccion.js';
 import { TROFEOS, trofeos as leerTrofeos, trofeosDe } from '../core/trofeos.js';
-import { clavesCuadros, clavesFavoritos, clavesFamilia, nombreImagen, urlImagen, urlPremio } from '../core/imagenes.js';
+import { clavesCuadros, clavesFavoritos, clavesFamilia, nombreImagen, urlImagen, urlPremio, urlIcono, asegurarYo } from '../core/imagenes.js';
 import { decir } from '../core/audio.js';
 import { sonar } from '../core/sonidos.js';
 
 /** La ilustración de la familia para ese id (<img>) o, si no hay, el emoji de siempre. */
-const imagenOEmoji = (id, emoji) => (urlPremio(id) ? el('img.prem-img', { src: urlPremio(id), alt: '', draggable: 'false' }) : emoji);
+const imagenOEmoji = (id, emoji) => (urlIcono(id) ? el('img.prem-img', { src: urlIcono(id), alt: '', draggable: 'false' }) : emoji);
 
 /** Ver una pegatina, personaje o cuadro en grande: se cierra tocando en cualquier sitio. */
 function ampliar(contenido, nombre) {
@@ -118,8 +118,9 @@ export async function pantallaAlbum(raiz, { comun, volver, pagina: inicial, asig
           });
           return v;
         }
-        const b = boton(imagenOEmoji(`peg-${x.id}`, x.emoji), () => {
+        const b = boton(imagenOEmoji(`peg-${x.id}`, x.emoji), async () => {
           sonar('estrella');
+          await asegurarYo([`peg-${x.id}`]); // en grande: la imagen completa (la rejilla usa su miniatura)
           ampliar(urlPremio(`peg-${x.id}`) ? el('img.prem-img.grande', { src: urlPremio(`peg-${x.id}`), alt: '' }) : crearVisual({ tipo: 'emoji', valor: x.emoji }), x.nombre);
           decir(x.nombre);
         }, { clase: 'pegatina rebota', etiqueta: x.nombre });

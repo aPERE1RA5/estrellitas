@@ -14,7 +14,7 @@ import { hayEfectos } from './efectos.js';
 import { dibujarAvatar } from './yo.js';
 import { estrellas, avatarGuardado } from '../core/tienda.js';
 import { coleccion } from '../core/coleccion.js';
-import { urlYo } from '../core/imagenes.js';
+import { urlYo, urlIcono } from '../core/imagenes.js';
 import { crearMascota, alegrar, estadoMascota } from './mascota.js';
 import { sonar } from '../core/sonidos.js';
 import { decir } from '../core/audio.js';
@@ -25,7 +25,7 @@ import { decoradosDelMapa, visitaDelMapa } from './temas.js';
 // (la noria gira, el tren va y viene…). Solo adorno: no se toca (el toque va al lugar) y se apaga con las animaciones.
 /** El círculo de un lugar: su isla ilustrada de la familia (isla-<id>) o, si no hay, el círculo de color con su icono. */
 function isla(id, visual) {
-  const url = urlYo(`isla-${id}`);
+  const url = urlIcono(`isla-${id}`);
   if (!url) return el('span.isla', visual);
   return el('span.isla.con-imagen', el('img.isla-img', { src: url, alt: '', draggable: 'false' }));
 }
@@ -276,7 +276,7 @@ export function pantallaElegirJuego(raiz, { asignatura, juegos, comun, dificulta
       })() : null,
       ...juegos.map((j) => {
         const [nombre, ayuda] = INFO_JUEGOS[j.id] || [j.id, ''];
-        const b = boton([crearVisual(urlYo(`juego-${j.id}`) ? { tipo: 'imagen', valor: urlYo(`juego-${j.id}`) } : { tipo: 'emoji', valor: j.icono }), el('span.rotulo-juego', el('b', nombre), el('small', ayuda))], () => elegir(j), { clase: `baldosa con-rotulo${esClaro(asignatura.color) ? ' claro' : ''}`, etiqueta: j.id });
+        const b = boton([crearVisual(urlIcono(`juego-${j.id}`) ? { tipo: 'imagen', valor: urlIcono(`juego-${j.id}`) } : { tipo: 'emoji', valor: j.icono }), el('span.rotulo-juego', el('b', nombre), el('small', ayuda))], () => elegir(j), { clase: `baldosa con-rotulo${esClaro(asignatura.color) ? ' claro' : ''}`, etiqueta: j.id });
         b.style.setProperty('--color', asignatura.color);
         return b;
       }))));

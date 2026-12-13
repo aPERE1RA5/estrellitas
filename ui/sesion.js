@@ -7,7 +7,7 @@ import { rellenar } from '../core/frases.js';
 import { crearMascota } from './mascota.js';
 import { crearVisual } from './visual.js';
 import { aplicarFondo } from './fondos.js';
-import { asegurarFondos, asegurarPegatinas, urlPremio } from '../core/imagenes.js';
+import { asegurarFondos, asegurarPegatinas, urlPremio, urlIcono } from '../core/imagenes.js';
 import { dibujarAvatar } from './yo.js';
 import { juegosDe, juegoPorId, cargarJuegosDe } from '../games/indice.js';
 import { decir, callar } from '../core/audio.js';
@@ -215,7 +215,7 @@ export async function pantallaFin(raiz, { ganadas, avatarSVG, favorito, personaj
     // Pegatinas nuevas para el álbum (por dominar temas o por practicar): al tocarlas se abre el álbum.
     pegatinas.length ? el('div.pegatinas-nuevas',
       ...pegatinas.map((x, i) => {
-        const b = boton(urlPremio(`peg-${x.id}`) ? el('img.prem-img', { src: urlPremio(`peg-${x.id}`), alt: '' }) : x.emoji, () => abrirAlbum?.(x.pagina), { clase: 'pegatina-nueva', etiqueta: `Pegatina nueva: ${x.nombre}` });
+        const b = boton(urlIcono(`peg-${x.id}`) ? el('img.prem-img', { src: urlIcono(`peg-${x.id}`), alt: '' }) : x.emoji, () => abrirAlbum?.(x.pagina), { clase: 'pegatina-nueva', etiqueta: `Pegatina nueva: ${x.nombre}` });
         b.style.setProperty('--i', i);
         return b;
       })) : null,

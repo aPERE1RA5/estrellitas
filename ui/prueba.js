@@ -51,7 +51,9 @@ export async function iniciarModoPrueba() {
     el('span', {}, '🧪 Prueba'),
     boton('📝', dialogoNota, { clase: 'redondo', etiqueta: 'Anotar' })));
   // Los errores técnicos se apuntan solos.
-  const apuntarError = (m) => anotar(`⚠️ Error automático: ${m}`, contexto()).catch(() => {});
+  // Una versión nueva mezclada con la vieja se arregla sola (la app se recarga): no es un fallo que apuntar.
+  const mezcla = (m) => /does not provide an export named|dynamically imported module|Importing a module script failed/i.test(m || '');
+  const apuntarError = (m) => mezcla(m) ? null : anotar(`⚠️ Error automático: ${m}`, contexto()).catch(() => {});
   addEventListener('error', (e) => apuntarError(e.message));
   addEventListener('unhandledrejection', (e) => apuntarError(e.reason?.message || String(e.reason)));
 }

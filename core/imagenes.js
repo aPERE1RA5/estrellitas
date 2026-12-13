@@ -110,7 +110,7 @@ async function olvidarMini(id) {
 }
 
 /** Deja lista la imagen de ella vestida del tema de temporada de ahora (el tema puede cambiar desde Familia). */
-export const asegurarTemaYo = () => asegurarYo([...(temaActual() ? ['tema-' + temaActual()] : []), ...IDS_ISLAS.map((i) => `isla-${i}`), ...IDS_PREMIOS]);
+export const asegurarTemaYo = () => asegurarYo([...(temaActual() ? ['tema-' + temaActual()] : []), ...IDS_ISLAS.map((i) => `isla-${i}`), ...IDS_PREMIOS, ...IDS_JUEGOS.map((j) => `juego-${j}`)]);
 /** Deja listos los fondos ilustrados de esas pantallas (por nombre de fondo: «letras», «fin»…) antes de `aplicarFondo`. */
 export const asegurarFondos = (nombres) => asegurarYo(nombres.map((n) => `fondo-${n}`));
 /** URL del fondo ilustrado de la familia para ese nombre, o null (se ve el degradado con dibujitos de la app). */
@@ -153,6 +153,9 @@ export const IDS_FONDOS = ['vocales', 'letras', 'numeros', 'formas-colores', 'tr
   'nociones-espaciales', 'repaso', 'fin', 'reino'];
 /** Premios y personajes ilustrados: trofeos, regalo y los 12 de «Adivina quién» (p1…p12). Las pegatinas son `peg-<id>`. */
 export const IDS_PREMIOS = ['trofeo-medalla', 'trofeo-copa', 'regalo-cerrado', 'regalo-abierto'];
+/** Un icono ilustrado por juego (`juego-<id del juego>`): la baldosa de cada juego al elegir qué jugar. */
+export const IDS_JUEGOS = ['elegir', 'globos', 'contar', 'memoria', 'clasificar', 'trazar', 'laberinto', 'unir-puntos', 'palabras', 'colorear', 'construir',
+  'serie', 'sombras', 'ruta', 'ordenar', 'intruso', 'calcular', 'silabas', 'lugar', 'fabrica', 'escenas'];
 export const IDS_ADIVINA = Array.from({ length: 12 }, (_, k) => `adivina-p${k + 1}`);
 export const POSES_YO = [
   { id: 'pie', grupo: 'poses', icono: '🧍', nombre: 'De pie, sonriendo', uso: 'mapa, barra de los juegos, Mi avatar' },
@@ -173,6 +176,7 @@ export const POSES_YO = [
   ...IDS_FONDOS.map((id) => ({ id: `fondo-${id}`, grupo: 'fondos', icono: '🖼️', nombre: `Fondo · ${id}`, uso: 'detrás de las preguntas de esa asignatura' })),
   ...PEGATINAS.map((x) => ({ id: `peg-${x.id}`, grupo: 'premios', icono: x.emoji, nombre: `Pegatina · ${x.nombre}`, uso: 'álbum y final de sesión' })),
   ...IDS_PREMIOS.map((id) => ({ id, grupo: 'premios', icono: id.startsWith('trofeo') ? '🏆' : '🎁', nombre: id.replace('-', ' · '), uso: 'trofeos y premio al terminar' })),
+  ...IDS_JUEGOS.map((id) => ({ id: `juego-${id}`, grupo: 'juegos', icono: '🎮', nombre: `Juego · ${id}`, uso: 'baldosa del juego al elegir qué jugar' })),
   ...IDS_ADIVINA.map((id) => ({ id, grupo: 'premios', icono: '🧒', nombre: `Adivina quién · ${id.slice(8)}`, uso: 'personajes de «Adivina quién»' })),
   ...imagenesDelAvatar(),
 ];

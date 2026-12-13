@@ -918,3 +918,5 @@ html, body {
 body:not(:has(.pantalla.inicio)) #ambiente { display: none; }
 
 .estrella-duerme { width: clamp(90px, 16vmin, 170px); height: auto; margin-top: 8px; pointer-events: none; }
+/* Icono ilustrado de un juego (juego-<id>) en su baldosa: del tamaño del emoji al que sustituye. */
+.baldosa.con-rotulo > .v-imagen { width: 1.5em; height: 1.5em; flex: none; }

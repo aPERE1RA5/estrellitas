@@ -46,10 +46,13 @@ export function pantallaTaller(raiz, { comun, volver, alGuardar }) {
 function elegirLamina(raiz, { comun, volver, guardar }) {
   raiz.replaceChildren(el('div.pantalla.taller',
     el('header.barra', boton('⬅️', volver, { clase: 'redondo', etiqueta: 'Volver' })),
-    el('main.baldosas', ...[...LAMINAS, ...LAMINAS_DIBUJOS].map((l) => {
-      const b = boton(l.icono, () => colorearLibre(raiz, { comun, lamina: l, volver: () => elegirLamina(raiz, { comun, volver, guardar }), guardar }),
-        { clase: 'baldosa', etiqueta: l.id });
-      b.style.setProperty('--color', '#b39ddb');
+    el('main.baldosas', ...[...LAMINAS_DIBUJOS, null, ...LAMINAS].map((l) => {
+      // Las dibujadas (con su dibujo de verdad) primero; una raya las separa de las sencillas de siempre.
+      if (!l) return el('hr.separador-laminas', { 'aria-hidden': 'true' });
+      const b = boton(l.imagen ? el('img.mini-lamina', { src: l.imagen, alt: '', draggable: 'false' }) : l.icono,
+        () => colorearLibre(raiz, { comun, lamina: l, volver: () => elegirLamina(raiz, { comun, volver, guardar }), guardar }),
+        { clase: `baldosa${l.imagen ? ' con-mini' : ''}`, etiqueta: l.id });
+      b.style.setProperty('--color', l.imagen ? '#fff' : '#b39ddb');
       b.dataset.lamina = l.id;
       return b;
     }))));

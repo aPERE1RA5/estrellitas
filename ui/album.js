@@ -56,7 +56,8 @@ export async function pantallaAlbum(raiz, { comun, volver, pagina: inicial, asig
     }));
     if (actual.id === 'personajes') {
       hoja.replaceChildren(el('div.rejilla-album.personajes',
-        ...favs.map((k, i) => {
+        // Los conseguidos van seguidos al principio (y los que faltan, en silueta, detrás).
+        ...[...favs.filter((k) => ganados.has(k)), ...favs.filter((k) => !ganados.has(k))].map((k, i) => {
           const tiene = ganados.has(k);
           const t = el(`div.personaje-album${tiene ? '' : '.vacia'}.rebota`, { style: { '--i': i } }, el('img', { src: urlImagen(k), alt: '' }));
           if (tiene) t.dataset.personaje = k; // lo usa la prueba automática

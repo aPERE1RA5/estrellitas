@@ -268,7 +268,7 @@ export function pantallaElegirJuego(raiz, { asignatura, juegos, comun, dificulta
         const b = boton([el('span.mascota-baldosa', crearMascota({ estado: aprende.nuevas ? 'saluda' : 'idle', tam: '100%' })),
           el('span.rotulo-juego', el('b', 'Aprende'), el('small', 'Estrellita lo explica antes de jugar')),
           el('span.lecciones-franja', { 'aria-hidden': 'true' }, ...(aprende.lecciones || []).map((l) =>
-            el(`span.leccion-franja${l.nueva ? '.nueva' : ''}`, crearVisual(l.icono), el('i', l.nueva ? '✨' : '⭐'))))],
+            el(`span.leccion-franja${l.nueva ? '.nueva' : ''}`, crearVisual(l.icono?.tipo === 'cantidad' ? { tipo: 'texto', valor: String(l.icono.valor) } : l.icono), el('i', l.nueva ? '✨' : '⭐'))))],
         aprende.abrir, { clase: `baldosa con-rotulo aprende franja-aprende${aprende.nuevas ? ' nueva' : ''}${esClaro(asignatura.color) ? ' claro' : ''}`, etiqueta: 'Aprende' });
         b.style.setProperty('--color', asignatura.color);
         b.dataset.aprende = aprende.nuevas; // lo usa la prueba automática
@@ -276,7 +276,7 @@ export function pantallaElegirJuego(raiz, { asignatura, juegos, comun, dificulta
       })() : null,
       ...juegos.map((j) => {
         const [nombre, ayuda] = INFO_JUEGOS[j.id] || [j.id, ''];
-        const b = boton([crearVisual({ tipo: 'emoji', valor: j.icono }), el('span.rotulo-juego', el('b', nombre), el('small', ayuda))], () => elegir(j), { clase: `baldosa con-rotulo${esClaro(asignatura.color) ? ' claro' : ''}`, etiqueta: j.id });
+        const b = boton([crearVisual(urlYo(`juego-${j.id}`) ? { tipo: 'imagen', valor: urlYo(`juego-${j.id}`) } : { tipo: 'emoji', valor: j.icono }), el('span.rotulo-juego', el('b', nombre), el('small', ayuda))], () => elegir(j), { clase: `baldosa con-rotulo${esClaro(asignatura.color) ? ' claro' : ''}`, etiqueta: j.id });
         b.style.setProperty('--color', asignatura.color);
         return b;
       }))));

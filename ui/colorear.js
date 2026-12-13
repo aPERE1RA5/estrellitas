@@ -33,6 +33,11 @@ export function crearLamina(lamina, { alTocar } = {}) {
   }
   const capaLapiz = svg('g', { class: 'capa-lapiz' });
   for (const d of lamina.lineas || []) lienzo.append(svg('path', { d, class: 'linea-lamina' }));
+  // Láminas dibujadas (ui/laminas-dibujos.js): las líneas son una imagen transparente encima de las zonas.
+  if (lamina.imagen) {
+    lienzo.classList.add('con-imagen');
+    lienzo.append(svg('image', { href: lamina.imagen, x: 0, y: 0, width: 200, height: 160, class: 'linea-lamina linea-img', preserveAspectRatio: 'none' }));
+  }
   // Trazos de lápiz (dedo o S Pen): se pintan encima del relleno y debajo de las líneas del dibujo.
   const primeraLinea = lienzo.querySelector('.linea-lamina');
   lienzo.insertBefore(capaLapiz, primeraLinea);
@@ -118,14 +123,19 @@ export async function svgAImagen(lienzo, ancho = 1000) {
   copia.setAttribute('width', ancho);
   copia.setAttribute('height', Math.round((ancho * 160) / 200));
   // Los estilos de las líneas están en el CSS: aquí se ponen en el propio dibujo.
-  copia.querySelectorAll('.parte').forEach((p) => {
+  if (!copia.classList.contains('con-imagen')) copia.querySelectorAll('.parte').forEach((p) => {
     p.setAttribute('stroke', '#3d3557');
     p.setAttribute('stroke-width', '2');
     p.setAttribute('stroke-linejoin', 'round');
   });
-  copia.querySelectorAll('.linea-lamina').forEach((p) => {
+  copia.querySelectorAll('path.linea-lamina').forEach((p) => {
     Object.entries({ fill: 'none', stroke: '#3d3557', 'stroke-width': '2', 'stroke-linecap': 'round' }).forEach(([k, v]) => p.setAttribute(k, v));
   });
+  // Una imagen externa no se carga dentro de un SVG convertido en imagen: se incrusta.
+  for (const im of copia.querySelectorAll('image.linea-img')) {
+    const b = await (await fetch(im.getAttribute('href'))).blob();
+    im.setAttribute('href', await new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(b); }));
+  }
   const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(copia)], { type: 'image/svg+xml' }));
   try {
     const img = new Image();

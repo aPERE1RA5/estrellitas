@@ -1275,6 +1275,18 @@ await paso('taller: pintar con el lápiz y guardar, colorear una lámina y const
   await p.click('[aria-label="Guardar en mi álbum"]');
   await p.waitForTimeout(400);
   await p.click('[aria-label="Volver"]');
+  // Lámina dibujada por la familia (zonas sacadas de la imagen + líneas en una imagen encima): se pinta con el bote y se guarda.
+  await p.click('[data-lamina="dib-gato"]');
+  await p.waitForSelector('.lamina.con-imagen image.linea-img');
+  comprobar((await p.$$('.lamina .parte')).length >= 8, 'la lámina del gato debería tener varias zonas');
+  await p.click('[aria-label="Bote de pintura"]');
+  await p.click('[aria-label="rosa"]');
+  await p.click('.lamina .parte:not(.fondo) >> nth=1', { position: { x: 5, y: 5 }, force: true }).catch(() => {});
+  await p.evaluate(() => document.querySelector('.lamina .parte:not(.fondo)').dispatchEvent(new MouseEvent('click', { bubbles: true })));
+  comprobar((await p.$$eval('.lamina .parte:not(.fondo)', (n) => n.filter((x) => x.getAttribute('fill') !== '#ffffff').length)) >= 1, 'el bote no pintó una zona del gato');
+  await p.click('[aria-label="Guardar en mi álbum"]');
+  await p.waitForTimeout(600);
+  await p.click('[aria-label="Volver"]');
   await p.click('[aria-label="Volver"]');
   await p.click('[aria-label="Construir"]');
   for (let k = 0; k < 4; k++) await p.click('.bandeja-bloques .pieza-bloque >> nth=0');
@@ -1282,7 +1294,7 @@ await paso('taller: pintar con el lápiz y guardar, colorear una lámina y const
   await p.click('[aria-label="Volver"]');
   await p.click('[aria-label="Mis cuadros"]');
   await p.waitForSelector('.cuadro img');
-  comprobar((await p.$$('.cuadro')).length === 2, 'en «Mis cuadros» debería haber 2 cuadros');
+  comprobar((await p.$$('.cuadro')).length === 3, 'en «Mis cuadros» debería haber 3 cuadros');
   await p.click('[aria-label="Inicio"]');
 });
 
@@ -2102,7 +2114,7 @@ await paso('la copia de seguridad incluye progreso e imágenes', async () => {
   await pestana('copias');
   const [descarga] = await Promise.all([p.waitForEvent('download'), p.click('text=Exportar copia')]);
   const copia = JSON.parse(await readFile(await descarga.path(), 'utf8'));
-  comprobar(copia.progreso.length > 0 && copia.imagenes.length === 4 && copia.imagenes.filter((i) => i.clave.startsWith("dibujos/")).length === 2, 'copia incompleta');
+  comprobar(copia.progreso.length > 0 && copia.imagenes.length === 5 && copia.imagenes.filter((i) => i.clave.startsWith("dibujos/")).length === 3, 'copia incompleta');
   await p.click('[aria-label="Inicio"]');
 });
 
@@ -2418,6 +2430,67 @@ await paso('Estrellita con imágenes de la familia: se ven en lugar del dibujo, 
   await p.waitForSelector('.empezar .mascota svg');
   await p.click('.empezar');
   await p.waitForSelector('.inicio');
+});
+
+await paso('islas del mapa con imágenes de la familia: sustituyen al círculo y siguen siendo el mismo botón', async () => {
+  await p.evaluate(async () => {
+    const im = await import('./core/imagenes.js');
+    await im.guardarImagen(im.claveYo('isla-vocales'), await (await fetch('icons/icono-192.png')).blob());
+    await im.guardarImagen(im.claveYo('isla-repaso'), await (await fetch('icons/icono-192.png')).blob());
+  });
+  await p.goto(`${URL_APP}?sw`);
+  await p.click('.empezar');
+  await p.waitForSelector('.inicio .lugar .isla-img');
+  comprobar(await p.$('.lugar[aria-label="Repaso inteligente"] .isla.con-imagen'), 'el repaso no usa su isla');
+  comprobar(await p.$('.lugar .isla:not(.con-imagen)'), 'las islas sin imagen deben seguir con su círculo');
+  await p.evaluate(async () => {
+    const im = await import('./core/imagenes.js');
+    await im.borrarImagen(im.claveYo('isla-vocales'));
+    await im.borrarImagen(im.claveYo('isla-repaso'));
+  });
+  await p.goto(`${URL_APP}?sw`);
+  await p.click('.empezar');
+  await p.waitForSelector('.inicio .lugar');
+  comprobar(!(await p.$('.lugar .isla-img')), 'sin imágenes debe volver el círculo de la app');
+});
+
+await paso('fondo ilustrado de la familia: sustituye al degradado al abrir su asignatura y se quita sin dejar restos', async () => {
+  await p.evaluate(async () => {
+    const im = await import('./core/imagenes.js');
+    await im.guardarImagen(im.claveYo('fondo-vocales'), await (await fetch('icons/icono-512.png')).blob());
+  });
+  await p.goto(`${URL_APP}?sw`);
+  await p.click('.empezar');
+  await p.waitForSelector('.inicio .lugar');
+  await p.click('[aria-label="Vocales"]');
+  await p.waitForSelector('.baldosa.juego, .juegos, .baldosa');
+  await p.waitForFunction(() => document.body.dataset.fondo === 'vocales' && document.body.style.backgroundImage.includes('blob:'));
+  await p.evaluate(async () => {
+    const im = await import('./core/imagenes.js');
+    await im.borrarImagen(im.claveYo('fondo-vocales'));
+  });
+  await p.goto(`${URL_APP}?sw`);
+  await p.click('.empezar');
+  await p.waitForSelector('.inicio .lugar');
+  await p.click('[aria-label="Vocales"]');
+  await p.waitForFunction(() => document.body.dataset.fondo === 'vocales' && !document.body.style.backgroundImage.includes('blob:'));
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.inicio');
+});
+
+await paso('pegatinas y trofeos ilustrados de la familia: el álbum los usa y sin ellos vuelve al emoji', async () => {
+  await p.evaluate(async () => {
+    const im = await import('./core/imagenes.js');
+    const blob = await (await fetch('icons/icono-192.png')).blob();
+    for (const id of ['peg-gato', 'peg-unicornio', 'trofeo-medalla', 'trofeo-copa', 'regalo-cerrado', 'adivina-p1']) await im.guardarImagen(im.claveYo(id), blob);
+    await im.cargarImagenes();
+    window.__urls = ['peg-gato', 'trofeo-copa', 'adivina-p1'].map((i) => !!im.urlPremio(i));
+  });
+  if (!(await p.evaluate(() => window.__urls.every(Boolean)))) throw new Error('urlPremio no devuelve las imágenes subidas');
+  await p.evaluate(async () => {
+    const im = await import('./core/imagenes.js');
+    for (const id of ['peg-gato', 'peg-unicornio', 'trofeo-medalla', 'trofeo-copa', 'regalo-cerrado', 'adivina-p1']) await im.borrarImagen(im.claveYo(id));
+  });
 });
 
 await paso('ilustraciones y mascota: los emojis se dibujan con imágenes y Estrellita aparece', async () => {

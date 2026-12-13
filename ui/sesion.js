@@ -7,6 +7,7 @@ import { rellenar } from '../core/frases.js';
 import { crearMascota } from './mascota.js';
 import { crearVisual } from './visual.js';
 import { aplicarFondo } from './fondos.js';
+import { asegurarFondos, asegurarPegatinas, urlPremio } from '../core/imagenes.js';
 import { dibujarAvatar } from './yo.js';
 import { juegosDe, juegoPorId, cargarJuegosDe } from '../games/indice.js';
 import { decir, callar } from '../core/audio.js';
@@ -23,7 +24,9 @@ export async function ejecutarSesion(raiz, { plan, juegoId, comun, alSalir, pres
   // Los juegos y sus estilos se descargan al usarlos (no están en el arranque).
   await Promise.all([cargarJuegosDe(plan.map((p) => p.asignatura)), cargarEstilos('juegos')]);
   const temas = new Set(plan.map((p) => p.asignatura.id));
-  aplicarFondo(temas.size === 1 ? [...temas][0] : 'repaso'); // repaso mezclado: su propio fondo
+  const fondo = temas.size === 1 ? [...temas][0] : 'repaso';
+  await asegurarFondos([fondo]);
+  aplicarFondo(fondo); // repaso mezclado: su propio fondo
   const control = new AbortController();
   const senal = control.signal;
 
@@ -171,7 +174,7 @@ export function celebrarTrofeos(trofeos, comun, { abrirAlbum } = {}) {
       const info = TROFEOS[t.tipo];
       const trofeo = el(`div.trofeo-grande.${t.tipo}`, { style: { '--color': t.color || '#ffc928' }, 'data-trofeo': t.tipo },
         el('span.rayos', { 'aria-hidden': 'true' }),
-        el('span.trofeo-icono', {}, info.icono),
+        el('span.trofeo-icono', {}, urlPremio(`trofeo-${t.tipo}`) ? el('img.prem-img', { src: urlPremio(`trofeo-${t.tipo}`), alt: '' }) : info.icono),
         el('span.trofeo-asignatura', {}, crearVisual(t.icono || { tipo: 'emoji', valor: '⭐' })));
       capa.replaceChildren(el('div.trofeo-caja',
         trofeo,
@@ -190,6 +193,7 @@ export function celebrarTrofeos(trofeos, comun, { abrirAlbum } = {}) {
 
 /** Pantalla de final de sesión: celebra lo conseguido. */
 export async function pantallaFin(raiz, { ganadas, avatarSVG, favorito, personajeNuevo = false, premio, pegatinas = [], progreso, siguiente, comun, otraVez, inicio, abrirAlbum, trofeos = [] }) {
+  await Promise.all([asegurarFondos(['fin']), asegurarPegatinas(pegatinas.map((x) => x.id))]);
   aplicarFondo('fin');
   const estrellasGanadas = el('div.ganadas');
   // Premio al que se acerca: se ve puesto en el personaje, con una fila de estrellas
@@ -199,7 +203,7 @@ export async function pantallaFin(raiz, { ganadas, avatarSVG, favorito, personaj
     el('div.progreso-premio', { 'aria-hidden': 'true' },
       ...Array.from({ length: premio.precio }, (_, i) => el('span', {}, i < premio.saldo ? '⭐' : '☆'))),
     premio.puedeCanjear
-      ? boton('🎁', premio.canjear, { clase: 'grande verde latiendo', etiqueta: 'Canjear premio' })
+      ? boton(urlPremio('regalo-cerrado') ? el('img.prem-img', { src: urlPremio('regalo-cerrado'), alt: '' }) : '🎁', premio.canjear, { clase: 'grande verde latiendo', etiqueta: 'Canjear premio' })
       : null);
   raiz.replaceChildren(el('div.pantalla.fin',
     el('div.fin-premio',
@@ -211,7 +215,7 @@ export async function pantallaFin(raiz, { ganadas, avatarSVG, favorito, personaj
     // Pegatinas nuevas para el álbum (por dominar temas o por practicar): al tocarlas se abre el álbum.
     pegatinas.length ? el('div.pegatinas-nuevas',
       ...pegatinas.map((x, i) => {
-        const b = boton(x.emoji, () => abrirAlbum?.(x.pagina), { clase: 'pegatina-nueva', etiqueta: `Pegatina nueva: ${x.nombre}` });
+        const b = boton(urlPremio(`peg-${x.id}`) ? el('img.prem-img', { src: urlPremio(`peg-${x.id}`), alt: '' }) : x.emoji, () => abrirAlbum?.(x.pagina), { clase: 'pegatina-nueva', etiqueta: `Pegatina nueva: ${x.nombre}` });
         b.style.setProperty('--i', i);
         return b;
       })) : null,

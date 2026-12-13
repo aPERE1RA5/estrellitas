@@ -14,6 +14,7 @@ import { hayEfectos } from './efectos.js';
 import { dibujarAvatar } from './yo.js';
 import { estrellas, avatarGuardado } from '../core/tienda.js';
 import { coleccion } from '../core/coleccion.js';
+import { urlYo } from '../core/imagenes.js';
 import { crearMascota, alegrar, estadoMascota } from './mascota.js';
 import { sonar } from '../core/sonidos.js';
 import { decir } from '../core/audio.js';
@@ -22,6 +23,13 @@ import { decoradosDelMapa, visitaDelMapa } from './temas.js';
 
 // Objetos con personalidad: un juguete junto a la isla de los lugares más usados que hace «lo suyo» mientras se mira el mapa
 // (la noria gira, el tren va y viene…). Solo adorno: no se toca (el toque va al lugar) y se apaga con las animaciones.
+/** El círculo de un lugar: su isla ilustrada de la familia (isla-<id>) o, si no hay, el círculo de color con su icono. */
+function isla(id, visual) {
+  const url = urlYo(`isla-${id}`);
+  if (!url) return el('span.isla', visual);
+  return el('span.isla.con-imagen', el('img.isla-img', { src: url, alt: '', draggable: 'false' }));
+}
+
 export const JUGUETES = {
   vocales: ['🐝', 'zumba'],
   letras: ['✏️', 'escribe'],
@@ -81,7 +89,7 @@ export async function pantallaInicio(raiz, {
     if (hayEfectos()) await esperar(180);
     accion();
   };
-  const repaso = boton(el('span.isla', crearVisual({ tipo: 'emoji', valor: '✨' })), entrar(abrirRepaso), {
+  const repaso = boton(isla('repaso', crearVisual({ tipo: 'emoji', valor: '✨' })), entrar(abrirRepaso), {
     clase: 'lugar baldosa repaso', etiqueta: 'Repaso inteligente',
   });
   repaso.insertBefore(el('span.rotulo-lugar', 'Repaso'), null);
@@ -94,7 +102,7 @@ export async function pantallaInicio(raiz, {
     const cierre = bloqueadas[i]; // { texto } si falta ganar los niveles de otra asignatura
     const nube = !r.vistos && !cierre ? el('span.nube', { 'aria-hidden': 'true' }, '☁️') : null;
     const b = boton([
-      el('span.isla', crearVisual(a.icono || { tipo: 'texto', valor: a.titulo[0] })),
+      isla(a.id, crearVisual(a.icono || { tipo: 'texto', valor: a.titulo[0] })),
       el('span.rotulo-lugar', a.titulo),
       // Progreso dentro del propio mapa: una guirnalda de 5 farolillos que se encienden al dominar temas (todos = lugar dominado).
       el('span.farolillos', { 'aria-hidden': 'true' },
@@ -136,12 +144,12 @@ export async function pantallaInicio(raiz, {
     lugares.push(b);
   });
 
-  const taller = boton([el('span.isla', crearVisual({ tipo: 'emoji', valor: '🖍️' })), el('span.rotulo-lugar', 'Taller')], entrar(abrirTaller), {
+  const taller = boton([isla('taller', crearVisual({ tipo: 'emoji', valor: '🖍️' })), el('span.rotulo-lugar', 'Taller')], entrar(abrirTaller), {
     clase: 'lugar taller', etiqueta: 'Taller de pintar y construir',
   });
   lugares.push(taller);
   if (abrirMesa) {
-    const mesa = boton([el('span.isla', crearVisual({ tipo: 'emoji', valor: '🎲' })), el('span.rotulo-lugar', 'En familia')], entrar(abrirMesa), {
+    const mesa = boton([isla('mesa', crearVisual({ tipo: 'emoji', valor: '🎲' })), el('span.rotulo-lugar', 'En familia')], entrar(abrirMesa), {
       clase: 'lugar taller lugar-en-familia', etiqueta: 'Jugamos en familia',
     });
     lugares.push(mesa);

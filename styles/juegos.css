@@ -53,6 +53,7 @@
 }
 .lamina .parte { stroke: #3d3557; stroke-width: 1.6; stroke-linejoin: round; cursor: pointer; transition: fill 0.25s ease; }
 .lamina .parte.fondo { stroke: none; }
+.lamina.con-imagen .parte { stroke: none; }
 .lamina .linea-lamina { fill: none; stroke: #3d3557; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 .lamina .parte.objetivo { stroke: #ffb300; stroke-width: 3.2; stroke-dasharray: 5 3; animation: objetivo 1.4s linear infinite; }
 @keyframes objetivo { to { stroke-dashoffset: -16; } }

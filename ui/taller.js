@@ -8,6 +8,7 @@ import { coleccion, pegatinaPorId } from '../core/coleccion.js';
 import { pantallaPintar } from './pintar.js';
 import { pantallaElegirPersonaje } from './colorear-personaje.js';
 import { LAMINAS } from './laminas.js';
+import { LAMINAS_DIBUJOS } from './laminas-dibujos.js';
 import { crearZoom } from './zoom.js';
 import { crearLamina, crearPaleta, PALETA_LIBRE, svgAImagen } from './colorear.js';
 import { crearObra, crearPieza, columnaBajo, FORMAS_BLOQUE } from './bloques.js';
@@ -45,7 +46,7 @@ export function pantallaTaller(raiz, { comun, volver, alGuardar }) {
 function elegirLamina(raiz, { comun, volver, guardar }) {
   raiz.replaceChildren(el('div.pantalla.taller',
     el('header.barra', boton('⬅️', volver, { clase: 'redondo', etiqueta: 'Volver' })),
-    el('main.baldosas', ...LAMINAS.map((l) => {
+    el('main.baldosas', ...[...LAMINAS, ...LAMINAS_DIBUJOS].map((l) => {
       const b = boton(l.icono, () => colorearLibre(raiz, { comun, lamina: l, volver: () => elegirLamina(raiz, { comun, volver, guardar }), guardar }),
         { clase: 'baldosa', etiqueta: l.id });
       b.style.setProperty('--color', '#b39ddb');

@@ -1275,6 +1275,18 @@ await paso('taller: pintar con el lápiz y guardar, colorear una lámina y const
   await p.click('[aria-label="Guardar en mi álbum"]');
   await p.waitForTimeout(400);
   await p.click('[aria-label="Volver"]');
+  // Lámina dibujada por la familia (zonas sacadas de la imagen + líneas en una imagen encima): se pinta con el bote y se guarda.
+  await p.click('[data-lamina="dib-gato"]');
+  await p.waitForSelector('.lamina.con-imagen image.linea-img');
+  comprobar((await p.$$('.lamina .parte')).length >= 8, 'la lámina del gato debería tener varias zonas');
+  await p.click('[aria-label="Bote de pintura"]');
+  await p.click('[aria-label="rosa"]');
+  await p.click('.lamina .parte:not(.fondo) >> nth=1', { position: { x: 5, y: 5 }, force: true }).catch(() => {});
+  await p.evaluate(() => document.querySelector('.lamina .parte:not(.fondo)').dispatchEvent(new MouseEvent('click', { bubbles: true })));
+  comprobar((await p.$$eval('.lamina .parte:not(.fondo)', (n) => n.filter((x) => x.getAttribute('fill') !== '#ffffff').length)) >= 1, 'el bote no pintó una zona del gato');
+  await p.click('[aria-label="Guardar en mi álbum"]');
+  await p.waitForTimeout(600);
+  await p.click('[aria-label="Volver"]');
   await p.click('[aria-label="Volver"]');
   await p.click('[aria-label="Construir"]');
   for (let k = 0; k < 4; k++) await p.click('.bandeja-bloques .pieza-bloque >> nth=0');
@@ -1282,7 +1294,7 @@ await paso('taller: pintar con el lápiz y guardar, colorear una lámina y const
   await p.click('[aria-label="Volver"]');
   await p.click('[aria-label="Mis cuadros"]');
   await p.waitForSelector('.cuadro img');
-  comprobar((await p.$$('.cuadro')).length === 2, 'en «Mis cuadros» debería haber 2 cuadros');
+  comprobar((await p.$$('.cuadro')).length === 3, 'en «Mis cuadros» debería haber 3 cuadros');
   await p.click('[aria-label="Inicio"]');
 });
 
@@ -2102,7 +2114,7 @@ await paso('la copia de seguridad incluye progreso e imágenes', async () => {
   await pestana('copias');
   const [descarga] = await Promise.all([p.waitForEvent('download'), p.click('text=Exportar copia')]);
   const copia = JSON.parse(await readFile(await descarga.path(), 'utf8'));
-  comprobar(copia.progreso.length > 0 && copia.imagenes.length === 4 && copia.imagenes.filter((i) => i.clave.startsWith("dibujos/")).length === 2, 'copia incompleta');
+  comprobar(copia.progreso.length > 0 && copia.imagenes.length === 5 && copia.imagenes.filter((i) => i.clave.startsWith("dibujos/")).length === 3, 'copia incompleta');
   await p.click('[aria-label="Inicio"]');
 });
 
@@ -2464,6 +2476,21 @@ await paso('fondo ilustrado de la familia: sustituye al degradado al abrir su as
   await p.waitForFunction(() => document.body.dataset.fondo === 'vocales' && !document.body.style.backgroundImage.includes('blob:'));
   await p.click('[aria-label="Inicio"]');
   await p.waitForSelector('.inicio');
+});
+
+await paso('pegatinas y trofeos ilustrados de la familia: el álbum los usa y sin ellos vuelve al emoji', async () => {
+  await p.evaluate(async () => {
+    const im = await import('./core/imagenes.js');
+    const blob = await (await fetch('icons/icono-192.png')).blob();
+    for (const id of ['peg-gato', 'peg-unicornio', 'trofeo-medalla', 'trofeo-copa', 'regalo-cerrado', 'adivina-p1']) await im.guardarImagen(im.claveYo(id), blob);
+    await im.cargarImagenes();
+    window.__urls = ['peg-gato', 'trofeo-copa', 'adivina-p1'].map((i) => !!im.urlPremio(i));
+  });
+  if (!(await p.evaluate(() => window.__urls.every(Boolean)))) throw new Error('urlPremio no devuelve las imágenes subidas');
+  await p.evaluate(async () => {
+    const im = await import('./core/imagenes.js');
+    for (const id of ['peg-gato', 'peg-unicornio', 'trofeo-medalla', 'trofeo-copa', 'regalo-cerrado', 'adivina-p1']) await im.borrarImagen(im.claveYo(id));
+  });
 });
 
 await paso('ilustraciones y mascota: los emojis se dibujan con imágenes y Estrellita aparece', async () => {

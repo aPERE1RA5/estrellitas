@@ -209,6 +209,17 @@ await prueba('el catálogo del avatar: looks, mascotas y compañeros con ids y a
     assert.equal(poseDeArchivo(archivo), id, archivo);
   }
   assert.equal(poseDeArchivo('gato.png'), null);
+  // Carga bajo demanda: lo que hace falta para dibujar un avatar.
+  const { imagenesDeOpcion, imagenesDelAvatarPuesto } = await import('../core/avatar.js');
+  const base = imagenesDelAvatarPuesto(AVATAR_INICIAL);
+  assert.ok(['pie', 'look-base-celebra', 'saluda', 'duerme'].every((id) => base.includes(id)), 'el look de siempre carga todas sus poses');
+  assert.deepEqual(imagenesDeOpcion('look', 'look-hada'), ['look-hada-pie', 'look-hada-celebra']);
+  assert.deepEqual(imagenesDeOpcion('mascota', 'masc-gato'), ['mascota-gato']);
+  assert.deepEqual(imagenesDeOpcion('compania', 'compa-ninguno'), []);
+  const puesto = imagenesDelAvatarPuesto({ look: 'look-hada', mascota: 'masc-gato', compania: 'compa-nube' });
+  assert.ok(puesto.includes('look-hada-pie') && puesto.includes('mascota-gato') && puesto.includes('comp-nube') && puesto.includes('duerme'));
+  assert.ok(!puesto.includes('look-sirena-pie'), 'solo lo puesto');
+  assert.ok(POSES_YO.every((p) => nombres.includes(p.id)) && base.every((id) => nombres.includes(id)), 'todo id de imagen tiene hueco en Mis imágenes');
 });
 
 await prueba('geometría: remuestrear y seguir un trazo sin saltar a otra parte', () => {

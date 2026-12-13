@@ -1957,12 +1957,23 @@ await paso('tienda: con sus imágenes subidas, compra un look, una mascota y un 
   await p.click('text=Abrir mis imágenes');
   await p.waitForSelector('#seccion-yo');
   const [varias] = await Promise.all([p.waitForEvent('filechooser'), p.click('.anadir-poses')]);
-  await varias.setFiles(['look-hada-pie.png', 'look-hada-celebra.png', 'mascota-gato.png', 'comp-nube.png', 'celebra.png']
+  await varias.setFiles(['look-hada-pie.png', 'look-hada-celebra.png', 'mascota-gato.png', 'comp-nube.png', 'celebra.png', 'pie.png']
     .map((name) => ({ name, mimeType: 'image/png', buffer: png })));
   await p.waitForSelector('#seccion-yo .informe-yo:not(:empty)');
   const informe = await p.textContent('#seccion-yo .informe-yo');
-  comprobar(/\(5\)/.test(informe) && !/no reconocido/.test(informe), `informe: ${informe}`);
-  await p.click('[aria-label="Volver"]');
+  comprobar(/\(6\)/.test(informe) && !/no reconocido/.test(informe), `informe: ${informe}`);
+  // Carga bajo demanda: tras recargar solo está en memoria lo que lleva puesto; lo demás se lee al abrir la tienda.
+  await p.reload();
+  await p.click('.empezar');
+  await p.waitForSelector('.mapa');
+  const carga = await p.evaluate(async () => {
+    const im = await import('./core/imagenes.js');
+    return { pie: !!im.urlYo('pie'), hada: !!im.urlYo('look-hada-pie'), gato: !!im.urlYo('mascota-gato') };
+  });
+  comprobar(carga.pie && !carga.hada && !carga.gato, `al arrancar solo debe cargarse lo puesto: ${JSON.stringify(carga)}`);
+  await p.click('[aria-label="Mi avatar"]');
+  await p.waitForSelector('.rejilla-tienda .elemento');
+  await p.waitForSelector('.elemento[aria-label="Hada"] img');
   await p.click('[aria-label="Inicio"]');
   await p.waitForSelector('.mapa');
   await p.click('[aria-label="Mi avatar"]');
@@ -1995,7 +2006,7 @@ await paso('tienda: con sus imágenes subidas, compra un look, una mascota y un 
   await p.evaluate(async () => {
     const im = await import('./core/imagenes.js');
     const t = await import('./core/tienda.js');
-    for (const k of ['look-hada-pie', 'look-hada-celebra', 'mascota-gato', 'comp-nube', 'look-base-celebra']) await im.borrarImagen(`yo/${k}`);
+    for (const k of ['look-hada-pie', 'look-hada-celebra', 'mascota-gato', 'comp-nube', 'look-base-celebra', 'pie']) await im.borrarImagen(`yo/${k}`);
     await t.guardarAvatar({ look: 'look-base', mascota: 'masc-ninguna', compania: 'compa-ninguno' });
   });
   await p.reload();
@@ -2125,6 +2136,21 @@ await paso('álbum: los favoritos subidos salen en «Mis personajes» (silueta h
   await p.click('.pestana[data-pagina="personajes"]');
   await p.waitForSelector('.personaje-album');
   comprobar((await p.$$('.personaje-album')).length === 2, 'debería haber un hueco de personaje por cada favorito (el de antes y «vacaciones»)');
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.mapa');
+});
+
+await paso('álbum: «Mi familia» enseña sus fotos con nombre y se ven en grande', async () => {
+  await p.click('[aria-label="Mi álbum"]');
+  await p.waitForSelector('.album');
+  await p.click('.pestana[data-pagina="familia"]');
+  await p.waitForSelector('.persona-album');
+  comprobar((await p.$$('.persona-album')).length === 1, 'debería haber una tarjeta por cada foto de la familia');
+  comprobar((await p.textContent('.persona-album .nombre-persona')) === 'papá', 'la tarjeta debe llevar su nombre');
+  await p.click('.persona-album');
+  await p.waitForSelector('.ampliado-album .persona-grande img');
+  comprobar((await p.textContent('.ampliado-album .persona-grande b')) === 'papá', 'en grande también se lee su nombre');
+  await p.click('.ampliado-album [aria-label="Cerrar"]');
   await p.click('[aria-label="Inicio"]');
   await p.waitForSelector('.mapa');
 });

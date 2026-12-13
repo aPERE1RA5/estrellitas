@@ -1,6 +1,7 @@
 // Pantalla del avatar y la tienda: probar elementos y desbloquearlos con estrellas.
 import { el, boton, animar } from './dom.js';
-import { CATALOGO, CAPAS, opcionDe } from '../core/avatar.js';
+import { CATALOGO, CAPAS, opcionDe, imagenesDeOpcion, imagenesDelAvatarPuesto } from '../core/avatar.js';
+import { asegurarYo } from '../core/imagenes.js';
 import { estrellas, desbloqueados, comprar, avatarGuardado, guardarAvatar } from '../core/tienda.js';
 import { sonar } from '../core/sonidos.js';
 import { decir } from '../core/audio.js';
@@ -23,11 +24,17 @@ export async function pantallaAvatar(raiz, { comun, volver, preseleccion }) {
   const rejilla = el('div.rejilla-tienda');
   const barraCompra = el('div.barra-compra');
 
+  // Las imágenes de lo que se enseña se leen de la base justo antes (solo las de la pestaña abierta y lo que lleva puesto).
+  async function mostrar() {
+    await asegurarYo([...CATALOGO[capa].opciones.flatMap((o) => imagenesDeOpcion(capa, o.id)), ...imagenesDelAvatarPuesto(prueba)]);
+    pintar();
+  }
+
   function pintar() {
     vista.innerHTML = dibujarAvatar(prueba, { pose: celebrando ? 'celebra' : 'pie' });
     contador.textContent = saldo;
     pestanas.replaceChildren(...CAPAS.map((c) =>
-      boton(CATALOGO[c].icono, () => { capa = c; sonar('toque'); pintar(); }, {
+      boton(CATALOGO[c].icono, () => { capa = c; sonar('toque'); mostrar(); }, {
         clase: `pestana${c === capa ? ' activa' : ''}`,
         etiqueta: CATALOGO[c].nombre,
       })));
@@ -35,7 +42,7 @@ export async function pantallaAvatar(raiz, { comun, volver, preseleccion }) {
     rejilla.replaceChildren(...CATALOGO[capa].opciones.map((op) => {
       const bloqueado = !tengo.has(op.id);
       const imagen = imagenDeCapa(capa, op.id);
-      const miniatura = imagen ? `<img src="${imagen}" alt="" draggable="false">` : `<span class="icono-opcion">${op.icono}</span>`;
+      const miniatura = imagen ? `<img src="${imagen}" alt="" draggable="false" decoding="async" loading="lazy">` : `<span class="icono-opcion">${op.icono}</span>`;
       const b = boton(el('span.avatar-mini', { html: miniatura }), () => elegirOpcion(op), {
         etiqueta: op.nombre,
         clase: `elemento${prueba[capa] === op.id ? ' elegido' : ''}${bloqueado ? ' bloqueado' : ''}`,
@@ -67,7 +74,7 @@ export async function pantallaAvatar(raiz, { comun, volver, preseleccion }) {
       guardado = { ...guardado, [capa]: op.id };
       await guardarAvatar(guardado);
     }
-    pintar();
+    await mostrar();
     animar(vista, 'salta');
   }
 
@@ -100,6 +107,6 @@ export async function pantallaAvatar(raiz, { comun, volver, preseleccion }) {
     el('main.tienda-cuerpo',
       el('div.tienda-vista', vista, barraCompra),
       el('div.tienda-catalogo', pestanas, rejilla))));
-  pintar();
+  await mostrar();
   decir(comun.tienda);
 }

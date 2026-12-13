@@ -291,6 +291,7 @@ La lógica de los juegos (tableros, turnos y cómo juega la tablet) está en `co
 
 En Familia → **Mis imágenes** cada apartado dice **para qué se usa** lo que subes (todo se queda solo en la tablet):
 
+- **👪 Álbum «Mi familia»**: las fotos de 👪 Fotos de la familia se ven en grande (con su nombre dicho en voz) en una página del álbum. «📷 Añadir varias imágenes» manda a ese apartado los archivos llamados `familia-1.png`, `familia-2.png`…
 - **🧒 Mi personaje (ella)**: su ilustración (hecha por la familia, p. ej. con Gemini), una imagen por hueco fijo (`yo/<nombre>`). Se sube **todo de golpe** con
   «Añadir varias imágenes»: el nombre del archivo dice cuál es (PNG con fondo transparente; mayúsculas, tildes y extensión no importan):
   - **Su look de siempre**: `pie` (mapa, barra de juegos, Mi avatar), `celebra` (o `look-base-celebra`; final de sesión, trofeos, compras), `saluda` (portada y primer saludo), `duerme` (pantalla de «a dormir»; con el conejito), y reservadas `tobogan`, `mochila`, `canta`, `lado`, `espalda`.

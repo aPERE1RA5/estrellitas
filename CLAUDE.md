@@ -10,7 +10,7 @@ Léela entera antes de cambiar nada. Está pensada para que cualquier sesión de
   (o la que indique la sesión). Tras fusionarse un PR: `git fetch origin main` y sigue desde `origin/main`. **No se puede forzar el push.**
 - **Cómo trabaja la familia**: prueba en la tablet en modo prueba y pega notas (receta «Te pego notas del modo prueba»); responde nota por nota.
   Tras cada implementación: revisión crítica de toda la app con datos medidos y 3-5 recomendaciones **sin hacerlas** hasta que las aprueben.
-- **Último trabajo (rama `ccr-0b057593-cub3bf`, sin fusionar aún)**: **avatar nuevo** = su ilustración con looks, mascotas y compañeros que flotan (ver «Mi personaje»);
+- **Último trabajo (PR del avatar nuevo)**: página **«Mi familia»** del álbum (fotos de `familia/` en grande con su nombre en voz) y **carga perezosa de `yo/`** (ver «Mi personaje»). Antes: **avatar nuevo** = su ilustración con looks, mascotas y compañeros que flotan (ver «Mi personaje»);
   el avatar de dibujos y `ui/crear-avatar.js` ya no existen; primer saludo `ui/saludo.js`. **Esperando a la familia**: subir los zips de imágenes (looks pie/celebra,
   poses, mascotas y compañeros; los entrega la sesión, no van al repositorio) y probar en la tablet. Voz natural de `saludoAvatar` y `saludoTienda` por generar (suenan con la voz del navegador).
 - **Último trabajo**: PR #22 «Más fluida»: mapa y juegos de 89 %/33 % a 2 % de procesador (animaciones fuera de los SVG), precarga de asignaturas,
@@ -361,6 +361,10 @@ Usos: mapa, botón y barra de juegos y fichas de Jugamos en familia = `pie` en r
 Primer contacto: `ui/saludo.js` (saluda + explica la tienda con iconos y voz; `estado/saludoHecho`). Los 12 personajes de «Adivina quién» se dibujan con `ui/mesa/personajes.js` (el SVG antiguo, solo para ese juego).
 Las imágenes se recortaron de las hojas con un script que quita el papel por relleno desde el borde; para trajes blancos (cocinera, conejita…) no se quitan los huecos encerrados, y los huecos que sí
 deben ser transparentes (entre las piernas, diadema de gato) se quitan aparte: **al recortar, comprueba huecos entre piernas, brazos y accesorios**.
+
+**Carga perezosa**: `cargarImagenes()` lee todo salvo `yo/` (`bd.todosSin`) y solo el avatar puesto (`asegurarYo(imagenesDelAvatarPuesto(...))`); el resto de `yo/` se lee bajo demanda
+(`leerVarios`). `dibujarAvatar` es síncrono: **antes de dibujar algo que quizá no esté cargado (tienda, vista previa de premio, Mis imágenes = `cargarTodoYo()`) haz `await asegurarYo(ids)`**.
+Álbum «Mi familia»: `familia/…` con su nombre (`nombreImagen`); en «📷 Añadir varias imágenes», archivos `familia-1.png`… van directos a esa colección.
 
 ## Imágenes de la familia: siempre en la base real
 Pedido por la familia: lo que suban desde la tablet (imágenes y sus nombres) **nunca** depende del modo prueba. `core/db.js` envía el almacén

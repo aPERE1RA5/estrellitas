@@ -85,6 +85,19 @@ export function avatarValido(guardado = {}) {
   return r;
 }
 
+/** Ids de imagen (sin «yo/») que hacen falta para dibujar un elemento suelto: su look en cada pose, su mascota o su compañero. */
+export function imagenesDeOpcion(capa, id) {
+  const o = opcionDe(capa, id);
+  if (capa === 'look') return o.valor === 'base' ? ['pie', 'look-base-celebra', 'saluda', 'duerme', 'mochila', 'tobogan'] : [o.pie, o.celebra];
+  return o.archivo ? [o.archivo] : [];
+}
+
+/** Las imágenes que hacen falta para dibujar este avatar entero (siempre incluye las de su look de siempre: portada y «a dormir»). */
+export function imagenesDelAvatarPuesto(config = AVATAR_INICIAL) {
+  const c = avatarValido(config);
+  return [...new Set([...imagenesDeOpcion('look', 'look-base'), ...CAPAS.flatMap((capa) => imagenesDeOpcion(capa, c[capa]))])];
+}
+
 /** Nombres de archivo (sin extensión) que reconoce «Añadir varias» en Mi personaje, con su grupo y su nombre. */
 export function imagenesDelAvatar() {
   const lista = [];

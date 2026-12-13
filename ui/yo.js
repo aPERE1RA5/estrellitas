@@ -63,8 +63,8 @@ export function dibujarAvatar(config = AVATAR_INICIAL, { pose = 'pie', recorte =
   const comp = urlDe('compania', config.compania);
   if (!masc && !comp) return svg;
   return `<span class="avatar-composicion">${svg}`
-    + (masc ? `<img class="av-mascota" src="${masc}" alt="" draggable="false">` : '')
-    + (comp ? `<img class="av-compania" src="${comp}" alt="" draggable="false">` : '')
+    + (masc ? `<img class="av-mascota" src="${masc}" alt="" draggable="false" decoding="async">` : '')
+    + (comp ? `<img class="av-compania" src="${comp}" alt="" draggable="false" decoding="async">` : '')
     + '</span>';
 }
 

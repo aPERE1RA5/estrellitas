@@ -16,7 +16,8 @@ import { nivelDe, dificultadDe, elegirNivel, completada, todasDificultades, VICT
 import { planAsignatura, planRepaso } from './core/planificador.js';
 import { avatarGuardado, saludoHecho, marcarSaludoHecho, proximoPremio } from './core/tienda.js';
 import { dibujarAvatar, tieneImagen } from './ui/yo.js';
-import { cargarImagenes, favoritos, clavesFavoritos, urlImagen } from './core/imagenes.js';
+import { imagenesDeOpcion } from './core/avatar.js';
+import { cargarImagenes, asegurarYo, cargarTodoYo, favoritos, clavesFavoritos, urlImagen } from './core/imagenes.js';
 import { juegosDe, cargarJuegosDe, tieneJuegos, INFO_JUEGOS } from './games/indice.js';
 import { pantallaInicio, pantallaElegirJuego } from './ui/inicio.js';
 import { ejecutarSesion, pantallaFin } from './ui/sesion.js';
@@ -242,7 +243,7 @@ async function irFamilia() {
     volver: irInicio,
     recargar: () => location.reload(),
     irDormir,
-    abrirImagenes: async () => (await cargar.imagenes()).pantallaImagenes(raiz, { asignaturas, volver: irFamilia }),
+    abrirImagenes: async () => { await cargarTodoYo(); (await cargar.imagenes()).pantallaImagenes(raiz, { asignaturas, volver: irFamilia }); },
     abrirMesa: () => irMesa(irFamilia),
   });
 }
@@ -356,6 +357,7 @@ async function jugarSesion(opciones, otraVez) {
   }
   // El premio al que se acerca (o que ya puede canjear): se ve con el personaje puesto.
   const p = await proximoPremio();
+  if (p) await asegurarYo(imagenesDeOpcion(p.capa, p.id));
   const premio = p && {
     svg: dibujarAvatar({ ...avatar, [p.capa]: p.id }, { acompanantes: true }),
     precio: p.precio,

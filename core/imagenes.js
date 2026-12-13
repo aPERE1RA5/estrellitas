@@ -16,7 +16,7 @@
 import * as bd from './db.js';
 import { idAudio } from './frases.js';
 import { claveEmoji } from './emoji.js';
-import { imagenesDelAvatar } from './avatar.js';
+import { imagenesDelAvatar, imagenesDelAvatarPuesto, avatarValido } from './avatar.js';
 
 export const PREFIJO_FAVORITOS = 'favoritos/';
 export const PREFIJO_DIBUJO = 'dibujo/';
@@ -49,9 +49,23 @@ function ponerUrl(clave, blob) {
 /** Cargar al arrancar la app. */
 export async function cargarImagenes() {
   await bd.migrarImagenesDePrueba().catch(() => {}); // modo prueba: las imágenes de la familia viven en la base real
-  for (const r of await bd.todos('imagenes')) if (r.blob) ponerUrl(r.clave, r.blob);
+  // Lo de «Mi personaje» (yo/…, unos 33 KB cada imagen) se carga bajo demanda: al arrancar solo lo que lleva puesto.
+  for (const r of await bd.todosSin('imagenes', PREFIJO_YO)) if (r.blob) ponerUrl(r.clave, r.blob);
   nombres = (await bd.leer('estado', CLAVE_NOMBRES)) || {};
+  await asegurarYo(imagenesDelAvatarPuesto(avatarValido(await bd.leer('estado', 'avatar'))));
 }
+
+const yoVistas = new Set(); // ids de yo/… ya leídos de la base (estén o no subidos)
+/** Lee de la base las imágenes de «Mi personaje» que aún no están en memoria. Hay que esperarla antes de dibujar algo nuevo. */
+export async function asegurarYo(ids) {
+  const faltan = [...new Set(ids)].filter((id) => !yoVistas.has(id));
+  if (!faltan.length) return;
+  const filas = await bd.leerVarios('imagenes', faltan.map((id) => PREFIJO_YO + id));
+  for (const r of filas) if (r?.blob && !urls.has(r.clave)) ponerUrl(r.clave, r.blob);
+  for (const id of faltan) yoVistas.add(id);
+}
+/** Todas las de «Mi personaje» (para Mis imágenes, que las enseña todas). */
+export const cargarTodoYo = () => asegurarYo(POSES_YO.map((p) => p.id));
 
 /** Nombre que la familia ha puesto a una imagen (o ''). */
 export const nombreImagen = (clave) => nombres[clave] || '';
@@ -189,6 +203,7 @@ export async function nuevaFotoFamilia(blob) {
 export async function guardarImagen(clave, blob) {
   await bd.escribir('imagenes', { clave, blob, fecha: new Date().toISOString() });
   ponerUrl(clave, blob);
+  if (clave.startsWith(PREFIJO_YO)) yoVistas.add(clave.slice(PREFIJO_YO.length));
 }
 
 /** Canciones propias (claves cancion/…), en el orden en que se subieron. */
@@ -261,6 +276,7 @@ export async function importarImagenes(lista) {
   await bd.vaciar('imagenes');
   for (const u of urls.values()) URL.revokeObjectURL(u);
   urls.clear();
+  yoVistas.clear();
   let n = 0;
   for (const im of lista || []) {
     if (!im?.clave || !im.datos) continue;

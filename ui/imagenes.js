@@ -11,7 +11,7 @@ import { recortarImagen, recorteCentrado } from './recortar.js';
 import { urlIlustracion } from './ilustraciones.js';
 import {
   huecos, urlImagen, guardarImagen, borrarImagen, nuevoFavorito, clavesFavoritos,
-  dibujosDelContenido, dibujoPorNombre, claveDibujo, clavesFamilia, nuevaFotoFamilia, nombreImagen, ponerNombre, clavesCuadros,
+  dibujosDelContenido, dibujoPorNombre, normalizar, claveDibujo, clavesFamilia, nuevaFotoFamilia, nombreImagen, ponerNombre, clavesCuadros,
   claveLetra, urlLetra, letraDeArchivo, LETRAS_Y_NUMEROS, POSES_YO, claveYo, poseDeArchivo,
 } from '../core/imagenes.js';
 import { seccionImagenesTema } from './imagenes-tema.js';
@@ -169,14 +169,19 @@ export function pantallaImagenes(raiz, { asignaturas, volver }) {
     const poses = [];
     const puestas = [];
     const favs = [];
+    const famil = [];
     const fallidas = [];
     for (const archivo of archivos) {
       try {
         const blob = await recorteCentrado(archivo);
         const letra = letraDeArchivo(archivo.name);
         const pose = letra ? null : poseDeArchivo(archivo.name);
-        const d = letra || pose ? null : dibujoPorNombre(dibujos, archivo.name);
-        if (pose) {
+        const deFamilia = !letra && !pose && /^familia(-|\s|\d|$)/.test(normalizar(archivo.name)); // familia-1.png, familia-papa.png…
+        const d = letra || pose || deFamilia ? null : dibujoPorNombre(dibujos, archivo.name);
+        if (deFamilia) {
+          await nuevaFotoFamilia(blob);
+          famil.push(archivo.name.replace(/\.[^.]+$/, ''));
+        } else if (pose) {
           await guardarImagen(claveYo(pose), blob);
           poses.push(pose);
         } else if (letra) {
@@ -193,8 +198,9 @@ export function pantallaImagenes(raiz, { asignaturas, volver }) {
         fallidas.push(archivo.name);
       }
     }
-    if (puestas.length || favs.length || letras.length || poses.length) sonar('compra');
+    if (puestas.length || favs.length || letras.length || poses.length || famil.length) sonar('compra');
     informe.textContent = [
+      famil.length ? `👪 Fotos de la familia (${famil.length}): ${famil.join(', ')}. Ponles su nombre con ✏️ en el apartado de la familia.` : '',
       poses.length ? `🧒 Mi personaje (${poses.length}): ${poses.join(', ')}.` : '',
       letras.length ? `🔤 Estilo de letras y números (${letras.length}): ${letras.join(' ')}.` : '',
       puestas.length ? `✅ Sustituyen a su dibujo en toda la app (${puestas.length}): ${puestas.join(', ')}.` : '',
@@ -203,6 +209,7 @@ export function pantallaImagenes(raiz, { asignaturas, volver }) {
     ].filter(Boolean).join(' ');
     if (rejillaDibujos.childElementCount) rejillaDibujos.replaceChildren(...dibujos.map(tarjetaDibujo));
     pintarFavoritos();
+    familia.pintar();
     pintarLetras();
     pintarYo();
     contarDibujos();

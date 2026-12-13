@@ -223,6 +223,10 @@ await prueba('el catálogo del avatar: looks, mascotas y compañeros con ids y a
   assert.ok(IDS_TEMAS.every((t) => poseDeArchivo(`tema-${t}.png`) === `tema-${t}`), 'cada tema de temporada tiene su hueco de «ella de temporada»');
   assert.equal(poseDeArchivo('isla-vocales.webp'), 'isla-vocales');
   assert.equal(poseDeArchivo('fondo-nociones-espaciales.webp'), 'fondo-nociones-espaciales');
+  assert.equal(poseDeArchivo('peg-unicornio.webp'), 'peg-unicornio');
+  assert.equal(poseDeArchivo('trofeo-copa.webp'), 'trofeo-copa');
+  assert.equal(poseDeArchivo('regalo-cerrado.webp'), 'regalo-cerrado');
+  assert.equal(poseDeArchivo('adivina-p12.webp'), 'adivina-p12');
   const { huecoTemaDeArchivo } = await import('../core/imagenes.js');
   assert.deepEqual(huecoTemaDeArchivo('deco-navidad-1.webp'), { tema: 'navidad', hueco: 'deco-0' });
   assert.deepEqual(huecoTemaDeArchivo('deco-verano-6.png'), { tema: 'verano', hueco: 'deco-5' });

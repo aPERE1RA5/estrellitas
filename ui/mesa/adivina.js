@@ -5,6 +5,7 @@
 import { el, boton, esperar } from '../dom.js';
 import { decir } from '../../core/audio.js';
 import { sonar } from '../../core/sonidos.js';
+import { asegurarYo, urlPremio, IDS_ADIVINA } from '../../core/imagenes.js';
 import { dibujarPersonaje } from './personajes.js';
 import { PERSONAJES_ADIVINA, PREGUNTAS_ADIVINA, filtrarAdivina, mejorPregunta, siguienteTurno } from '../../core/mesa.js';
 import { crearMarcador, pantallaJuego, anunciarTurno, pensar } from './comun.js';
@@ -66,6 +67,7 @@ export default {
   ],
 
   async jugar(raiz, { jugadores, nivel, opciones, comun, volver, terminar, azar = Math.random }) {
+    await asegurarYo(IDS_ADIVINA);
     const n = jugadores.length;
     const duelo = opciones.modo === 'duelo' && n >= 2; // en duelo, cada jugador tiene su secreto y su propio tablero
     const limite = Number(opciones.preguntas) || 6;
@@ -73,7 +75,8 @@ export default {
     const { zona, vivo } = pantallaJuego(raiz, { clase: 'juego-adivina', marcador, volver });
     let esperando = null;
     const cartas = PERSONAJES_ADIVINA.map((p) => {
-      const b = el('button.personaje-adivina', { type: 'button', 'aria-label': 'Personaje', html: dibujarPersonaje(avatarDe(p)) });
+      const b = el('button.personaje-adivina', { type: 'button', 'aria-label': 'Personaje', html: urlPremio(`adivina-${p.id}`) ? '' : dibujarPersonaje(avatarDe(p)) });
+      if (urlPremio(`adivina-${p.id}`)) b.append(el('img.adivina-img', { src: urlPremio(`adivina-${p.id}`), alt: '', draggable: 'false' }));
       b.dataset.personaje = p.id;
       b.addEventListener('click', () => esperando?.({ tipo: 'personaje', p }));
       return { p, b };

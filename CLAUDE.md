@@ -370,6 +370,8 @@ deben ser transparentes (entre las piernas, diadema de gato) se quitan aparte: *
 
 **Fondos ilustrados**: `fondo-<nombre>` (grupo `fondos`; `IDS_FONDOS`: una por asignatura activa, `repaso`, `fin` y `reino`) sustituyen al degradado y sus dibujitos en `aplicarFondo` (`ui/fondos.js`, `background-size: cover`). Antes de aplicar uno: `await asegurarFondos([nombre])` (`yo/` es perezoso). 1280×853, ~30 KB cada uno. Zip: `fotos-privadas/fondos-asignaturas.zip`.
 
+**Pegatinas, trofeos, regalo y «Adivina quién» con sus imágenes**: `peg-<id>` (52, una por pegatina de `core/coleccion.js`), `trofeo-medalla`, `trofeo-copa`, `regalo-cerrado`, `regalo-abierto` y `adivina-p1…p12` (grupo `premios` de Mis imágenes; `IDS_PREMIOS`, `IDS_ADIVINA`, `asegurarPegatinas`, `urlPremio` en `core/imagenes.js`). El álbum (pegatinas y baldas de trofeos; las que faltan, silueta), el final de sesión (pegatinas nuevas, regalo 🎁 y celebración de trofeo) y las cartas de «Adivina quién» usan la imagen si existe y, si no, el emoji o el dibujo de siempre. Zips: `fotos-privadas/pegatinas-album.zip`, `trofeos-regalo.zip`, `adivina-quien.zip`. `regalo-abierto` aún no se usa.
+
 **Estrellita con imágenes de la familia** (`estrella-idle|saluda|feliz|pensando|duerme|celebra` y `estrella-<tema>` con su accesorio; grupo `estrellita` de Mis imágenes): si están subidas, `crearMascota` (`ui/mascota.js`) dibuja una `<img class="m-img">` en lugar del SVG
 (clase `con-imagen`; los estados sin imagen usan la tranquila; con tema activo, tranquila y saludando llevan `estrella-<tema>`); `celebra` (final de sesión y trofeos) cae en `feliz` y `duerme` sale en «a dormir». Sin imágenes, todo sigue igual con el dibujo. El parpadeo no existe en modo imagen.
 

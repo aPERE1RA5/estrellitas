@@ -17,7 +17,7 @@ import { planAsignatura, planRepaso } from './core/planificador.js';
 import { avatarGuardado, saludoHecho, marcarSaludoHecho, proximoPremio } from './core/tienda.js';
 import { dibujarAvatar, tieneImagen } from './ui/yo.js';
 import { imagenesDeOpcion } from './core/avatar.js';
-import { cargarImagenes, asegurarFondos, asegurarYo, asegurarTemaYo, cargarTodoYo, favoritos, clavesFavoritos, urlImagen } from './core/imagenes.js';
+import { cargarImagenes, asegurarFondos, asegurarPegatinas, asegurarYo, asegurarTemaYo, cargarTodoYo, favoritos, clavesFavoritos, urlImagen } from './core/imagenes.js';
 import { juegosDe, cargarJuegosDe, tieneJuegos, INFO_JUEGOS } from './games/indice.js';
 import { pantallaInicio, pantallaElegirJuego } from './ui/inicio.js';
 import { ejecutarSesion, pantallaFin } from './ui/sesion.js';
@@ -186,7 +186,7 @@ async function irAlbum(pagina) {
   callar();
   aplicarFondo('base');
   sonar('toque');
-  const [album] = await Promise.all([cargar.album(), cargarEstilos('album')]);
+  const [album] = await Promise.all([cargar.album(), cargarEstilos('album'), asegurarPegatinas()]);
   album.pantallaAlbum(raiz, { comun, volver: irInicio, pagina, asignaturas: jugables });
 }
 

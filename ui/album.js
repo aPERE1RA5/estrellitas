@@ -5,9 +5,12 @@ import { el, boton, animar } from './dom.js';
 import { crearVisual } from './visual.js';
 import { PAGINAS, coleccion, personajesGanados } from '../core/coleccion.js';
 import { TROFEOS, trofeos as leerTrofeos, trofeosDe } from '../core/trofeos.js';
-import { clavesCuadros, clavesFavoritos, clavesFamilia, nombreImagen, urlImagen } from '../core/imagenes.js';
+import { clavesCuadros, clavesFavoritos, clavesFamilia, nombreImagen, urlImagen, urlPremio } from '../core/imagenes.js';
 import { decir } from '../core/audio.js';
 import { sonar } from '../core/sonidos.js';
+
+/** La ilustración de la familia para ese id (<img>) o, si no hay, el emoji de siempre. */
+const imagenOEmoji = (id, emoji) => (urlPremio(id) ? el('img.prem-img', { src: urlPremio(id), alt: '', draggable: 'false' }) : emoji);
 
 /** Ver una pegatina, personaje o cuadro en grande: se cierra tocando en cualquier sitio. */
 function ampliar(contenido, nombre) {
@@ -85,7 +88,7 @@ export async function pantallaAlbum(raiz, { comun, volver, pagina: inicial, asig
         ...asignaturas.map((a, i) => el('div.balda-trofeo.rebota', { style: { '--i': i, '--color': a.color || '#ffc928' }, 'data-asignatura': a.id },
           el('span.balda-asignatura', {}, crearVisual(a.icono || { tipo: 'emoji', valor: '⭐' })),
           ...trofeosDe(misTrofeos, a.id).map(({ tipo, ganado }) => {
-            const b = boton(TROFEOS[tipo].icono, () => {
+            const b = boton(imagenOEmoji(`trofeo-${tipo}`, TROFEOS[tipo].icono), () => {
               if (!ganado) { animar(b, 'ladea'); decir(comun.albumFalta); return; }
               sonar('estrella');
               decir(`${TROFEOS[tipo].nombre} de ${a.titulo}`);
@@ -107,16 +110,16 @@ export async function pantallaAlbum(raiz, { comun, volver, pagina: inicial, asig
     hoja.replaceChildren(el('div.rejilla-album',
       ...actual.pegatinas.map((x, i) => {
         if (!tengo.has(x.id)) {
-          const v = el('button.pegatina.vacia', { type: 'button', 'aria-label': 'Pegatina por conseguir' }, x.emoji);
+          const v = el('button.pegatina.vacia', { type: 'button', 'aria-label': 'Pegatina por conseguir' }, imagenOEmoji(`peg-${x.id}`, x.emoji));
           v.addEventListener('click', () => {
             animar(v, 'ladea');
             decir(comun.albumFalta);
           });
           return v;
         }
-        const b = boton(x.emoji, () => {
+        const b = boton(imagenOEmoji(`peg-${x.id}`, x.emoji), () => {
           sonar('estrella');
-          ampliar(crearVisual({ tipo: 'emoji', valor: x.emoji }), x.nombre);
+          ampliar(urlPremio(`peg-${x.id}`) ? el('img.prem-img.grande', { src: urlPremio(`peg-${x.id}`), alt: '' }) : crearVisual({ tipo: 'emoji', valor: x.emoji }), x.nombre);
           decir(x.nombre);
         }, { clase: 'pegatina rebota', etiqueta: x.nombre });
         b.style.setProperty('--i', i);

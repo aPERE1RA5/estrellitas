@@ -230,6 +230,7 @@ export function pantallaImagenes(raiz, { asignaturas, volver }) {
     ['temporada', '🗓️ Ella de temporada (andando con la mochila)'],
     ['islas', '🏝️ Islas del mapa (un medallón por lugar)'],
     ['fondos', '🖼️ Fondos de las asignaturas'],
+    ['premios', '🏆 Pegatinas, trofeos, regalo y «Adivina quién»'],
     ['looks', '👗 Looks (de pie y celebrando)'],
     ['mascotas', '🐾 Mascotas'],
     ['companias', '✨ Compañeros que flotan'],

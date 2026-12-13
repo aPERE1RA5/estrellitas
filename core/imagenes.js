@@ -17,6 +17,7 @@ import * as bd from './db.js';
 import { idAudio } from './frases.js';
 import { claveEmoji } from './emoji.js';
 import { temaActual, IDS_TEMAS } from './temporadas.js';
+import { TODAS as PEGATINAS } from './coleccion.js';
 import { imagenesDelAvatar, imagenesDelAvatarPuesto, avatarValido } from './avatar.js';
 
 export const PREFIJO_FAVORITOS = 'favoritos/';
@@ -109,11 +110,15 @@ async function olvidarMini(id) {
 }
 
 /** Deja lista la imagen de ella vestida del tema de temporada de ahora (el tema puede cambiar desde Familia). */
-export const asegurarTemaYo = () => asegurarYo([...(temaActual() ? ['tema-' + temaActual()] : []), ...IDS_ISLAS.map((i) => `isla-${i}`)]);
+export const asegurarTemaYo = () => asegurarYo([...(temaActual() ? ['tema-' + temaActual()] : []), ...IDS_ISLAS.map((i) => `isla-${i}`), ...IDS_PREMIOS]);
 /** Deja listos los fondos ilustrados de esas pantallas (por nombre de fondo: «letras», «fin»…) antes de `aplicarFondo`. */
 export const asegurarFondos = (nombres) => asegurarYo(nombres.map((n) => `fondo-${n}`));
 /** URL del fondo ilustrado de la familia para ese nombre, o null (se ve el degradado con dibujitos de la app). */
 export const urlFondo = (nombre) => urlYo(`fondo-${nombre}`);
+/** Deja listas las pegatinas ilustradas de esos ids del álbum (o todas si no se dice). */
+export const asegurarPegatinas = (ids = PEGATINAS.map((x) => x.id)) => asegurarYo(ids.map((i) => `peg-${i}`));
+/** URL de la ilustración de la familia (pegatina «peg-…», trofeo, regalo o personaje) o null. */
+export const urlPremio = (id) => urlYo(id);
 /** Lo que Estrellita necesita al arrancar (todo menos `duerme`, que se pide al ir a dormir). */
 export const imagenesDeEstrellita = () => [...ESTADOS_ESTRELLA.filter((e) => e !== 'duerme').map((e) => `estrella-${e}`), ...(temaActual() ? [`estrella-${temaActual()}`] : [])];
 /** Todas las de «Mi personaje» (para Mis imágenes, que las enseña todas). */
@@ -146,6 +151,9 @@ export const IDS_ISLAS = ['repaso', 'vocales', 'letras', 'numeros', 'formas-colo
 /** Fondos de pantalla ilustrados (13): uno por asignatura, el del repaso, el del final de sesión y el del reino. */
 export const IDS_FONDOS = ['vocales', 'letras', 'numeros', 'formas-colores', 'trazos', 'palabras', 'silabas-lectura', 'logica', 'calculo',
   'nociones-espaciales', 'repaso', 'fin', 'reino'];
+/** Premios y personajes ilustrados: trofeos, regalo y los 12 de «Adivina quién» (p1…p12). Las pegatinas son `peg-<id>`. */
+export const IDS_PREMIOS = ['trofeo-medalla', 'trofeo-copa', 'regalo-cerrado', 'regalo-abierto'];
+export const IDS_ADIVINA = Array.from({ length: 12 }, (_, k) => `adivina-p${k + 1}`);
 export const POSES_YO = [
   { id: 'pie', grupo: 'poses', icono: '🧍', nombre: 'De pie, sonriendo', uso: 'mapa, barra de los juegos, Mi avatar' },
   { id: 'look-base-celebra', grupo: 'poses', icono: '🙌', nombre: 'Brazos arriba (celebra)', uso: 'final de cada sesión, trofeos' },
@@ -163,6 +171,9 @@ export const POSES_YO = [
   // Islas del mapa (medallones circulares): sustituyen al círculo de color y su icono en cada lugar.
   ...IDS_ISLAS.map((id) => ({ id: `isla-${id}`, grupo: 'islas', icono: '🏝️', nombre: `Isla · ${id}`, uso: 'el lugar en el mapa' })),
   ...IDS_FONDOS.map((id) => ({ id: `fondo-${id}`, grupo: 'fondos', icono: '🖼️', nombre: `Fondo · ${id}`, uso: 'detrás de las preguntas de esa asignatura' })),
+  ...PEGATINAS.map((x) => ({ id: `peg-${x.id}`, grupo: 'premios', icono: x.emoji, nombre: `Pegatina · ${x.nombre}`, uso: 'álbum y final de sesión' })),
+  ...IDS_PREMIOS.map((id) => ({ id, grupo: 'premios', icono: id.startsWith('trofeo') ? '🏆' : '🎁', nombre: id.replace('-', ' · '), uso: 'trofeos y premio al terminar' })),
+  ...IDS_ADIVINA.map((id) => ({ id, grupo: 'premios', icono: '🧒', nombre: `Adivina quién · ${id.slice(8)}`, uso: 'personajes de «Adivina quién»' })),
   ...imagenesDelAvatar(),
 ];
 export const claveYo = (pose) => PREFIJO_YO + pose;

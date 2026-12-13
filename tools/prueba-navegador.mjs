@@ -2238,7 +2238,7 @@ await paso('modo prueba: datos aparte, notas y salida sin tocar los datos reales
   }) === 7, 'borrar el progreso no debe tocar los ajustes');
   comprobar(await p.evaluate(async () => !!(await import('./core/imagenes.js')).urlImagen('favoritos/prueba-modo')),
     'las imágenes de la familia deben verse también en modo prueba');
-  await p.click('[aria-label="Listo"]');
+  await pasarSaludo();
   await p.waitForSelector('.franja-prueba');
   // En modo prueba no hay asignaturas cerradas (el adulto debe poder probar todos los juegos).
   await p.waitForSelector('.mapa .lugar.baldosa');

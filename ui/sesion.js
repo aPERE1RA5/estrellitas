@@ -200,8 +200,13 @@ export async function pantallaFin(raiz, { ganadas, avatarSVG, favorito, personaj
   // (llenas = las que tiene). Si ya le alcanza, aparece el regalo 🎁 para canjearlo.
   const bloquePremio = premio && el(`div.premio${premio.puedeCanjear ? '.listo' : ''}`,
     el('span.avatar-mini.premio-vista', { html: premio.svg }),
-    el('div.progreso-premio', { 'aria-hidden': 'true' },
-      ...Array.from({ length: premio.precio }, (_, i) => el('span', {}, i < premio.saldo ? '⭐' : '☆'))),
+    // Un premio barato se cuenta en estrellas; uno caro (decenas) sería un muro de estrellas: se muestra como barra que se llena.
+    premio.precio <= 12
+      ? el('div.progreso-premio', { 'aria-hidden': 'true' },
+        ...Array.from({ length: premio.precio }, (_, i) => el('span', {}, i < premio.saldo ? '⭐' : '☆')))
+      : el('div.progreso-premio.barra', { 'aria-hidden': 'true' },
+        el('i', { style: { width: `${Math.min(100, Math.round(100 * premio.saldo / premio.precio))}%` } }),
+        el('span', {}, '⭐')),
     premio.puedeCanjear
       ? boton(urlPremio('regalo-cerrado') ? el('img.prem-img', { src: urlPremio('regalo-cerrado'), alt: '' }) : '🎁', premio.canjear, { clase: 'grande verde latiendo', etiqueta: 'Canjear premio' })
       : null);

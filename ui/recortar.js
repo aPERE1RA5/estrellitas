@@ -169,7 +169,10 @@ export function pareceFotoDePapel(canvas) {
  *  - foto normal: el cuadrado central.
  */
 export async function recorteCentrado(archivo) {
-  const bmp = await createImageBitmap(archivo);
+  let bmp = await createImageBitmap(archivo);
+  // Un dibujo sobre fondo blanco (lo normal al pedirlos a una IA): se le quita el fondo para que quede recortado por su forma.
+  const sinFondo = quitarFondoBlanco(bmp);
+  if (sinFondo) { bmp.close?.(); bmp = sinFondo; }
   const c = document.createElement('canvas');
   c.width = c.height = TAM_SALIDA;
   const g = c.getContext('2d');
@@ -211,6 +214,59 @@ export async function recorteCentrado(archivo) {
   }
   bmp.close?.();
   return aBlob(c);
+}
+
+/**
+ * Si la imagen es opaca y su borde es casi todo blanco, devuelve un lienzo con ese fondo transparente (se rellena desde
+ * los bordes: el blanco de DENTRO del dibujo se queda); si no, null. Las fotos normales no cumplen lo del borde.
+ */
+export function quitarFondoBlanco(bmp, tope = 640) {
+  const k = Math.min(1, tope / Math.max(bmp.width, bmp.height));
+  const [w, h] = [Math.max(1, Math.round(bmp.width * k)), Math.max(1, Math.round(bmp.height * k))];
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  g.drawImage(bmp, 0, 0, w, h);
+  const img = g.getImageData(0, 0, w, h);
+  const d = img.data;
+  const blanco = (i) => d[i + 3] > 200 && Math.min(d[i], d[i + 1], d[i + 2]) >= 232 && Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]) <= 24;
+  let borde = 0;
+  let blancos = 0;
+  const mira = (x, y) => { borde++; if (blanco((y * w + x) * 4)) blancos++; };
+  for (let x = 0; x < w; x++) { mira(x, 0); mira(x, h - 1); }
+  for (let y = 1; y < h - 1; y++) { mira(0, y); mira(w - 1, y); }
+  if (blancos < borde * 0.92) return null;
+  const quitado = new Uint8Array(w * h);
+  const pila = [];
+  const meter = (x, y) => {
+    if (x < 0 || y < 0 || x >= w || y >= h) return;
+    const j = y * w + x;
+    if (quitado[j] || !blanco(j * 4)) return;
+    quitado[j] = 1;
+    pila.push(j);
+  };
+  for (let x = 0; x < w; x++) { meter(x, 0); meter(x, h - 1); }
+  for (let y = 0; y < h; y++) { meter(0, y); meter(w - 1, y); }
+  while (pila.length) {
+    const j = pila.pop();
+    const [x, y] = [j % w, (j / w) | 0];
+    meter(x + 1, y); meter(x - 1, y); meter(x, y + 1); meter(x, y - 1);
+  }
+  let fuera = 0;
+  for (let j = 0; j < w * h; j++) if (quitado[j]) { d[j * 4 + 3] = 0; fuera++; }
+  if (fuera < w * h * 0.1) return null; // casi no había fondo que quitar
+  // Orilla: los píxeles claros pegados al fondo quitado se vuelven medio transparentes (sin halo blanco).
+  for (let y = 1; y < h - 1; y++) {
+    for (let x = 1; x < w - 1; x++) {
+      const j = y * w + x;
+      if (quitado[j] || !(quitado[j - 1] || quitado[j + 1] || quitado[j - w] || quitado[j + w])) continue;
+      const claro = Math.min(d[j * 4], d[j * 4 + 1], d[j * 4 + 2]);
+      if (claro > 200) d[j * 4 + 3] = Math.round(d[j * 4 + 3] * (255 - claro) / 55);
+    }
+  }
+  g.putImageData(img, 0, 0);
+  return c;
 }
 
 export function aBlob(canvas) {

@@ -337,6 +337,13 @@ carga por la mezcla, en ese momento (una vez por minuto como mucho). `sw.js` ins
 **`tools/prueba-actualizacion.mjs`** (en `npm run todo` y en la comprobación de GitHub) simula una versión nueva con la app abierta: cualquier
 cambio en `sw.js` o en cómo se cargan los módulos debe pasarla. Ojo en las pruebas: `waitForFunction` con una función `async` no espera (da por buena la promesa).
 
+## Notas del modo prueba ya resueltas (versión dd128319, notas 10-15)
+- **Dibujos con fondo blanco**: al subir imágenes (`recorteCentrado` en `ui/recortar.js`), si la imagen es opaca y su borde es casi todo blanco, `quitarFondoBlanco` lo quita
+  rellenando desde los bordes (el blanco de dentro del dibujo se queda) y la deja recortada por su forma. Las que ya estaban subidas hay que volver a subirlas (p. ej. la ⭐).
+- **Final de sesión**: un premio caro (más de 12 estrellas) se muestra como barra que se llena (antes 80 estrellas); el regalo 🎁 del premio tiene el tamaño de un botón.
+- **Memoria en Vocales y Letras**: sin elección de «imágenes» (solo letras); Números y Palabras la conservan (`memoria.etiqueta` en el JSON activa la elección).
+- La franja «Aprende» con iconos de cantidad desbordaba (ya arreglado en la versión siguiente). Nota 15 (objetos que se salen de su cuadro): no reproducida; pedir captura.
+
 ## Rendimiento en la tablet (nota de la familia: «arranca lento y cada cosa tarda en abrirse»)
 Medido con el procesador 6 veces más lento (`CPU ×6`, como la Tab S6 Lite) y la app instalada con su service worker:
 - **Causa principal**: una animación infinita **dentro de un `<svg>`** (el parpadeo de Estrellita, y respirar/parpadear del avatar acompañante) repintaba

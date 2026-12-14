@@ -691,7 +691,8 @@ await paso('contar: arrastrar a la cesta, con ayuda si no coincide', async () =>
 await paso('memoria: un fallo a propósito, las cartas se vuelven a tapar y se completan las parejas', async () => {
   await p.click('[aria-label="Letras"]');
   await p.click('[aria-label="memoria"]');
-  await p.click('.opcion-memoria[data-modo="normal"]'); // primero elige: letras o imágenes
+  // En Letras y Vocales no se elige modo: la memoria es solo de letras (nunca de personajes ni dibujos).
+  comprobar(!(await p.$('.opcion-memoria')), 'Letras no debe ofrecer parejas de imágenes');
   await p.waitForSelector('.tablero');
   const pares = await p.$$eval('.carta', (c) => c.map((x) => x.dataset.par));
   const ids = [...new Set(pares)];
@@ -713,6 +714,27 @@ await paso('memoria: un fallo a propósito, las cartas se vuelven a tapar y se c
   }
   await p.waitForSelector('.fin', { timeout: 20000 });
   await p.click('[aria-label="Inicio"]');
+});
+
+await paso('un dibujo sobre fondo blanco se sube recortado por su forma (esquinas transparentes, el blanco de dentro se queda)', async () => {
+  const r = await p.evaluate(async () => {
+    const { quitarFondoBlanco } = await import('./ui/recortar.js');
+    const c = document.createElement('canvas');
+    c.width = c.height = 200;
+    const g = c.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, 200, 200);
+    g.fillStyle = '#e53935'; g.beginPath(); g.arc(100, 100, 80, 0, 7); g.fill();
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(100, 100, 25, 0, 7); g.fill(); // un ojo blanco dentro
+    const bmp = await createImageBitmap(c);
+    const o = quitarFondoBlanco(bmp);
+    if (!o) return { ok: false };
+    const a = (x, y) => o.getContext('2d').getImageData(x, y, 1, 1).data[3];
+    // una foto normal (sin borde blanco) no se toca
+    const f = document.createElement('canvas'); f.width = f.height = 100;
+    const gf = f.getContext('2d'); gf.fillStyle = '#4caf50'; gf.fillRect(0, 0, 100, 100);
+    return { ok: true, esquina: a(2, 2), cuerpo: a(40, 100), ojo: a(100, 100), foto: quitarFondoBlanco(await createImageBitmap(f)) };
+  });
+  comprobar(r.ok && r.esquina === 0 && r.cuerpo === 255 && r.ojo === 255 && r.foto === null, `recorte del fondo blanco: ${JSON.stringify(r)}`);
 });
 
 await paso('memoria en Palabras: letra y dibujo (la inicial con su dibujo)', async () => {

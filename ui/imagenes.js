@@ -174,12 +174,13 @@ export function pantallaImagenes(raiz, { asignaturas, volver }) {
     const fallidas = [];
     for (const archivo of archivos) {
       try {
-        const blob = await recorteCentrado(archivo);
         const letra = letraDeArchivo(archivo.name);
         const hTema = letra ? null : huecoTemaDeArchivo(archivo.name);
         const pose = letra || hTema ? null : poseDeArchivo(archivo.name);
         const deFamilia = !letra && !pose && !hTema && /^familia(-|\s|\d|$)/.test(normalizar(archivo.name)); // familia-1.png, familia-papa.png…
         const d = letra || pose || hTema || deFamilia ? null : dibujoPorNombre(dibujos, archivo.name);
+        // Lo que se ve pequeño se sube más pequeño (decodificar un 512 para dibujarlo a 60 px gasta tiempo y memoria en la tablet).
+        const blob = await recorteCentrado(archivo, hTema ? 256 : letra ? 320 : d ? 384 : 512);
         if (deFamilia) {
           await nuevaFotoFamilia(blob);
           famil.push(archivo.name.replace(/\.[^.]+$/, ''));

@@ -345,6 +345,8 @@ cambio en `sw.js` o en cómo se cargan los módulos debe pasarla. Ojo en las pru
 - **Cifras de dos dígitos** con el estilo de la familia: las letras/números se subieron en cuadrados con margen; `ajustarLetras` (`core/imagenes.js`) las recorta a su contenido en memoria (la base no cambia).
 - La franja «Aprende» con iconos de cantidad desbordaba (ya arreglado en la versión siguiente). Nota 15 (objetos que se salen de su cuadro): no reproducida; pedir captura.
 
+**Los 160 dibujos** (`dibujos-160.zip`, nombre de archivo = palabra del contenido, sin tildes) se suben en «Añadir varias imágenes» y van a `dibujo/<emoji>`. La segunda «tarta» (🎂) se reconoce por `tarta-cumple` (`ARCHIVO_DE_DIBUJO` en `core/imagenes.js`; 🍰 es `tarta`).
+
 ## Rendimiento en la tablet (nota de la familia: «arranca lento y cada cosa tarda en abrirse»)
 Medido con el procesador 6 veces más lento (`CPU ×6`, como la Tab S6 Lite) y la app instalada con su service worker:
 - **Causa principal**: una animación infinita **dentro de un `<svg>`** (el parpadeo de Estrellita, y respirar/parpadear del avatar acompañante) repintaba
@@ -357,6 +359,9 @@ Medido con el procesador 6 veces más lento (`CPU ×6`, como la Tab S6 Lite) y l
   y consulta lo guardado de una sola vez (antes 2.559 consultas en cada arranque).
 - Esperas al tocar un lugar: 180 ms (300 si es una nube). Medir con: carpeta `_site` + Playwright + `Emulation.setCPUThrottlingRate`.
 
+- **Imágenes de la familia (dic. 2026, con 247 imágenes / 7 MB subidas)**: `urls` en `core/imagenes.js` es una clase que crea el `objectURL` al pedirlo (crear 250 al arrancar costaba 550 ms con CPU ×6:
+  portada de 5,0 s a 0,65 s tras subir también los 160 dibujos). Lo que se ve pequeño se sube pequeño (`recorteCentrado(archivo, tam)`: decorados 256, letras 320, dibujos 384, el resto 512) y `ajustarSubidas`
+  (una vez, en reposo, apuntado en `estado/subidasAjustadas`) deja así lo subido antes; el cambio se ve en el siguiente arranque. Medido con CPU ×6: mapa → asignatura ~0,75 s, álbum ~0,8 s, taller ~0,65 s.
 ## Mi personaje (su ilustración; nunca en el repositorio)
 La familia tiene una ilustración de la niña (hoja de personaje hecha con Gemini). **Es ella: no va al repositorio** (regla de «nada personal»); entra por
 Familia → Mis imágenes → 🧒 Mi personaje (`POSES_YO` en `core/imagenes.js`, claves `yo/<nombre>` en el almacén `imagenes`: base real, copia de seguridad).

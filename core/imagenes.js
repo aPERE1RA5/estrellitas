@@ -29,7 +29,27 @@ export const PREFIJO_LETRAS = 'letra/';
 export const PREFIJO_YO = 'yo/';
 export const PREFIJO_CANCION = 'cancion/'; // canciones propias de la familia para la música de ambiente (se guardan como las imágenes)
 
-const urls = new Map(); // clave -> objectURL (en memoria, para dibujar sin esperas)
+/**
+ * clave -> dirección de la imagen. Guarda el blob y crea la dirección (objectURL) la primera vez que se pide: crear 250 a la vez al
+ * arrancar costaba ~550 ms con el procesador ×6 y casi ninguna se usa en la pantalla de inicio.
+ */
+class Direcciones {
+  #blobs = new Map();
+  #urls = new Map();
+  has(k) { return this.#blobs.has(k); }
+  get(k) {
+    if (!this.#blobs.has(k)) return undefined;
+    if (!this.#urls.has(k)) this.#urls.set(k, URL.createObjectURL(this.#blobs.get(k)));
+    return this.#urls.get(k);
+  }
+  set(k, blob) { this.delete(k); this.#blobs.set(k, blob); return this; }
+  delete(k) { if (this.#urls.has(k)) URL.revokeObjectURL(this.#urls.get(k)); this.#urls.delete(k); return this.#blobs.delete(k); }
+  keys() { return this.#blobs.keys(); }
+  *values() { for (const k of this.#blobs.keys()) yield this.get(k); }
+  *[Symbol.iterator]() { for (const k of this.#blobs.keys()) yield [k, this.get(k)]; }
+  clear() { for (const u of this.#urls.values()) URL.revokeObjectURL(u); this.#urls.clear(); this.#blobs.clear(); }
+}
+const urls = new Direcciones();
 // Nombre opcional de una imagen («papá», «la abuela», «Elsa»): se dice en voz alta («le toca a papá»).
 // Se guarda en el almacén «estado» (viaja en la copia de seguridad sin cambiar su formato).
 const CLAVE_NOMBRES = bd.CLAVE_NOMBRES_IMAGENES;
@@ -44,8 +64,7 @@ export const claveEjemplo = (asignatura, item, ejemplo) =>
   `${asignatura}/${item}/${(ejemplo.palabra && idAudio(ejemplo.palabra)) || codigoEmoji(ejemplo.emoji)}`;
 
 function ponerUrl(clave, blob) {
-  if (urls.has(clave)) URL.revokeObjectURL(urls.get(clave));
-  urls.set(clave, URL.createObjectURL(blob));
+  urls.set(clave, blob);
 }
 
 /** Cargar al arrancar la app. */
@@ -54,7 +73,7 @@ export async function cargarImagenes() {
   // Lo de «Mi personaje» (yo/…, unos 33 KB cada imagen) se carga bajo demanda: al arrancar solo lo que lleva puesto.
   for (const r of await bd.todosSin('imagenes', PREFIJO_YO)) if (r.blob) ponerUrl(r.clave, r.blob);
   nombres = (await bd.leer('estado', CLAVE_NOMBRES)) || {};
-  await ajustarLetras();
+  if (!(await bd.leer('estado', 'subidasAjustadas'))) enReposo(() => ajustarSubidas()); // una sola vez, sin retrasar el arranque
   await asegurarYo([...imagenesDelAvatarPuesto(avatarValido(await bd.leer('estado', 'avatar'))), ...(temaActual() ? ['tema-' + temaActual()] : []), ...imagenesDeEstrellita()]);
 }
 
@@ -79,15 +98,39 @@ async function recortarAlContenido(blob) {
   o.width = cw;
   o.height = ch;
   o.getContext('2d').drawImage(c, x0, y0, cw, ch, 0, 0, cw, ch);
-  return new Promise((r) => o.toBlob(r, 'image/png'));
+  return new Promise((r) => o.toBlob(r, 'image/webp', 0.92));
 }
-async function ajustarLetras(claves = [...urls.keys()].filter((k) => k.startsWith(PREFIJO_LETRAS))) {
-  for (const k of claves) {
+/** Reduce un blob cuyo lado mayor pase de `max` (null si no hace falta). */
+async function reducirA(blob, max) {
+  const bmp = await createImageBitmap(blob);
+  if (Math.max(bmp.width, bmp.height) <= max * 1.1) { bmp.close?.(); return null; }
+  const k = max / Math.max(bmp.width, bmp.height);
+  const c = document.createElement('canvas');
+  c.width = Math.round(bmp.width * k);
+  c.height = Math.round(bmp.height * k);
+  const g = c.getContext('2d');
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(bmp, 0, 0, c.width, c.height);
+  bmp.close?.();
+  return new Promise((r) => c.toBlob(r, 'image/webp', 0.88));
+}
+
+/**
+ * Una sola vez, en reposo: lo subido antes de estas mejoras se deja como se sube ahora (letras sin margen, decorados a 256 y
+ * dibujos a 384: decodificar un 512 para dibujarlo a 60 px gasta tiempo y memoria en la tablet). Lo nuevo ya se sube así.
+ */
+async function ajustarSubidas() {
+  for (const k of [...urls.keys()]) {
+    const max = k.startsWith(PREFIJO_TEMA) ? 256 : k.startsWith(PREFIJO_DIBUJO) ? 384 : 0;
+    if (!max && !k.startsWith(PREFIJO_LETRAS)) continue;
     const r = await bd.leer('imagenes', k).catch(() => null);
-    const ajustada = r?.blob && await recortarAlContenido(r.blob).catch(() => null);
-    if (ajustada) ponerUrl(k, ajustada);
+    if (!r?.blob) continue;
+    const nueva = await (max ? reducirA(r.blob, max) : recortarAlContenido(r.blob)).catch(() => null);
+    if (nueva) await bd.escribir('imagenes', { ...r, blob: nueva }); // se estrena al siguiente arranque (cambiar la dirección ahora dejaría en blanco lo que ya se ve)
   }
+  await bd.escribir('estado', true, 'subidasAjustadas');
 }
+const enReposo = (f) => (globalThis.requestIdleCallback ? requestIdleCallback(f, { timeout: 8000 }) : setTimeout(f, 3000));
 
 const yoVistas = new Set(); // ids de yo/… ya leídos de la base (estén o no subidos)
 /** Lee de la base las imágenes de «Mi personaje» que aún no están en memoria. Hay que esperarla antes de dibujar algo nuevo. */
@@ -141,7 +184,7 @@ export const CON_MINIATURA = /^(isla|peg|juego|adivina)-/;
 export const urlIcono = (id) => urlYoMini(id) || urlYo(id);
 async function olvidarMini(id) {
   miniVistas.delete(id);
-  if (urls.has(PREFIJO_MINI + id)) { URL.revokeObjectURL(urls.get(PREFIJO_MINI + id)); urls.delete(PREFIJO_MINI + id); }
+  urls.delete(PREFIJO_MINI + id);
   await bd.borrar('imagenes', PREFIJO_MINI + id).catch(() => {});
 }
 
@@ -305,10 +348,15 @@ export function dibujosDelContenido(asignaturas) {
   return [...porClave.values()];
 }
 
+// Dos dibujos que en el contenido se llaman igual (🍰 y 🎂 son «tarta»): el segundo se reconoce por este nombre de archivo.
+const ARCHIVO_DE_DIBUJO = { 'tarta-cumple': '🎂' };
+
 /** Busca el dibujo que corresponde a un nombre de archivo («gato.jpg», «La fresa.png»). */
 export function dibujoPorNombre(dibujos, archivo) {
   const n = normalizar(archivo);
   if (!n) return null;
+  const aparte = ARCHIVO_DE_DIBUJO[n];
+  if (aparte) return dibujos.find((d) => claveEmoji(d.emoji) === claveEmoji(aparte)) || null;
   return dibujos.find((d) => d.nombres.has(n))
     || dibujos.find((d) => [...d.nombres].some((x) => x.replace(/-/g, '') === n.replace(/-/g, '')))
     || null;
@@ -334,9 +382,9 @@ export async function nuevaFotoFamilia(blob) {
 }
 
 export async function guardarImagen(clave, blob) {
+  if (clave.startsWith(PREFIJO_LETRAS)) blob = (await recortarAlContenido(blob).catch(() => null)) || blob; // letras: sin margen
   await bd.escribir('imagenes', { clave, blob, fecha: new Date().toISOString() });
   ponerUrl(clave, blob);
-  if (clave.startsWith(PREFIJO_LETRAS)) await ajustarLetras([clave]);
   if (clave.startsWith(PREFIJO_YO) && !clave.startsWith(PREFIJO_MINI)) {
     const id = clave.slice(PREFIJO_YO.length);
     yoVistas.add(id);
@@ -363,7 +411,6 @@ export async function nuevoFavorito(blob) {
 
 export async function borrarImagen(clave) {
   await bd.borrar('imagenes', clave);
-  if (urls.has(clave)) URL.revokeObjectURL(urls.get(clave));
   urls.delete(clave);
   if (clave.startsWith(PREFIJO_YO)) await olvidarMini(clave.slice(PREFIJO_YO.length));
   if (nombres[clave]) await ponerNombre(clave, '');
@@ -414,7 +461,6 @@ export async function exportarImagenes() {
 /** Sustituye todas las imágenes por las de la copia. */
 export async function importarImagenes(lista) {
   await bd.vaciar('imagenes');
-  for (const u of urls.values()) URL.revokeObjectURL(u);
   urls.clear();
   yoVistas.clear();
   miniVistas.clear();

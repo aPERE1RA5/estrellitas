@@ -345,6 +345,10 @@ await prueba('fotos por su nombre: «La Fresa.jpg» o «platano.png» encuentran
   const d = dibujosDelContenido(asigs);
   assert.equal(dibujoPorNombre(d, 'Fresa.jpg')?.emoji, '🍓');
   assert.equal(dibujoPorNombre(d, 'PLATANO.png')?.emoji, '🍌');
+  // Dos dibujos con la misma palabra («tarta»): el segundo se sube como «tarta-cumple».
+  const tartas = dibujosDelContenido([{ id: 't', items: [{ id: 'a', decir: 'tarta', emoji: '🍰' }, { id: 'b', decir: 'tarta', emoji: '🎂' }] }]);
+  assert.equal(dibujoPorNombre(tartas, 'tarta.webp')?.emoji, '🍰');
+  assert.equal(dibujoPorNombre(tartas, 'tarta-cumple.webp')?.emoji, '🎂');
   assert.equal(dibujoPorNombre(d, 'cat.jpg'), null, 'los nombres en inglés no cuentan');
   assert.equal(dibujoPorNombre(d, 'vacaciones.jpg'), null);
   assert.equal(claveDibujo('🍓'), 'dibujo/1f353');

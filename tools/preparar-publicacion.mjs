@@ -75,7 +75,8 @@ console.log(`✔ JSON compactados: ${(jsonAntes / 1024).toFixed(0)} KB → ${(js
 
 const version = (process.env.GITHUB_SHA || '').slice(0, 8) || new Date().toISOString().replace(/\D/g, '').slice(0, 14);
 // Lo imprescindible se guarda al instalar; las ilustraciones (3 MB) se guardan después, en segundo plano, para que la primera carga sea rápida.
-const esDiferido = (f) => f.startsWith('imagenes/emoji/');
+// Tampoco se instalan los iconos grandes de la app (los pide el navegador) ni las láminas del taller (solo se usan allí).
+const esDiferido = (f) => f.startsWith('imagenes/emoji/') || f.startsWith('imagenes/laminas/') || /^icons\/icono(-maskable)?-512\.png$/.test(f);
 const enCache = [...archivos.filter((f) => f !== 'sw.js' && !esDiferido(f) && !deContenido.includes(f)), 'content/todo.json', 'version.json'];
 const diferidos = archivos.filter(esDiferido);
 const rutaSW = path.join(destino, 'sw.js');

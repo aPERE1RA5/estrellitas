@@ -54,7 +54,39 @@ export async function cargarImagenes() {
   // Lo de «Mi personaje» (yo/…, unos 33 KB cada imagen) se carga bajo demanda: al arrancar solo lo que lleva puesto.
   for (const r of await bd.todosSin('imagenes', PREFIJO_YO)) if (r.blob) ponerUrl(r.clave, r.blob);
   nombres = (await bd.leer('estado', CLAVE_NOMBRES)) || {};
+  await ajustarLetras();
   await asegurarYo([...imagenesDelAvatarPuesto(avatarValido(await bd.leer('estado', 'avatar'))), ...(temaActual() ? ['tema-' + temaActual()] : []), ...imagenesDeEstrellita()]);
+}
+
+/**
+ * Las letras y números se subieron en cuadrados con margen: «11» se veía con un hueco enorme entre las cifras. En memoria se
+ * usan recortadas a su contenido (la base de datos no se toca: la copia de seguridad guarda lo subido).
+ */
+async function recortarAlContenido(blob) {
+  const bmp = await createImageBitmap(blob);
+  const c = document.createElement('canvas');
+  c.width = bmp.width;
+  c.height = bmp.height;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  g.drawImage(bmp, 0, 0);
+  bmp.close?.();
+  const { data: d, width: w, height: h } = g.getImageData(0, 0, c.width, c.height);
+  let [x0, y0, x1, y1] = [w, h, -1, -1];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < 0 || (x1 - x0 + 1 >= w * 0.97 && y1 - y0 + 1 >= h * 0.97)) return null; // vacía o ya ajustada
+  const [cw, ch] = [x1 - x0 + 1, y1 - y0 + 1];
+  const o = document.createElement('canvas');
+  o.width = cw;
+  o.height = ch;
+  o.getContext('2d').drawImage(c, x0, y0, cw, ch, 0, 0, cw, ch);
+  return new Promise((r) => o.toBlob(r, 'image/png'));
+}
+async function ajustarLetras(claves = [...urls.keys()].filter((k) => k.startsWith(PREFIJO_LETRAS))) {
+  for (const k of claves) {
+    const r = await bd.leer('imagenes', k).catch(() => null);
+    const ajustada = r?.blob && await recortarAlContenido(r.blob).catch(() => null);
+    if (ajustada) ponerUrl(k, ajustada);
+  }
 }
 
 const yoVistas = new Set(); // ids de yo/… ya leídos de la base (estén o no subidos)
@@ -103,6 +135,10 @@ export async function asegurarMiniaturas(ids) {
     } catch { /* se usará la grande */ }
   }
 }
+/** Imágenes que se ven pequeñas (islas del mapa, pegatinas, iconos de juegos, «Adivina quién»): usan su miniatura de 256 px. */
+export const CON_MINIATURA = /^(isla|peg|juego|adivina)-/;
+/** La miniatura si ya está lista; si no, la imagen grande. */
+export const urlIcono = (id) => urlYoMini(id) || urlYo(id);
 async function olvidarMini(id) {
   miniVistas.delete(id);
   if (urls.has(PREFIJO_MINI + id)) { URL.revokeObjectURL(urls.get(PREFIJO_MINI + id)); urls.delete(PREFIJO_MINI + id); }
@@ -110,13 +146,16 @@ async function olvidarMini(id) {
 }
 
 /** Deja lista la imagen de ella vestida del tema de temporada de ahora (el tema puede cambiar desde Familia). */
-export const asegurarTemaYo = () => asegurarYo([...(temaActual() ? ['tema-' + temaActual()] : []), ...IDS_ISLAS.map((i) => `isla-${i}`), ...IDS_PREMIOS]);
+export const asegurarTemaYo = () => Promise.all([
+  asegurarYo([...(temaActual() ? ['tema-' + temaActual()] : []), ...IDS_PREMIOS]),
+  asegurarMiniaturas([...IDS_ISLAS.map((i) => `isla-${i}`), ...IDS_JUEGOS.map((j) => `juego-${j}`)]),
+]);
 /** Deja listos los fondos ilustrados de esas pantallas (por nombre de fondo: «letras», «fin»…) antes de `aplicarFondo`. */
 export const asegurarFondos = (nombres) => asegurarYo(nombres.map((n) => `fondo-${n}`));
 /** URL del fondo ilustrado de la familia para ese nombre, o null (se ve el degradado con dibujitos de la app). */
 export const urlFondo = (nombre) => urlYo(`fondo-${nombre}`);
 /** Deja listas las pegatinas ilustradas de esos ids del álbum (o todas si no se dice). */
-export const asegurarPegatinas = (ids = PEGATINAS.map((x) => x.id)) => asegurarYo(ids.map((i) => `peg-${i}`));
+export const asegurarPegatinas = (ids = PEGATINAS.map((x) => x.id)) => asegurarMiniaturas(ids.map((i) => `peg-${i}`));
 /** URL de la ilustración de la familia (pegatina «peg-…», trofeo, regalo o personaje) o null. */
 export const urlPremio = (id) => urlYo(id);
 /** Lo que Estrellita necesita al arrancar (todo menos `duerme`, que se pide al ir a dormir). */
@@ -153,6 +192,9 @@ export const IDS_FONDOS = ['vocales', 'letras', 'numeros', 'formas-colores', 'tr
   'nociones-espaciales', 'repaso', 'fin', 'reino'];
 /** Premios y personajes ilustrados: trofeos, regalo y los 12 de «Adivina quién» (p1…p12). Las pegatinas son `peg-<id>`. */
 export const IDS_PREMIOS = ['trofeo-medalla', 'trofeo-copa', 'regalo-cerrado', 'regalo-abierto'];
+/** Un icono ilustrado por juego (`juego-<id del juego>`): la baldosa de cada juego al elegir qué jugar. */
+export const IDS_JUEGOS = ['elegir', 'globos', 'contar', 'memoria', 'clasificar', 'trazar', 'laberinto', 'unir-puntos', 'palabras', 'colorear', 'construir',
+  'serie', 'sombras', 'ruta', 'ordenar', 'intruso', 'calcular', 'silabas', 'lugar', 'fabrica', 'escenas'];
 export const IDS_ADIVINA = Array.from({ length: 12 }, (_, k) => `adivina-p${k + 1}`);
 export const POSES_YO = [
   { id: 'pie', grupo: 'poses', icono: '🧍', nombre: 'De pie, sonriendo', uso: 'mapa, barra de los juegos, Mi avatar' },
@@ -173,6 +215,7 @@ export const POSES_YO = [
   ...IDS_FONDOS.map((id) => ({ id: `fondo-${id}`, grupo: 'fondos', icono: '🖼️', nombre: `Fondo · ${id}`, uso: 'detrás de las preguntas de esa asignatura' })),
   ...PEGATINAS.map((x) => ({ id: `peg-${x.id}`, grupo: 'premios', icono: x.emoji, nombre: `Pegatina · ${x.nombre}`, uso: 'álbum y final de sesión' })),
   ...IDS_PREMIOS.map((id) => ({ id, grupo: 'premios', icono: id.startsWith('trofeo') ? '🏆' : '🎁', nombre: id.replace('-', ' · '), uso: 'trofeos y premio al terminar' })),
+  ...IDS_JUEGOS.map((id) => ({ id: `juego-${id}`, grupo: 'juegos', icono: '🎮', nombre: `Juego · ${id}`, uso: 'baldosa del juego al elegir qué jugar' })),
   ...IDS_ADIVINA.map((id) => ({ id, grupo: 'premios', icono: '🧒', nombre: `Adivina quién · ${id.slice(8)}`, uso: 'personajes de «Adivina quién»' })),
   ...imagenesDelAvatar(),
 ];
@@ -293,10 +336,12 @@ export async function nuevaFotoFamilia(blob) {
 export async function guardarImagen(clave, blob) {
   await bd.escribir('imagenes', { clave, blob, fecha: new Date().toISOString() });
   ponerUrl(clave, blob);
+  if (clave.startsWith(PREFIJO_LETRAS)) await ajustarLetras([clave]);
   if (clave.startsWith(PREFIJO_YO) && !clave.startsWith(PREFIJO_MINI)) {
     const id = clave.slice(PREFIJO_YO.length);
     yoVistas.add(id);
     await olvidarMini(id); // la miniatura se rehace con la imagen nueva
+    if (CON_MINIATURA.test(id)) await asegurarMiniaturas([id]).catch(() => {}); // al subirla, para no pagarla al abrir la pantalla
   }
 }
 

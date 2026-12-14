@@ -337,6 +337,14 @@ carga por la mezcla, en ese momento (una vez por minuto como mucho). `sw.js` ins
 **`tools/prueba-actualizacion.mjs`** (en `npm run todo` y en la comprobación de GitHub) simula una versión nueva con la app abierta: cualquier
 cambio en `sw.js` o en cómo se cargan los módulos debe pasarla. Ojo en las pruebas: `waitForFunction` con una función `async` no espera (da por buena la promesa).
 
+## Notas del modo prueba ya resueltas (versión dd128319, notas 10-15)
+- **Dibujos con fondo blanco**: al subir imágenes (`recorteCentrado` en `ui/recortar.js`), si la imagen es opaca y su borde es casi todo blanco, `quitarFondoBlanco` lo quita
+  rellenando desde los bordes (el blanco de dentro del dibujo se queda) y la deja recortada por su forma. Las que ya estaban subidas hay que volver a subirlas (p. ej. la ⭐).
+- **Final de sesión**: un premio caro (más de 12 estrellas) se muestra como barra que se llena (antes 80 estrellas); el regalo 🎁 del premio tiene el tamaño de un botón.
+- **Memoria en Vocales y Letras**: sin elección de «imágenes» (solo letras); Números y Palabras la conservan (`memoria.etiqueta` en el JSON activa la elección).
+- **Cifras de dos dígitos** con el estilo de la familia: las letras/números se subieron en cuadrados con margen; `ajustarLetras` (`core/imagenes.js`) las recorta a su contenido en memoria (la base no cambia).
+- La franja «Aprende» con iconos de cantidad desbordaba (ya arreglado en la versión siguiente). Nota 15 (objetos que se salen de su cuadro): no reproducida; pedir captura.
+
 ## Rendimiento en la tablet (nota de la familia: «arranca lento y cada cosa tarda en abrirse»)
 Medido con el procesador 6 veces más lento (`CPU ×6`, como la Tab S6 Lite) y la app instalada con su service worker:
 - **Causa principal**: una animación infinita **dentro de un `<svg>`** (el parpadeo de Estrellita, y respirar/parpadear del avatar acompañante) repintaba
@@ -371,6 +379,10 @@ deben ser transparentes (entre las piernas, diadema de gato) se quitan aparte: *
 **Fondos ilustrados**: `fondo-<nombre>` (grupo `fondos`; `IDS_FONDOS`: una por asignatura activa, `repaso`, `fin` y `reino`) sustituyen al degradado y sus dibujitos en `aplicarFondo` (`ui/fondos.js`, `background-size: cover`). Antes de aplicar uno: `await asegurarFondos([nombre])` (`yo/` es perezoso). 1280×853, ~30 KB cada uno. Zip: `fotos-privadas/fondos-asignaturas.zip`.
 
 **Pegatinas, trofeos, regalo y «Adivina quién» con sus imágenes**: `peg-<id>` (52, una por pegatina de `core/coleccion.js`), `trofeo-medalla`, `trofeo-copa`, `regalo-cerrado`, `regalo-abierto` y `adivina-p1…p12` (grupo `premios` de Mis imágenes; `IDS_PREMIOS`, `IDS_ADIVINA`, `asegurarPegatinas`, `urlPremio` en `core/imagenes.js`). El álbum (pegatinas y baldas de trofeos; las que faltan, silueta), el final de sesión (pegatinas nuevas, regalo 🎁 y celebración de trofeo) y las cartas de «Adivina quién» usan la imagen si existe y, si no, el emoji o el dibujo de siempre. Zips: `fotos-privadas/pegatinas-album.zip`, `trofeos-regalo.zip`, `adivina-quien.zip`. `regalo-abierto` aún no se usa.
+
+**Iconos de los juegos**: `juego-<id>` (21, `IDS_JUEGOS`; grupo `juegos` de Mis imágenes) sustituyen al emoji de la baldosa de cada juego en «elegir juego» (`ui/inicio.js`). Los pide `docs`-aparte `fotos-privadas/PROMPTS-GEMINI-DIBUJOS.md` (orden A), junto con letras/números (B) y los 160 dibujos (C). Los errores de «versión mezclada» ya no se apuntan solos en el modo prueba (la app se recarga sola). La franja «Aprende» muestra los iconos de cantidad como número (antes desbordaban y se pisaban).
+
+**Miniaturas de lo que se ve pequeño**: `isla-`, `peg-`, `juego-` y `adivina-` (`CON_MINIATURA`) se muestran con su miniatura de 256 px (`urlIcono(id)`, la crea `asegurarMiniaturas` al subirlas o la primera vez que se ven); lo grande (ampliar una pegatina, trofeo, regalo, fondos) usa la imagen completa (`urlPremio`/`urlYo`, antes `await asegurarYo`). Instalación del service worker: 1,1 MB (los iconos de 512 px y `imagenes/laminas/` se guardan después, como `imagenes/emoji/`).
 
 **Láminas dibujadas (colorear en el taller)**: `ui/laminas-dibujos.js` (`LAMINAS_DIBUJOS`: castillo, gato, magdalena, pez, mariposa, tulipán, casa, corona; ids `dib-<nombre>`) con las zonas sacadas del dibujo de línea (huecos entre líneas, recorridos con OpenCV y pegados sin huecos) y las líneas como imagen transparente encima (`imagenes/laminas/<nombre>.webp`, clase `con-imagen`). Van en el repositorio (dibujos genéricos de línea, nada personal). Solo salen en el taller (zonas sin nombre para la voz; el juego «colorear» no las usa). Para añadir otra: hoja de dibujos negros sobre blanco, mismo proceso (el script no se guarda; se rehace con `cv2.connectedComponents` y `findContours`).
 

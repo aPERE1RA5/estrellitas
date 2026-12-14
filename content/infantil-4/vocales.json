@@ -42,11 +42,7 @@
   },
   "memoria": {
     "a": "texto",
-    "b": "texto",
-    "etiqueta": {
-      "icono": "🔤",
-      "nombre": "Letras"
-    }
+    "b": "texto"
   },
   "clasificar": {
     "caja": "texto",

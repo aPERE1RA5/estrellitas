@@ -164,17 +164,17 @@ export function pareceFotoDePapel(canvas) {
 }
 
 /**
- * Recorte automático, sin pantalla (para subir varias a la vez), a TAM_SALIDA × TAM_SALIDA:
+ * Recorte automático, sin pantalla (para subir varias a la vez), a tam × tam (512 por defecto; lo que se ve pequeño se sube más pequeño):
  *  - imagen con fondo transparente (un personaje, un objeto recortado): se ajusta entera a un cuadrado, sin cortar nada;
  *  - foto normal: el cuadrado central.
  */
-export async function recorteCentrado(archivo) {
+export async function recorteCentrado(archivo, tam = TAM_SALIDA) {
   let bmp = await createImageBitmap(archivo);
   // Un dibujo sobre fondo blanco (lo normal al pedirlos a una IA): se le quita el fondo para que quede recortado por su forma.
   const sinFondo = quitarFondoBlanco(bmp);
   if (sinFondo) { bmp.close?.(); bmp = sinFondo; }
   const c = document.createElement('canvas');
-  c.width = c.height = TAM_SALIDA;
+  c.width = c.height = tam;
   const g = c.getContext('2d');
   g.imageSmoothingQuality = 'high';
   // ¿Tiene transparencia? Se mira en una copia pequeña.
@@ -206,11 +206,11 @@ export async function recorteCentrado(archivo) {
     }
     if (x1 < 0) [x0, y0, x1, y1] = [0, 0, t.width - 1, t.height - 1];
     const [w, h] = [x1 - x0 + 2, y1 - y0 + 2];
-    const k = (TAM_SALIDA * 0.94) / Math.max(w, h);
-    g.drawImage(bmp, x0, y0, w, h, (TAM_SALIDA - w * k) / 2, (TAM_SALIDA - h * k) / 2, w * k, h * k);
+    const k = (tam * 0.94) / Math.max(w, h);
+    g.drawImage(bmp, x0, y0, w, h, (tam - w * k) / 2, (tam - h * k) / 2, w * k, h * k);
   } else {
     const lado = Math.min(bmp.width, bmp.height);
-    g.drawImage(bmp, (bmp.width - lado) / 2, (bmp.height - lado) / 2, lado, lado, 0, 0, TAM_SALIDA, TAM_SALIDA);
+    g.drawImage(bmp, (bmp.width - lado) / 2, (bmp.height - lado) / 2, lado, lado, 0, 0, tam, tam);
   }
   bmp.close?.();
   return aBlob(c);

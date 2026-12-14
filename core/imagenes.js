@@ -54,7 +54,39 @@ export async function cargarImagenes() {
   // Lo de «Mi personaje» (yo/…, unos 33 KB cada imagen) se carga bajo demanda: al arrancar solo lo que lleva puesto.
   for (const r of await bd.todosSin('imagenes', PREFIJO_YO)) if (r.blob) ponerUrl(r.clave, r.blob);
   nombres = (await bd.leer('estado', CLAVE_NOMBRES)) || {};
+  await ajustarLetras();
   await asegurarYo([...imagenesDelAvatarPuesto(avatarValido(await bd.leer('estado', 'avatar'))), ...(temaActual() ? ['tema-' + temaActual()] : []), ...imagenesDeEstrellita()]);
+}
+
+/**
+ * Las letras y números se subieron en cuadrados con margen: «11» se veía con un hueco enorme entre las cifras. En memoria se
+ * usan recortadas a su contenido (la base de datos no se toca: la copia de seguridad guarda lo subido).
+ */
+async function recortarAlContenido(blob) {
+  const bmp = await createImageBitmap(blob);
+  const c = document.createElement('canvas');
+  c.width = bmp.width;
+  c.height = bmp.height;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  g.drawImage(bmp, 0, 0);
+  bmp.close?.();
+  const { data: d, width: w, height: h } = g.getImageData(0, 0, c.width, c.height);
+  let [x0, y0, x1, y1] = [w, h, -1, -1];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < 0 || (x1 - x0 + 1 >= w * 0.97 && y1 - y0 + 1 >= h * 0.97)) return null; // vacía o ya ajustada
+  const [cw, ch] = [x1 - x0 + 1, y1 - y0 + 1];
+  const o = document.createElement('canvas');
+  o.width = cw;
+  o.height = ch;
+  o.getContext('2d').drawImage(c, x0, y0, cw, ch, 0, 0, cw, ch);
+  return new Promise((r) => o.toBlob(r, 'image/png'));
+}
+async function ajustarLetras(claves = [...urls.keys()].filter((k) => k.startsWith(PREFIJO_LETRAS))) {
+  for (const k of claves) {
+    const r = await bd.leer('imagenes', k).catch(() => null);
+    const ajustada = r?.blob && await recortarAlContenido(r.blob).catch(() => null);
+    if (ajustada) ponerUrl(k, ajustada);
+  }
 }
 
 const yoVistas = new Set(); // ids de yo/… ya leídos de la base (estén o no subidos)
@@ -304,6 +336,7 @@ export async function nuevaFotoFamilia(blob) {
 export async function guardarImagen(clave, blob) {
   await bd.escribir('imagenes', { clave, blob, fecha: new Date().toISOString() });
   ponerUrl(clave, blob);
+  if (clave.startsWith(PREFIJO_LETRAS)) await ajustarLetras([clave]);
   if (clave.startsWith(PREFIJO_YO) && !clave.startsWith(PREFIJO_MINI)) {
     const id = clave.slice(PREFIJO_YO.length);
     yoVistas.add(id);

@@ -849,7 +849,7 @@ html, body {
 /* Letras y números con el estilo de la familia (imágenes) */
 .v-letras { display: inline-flex; align-items: center; justify-content: center; gap: 0.04em; line-height: 1; }
 .v-letras img { height: 1.05em; width: auto; max-width: 100%; object-fit: contain; pointer-events: none; }
-.v-letras.n2 img { height: 0.85em; }
+.v-letras.n2 img { height: 1em; }
 
 /* Álbum: ver en grande. */
 .ampliado-album { position: fixed; inset: 0; z-index: 200; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; background: rgba(40, 30, 80, 0.55); backdrop-filter: blur(4px); cursor: pointer; }

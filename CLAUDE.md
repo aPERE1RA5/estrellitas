@@ -345,6 +345,8 @@ cambio en `sw.js` o en cómo se cargan los módulos debe pasarla. Ojo en las pru
 - **Cifras de dos dígitos** con el estilo de la familia: las letras/números se subieron en cuadrados con margen; `ajustarLetras` (`core/imagenes.js`) las recorta a su contenido en memoria (la base no cambia).
 - La franja «Aprende» con iconos de cantidad desbordaba (ya arreglado en la versión siguiente). Nota 15 (objetos que se salen de su cuadro): no reproducida; pedir captura.
 
+**Los 160 dibujos** (`dibujos-160.zip`, nombre de archivo = palabra del contenido, sin tildes) se suben en «Añadir varias imágenes» y van a `dibujo/<emoji>`. La segunda «tarta» (🎂) se reconoce por `tarta-cumple` (`ARCHIVO_DE_DIBUJO` en `core/imagenes.js`; 🍰 es `tarta`).
+
 ## Rendimiento en la tablet (nota de la familia: «arranca lento y cada cosa tarda en abrirse»)
 Medido con el procesador 6 veces más lento (`CPU ×6`, como la Tab S6 Lite) y la app instalada con su service worker:
 - **Causa principal**: una animación infinita **dentro de un `<svg>`** (el parpadeo de Estrellita, y respirar/parpadear del avatar acompañante) repintaba

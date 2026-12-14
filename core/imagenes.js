@@ -305,10 +305,15 @@ export function dibujosDelContenido(asignaturas) {
   return [...porClave.values()];
 }
 
+// Dos dibujos que en el contenido se llaman igual (🍰 y 🎂 son «tarta»): el segundo se reconoce por este nombre de archivo.
+const ARCHIVO_DE_DIBUJO = { 'tarta-cumple': '🎂' };
+
 /** Busca el dibujo que corresponde a un nombre de archivo («gato.jpg», «La fresa.png»). */
 export function dibujoPorNombre(dibujos, archivo) {
   const n = normalizar(archivo);
   if (!n) return null;
+  const aparte = ARCHIVO_DE_DIBUJO[n];
+  if (aparte) return dibujos.find((d) => claveEmoji(d.emoji) === claveEmoji(aparte)) || null;
   return dibujos.find((d) => d.nombres.has(n))
     || dibujos.find((d) => [...d.nombres].some((x) => x.replace(/-/g, '') === n.replace(/-/g, '')))
     || null;

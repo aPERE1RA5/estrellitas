@@ -740,8 +740,7 @@ licencia MIT; ver `LICENCIAS.md`, que también se muestra en Familia). Si falta 
 - [x] **Cuerpo humano y emociones** (aprobado por la familia, 18 dic.): asignatura nueva **El cuerpo por dentro** (`cuerpo-humano`: músculos, huesos y órganos; 20 piezas)
       y **Cuerpo y emociones** activada (6 emociones con su carita). Juegos nuevos: **muñeco** (`games/muneco.js`: arrastrar cada pieza a su hueco; nivel 1 hueco de color,
       2-3 solo contorno, 4+ la voz pide una pieza por su nombre; 3 piezas/4/5/7 según el nivel; ayudas en 3 pasos) y **caras** (`games/cara.js`: montar cejas + ojos + boca de una
-      emoción). Los dibujos son SVG propios (`ui/cuerpo.js`, `styles/cuerpo.css`); la familia puede subir un muñeco ilustrado por figura (`cuerpo-musculos|huesos|organos`) y la app
-      recorta cada pieza de él. Visuales `pieza` y `cara` para elegir/memoria/unir; `elegir` admite `"mismo": "figura"`; lecciones «Aprende» de tipo `pieza` y `cara`.
+      emoción). Los dibujos son SVG propios (`ui/cuerpo.js`, `styles/cuerpo.css`); la familia sube un muñeco ilustrado por figura (`cuerpo-musculos|huesos|organos`, zip `cuerpo-munecos.zip`) y las piezas están medidas sobre esos dibujos: cada pieza se recorta de él. Visuales `pieza` y `cara` para elegir/memoria/unir; `elegir` admite `"mismo": "figura"`; lecciones «Aprende» de tipo `pieza` y `cara`.
       Instrucciones para Gemini: ORDEN E de `fotos-privadas/PROMPTS-GEMINI-DIBUJOS.md` (con guías `guias-cuerpo.zip`). Sin voz natural aún: `munecoMira`, `munecoCasi`, `caraMira`, `caraCasi`, frases de las lecciones nuevas.
       **No hecho (propuesto)**: clasificar músculos/huesos/órganos, «¿dónde lo siento?», «¿qué hago cuando…?» y la asignatura de Animales.
 - [x] **Mi personaje**: su ilustración en el mapa, Mi avatar, la portada y el final de sesión (apartado de Mis imágenes; poses sueltas, ver «Tus imágenes»).

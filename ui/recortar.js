@@ -163,6 +163,21 @@ export function pareceFotoDePapel(canvas) {
   return sinColor / n > 0.65 && brillo > 100 && brillo < 236;
 }
 
+/** El muñeco del cuerpo (`cuerpo-<figura>`): se guarda entero a 640×880 (la misma proporción que su plantilla), sin quitar fondo ni recortar. */
+export async function imagenMuneco(archivo) {
+  const bmp = await createImageBitmap(archivo);
+  const c = document.createElement('canvas');
+  c.width = 640;
+  c.height = 880;
+  const g = c.getContext('2d');
+  g.fillStyle = '#fff';
+  g.fillRect(0, 0, 640, 880);
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(bmp, 0, 0, 640, 880);
+  bmp.close?.();
+  return new Promise((ok, mal) => c.toBlob((b) => (b ? ok(b) : mal(new Error('sin imagen'))), 'image/webp', 0.88));
+}
+
 /**
  * Recorte automático, sin pantalla (para subir varias a la vez), a tam × tam (512 por defecto; lo que se ve pequeño se sube más pequeño):
  *  - imagen con fondo transparente (un personaje, un objeto recortado): se ajusta entera a un cuadrado, sin cortar nada;

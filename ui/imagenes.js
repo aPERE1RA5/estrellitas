@@ -7,7 +7,7 @@
 // - 🖼️ Sus cuadros: lo que pinta (se pueden borrar desde aquí)
 // - 📍 Solo en un sitio concreto: el dibujo de una pregunta de una asignatura.
 import { el, boton } from './dom.js';
-import { recortarImagen, recorteCentrado } from './recortar.js';
+import { recortarImagen, recorteCentrado, imagenMuneco } from './recortar.js';
 import { urlIlustracion } from './ilustraciones.js';
 import {
   huecos, urlImagen, guardarImagen, borrarImagen, nuevoFavorito, clavesFavoritos,
@@ -36,9 +36,9 @@ export function elegirArchivos({ varios = false } = {}) {
   });
 }
 
-async function recortarYGuardar(archivo, guardar) {
+async function recortarYGuardar(archivo, guardar, entera = false) {
   try {
-    const blob = await recortarImagen(archivo);
+    const blob = entera ? await imagenMuneco(archivo) : await recortarImagen(archivo);
     if (!blob) return false;
     await guardar(blob);
     sonar('compra');
@@ -102,7 +102,9 @@ export function pantallaImagenes(raiz, { asignaturas, volver }) {
         url ? el('img', { src: url, alt: '' }) : el('span.v-emoji', h.emoji),
         async () => {
           const [archivo] = await elegirArchivos();
-          if (archivo && (await recortarYGuardar(archivo, (blob) => guardarImagen(h.clave, blob)))) {
+          // El muñeco del cuerpo no se recorta a mano: debe conservar su proporción para que encajen las piezas.
+          const entera = h.clave.startsWith('yo/cuerpo-');
+          if (archivo && (await recortarYGuardar(archivo, (blob) => guardarImagen(h.clave, blob), entera))) {
             pintar();
             alCambiar();
           }
@@ -180,7 +182,7 @@ export function pantallaImagenes(raiz, { asignaturas, volver }) {
         const deFamilia = !letra && !pose && !hTema && /^familia(-|\s|\d|$)/.test(normalizar(archivo.name)); // familia-1.png, familia-papa.png…
         const d = letra || pose || hTema || deFamilia ? null : dibujoPorNombre(dibujos, archivo.name);
         // Lo que se ve pequeño se sube más pequeño (decodificar un 512 para dibujarlo a 60 px gasta tiempo y memoria en la tablet).
-        const blob = await recorteCentrado(archivo, hTema ? 256 : letra ? 320 : d ? 384 : 512);
+        const blob = pose?.startsWith('cuerpo-') ? await imagenMuneco(archivo) : await recorteCentrado(archivo, hTema ? 256 : letra ? 320 : d ? 384 : 512);
         if (deFamilia) {
           await nuevaFotoFamilia(blob);
           famil.push(archivo.name.replace(/\.[^.]+$/, ''));
@@ -258,7 +260,7 @@ export function pantallaImagenes(raiz, { asignaturas, volver }) {
       const pose = poseDeArchivo(archivo.name);
       if (!pose) { fallidas.push(archivo.name); continue; }
       try {
-        await guardarImagen(claveYo(pose), await recorteCentrado(archivo));
+        await guardarImagen(claveYo(pose), pose.startsWith('cuerpo-') ? await imagenMuneco(archivo) : await recorteCentrado(archivo));
         hechas.push(pose);
       } catch { fallidas.push(archivo.name); }
     }

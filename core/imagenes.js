@@ -236,8 +236,8 @@ export const IDS_FONDOS = ['vocales', 'letras', 'numeros', 'formas-colores', 'tr
 /** Premios y personajes ilustrados: trofeos, regalo y los 12 de «Adivina quién» (p1…p12). Las pegatinas son `peg-<id>`. */
 export const IDS_PREMIOS = ['trofeo-medalla', 'trofeo-copa', 'regalo-cerrado', 'regalo-abierto'];
 /** Un icono ilustrado por juego (`juego-<id del juego>`): la baldosa de cada juego al elegir qué jugar. */
-export const IDS_JUEGOS = ['elegir', 'globos', 'contar', 'memoria', 'clasificar', 'trazar', 'laberinto', 'unir-puntos', 'palabras', 'colorear', 'construir',
-  'serie', 'sombras', 'ruta', 'ordenar', 'intruso', 'calcular', 'silabas', 'lugar', 'fabrica', 'escenas'];
+export const IDS_JUEGOS = ['elegir', 'globos', 'contar', 'memoria', 'unir', 'clasificar', 'trazar', 'laberinto', 'unir-puntos', 'palabras', 'colorear', 'construir',
+  'serie', 'sombras', 'ruta', 'ordenar', 'intruso', 'calcular', 'silabas', 'lugar', 'fabrica', 'escenas', 'busca'];
 export const IDS_ADIVINA = Array.from({ length: 12 }, (_, k) => `adivina-p${k + 1}`);
 export const POSES_YO = [
   { id: 'pie', grupo: 'poses', icono: '🧍', nombre: 'De pie, sonriendo', uso: 'mapa, barra de los juegos, Mi avatar' },

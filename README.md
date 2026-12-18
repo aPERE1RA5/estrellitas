@@ -418,6 +418,8 @@ games/                    Un módulo por tipo de juego, todos con la misma inter
   clasificar.js           ✅ Arrastrar dibujos a su caja
   trazar.js               ✅ Seguir caminos con el dedo o el S Pen
   laberinto.js            ✅ Laberintos generados al momento
+  unir.js                 ✅ Unir cada letra o número con su pareja (vocales, letras, números, palabras)
+  busca.js                ✅ Tocar el animal que está encima/debajo/dentro/cerca… de la caja (nociones espaciales)
   unir-puntos.js          ✅ Unir puntos y descubrir el dibujo
   palabras.js             ✅ Formar palabras con letras
   colorear.js             ✅ Pintar partes de un dibujo del color pedido
@@ -727,6 +729,13 @@ licencia MIT; ver `LICENCIAS.md`, que también se muestra en Familia). Si falta 
   el inicio y el final de cada sesión; se apaga con «Animaciones» o «reducir movimiento».
 
 ## Pendiente
+
+- [x] **Notas del modo prueba (versión c80674dd, 18 dic.)**: la oca exige el número justo y rebota (`OCA.exacta`); laberintos de la carrera más largos y **justos**
+      (`laberintoJusto`: todos salen a la misma distancia); memoria de la mesa con fotos, personajes o dibujos; bingo de hasta 6 con cartones de 6, 9 o 12 y bolas hasta 20/30/50
+      o dibujos; dominó en serpiente; opciones de la mesa con texto; **un nivel por juego** (cada juego de una asignatura sube o repite por su cuenta; insignia en cada baldosa y
+      nivel con barra de progreso arriba en cada sesión); memoria de **Palabras** de 4 maneras (letras, palabras, sílabas, abc) sin personajes; juego **unir** (letra/número con su dibujo);
+      juego **busca** (nociones espaciales). **Por decidir con la familia**: ¿una asignatura se da por «completada» (medalla, candados, Familia) cuando UN juego ha ganado todos sus niveles (hoy) o cuando TODOS?
+      Sin voz natural aún: `ocaRebote`, `unirIntro`, `unirCasi`.
 
 - [x] **Mi personaje**: su ilustración en el mapa, Mi avatar, la portada y el final de sesión (apartado de Mis imágenes; poses sueltas, ver «Tus imágenes»).
 - [x] **Avatar nuevo con su ilustración**: hecho. Ella es el avatar, con **looks** completos, **mascotas** y **compañeros que flotan** (`core/avatar.js`, `ui/yo.js`,

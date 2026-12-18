@@ -10,7 +10,8 @@
   "idioma": "es-ES",
   "juegos": [
     "lugar",
-    "escenas"
+    "escenas",
+    "busca"
   ],
   "presentacion": "¡Vamos a jugar a arriba y abajo!",
   "elegir": {

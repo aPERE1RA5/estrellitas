@@ -337,12 +337,22 @@ carga por la mezcla, en ese momento (una vez por minuto como mucho). `sw.js` ins
 **`tools/prueba-actualizacion.mjs`** (en `npm run todo` y en la comprobación de GitHub) simula una versión nueva con la app abierta: cualquier
 cambio en `sw.js` o en cómo se cargan los módulos debe pasarla. Ojo en las pruebas: `waitForFunction` con una función `async` no espera (da por buena la promesa).
 
+## Notas del modo prueba ya resueltas (versión c80674dd, 18 dic.)
+- **Mesa**: oca con tirada exacta y rebote (`OCA.exacta`, `moverTablero` devuelve `rebota`; escaleras sigue sin exactitud); carrera de laberintos con `laberintoJusto` (`ui/mesa/carrera.js`, BFS desde el tesoro: todos a la misma distancia; 9×7, 11×9, 13×11);
+  memoria con opción `cartas` (mezcla, fotos, personajes, dibujos); bingo hasta 6 jugadores (`cartones-N.muchos`: **las clases que se pasan a `pantallaJuego` van unidas por puntos**, con espacios rompen el selector); dominó en serpiente (`porFila`, filas impares `.vuelta`);
+  las opciones de `elegirJugadores` enseñan icono + texto y lo dicen en voz (`etiqueta`, `ayuda`).
+- **Niveles por juego** (`core/dificultad.js`): clave `asignatura/juego` en el mismo registro `estado/dificultad`; el registro viejo de la asignatura es la semilla de un juego sin jugar. `resumenDeJuegos` (máximo de todos) alimenta `completada`, trofeos, `requiere` y Familia.
+  Insignia `.nivel-juego` en cada baldosa de juego (toca para cambiar entre los abiertos) y, arriba de la sesión, `.nivel-sesion` con `.barra-nivel` (2 victorias para subir). Todo juego nuevo recibe `ctx.opciones` de SU nivel (`dificultadDe(asignatura, juego)`).
+- **Memoria de Palabras** (`games/memoria.js`): `memoria.modos` = otras maneras de jugar (`a`/`b` con los valores de `visualDe` más `inicial`, `silaba`, `minuscula`); `sinImagenes` quita las parejas de personajes.
+  **Unir** (`games/unir.js`, config `unir: {a, b}`; 3-6 parejas según nivel, toca un lado y luego el otro y se dibuja la línea) y **busca** (`games/busca.js`, nociones espaciales: toca el animal que está encima/debajo/izquierda/derecha/dentro/cerca/lejos de la caja).
+  Un juego nuevo con icono propio: añádelo también a `IDS_JUEGOS` de `core/imagenes.js` (la familia puede subir `juego-<id>`).
+
 ## Notas del modo prueba ya resueltas (versión dd128319, notas 10-15)
 - **Dibujos con fondo blanco**: al subir imágenes (`recorteCentrado` en `ui/recortar.js`), si la imagen es opaca y su borde es casi todo blanco, `quitarFondoBlanco` lo quita
   rellenando desde los bordes (el blanco de dentro del dibujo se queda) y la deja recortada por su forma. Las que ya estaban subidas hay que volver a subirlas (p. ej. la ⭐).
 - **Final de sesión**: un premio caro (más de 12 estrellas) se muestra como barra que se llena (antes 80 estrellas); el regalo 🎁 del premio tiene el tamaño de un botón.
 - **Memoria en Vocales y Letras**: sin elección de «imágenes» (solo letras); Números y Palabras la conservan (`memoria.etiqueta` en el JSON activa la elección).
-- **Cifras de dos dígitos** con el estilo de la familia: las letras/números se subieron en cuadrados con margen; `ajustarLetras` (`core/imagenes.js`) las recorta a su contenido en memoria (la base no cambia).
+- **Cifras de dos dígitos** con el estilo de la familia: las letras/números se subieron en cuadrados con margen; `recorteCentrado` las recorta a su contenido al subirlas.
 - La franja «Aprende» con iconos de cantidad desbordaba (ya arreglado en la versión siguiente). Nota 15 (objetos que se salen de su cuadro): no reproducida; pedir captura.
 
 **Los 160 dibujos** (`dibujos-160.zip`, nombre de archivo = palabra del contenido, sin tildes) se suben en «Añadir varias imágenes» y van a `dibujo/<emoji>`. La segunda «tarta» (🎂) se reconoce por `tarta-cumple` (`ARCHIVO_DE_DIBUJO` en `core/imagenes.js`; 🍰 es `tarta`).

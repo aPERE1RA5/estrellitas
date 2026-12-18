@@ -34,6 +34,7 @@ const CARGADORES = {
   globos: () => import('./globos.js'),
   contar: () => import('./contar.js'),
   memoria: () => import('./memoria.js'),
+  unir: () => import('./unir.js'),
   clasificar: () => import('./clasificar.js'),
   trazar: () => import('./trazar.js'),
   laberinto: () => import('./laberinto.js'),
@@ -51,6 +52,7 @@ const CARGADORES = {
   intruso: () => import('./intruso.js'),
   fabrica: () => import('./fabrica.js'),
   escenas: () => import('./escenas.js'),
+  busca: () => import('./busca.js'),
 };
 export const IDS_JUEGOS = Object.keys(CARGADORES);
 
@@ -91,6 +93,7 @@ export const INFO_JUEGOS = {
   globos: ['Globos', 'Revienta los globos que piden'],
   contar: ['Contar', 'Pon en la cesta tantas cosas como pide'],
   memoria: ['Memoria', 'Encuentra las parejas de cartas'],
+  unir: ['Unir', 'Une cada letra o número con su pareja'],
   clasificar: ['Clasificar', 'Arrastra cada dibujo a su caja'],
   trazar: ['Trazar', 'Sigue el camino con el dedo o el S Pen'],
   laberinto: ['Laberinto', 'Lleva al personaje hasta la meta'],
@@ -106,6 +109,7 @@ export const INFO_JUEGOS = {
   lugar: ['Lugar', 'Pon el animal encima, debajo, dentro…'],
   ordenar: ['Ordenar', 'Ordena por tamaño'],
   intruso: ['Intruso', '¿Cuál sobra? Busca el distinto'],
+  busca: ['Busca', 'Toca el animal que está encima, debajo, dentro…'],
   escenas: ['Escenas', 'Busca la imagen: encima, debajo, cerca, lejos…'],
   fabrica: ['Fábrica de sílabas', 'Junta la consonante con la vocal: P + A = pa'],
 };

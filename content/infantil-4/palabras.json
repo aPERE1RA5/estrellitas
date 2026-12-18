@@ -2,7 +2,10 @@
   "id": "palabras",
   "titulo": "Primeras palabras",
   "estado": "activa",
-  "requiere": ["vocales", "letras"],
+  "requiere": [
+    "vocales",
+    "letras"
+  ],
   "icono": {
     "tipo": "emoji",
     "valor": "🔤"
@@ -12,41 +15,88 @@
   "juegos": [
     "palabras",
     "silabas",
-    "memoria"
+    "memoria",
+    "unir"
   ],
   "presentacion": "¡Vamos a formar palabras!",
   "palabras": {
     "distractores": 2
   },
+  "unir": { "a": "texto", "b": "emoji" },
   "memoria": {
     "a": "inicial",
     "b": "emoji",
-    "etiqueta": { "icono": "🔤", "nombre": "Letras" }
+    "etiqueta": {
+      "icono": "🔤",
+      "nombre": "Letras"
+    },
+    "sinImagenes": true,
+    "modos": [
+      {
+        "id": "palabras",
+        "nombre": "Palabras",
+        "a": "texto",
+        "b": "emoji"
+      },
+      {
+        "id": "silabas",
+        "nombre": "Sílabas",
+        "a": "silaba",
+        "b": "emoji"
+      },
+      {
+        "id": "minusculas",
+        "nombre": "abc",
+        "a": "texto",
+        "b": "minuscula"
+      }
+    ]
   },
   "aprende": {
     "lecciones": [
       {
         "id": "trozos",
-        "icono": { "tipo": "emoji", "valor": "🐱" },
+        "icono": {
+          "tipo": "emoji",
+          "valor": "🐱"
+        },
         "decir": "Las palabras tienen trozos. ¡Vamos a escucharlos!",
         "tipo": "palabra",
-        "palabras": ["gato", "luna", "mano"],
+        "palabras": [
+          "gato",
+          "luna",
+          "mano"
+        ],
         "juego": "silabas"
       },
       {
         "id": "mas-trozos",
-        "icono": { "tipo": "emoji", "valor": "🍓" },
+        "icono": {
+          "tipo": "emoji",
+          "valor": "🍓"
+        },
         "decir": "Más palabras con trozos. ¡Escucha!",
         "tipo": "palabra",
-        "palabras": ["fresa", "perro", "tigre"],
+        "palabras": [
+          "fresa",
+          "perro",
+          "tigre"
+        ],
         "juego": "silabas"
       },
       {
         "id": "palabras-largas",
-        "icono": { "tipo": "emoji", "valor": "🍅" },
+        "icono": {
+          "tipo": "emoji",
+          "valor": "🍅"
+        },
         "decir": "Estas palabras son largas: tienen tres trozos.",
         "tipo": "palabra",
-        "palabras": ["tomate", "zapato", "corona"],
+        "palabras": [
+          "tomate",
+          "zapato",
+          "corona"
+        ],
         "juego": "silabas"
       }
     ]

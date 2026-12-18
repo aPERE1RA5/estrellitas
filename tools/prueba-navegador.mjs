@@ -271,7 +271,7 @@ await paso('música de ambiente: mapa según la temporada, taller y familia, nun
 });
 
 // Lo que aparece al empezar cualquiera de los juegos (para comprobar que arrancan sin tener que jugarlos).
-const RAIZ_JUEGO = '.opcion, .juego-contar, .tablero, .juego-trazar, .juego-laberinto, .juego-puntos, .juego-clasificar, .juego-palabras, .juego-fabrica, .juego-globos, .juego-colorear, .juego-construir, .juego-serie, .juego-sombras, .juego-ruta, .juego-calcular, .juego-silabas, .juego-lugar, .juego-escenas, .juego-ordenar, .juego-intruso, .menu-memoria';
+const RAIZ_JUEGO = '.opcion, .juego-contar, .tablero, .juego-trazar, .juego-laberinto, .juego-puntos, .juego-clasificar, .juego-palabras, .juego-fabrica, .juego-globos, .juego-colorear, .juego-construir, .juego-serie, .juego-sombras, .juego-ruta, .juego-calcular, .juego-silabas, .juego-lugar, .juego-escenas, .juego-ordenar, .juego-intruso, .menu-memoria, .juego-unir';
 
 for (const nombre of asignaturas) {
   await paso(`«${nombre}» abre y arranca su primer juego`, async () => {
@@ -737,22 +737,52 @@ await paso('un dibujo sobre fondo blanco se sube recortado por su forma (esquina
   comprobar(r.ok && r.esquina === 0 && r.cuerpo === 255 && r.ojo === 255 && r.foto === null, `recorte del fondo blanco: ${JSON.stringify(r)}`);
 });
 
-await paso('memoria en Palabras: letra y dibujo (la inicial con su dibujo)', async () => {
-  await p.click('[aria-label="Primeras palabras"]');
+await paso('memoria en Palabras: letras, palabras, sílabas y abc (sin personajes)', async () => {
+  for (const modo of ['normal', 'palabras', 'silabas', 'minusculas']) {
+    await p.click('[aria-label="Primeras palabras"]');
+    await p.waitForSelector('.elegir-juego');
+    await p.click('.elegir-juego [aria-label="memoria"]');
+    await p.waitForSelector('.opcion-memoria');
+    comprobar(!(await p.$('.opcion-memoria[data-modo="imagenes"]')), 'Palabras no ofrece parejas de personajes');
+    comprobar((await p.$$('.opcion-memoria')).length === 4, 'Palabras ofrece cuatro maneras de jugar');
+    await p.click(`.opcion-memoria[data-modo="${modo}"]`);
+    await p.waitForSelector('.tablero');
+    const pares = await p.$$eval('.carta', (c) => c.map((x) => x.dataset.par));
+    const ids = [...new Set(pares)];
+    comprobar(ids.length >= 2 && ids.length * 2 === pares.length, `${modo}: cada ítem debe tener dos cartas`);
+    const indices = (id) => pares.flatMap((v, i) => (v === id ? [i] : []));
+    for (const id of ids) {
+      const [x, y] = indices(id);
+      await p.locator('.carta').nth(x).click();
+      await p.locator('.carta').nth(y).click();
+      await p.waitForSelector(`.carta.pareja[data-par="${id}"]`);
+      await p.waitForTimeout(300);
+    }
+    await p.waitForSelector('.fin', { timeout: 20000 });
+    await p.click('[aria-label="Inicio"]');
+  }
+});
+
+await paso('unir: letra con su dibujo, con un fallo a propósito y las líneas de las parejas', async () => {
+  await p.click('[aria-label="Vocales"]');
   await p.waitForSelector('.elegir-juego');
-  await p.click('.elegir-juego [aria-label="memoria"]');
-  await p.click('.opcion-memoria[data-modo="normal"]'); // «Letras» = la inicial con su dibujo
-  await p.waitForSelector('.tablero');
-  const pares = await p.$$eval('.carta', (c) => c.map((x) => x.dataset.par));
-  const ids = [...new Set(pares)];
-  comprobar(ids.length >= 2 && ids.length * 2 === pares.length, 'cada ítem debe tener dos cartas');
-  const indices = (id) => pares.flatMap((v, i) => (v === id ? [i] : []));
+  await p.click('.elegir-juego [aria-label="unir"]');
+  await p.waitForSelector('.juego-unir .unir-carta');
+  const ids = await p.$$eval('.unir-columna:first-child .unir-carta', (c) => c.map((x) => x.dataset.par));
+  comprobar(ids.length >= 3, 'unir: al menos tres parejas');
+  // Fallo a propósito: la primera de la izquierda con la que no es su pareja.
+  await p.click(`.unir-carta[data-lado="a"][data-par="${ids[0]}"]`);
+  await p.click(`.unir-carta[data-lado="b"][data-par="${ids[1]}"]`);
+  await p.waitForTimeout(700);
+  comprobar((await p.$$('.unir-carta.unida')).length === 0, 'unir: un fallo no une nada');
   for (const id of ids) {
-    const [x, y] = indices(id);
-    await p.locator('.carta').nth(x).click();
-    await p.locator('.carta').nth(y).click();
-    await p.waitForSelector(`.carta.pareja[data-par="${id}"]`);
-    await p.waitForTimeout(300);
+    await p.click(`.unir-carta[data-lado="a"][data-par="${id}"]`);
+    await p.click(`.unir-carta[data-lado="b"][data-par="${id}"]`);
+    await p.waitForFunction((x) => document.querySelectorAll('.unir-carta.unida').length >= 2 * x || document.querySelector('.fin'), ids.indexOf(id) + 1);
+    if (id !== ids.at(-1)) {
+      await p.waitForTimeout(250);
+      comprobar((await p.$$('.unir-lineas line')).length === ids.indexOf(id) + 1, 'unir: una línea por pareja unida');
+    }
   }
   await p.waitForSelector('.fin', { timeout: 20000 });
   await p.click('[aria-label="Inicio"]');
@@ -1008,33 +1038,43 @@ await paso('memoria con imágenes: parejas de imágenes iguales (y fotos de la f
   await p.click('[aria-label="Inicio"]');
 });
 
-await paso('niveles: los altos están bloqueados hasta ganar los anteriores, y se puede volver a uno más fácil', async () => {
-  // Estado conocido para una asignatura: nivel 2 abierto, 1 victoria en el 2.
+await paso('niveles: cada juego tiene el suyo (el que se le da bien sube, el otro se repite) y se puede volver a un nivel más fácil', async () => {
+  // Estado conocido para la asignatura: nivel 2 abierto (de ahí parten sus juegos, sin victorias propias).
   await p.evaluate(async () => {
     const bd = await import('./core/db.js');
     const antes = (await bd.leer('estado', 'dificultad')) || {};
-    antes['nociones-espaciales'] = { elegido: 2, desbloqueado: 2, ganadas: { 1: 2, 2: 1 } };
-    await bd.escribir('estado', antes, 'dificultad');
+    const limpio = Object.fromEntries(Object.entries(antes).filter(([k]) => !k.startsWith('nociones-espaciales/')));
+    limpio['nociones-espaciales'] = { elegido: 2, desbloqueado: 2, ganadas: { 1: 2, 2: 1 } };
+    await bd.escribir('estado', limpio, 'dificultad');
   });
   await p.click('[aria-label="Nociones espaciales"]');
-  await p.waitForSelector('.selector-nivel');
-  comprobar((await p.$$('.nivel-boton')).length === 4, 'debe haber cuatro niveles');
-  comprobar((await p.$$('.nivel-boton.bloqueado')).length === 2 && !!(await p.$('.nivel-boton.bloqueado[data-nivel="3"]')) && !!(await p.$('.nivel-boton.bloqueado[data-nivel="4"]')), 'los niveles 3 y 4 deberían estar bloqueados');
-  comprobar(!!(await p.$('.nivel-boton.activo[data-nivel="2"]')), 'el nivel 2 debería estar elegido');
-  await p.click('.nivel-boton[data-nivel="3"]', { force: true });
-  comprobar(!!(await p.$('.nivel-boton.activo[data-nivel="2"]')), 'tocar un nivel bloqueado no debe cambiar el nivel');
-  await p.click('.nivel-boton[data-nivel="1"]');
-  await p.waitForSelector('.nivel-boton.activo[data-nivel="1"]');
-  await p.click('.nivel-boton[data-nivel="2"]');
-  await p.waitForSelector('.nivel-boton.activo[data-nivel="2"]');
-  // Ganar el nivel más alto abierto (2 victorias) abre el siguiente.
-  const sube = await p.evaluate(async () => {
+  await p.waitForSelector('.nivel-juego');
+  const n = (await p.$$('.nivel-juego')).length;
+  comprobar(n >= 2 && n === (await p.$$('.juego-nivel > .baldosa')).length, `cada juego debería tener su insignia de nivel (${n})`);
+  comprobar((await p.$$eval('.nivel-juego', (bs) => bs.every((b) => b.dataset.nivel === '2' && b.dataset.abierto === '2'))), 'los juegos parten del nivel que ya tenía la asignatura');
+  const alto = await p.$eval('.nivel-juego', (b) => b.getBoundingClientRect().height);
+  comprobar(alto >= 64, `la insignia de nivel es un botón de al menos 64 px (${alto})`);
+  await p.click('.nivel-juego >> nth=0'); // con el nivel 2 abierto, pasa al 1 (más fácil)
+  await p.waitForSelector('.nivel-juego[data-nivel="1"]');
+  comprobar((await p.$$('.nivel-juego[data-nivel="2"]')).length === n - 1, 'cambiar el nivel de un juego no cambia el de los demás');
+  await p.click('.nivel-juego >> nth=0');
+  await p.waitForFunction(() => !document.querySelector('.nivel-juego[data-nivel="1"]')); // vuelve a estar todo en el nivel 2
+  // Ganar 2 sesiones (en el nivel más alto abierto) de un juego abre el siguiente nivel de ESE juego; el otro se queda como estaba.
+  const r = await p.evaluate(async () => {
     const d = await import('./core/dificultad.js');
     const buenos = Array.from({ length: 5 }, () => ({ acierto: true }));
-    const r = await d.registrarSesion('nociones-espaciales', buenos);
-    return { sube: r.sube, desbloqueado: r.reg.desbloqueado, elegido: r.reg.elegido };
+    const [a, b] = [...document.querySelectorAll('.juego-nivel > .baldosa')].map((x) => x.getAttribute('aria-label'));
+    await d.registrarSesion('nociones-espaciales', buenos, { juego: a });
+    const gana = await d.registrarSesion('nociones-espaciales', buenos, { juego: a });
+    await d.registrarSesion('nociones-espaciales', [{ acierto: false }, { acierto: false }, { acierto: false }, { acierto: true }], { juego: b });
+    return {
+      sube: gana.sube, a: await d.dificultadDe('nociones-espaciales', a), b: await d.dificultadDe('nociones-espaciales', b),
+      todo: await d.dificultadDe('nociones-espaciales'),
+    };
   });
-  comprobar(sube.sube && sube.desbloqueado === 3 && sube.elegido === 3, `ganar debería abrir el nivel 3 y pasar a él: ${JSON.stringify(sube)}`);
+  comprobar(r.sube && r.a.desbloqueado === 3 && r.a.elegido === 3, `ganar debería abrir el nivel 3 de ese juego y pasar a él: ${JSON.stringify(r.a)}`);
+  comprobar(r.b.desbloqueado === 2 && r.b.elegido === 2, `el juego que le cuesta se repite en su nivel: ${JSON.stringify(r.b)}`);
+  comprobar(r.todo.desbloqueado === 3, 'la asignatura se resume con su mejor juego');
   await p.click('[aria-label="Inicio"]');
   await p.waitForSelector('.mapa');
 });
@@ -1067,6 +1107,8 @@ const tocarParte = (id) => p.$eval(`path[data-parte="${id}"]`, (n) => n.dispatch
 
 await paso('colorear: el color equivocado no pinta la parte pedida, el bueno sí, y se completa', async () => {
   await abrirJuego('Formas y colores', 'colorear');
+  await p.waitForSelector('.nivel-sesion:not([hidden])'); // arriba: el nivel del juego y la barra para pasar al siguiente
+  comprobar(!!(await p.$('.nivel-sesion b')) && (await p.$$('.nivel-sesion .barra-nivel i')).length === 2, 'la sesión muestra el nivel y su barra de progreso');
   let fallado = false;
   while (!(await p.$('.fin'))) {
     await p.waitForSelector('.fin, .juego-colorear .parte.objetivo', { timeout: 15000 });

@@ -19,7 +19,7 @@ export const fraseBuscaDicha = (it) => `Está ${it.escena.frase} la caja.`;
 
 export default {
   id: 'busca',
-  icono: '🔎',
+  icono: '👀',
   disponible: true,
   unicos: true,
   maxItems: 5,

@@ -1669,6 +1669,33 @@ await paso('aprende: letras (toca los que empiezan por la A), sílabas (la M se 
   await p.waitForSelector('.inicio');
 });
 
+await paso('aprende: nociones espaciales (el animal y la caja; toca la imagen que cuadra) y baldosas en dos filas', async () => {
+  await p.click('[aria-label="Nociones espaciales"]');
+  await p.waitForSelector('.elegir-juego .baldosa.aprende');
+  comprobar((await p.$$('.franja-aprende .leccion-franja')).length === 3, 'la franja de nociones espaciales tiene 3 lecciones');
+  const juegos = (await p.$$('.juego-nivel')).length;
+  comprobar(juegos <= 5 || await p.$('.baldosas.dos-filas'), `con ${juegos} juegos, las baldosas van en dos filas`);
+  await p.click('.baldosa.aprende');
+  await p.click('[data-leccion="encima-debajo"]');
+  await p.waitForSelector('.leccion[data-modo="mira"] .accion-aprende [aria-label="Seguir"]', { timeout: 40000 });
+  comprobar(await p.$('.escena-aprende .mini-escena'), 'se ve la escena grande');
+  await seguirLeccion();
+  for (let k = 0; k < 3; k++) {
+    await p.waitForSelector('.tarjeta-aprende.por-tocar', { timeout: 40000 });
+    comprobar((await p.$$('.tarjeta-aprende .mini-escena')).length === 3, 'tres escenas para elegir');
+    await p.click('.tarjeta-aprende[data-empieza="no"] >> nth=0');
+    comprobar(!(await p.$('.fin-leccion')), 'la imagen que no cuadra solo se aparta');
+    for (const t of await p.$$('.tarjeta-aprende[data-empieza="si"]')) await t.click();
+    if (k < 2) await seguirLeccion();
+  }
+  await p.waitForSelector('.fin-leccion', { timeout: 40000 });
+  for (let k = 0; k < 8 && !(await p.isVisible('[aria-label="Taller de pintar y construir"]')); k++) {
+    await p.click('[aria-label="Inicio"], [aria-label="Volver"]');
+    await p.waitForTimeout(700);
+  }
+  await p.waitForSelector('.inicio');
+});
+
 await paso('aprende: colores, formas, series y «¿cuál sobra?»; texto oscuro en las baldosas de colores claros', async () => {
   const alInicio = async () => {
     for (let k = 0; k < 8 && !(await p.isVisible('[aria-label="Taller de pintar y construir"]')); k++) {

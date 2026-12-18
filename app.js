@@ -12,7 +12,7 @@ import { vigilarMusica } from './core/musica.js';
 import { mapa, resumenAsignatura } from './core/progreso.js';
 import { dominado } from './core/repaso.js';
 import { premiarSesion } from './core/coleccion.js';
-import { nivelDe, dificultadDe, dificultadesDeJuegos, elegirNivel, completada, todasDificultades, VICTORIAS_PARA_SUBIR } from './core/dificultad.js';
+import { nivelDe, dificultadDe, idsDeJuegos, dificultadesDeJuegos, elegirNivel, completada, todasDificultades, VICTORIAS_PARA_SUBIR } from './core/dificultad.js';
 import { planAsignatura, planRepaso } from './core/planificador.js';
 import { avatarGuardado, saludoHecho, marcarSaludoHecho, proximoPremio } from './core/tienda.js';
 import { dibujarAvatar, tieneImagen } from './ui/yo.js';
@@ -135,7 +135,7 @@ async function datosInicio() {
   // Asignaturas cerradas hasta ganar todos los niveles de las que piden (`requiere`), si la familia no lo ha apagado.
   const requeridas = [...new Set(delCurso.flatMap((a) => a.requiere || []))];
   // En modo prueba no hay asignaturas cerradas: el adulto tiene que poder probar todos los juegos.
-  const difs = ajustes().bloqueos === false || (MODO_PRUEBA && !ajustes().simularBloqueos) ? {} : await todasDificultades(requeridas);
+  const difs = ajustes().bloqueos === false || (MODO_PRUEBA && !ajustes().simularBloqueos) ? {} : await todasDificultades(requeridas.map((id) => jugables.find((x) => x.id === id)).filter(Boolean));
   const bloqueadas = delCurso.map((a) => {
     if ((ajustes().abiertas || []).includes(a.id)) return null;
     const faltan = (a.requiere || []).filter((id) => difs[id] && !completada(difs[id]));
@@ -338,7 +338,7 @@ async function jugarSesion(opciones, otraVez) {
   let siguiente = null;
   let trofeos = [];
   if (unica) {
-    const dif = await dificultadDe(unica.id); // resumen de todos sus juegos (trofeos)
+    const dif = await dificultadDe(unica.id, null, await idsDeJuegos(unica)); // resumen de todos sus juegos (trofeos)
     const difAntes = nivel?.antes || dif;
     const difJuego = nivel?.despues || dif;
     // Trofeos de la asignatura (🏅 todos los niveles de su edad, 🏆 todo dominado): se celebran una sola vez.

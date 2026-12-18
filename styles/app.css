@@ -144,6 +144,9 @@ html, body {
 .saludo-seguir.oculto { visibility: hidden; }
 
 /* ---------- Inicio: baldosas ---------- */
+/* Más de 5 juegos: dos filas iguales (cada baldosa más pequeña, nunca menos de 64 px de botón). */
+.baldosas.dos-filas { grid-template-columns: repeat(var(--columnas), minmax(0, 1fr)); }
+.baldosas.dos-filas .juego-nivel { max-width: min(200px, 28vh); }
 .baldosas {
   flex: 1;
   display: grid;

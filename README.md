@@ -734,7 +734,7 @@ licencia MIT; ver `LICENCIAS.md`, que también se muestra en Familia). Si falta 
       (`laberintoJusto`: todos salen a la misma distancia); memoria de la mesa con fotos, personajes o dibujos; bingo de hasta 6 con cartones de 6, 9 o 12 y bolas hasta 20/30/50
       o dibujos; dominó en serpiente; opciones de la mesa con texto; **un nivel por juego** (cada juego de una asignatura sube o repite por su cuenta; insignia en cada baldosa y
       nivel con barra de progreso arriba en cada sesión); memoria de **Palabras** de 4 maneras (letras, palabras, sílabas, abc) sin personajes; juego **unir** (letra/número con su dibujo);
-      juego **busca** (nociones espaciales). **Por decidir con la familia**: ¿una asignatura se da por «completada» (medalla, candados, Familia) cuando UN juego ha ganado todos sus niveles (hoy) o cuando TODOS?
+      juego **busca** (nociones espaciales). **Decidido**: una asignatura está «completada» (medalla, candados, Familia) cuando TODOS sus juegos han ganado todos sus niveles; con más de 5 juegos las baldosas van en dos filas; minilecciones «lugar» en Nociones espaciales (encima/debajo, izquierda/derecha, dentro/cerca/lejos).
       Sin voz natural aún: `ocaRebote`, `unirIntro`, `unirCasi`.
 
 - [x] **Mi personaje**: su ilustración en el mapa, Mi avatar, la portada y el final de sesión (apartado de Mis imágenes; poses sueltas, ver «Tus imágenes»).

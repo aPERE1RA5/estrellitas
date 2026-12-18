@@ -4,6 +4,7 @@
 // si le cuesta, una menos. Solo cambia el número de opciones: nunca se adelantan
 // contenidos de cursos posteriores (decisión de la familia).
 import * as bd from './db.js';
+import { cargarJuegosDe, juegosDe } from '../games/indice.js';
 
 export const MIN_OPCIONES = 2;
 export const MAX_OPCIONES = 4;
@@ -112,17 +113,23 @@ export function ajustarAlMaximo(reg, max) {
 }
 
 /**
- * Resumen de toda la asignatura a partir de sus juegos (para abrir asignaturas con `requiere`, los trofeos y Familia): el nivel más
- * alto abierto y, por nivel, las victorias del juego que más haya ganado. Es decir, la asignatura está «completada» cuando
- * al menos un juego ha ganado todos sus niveles (igual que antes, cuando el nivel era de toda la asignatura). Pura.
+ * Resumen de toda la asignatura a partir de TODOS sus juegos (para abrir asignaturas con `requiere`, los trofeos y Familia):
+ * el nivel más alto abierto y, por nivel, las victorias del juego que MENOS haya ganado. Es decir, la asignatura está
+ * «completada» cuando cada uno de sus juegos ha ganado todos sus niveles. Sin juegos, vale el registro de la asignatura. Pura.
  */
 export function resumenDeJuegos(base, registros, max) {
-  const todos = [base, ...registros];
+  const todos = registros.length ? registros : [base];
   const ganadas = {};
-  for (const r of todos) for (const [n, v] of Object.entries(r.ganadas || {})) ganadas[n] = Math.max(ganadas[n] || 0, v);
+  for (let n = 1; n <= max; n++) ganadas[n] = Math.min(...todos.map((r) => r.ganadas?.[n] || 0));
   const desbloqueado = Math.min(Math.max(...todos.map((r) => r.desbloqueado)), max);
   const elegido = Math.min(Math.max(...todos.map((r) => r.elegido)), desbloqueado);
   return { elegido, desbloqueado, ganadas, maximo: max };
+}
+
+/** Ids de los juegos que de verdad tiene una asignatura (carga los juegos si hace falta). */
+export async function idsDeJuegos(asignatura) {
+  await cargarJuegosDe([asignatura]);
+  return juegosDe(asignatura).map((j) => j.id);
 }
 
 async function leerNiveles() {
@@ -133,11 +140,14 @@ async function leerNiveles() {
  * Estado de dificultad de una asignatura (sin `juego`: el resumen de todos sus juegos) o de uno de sus juegos,
  * ajustado al nivel máximo actual.
  */
-export async function dificultadDe(asignatura, juego = null) {
+export async function dificultadDe(asignatura, juego = null, juegos = null) {
   const { guardado, antiguos } = await leerNiveles();
   const base = migrar(guardado[asignatura], antiguos[asignatura]);
   const max = nivelMaximo();
   if (juego) return ajustarAlMaximo(registroDeJuego(guardado[claveNivel(asignatura, juego)], base), max);
+  // Lo ganado en la asignatura antes de separar los juegos cuenta para todos (nadie pierde lo que ya tenía).
+  const suelo = (r) => ({ ...r, ganadas: Object.fromEntries([...new Set([...Object.keys(r.ganadas || {}), ...Object.keys(base.ganadas || {})])].map((n) => [n, Math.max(r.ganadas?.[n] || 0, base.ganadas?.[n] || 0)])) });
+  if (juegos?.length) return resumenDeJuegos(ajustarAlMaximo(base, max), juegos.map((j) => ajustarAlMaximo(suelo(registroDeJuego(guardado[claveNivel(asignatura, j)], base)), max)), max);
   const propios = Object.entries(guardado).filter(([k]) => k.startsWith(`${asignatura}/`)).map(([, r]) => r);
   return propios.length ? resumenDeJuegos(ajustarAlMaximo(base, max), propios.map((r) => ajustarAlMaximo(r, max)), max) : ajustarAlMaximo(base, max);
 }
@@ -150,8 +160,9 @@ export async function dificultadesDeJuegos(asignatura, juegos) {
   return Object.fromEntries(juegos.map((j) => [j, ajustarAlMaximo(registroDeJuego(guardado[claveNivel(asignatura, j)], base), max)]));
 }
 
-export async function todasDificultades(ids) {
-  return Object.fromEntries(await Promise.all(ids.map(async (id) => [id, await dificultadDe(id)])));
+/** Resumen de cada asignatura (objetos de asignatura), con todos sus juegos. */
+export async function todasDificultades(asignaturas) {
+  return Object.fromEntries(await Promise.all(asignaturas.map(async (a) => [a.id, await dificultadDe(a.id, null, await idsDeJuegos(a))])));
 }
 
 async function guardarDificultad(asignatura, reg, juego = null) {

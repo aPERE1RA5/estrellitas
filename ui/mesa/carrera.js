@@ -22,7 +22,7 @@ const C = 10;
  * del centro si se puede. De varios laberintos generados se queda con el de salidas más lejanas y repartidas.
  * Devuelve { ...laberinto, salidas, distancia }.
  */
-export function laberintoJusto(cols, filas, jugadores, azar = Math.random, candidatos = 40) {
+export function laberintoJusto(cols, filas, jugadores, azar = Math.random, candidatos = 40, corto = true) {
   const tesoro = centroLaberinto(cols, filas);
   const n = Math.max(jugadores, 1);
   const objetivo = Math.round(cols * filas * 0.45); // largo del camino de cada uno: ni corto ni eterno (unos 15-20 turnos)
@@ -44,7 +44,7 @@ export function laberintoJusto(cols, filas, jugadores, azar = Math.random, candi
     const porDistancia = new Map();
     for (const [c, d] of dist) if (d > 0) porDistancia.set(d, [...(porDistancia.get(d) || []), c]);
     for (const [d, celdas] of porDistancia) {
-      if (celdas.length < n) continue;
+      if (celdas.length < n || (corto && d < objetivo * 0.6)) continue; // nunca un camino cortísimo (solo si no hay otro)
       const ramas = new Set(celdas.map((c) => rama.get(c))).size;
       const puntos = Math.min(ramas, n) * 12 - Math.abs(d - objetivo);
       if (mejor && puntos <= mejor.puntos) continue;
@@ -64,7 +64,7 @@ export function laberintoJusto(cols, filas, jugadores, azar = Math.random, candi
       mejor = { ...lab, salidas, distancia: d, puntos };
     }
   }
-  return mejor;
+  return mejor || laberintoJusto(cols, filas, jugadores, azar, candidatos, false);
 }
 
 const decirCorto = (t, ms = 600) => Promise.race([decir(t), esperar(ms)]);

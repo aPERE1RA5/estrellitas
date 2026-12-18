@@ -783,11 +783,14 @@ await prueba('niveles por juego: cada juego sube o repite por su cuenta y la asi
   // La asignatura se resume con lo mejor de sus juegos (para abrir asignaturas, trofeos y Familia).
   const resumen = resumenDeJuegos(base, [bien, cuesta], 3);
   assert.equal(resumen.desbloqueado, 3);
-  assert.equal(resumen.ganadas[1], 2, 'conserva lo ganado antes de separar los juegos');
+  assert.equal(resumen.ganadas[1], 0, 'cada juego cuenta sus propias victorias: lo ganado antes de separarlos no vale');
   assert.equal(completada(resumen), false);
   let tercero = { ...bien, elegido: 3 };
   for (let k = 0; k < VICTORIAS_PARA_SUBIR; k++) tercero = aplicarSesion(tercero, ganar, 3, 3).reg;
-  assert.equal(completada(resumenDeJuegos(base, [tercero, cuesta], 3)), true, 'con un juego ganado en todos sus niveles, la asignatura cuenta como completada');
+  assert.equal(completada(resumenDeJuegos(base, [tercero, cuesta], 3)), false, 'con un solo juego ganado en todos sus niveles, aún no');
+  let otro = { ...cuesta, elegido: 3, desbloqueado: 3 };
+  for (let k = 0; k < VICTORIAS_PARA_SUBIR; k++) otro = aplicarSesion(otro, ganar, 3, 3).reg;
+  assert.equal(completada(resumenDeJuegos(base, [tercero, otro], 3)), true, 'cuando TODOS los juegos han ganado todos sus niveles, la asignatura está completada');
 });
 
 await prueba('juegos en familia: nombres de números hasta cien, cartones de 12 y laberinto con salidas a la misma distancia', () => {

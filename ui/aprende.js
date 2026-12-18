@@ -11,7 +11,8 @@ import { confeti, mover, hayEfectos } from './efectos.js';
 import { decir, callar } from '../core/audio.js';
 import { sonar } from '../core/sonidos.js';
 import { NUMEROS } from '../core/numeros.js';
-import { leccionesDe, objetosLeccion, escenasLeccion, frase, igualdad, marcarVista, leccionesVistas, serieDe, letrasDe } from '../core/lecciones.js';
+import { leccionesDe, objetosLeccion, escenasLeccion, frase, igualdad, marcarVista, leccionesVistas, serieDe, letrasDe, dichaLugar, pideLugar } from '../core/lecciones.js';
+import { dibujarEscena } from '../games/escenas.js';
 
 const nombre = (k) => NUMEROS[k - 1] ?? String(k);
 const SALIR = Symbol('salir');
@@ -364,7 +365,7 @@ export async function jugarLeccion(raiz, { asignatura, comun, leccion, volver, p
   const letraGrande = (texto) => el('div.letra-aprende', crearVisual({ tipo: 'texto', valor: texto }));
   /** Tarjeta de un dibujo (emoji, o cualquier visual en `ejemplo.visual`); la palabra (con la inicial de color) se ve al decirla. */
   const tarjeta = (ejemplo, { palabra = true, texto = true } = {}) => {
-    const hijos = [el('span.objeto-aprende', crearVisual(ejemplo.visual || { tipo: 'emoji', valor: ejemplo.emoji }))];
+    const hijos = [el('span.objeto-aprende', ejemplo.nodo || crearVisual(ejemplo.visual || { tipo: 'emoji', valor: ejemplo.emoji }))];
     if (texto && ejemplo.palabra) {
       const p = el('span.palabra-aprende', { 'aria-hidden': 'true' },
         el('b.inicial', ejemplo.palabra.charAt(0).toUpperCase()), ejemplo.palabra.slice(1).toUpperCase());
@@ -707,7 +708,31 @@ export async function jugarLeccion(raiz, { asignatura, comun, leccion, volver, p
     await bien(fila);
   }
 
-  const ESCENAS = { contar, sumar, restar, comparar, letra, silabas, palabra, color, forma, serie, intruso };
+  // --- Lugar: el animal y la caja; «¿en qué imagen está encima?» ---
+  async function lugar(e) {
+    const animal = azar(asignatura.lugar.animales);
+    const ancla = asignatura.lugar.ancla || '📦';
+    const dicha = dichaLugar(animal, e.item);
+    if (e.modo === 'mira') {
+      const grande = el('div.escena-aprende', dibujarEscena(e.item, animal, ancla));
+      tablero.replaceChildren(grande);
+      animar(grande, 'salta');
+      await hablar(dicha);
+      alegrar(mascota);
+      return;
+    }
+    const fila = el('div.ejemplos-aprende');
+    tablero.replaceChildren(fila);
+    const lista = [
+      { ejemplo: { nodo: dibujarEscena(e.item, animal, ancla) }, bueno: true, dice: dicha, texto: false },
+      ...e.otros.map((o) => ({ ejemplo: { nodo: dibujarEscena(o, animal, ancla) }, bueno: false, dice: dichaLugar(animal, o), texto: false })),
+    ];
+    const ultima = await tocarTarjetas(fila, lista, pideLugar(animal, e.item));
+    await hablar(ultima);
+    await bien(fila);
+  }
+
+  const ESCENAS = { contar, sumar, restar, comparar, letra, silabas, palabra, color, forma, serie, intruso, lugar };
 
   // --- La lección ---
   try {

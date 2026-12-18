@@ -257,7 +257,7 @@ export function pantallaElegirJuego(raiz, { asignatura, juegos, comun, niveles, 
   };
   raiz.replaceChildren(el('div.pantalla.elegir-juego',
     el('header.barra', boton('🏠', volver, { clase: 'redondo', etiqueta: 'Inicio' })),
-    el('main.baldosas',
+    el(`main.baldosas${juegos.length > 5 ? '.dos-filas' : ''}`, { style: `--columnas:${Math.ceil(juegos.length / 2)}` },
       // «Aprende» (minilecciones con Estrellita) va primero: Aprende antes de Practica. Late mientras haya lecciones nuevas.
       // Es una franja a lo ancho (encima de los juegos): Estrellita, sus lecciones (✨ nueva, ⭐ vista) y una flecha a los juegos.
       aprende ? (() => {

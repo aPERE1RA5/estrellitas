@@ -163,17 +163,19 @@ export function pareceFotoDePapel(canvas) {
   return sinColor / n > 0.65 && brillo > 100 && brillo < 236;
 }
 
-/** El muñeco del cuerpo (`cuerpo-<figura>`): se guarda entero a 640×880 (la misma proporción que su plantilla), sin quitar fondo ni recortar. */
-export async function imagenMuneco(archivo) {
+/** El muñeco del cuerpo (`cuerpo-<figura>`, 640×880) y las caritas (`cara-<id>`, 480×480, con su transparencia): se guardan enteros, sin quitar fondo ni recortar, con la proporción de su plantilla. */
+export async function imagenMuneco(archivo, ancho = 640, alto = 880, fondo = '#fff') {
   const bmp = await createImageBitmap(archivo);
   const c = document.createElement('canvas');
-  c.width = 640;
-  c.height = 880;
+  c.width = ancho;
+  c.height = alto;
   const g = c.getContext('2d');
-  g.fillStyle = '#fff';
-  g.fillRect(0, 0, 640, 880);
+  if (fondo) {
+    g.fillStyle = fondo;
+    g.fillRect(0, 0, ancho, alto);
+  }
   g.imageSmoothingQuality = 'high';
-  g.drawImage(bmp, 0, 0, 640, 880);
+  g.drawImage(bmp, 0, 0, ancho, alto);
   bmp.close?.();
   return new Promise((ok, mal) => c.toBlob((b) => (b ? ok(b) : mal(new Error('sin imagen'))), 'image/webp', 0.88));
 }

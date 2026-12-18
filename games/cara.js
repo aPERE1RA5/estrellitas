@@ -7,7 +7,8 @@
 // Cada ítem es una emoción con su carita: { "id": "triste", "carita": "triste", "decir": "triste", … } (piezas en ui/cuerpo.js).
 import { el, boton, esperar, azar, barajar, animar } from '../ui/dom.js';
 import { crearVisual } from '../ui/visual.js';
-import { crearCara, EMOCIONES_CARA, SLOTS_CARA, TROZOS_CARA } from '../ui/cuerpo.js';
+import { crearCara, EMOCIONES_CARA, SLOTS_CARA, trozosDe, variantesCara } from '../ui/cuerpo.js';
+import { asegurarYo, IDS_CARAS } from '../core/imagenes.js';
 
 const valida = (it) => !!EMOCIONES_CARA[it.id] && !!it.carita;
 export const fraseCara = (it) => `Haz una cara ${it.carita}.`;
@@ -37,6 +38,7 @@ export default {
 
   async jugar(ctx) {
     const resultados = [];
+    await asegurarYo(IDS_CARAS.map((id) => `cara-${id}`));
     for (const item of ctx.items.filter(valida)) {
       if (ctx.senal.aborted) break;
       const r = await ronda(ctx, item);
@@ -50,7 +52,7 @@ export default {
 
 function ronda(ctx, item) {
   const { asignatura, contenedor, comun, senal } = ctx;
-  const buena = EMOCIONES_CARA[item.id];
+  const buena = trozosDe(item.id);
   const cuantas = Math.min(ctx.opciones || 3, 5);
   const elegido = {}; // slot -> variante puesta
   const fijas = new Set(); // slots ya acertados (no se quitan)
@@ -59,7 +61,7 @@ function ronda(ctx, item) {
   const cabeza = el('div.cara-grande');
   const pintar = () => cabeza.replaceChildren(crearCara(elegido));
   const filas = SLOTS_CARA.map((slot) => {
-    const variantes = Object.keys(TROZOS_CARA[slot]);
+    const variantes = variantesCara(slot);
     const opciones = barajar([buena[slot], ...barajar(variantes.filter((v) => v !== buena[slot])).slice(0, cuantas - 1)]);
     botones[slot] = opciones.map((v) => {
       const b = boton(crearCara({ [slot]: v }), () => ponerEn(slot, v), { clase: 'trozo-opcion', etiqueta: slot });

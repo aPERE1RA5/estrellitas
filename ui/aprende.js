@@ -13,9 +13,9 @@ import { sonar } from '../core/sonidos.js';
 import { NUMEROS } from '../core/numeros.js';
 import { leccionesDe, objetosLeccion, escenasLeccion, frase, igualdad, marcarVista, leccionesVistas, serieDe, letrasDe, dichaLugar, pideLugar,
   fraseSirve, fraseTocaPieza, fraseEsePieza, fraseEstaCara, fraseTocaCara, fraseEsaCara, FRASE_PARTES_CARA } from '../core/lecciones.js';
-import { crearEntera, crearMini, crearCara, trozoCara, caraDe, EMOCIONES_CARA, SLOTS_CARA } from './cuerpo.js';
+import { crearEntera, crearMini, crearCara, trozoCara, caraDe, trozosDe, EMOCIONES_CARA, SLOTS_CARA } from './cuerpo.js';
 import { cargarEstilos } from './estilos.js';
-import { asegurarYo, urlYo } from '../core/imagenes.js';
+import { asegurarYo, urlYo, IDS_CARAS } from '../core/imagenes.js';
 import { dibujarEscena } from '../games/escenas.js';
 
 const nombre = (k) => NUMEROS[k - 1] ?? String(k);
@@ -771,8 +771,8 @@ export async function jugarLeccion(raiz, { asignatura, comun, leccion, volver, p
 
   // --- Emociones: la carita se monta con cejas, ojos y boca; después, toca la que se pide ---
   async function cara(e) {
-    await cargarEstilos('cuerpo');
-    const trozos = EMOCIONES_CARA[e.item.id];
+    await Promise.all([cargarEstilos('cuerpo'), asegurarYo(IDS_CARAS.map((id) => `cara-${id}`))]);
+    const trozos = trozosDe(e.item.id);
     if (e.modo === 'mira') {
       const c = crearCara({});
       tablero.replaceChildren(el('div.cara-aprende', c));

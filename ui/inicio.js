@@ -226,41 +226,37 @@ export async function pantallaInicio(raiz, {
 }
 
 /**
- * Elegir juego y nivel. Los niveles se abren ganando los anteriores (con `victorias` sesiones ganadas en el nivel más alto
- * abierto); los cerrados llevan candado. El nivel más alto posible lo marca la edad (Familia → Dificultad máxima).
+ * Elegir juego. Cada juego tiene su propio nivel (se ve en su insignia): el que se le da bien sube, el que le cuesta se repite
+ * hasta conseguirlo. Tocar la insignia cambia entre los niveles ya abiertos (volver a uno más fácil o repetir); los demás
+ * se abren ganando `victorias` sesiones en el nivel más alto abierto de ese juego. El máximo lo marca la edad (Familia).
  */
-export function pantallaElegirJuego(raiz, { asignatura, juegos, comun, dificultad, victorias = 2, elegirNivel, elegir, volver, aprende }) {
-  let dif = dificultad;
-  const selector = el('div.selector-nivel');
-  const pintar = () => {
-    selector.replaceChildren(
-      el('span.etiqueta-nivel', 'Nivel'),
-      ...Array.from({ length: dif.maximo }, (_, k) => {
-        const n = k + 1;
-        const cerrado = n > dif.desbloqueado;
-        const ganadas = Math.min(victorias, dif.ganadas?.[n] || 0);
-        const b = boton([
-          el('b', {}, String(n)),
-          cerrado ? el('span.candado', { 'aria-hidden': 'true' }, '🔒')
-            : el('span.victorias', { 'aria-hidden': 'true' }, ...Array.from({ length: victorias }, (_, v) => el('i', { class: v < ganadas || n < dif.desbloqueado ? 'ganada' : '' }, '★'))),
-        ], async () => {
-          if (cerrado) {
-            sonar('casi');
-            animar(b, 'casi');
-            decir(comun?.nivelBloqueado || '');
-            return;
-          }
-          sonar('toque');
-          dif = { ...dif, ...(await elegirNivel(n)), maximo: dif.maximo };
-          pintar();
-        }, { clase: `nivel-boton${n === dif.elegido ? ' activo' : ''}${cerrado ? ' bloqueado' : ''}`, etiqueta: `Nivel ${n}${cerrado ? ' (bloqueado)' : ''}` });
-        b.dataset.nivel = n; // lo usa la prueba automática
-        return b;
-      }));
+export function pantallaElegirJuego(raiz, { asignatura, juegos, comun, niveles, victorias = 2, elegirNivel, elegir, volver, aprende }) {
+  const pintarInsignia = (juego, insignia) => {
+    const dif = niveles[juego.id];
+    const repasando = dif.elegido < dif.desbloqueado || dif.elegido >= dif.maximo;
+    const llenas = repasando ? victorias : Math.min(victorias, dif.ganadas?.[dif.elegido] || 0);
+    insignia.replaceChildren(el('small', 'Nivel'), el('b', String(dif.elegido)),
+      el('span.barra-nivel', { 'aria-hidden': 'true' }, ...Array.from({ length: victorias }, (_, k) => el('i', { class: k < llenas ? 'llena' : '' }))));
+    insignia.dataset.nivel = dif.elegido; // lo usa la prueba automática
+    insignia.dataset.abierto = dif.desbloqueado;
+    insignia.setAttribute('aria-label', `Nivel ${dif.elegido} de ${juego.id}`);
   };
-  pintar();
+  const cambiarNivel = async (juego, insignia) => {
+    const dif = niveles[juego.id];
+    if (dif.desbloqueado < 2) {
+      // Solo hay un nivel abierto: los demás se abren ganando.
+      sonar('casi');
+      animar(insignia, 'casi');
+      decir(comun?.nivelBloqueado || '');
+      return;
+    }
+    sonar('toque');
+    const siguiente = dif.elegido >= dif.desbloqueado ? 1 : dif.elegido + 1; // da la vuelta por los niveles abiertos
+    niveles[juego.id] = { ...dif, ...(await elegirNivel(juego.id, siguiente)), maximo: dif.maximo };
+    pintarInsignia(juego, insignia);
+  };
   raiz.replaceChildren(el('div.pantalla.elegir-juego',
-    el('header.barra', boton('🏠', volver, { clase: 'redondo', etiqueta: 'Inicio' }), selector),
+    el('header.barra', boton('🏠', volver, { clase: 'redondo', etiqueta: 'Inicio' })),
     el('main.baldosas',
       // «Aprende» (minilecciones con Estrellita) va primero: Aprende antes de Practica. Late mientras haya lecciones nuevas.
       // Es una franja a lo ancho (encima de los juegos): Estrellita, sus lecciones (✨ nueva, ⭐ vista) y una flecha a los juegos.
@@ -278,7 +274,9 @@ export function pantallaElegirJuego(raiz, { asignatura, juegos, comun, dificulta
         const [nombre, ayuda] = INFO_JUEGOS[j.id] || [j.id, ''];
         const b = boton([crearVisual(urlIcono(`juego-${j.id}`) ? { tipo: 'imagen', valor: urlIcono(`juego-${j.id}`) } : { tipo: 'emoji', valor: j.icono }), el('span.rotulo-juego', el('b', nombre), el('small', ayuda))], () => elegir(j), { clase: `baldosa con-rotulo${esClaro(asignatura.color) ? ' claro' : ''}`, etiqueta: j.id });
         b.style.setProperty('--color', asignatura.color);
-        return b;
+        const insignia = boton('', () => cambiarNivel(j, insignia), { clase: 'nivel-juego', etiqueta: 'Nivel' });
+        pintarInsignia(j, insignia);
+        return el('div.juego-nivel', b, insignia);
       }))));
   // La sugiere (sin obligar) mientras no haya visto ninguna lección de aquí; después, la baldosa solo late.
   if (aprende?.nuevas && aprende.nuevas === aprende.total) decir(comun?.aprendeSugerir || '');

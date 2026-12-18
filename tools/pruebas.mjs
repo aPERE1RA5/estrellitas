@@ -4,7 +4,7 @@ import { registroNuevo, actualizar, dominado, elegir } from '../core/repaso.js';
 import { idAudio, rellenar, comprimirLista, leerLista } from '../core/frases.js';
 import { modoValido, visualDe } from '../games/elegir.js';
 import { huecos, claveEjemplo, urlImagen, normalizar, dibujosDelContenido, dibujoPorNombre, claveDibujo } from '../core/imagenes.js';
-import { siguienteNivel, esVictoria, aplicarSesion, migrar, opcionesDeNivel, completada, VICTORIAS_PARA_SUBIR } from '../core/dificultad.js';
+import { siguienteNivel, esVictoria, aplicarSesion, migrar, opcionesDeNivel, completada, VICTORIAS_PARA_SUBIR, registroDeJuego, resumenDeJuegos, claveNivel } from '../core/dificultad.js';
 import contar, { fraseContar } from '../games/contar.js';
 import trazar from '../games/trazar.js';
 import laberinto, { generarLaberinto, azarConSemilla, caminoEntre, vecinosAbiertos, mejorLaberinto, decisiones } from '../games/laberinto.js';
@@ -762,6 +762,32 @@ await prueba('juegos en familia: dominó', () => {
   assert.equal(mesa.jugadaDomino([[0, 0], [4, 4]], cadena), null);
   assert.ok(mesa.dominoCerrado([[[0, 0]], [[4, 4]]], cadena, []));
   assert.deepEqual(mesa.ganadoresPorMenos([2, 1, 1]), [1, 2]);
+});
+
+await prueba('niveles por juego: cada juego sube o repite por su cuenta y la asignatura se resume con el mejor', () => {
+  assert.equal(claveNivel('vocales', 'memoria'), 'vocales/memoria');
+  assert.equal(claveNivel('vocales'), 'vocales');
+  const base = { elegido: 2, desbloqueado: 2, ganadas: { 1: 2 } };
+  // Un juego que nunca se ha jugado parte del nivel que ya tenía la asignatura, sin victorias.
+  assert.deepEqual(registroDeJuego(undefined, base), { elegido: 2, desbloqueado: 2, ganadas: {} });
+  // Un juego se le da bien: gana dos veces en su nivel y sube; otro le cuesta: pierde y se queda donde estaba.
+  let bien = registroDeJuego(undefined, base);
+  const ganar = [{ acierto: true }, { acierto: true }, { acierto: true }, { acierto: true }];
+  const perder = [{ acierto: false }, { acierto: false }, { acierto: true }, { acierto: false }];
+  for (let k = 0; k < VICTORIAS_PARA_SUBIR; k++) bien = aplicarSesion(bien, ganar, bien.elegido, 4).reg;
+  let cuesta = registroDeJuego(undefined, base);
+  for (let k = 0; k < 4; k++) cuesta = aplicarSesion(cuesta, perder, cuesta.elegido, 4).reg;
+  assert.equal(bien.desbloqueado, 3, 'el que se le da bien abre el nivel 3');
+  assert.equal(cuesta.desbloqueado, 2, 'el que le cuesta se repite en el mismo nivel');
+  assert.equal(cuesta.elegido, 2);
+  // La asignatura se resume con lo mejor de sus juegos (para abrir asignaturas, trofeos y Familia).
+  const resumen = resumenDeJuegos(base, [bien, cuesta], 3);
+  assert.equal(resumen.desbloqueado, 3);
+  assert.equal(resumen.ganadas[1], 2, 'conserva lo ganado antes de separar los juegos');
+  assert.equal(completada(resumen), false);
+  let tercero = { ...bien, elegido: 3 };
+  for (let k = 0; k < VICTORIAS_PARA_SUBIR; k++) tercero = aplicarSesion(tercero, ganar, 3, 3).reg;
+  assert.equal(completada(resumenDeJuegos(base, [tercero, cuesta], 3)), true, 'con un juego ganado en todos sus niveles, la asignatura cuenta como completada');
 });
 
 await prueba('juegos en familia: nombres de números hasta cien, cartones de 12 y laberinto con salidas a la misma distancia', () => {

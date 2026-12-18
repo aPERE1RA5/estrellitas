@@ -13,7 +13,7 @@ import { juegosDe, juegoPorId, cargarJuegosDe } from '../games/indice.js';
 import { decir, callar } from '../core/audio.js';
 import { sonar } from '../core/sonidos.js';
 import { registrar, mapa, idRegistro } from '../core/progreso.js';
-import { nivelDe, actualizarNivel, esVictoria } from '../core/dificultad.js';
+import { dificultadDe, opcionesDeNivel, actualizarNivel, esVictoria, VICTORIAS_PARA_SUBIR } from '../core/dificultad.js';
 import { sumarEstrellas, estrellas, alCambiarEstrellas, avatarGuardado } from '../core/tienda.js';
 
 /**
@@ -54,14 +54,27 @@ export async function ejecutarSesion(raiz, { plan, juegoId, comun, alSalir, pres
     alSalir();
   }, { clase: 'redondo', etiqueta: 'Inicio' });
 
+  // Nivel del juego y cuánto falta para el siguiente (se gana el nivel con VICTORIAS_PARA_SUBIR sesiones ganadas).
+  const nivelSesion = el('div.nivel-sesion', { hidden: true });
+  const pintarNivel = (dif) => {
+    const repasando = dif.elegido < dif.desbloqueado || dif.elegido >= dif.maximo; // nivel ya superado (o el último): barra llena
+    const llenas = repasando ? VICTORIAS_PARA_SUBIR : Math.min(VICTORIAS_PARA_SUBIR, dif.ganadas?.[dif.elegido] || 0);
+    nivelSesion.hidden = false;
+    nivelSesion.dataset.nivel = dif.elegido;
+    nivelSesion.dataset.llenas = llenas;
+    nivelSesion.replaceChildren(el('b', {}, `Nivel ${dif.elegido}`),
+      el('span.barra-nivel', { 'aria-hidden': 'true' }, ...Array.from({ length: VICTORIAS_PARA_SUBIR }, (_, k) => el('i', { class: k < llenas ? 'llena' : '' }))));
+  };
+
   const zona = el('main.zona-juego');
   raiz.replaceChildren(el('div.pantalla.sesion',
-    el('header.barra', salir, el('div.puntos', puntos), el('div.derecha', companero, contador)),
+    el('header.barra', salir, nivelSesion, el('div.puntos', puntos), el('div.derecha', companero, contador)),
     zona));
 
   const resultados = [];
   let ganadas = 0;
   let victoria = false; // ¿ganó la sesión (en el último grupo jugado) sin pedir pistas?
+  let nivel = null; // nivel del juego jugado (último grupo): { asignatura, juegoId, antes, despues }
   puntos[0]?.classList.add('actual');
 
   const alResultado = (r) => {
@@ -118,6 +131,8 @@ export async function ejecutarSesion(raiz, { plan, juegoId, comun, alSalir, pres
         const reg = regs.get(idRegistro(asignatura.id, itemId));
         return Object.entries(reg?.confusiones || {}).sort((a, b) => b[1] - a[1]).map(([id]) => id);
       };
+      const difJuego = await dificultadDe(asignatura.id, juego.id);
+      pintarNivel(difJuego);
       const resultadosGrupo = await juego.jugar({
         contenedor: zona,
         asignatura,
@@ -130,19 +145,21 @@ export async function ejecutarSesion(raiz, { plan, juegoId, comun, alSalir, pres
         marcarPista: () => { conPista = true; }, // los juegos la llaman cuando se pide una pista a demanda (💡)
         senal,
         alResultado,
-        opciones: await nivelDe(asignatura.id),
+        opciones: opcionesDeNivel(difJuego.elegido),
         confusionesDe,
       });
       if (!senal.aborted) {
         victoria = !conPista && esVictoria(resultadosGrupo || []);
-        await actualizarNivel(asignatura.id, resultadosGrupo || [], { conPista });
+        const r = await actualizarNivel(asignatura.id, resultadosGrupo || [], { conPista, juego: juego.id });
+        nivel = { asignatura: asignatura.id, juegoId: juego.id, antes: difJuego, despues: r.reg };
+        pintarNivel(r.reg);
       }
       i = j;
     }
   } finally {
     quitarOyente();
   }
-  return { resultados, ganadas, victoria, completa: !senal.aborted && resultados.length === plan.length };
+  return { resultados, ganadas, victoria, nivel, completa: !senal.aborted && resultados.length === plan.length };
 }
 
 function estrellaVoladora(zona, destino) {

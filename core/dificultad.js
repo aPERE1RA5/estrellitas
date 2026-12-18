@@ -25,8 +25,8 @@ export async function niveles() {
 }
 
 /** Dificultad (2 a 5, ver MAX_DIFICULTAD) con las que se juega ahora esta asignatura (según el nivel elegido). */
-export async function nivelDe(asignatura) {
-  return opcionesActuales(asignatura);
+export async function nivelDe(asignatura, juego = null) {
+  return opcionesActuales(asignatura, juego);
 }
 
 export async function actualizarNivel(asignatura, resultados, opciones) {
@@ -94,45 +94,91 @@ export function migrar(reg, opcionesGuardadas) {
   return { elegido: n, desbloqueado: n, ganadas: {} };
 }
 
-/** Estado de dificultad de una asignatura, ajustado al nivel máximo actual. */
-export async function dificultadDe(asignatura) {
-  const guardado = (await bd.leer('estado', 'dificultad')) || {};
-  const antiguos = await niveles();
-  const reg = migrar(guardado[asignatura], antiguos[asignatura]);
-  const max = nivelMaximo();
+// Cada JUEGO de una asignatura tiene su propio nivel (nota de la familia: «en el juego que se le da bien sube de nivel, en el que le
+// cuesta lo repite hasta que lo consiga»). Se guarda con la clave «asignatura/juego» en el mismo registro `dificultad`; el registro
+// antiguo de la asignatura (sin juego) se queda como punto de partida: un juego que nunca se ha jugado empieza en el nivel que ya tenía.
+export const claveNivel = (asignatura, juego = null) => (juego ? `${asignatura}/${juego}` : asignatura);
+
+/** Registro de un juego: el suyo si existe y, si no, uno nuevo que parte del nivel de la asignatura (sin victorias). Pura. */
+export function registroDeJuego(guardado, base) {
+  return guardado ? { elegido: guardado.elegido, desbloqueado: guardado.desbloqueado, ganadas: { ...(guardado.ganadas || {}) } }
+    : { elegido: base.elegido, desbloqueado: base.desbloqueado, ganadas: {} };
+}
+
+/** Ajusta un registro al nivel máximo actual (lo que la familia permite). Pura. */
+export function ajustarAlMaximo(reg, max) {
   const desbloqueado = Math.min(reg.desbloqueado, max);
   return { ...reg, desbloqueado, elegido: Math.min(Math.max(1, reg.elegido), desbloqueado), maximo: max };
+}
+
+/**
+ * Resumen de toda la asignatura a partir de sus juegos (para abrir asignaturas con `requiere`, los trofeos y Familia): el nivel más
+ * alto abierto y, por nivel, las victorias del juego que más haya ganado. Es decir, la asignatura está «completada» cuando
+ * al menos un juego ha ganado todos sus niveles (igual que antes, cuando el nivel era de toda la asignatura). Pura.
+ */
+export function resumenDeJuegos(base, registros, max) {
+  const todos = [base, ...registros];
+  const ganadas = {};
+  for (const r of todos) for (const [n, v] of Object.entries(r.ganadas || {})) ganadas[n] = Math.max(ganadas[n] || 0, v);
+  const desbloqueado = Math.min(Math.max(...todos.map((r) => r.desbloqueado)), max);
+  const elegido = Math.min(Math.max(...todos.map((r) => r.elegido)), desbloqueado);
+  return { elegido, desbloqueado, ganadas, maximo: max };
+}
+
+async function leerNiveles() {
+  return { guardado: (await bd.leer('estado', 'dificultad')) || {}, antiguos: await niveles() };
+}
+
+/**
+ * Estado de dificultad de una asignatura (sin `juego`: el resumen de todos sus juegos) o de uno de sus juegos,
+ * ajustado al nivel máximo actual.
+ */
+export async function dificultadDe(asignatura, juego = null) {
+  const { guardado, antiguos } = await leerNiveles();
+  const base = migrar(guardado[asignatura], antiguos[asignatura]);
+  const max = nivelMaximo();
+  if (juego) return ajustarAlMaximo(registroDeJuego(guardado[claveNivel(asignatura, juego)], base), max);
+  const propios = Object.entries(guardado).filter(([k]) => k.startsWith(`${asignatura}/`)).map(([, r]) => r);
+  return propios.length ? resumenDeJuegos(ajustarAlMaximo(base, max), propios.map((r) => ajustarAlMaximo(r, max)), max) : ajustarAlMaximo(base, max);
+}
+
+/** Los niveles de varios juegos de una asignatura de una sola vez: { juego: dificultad }. */
+export async function dificultadesDeJuegos(asignatura, juegos) {
+  const { guardado, antiguos } = await leerNiveles();
+  const base = migrar(guardado[asignatura], antiguos[asignatura]);
+  const max = nivelMaximo();
+  return Object.fromEntries(juegos.map((j) => [j, ajustarAlMaximo(registroDeJuego(guardado[claveNivel(asignatura, j)], base), max)]));
 }
 
 export async function todasDificultades(ids) {
   return Object.fromEntries(await Promise.all(ids.map(async (id) => [id, await dificultadDe(id)])));
 }
 
-async function guardarDificultad(asignatura, reg) {
+async function guardarDificultad(asignatura, reg, juego = null) {
   const guardado = (await bd.leer('estado', 'dificultad')) || {};
   const { maximo, ...limpio } = reg;
-  guardado[asignatura] = limpio;
+  guardado[claveNivel(asignatura, juego)] = limpio;
   await bd.escribir('estado', guardado, 'dificultad');
 }
 
 /** Elegir el nivel con el que jugar (solo entre los abiertos). Devuelve el estado nuevo. */
-export async function elegirNivel(asignatura, nivel) {
-  const reg = await dificultadDe(asignatura);
+export async function elegirNivel(asignatura, nivel, juego = null) {
+  const reg = await dificultadDe(asignatura, juego);
   if (nivel < 1 || nivel > reg.desbloqueado) return reg;
   const nuevo = { ...reg, elegido: nivel };
-  await guardarDificultad(asignatura, nuevo);
+  await guardarDificultad(asignatura, nuevo, juego);
   return nuevo;
 }
 
-/** Opciones (2 a 4) con las que jugar ahora esta asignatura. */
-export async function opcionesActuales(asignatura) {
-  return opcionesDeNivel((await dificultadDe(asignatura)).elegido);
+/** Opciones (2 a 5) con las que jugar ahora este juego (o la asignatura). */
+export async function opcionesActuales(asignatura, juego = null) {
+  return opcionesDeNivel((await dificultadDe(asignatura, juego)).elegido);
 }
 
-/** Tras una sesión: apunta la victoria y abre el nivel siguiente si toca. Devuelve { reg, gana, sube }. */
-export async function registrarSesion(asignatura, resultados, { conPista = false } = {}) {
-  const reg = await dificultadDe(asignatura);
-  const r = aplicarSesion(reg, resultados, reg.elegido, reg.maximo, { conPista });
-  await guardarDificultad(asignatura, r.reg);
-  return { ...r, reg: await dificultadDe(asignatura) };
+/** Tras una sesión: apunta la victoria y abre el nivel siguiente si toca. Devuelve { reg, antes, gana, sube }. */
+export async function registrarSesion(asignatura, resultados, { conPista = false, juego = null } = {}) {
+  const antes = await dificultadDe(asignatura, juego);
+  const r = aplicarSesion(antes, resultados, antes.elegido, antes.maximo, { conPista });
+  await guardarDificultad(asignatura, r.reg, juego);
+  return { ...r, antes, reg: await dificultadDe(asignatura, juego) };
 }

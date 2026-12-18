@@ -229,15 +229,17 @@ const ICONO_ESTADO = { idle: '🙂', saluda: '👋', feliz: '😄', pensando: '�
 const ICONO_TEMA = { colegio: '🎒', otono: '🍂', halloween: '🎃', navidad: '🎅', invierno: '⛄', carnaval: '🎭', primavera: '🌸', verano: '☀️' };
 /** Lugares del mapa con isla ilustrada: el nombre del archivo es isla-<id>. */
 export const IDS_ISLAS = ['repaso', 'vocales', 'letras', 'numeros', 'formas-colores', 'trazos', 'palabras', 'silabas-lectura', 'logica',
-  'nociones-espaciales', 'calculo', 'taller', 'mesa', 'ingles', 'animales-estaciones', 'cuerpo-emociones'];
+  'nociones-espaciales', 'calculo', 'taller', 'mesa', 'ingles', 'animales-estaciones', 'cuerpo-emociones', 'cuerpo-humano'];
 /** Fondos de pantalla ilustrados (13): uno por asignatura, el del repaso, el del final de sesión y el del reino. */
 export const IDS_FONDOS = ['vocales', 'letras', 'numeros', 'formas-colores', 'trazos', 'palabras', 'silabas-lectura', 'logica', 'calculo',
-  'nociones-espaciales', 'repaso', 'fin', 'reino'];
+  'nociones-espaciales', 'cuerpo-humano', 'cuerpo-emociones', 'repaso', 'fin', 'reino'];
+/** Imagen entera de cada muñeco del cuerpo humano (`cuerpo-<figura>`): de ella se recorta cada pieza (ver ui/cuerpo.js). */
+export const IDS_CUERPO = ['musculos', 'huesos', 'organos'];
 /** Premios y personajes ilustrados: trofeos, regalo y los 12 de «Adivina quién» (p1…p12). Las pegatinas son `peg-<id>`. */
 export const IDS_PREMIOS = ['trofeo-medalla', 'trofeo-copa', 'regalo-cerrado', 'regalo-abierto'];
 /** Un icono ilustrado por juego (`juego-<id del juego>`): la baldosa de cada juego al elegir qué jugar. */
 export const IDS_JUEGOS = ['elegir', 'globos', 'contar', 'memoria', 'unir', 'clasificar', 'trazar', 'laberinto', 'unir-puntos', 'palabras', 'colorear', 'construir',
-  'serie', 'sombras', 'ruta', 'ordenar', 'intruso', 'calcular', 'silabas', 'lugar', 'fabrica', 'escenas', 'busca'];
+  'serie', 'sombras', 'ruta', 'ordenar', 'intruso', 'calcular', 'silabas', 'lugar', 'fabrica', 'escenas', 'busca', 'muneco', 'cara'];
 export const IDS_ADIVINA = Array.from({ length: 12 }, (_, k) => `adivina-p${k + 1}`);
 export const POSES_YO = [
   { id: 'pie', grupo: 'poses', icono: '🧍', nombre: 'De pie, sonriendo', uso: 'mapa, barra de los juegos, Mi avatar' },
@@ -258,6 +260,7 @@ export const POSES_YO = [
   ...IDS_FONDOS.map((id) => ({ id: `fondo-${id}`, grupo: 'fondos', icono: '🖼️', nombre: `Fondo · ${id}`, uso: 'detrás de las preguntas de esa asignatura' })),
   ...PEGATINAS.map((x) => ({ id: `peg-${x.id}`, grupo: 'premios', icono: x.emoji, nombre: `Pegatina · ${x.nombre}`, uso: 'álbum y final de sesión' })),
   ...IDS_PREMIOS.map((id) => ({ id, grupo: 'premios', icono: id.startsWith('trofeo') ? '🏆' : '🎁', nombre: id.replace('-', ' · '), uso: 'trofeos y premio al terminar' })),
+  ...IDS_CUERPO.map((id) => ({ id: `cuerpo-${id}`, grupo: 'cuerpo', icono: '🦴', nombre: `Muñeco · ${id}`, uso: 'las piezas del juego «muñeco» y sus preguntas (se recortan de esta imagen)' })),
   ...IDS_JUEGOS.map((id) => ({ id: `juego-${id}`, grupo: 'juegos', icono: '🎮', nombre: `Juego · ${id}`, uso: 'baldosa del juego al elegir qué jugar' })),
   ...IDS_ADIVINA.map((id) => ({ id, grupo: 'premios', icono: '🧒', nombre: `Adivina quién · ${id.slice(8)}`, uso: 'personajes de «Adivina quién»' })),
   ...imagenesDelAvatar(),

@@ -1,0 +1,384 @@
+{
+  "id": "cuerpo-humano",
+  "titulo": "El cuerpo por dentro",
+  "estado": "activa",
+  "icono": {
+    "tipo": "emoji",
+    "valor": "🦴"
+  },
+  "color": "#e0566b",
+  "idioma": "es-ES",
+  "juegos": [
+    "muneco",
+    "elegir",
+    "memoria",
+    "unir"
+  ],
+  "presentacion": "¡Vamos a descubrir qué hay dentro del cuerpo!",
+  "muneco": {
+    "decir": "Pon cada pieza en su sitio."
+  },
+  "elegir": {
+    "opciones": 3,
+    "modos": [
+      {
+        "id": "donde",
+        "decir": "¿Dónde está {decir}?",
+        "opcion": "pieza",
+        "mismo": "figura"
+      },
+      {
+        "id": "sirve",
+        "decir": "¿Qué sirve para {ejemplo.palabra}?",
+        "opcion": "pieza",
+        "mismo": "figura"
+      }
+    ]
+  },
+  "memoria": {
+    "a": "pieza",
+    "b": "ejemplo.emoji"
+  },
+  "unir": {
+    "a": "pieza",
+    "b": "ejemplo.emoji"
+  },
+  "aprende": {
+    "lecciones": [
+      {
+        "id": "musculos-1",
+        "icono": {
+          "tipo": "emoji",
+          "valor": "💪"
+        },
+        "decir": "Los músculos nos mueven. ¡Vamos a conocer tres!",
+        "tipo": "pieza",
+        "piezas": [
+          "biceps",
+          "muslo",
+          "abdominales"
+        ],
+        "juego": "muneco"
+      },
+      {
+        "id": "musculos-2",
+        "icono": {
+          "tipo": "emoji",
+          "valor": "🏃"
+        },
+        "decir": "Más músculos del cuerpo.",
+        "tipo": "pieza",
+        "piezas": [
+          "hombros",
+          "pectoral",
+          "antebrazo",
+          "gemelo"
+        ],
+        "juego": "muneco"
+      },
+      {
+        "id": "huesos-1",
+        "icono": {
+          "tipo": "emoji",
+          "valor": "🦴"
+        },
+        "decir": "Los huesos nos sostienen y nos protegen.",
+        "tipo": "pieza",
+        "piezas": [
+          "craneo",
+          "columna",
+          "costillas",
+          "pelvis"
+        ],
+        "juego": "muneco"
+      },
+      {
+        "id": "huesos-2",
+        "icono": {
+          "tipo": "emoji",
+          "valor": "🦶"
+        },
+        "decir": "Los huesos largos de los brazos y las piernas.",
+        "tipo": "pieza",
+        "piezas": [
+          "humero",
+          "femur",
+          "tibia"
+        ],
+        "juego": "muneco"
+      },
+      {
+        "id": "organos-1",
+        "icono": {
+          "tipo": "emoji",
+          "valor": "❤️"
+        },
+        "decir": "Dentro del cuerpo hay órganos que trabajan sin parar.",
+        "tipo": "pieza",
+        "piezas": [
+          "cerebro",
+          "corazon",
+          "pulmones"
+        ],
+        "juego": "muneco"
+      },
+      {
+        "id": "organos-2",
+        "icono": {
+          "tipo": "emoji",
+          "valor": "🍽️"
+        },
+        "decir": "Más órganos: los de la comida.",
+        "tipo": "pieza",
+        "piezas": [
+          "estomago",
+          "higado",
+          "intestinos"
+        ],
+        "juego": "muneco"
+      }
+    ]
+  },
+  "items": [
+    {
+      "id": "hombros",
+      "figura": "musculos",
+      "pieza": "hombros",
+      "decir": "los hombros",
+      "ejemplos": [
+        {
+          "emoji": "🙌",
+          "palabra": "levantar los brazos"
+        }
+      ]
+    },
+    {
+      "id": "pectoral",
+      "figura": "musculos",
+      "pieza": "pectoral",
+      "decir": "el pectoral",
+      "ejemplos": [
+        {
+          "emoji": "🤗",
+          "palabra": "dar un abrazo"
+        }
+      ]
+    },
+    {
+      "id": "abdominales",
+      "figura": "musculos",
+      "pieza": "abdominales",
+      "decir": "los abdominales",
+      "ejemplos": [
+        {
+          "emoji": "🤸",
+          "palabra": "hacer volteretas"
+        }
+      ]
+    },
+    {
+      "id": "biceps",
+      "figura": "musculos",
+      "pieza": "biceps",
+      "decir": "el bíceps",
+      "ejemplos": [
+        {
+          "emoji": "💪",
+          "palabra": "doblar el brazo"
+        }
+      ]
+    },
+    {
+      "id": "antebrazo",
+      "figura": "musculos",
+      "pieza": "antebrazo",
+      "decir": "el antebrazo",
+      "ejemplos": [
+        {
+          "emoji": "✊",
+          "palabra": "cerrar la mano"
+        }
+      ]
+    },
+    {
+      "id": "muslo",
+      "figura": "musculos",
+      "pieza": "muslo",
+      "decir": "el muslo",
+      "ejemplos": [
+        {
+          "emoji": "🏃",
+          "palabra": "correr"
+        }
+      ]
+    },
+    {
+      "id": "gemelo",
+      "figura": "musculos",
+      "pieza": "gemelo",
+      "decir": "el gemelo",
+      "ejemplos": [
+        {
+          "emoji": "🚶",
+          "palabra": "andar"
+        }
+      ]
+    },
+    {
+      "id": "craneo",
+      "figura": "huesos",
+      "pieza": "craneo",
+      "decir": "el cráneo",
+      "ejemplos": [
+        {
+          "emoji": "💀",
+          "palabra": "proteger la cabeza"
+        }
+      ]
+    },
+    {
+      "id": "columna",
+      "figura": "huesos",
+      "pieza": "columna",
+      "decir": "la columna",
+      "ejemplos": [
+        {
+          "emoji": "🧍",
+          "palabra": "estar de pie"
+        }
+      ]
+    },
+    {
+      "id": "costillas",
+      "figura": "huesos",
+      "pieza": "costillas",
+      "decir": "las costillas",
+      "ejemplos": [
+        {
+          "emoji": "🛡️",
+          "palabra": "proteger el pecho"
+        }
+      ]
+    },
+    {
+      "id": "pelvis",
+      "figura": "huesos",
+      "pieza": "pelvis",
+      "decir": "la pelvis",
+      "ejemplos": [
+        {
+          "emoji": "🪑",
+          "palabra": "sentarse"
+        }
+      ]
+    },
+    {
+      "id": "humero",
+      "figura": "huesos",
+      "pieza": "humero",
+      "decir": "el húmero",
+      "ejemplos": [
+        {
+          "emoji": "🤾",
+          "palabra": "lanzar una pelota"
+        }
+      ]
+    },
+    {
+      "id": "femur",
+      "figura": "huesos",
+      "pieza": "femur",
+      "decir": "el fémur",
+      "ejemplos": [
+        {
+          "emoji": "🧗",
+          "palabra": "trepar"
+        }
+      ]
+    },
+    {
+      "id": "tibia",
+      "figura": "huesos",
+      "pieza": "tibia",
+      "decir": "la tibia",
+      "ejemplos": [
+        {
+          "emoji": "⚽",
+          "palabra": "chutar un balón"
+        }
+      ]
+    },
+    {
+      "id": "cerebro",
+      "figura": "organos",
+      "pieza": "cerebro",
+      "decir": "el cerebro",
+      "ejemplos": [
+        {
+          "emoji": "🧠",
+          "palabra": "pensar"
+        }
+      ]
+    },
+    {
+      "id": "pulmones",
+      "figura": "organos",
+      "pieza": "pulmones",
+      "decir": "los pulmones",
+      "ejemplos": [
+        {
+          "emoji": "🫁",
+          "palabra": "respirar"
+        }
+      ]
+    },
+    {
+      "id": "corazon",
+      "figura": "organos",
+      "pieza": "corazon",
+      "decir": "el corazón",
+      "ejemplos": [
+        {
+          "emoji": "❤️",
+          "palabra": "latir"
+        }
+      ]
+    },
+    {
+      "id": "higado",
+      "figura": "organos",
+      "pieza": "higado",
+      "decir": "el hígado",
+      "ejemplos": [
+        {
+          "emoji": "🧼",
+          "palabra": "limpiar la sangre"
+        }
+      ]
+    },
+    {
+      "id": "estomago",
+      "figura": "organos",
+      "pieza": "estomago",
+      "decir": "el estómago",
+      "ejemplos": [
+        {
+          "emoji": "🍽️",
+          "palabra": "digerir la comida"
+        }
+      ]
+    },
+    {
+      "id": "intestinos",
+      "figura": "organos",
+      "pieza": "intestinos",
+      "decir": "los intestinos",
+      "ejemplos": [
+        {
+          "emoji": "🍎",
+          "palabra": "aprovechar la comida"
+        }
+      ]
+    }
+  ]
+}

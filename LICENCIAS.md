@@ -3,7 +3,7 @@
 Las ilustraciones de `imagenes/emoji/` (los dibujos que sustituyen a los emojis) no son propias: proceden de colecciones libres
 y se incluyen en el repositorio, sin descargarse de internet cuando se usa la app. Las generó `tools/generar-ilustraciones.mjs`.
 
-## Fluent Emoji (295 ilustraciones)
+## Fluent Emoji (334 ilustraciones)
 
 - Autoría: Microsoft Corporation
 - Licencia: MIT (https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE)
@@ -20,24 +20,9 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
-## Twitter Emoji (3 ilustraciones)
+## Twitter Emoji (4 ilustraciones)
 
 - Autoría: Twitter
 - Licencia: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
 
 Los gráficos de Twemoji son © Twitter, Inc. y otros colaboradores, y se usan bajo la licencia CC BY 4.0.
-
-## Nunito (tipo de letra, `styles/fuentes/nunito-latin.woff2`)
-
-- Autoría: The Nunito Project Authors (https://github.com/googlefonts/nunito)
-- Licencia: SIL Open Font License 1.1 (https://openfontlicense.org). Se incluye en el repositorio, sin descargarse de internet.
-
-## Voz de las grabaciones (`audio/*.mp3`)
-
-Las grabaciones en español están generadas con Piper (https://github.com/rhasspy/piper) y la voz **es_ES-sharvard-medium**, hablante femenina (nº 1),
-entrenada con el corpus Sharvard.
-
-- Autoría: Aubanel, V., García Lecumberri, M. L. y Cooke, M. (2014), «The Sharvard Corpus: A phonemically-balanced Spanish sentence resource
-  for audiology», International Journal of Audiology, https://doi.org/10.3109/14992027.2014.907507. Datos: https://datashare.ed.ac.uk/handle/10283/574
-- Licencia: CC BY 3.0 (http://creativecommons.org/licenses/by/3.0/). Los audios son una obra derivada: el texto lo dice Piper con ese modelo, y se han
-  convertido a mp3 (22 kHz, mono).

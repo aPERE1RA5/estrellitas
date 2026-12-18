@@ -53,6 +53,8 @@ const CARGADORES = {
   fabrica: () => import('./fabrica.js'),
   escenas: () => import('./escenas.js'),
   busca: () => import('./busca.js'),
+  muneco: () => import('./muneco.js'),
+  cara: () => import('./cara.js'),
 };
 export const IDS_JUEGOS = Object.keys(CARGADORES);
 
@@ -109,6 +111,8 @@ export const INFO_JUEGOS = {
   lugar: ['Lugar', 'Pon el animal encima, debajo, dentro…'],
   ordenar: ['Ordenar', 'Ordena por tamaño'],
   intruso: ['Intruso', '¿Cuál sobra? Busca el distinto'],
+  muneco: ['Muñeco', 'Pon cada pieza del cuerpo en su hueco'],
+  cara: ['Caritas', 'Monta la carita de cada emoción'],
   busca: ['Busca', 'Toca el animal que está encima, debajo, dentro…'],
   escenas: ['Escenas', 'Busca la imagen: encima, debajo, cerca, lejos…'],
   fabrica: ['Fábrica de sílabas', 'Junta la consonante con la vocal: P + A = pa'],

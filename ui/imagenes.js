@@ -232,6 +232,7 @@ export function pantallaImagenes(raiz, { asignaturas, volver }) {
     ['islas', '🏝️ Islas del mapa (un medallón por lugar)'],
     ['fondos', '🖼️ Fondos de las asignaturas'],
     ['juegos', '🎮 Iconos de los juegos'],
+    ['cuerpo', '🦴 Cuerpo humano'],
     ['premios', '🏆 Pegatinas, trofeos, regalo y «Adivina quién»'],
     ['looks', '👗 Looks (de pie y celebrando)'],
     ['mascotas', '🐾 Mascotas'],

@@ -302,5 +302,83 @@
  "animales-estaciones/invierno": [
   "el muñeco de nieve",
   "la bufanda"
+ ],
+ "cuerpo-humano/hombros": [
+  "levantar los brazos"
+ ],
+ "cuerpo-humano/pectoral": [
+  "dar un abrazo"
+ ],
+ "cuerpo-humano/abdominales": [
+  "hacer volteretas"
+ ],
+ "cuerpo-humano/biceps": [
+  "doblar el brazo"
+ ],
+ "cuerpo-humano/antebrazo": [
+  "cerrar la mano"
+ ],
+ "cuerpo-humano/muslo": [
+  "correr"
+ ],
+ "cuerpo-humano/gemelo": [
+  "andar"
+ ],
+ "cuerpo-humano/craneo": [
+  "proteger la cabeza"
+ ],
+ "cuerpo-humano/columna": [
+  "estar de pie"
+ ],
+ "cuerpo-humano/costillas": [
+  "proteger el pecho"
+ ],
+ "cuerpo-humano/pelvis": [
+  "sentarse"
+ ],
+ "cuerpo-humano/humero": [
+  "lanzar una pelota"
+ ],
+ "cuerpo-humano/femur": [
+  "trepar"
+ ],
+ "cuerpo-humano/tibia": [
+  "chutar un balón"
+ ],
+ "cuerpo-humano/cerebro": [
+  "pensar"
+ ],
+ "cuerpo-humano/pulmones": [
+  "respirar"
+ ],
+ "cuerpo-humano/corazon": [
+  "latir"
+ ],
+ "cuerpo-humano/higado": [
+  "limpiar la sangre"
+ ],
+ "cuerpo-humano/estomago": [
+  "digerir la comida"
+ ],
+ "cuerpo-humano/intestinos": [
+  "aprovechar la comida"
+ ],
+ "cuerpo-emociones/contenta": [
+  "recibe un regalo"
+ ],
+ "cuerpo-emociones/triste": [
+  "se le escapa el globo"
+ ],
+ "cuerpo-emociones/enfadada": [
+  "le quitan su juguete"
+ ],
+ "cuerpo-emociones/asustada": [
+  "oye un trueno"
+ ],
+ "cuerpo-emociones/sorprendida": [
+  "abre una caja sorpresa"
+ ],
+ "cuerpo-emociones/tranquila": [
+  "escucha música suave"
  ]
 }

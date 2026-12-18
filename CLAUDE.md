@@ -433,6 +433,14 @@ de 1-2 caracteres cuando están todos los necesarios; si no, se ve el texto. No 
 Los emojis del contenido se dibujan como SVG de `imagenes/emoji/` (`ui/ilustraciones.js`, automático). Si añades un emoji nuevo,
 ejecuta `tools/generar-ilustraciones.mjs` (ver README). En SVG de juegos usa `svgEmoji()`. Mascota: `ui/mascota.js` (`crearMascota`, `alegrar`).
 
+## Cuerpo humano y emociones (muñecos y caritas)
+`ui/cuerpo.js`: `FIGURAS` (`musculos`, `huesos`, `organos`; cada una con `vista`, silueta y `piezas` = formas SVG con su color y partes: una pieza puede tener 2 partes, p. ej. izquierda/derecha).
+Las formas son nuestras (alineación garantizada); `crearFigura` (huecos), `crearPieza`, `crearMini`, `crearEntera`, `parteLlena`. **Piel opcional**: si la familia sube `cuerpo-<figura>`
+(`IDS_CUERPO`, grupo «Cuerpo humano»), cada pieza es esa imagen recortada con el `clipPath` de su forma (`rellenoPieza`): no hace falta que Gemini clave los píxeles. Caras: `TROZOS_CARA`, `EMOCIONES_CARA`,
+`crearCara`/`caraDe`. Juegos `muneco` y `cara` (en `CARGADORES`, estilos `styles/cuerpo.css`, que `ui/sesion.js` carga si la asignatura empieza por `cuerpo-`). Visuales `pieza` y `cara` en `ui/visual.js`
+(`visualDe`/`TIPO_DE_CAMPO`). `elegir` admite `"mismo": "campo"` (distractores del mismo grupo). Lecciones `pieza` y `cara` (`ESCENAS` de `ui/aprende.js`). Un ítem nuevo: su `pieza` debe existir en `FIGURAS`
+(hay prueba); una emoción nueva: su `cara` en `EMOCIONES_CARA`. Los ids `cuerpo-<figura>` se arrastran con el dedo: las piezas miden al menos 64 px (`medir()` en `games/muneco.js`).
+
 ## Minilecciones «Aprende» (principios 4 y 5)
 Franja «Aprende» (Estrellita y el icono de cada lección, ✨ nueva / ⭐ vista) a lo ancho, encima de los juegos de una asignatura con `aprende.lecciones`
 (clase `.baldosa.aprende.franja-aprende`); late mientras haya alguna sin ver. Familia → Progreso muestra las vistas (`.lecciones-familia`).

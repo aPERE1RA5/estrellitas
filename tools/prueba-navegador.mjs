@@ -271,7 +271,7 @@ await paso('música de ambiente: mapa según la temporada, taller y familia, nun
 });
 
 // Lo que aparece al empezar cualquiera de los juegos (para comprobar que arrancan sin tener que jugarlos).
-const RAIZ_JUEGO = '.opcion, .juego-contar, .tablero, .juego-trazar, .juego-laberinto, .juego-puntos, .juego-clasificar, .juego-palabras, .juego-fabrica, .juego-globos, .juego-colorear, .juego-construir, .juego-serie, .juego-sombras, .juego-ruta, .juego-calcular, .juego-silabas, .juego-lugar, .juego-escenas, .juego-ordenar, .juego-intruso, .menu-memoria, .juego-unir';
+const RAIZ_JUEGO = '.opcion, .juego-contar, .tablero, .juego-trazar, .juego-laberinto, .juego-puntos, .juego-clasificar, .juego-palabras, .juego-fabrica, .juego-globos, .juego-colorear, .juego-construir, .juego-serie, .juego-sombras, .juego-ruta, .juego-calcular, .juego-silabas, .juego-lugar, .juego-escenas, .juego-ordenar, .juego-intruso, .menu-memoria, .juego-unir, .juego-muneco, .juego-cara';
 
 for (const nombre of asignaturas) {
   await paso(`«${nombre}» abre y arranca su primer juego`, async () => {
@@ -1694,6 +1694,133 @@ await paso('aprende: nociones espaciales (el animal y la caja; toca la imagen qu
     await p.waitForTimeout(700);
   }
   await p.waitForSelector('.inicio');
+});
+
+/** Arrastra con el ratón (como un dedo) desde el centro de un elemento hasta el centro de otro. */
+async function arrastrarA(origen, destino) {
+  const a = await origen.boundingBox();
+  const b = await destino.boundingBox();
+  await p.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+  await p.mouse.down();
+  await p.mouse.move((a.x + b.x + (a.width + b.width) / 2) / 2, (a.y + b.y + (a.height + b.height) / 2) / 2, { steps: 6 });
+  await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 6 });
+  await p.mouse.up();
+}
+
+await paso('muñeco del cuerpo: una pieza en el hueco que no es vuelve; cada pieza a su hueco completa el muñeco', async () => {
+  await abrirJuego('El cuerpo por dentro', 'muneco');
+  await p.waitForSelector('.juego-muneco .pieza-cuerpo-caja');
+  const figura = await p.getAttribute('.juego-muneco', 'data-figura');
+  comprobar(['musculos', 'huesos', 'organos'].includes(figura), `figura del muñeco: ${figura}`);
+  const nombres = await p.$$eval('.pieza-cuerpo-caja', (c) => c.map((x) => x.dataset.pieza));
+  const distintos = [...new Set(nombres)];
+  comprobar(distintos.length >= 3, `al menos 3 piezas distintas (${distintos})`);
+  await p.waitForTimeout(400); // las piezas se miden en el siguiente fotograma
+  comprobar(await p.$$eval('.pieza-cuerpo-caja', (c) => c.every((x) => Math.min(x.getBoundingClientRect().width, x.getBoundingClientRect().height) >= 60)), 'las piezas se pueden coger (60 px o más)');
+  // Fallo a propósito: una pieza sobre el hueco de otra.
+  const otro = distintos.find((n) => n !== nombres[0]);
+  await arrastrarA(p.locator('.pieza-cuerpo-caja').first(), p.locator(`.hueco-cuerpo[data-pieza="${otro}"]`).first());
+  await p.waitForTimeout(600);
+  comprobar((await p.$$('.hueco-cuerpo.lleno')).length === 0 && (await p.$$('.pieza-cuerpo-caja')).length === nombres.length, 'la pieza en el hueco equivocado vuelve y no se coloca');
+  for (let k = 0; k < nombres.length && !(await p.$('.fin')); k++) {
+    // En los niveles altos solo se puede coger la pieza que se pide (las otras están apagadas).
+    const pieza = p.locator('.pieza-cuerpo-caja:not(.apagada)').first();
+    const nombre = await pieza.getAttribute('data-pieza');
+    await arrastrarA(pieza, p.locator(`.hueco-cuerpo[data-pieza="${nombre}"]:not(.lleno)`).first());
+    await p.waitForFunction((n) => document.querySelectorAll('.hueco-cuerpo.lleno').length >= n || document.querySelector('.fin'), k + 1, { timeout: 15000 });
+  }
+  await p.waitForSelector('.fin', { timeout: 30000 });
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.inicio');
+});
+
+await paso('cuerpo por dentro: elegir (¿dónde está?), memoria y unir con piezas del cuerpo', async () => {
+  await abrirJuego('El cuerpo por dentro', 'elegir');
+  await p.waitForSelector('.v-pieza svg', { timeout: 20000 });
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.inicio');
+  await abrirJuego('El cuerpo por dentro', 'memoria');
+  await p.waitForSelector('.v-pieza svg', { timeout: 20000 });
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.inicio');
+  await abrirJuego('El cuerpo por dentro', 'unir');
+  await p.waitForSelector('.unir-carta .v-pieza svg', { timeout: 20000 });
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.inicio');
+});
+
+await paso('caritas: montar la cara (un fallo a propósito deja las buenas), y unir caras con situaciones', async () => {
+  await abrirJuego('Cuerpo y emociones', 'cara');
+  await p.waitForSelector('.juego-cara');
+  let primera = true;
+  for (let k = 0; k < 12 && !(await p.$('.fin')); k++) {
+    const id = await p.getAttribute('.juego-cara', 'data-cara').catch(() => null);
+    if (!id) { await p.waitForTimeout(500); continue; }
+    if (primera) {
+      primera = false;
+      for (const slot of ['cejas', 'ojos']) await p.click(`.fila-trozos[data-slot="${slot}"] .trozo-opcion[data-bueno="si"]`);
+      await p.click('.fila-trozos[data-slot="boca"] .trozo-opcion[data-bueno="no"]');
+      await p.waitForTimeout(1500);
+      comprobar(!(await p.$('.fila-trozos[data-slot="boca"] .elegida')), 'la boca equivocada se quita');
+      comprobar(await p.$('.fila-trozos[data-slot="cejas"] .elegida'), 'las piezas buenas se quedan tras un fallo');
+    }
+    for (const slot of ['cejas', 'ojos', 'boca']) {
+      const b = p.locator(`.fila-trozos[data-slot="${slot}"] .trozo-opcion[data-bueno="si"]`).first();
+      if (!(await b.evaluate((x) => x.classList.contains('elegida')))) await b.click();
+    }
+    await p.waitForFunction((anterior) => document.querySelector('.fin') || document.querySelector('.juego-cara')?.dataset.cara !== anterior, id, { timeout: 15000 });
+  }
+  await p.waitForSelector('.fin', { timeout: 20000 });
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.inicio');
+  await abrirJuego('Cuerpo y emociones', 'unir');
+  await p.waitForSelector('.unir-carta .cara-svg', { timeout: 20000 });
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.inicio');
+});
+
+await paso('aprende: cuerpo humano (toca la pieza que piden) y emociones (monta la cara)', async () => {
+  const alInicio = async () => {
+    for (let k = 0; k < 8 && !(await p.isVisible('[aria-label="Taller de pintar y construir"]')); k++) {
+      await p.click('[aria-label="Inicio"], [aria-label="Volver"]');
+      await p.waitForTimeout(700);
+    }
+    await p.waitForSelector('.inicio');
+  };
+  await p.click('[aria-label="El cuerpo por dentro"]');
+  await p.waitForSelector('.franja-aprende');
+  comprobar((await p.$$('.franja-aprende .leccion-franja')).length === 6, 'la franja del cuerpo tiene 6 lecciones');
+  await p.click('.baldosa.aprende');
+  await p.click('[data-leccion="musculos-1"]');
+  await p.waitForSelector('.leccion[data-modo="mira"] .accion-aprende [aria-label="Seguir"]', { timeout: 40000 });
+  comprobar(await p.$('.cuerpo-aprende .figura-cuerpo.entera'), 'se ve la figura con sus piezas');
+  await seguirLeccion();
+  for (let k = 0; k < 3; k++) {
+    await p.waitForSelector('.tarjeta-aprende.por-tocar', { timeout: 40000 });
+    comprobar((await p.$$('.tarjeta-aprende .mini-cuerpo')).length === 3, 'tres figuritas para elegir');
+    await p.click('.tarjeta-aprende[data-empieza="no"] >> nth=0');
+    comprobar(!(await p.$('.fin-leccion')), 'la pieza que no es solo se aparta');
+    await p.click('.tarjeta-aprende[data-empieza="si"]');
+    if (k < 2) await seguirLeccion();
+  }
+  await p.waitForSelector('.fin-leccion', { timeout: 40000 });
+  await alInicio();
+  await p.click('[aria-label="Cuerpo y emociones"]');
+  await p.waitForSelector('.franja-aprende');
+  await p.click('.baldosa.aprende');
+  await p.click('[data-leccion="caras-1"]');
+  await p.waitForSelector('.leccion[data-modo="mira"] .accion-aprende [aria-label="Seguir"]', { timeout: 40000 });
+  comprobar((await p.$$('.cara-aprende .trozo-cara')).length === 3, 'la cara se monta con tres trozos');
+  await seguirLeccion();
+  for (let k = 0; k < 2; k++) {
+    await p.waitForSelector('.tarjeta-aprende.por-tocar', { timeout: 40000 });
+    comprobar((await p.$$('.tarjeta-aprende .cara-svg')).length === 3, 'tres caritas para elegir');
+    await p.click('.tarjeta-aprende[data-empieza="no"] >> nth=0');
+    await p.click('.tarjeta-aprende[data-empieza="si"]');
+    if (k < 1) await seguirLeccion();
+  }
+  await p.waitForSelector('.fin-leccion', { timeout: 40000 });
+  await alInicio();
 });
 
 await paso('aprende: colores, formas, series y «¿cuál sobra?»; texto oscuro en las baldosas de colores claros', async () => {

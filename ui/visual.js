@@ -1,8 +1,9 @@
 // Dibuja un "visual": lo que se enseña en una pregunta o en una opción.
-// Tipos: texto (letras, números), emoji, color, forma, cantidad, imagen.
+// Tipos: texto (letras, números), emoji, color, forma, cantidad, imagen, pieza (una figurita con esa pieza del cuerpo de color) y cara (una carita).
 // Para añadir un tipo nuevo, añade un caso aquí.
 import { el } from './dom.js';
-import { urlLetra } from '../core/imagenes.js';
+import { urlLetra, urlYo } from '../core/imagenes.js';
+import { crearMini, caraDe, figuraDe } from './cuerpo.js';
 
 const FORMAS = {
   circulo: '<circle cx="50" cy="50" r="40"/>',
@@ -61,9 +62,17 @@ export function crearVisual(v) {
       for (let i = 0; i < n; i++) caja.append(objeto());
       return caja;
     }
+    case 'pieza': {
+      const figura = figuraDe(v.valor);
+      return figura ? el('span.visual.v-pieza', crearMini(figura, v.valor, { skin: urlYo(`cuerpo-${figura}`) })) : el('span.visual.v-texto', {}, '?');
+    }
+    case 'cara': {
+      const c = caraDe(v.valor);
+      return c ? el('span.visual.v-cara', c) : el('span.visual.v-texto', {}, '?');
+    }
     default:
       return el('span.visual.v-texto', {}, '?');
   }
 }
 
-export const TIPOS_VISUAL = ['texto', 'emoji', 'color', 'forma', 'cantidad', 'imagen'];
+export const TIPOS_VISUAL = ['texto', 'emoji', 'color', 'forma', 'cantidad', 'imagen', 'pieza', 'cara'];

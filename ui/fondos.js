@@ -53,6 +53,8 @@ const TEMAS = {
   logica: { degradado: ['#fdeef4', '#fadbe8'], tinta: ['#f06292', '#ba68c8', '#7986cb'], cosas: [FORMAS.puzle, FORMAS.flecha, FORMAS.circulo, FORMAS.triangulo, FORMAS.puzle] },
   calculo: { degradado: ['#fff4e1', '#ffe2b8'], tinta: ['#ffb74d', '#ff8a65', '#66bb6a'], cosas: ['+', '−', '3', '=', '5'].map(texto) },
   'nociones-espaciales': { degradado: ['#f1f4ff', '#dde6ff'], tinta: ['#7986cb', '#64b5f6', '#ffb74d'], cosas: [FORMAS.flecha, FORMAS.cuadrado, FORMAS.circulo, FORMAS.flecha] },
+  'cuerpo-humano': { degradado: ['#fff0f0', '#ffdcdc'], tinta: ['#e57373', '#ef9a9a', '#ffb74d'], cosas: [FORMAS.corazon, FORMAS.circulo, FORMAS.estrella, FORMAS.corazon] },
+  'cuerpo-emociones': { degradado: ['#fff0f6', '#fcdcea'], tinta: ['#f06292', '#ffb74d', '#7986cb'], cosas: [FORMAS.corazon, FORMAS.estrella, FORMAS.flor, FORMAS.circulo] },
   repaso: { degradado: ['#fff6df', '#ffe4f1'], tinta: ['#ffb300', '#f06292', '#7e8bff'], cosas: [FORMAS.estrella, FORMAS.corazon, FORMAS.circulo] },
   fin: { degradado: ['#fff8e1', '#ffe9b0'], tinta: ['#ffc928', '#ff8fb3', '#7e8bff'], cosas: [FORMAS.estrella, FORMAS.corazon, FORMAS.circulo, FORMAS.estrella] },
   reino: { degradado: ['#fdeefa', '#f1dcff'], tinta: ['#ec7fc9', '#b388ff', '#ffc928'], cosas: [FORMAS.estrella, FORMAS.corazon, FORMAS.nube, FORMAS.flor] },

@@ -985,4 +985,29 @@ await prueba('lista de grabaciones compacta: se lee igual que la original (tambi
   assert.deepEqual(leerLista(''), []);
 });
 
+await prueba('cuerpo humano y emociones: figuras con piezas únicas, caras completas y lecciones válidas', async () => {
+  const { FIGURAS, IDS_FIGURAS, EMOCIONES_CARA, SLOTS_CARA, TROZOS_CARA } = await import('../ui/cuerpo.js');
+  const { escenasLeccion, erroresLecciones, leccionesDe } = await import('../core/lecciones.js');
+  const { readFile } = await import('node:fs/promises');
+  const ch = JSON.parse(await readFile(new URL('../content/infantil-4/cuerpo-humano.json', import.meta.url)));
+  const ce = JSON.parse(await readFile(new URL('../content/infantil-4/cuerpo-emociones.json', import.meta.url)));
+  assert.deepEqual([...IDS_FIGURAS].sort(), ['huesos', 'musculos', 'organos']);
+  for (const it of ch.items) {
+    assert.ok(FIGURAS[it.figura]?.piezas[it.pieza], `${it.id}: su pieza existe en la figura ${it.figura}`);
+    assert.ok(it.ejemplos?.[0]?.emoji && it.ejemplos[0].palabra, `${it.id}: tiene para qué sirve`);
+  }
+  assert.equal(new Set(ch.items.map((i) => i.id)).size, ch.items.length, 'ids únicos');
+  for (const f of IDS_FIGURAS) assert.ok(ch.items.filter((i) => i.figura === f).length >= 3, `${f}: al menos 3 piezas para jugar`);
+  for (const it of ce.items.filter((i) => i.cara)) {
+    assert.ok(EMOCIONES_CARA[it.cara], `${it.id}: tiene su cara`);
+    for (const slot of SLOTS_CARA) assert.ok(TROZOS_CARA[slot][EMOCIONES_CARA[it.cara][slot]] || EMOCIONES_CARA[it.cara][slot], `${it.id}: trozo ${slot}`);
+  }
+  assert.deepEqual(erroresLecciones(ch), [], 'lecciones del cuerpo válidas');
+  assert.deepEqual(erroresLecciones(ce), [], 'lecciones de emociones válidas');
+  const l = leccionesDe(ch).find((x) => x.tipo === 'pieza');
+  const esc = escenasLeccion(l, ch);
+  assert.equal(esc[0].modo, 'mira');
+  assert.ok(esc.length >= 3 && esc.slice(1).every((e) => e.modo === 'tu'), 'una para mirar y varias para tocar');
+});
+
 console.log(`\n${ok} pruebas correctas.`);

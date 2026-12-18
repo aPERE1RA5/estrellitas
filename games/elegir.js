@@ -31,7 +31,7 @@ import { rellenar, leerRuta } from '../core/frases.js';
 import { urlImagen, claveItem, claveEjemplo, favoritos } from '../core/imagenes.js';
 import { NUMEROS } from '../core/numeros.js';
 
-const TIPO_DE_CAMPO = { palabra: 'texto', texto: 'texto', emoji: 'emoji', color: 'color', forma: 'forma', cantidad: 'cantidad' };
+const TIPO_DE_CAMPO = { palabra: 'texto', texto: 'texto', emoji: 'emoji', color: 'color', forma: 'forma', cantidad: 'cantidad', pieza: 'pieza', cara: 'cara' };
 
 /**
  * Convierte una ruta del JSON ("texto", "ejemplo.emoji"…) en un visual.
@@ -125,7 +125,7 @@ async function pregunta(ctx, item) {
   // 1. Elegir un modo válido para el ítem (y que tenga al menos un distractor).
   const candidatos = config.modos
     .filter((m) => modoValido(m, item))
-    .map((m) => ({ m, otros: asignatura.items.filter((o) => o.id !== item.id && modoValido(m, o)) }))
+    .map((m) => ({ m, otros: asignatura.items.filter((o) => o.id !== item.id && modoValido(m, o) && (!m.mismo || o[m.mismo] === item[m.mismo])) }))
     .filter((x) => x.otros.length);
   if (!candidatos.length) return { item: item.id, acierto: true, intentos: 0, confusiones: [], omitido: true };
   const { m: modo, otros } = azar(candidatos);

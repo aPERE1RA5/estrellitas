@@ -128,3 +128,9 @@
 /* Lección «lugar» (nociones espaciales): la escena del animal y la caja */
 .escena-aprende .mini-escena { width: clamp(220px, 46vmin, 380px); height: clamp(220px, 46vmin, 380px); display: block; }
 .objeto-aprende .mini-escena { width: clamp(150px, 26vmin, 230px); height: clamp(150px, 26vmin, 230px); display: block; }
+
+/* Lecciones del cuerpo humano y de las caritas (sus dibujos están en cuerpo.css) */
+.cuerpo-aprende svg { height: clamp(280px, 56vmin, 480px); width: auto; display: block; }
+.cara-aprende svg { width: clamp(220px, 46vmin, 380px); height: auto; display: block; }
+.objeto-aprende .mini-cuerpo { height: clamp(150px, 26vmin, 230px); width: auto; }
+.objeto-aprende .cara-svg { width: clamp(120px, 22vmin, 190px); height: auto; }

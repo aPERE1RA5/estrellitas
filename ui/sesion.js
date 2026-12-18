@@ -22,7 +22,8 @@ import { sumarEstrellas, estrellas, alCambiarEstrellas, avatarGuardado } from '.
  */
 export async function ejecutarSesion(raiz, { plan, juegoId, comun, alSalir, presentacion }) {
   // Los juegos y sus estilos se descargan al usarlos (no están en el arranque).
-  await Promise.all([cargarJuegosDe(plan.map((p) => p.asignatura)), cargarEstilos('juegos')]);
+  await Promise.all([cargarJuegosDe(plan.map((p) => p.asignatura)), cargarEstilos('juegos'),
+    plan.some((p) => /^cuerpo-/.test(p.asignatura.id)) ? cargarEstilos('cuerpo') : null]); // los dibujos del cuerpo y las caritas, solo si hacen falta
   const temas = new Set(plan.map((p) => p.asignatura.id));
   const fondo = temas.size === 1 ? [...temas][0] : 'repaso';
   await asegurarFondos([fondo]);

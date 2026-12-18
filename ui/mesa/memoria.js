@@ -9,7 +9,7 @@ import { eleccionMemoria, RECUERDO_MEMORIA, ganadoresPorPuntos, siguienteTurno }
 import { crearMarcador, pantallaJuego, anunciarTurno, pensar } from './comun.js';
 import { confeti } from '../efectos.js';
 
-const DIBUJOS = ['🍓', '🧁', '🍪', '👑', '🎀', '🐰', '🌸', '💎', '🦄', '🐱', '🐶', '⭐', '🍎', '🐥', '🦋', '🌈', '🐼', '🎈'];
+const DIBUJOS = ['🍓', '🧁', '🍪', '👑', '🎀', '🐰', '🌸', '💎', '🦄', '🐱', '🐶', '⭐', '🍎', '🐥', '🦋', '🌈', '🐼', '🎈', '🍰', '🐟', '🐸', '🍌', '🚗', '🌷'];
 const mezclar = (l, azar) => [...l].sort(() => azar() - 0.5);
 
 export default {
@@ -26,11 +26,13 @@ export default {
   max: 4,
   maquina: true,
   opciones: [
-    { id: 'cartas', icono: '🖼️', valores: [
-      { valor: 'mezcla', icono: '👪', etiqueta: 'Fotos de la familia, personajes y dibujos' },
-      { valor: 'dibujos', icono: '🍓', etiqueta: 'Solo dibujos de la app' },
+    { id: 'cartas', titulo: 'Cartas', icono: '🖼️', valores: [
+      { valor: 'mezcla', icono: '👪', etiqueta: 'Mezcla', ayuda: 'Fotos de la familia, personajes y dibujos' },
+      { valor: 'fotos', icono: '📷', etiqueta: 'Fotos de la familia', ayuda: 'Solo las fotos de la familia (si faltan, se completan con dibujos)' },
+      { valor: 'personajes', icono: '👸', etiqueta: 'Personajes', ayuda: 'Solo los personajes que habéis subido (si faltan, se completan con dibujos)' },
+      { valor: 'dibujos', icono: '🍓', etiqueta: 'Dibujos de la app', ayuda: 'Solo dibujos de la app' },
     ] },
-    { id: 'parejas', icono: '🃏', valores: [
+    { id: 'parejas', titulo: 'Parejas', icono: '🃏', valores: [
       { valor: 8, icono: '8', etiqueta: '8 parejas' },
       { valor: 10, icono: '10', etiqueta: '10 parejas' },
       { valor: 12, icono: '12', etiqueta: '12 parejas' },
@@ -40,7 +42,10 @@ export default {
 
   async jugar(raiz, { jugadores, nivel, opciones, comun, volver, terminar, azar = Math.random }) {
     const n = Number(opciones.parejas) || 15;
-    const fotos = opciones.cartas === 'dibujos' ? [] : mezclar([...fotosFamilia(), ...favoritos()], azar).slice(0, Math.ceil(n / 2));
+    const modo = opciones.cartas || 'mezcla';
+    const pool = modo === 'dibujos' ? [] : modo === 'fotos' ? fotosFamilia() : modo === 'personajes' ? favoritos() : [...fotosFamilia(), ...favoritos()];
+    // Con una sola clase de imágenes se usan todas las que haya; con la mezcla, como mucho la mitad de las cartas.
+    const fotos = mezclar(pool, azar).slice(0, modo === 'mezcla' ? Math.ceil(n / 2) : n);
     const visuales = [
       ...fotos.map((url) => ({ tipo: 'imagen', valor: url })),
       ...mezclar(DIBUJOS, azar).slice(0, n - fotos.length).map((e) => ({ tipo: 'emoji', valor: e })),

@@ -7,19 +7,73 @@ import { sonar } from '../../core/sonidos.js';
 import { rellenar } from '../../core/frases.js';
 import { NUMEROS } from '../../core/numeros.js';
 import { svgEmoji } from '../ilustraciones.js';
-import { mejorLaberinto, vecinosAbiertos, caminoEntre, clavePaso } from '../../games/laberinto.js';
-import { alcanzables, salidasLaberinto, centroLaberinto, jugadaCarrera, siguienteTurno } from '../../core/mesa.js';
+import { generarLaberinto, vecinosAbiertos, caminoEntre, clavePaso } from '../../games/laberinto.js';
+import { alcanzables, centroLaberinto, jugadaCarrera, siguienteTurno } from '../../core/mesa.js';
 import { crearMarcador, pantallaJuego, anunciarTurno, pensar, crearDado, dibujoFicha } from './comun.js';
 import { confeti } from '../efectos.js';
 
-const TAMANOS = { pequeno: [7, 5], mediano: [9, 7], grande: [11, 9] };
+// Tamaños impares (el tesoro queda en el centro) y largos: de 9×7 a 13×11.
+const TAMANOS = { pequeno: [9, 7], mediano: [11, 9], grande: [13, 11] };
+const CANDIDATOS = 160;
 const C = 10;
+
+/**
+ * Laberinto justo: todos salen a la MISMA distancia (en pasos por los pasillos) del tesoro y cada uno por un pasillo distinto
+ * del centro si se puede. De varios laberintos generados se queda con el de salidas más lejanas y repartidas.
+ * Devuelve { ...laberinto, salidas, distancia }.
+ */
+export function laberintoJusto(cols, filas, jugadores, azar = Math.random, candidatos = 40) {
+  const tesoro = centroLaberinto(cols, filas);
+  const n = Math.max(jugadores, 1);
+  const objetivo = Math.round(cols * filas * 0.45); // largo del camino de cada uno: ni corto ni eterno (unos 15-20 turnos)
+  let mejor = null;
+  for (let k = 0; k < candidatos; k++) {
+    const lab = generarLaberinto(cols, filas, azar, 0);
+    // Anchura desde el tesoro: distancia de cada casilla y por qué pasillo del centro se llega a ella.
+    const dist = new Map([[tesoro, 0]]);
+    const rama = new Map([[tesoro, -1]]);
+    const cola = [tesoro];
+    for (let i = 0; i < cola.length; i++) {
+      for (const v of vecinosAbiertos(lab, cola[i])) {
+        if (dist.has(v)) continue;
+        dist.set(v, dist.get(cola[i]) + 1);
+        rama.set(v, cola[i] === tesoro ? v : rama.get(cola[i]));
+        cola.push(v);
+      }
+    }
+    const porDistancia = new Map();
+    for (const [c, d] of dist) if (d > 0) porDistancia.set(d, [...(porDistancia.get(d) || []), c]);
+    for (const [d, celdas] of porDistancia) {
+      if (celdas.length < n) continue;
+      const ramas = new Set(celdas.map((c) => rama.get(c))).size;
+      const puntos = Math.min(ramas, n) * 12 - Math.abs(d - objetivo);
+      if (mejor && puntos <= mejor.puntos) continue;
+      // Una casilla por pasillo del centro, y las que falten, lo más lejos posible de las ya elegidas.
+      const manhattan = (x, y) => Math.abs((x % cols) - (y % cols)) + Math.abs(Math.floor(x / cols) - Math.floor(y / cols));
+      const salidas = [];
+      const libres = [...celdas];
+      while (salidas.length < n) {
+        const usadas = new Set(salidas.map((c) => rama.get(c)));
+        const sinUsar = libres.filter((c) => !usadas.has(rama.get(c)));
+        const grupo = sinUsar.length ? sinUsar : libres;
+        const lejos = (c) => (salidas.length ? Math.min(...salidas.map((o) => manhattan(c, o))) : 0);
+        const elegida = grupo.reduce((m, c) => (lejos(c) > lejos(m) ? c : m));
+        salidas.push(elegida);
+        libres.splice(libres.indexOf(elegida), 1);
+      }
+      mejor = { ...lab, salidas, distancia: d, puntos };
+    }
+  }
+  return mejor;
+}
+
 const decirCorto = (t, ms = 600) => Promise.race([decir(t), esperar(ms)]);
 
 export default {
   id: 'carrera',
   reglas: [
-    "Todos salen del mismo lado del laberinto y quieren llegar al centro.",
+    "Cada uno sale de su casilla de color y todos quieren llegar al tesoro del centro.",
+    "Todos salen a la misma distancia del tesoro: nadie tiene ventaja.",
     "En tu turno tira el dado: ese número son los pasos que puedes dar.",
     "Toca una casilla que brille para mover tu ficha por los pasillos (sin atravesar paredes).",
     "Gana quien llega primero a la meta.",
@@ -39,9 +93,9 @@ export default {
 
   async jugar(raiz, { jugadores, nivel, opciones, comun, volver, terminar, azar = Math.random }) {
     const [cols, filas] = TAMANOS[opciones.tamano] || TAMANOS.mediano;
-    const lab = mejorLaberinto(cols, filas, azar, 4);
+    const lab = laberintoJusto(cols, filas, jugadores.length, azar);
     const tesoro = centroLaberinto(cols, filas);
-    const salidas = salidasLaberinto(cols, filas);
+    const salidas = lab.salidas;
     const vecinos = (c) => vecinosAbiertos(lab, c);
     const marcador = crearMarcador(jugadores);
     const dado = crearDado();

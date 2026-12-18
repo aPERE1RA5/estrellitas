@@ -29,7 +29,13 @@ export const FICHAS_APP = [
 ];
 
 /** Colores de cada jugador (bordes, fichas de tres en raya y cuatro en línea…). */
-export const COLORES_JUGADOR = ['#ff7eb6', '#42a5f5', '#66bb6a', '#ffa726'];
+export const COLORES_JUGADOR = ['#ff7eb6', '#42a5f5', '#66bb6a', '#ffa726', '#ab47bc', '#26c6da'];
+
+/** Título (texto para los mayores) de cada grupo de opciones al elegir jugadores. */
+const TITULOS_OPCION = {
+  modo: 'Cómo se juega', secreto: 'Personaje secreto', preguntas: 'Preguntas', bolas: 'Bolas', carton: 'Cartón', tamano: 'Tamaño del laberinto',
+  caras: 'Fichas', cartas: 'Cartas', parejas: 'Parejas', piezas: 'Piezas',
+};
 
 /** Todas las fichas que se pueden elegir. */
 export function fichasDisponibles(avatar) {
@@ -118,10 +124,10 @@ export async function elegirJugadores(raiz, { juego, avatar, comun, volver, empe
   }
 
   function pintar() {
-    lista.replaceChildren(...jugadores.map((j, i) => {
+    lista.replaceChildren(...[...jugadores.map((j, i) => {
       const tarjeta = el('div.jugador-tarjeta', { style: { '--color': COLORES_JUGADOR[i] } },
         boton(dibujoFicha(j.ficha), () => elegirFicha(i), { clase: 'ficha-grande', etiqueta: `Ficha del jugador ${i + 1}` }),
-        usaMaquina ? boton(j.maquina ? '🤖' : '👤', () => {
+        usaMaquina ? boton([el('span.icono-opcion', j.maquina ? '🤖' : '👤'), el('span.texto-opcion', j.maquina ? 'Tablet' : 'Persona')], () => {
           sonar('toque');
           j.maquina = !j.maquina;
           pintar();
@@ -133,20 +139,22 @@ export async function elegirJugadores(raiz, { juego, avatar, comun, volver, empe
       sonar('toque');
       jugadores.push({ ficha: fichas.find((f) => !jugadores.some((j) => j.ficha === f)) || fichas[0], maquina: false });
       pintar();
-    }, { clase: 'anadir-jugador', etiqueta: 'Añadir jugador' }) : null);
+    }, { clase: 'anadir-jugador', etiqueta: 'Añadir jugador' }) : null].filter(Boolean));
     const hayMaquina = jugadores.some((j) => j.maquina);
     zonaNivel.replaceChildren(...(hayMaquina ? [
-      el('span.mesa-etiqueta', '🤖'),
-      ...[['facil', '🐣', 'La tablet juega fácil'], ['lista', '🦉', 'La tablet juega muy bien']].map(([v, icono, et]) => {
-        const b = boton(icono, () => { nivel = v; sonar('toque'); pintar(); }, { clase: `opcion-mesa${nivel === v ? ' elegido' : ''}`, etiqueta: et });
+      el('span.mesa-etiqueta', el('span.icono-etiqueta', '🤖'), el('small', 'La tablet juega')),
+      ...[['facil', '🐣', 'Fácil'], ['lista', '🦉', 'Muy bien']].map(([v, icono, et]) => {
+        const b = boton([el('span.icono-opcion', icono), el('span.texto-opcion', et)], () => { nivel = v; sonar('toque'); decir(v === 'facil' ? 'La tablet juega fácil.' : 'La tablet juega muy bien.'); pintar(); },
+          { clase: `opcion-mesa${nivel === v ? ' elegido' : ''}`, etiqueta: v === 'facil' ? 'La tablet juega fácil' : 'La tablet juega muy bien' });
         b.dataset.nivel = v;
         return b;
       })] : []));
     zonaOpciones.replaceChildren(...(juego.opciones || []).map((o) => el('div.mesa-opcion',
-      el('span.mesa-etiqueta', o.icono || ''),
+      el('span.mesa-etiqueta', el('span.icono-etiqueta', o.icono || ''), el('small', o.titulo || TITULOS_OPCION[o.id] || '')),
       ...o.valores.map((v) => {
-        const b = boton(v.svg ? el('span.icono-svg', { html: v.svg }) : String(v.icono), () => { opciones[o.id] = v.valor; sonar('toque'); pintar(); },
-          { clase: `opcion-mesa${opciones[o.id] === v.valor ? ' elegido' : ''}`, etiqueta: v.etiqueta });
+        const b = boton([v.svg ? el('span.icono-svg', { html: v.svg }) : el('span.icono-opcion', String(v.icono)), el('span.texto-opcion', v.etiqueta)],
+          () => { opciones[o.id] = v.valor; sonar('toque'); decir(v.ayuda || v.etiqueta); pintar(); },
+          { clase: `opcion-mesa${opciones[o.id] === v.valor ? ' elegido' : ''}`, etiqueta: v.ayuda || v.etiqueta });
         b.dataset.opcion = `${o.id}=${v.valor}`;
         return b;
       }))));

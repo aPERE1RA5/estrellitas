@@ -31,10 +31,11 @@ export const ESCALERAS = {
   },
 };
 
-/** La oca: 63 casillas (9 por fila, en zigzag como el camino de la oca). Se gana al llegar al jardín (no hace falta el número exacto). */
+/** La oca: 63 casillas (9 por fila, en zigzag como el camino de la oca). Para ganar hay que llegar al jardín con el número exacto: si te pasas, rebotas y vuelves atrás lo que te sobra (y si caes en una casilla mala, te toca). */
 const OCAS = [5, 9, 14, 18, 23, 27, 32, 36, 41, 45, 50, 54, 59];
 export const OCA = {
   casillas: 63,
+  exacta: true,
   cols: 9,
   especiales: {
     ...Object.fromEntries(OCAS.map((n, i) => [n, salto('oca', OCAS[i + 1] ?? 63, true)])),
@@ -53,18 +54,28 @@ export function posCasilla(n, cols = ESCALERAS.cols) {
 
 /**
  * Mover una ficha desde `pos` (0 = fuera, en la salida) tantas casillas como el dado. No hace falta sacar el número
- * exacto para llegar: si se pasa, llega a la meta. Devuelve { camino: casillas que pisa, efecto: la casilla especial en
+ * exacto para llegar (si el tablero no es `exacta`): si se pasa, llega a la meta; si es `exacta`, rebota. Devuelve { camino: casillas que pisa, efecto: la casilla especial en
  * la que cae (o null), salto: a dónde la lleva (o null), final, gana, otra: tira otra vez, pierde: turnos que descansa }.
  * El efecto se aplica una sola vez (donde se llega no se vuelve a aplicar nada).
  */
 export function moverTablero(pos, dado, tablero = ESCALERAS) {
-  const llegada = Math.min(pos + dado, tablero.casillas);
   const camino = [];
-  for (let c = pos + 1; c <= llegada; c++) camino.push(c);
+  let llegada = Math.min(pos + dado, tablero.casillas);
+  let rebota = false;
+  if (tablero.exacta && pos + dado > tablero.casillas) {
+    // Con el número exacto: se llega a la meta y lo que sobra se vuelve atrás (rebote).
+    rebota = true;
+    for (let c = pos + 1; c <= tablero.casillas; c++) camino.push(c);
+    const sobra = pos + dado - tablero.casillas;
+    for (let k = 1; k <= sobra; k++) camino.push(tablero.casillas - k);
+    llegada = tablero.casillas - sobra;
+  } else {
+    for (let c = pos + 1; c <= llegada; c++) camino.push(c);
+  }
   const efecto = llegada < tablero.casillas ? tablero.especiales[llegada] ?? null : null;
   const salto = efecto?.a ?? null;
   const final = Math.min(salto ?? llegada, tablero.casillas);
-  return { camino, efecto, salto, final, gana: final >= tablero.casillas, otra: !!efecto?.otra, pierde: efecto?.turnos ?? 0 };
+  return { camino, efecto, salto, final, rebota, gana: final >= tablero.casillas, otra: !!efecto?.otra, pierde: efecto?.turnos ?? 0 };
 }
 export const moverEscaleras = moverTablero;
 

@@ -13,7 +13,8 @@ import clasificar, { trocear } from '../games/clasificar.js';
 import palabras from '../games/palabras.js';
 import globos from '../games/globos.js';
 import { remuestrear, longitud, seguir, puntoCercano } from '../core/geometria.js';
-import { ABECEDARIO, nombreDeLetra } from '../core/numeros.js';
+import { ABECEDARIO, nombreDeLetra, nombreNumero } from '../core/numeros.js';
+import { laberintoJusto } from '../ui/mesa/carrera.js';
 import { claveEmoji, emojisDe } from '../core/emoji.js';
 import memoria, { cartasImagenes, cartasDe, PAREJAS_POR_NIVEL } from '../games/memoria.js';
 import { calcularPremios, elegirPegatinas, elegirPersonaje, personajesGanados, TODAS, PAGINAS, MAX_POR_SESION } from '../core/coleccion.js';
@@ -680,7 +681,7 @@ await prueba('juegos en familia: escaleras y toboganes y la oca', () => {
   for (const t of ['escalera', 'tobogan', 'otra', 'avanza', 'retrocede', 'pierde']) assert.ok(tipos.has(t), `falta ${t}`);
   assert.deepEqual(mesa.posCasilla(1), { fila: 0, col: 0 });
   assert.deepEqual(mesa.posCasilla(9, 8), { fila: 1, col: 7 }, 'la segunda fila va de derecha a izquierda');
-  assert.deepEqual(mesa.moverEscaleras(0, 4), { camino: [1, 2, 3, 4], efecto: null, salto: null, final: 4, gana: false, otra: false, pierde: 0 });
+  assert.deepEqual(mesa.moverEscaleras(0, 4), { camino: [1, 2, 3, 4], efecto: null, salto: null, final: 4, rebota: false, gana: false, otra: false, pierde: 0 });
   assert.equal(mesa.moverEscaleras(0, 3).final, 15, 'la escalera del 3 sube al 15');
   assert.equal(mesa.moverEscaleras(18, 3).final, 7, 'el tobogán del 21 baja al 7');
   const regalo = mesa.moverEscaleras(8, 4);
@@ -701,7 +702,15 @@ await prueba('juegos en familia: escaleras y toboganes y la oca', () => {
   assert.equal(mesa.moverTablero(40, 2, o).final, 30, 'el laberinto vuelve atrás');
   assert.ok(mesa.moverTablero(55, 3, o).final === 40, 'el dragón travieso vuelve atrás');
   assert.ok(mesa.moverTablero(56, 3, o).gana, 'la última oca (59) lleva al jardín: gana');
-  assert.ok(mesa.moverTablero(60, 6, o).gana, 'tampoco hace falta el número exacto en la oca');
+  // En la oca hay que sacar el número exacto: si te pasas, rebotas y vuelves atrás (y te afecta la casilla en la que caes).
+  assert.ok(mesa.moverTablero(61, 2, o).gana, 'el número exacto gana');
+  const rebote = mesa.moverTablero(60, 6, o);
+  assert.ok(rebote.rebota && !rebote.gana && rebote.final === 60, 'si te pasas, rebotas: 60 + 6 = 66 → vuelves a la 60');
+  assert.deepEqual(rebote.camino, [61, 62, 63, 62, 61, 60], 'llega a la meta y vuelve atrás lo que sobra');
+  const malo = mesa.moverTablero(62, 6, o);
+  assert.ok(malo.rebota && malo.efecto?.tipo === 'dragon' && malo.final === 40, 'si al rebotar caes en el dragón, te lleva atrás');
+  assert.ok(mesa.moverTablero(61, 6, o).gana, 'rebotar a la última oca (59) lleva al jardín: gana');
+  assert.ok(mesa.moverEscaleras(44, 6).gana && !mesa.moverEscaleras(44, 6).rebota, 'en escaleras no hace falta el número exacto');
 });
 
 await prueba('juegos en familia: tres en raya y cuatro en línea (la tablet lista gana y tapa; la fácil a veces no)', () => {
@@ -753,6 +762,25 @@ await prueba('juegos en familia: dominó', () => {
   assert.equal(mesa.jugadaDomino([[0, 0], [4, 4]], cadena), null);
   assert.ok(mesa.dominoCerrado([[[0, 0]], [[4, 4]]], cadena, []));
   assert.deepEqual(mesa.ganadoresPorMenos([2, 1, 1]), [1, 2]);
+});
+
+await prueba('juegos en familia: nombres de números hasta cien, cartones de 12 y laberinto con salidas a la misma distancia', () => {
+  assert.deepEqual([1, 20, 21, 29, 30, 31, 45, 50, 99, 100].map(nombreNumero),
+    ['uno', 'veinte', 'veintiuno', 'veintinueve', 'treinta', 'treinta y uno', 'cuarenta y cinco', 'cincuenta', 'noventa y nueve', 'cien']);
+  const valores = Array.from({ length: 50 }, (_, i) => i + 1);
+  const cartones = mesa.cartonesBingo(6, valores, 12);
+  assert.equal(cartones.length, 6);
+  assert.ok(cartones.every((c) => c.length === 12 && new Set(c).size === 12), 'cartones de 12 casillas distintas');
+  for (const [cols, filas] of [[9, 7], [11, 9], [13, 11]]) {
+    for (const jugadores of [1, 2, 3, 4]) {
+      const lab = laberintoJusto(cols, filas, jugadores);
+      const tesoro = mesa.centroLaberinto(cols, filas);
+      assert.equal(lab.salidas.length, jugadores);
+      assert.equal(new Set(lab.salidas).size, jugadores, 'cada uno sale de una casilla distinta');
+      const pasos = lab.salidas.map((s) => caminoEntre(lab, s, tesoro).length - 1);
+      assert.ok(pasos.every((n) => n === pasos[0] && n >= 10), `${cols}×${filas} con ${jugadores}: todos a la misma distancia (${pasos})`);
+    }
+  }
 });
 
 await prueba('juegos en familia: bingo, adivina quién, carrera y puzle', () => {

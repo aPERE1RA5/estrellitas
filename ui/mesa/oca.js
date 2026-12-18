@@ -21,7 +21,7 @@ export default {
     "Si caes en una oca 🪿, saltas a la siguiente oca y tiras otra vez: «de oca a oca y tiro porque me toca».",
     "Los puentes 🌉 y los dados 🎲 también te llevan lejos y te dejan tirar otra vez.",
     "La posada 🛏️, el pozo 🕳️ y la cárcel 🔒 te hacen descansar. El laberinto 🌀 y el dragón 🐉 te llevan atrás.",
-    "Gana quien llega primero al jardín 🌳.",
+    "Gana quien llega primero al jardín 🌳, pero con el número exacto: si te pasas, rebotas y vuelves atrás lo que te sobra, y si caes en una casilla mala, te toca.",
   ],
   nombre: 'La oca',
   icono: '🪿',

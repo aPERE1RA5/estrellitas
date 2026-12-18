@@ -4,7 +4,7 @@ import { registroNuevo, actualizar, dominado, elegir } from '../core/repaso.js';
 import { idAudio, rellenar, comprimirLista, leerLista } from '../core/frases.js';
 import { modoValido, visualDe } from '../games/elegir.js';
 import { huecos, claveEjemplo, urlImagen, normalizar, dibujosDelContenido, dibujoPorNombre, claveDibujo } from '../core/imagenes.js';
-import { siguienteNivel, esVictoria, aplicarSesion, migrar, opcionesDeNivel, completada, VICTORIAS_PARA_SUBIR } from '../core/dificultad.js';
+import { siguienteNivel, esVictoria, aplicarSesion, migrar, opcionesDeNivel, completada, VICTORIAS_PARA_SUBIR, registroDeJuego, resumenDeJuegos, claveNivel } from '../core/dificultad.js';
 import contar, { fraseContar } from '../games/contar.js';
 import trazar from '../games/trazar.js';
 import laberinto, { generarLaberinto, azarConSemilla, caminoEntre, vecinosAbiertos, mejorLaberinto, decisiones } from '../games/laberinto.js';
@@ -13,7 +13,8 @@ import clasificar, { trocear } from '../games/clasificar.js';
 import palabras from '../games/palabras.js';
 import globos from '../games/globos.js';
 import { remuestrear, longitud, seguir, puntoCercano } from '../core/geometria.js';
-import { ABECEDARIO, nombreDeLetra } from '../core/numeros.js';
+import { ABECEDARIO, nombreDeLetra, nombreNumero } from '../core/numeros.js';
+import { laberintoJusto } from '../ui/mesa/carrera.js';
 import { claveEmoji, emojisDe } from '../core/emoji.js';
 import memoria, { cartasImagenes, cartasDe, PAREJAS_POR_NIVEL } from '../games/memoria.js';
 import { calcularPremios, elegirPegatinas, elegirPersonaje, personajesGanados, TODAS, PAGINAS, MAX_POR_SESION } from '../core/coleccion.js';
@@ -680,7 +681,7 @@ await prueba('juegos en familia: escaleras y toboganes y la oca', () => {
   for (const t of ['escalera', 'tobogan', 'otra', 'avanza', 'retrocede', 'pierde']) assert.ok(tipos.has(t), `falta ${t}`);
   assert.deepEqual(mesa.posCasilla(1), { fila: 0, col: 0 });
   assert.deepEqual(mesa.posCasilla(9, 8), { fila: 1, col: 7 }, 'la segunda fila va de derecha a izquierda');
-  assert.deepEqual(mesa.moverEscaleras(0, 4), { camino: [1, 2, 3, 4], efecto: null, salto: null, final: 4, gana: false, otra: false, pierde: 0 });
+  assert.deepEqual(mesa.moverEscaleras(0, 4), { camino: [1, 2, 3, 4], efecto: null, salto: null, final: 4, rebota: false, gana: false, otra: false, pierde: 0 });
   assert.equal(mesa.moverEscaleras(0, 3).final, 15, 'la escalera del 3 sube al 15');
   assert.equal(mesa.moverEscaleras(18, 3).final, 7, 'el tobogán del 21 baja al 7');
   const regalo = mesa.moverEscaleras(8, 4);
@@ -701,7 +702,15 @@ await prueba('juegos en familia: escaleras y toboganes y la oca', () => {
   assert.equal(mesa.moverTablero(40, 2, o).final, 30, 'el laberinto vuelve atrás');
   assert.ok(mesa.moverTablero(55, 3, o).final === 40, 'el dragón travieso vuelve atrás');
   assert.ok(mesa.moverTablero(56, 3, o).gana, 'la última oca (59) lleva al jardín: gana');
-  assert.ok(mesa.moverTablero(60, 6, o).gana, 'tampoco hace falta el número exacto en la oca');
+  // En la oca hay que sacar el número exacto: si te pasas, rebotas y vuelves atrás (y te afecta la casilla en la que caes).
+  assert.ok(mesa.moverTablero(61, 2, o).gana, 'el número exacto gana');
+  const rebote = mesa.moverTablero(60, 6, o);
+  assert.ok(rebote.rebota && !rebote.gana && rebote.final === 60, 'si te pasas, rebotas: 60 + 6 = 66 → vuelves a la 60');
+  assert.deepEqual(rebote.camino, [61, 62, 63, 62, 61, 60], 'llega a la meta y vuelve atrás lo que sobra');
+  const malo = mesa.moverTablero(62, 6, o);
+  assert.ok(malo.rebota && malo.efecto?.tipo === 'dragon' && malo.final === 40, 'si al rebotar caes en el dragón, te lleva atrás');
+  assert.ok(mesa.moverTablero(61, 6, o).gana, 'rebotar a la última oca (59) lleva al jardín: gana');
+  assert.ok(mesa.moverEscaleras(44, 6).gana && !mesa.moverEscaleras(44, 6).rebota, 'en escaleras no hace falta el número exacto');
 });
 
 await prueba('juegos en familia: tres en raya y cuatro en línea (la tablet lista gana y tapa; la fácil a veces no)', () => {
@@ -753,6 +762,54 @@ await prueba('juegos en familia: dominó', () => {
   assert.equal(mesa.jugadaDomino([[0, 0], [4, 4]], cadena), null);
   assert.ok(mesa.dominoCerrado([[[0, 0]], [[4, 4]]], cadena, []));
   assert.deepEqual(mesa.ganadoresPorMenos([2, 1, 1]), [1, 2]);
+});
+
+await prueba('niveles por juego: cada juego sube o repite por su cuenta y la asignatura se resume con el mejor', () => {
+  assert.equal(claveNivel('vocales', 'memoria'), 'vocales/memoria');
+  assert.equal(claveNivel('vocales'), 'vocales');
+  const base = { elegido: 2, desbloqueado: 2, ganadas: { 1: 2 } };
+  // Un juego que nunca se ha jugado parte del nivel que ya tenía la asignatura, sin victorias.
+  assert.deepEqual(registroDeJuego(undefined, base), { elegido: 2, desbloqueado: 2, ganadas: {} });
+  // Un juego se le da bien: gana dos veces en su nivel y sube; otro le cuesta: pierde y se queda donde estaba.
+  let bien = registroDeJuego(undefined, base);
+  const ganar = [{ acierto: true }, { acierto: true }, { acierto: true }, { acierto: true }];
+  const perder = [{ acierto: false }, { acierto: false }, { acierto: true }, { acierto: false }];
+  for (let k = 0; k < VICTORIAS_PARA_SUBIR; k++) bien = aplicarSesion(bien, ganar, bien.elegido, 4).reg;
+  let cuesta = registroDeJuego(undefined, base);
+  for (let k = 0; k < 4; k++) cuesta = aplicarSesion(cuesta, perder, cuesta.elegido, 4).reg;
+  assert.equal(bien.desbloqueado, 3, 'el que se le da bien abre el nivel 3');
+  assert.equal(cuesta.desbloqueado, 2, 'el que le cuesta se repite en el mismo nivel');
+  assert.equal(cuesta.elegido, 2);
+  // La asignatura se resume con lo mejor de sus juegos (para abrir asignaturas, trofeos y Familia).
+  const resumen = resumenDeJuegos(base, [bien, cuesta], 3);
+  assert.equal(resumen.desbloqueado, 3);
+  assert.equal(resumen.ganadas[1], 0, 'cada juego cuenta sus propias victorias: lo ganado antes de separarlos no vale');
+  assert.equal(completada(resumen), false);
+  let tercero = { ...bien, elegido: 3 };
+  for (let k = 0; k < VICTORIAS_PARA_SUBIR; k++) tercero = aplicarSesion(tercero, ganar, 3, 3).reg;
+  assert.equal(completada(resumenDeJuegos(base, [tercero, cuesta], 3)), false, 'con un solo juego ganado en todos sus niveles, aún no');
+  let otro = { ...cuesta, elegido: 3, desbloqueado: 3 };
+  for (let k = 0; k < VICTORIAS_PARA_SUBIR; k++) otro = aplicarSesion(otro, ganar, 3, 3).reg;
+  assert.equal(completada(resumenDeJuegos(base, [tercero, otro], 3)), true, 'cuando TODOS los juegos han ganado todos sus niveles, la asignatura está completada');
+});
+
+await prueba('juegos en familia: nombres de números hasta cien, cartones de 12 y laberinto con salidas a la misma distancia', () => {
+  assert.deepEqual([1, 20, 21, 29, 30, 31, 45, 50, 99, 100].map(nombreNumero),
+    ['uno', 'veinte', 'veintiuno', 'veintinueve', 'treinta', 'treinta y uno', 'cuarenta y cinco', 'cincuenta', 'noventa y nueve', 'cien']);
+  const valores = Array.from({ length: 50 }, (_, i) => i + 1);
+  const cartones = mesa.cartonesBingo(6, valores, 12);
+  assert.equal(cartones.length, 6);
+  assert.ok(cartones.every((c) => c.length === 12 && new Set(c).size === 12), 'cartones de 12 casillas distintas');
+  for (const [cols, filas] of [[9, 7], [11, 9], [13, 11]]) {
+    for (const jugadores of [1, 2, 3, 4]) {
+      const lab = laberintoJusto(cols, filas, jugadores);
+      const tesoro = mesa.centroLaberinto(cols, filas);
+      assert.equal(lab.salidas.length, jugadores);
+      assert.equal(new Set(lab.salidas).size, jugadores, 'cada uno sale de una casilla distinta');
+      const pasos = lab.salidas.map((s) => caminoEntre(lab, s, tesoro).length - 1);
+      assert.ok(pasos.every((n) => n === pasos[0] && n >= 10), `${cols}×${filas} con ${jugadores}: todos a la misma distancia (${pasos})`);
+    }
+  }
 });
 
 await prueba('juegos en familia: bingo, adivina quién, carrera y puzle', () => {
@@ -926,6 +983,31 @@ await prueba('lista de grabaciones compacta: se lee igual que la original (tambi
   assert.deepEqual(leerLista(texto), ids);
   assert.ok(texto.length < ids.join('\n').length, 'ocupa menos');
   assert.deepEqual(leerLista(''), []);
+});
+
+await prueba('cuerpo humano y emociones: figuras con piezas únicas, caras completas y lecciones válidas', async () => {
+  const { FIGURAS, IDS_FIGURAS, EMOCIONES_CARA, SLOTS_CARA, TROZOS_CARA } = await import('../ui/cuerpo.js');
+  const { escenasLeccion, erroresLecciones, leccionesDe } = await import('../core/lecciones.js');
+  const { readFile } = await import('node:fs/promises');
+  const ch = JSON.parse(await readFile(new URL('../content/infantil-4/cuerpo-humano.json', import.meta.url)));
+  const ce = JSON.parse(await readFile(new URL('../content/infantil-4/cuerpo-emociones.json', import.meta.url)));
+  assert.deepEqual([...IDS_FIGURAS].sort(), ['huesos', 'musculos', 'organos']);
+  for (const it of ch.items) {
+    assert.ok(FIGURAS[it.figura]?.piezas[it.pieza], `${it.id}: su pieza existe en la figura ${it.figura}`);
+    assert.ok(it.ejemplos?.[0]?.emoji && it.ejemplos[0].palabra, `${it.id}: tiene para qué sirve`);
+  }
+  assert.equal(new Set(ch.items.map((i) => i.id)).size, ch.items.length, 'ids únicos');
+  for (const f of IDS_FIGURAS) assert.ok(ch.items.filter((i) => i.figura === f).length >= 3, `${f}: al menos 3 piezas para jugar`);
+  for (const it of ce.items.filter((i) => i.cara)) {
+    assert.ok(EMOCIONES_CARA[it.cara], `${it.id}: tiene su cara`);
+    for (const slot of SLOTS_CARA) assert.ok(TROZOS_CARA[slot][EMOCIONES_CARA[it.cara][slot]] || EMOCIONES_CARA[it.cara][slot], `${it.id}: trozo ${slot}`);
+  }
+  assert.deepEqual(erroresLecciones(ch), [], 'lecciones del cuerpo válidas');
+  assert.deepEqual(erroresLecciones(ce), [], 'lecciones de emociones válidas');
+  const l = leccionesDe(ch).find((x) => x.tipo === 'pieza');
+  const esc = escenasLeccion(l, ch);
+  assert.equal(esc[0].modo, 'mira');
+  assert.ok(esc.length >= 3 && esc.slice(1).every((e) => e.modo === 'tu'), 'una para mirar y varias para tocar');
 });
 
 console.log(`\n${ok} pruebas correctas.`);

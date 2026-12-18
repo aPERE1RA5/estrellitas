@@ -5,7 +5,7 @@ import { el, boton, esperar } from '../dom.js';
 import { decir } from '../../core/audio.js';
 import { sonar } from '../../core/sonidos.js';
 import { crearVisual } from '../visual.js';
-import { NUMEROS } from '../../core/numeros.js';
+import { nombreNumero } from '../../core/numeros.js';
 import { cartonesBingo, siguienteBola, cartonLleno } from '../../core/mesa.js';
 import { crearMarcador, pantallaJuego, dibujoFicha } from './comun.js';
 import { confeti } from '../efectos.js';
@@ -13,14 +13,16 @@ import { confeti } from '../efectos.js';
 const DIBUJOS = [
   ['🍓', 'la fresa'], ['🍎', 'la manzana'], ['🐱', 'el gato'], ['🐶', 'el perro'], ['🐰', 'el conejo'], ['🦄', 'el unicornio'],
   ['👑', 'la corona'], ['🌸', 'la flor'], ['⭐', 'la estrella'], ['🎈', 'el globo'], ['🧁', 'la magdalena'], ['🐟', 'el pez'],
-  ['🦋', 'la mariposa'], ['🌈', 'el arcoíris'], ['🍪', 'la galleta'],
+  ['🦋', 'la mariposa'], ['🌈', 'el arcoíris'], ['🍪', 'la galleta'], ['🍰', 'la tarta'], ['🐸', 'la rana'], ['🍌', 'el plátano'],
+  ['🐼', 'el panda'], ['🌷', 'el tulipán'], ['🚗', 'el coche'], ['🎀', 'el lazo'], ['💎', 'el diamante'], ['🐥', 'el pollito'],
 ];
+const HASTA = { numeros: 20, numeros30: 30, numeros50: 50 };
 const SEGUNDOS_AYUDA = 4;
 
 export default {
   id: 'bingo',
   reglas: [
-    "Cada jugador tiene un cartón con casillas.",
+    "Cada jugador tiene un cartón con casillas (6, 9 o 12, como se elija) y pueden jugar hasta 6.",
     "Por turnos sale una bola del bombo: un número o un dibujo.",
     "Si está en tu cartón, se marca. La tablet marca sola las suyas.",
     "Gana quien llena antes el cartón: ¡bingo!",
@@ -28,25 +30,33 @@ export default {
   nombre: 'Bingo',
   icono: '🎱',
   min: 1,
-  max: 4,
+  max: 6,
   maquina: true,
   opciones: [
     { id: 'bolas', icono: '🎱', valores: [
-      { valor: 'numeros', icono: '🔢', etiqueta: 'Bingo de números del 1 al 20' },
-      { valor: 'dibujos', icono: '🍓', etiqueta: 'Bingo de dibujos' },
+      { valor: 'numeros', icono: '🔢', etiqueta: 'Números del 1 al 20' },
+      { valor: 'numeros30', icono: '🔢', etiqueta: 'Números del 1 al 30' },
+      { valor: 'numeros50', icono: '🔢', etiqueta: 'Números del 1 al 50' },
+      { valor: 'dibujos', icono: '🍓', etiqueta: 'Dibujos' },
+    ] },
+    { id: 'carton', icono: '🧩', valores: [
+      { valor: 6, icono: '6', etiqueta: '6 casillas' },
+      { valor: 9, icono: '9', etiqueta: '9 casillas' },
+      { valor: 12, icono: '12', etiqueta: '12 casillas' },
     ] },
   ],
 
   async jugar(raiz, { jugadores, opciones, comun, volver, terminar, azar = Math.random }) {
     const numeros = opciones.bolas !== 'dibujos';
-    const valores = numeros ? Array.from({ length: 20 }, (_, i) => i + 1) : DIBUJOS.map(([e]) => e);
+    const tam = [6, 9, 12].includes(Number(opciones.carton)) ? Number(opciones.carton) : 6;
+    const valores = numeros ? Array.from({ length: HASTA[opciones.bolas] || 20 }, (_, i) => i + 1) : DIBUJOS.map(([e]) => e);
     const visual = (v) => crearVisual(numeros ? { tipo: 'texto', valor: v } : { tipo: 'emoji', valor: v });
-    const nombre = (v) => (numeros ? NUMEROS[v - 1] : DIBUJOS.find(([e]) => e === v)[1]);
-    const cartones = cartonesBingo(jugadores.length, valores, 6, azar);
+    const nombre = (v) => (numeros ? nombreNumero(v) : DIBUJOS.find(([e]) => e === v)[1]);
+    const cartones = cartonesBingo(jugadores.length, valores, tam, azar);
     const marcadas = jugadores.map(() => []);
     const cantadas = [];
     const marcador = crearMarcador(jugadores);
-    const { zona, vivo } = pantallaJuego(raiz, { clase: 'juego-bingo', marcador, volver });
+    const { zona, vivo } = pantallaJuego(raiz, { clase: `juego-bingo.cartones-${tam}${jugadores.length > 4 ? '.muchos' : ''}`, marcador, volver });
     let terminado = false;
     let ayuda = null;
 
@@ -58,7 +68,7 @@ export default {
       b.style.setProperty('--color', jugadores[j].color);
       return b;
     }));
-    const zonaCartones = el('div.cartones-bingo', { style: { '--n': jugadores.length } }, ...cartones.map((_, j) => {
+    const zonaCartones = el('div.cartones-bingo', { style: { '--n': jugadores.length, '--cols-carton': tam === 12 ? 4 : 3 } }, ...cartones.map((_, j) => {
       const c = el('div.carton-bingo', { style: { '--color': jugadores[j].color } },
         el('div.dueno-carton', dibujoFicha(jugadores[j].ficha), jugadores[j].maquina ? el('span.insignia-maquina', '🤖') : null),
         el('div.casillas-carton', ...celdas[j]));

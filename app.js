@@ -12,7 +12,7 @@ import { vigilarMusica } from './core/musica.js';
 import { mapa, resumenAsignatura } from './core/progreso.js';
 import { dominado } from './core/repaso.js';
 import { premiarSesion } from './core/coleccion.js';
-import { nivelDe, dificultadDe, elegirNivel, completada, todasDificultades, VICTORIAS_PARA_SUBIR } from './core/dificultad.js';
+import { nivelDe, dificultadDe, idsDeJuegos, dificultadesDeJuegos, elegirNivel, completada, todasDificultades, VICTORIAS_PARA_SUBIR } from './core/dificultad.js';
 import { planAsignatura, planRepaso } from './core/planificador.js';
 import { avatarGuardado, saludoHecho, marcarSaludoHecho, proximoPremio } from './core/tienda.js';
 import { dibujarAvatar, tieneImagen } from './ui/yo.js';
@@ -135,7 +135,7 @@ async function datosInicio() {
   // Asignaturas cerradas hasta ganar todos los niveles de las que piden (`requiere`), si la familia no lo ha apagado.
   const requeridas = [...new Set(delCurso.flatMap((a) => a.requiere || []))];
   // En modo prueba no hay asignaturas cerradas: el adulto tiene que poder probar todos los juegos.
-  const difs = ajustes().bloqueos === false || (MODO_PRUEBA && !ajustes().simularBloqueos) ? {} : await todasDificultades(requeridas);
+  const difs = ajustes().bloqueos === false || (MODO_PRUEBA && !ajustes().simularBloqueos) ? {} : await todasDificultades(requeridas.map((id) => jugables.find((x) => x.id === id)).filter(Boolean));
   const bloqueadas = delCurso.map((a) => {
     if ((ajustes().abiertas || []).includes(a.id)) return null;
     const faltan = (a.requiere || []).filter((id) => difs[id] && !completada(difs[id]));
@@ -256,10 +256,11 @@ async function abrirAsignatura(asignatura) {
   if (agotado()) return irInicio();
   sonar('toque');
   // Sus juegos y lecciones (normalmente ya preparados: ver prepararAsignatura) y su nivel, todo a la vez.
-  const [[, lecciones], dificultad] = await Promise.all([prepararAsignatura(asignatura), dificultadDe(asignatura.id)]);
+  const [, lecciones] = await prepararAsignatura(asignatura);
   await asegurarFondos([asignatura.id]);
   aplicarFondo(asignatura.id); // cada asignatura tiene su fondo (letras, números, formas…)
   const juegos = juegosDe(asignatura);
+  const niveles = await dificultadesDeJuegos(asignatura.id, juegos.map((j) => j.id)); // cada juego tiene su nivel
   // Minilecciones «Aprende» (si la asignatura tiene): la baldosa late mientras haya alguna sin ver.
   let aprende = null;
   if (lecciones) {
@@ -275,9 +276,9 @@ async function abrirAsignatura(asignatura) {
     asignatura,
     juegos,
     comun,
-    dificultad,
+    niveles,
     victorias: VICTORIAS_PARA_SUBIR,
-    elegirNivel: (n) => elegirNivel(asignatura.id, n),
+    elegirNivel: (juegoId, n) => elegirNivel(asignatura.id, n, juegoId),
     elegir: (j) => sesionAsignatura(asignatura, j.id),
     volver: irInicio,
   });
@@ -306,7 +307,7 @@ async function sesionAsignatura(asignatura, juegoId) {
   await cargarJuegosDe([asignatura]);
   const juego = juegosDe(asignatura).find((j) => j.id === juegoId);
   // Cada juego puede pedir ítems concretos (contar: los que tienen cantidad) y un máximo (memoria: 6 parejas).
-  const opciones = await nivelDe(asignatura.id); // dificultad adaptativa (2 a 4)
+  const opciones = await nivelDe(asignatura.id, juegoId); // dificultad de este juego (2 a 5)
   const solo = juego?.itemsValidos ? new Set(juego.itemsValidos(asignatura, { opciones }).map((i) => i.id)) : null;
   // Un juego puede fijar cuántos ítems lleva cada sesión según la dificultad (memoria: 10 a 18 parejas).
   const n = juego?.itemsPara ? juego.itemsPara(opciones) : Math.min(ajustes().preguntasPorSesion, juego?.maxItems || Infinity);
@@ -325,8 +326,7 @@ async function abrirRepaso() {
 async function jugarSesion(opciones, otraVez) {
   if (!opciones.plan.length) return irInicio();
   const unica = new Set(opciones.plan.map((p) => p.asignatura.id)).size === 1 ? opciones.plan[0].asignatura : null;
-  const difAntes = unica ? await dificultadDe(unica.id) : null;
-  const { ganadas, completa, victoria } = await ejecutarSesion(raiz, { ...opciones, comun, alSalir: irInicio });
+  const { ganadas, completa, victoria, nivel } = await ejecutarSesion(raiz, { ...opciones, comun, alSalir: irInicio });
   if (!completa) return;
   const avatar = await avatarGuardado();
   // Pegatinas para el álbum: por los temas que ha llegado a dominar y por practicar (ver core/coleccion.js).
@@ -338,14 +338,16 @@ async function jugarSesion(opciones, otraVez) {
   let siguiente = null;
   let trofeos = [];
   if (unica) {
-    const dif = await dificultadDe(unica.id);
+    const dif = await dificultadDe(unica.id, null, await idsDeJuegos(unica)); // resumen de todos sus juegos (trofeos)
+    const difAntes = nivel?.antes || dif;
+    const difJuego = nivel?.despues || dif;
     // Trofeos de la asignatura (🏅 todos los niveles de su edad, 🏆 todo dominado): se celebran una sola vez.
     const nuevos = await premiarTrofeos({ asignatura: unica.id, completada: completada(dif), porcentaje: resumenAsignatura(unica, regs).porcentaje })
       .catch((e) => { console.error(e); return []; });
     trofeos = nuevos.map((tipo) => ({ tipo, titulo: unica.titulo, icono: unica.icono, color: unica.color }));
     progreso = {
-      icono: unica.titulo, nivel: difAntes.elegido, maximo: dif.maximo, sube: dif.desbloqueado > difAntes.desbloqueado,
-      nuevo: dif.desbloqueado, porcentaje: resumenAsignatura(unica, regs).porcentaje,
+      icono: unica.titulo, nivel: difAntes.elegido, maximo: difJuego.maximo, sube: difJuego.desbloqueado > difAntes.desbloqueado,
+      nuevo: difJuego.desbloqueado, porcentaje: resumenAsignatura(unica, regs).porcentaje,
     };
     const juegos = juegosDe(unica);
     const actual = juegos.findIndex((j) => j.id === opciones.juegoId);
@@ -354,10 +356,10 @@ async function jugarSesion(opciones, otraVez) {
       siguiente = { nombre: (INFO_JUEGOS[j.id] || [j.id])[0], alPulsar: () => sesionAsignatura(unica, j.id) };
     }
     // Si ha ganado y ya tiene abierto un nivel más alto, «siguiente» es el mismo juego en el nivel siguiente.
-    const subeNivel = victoria && opciones.juegoId && dif.desbloqueado > difAntes.elegido;
+    const subeNivel = victoria && opciones.juegoId && difJuego.desbloqueado > difAntes.elegido;
     if (subeNivel) {
       const n = difAntes.elegido + 1;
-      siguiente = { nivel: n, nombre: `Nivel ${n}`, alPulsar: async () => { await elegirNivel(unica.id, n); sesionAsignatura(unica, opciones.juegoId); } };
+      siguiente = { nivel: n, nombre: `Nivel ${n}`, alPulsar: async () => { await elegirNivel(unica.id, n, opciones.juegoId); sesionAsignatura(unica, opciones.juegoId); } };
     }
   }
   // El premio al que se acerca (o que ya puede canjear): se ve con el personaje puesto.

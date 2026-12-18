@@ -12,6 +12,7 @@
     "elegir",
     "globos",
     "memoria",
+    "unir",
     "clasificar"
   ],
   "presentacion": "¡Vamos a jugar con las letras!",
@@ -40,6 +41,7 @@
       }
     ]
   },
+  "unir": { "a": "texto", "b": "ejemplo.emoji" },
   "memoria": {
     "a": "texto",
     "b": "texto"

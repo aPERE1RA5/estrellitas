@@ -57,9 +57,19 @@ export default {
     let esperando = null; // resolver de la jugada de la persona: { indice, lado } | 'robar'
     let elegida = null; // ficha con dos lados posibles: se espera a que toque una punta
 
+    // La cadena va en serpiente: una fila de izquierda a derecha, la siguiente de derecha a izquierda, y así (para leerla en orden).
+    const porFila = () => {
+      const prueba = dibujoFicha([0, 0]);
+      fila.replaceChildren(prueba);
+      const ancho = prueba.offsetWidth || 130;
+      const disponible = (fila.parentElement?.clientWidth || 1000) - 40;
+      return Math.max(3, Math.floor((disponible + 6) / (ancho + 6)));
+    };
     const pintarMesa = () => {
-      fila.replaceChildren(...cadena.map((f, k) => {
-        const n = dibujoFicha(f);
+      const K = porFila();
+      const nodos = cadena.map((f, k) => {
+        const vuelta = Math.floor(k / K) % 2 === 1; // en las filas de vuelta la ficha se ve girada
+        const n = dibujoFicha(vuelta ? [f[1], f[0]] : f);
         if (k === 0 || k === cadena.length - 1) n.classList.add('punta');
         if (f[0] === f[1]) n.classList.add('doble');
         if (elegida) {
@@ -68,7 +78,15 @@ export default {
           if (k === 0 || k === cadena.length - 1) n.classList.add('elegir-punta');
         }
         return n;
-      }));
+      });
+      const filas = [];
+      for (let i = 0; i < nodos.length; i += K) {
+        const f = el('div.fila-serpiente', ...nodos.slice(i, i + K));
+        if (filas.length % 2 === 1) f.classList.add('vuelta');
+        filas.push(f);
+      }
+      fila.classList.toggle('serpiente', filas.length > 1);
+      fila.replaceChildren(...(filas.length > 1 ? filas : nodos));
       if (!cadena.length) fila.append(el('span.mesa-vacia', '⬇️'));
       monton.querySelector('.cuantas-pozo').textContent = String(pozo.length);
       monton.classList.toggle('vacio', !pozo.length);
@@ -148,7 +166,8 @@ export default {
         contar();
         pintarMesa();
         pintarMano(turno);
-        const nueva = jugada.lado === 'izq' ? fila.firstElementChild : fila.lastElementChild;
+        const fichasMesa = fila.querySelectorAll('.ficha-domino');
+        const nueva = jugada.lado === 'izq' ? fichasMesa[0] : fichasMesa[fichasMesa.length - 1];
         nueva?.classList.add('entra');
         if (!manos[turno].length) {
           sonar('acierto');

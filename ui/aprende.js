@@ -11,7 +11,12 @@ import { confeti, mover, hayEfectos } from './efectos.js';
 import { decir, callar } from '../core/audio.js';
 import { sonar } from '../core/sonidos.js';
 import { NUMEROS } from '../core/numeros.js';
-import { leccionesDe, objetosLeccion, escenasLeccion, frase, igualdad, marcarVista, leccionesVistas, serieDe, letrasDe } from '../core/lecciones.js';
+import { leccionesDe, objetosLeccion, escenasLeccion, frase, igualdad, marcarVista, leccionesVistas, serieDe, letrasDe, dichaLugar, pideLugar,
+  fraseSirve, fraseTocaPieza, fraseEsePieza, fraseEstaCara, fraseTocaCara, fraseEsaCara, FRASE_PARTES_CARA } from '../core/lecciones.js';
+import { crearEntera, crearMini, crearCara, trozoCara, caraDe, EMOCIONES_CARA, SLOTS_CARA } from './cuerpo.js';
+import { cargarEstilos } from './estilos.js';
+import { asegurarYo, urlYo } from '../core/imagenes.js';
+import { dibujarEscena } from '../games/escenas.js';
 
 const nombre = (k) => NUMEROS[k - 1] ?? String(k);
 const SALIR = Symbol('salir');
@@ -364,7 +369,7 @@ export async function jugarLeccion(raiz, { asignatura, comun, leccion, volver, p
   const letraGrande = (texto) => el('div.letra-aprende', crearVisual({ tipo: 'texto', valor: texto }));
   /** Tarjeta de un dibujo (emoji, o cualquier visual en `ejemplo.visual`); la palabra (con la inicial de color) se ve al decirla. */
   const tarjeta = (ejemplo, { palabra = true, texto = true } = {}) => {
-    const hijos = [el('span.objeto-aprende', crearVisual(ejemplo.visual || { tipo: 'emoji', valor: ejemplo.emoji }))];
+    const hijos = [el('span.objeto-aprende', ejemplo.nodo || crearVisual(ejemplo.visual || { tipo: 'emoji', valor: ejemplo.emoji }))];
     if (texto && ejemplo.palabra) {
       const p = el('span.palabra-aprende', { 'aria-hidden': 'true' },
         el('b.inicial', ejemplo.palabra.charAt(0).toUpperCase()), ejemplo.palabra.slice(1).toUpperCase());
@@ -707,7 +712,92 @@ export async function jugarLeccion(raiz, { asignatura, comun, leccion, volver, p
     await bien(fila);
   }
 
-  const ESCENAS = { contar, sumar, restar, comparar, letra, silabas, palabra, color, forma, serie, intruso };
+  // --- Lugar: el animal y la caja; «¿en qué imagen está encima?» ---
+  async function lugar(e) {
+    const animal = azar(asignatura.lugar.animales);
+    const ancla = asignatura.lugar.ancla || '📦';
+    const dicha = dichaLugar(animal, e.item);
+    if (e.modo === 'mira') {
+      const grande = el('div.escena-aprende', dibujarEscena(e.item, animal, ancla));
+      tablero.replaceChildren(grande);
+      animar(grande, 'salta');
+      await hablar(dicha);
+      alegrar(mascota);
+      return;
+    }
+    const fila = el('div.ejemplos-aprende');
+    tablero.replaceChildren(fila);
+    const lista = [
+      { ejemplo: { nodo: dibujarEscena(e.item, animal, ancla) }, bueno: true, dice: dicha, texto: false },
+      ...e.otros.map((o) => ({ ejemplo: { nodo: dibujarEscena(o, animal, ancla) }, bueno: false, dice: dichaLugar(animal, o), texto: false })),
+    ];
+    const ultima = await tocarTarjetas(fila, lista, pideLugar(animal, e.item));
+    await hablar(ultima);
+    await bien(fila);
+  }
+
+  // --- Cuerpo humano: la figura con sus piezas (se nombran y se dice para qué sirven); después, toca la que se pide ---
+  async function pieza(e) {
+    await Promise.all([cargarEstilos('cuerpo'), asegurarYo([`cuerpo-${e.figura}`])]);
+    const skin = urlYo(`cuerpo-${e.figura}`);
+    if (e.modo === 'mira') {
+      const ids = e.piezas.map((x) => x.id);
+      const fig = crearEntera(e.figura, { visibles: ids, skin });
+      fig.querySelectorAll('.pieza-puesta').forEach((g) => g.classList.add('oculta'));
+      tablero.replaceChildren(el('div.cuerpo-aprende', fig));
+      for (const x of e.piezas) {
+        const g = fig.querySelector(`[data-pieza="${x.id}"]`);
+        g.classList.remove('oculta');
+        g.classList.add('resalta');
+        sonar('toque');
+        await hablar(x.decir);
+        await hablar(fraseSirve(x));
+        g.classList.remove('resalta');
+        await pausa(250);
+      }
+      alegrar(mascota);
+      return;
+    }
+    const fila = el('div.ejemplos-aprende');
+    tablero.replaceChildren(fila);
+    const lista = [
+      { ejemplo: { nodo: crearMini(e.figura, e.item.id, { skin }) }, bueno: true, dice: fraseSirve(e.item), texto: false },
+      ...e.otros.map((o) => ({ ejemplo: { nodo: crearMini(e.figura, o.id, { skin }) }, bueno: false, dice: fraseEsePieza(o), texto: false })),
+    ];
+    const ultima = await tocarTarjetas(fila, lista, fraseTocaPieza(e.item));
+    await hablar(ultima);
+    await bien(fila);
+  }
+
+  // --- Emociones: la carita se monta con cejas, ojos y boca; después, toca la que se pide ---
+  async function cara(e) {
+    await cargarEstilos('cuerpo');
+    const trozos = EMOCIONES_CARA[e.item.id];
+    if (e.modo === 'mira') {
+      const c = crearCara({});
+      tablero.replaceChildren(el('div.cara-aprende', c));
+      await hablar(FRASE_PARTES_CARA);
+      for (const s of SLOTS_CARA) {
+        c.append(trozoCara(s, trozos[s]));
+        sonar('toque');
+        await pausa(600);
+      }
+      await hablar(fraseEstaCara(e.item));
+      alegrar(mascota);
+      return;
+    }
+    const fila = el('div.ejemplos-aprende');
+    tablero.replaceChildren(fila);
+    const lista = [
+      { ejemplo: { nodo: caraDe(e.item.id) }, bueno: true, dice: fraseEstaCara(e.item), texto: false },
+      ...e.otros.slice(0, 2).map((o) => ({ ejemplo: { nodo: caraDe(o.id) }, bueno: false, dice: fraseEsaCara(o), texto: false })),
+    ];
+    const ultima = await tocarTarjetas(fila, lista, fraseTocaCara(e.item));
+    await hablar(ultima);
+    await bien(fila);
+  }
+
+  const ESCENAS = { contar, sumar, restar, comparar, letra, silabas, palabra, color, forma, serie, intruso, lugar, pieza, cara };
 
   // --- La lección ---
   try {

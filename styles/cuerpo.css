@@ -1,0 +1,62 @@
+/* Dibujos del cuerpo humano y de las caritas (ui/cuerpo.js) y los juegos «muñeco» y «caritas». Se descarga con ellos (ui/sesion.js). */
+.silueta-cuerpo { fill: #eceff1; stroke: #b0bec5; stroke-width: 2; }
+.hueco-cuerpo { fill: rgba(120, 144, 156, 0.08); stroke: #78909c; stroke-dasharray: 4 4; stroke-linejoin: round; }
+.hueco-cuerpo.con-color { fill: var(--c); fill-opacity: 0.35; }
+.hueco-cuerpo.pista { stroke: #ffc928; stroke-width: 4; stroke-dasharray: none; fill: rgba(255, 201, 40, 0.45); animation: brillo 1.4s ease-in-out infinite; }
+.hueco-cuerpo.lleno { fill: none; stroke: none; }
+.forma-pieza { stroke: #fff; stroke-opacity: 0.85; stroke-linejoin: round; }
+.forma-pieza.resalta { stroke: #fff; stroke-width: 3; }
+.pieza-puesta.oculta { opacity: 0; }
+.pieza-puesta { transition: opacity 0.4s; }
+.pieza-puesta.resalta { filter: drop-shadow(0 0 5px #ffc928); }
+.figura-cuerpo, .mini-cuerpo { display: block; }
+
+/* Visual «pieza» (figurita con una pieza de color) y «cara» en preguntas y opciones */
+.v-pieza, .v-cara { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; }
+.v-pieza svg { height: clamp(110px, 24vmin, 200px); width: auto; max-width: 100%; }
+.v-cara svg { width: clamp(90px, 20vmin, 170px); height: auto; }
+.carta .v-pieza svg { height: clamp(70px, 16vmin, 130px); }
+.carta .v-cara svg { width: clamp(70px, 14vmin, 120px); }
+.unir-carta .v-pieza svg { height: clamp(60px, 14vh, 110px); }
+.unir-carta .v-cara svg { width: clamp(60px, 14vh, 110px); }
+
+/* Juego «muñeco» */
+.juego-muneco { flex: 1; display: flex; flex-direction: column; width: 100%; min-height: 0; gap: 8px; animation: aparece-suave 0.35s ease-out; }
+.mesa-muneco { flex: 1; display: flex; gap: clamp(12px, 3vw, 40px); min-height: 0; align-items: center; justify-content: center; }
+.figura-caja { height: 100%; min-height: 0; display: flex; align-items: center; }
+.figura-caja svg { height: 100%; width: auto; max-height: 100%; }
+.bandeja-cuerpo { flex: 0 1 44%; display: flex; flex-wrap: wrap; gap: clamp(8px, 1.6vw, 18px); align-content: center; justify-content: center; max-height: 100%; overflow-y: auto; padding: 6px; }
+.pieza-cuerpo-caja { flex: none; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; border-radius: 16px; }
+.pieza-cuerpo-caja svg { width: 100%; height: 100%; display: block; pointer-events: none; overflow: visible; }
+.pieza-cuerpo-caja.arrastrando { position: fixed; z-index: 50; scale: 1.08; filter: drop-shadow(0 8px 8px rgba(0, 0, 0, 0.25)); }
+.pieza-cuerpo-caja.apagada { opacity: 0.3; filter: grayscale(0.7); }
+.pieza-cuerpo-caja.pista { animation: brillo 1.4s ease-in-out infinite; filter: drop-shadow(0 0 8px #ffc928); }
+@media (orientation: portrait) {
+  .mesa-muneco { flex-direction: column; }
+  .figura-caja { height: auto; flex: 1 1 58%; min-height: 0; width: 100%; justify-content: center; }
+  .bandeja-cuerpo { flex: 0 1 36%; max-width: 100%; }
+}
+
+/* Juego «caritas» */
+.cabeza-cara { fill: #ffe0b2; stroke: #e6a86a; stroke-width: 4; }
+.trazo-cara { fill: none; stroke: #5d4037; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+.ojo-negro { fill: #3e2723; }
+.ojo-blanco { fill: #fff; stroke: #5d4037; stroke-width: 3; }
+.boca-o { fill: #8d3b3b; stroke: #5d4037; stroke-width: 4; }
+.juego-cara { flex: 1; display: flex; flex-direction: column; width: 100%; min-height: 0; gap: 8px; animation: aparece-suave 0.35s ease-out; }
+.mesa-cara { flex: 1; display: flex; gap: clamp(16px, 4vw, 60px); min-height: 0; align-items: center; justify-content: center; }
+.cara-grande { flex: none; }
+.modelo-cara { display: inline-flex; margin-inline-start: 14px; vertical-align: middle; }
+.modelo-cara .visual { font-size: 64px; width: 72px; height: 72px; }
+.modelo-cara img { width: 100%; height: 100%; }
+.cara-grande svg { width: clamp(200px, 44vmin, 380px); height: auto; display: block; }
+.filas-trozos { display: flex; flex-direction: column; gap: clamp(8px, 2vmin, 20px); }
+.fila-trozos { display: flex; gap: clamp(8px, 1.6vw, 16px); justify-content: center; }
+.trozo-opcion { all: unset; box-sizing: border-box; cursor: pointer; touch-action: manipulation; width: clamp(76px, 15vmin, 128px); aspect-ratio: 1; border-radius: 24px; background: #fff; border: 5px solid #d6dcff; display: flex; align-items: center; justify-content: center; }
+.trozo-opcion svg { width: 94%; height: auto; display: block; pointer-events: none; }
+.trozo-opcion:focus-visible { outline: 4px solid var(--primario); outline-offset: 3px; }
+.trozo-opcion.elegida { border-color: var(--primario); background: #eef0ff; }
+.trozo-opcion.pista { animation: brillo 1.4s ease-in-out infinite; box-shadow: 0 0 0 8px rgba(255, 201, 40, 0.8); }
+@media (orientation: portrait) {
+  .mesa-cara { flex-direction: column; }
+}

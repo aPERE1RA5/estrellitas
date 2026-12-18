@@ -337,12 +337,22 @@ carga por la mezcla, en ese momento (una vez por minuto como mucho). `sw.js` ins
 **`tools/prueba-actualizacion.mjs`** (en `npm run todo` y en la comprobación de GitHub) simula una versión nueva con la app abierta: cualquier
 cambio en `sw.js` o en cómo se cargan los módulos debe pasarla. Ojo en las pruebas: `waitForFunction` con una función `async` no espera (da por buena la promesa).
 
+## Notas del modo prueba ya resueltas (versión c80674dd, 18 dic.)
+- **Mesa**: oca con tirada exacta y rebote (`OCA.exacta`, `moverTablero` devuelve `rebota`; escaleras sigue sin exactitud); carrera de laberintos con `laberintoJusto` (`ui/mesa/carrera.js`, BFS desde el tesoro: todos a la misma distancia; 9×7, 11×9, 13×11);
+  memoria con opción `cartas` (mezcla, fotos, personajes, dibujos); bingo hasta 6 jugadores (`cartones-N.muchos`: **las clases que se pasan a `pantallaJuego` van unidas por puntos**, con espacios rompen el selector); dominó en serpiente (`porFila`, filas impares `.vuelta`);
+  las opciones de `elegirJugadores` enseñan icono + texto y lo dicen en voz (`etiqueta`, `ayuda`).
+- **Niveles por juego** (`core/dificultad.js`): clave `asignatura/juego` en el mismo registro `estado/dificultad`; el registro viejo de la asignatura es la semilla de un juego sin jugar. `resumenDeJuegos` (el MÍNIMO de todos los juegos de la asignatura: completada = todos han ganado todos sus niveles; hay que pasarle los juegos reales con `dificultadDe(id, null, await idsDeJuegos(a))` o `todasDificultades(asignaturas)`) alimenta `completada`, trofeos, `requiere` y Familia. Más de 5 juegos: `.baldosas.dos-filas`.
+  Insignia `.nivel-juego` en cada baldosa de juego (toca para cambiar entre los abiertos) y, arriba de la sesión, `.nivel-sesion` con `.barra-nivel` (2 victorias para subir). Todo juego nuevo recibe `ctx.opciones` de SU nivel (`dificultadDe(asignatura, juego)`).
+- **Memoria de Palabras** (`games/memoria.js`): `memoria.modos` = otras maneras de jugar (`a`/`b` con los valores de `visualDe` más `inicial`, `silaba`, `minuscula`); `sinImagenes` quita las parejas de personajes.
+  **Unir** (`games/unir.js`, config `unir: {a, b}`; 3-6 parejas según nivel, toca un lado y luego el otro y se dibuja la línea) y **busca** (`games/busca.js`, nociones espaciales: toca el animal que está encima/debajo/izquierda/derecha/dentro/cerca/lejos de la caja).
+  Un juego nuevo con icono propio: añádelo también a `IDS_JUEGOS` de `core/imagenes.js` (la familia puede subir `juego-<id>`).
+
 ## Notas del modo prueba ya resueltas (versión dd128319, notas 10-15)
 - **Dibujos con fondo blanco**: al subir imágenes (`recorteCentrado` en `ui/recortar.js`), si la imagen es opaca y su borde es casi todo blanco, `quitarFondoBlanco` lo quita
   rellenando desde los bordes (el blanco de dentro del dibujo se queda) y la deja recortada por su forma. Las que ya estaban subidas hay que volver a subirlas (p. ej. la ⭐).
 - **Final de sesión**: un premio caro (más de 12 estrellas) se muestra como barra que se llena (antes 80 estrellas); el regalo 🎁 del premio tiene el tamaño de un botón.
 - **Memoria en Vocales y Letras**: sin elección de «imágenes» (solo letras); Números y Palabras la conservan (`memoria.etiqueta` en el JSON activa la elección).
-- **Cifras de dos dígitos** con el estilo de la familia: las letras/números se subieron en cuadrados con margen; `ajustarLetras` (`core/imagenes.js`) las recorta a su contenido en memoria (la base no cambia).
+- **Cifras de dos dígitos** con el estilo de la familia: las letras/números se subieron en cuadrados con margen; `recorteCentrado` las recorta a su contenido al subirlas.
 - La franja «Aprende» con iconos de cantidad desbordaba (ya arreglado en la versión siguiente). Nota 15 (objetos que se salen de su cuadro): no reproducida; pedir captura.
 
 **Los 160 dibujos** (`dibujos-160.zip`, nombre de archivo = palabra del contenido, sin tildes) se suben en «Añadir varias imágenes» y van a `dibujo/<emoji>`. La segunda «tarta» (🎂) se reconoce por `tarta-cumple` (`ARCHIVO_DE_DIBUJO` en `core/imagenes.js`; 🍰 es `tarta`).
@@ -423,13 +433,21 @@ de 1-2 caracteres cuando están todos los necesarios; si no, se ve el texto. No 
 Los emojis del contenido se dibujan como SVG de `imagenes/emoji/` (`ui/ilustraciones.js`, automático). Si añades un emoji nuevo,
 ejecuta `tools/generar-ilustraciones.mjs` (ver README). En SVG de juegos usa `svgEmoji()`. Mascota: `ui/mascota.js` (`crearMascota`, `alegrar`).
 
+## Cuerpo humano y emociones (muñecos y caritas)
+`ui/cuerpo.js`: `FIGURAS` (`musculos`, `huesos`, `organos`; cada una con `vista`, silueta y `piezas` = formas SVG con su color y partes: una pieza puede tener 2 partes, p. ej. izquierda/derecha).
+Las formas están medidas sobre los 3 dibujos de Gemini de la familia (1600×2200 px, 1 unidad = 10 px; `silueta` = su contorno trazado; el dibujo se pinta siempre en 0,0,160,220; **si cambian los dibujos, hay que volver a medir las piezas**); `crearFigura` (huecos), `crearPieza`, `crearMini`, `crearEntera`, `parteLlena`. **Piel opcional**: si la familia sube `cuerpo-<figura>`
+(`IDS_CUERPO`, grupo «Cuerpo humano»), cada pieza es esa imagen recortada con el `clipPath` de su forma (`rellenoPieza`). El muñeco se guarda entero a 640×880 con `imagenMuneco` (`ui/recortar.js`; nunca `recorteCentrado`, que lo recortaría y desalinearía las piezas). Caras: `TROZOS_CARA`, `EMOCIONES_CARA`,
+`crearCara`/`caraDe`. Juegos `muneco` y `cara` (en `CARGADORES`, estilos `styles/cuerpo.css`, que `ui/sesion.js` carga si la asignatura empieza por `cuerpo-`). Visuales `pieza` y `cara` en `ui/visual.js`
+(`visualDe`/`TIPO_DE_CAMPO`). `elegir` admite `"mismo": "campo"` (distractores del mismo grupo). Lecciones `pieza` y `cara` (`ESCENAS` de `ui/aprende.js`). Un ítem nuevo: su `pieza` debe existir en `FIGURAS`
+(hay prueba); una emoción nueva: su `cara` en `EMOCIONES_CARA`. Los ids `cuerpo-<figura>` se arrastran con el dedo: las piezas miden al menos 64 px (`medir()` en `games/muneco.js`).
+
 ## Minilecciones «Aprende» (principios 4 y 5)
 Franja «Aprende» (Estrellita y el icono de cada lección, ✨ nueva / ⭐ vista) a lo ancho, encima de los juegos de una asignatura con `aprende.lecciones`
 (clase `.baldosa.aprende.franja-aprende`); late mientras haya alguna sin ver. Familia → Progreso muestra las vistas (`.lecciones-familia`).
 `core/lecciones.js` (lógica pura con pruebas: escenas, frases, validación; vistas en `estado/lecciones`) y `ui/aprende.js` + `styles/aprende.css`
 (bajo demanda). Tipos: `contar` (con `base` 5/10), `sumar`, `restar`, `comparar`, `letra` (vocales y letras; «con» = letras que se mezclan), `silabas`
-(por `consonante`; no se nombra la consonante), `palabra` (en trozos), `color`, `forma`, `serie` (patrones A B C con `serie.conjuntos`) e `intruso`
-(ids de `intruso.grupos`); los que no son de números sacan sus datos de los ítems/ajustes de la asignatura: `escenasLeccion(l, asignatura)`.
+(por `consonante`; no se nombra la consonante), `palabra` (en trozos), `color`, `forma`, `serie` (patrones A B C con `serie.conjuntos`) `intruso`
+(ids de `intruso.grupos`) y `lugar` (nociones espaciales: `lugares` = ids de ítems con `escena`; «mira» una escena, «ahora tú» tres escenas) y `lugar` (nociones espaciales: `lugares` = ids de ítems con `escena`; «mira» una escena, «ahora tú» tres escenas); los que no son de números sacan sus datos de los ítems/ajustes de la asignatura: `escenasLeccion(l, asignatura)`.
 Las escenas de «ahora tú» con tarjetas comparten `tocarTarjetas` en `ui/aprende.js` (las que no valen solo se apartan y dicen por qué).
 El primer ejemplo «👀 mira», los demás «✋ ahora tú» (sin fallos posibles; en comparar, si toca la fila con menos, se ponen en parejas; en letra,
 un dibujo de otra letra se aparta y se dice por qué letra empieza). Frases `aprende…` en `comun.json`. Un tipo nuevo: su escena en `ESCENAS`

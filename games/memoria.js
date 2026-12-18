@@ -38,25 +38,42 @@ export function cartasImagenes(asignatura, items, fotos = [], azarFn = Math.rand
   return baraja(items.flatMap((item, k) => [elegidas[k], elegidas[k]].map((c) => ({ ...c, item }))));
 }
 
-/** Pantalla previa: ¿con qué quiere jugar? (números/letras/colores o imágenes). Devuelve 'normal', 'imagenes' o null. */
-function elegirModo(ctx) {
+/** Maneras de jugar de una asignatura: la suya de siempre, otras (`memoria.modos`: palabras, sílabas…) y, salvo `sinImagenes`, parejas de imágenes iguales. */
+export function modosDe(asignatura) {
+  const cfg = asignatura.memoria;
+  if (!cfg) return [];
+  const lista = [];
+  if (cfg.etiqueta) lista.push({ id: 'normal', nombre: cfg.etiqueta.nombre, a: cfg.a, b: cfg.b });
+  for (const m of cfg.modos || []) lista.push(m);
+  if (cfg.etiqueta && !cfg.sinImagenes) lista.push({ id: 'imagenes', nombre: 'Imágenes' });
+  return lista;
+}
+
+/** La asignatura con la configuración de una manera de jugar (para reutilizar `cartasDe`). */
+function conModo(asignatura, modo) {
+  if (!modo || !modo.a) return asignatura;
+  return { ...asignatura, memoria: { ...asignatura.memoria, a: modo.a, b: modo.b } };
+}
+
+/** Pantalla previa: ¿con qué quiere jugar? Devuelve el id de la manera elegida o null. */
+function elegirModo(ctx, modos) {
   const { contenedor, comun, senal, asignatura } = ctx;
-  const et = asignatura.memoria.etiqueta;
-  // Cada opción enseña un ejemplo de sus dos cartas (A y A, o S y un sol; dos gatitos…): se distingue sin leer.
-  const ejemplo = ctx.items.map((it) => cartasDe(asignatura, it)).find(Boolean);
   const gato = { tipo: 'emoji', valor: '🐱' };
-  const muestras = { normal: ejemplo ? ejemplo.map((c) => c.visual) : [], imagenes: [gato, gato] };
+  const colores = ['#7e8bff', '#f48fb1', '#4db6ac', '#ffb74d'];
   return new Promise((resolver) => {
-    const opcion = (modo, nombre) => {
-      const cartas = muestras[modo].map((v) => el('span.mini-carta', crearVisual(v)));
-      const b = boton([el('span.mini-cartas', ...cartas), el('b', nombre)], () => { ctx.sonar('toque'); resolver(modo); }, { clase: 'opcion-memoria', etiqueta: nombre });
-      b.dataset.modo = modo; // lo usa la prueba automática
-      b.style.setProperty('--color', modo === 'normal' ? '#7e8bff' : '#f48fb1');
+    const opcion = (modo, k) => {
+      // Cada opción enseña un ejemplo de sus dos cartas (A y A, o S y un sol; dos gatitos…): se distingue sin leer.
+      const ejemplo = ctx.items.map((it) => cartasDe(conModo(asignatura, modo), it)).find(Boolean);
+      const muestra = modo.id === 'imagenes' ? [gato, gato] : (ejemplo ? ejemplo.map((c) => c.visual) : []);
+      const cartas = muestra.map((v) => el('span.mini-carta', crearVisual(v)));
+      const b = boton([el('span.mini-cartas', ...cartas), el('b', modo.nombre)], () => { ctx.sonar('toque'); resolver(modo.id); }, { clase: 'opcion-memoria', etiqueta: modo.nombre });
+      b.dataset.modo = modo.id; // lo usa la prueba automática
+      b.style.setProperty('--color', colores[k % colores.length]);
       return b;
     };
     contenedor.replaceChildren(el('div.menu-memoria',
       el('div.enunciado', boton('🔊', () => ctx.decir(comun.memoriaElige), { clase: 'altavoz', etiqueta: 'Repetir' })),
-      el('div.opciones-memoria', opcion('normal', et.nombre), opcion('imagenes', 'Imágenes'))));
+      el('div.opciones-memoria', ...modos.map(opcion))));
     senal.addEventListener('abort', () => resolver(null), { once: true });
     ctx.decir(comun.memoriaElige);
   });
@@ -69,15 +86,27 @@ export function cartasDe(asignatura, item, ejemplo = item.ejemplos?.[0], extra =
   const e = { asignatura: asignatura.id, ...extra };
   // «inicial»: la primera letra de la palabra del ítem (en «Primeras palabras»: la S y el sol).
   const inicial = inicialDe(item);
-  const a = cfg.a === 'inicial' ? (inicial && { tipo: 'texto', valor: inicial }) : visualDe(cfg.a, item, ejemplo, e);
-  const b = visualDe(cfg.b, item, ejemplo, e);
+  const a = cartaDe(cfg.a, item, ejemplo, e, inicial);
+  const b = cartaDe(cfg.b, item, ejemplo, e, inicial);
   if (!a || !b) return null;
   // Cada carta dice lo que se ve: la letra, o el dibujo (con la palabra de su ejemplo o del propio ítem).
-  const decirB = cfg.b.startsWith('ejemplo') ? (ejemplo?.palabra || item.decir || item.id) : (item.decir || item.id);
-  return [
-    { visual: a, decir: cfg.a === 'inicial' ? inicial.toLowerCase() : (item.decir || item.id) },
-    { visual: b, decir: decirB },
-  ];
+  const decirDe = (ruta) => (ruta === 'inicial' ? inicial.toLowerCase()
+    : ruta === 'silaba' ? primeraSilaba(item)
+    : ruta.startsWith('ejemplo') ? (ejemplo?.palabra || item.decir || item.id) : (item.decir || item.id));
+  return [{ visual: a, decir: decirDe(cfg.a) }, { visual: b, decir: decirDe(cfg.b) }];
+}
+
+// Además de los campos de «elegir»: «inicial» (la primera letra), «silaba» (la primera sílaba) y «minuscula» (la palabra en minúsculas).
+function cartaDe(ruta, item, ejemplo, extra, inicial) {
+  if (ruta === 'inicial') return inicial ? { tipo: 'texto', valor: inicial } : null;
+  if (ruta === 'silaba') return primeraSilaba(item) ? { tipo: 'texto', valor: primeraSilaba(item).toUpperCase() } : null;
+  if (ruta === 'minuscula') return item.texto ? { tipo: 'texto', valor: String(item.texto).toLowerCase() } : null;
+  return visualDe(ruta, item, ejemplo, extra);
+}
+
+/** Primera sílaba de la palabra de un ítem, o '' si no tiene. */
+function primeraSilaba(item) {
+  return String(item.silabas?.[0] || '').toLowerCase();
 }
 
 /** Primera letra (mayúscula) de la palabra de un ítem, o '' si no tiene. */
@@ -111,9 +140,12 @@ export default {
 
   frases(asignatura) {
     const frases = [];
-    for (const it of this.itemsValidos(asignatura)) {
-      for (const ej of it.ejemplos?.length ? it.ejemplos : [undefined]) {
-        frases.push(...(cartasDe(asignatura, it, ej)?.map((c) => c.decir) || []));
+    const maneras = [asignatura, ...(asignatura.memoria?.modos || []).map((m) => conModo(asignatura, m))];
+    for (const asig of maneras) {
+      for (const it of this.itemsValidos(asignatura)) {
+        for (const ej of it.ejemplos?.length ? it.ejemplos : [undefined]) {
+          frases.push(...(cartasDe(asig, it, ej)?.map((c) => c.decir) || []));
+        }
       }
     }
     return frases;
@@ -128,8 +160,19 @@ export default {
     if (items.length < 2) return [];
 
     // Si la asignatura lo permite (números, letras, colores), primero elige: la suya de siempre o parejas de imágenes iguales.
-    const modo = asignatura.memoria.etiqueta ? await elegirModo(ctx) : 'normal';
+    let asigJuego = asignatura;
+    const modos = modosDe(asignatura);
+    const modo = modos.length > 1 ? await elegirModo(ctx, modos) : 'normal';
     if (!modo) return [];
+    const manera = modos.find((m) => m.id === modo);
+    // Otra manera (palabras, sílabas…): sus propias cartas; dos palabras con la misma sílaba inicial se confundirían.
+    if (manera?.a) {
+      const asig = conModo(asignatura, manera);
+      items = items.filter((it) => cartasDe(asig, it));
+      if (manera.a === 'silaba') items = [...new Map(items.map((i) => [primeraSilaba(i), i])).values()];
+      if (items.length < 2) return [];
+      asigJuego = asig;
+    }
     const fotosFamilia = [...fotosDeLaFamilia(), ...favoritos()]; // fotos de la familia y personajes
     const extra = {
       contar: azar(fotosFamilia.length && Math.random() < 0.4
@@ -137,7 +180,7 @@ export default {
     };
     const cartas = modo === 'imagenes' ? cartasImagenes(asignatura, items, fotosFamilia) : barajar(items.flatMap((item) => {
       const ejemplo = item.ejemplos?.length ? azar(item.ejemplos) : undefined;
-      return cartasDe(asignatura, item, ejemplo, extra).map((c) => ({ ...c, item }));
+      return cartasDe(asigJuego, item, ejemplo, extra).map((c) => ({ ...c, item }));
     }));
 
     // Tablero: filas y columnas según cuántas cartas hay (en vertical, más estrecho).

@@ -35,6 +35,11 @@
 //             otras. { "tipo": "forma", "forma": "circulo", "con": ["cuadrado", "triangulo"] }
 //   serie     (lógica) una fila que se repite y un hueco: «¿qué viene después?». { "tipo": "serie", "series": ["AB", "AAB", "ABB"] }
 //             Los dibujos salen de «serie.conjuntos» de la asignatura. En «ahora tú» toca el que sigue (el otro se aparta y se repite la fila).
+//   lugar     (nociones espaciales) una escena con el animal y la caja: «El gato está encima de la caja»; ella toca la imagen que cuadra.
+//             { "tipo": "lugar", "lugares": ["arriba", "abajo"] } (ids de ítems con «escena» y animales/caja de «lugar»)
+//   pieza     (cuerpo humano) la figura con las piezas de la lección (se nombran y se dice para qué sirven); después ella toca la pieza que se pide.
+//             { "tipo": "pieza", "piezas": ["biceps", "muslo", "abdominales"] } (ids de ítems con «figura», todos de la misma figura)
+//   cara      (emociones) una carita que se monta con cejas, ojos y boca, y después ella toca la que se pide. { "tipo": "cara", "emociones": ["contenta", "triste"] }
 //   intruso   (lógica) cuatro dibujos, tres de una familia y uno que no: «¿cuál sobra?». { "tipo": "intruso", "grupos": ["animales", "frutas"] }
 //             Los grupos son los de «intruso.grupos» de la asignatura.
 // En sumar, restar, comparar, palabra, serie e intruso, el primer ejemplo es «mira» y los siguientes son «ahora tú».
@@ -43,7 +48,7 @@ import { rellenar } from './frases.js';
 import { NUMEROS } from './numeros.js';
 import * as bd from './db.js';
 
-export const TIPOS_LECCION = ['contar', 'sumar', 'restar', 'comparar', 'letra', 'silabas', 'palabra', 'color', 'forma', 'serie', 'intruso'];
+export const TIPOS_LECCION = ['contar', 'sumar', 'restar', 'comparar', 'letra', 'silabas', 'palabra', 'color', 'forma', 'serie', 'intruso', 'lugar', 'pieza', 'cara'];
 export const MAX_NUMERO = 20;
 
 const nombre = (k) => NUMEROS[k - 1] ?? String(k);
@@ -123,6 +128,23 @@ export function escenasLeccion(l, asignatura) {
       { modo: 'tu', ...base, otras: otras.map((o) => ({ id: o.id, forma: o.forma, decir: o.decir })) },
     ];
   }
+  if (l.tipo === 'lugar') {
+    const dentro = (id) => (asignatura?.items || []).find((i) => i.id === id && i.escena?.frase);
+    return (l.lugares || []).map(dentro).filter(Boolean).map((it, i) => ({
+      modo: i === 0 ? 'mira' : 'tu', tipo: 'lugar', id: it.id, item: it,
+      otros: (asignatura.items || []).filter((o) => o.id !== it.id && o.escena?.grupo === it.escena.grupo).slice(0, 2),
+    }));
+  }
+  if (l.tipo === 'pieza') {
+    const its = (l.piezas || []).map((id) => itemDe(asignatura, id)).filter((i) => i?.figura);
+    if (its.length < 2) return [];
+    return [{ modo: 'mira', tipo: 'pieza', figura: its[0].figura, piezas: its },
+      ...its.slice(0, 3).map((it) => ({ modo: 'tu', tipo: 'pieza', figura: its[0].figura, item: it, otros: its.filter((o) => o.id !== it.id).slice(0, 2) }))];
+  }
+  if (l.tipo === 'cara') {
+    const its = (l.emociones || []).map((id) => itemDe(asignatura, id)).filter((i) => i?.cara);
+    return its.length < 2 ? [] : its.map((it, i) => ({ modo: i === 0 ? 'mira' : 'tu', tipo: 'cara', item: it, otros: its.filter((o) => o.id !== it.id) }));
+  }
   if (l.tipo === 'serie') return (l.series || []).map((patron, i) => ({ modo: i === 0 ? 'mira' : 'tu', tipo: 'serie', patron }));
   if (l.tipo === 'intruso') {
     const grupos = asignatura?.intruso?.grupos || [];
@@ -170,6 +192,19 @@ export function igualdad(comun, e) {
   return null;
 }
 
+export const fraseSirve = (it) => `${mayus(it.decir)} sirve para ${it.ejemplos?.[0]?.palabra || 'moverse'}.`;
+export const fraseTocaPieza = (it) => `Toca ${it.decir}.`;
+export const fraseEsePieza = (it) => `Ese es ${it.decir}.`;
+export const fraseEstaCara = (it) => `Esta cara está ${it.carita}.`;
+export const fraseTocaCara = (it) => `Toca la cara ${it.carita}.`;
+export const fraseEsaCara = (it) => `Esa cara está ${it.carita}.`;
+export const FRASE_PARTES_CARA = 'Fíjate: las cejas, los ojos y la boca.';
+const mayus = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+/** «El gato está encima de la caja.» */
+export const dichaLugar = (animal, it) => `${mayus(animal.nombre)} está ${it.escena.frase} la caja.`;
+/** «Toca la imagen en la que el gato está encima de la caja.» */
+export const pideLugar = (animal, it) => `Toca la imagen en la que ${animal.nombre} está ${it.escena.frase} la caja.`;
+
 /** Todas las frases que puede decir una lección (para la lista de grabaciones). */
 export function frasesLeccion(l, comun, asignatura) {
   const f = new Set([l.decir]);
@@ -186,6 +221,17 @@ export function frasesLeccion(l, comun, asignatura) {
     } else if (e.tipo === 'forma') {
       if (e.modo === 'mira') mas(['aprendeEstaForma', { forma: e.decir }], ['aprendeMismaForma', { forma: e.decir }]);
       else { mas(['aprendeTocaForma', { forma: e.decir }], ['aprendeEstaForma', { forma: e.decir }]); e.otras.forEach((o) => mas(['aprendeEsaForma', { forma: o.decir }])); }
+    } else if (e.tipo === 'lugar') {
+      for (const a of asignatura?.lugar?.animales || []) {
+        f.add(dichaLugar(a, e.item));
+        if (e.modo === 'tu') { f.add(pideLugar(a, e.item)); e.otros.forEach((o) => f.add(dichaLugar(a, o))); }
+      }
+    } else if (e.tipo === 'pieza') {
+      if (e.modo === 'mira') e.piezas.forEach((x) => { f.add(x.decir); f.add(fraseSirve(x)); });
+      else { f.add(fraseTocaPieza(e.item)); f.add(fraseSirve(e.item)); e.otros.forEach((o) => f.add(fraseEsePieza(o))); }
+    } else if (e.tipo === 'cara') {
+      if (e.modo === 'mira') { f.add(fraseEstaCara(e.item)); f.add(FRASE_PARTES_CARA); }
+      else { f.add(fraseTocaCara(e.item)); f.add(fraseEstaCara(e.item)); e.otros.forEach((o) => f.add(fraseEsaCara(o))); }
     } else if (e.tipo === 'serie') {
       mas(['aprendeSerieMira', {}], ['aprendeSerieSigue', {}], ['aprendeSerieTu', {}], ['aprendeSerieCasi', {}]);
     } else if (e.tipo === 'intruso') {
@@ -261,6 +307,16 @@ export function erroresLecciones(asignatura) {
     } else if (l.tipo === 'forma') {
       if (!item(l.forma)?.forma) errores.push(`${donde}: «forma» (${l.forma}) debe ser un ítem de la asignatura con «forma».`);
       for (const c of l.con || []) if (!item(c)?.forma || c === l.forma) errores.push(`${donde}: en «con», «${c}» debe ser otra forma de la asignatura.`);
+    } else if (l.tipo === 'pieza') {
+      const ps = (l.piezas || []).map(item);
+      if (ps.length < 2 || ps.some((i) => !i?.figura) || new Set(ps.map((i) => i.figura)).size > 1) errores.push(`${donde}: «piezas» necesita al menos 2 ítems con «figura», todos de la misma.`);
+      if (ps.some((i) => i && !i.ejemplos?.[0]?.palabra)) errores.push(`${donde}: cada pieza necesita un ejemplo con «palabra» (para qué sirve).`);
+    } else if (l.tipo === 'cara') {
+      if ((l.emociones || []).map(item).filter((i) => i?.cara).length < 2) errores.push(`${donde}: «emociones» necesita al menos 2 ítems con «cara».`);
+    } else if (l.tipo === 'lugar') {
+      const ls = (l.lugares || []).map(item);
+      if (ls.length < 2 || ls.some((i) => !i?.escena?.frase)) errores.push(`${donde}: «lugares» necesita al menos 2 ítems con «escena».`);
+      if (!asignatura.lugar?.animales?.length) errores.push(`${donde}: la asignatura necesita «lugar.animales».`);
     } else if (l.tipo === 'serie') {
       const ss = l.series || [];
       if (ss.length < 2) errores.push(`${donde}: necesita al menos 2 «series» (la primera la hace la app, las demás ella).`);

@@ -270,7 +270,8 @@
   "triste",
   "enfadada",
   "asustada",
-  "sorprendida"
+  "sorprendida",
+  "tranquila"
  ],
  "animales-estaciones": [
   "vaca",
@@ -295,5 +296,27 @@
   "dog",
   "cat",
   "fish"
+ ],
+ "cuerpo-humano": [
+  "hombros",
+  "pectoral",
+  "abdominales",
+  "biceps",
+  "antebrazo",
+  "muslo",
+  "gemelo",
+  "craneo",
+  "columna",
+  "costillas",
+  "pelvis",
+  "humero",
+  "femur",
+  "tibia",
+  "cerebro",
+  "pulmones",
+  "corazon",
+  "higado",
+  "estomago",
+  "intestinos"
  ]
 }

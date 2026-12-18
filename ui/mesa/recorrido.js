@@ -127,6 +127,11 @@ export async function jugarRecorrido(raiz, { jugadores, comun, volver, terminar,
       if (!vivo()) return;
     }
     colocarTodas();
+    if (mov.rebota) {
+      sonar('pop');
+      await decir(comun.ocaRebote);
+      if (!vivo()) return;
+    }
     if (mov.efecto) {
       const info = cfg.tipos[mov.efecto.tipo];
       const sube = mov.salto != null && mov.salto > mov.camino.at(-1);

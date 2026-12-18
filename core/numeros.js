@@ -4,6 +4,19 @@ export const NUMEROS = [
   'once', 'doce', 'trece', 'catorce', 'quince', 'dieciséis', 'diecisiete', 'dieciocho', 'diecinueve', 'veinte',
 ];
 
+const DECENAS = ['', '', 'veinte', 'treinta', 'cuarenta', 'cincuenta', 'sesenta', 'setenta', 'ochenta', 'noventa'];
+const VEINTI = ['veinte', 'veintiuno', 'veintidós', 'veintitrés', 'veinticuatro', 'veinticinco', 'veintiséis', 'veintisiete', 'veintiocho', 'veintinueve'];
+
+/** Cómo se dice un número del 1 al 100 en voz alta («treinta y cuatro»). */
+export function nombreNumero(n) {
+  if (!Number.isInteger(n) || n < 1 || n > 100) return String(n);
+  if (n <= 20) return NUMEROS[n - 1];
+  if (n === 100) return 'cien';
+  if (n < 30) return VEINTI[n - 20];
+  const d = Math.floor(n / 10);
+  return n % 10 ? `${DECENAS[d]} y ${NUMEROS[(n % 10) - 1]}` : DECENAS[d];
+}
+
 /** El abecedario español, con cómo se dice cada letra en voz alta. */
 export const ABECEDARIO = [
   ['A', 'a'], ['B', 'be'], ['C', 'ce'], ['D', 'de'], ['E', 'e'], ['F', 'efe'], ['G', 'ge'], ['H', 'hache'],

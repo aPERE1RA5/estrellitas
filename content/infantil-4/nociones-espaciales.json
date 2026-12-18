@@ -10,12 +10,20 @@
   "idioma": "es-ES",
   "juegos": [
     "lugar",
-    "escenas"
+    "escenas",
+    "busca"
   ],
   "presentacion": "¡Vamos a jugar a arriba y abajo!",
   "elegir": {
     "opciones": 2,
     "modos": []
+  },
+  "aprende": {
+    "lecciones": [
+      { "id": "encima-debajo", "icono": { "tipo": "emoji", "valor": "↕️" }, "decir": "Vamos a ver dónde está cada cosa: encima y debajo.", "tipo": "lugar", "lugares": ["arriba", "abajo", "arriba", "abajo"], "juego": "busca" },
+      { "id": "izquierda-derecha", "icono": { "tipo": "emoji", "valor": "➡️" }, "decir": "Ahora, a la izquierda y a la derecha.", "tipo": "lugar", "lugares": ["izquierda", "derecha", "izquierda", "derecha"], "juego": "busca" },
+      { "id": "dentro-cerca-lejos", "icono": { "tipo": "emoji", "valor": "📦" }, "decir": "Dentro de la caja, cerca y lejos.", "tipo": "lugar", "lugares": ["dentro", "arriba", "cerca", "lejos"], "juego": "busca" }
+    ]
   },
   "items": [
     {

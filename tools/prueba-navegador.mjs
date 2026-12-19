@@ -95,10 +95,13 @@ async function empezar() {
   await p.waitForSelector('.saludo, .baldosa, .dormir');
   if (await p.$('.saludo')) await pasarSaludo();
 }
+/** La visita guiada de la primera vez: pasa todos los pasos (hola, mapa, juegos, niveles, premios, tienda, ¡vamos!). */
 async function pasarSaludo() {
-  await p.click('.saludo-seguir'); // saluda → explica la tienda
-  await p.waitForSelector('.saludo-tienda');
-  await p.click('.saludo-seguir:not(.oculto)');
+  for (let k = 0; k < 12 && (await p.$('.saludo')); k++) {
+    await p.click('.saludo-seguir:not(.oculto)', { timeout: 15000 }).catch(() => {});
+    await p.waitForTimeout(150);
+  }
+  await p.waitForSelector('.saludo', { state: 'detached' });
 }
 
 /** Enciende o apaga la voz desde Familia (apagada, las pruebas de juegos van mucho más rápido). */
@@ -148,7 +151,15 @@ await paso('primera vez: ella saluda, explica la tienda y entra; la segunda vez 
   await p.waitForSelector('.saludo');
   comprobar(!!(await p.$('.saludo .avatar-grande svg')), 'el saludo debe mostrarla (su ilustración o el dibujo de reserva)');
   comprobar(!(await p.$('.saludo input, .saludo .pestana')), 'el saludo no es una pantalla de elegir');
-  await pasarSaludo();
+  // La visita guiada enseña, paso a paso, el mapa, los juegos, los niveles, los premios y la tienda.
+  const vistos = new Set();
+  for (let k = 0; k < 12 && (await p.$('.saludo')); k++) {
+    for (const c of ['.tour-mapa', '.tour-juegos', '.tour-niveles', '.tour-premios', '.saludo-tienda']) if (await p.$(`.saludo ${c}`)) vistos.add(c);
+    if (process.env.CAPTURAS) { await p.waitForTimeout(3200); await p.screenshot({ path: path.join(process.env.CAPTURAS, `saludo-${k}.png`) }); }
+    await p.click('.saludo-seguir:not(.oculto)', { timeout: 15000 }).catch(() => {});
+    await p.waitForTimeout(700);
+  }
+  comprobar(vistos.size === 5, `la visita guiada debe enseñar mapa, juegos, niveles, premios y tienda (vio ${[...vistos]})`);
   await p.waitForSelector('.baldosa');
   const hecho = await p.evaluate(() => new Promise((r) => {
     const q = indexedDB.open('estrellitas');
@@ -2563,8 +2574,7 @@ await paso('modo prueba: datos aparte, notas y salida sin tocar los datos reales
   const antesReal = await p.evaluate(async () => (await import('./core/db.js')).leerReal('estado', 'saludoHecho'));
   await p.click('button[aria-label="Ver la introducción"]');
   await p.waitForSelector('.pantalla.saludo');
-  await p.click('.saludo-seguir');
-  await p.click('.saludo-seguir:not(.oculto)');
+  await pasarSaludo(); // desde Familia no marca nada: al terminar vuelve a ella
   await p.waitForSelector('.pantalla.familia');
   comprobar(antesReal === await p.evaluate(async () => (await import('./core/db.js')).leerReal('estado', 'saludoHecho')), 'ver la introducción en modo prueba no cambia la partida real');
   await p.click('[aria-label="Inicio"]');

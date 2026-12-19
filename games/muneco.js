@@ -13,7 +13,7 @@ import { crearFigura, crearPieza, parteLlena, FIGURAS, IDS_FIGURAS } from '../ui
 import { asegurarYo, urlYo } from '../core/imagenes.js';
 
 const DECIR = 'Pon cada pieza en su sitio.';
-const PIEZAS_POR_NIVEL = { 2: 3, 3: 4, 4: 5, 5: 7 };
+const PIEZAS_POR_NIVEL = { 2: 2, 3: 3, 4: 4, 5: 6 }; // el cuerpo es `suave` (ver opcionesDeNivel): sus niveles 1 y 2 son 2 piezas
 const valida = (it) => !!FIGURAS[it.figura]?.piezas[it.id] && !!it.decir;
 export const fraseMuneco = (it) => `Pon ${it.decir} en su sitio.`;
 

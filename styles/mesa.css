@@ -5,6 +5,7 @@
 .en-familia .barra h1 { font-size: 30px; text-align: center; }
 .titulo-mesa { letter-spacing: 0.2em; }
 .icono-mesa { font-size: 1em; line-height: 1; }
+.icono-mesa.icono-imagen img, .icono-opcion.icono-imagen img { width: 1.15em; height: 1.15em; object-fit: contain; display: block; }
 .lugar-en-familia .isla { background: radial-gradient(circle at 35% 30%, #fff 0, transparent 50%), linear-gradient(135deg, #ffcc80, #f48fb1) !important; }
 
 /* ---------- Fichas ---------- */
@@ -206,7 +207,7 @@
 .alcanzable { fill: #ffe082; opacity: 0.85; cursor: pointer; animation: latido 1.3s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 .alcanzable.es-tesoro { fill: #ffd54f; }
 .toque-carrera { fill: transparent; cursor: pointer; }
-.tesoro-carrera, .ficha-carrera { pointer-events: none; }
+.tesoro-carrera, .ficha-carrera, .cosa-carrera { pointer-events: none; }
 .ficha-carrera { width: calc(var(--lado) * 0.86); font-size: 30px; }
 
 /* ---------- Puzle en equipo ---------- */

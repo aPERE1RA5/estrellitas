@@ -737,6 +737,10 @@ licencia MIT; ver `LICENCIAS.md`, que también se muestra en Familia). Si falta 
       juego **busca** (nociones espaciales). **Decidido**: una asignatura está «completada» (medalla, candados, Familia) cuando TODOS sus juegos han ganado todos sus niveles; con más de 5 juegos las baldosas van en dos filas; minilecciones «lugar» en Nociones espaciales (encima/debajo, izquierda/derecha, dentro/cerca/lejos).
       Sin voz natural aún: `ocaRebote`, `unirIntro`, `unirCasi`.
 
+- [x] **Cuerpo, laberinto en pareja y iconos de la mesa** (pedido por la familia, 19 dic.): el cuerpo por dentro es `"suave": true` (todo un nivel más fácil: el 1 y el 2 piden lo mismo; el muñeco empieza con 2 piezas);
+      **Carrera de laberintos**: cada jugador sale de una esquina (con 2, esquinas opuestas) a la misma distancia del tesoro (`laberintoJusto`), con estrellas ⭐ por el camino (se cuentan en el marcador) y cohetes 🚀 (el próximo turno, 3 pasos más; `colocarObjetos`; opción «Solo el laberinto»);
+      **Jugamos en familia con dibujos de la familia**: `mesa-<juego>` (10), `mesa-op-<nombre>` (20 iconos de opciones) y `ficha-<id>` (13 fichas de la app), grupo «🎲 Jugamos en familia» de Mis imágenes. ORDEN H de `PROMPTS-GEMINI-DIBUJOS.md`.
+      Frases nuevas sin voz natural aún: `carreraCosas`, `carreraCohete`.
 - [x] **Notas del modo prueba del 19 dic.** (versión 60f66502): *restas* con un solo montón (lo que «se comen» desaparece y luego se pregunta «¿cuántos quedan?»; antes dos montones con ➖ parecían sumar);
       *cuerpo* nivel 1 más fácil (el modo «¿qué sirve para…?» de `elegir` empieza en el nivel 2: campo `desde` de los modos); *modo prueba*: todos los niveles de cada juego abiertos sin ganar los anteriores;
       *trazar* más estrecho desde el nivel 2 (`FACTOR` 0,85 / 0,6 / 0,45); *ruta* (ordenar camino) con 5 mapas largos nuevos y niveles altos sin los mapas de 2-3 pasos (`MIN_PASOS_POR_NIVEL`);

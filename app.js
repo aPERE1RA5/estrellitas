@@ -307,7 +307,7 @@ async function sesionAsignatura(asignatura, juegoId) {
   await cargarJuegosDe([asignatura]);
   const juego = juegosDe(asignatura).find((j) => j.id === juegoId);
   // Cada juego puede pedir ítems concretos (contar: los que tienen cantidad) y un máximo (memoria: 6 parejas).
-  const opciones = await nivelDe(asignatura.id, juegoId); // dificultad de este juego (2 a 5)
+  const opciones = await nivelDe(asignatura.id, juegoId, !!asignatura.suave); // dificultad de este juego (2 a 5)
   const solo = juego?.itemsValidos ? new Set(juego.itemsValidos(asignatura, { opciones }).map((i) => i.id)) : null;
   // Un juego puede fijar cuántos ítems lleva cada sesión según la dificultad (memoria: 10 a 18 parejas).
   const n = juego?.itemsPara ? juego.itemsPara(opciones) : Math.min(ajustes().preguntasPorSesion, juego?.maxItems || Infinity);

@@ -149,6 +149,8 @@
   "adivinaPasa": "Pasa la tablet a quien le toca elegir, sin mirar.",
   "adivinaPregunta": "Pregunta algo o toca a un personaje para adivinar.",
   "carreraIntro": "Tira el dado y busca el camino hasta el tesoro del centro.",
+  "carreraCosas": "Hay estrellas y cohetes por el camino.",
+  "carreraCohete": "¡Un cohete! La próxima vez andas tres pasos más.",
   "carreraMueve": "Puedes andar {n}. Toca una casilla que brilla.",
   "puzleIntro": "Por turnos, lleva cada pieza a su sitio.",
   "puzleCasi": "Casi. Prueba en otro sitio.",

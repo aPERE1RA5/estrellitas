@@ -2,6 +2,7 @@
   "id": "cuerpo-humano",
   "titulo": "El cuerpo por dentro",
   "estado": "activa",
+  "suave": true,
   "icono": {
     "tipo": "emoji",
     "valor": "🦴"

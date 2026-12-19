@@ -581,6 +581,7 @@ await paso('adivina quién: la respuesta tumba a los que no encajan y se adivina
 await paso('carrera de laberintos: el dado dice cuántos pasos y se va a una casilla que brilla', async () => {
   await abrirMesa('carrera', [YO], { opciones: { tamano: 'pequeno' } });
   const antes = await p.$eval('.ficha-carrera', (f) => f.style.left + f.style.top);
+  comprobar((await p.$$('.cosa-carrera')).length >= 4, 'la carrera trae estrellas y cohetes por el camino');
   await tocarHasta('.dado', async () => !!(await p.$('.alcanzable')));
   const n = Number(await p.getAttribute('.dado', 'data-valor'));
   comprobar((await p.$$('.alcanzable')).length >= 1 && (await p.$$('.alcanzable')).length <= 4 * n, 'casillas alcanzables');
@@ -593,6 +594,40 @@ await paso('carrera de laberintos: el dado dice cuántos pasos y se va a una cas
   await p.click('.toque-carrera >> nth=-1'); // clic real (sin forzar): comprueba que el toque llega
   await p.waitForFunction((a) => { const f = document.querySelector('.ficha-carrera'); return f.style.left + f.style.top !== a; }, antes);
   await volverAlMenuMesa();
+});
+
+await paso('jugamos en familia: el icono del juego, el de una opción y una ficha se cambian por dibujos de la familia', async () => {
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.mapa');
+  await entrarFamilia('imagenes');
+  await p.click('text=Abrir mis imágenes');
+  await p.waitForSelector('#seccion-yo');
+  const png = await readFile(path.join(RAIZ, 'icons', 'icono-512.png'));
+  const [varias] = await Promise.all([p.waitForEvent('filechooser'), p.click('.anadir-poses')]);
+  await varias.setFiles([
+    { name: 'mesa-carrera.png', mimeType: 'image/png', buffer: png },
+    { name: 'mesa-op-cohete.png', mimeType: 'image/png', buffer: png },
+    { name: 'ficha-unicornio.png', mimeType: 'image/png', buffer: png },
+  ]);
+  await p.waitForSelector('#seccion-yo .informe-yo:not(:empty)');
+  const informe = await p.textContent('#seccion-yo .informe-yo');
+  comprobar(/\(3\): /.test(informe), `informe de iconos de la mesa: ${informe}`);
+  await p.click('[aria-label="Volver"]');
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.mapa');
+  await p.click('[aria-label="Jugamos en familia"]');
+  await p.waitForSelector('.mesa-menu');
+  comprobar(!!(await p.$('[data-juego-mesa="carrera"] .icono-mesa.icono-imagen img')), 'el icono de la carrera debe ser el dibujo de la familia');
+  comprobar(!(await p.$('[data-juego-mesa="oca"] .icono-mesa.icono-imagen')), 'los demás juegos siguen con su emoji');
+  await p.click('[data-juego-mesa="carrera"]');
+  await p.waitForSelector('.mesa-elegir');
+  comprobar(!!(await p.$('[data-opcion="cosas=si"] .icono-opcion.icono-imagen img')), 'el icono de la opción del cohete debe ser el dibujo de la familia');
+  await p.evaluate(async () => {
+    const im = await import('./core/imagenes.js');
+    for (const k of ['mesa-carrera', 'mesa-op-cohete', 'ficha-unicornio']) await im.borrarImagen(`yo/${k}`);
+  });
+  await p.click('[aria-label="Volver"]');
+  await p.waitForSelector('.mesa-menu');
 });
 
 await paso('puzle en equipo: cada pieza a su sitio (la equivocada vuelve) y todos ganan', async () => {
@@ -1718,7 +1753,7 @@ await paso('muñeco del cuerpo: una pieza en el hueco que no es vuelve; cada pie
   comprobar(['musculos', 'huesos', 'organos'].includes(figura), `figura del muñeco: ${figura}`);
   const nombres = await p.$$eval('.pieza-cuerpo-caja', (c) => c.map((x) => x.dataset.pieza));
   const distintos = [...new Set(nombres)];
-  comprobar(distintos.length >= 3, `al menos 3 piezas distintas (${distintos})`);
+  comprobar(distintos.length >= 2, `al menos 2 piezas distintas (${distintos})`);
   await p.waitForTimeout(400); // las piezas se miden en el siguiente fotograma
   comprobar(await p.$$eval('.pieza-cuerpo-caja', (c) => c.every((x) => Math.min(x.getBoundingClientRect().width, x.getBoundingClientRect().height) >= 60)), 'las piezas se pueden coger (60 px o más)');
   // Fallo a propósito: una pieza sobre el hueco de otra.

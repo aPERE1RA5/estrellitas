@@ -2179,6 +2179,37 @@ await paso('canjear premio: con estrellas, el regalo lleva a la tienda y se desb
 
 await paso('voz encendida de nuevo', () => conVoz(true));
 
+await paso('voz: una frase que suena no se corta sola porque llegue otra; solo si ella toca o se sale', async () => {
+  const r = await p.evaluate(async () => {
+    const audio = await import('./core/audio.js');
+    const comun = await (await fetch('content/comun.json')).json();
+    let pausas = 0;
+    const pausar = Audio.prototype.pause;
+    Audio.prototype.pause = function () { if (!this.ended) pausas++; return pausar.call(this); };
+    const A = comun.bienvenida, B = comun.saludoTienda;
+    // 1) dos frases seguidas, sin tocar: la segunda espera, la primera acaba entera.
+    audio.callar();
+    const t0 = performance.now();
+    const pa = audio.decir(A);
+    const pb = audio.decir(B);
+    await Promise.all([pa, pb]);
+    const sinTocar = { pausas, ms: performance.now() - t0 };
+    // 2) ella toca mientras suena: la nueva sí la corta.
+    pausas = 0;
+    const pc = audio.decir(A);
+    await new Promise((r) => setTimeout(r, 150));
+    document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    audio.decir(B);
+    await pc;
+    const tocando = { pausas };
+    audio.callar();
+    Audio.prototype.pause = pausar;
+    return { sinTocar, tocando };
+  });
+  comprobar(r.sinTocar.pausas === 0, `una frase no debe cortarse sola cuando llega otra (cortes: ${r.sinTocar.pausas})`);
+  comprobar(r.tocando.pausas >= 1, 'si ella toca la pantalla, la frase nueva sí corta la anterior');
+});
+
 await paso('animaciones: destello al tocar, confeti al acertar, se limpian solas y se pueden apagar', async () => {
   // El resto de la prueba va con «reducir movimiento»; aquí se prueban los efectos de verdad.
   await p.emulateMedia({ reducedMotion: 'no-preference' });

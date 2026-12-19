@@ -52,6 +52,7 @@ async function urlGrabacion(id) {
 /** Corta lo que se esté diciendo. */
 export function callar() {
   turno++;
+  pendiente++; // lo que esperaba su turno se descarta
   if (reproductor) {
     reproductor.pause();
     reproductor = null;
@@ -66,10 +67,45 @@ export function callar() {
  */
 export function decir(texto, opciones = {}) {
   if (!texto || !ajustes().voz) return Promise.resolve();
+  // Una frase que está sonando NO se corta sola porque llegue otra (la pantalla que cambia, el juego que sigue…): la nueva espera su turno.
+  // Solo se corta si ella ha tocado la pantalla desde que empezó (está actuando) o con callar() (salir de la pantalla).
+  if (sonando && !tocado) return encolar(texto, opciones);
+  return decirYa(texto, opciones);
+}
+
+let sonando = false; // hay una frase sonando ahora mismo
+let finSonando = null; // promesa que se resuelve cuando acaba (o se corta)
+let tocado = false; // ella ha tocado la pantalla desde que empezó la frase
+let pendiente = 0; // número de la última frase en espera (solo vale la última)
+if (typeof addEventListener === 'function') addEventListener('pointerdown', () => { tocado = true; }, true);
+
+function encolar(texto, opciones) {
+  const mia = ++pendiente;
+  const p = (async () => {
+    await finSonando;
+    if (mia === pendiente) return decirYa(texto, opciones);
+    while (ultima && ultima !== p) { // la sustituyó otra frase más reciente: espera a esa
+      const u = ultima;
+      await u;
+      if (ultima === u) break;
+    }
+  })();
+  ultima = p;
+  return p;
+}
+
+function decirYa(texto, opciones) {
   callar();
   const miTurno = turno;
+  // Desde que se pide ya cuenta como «sonando» (así una segunda frase pedida enseguida espera, en vez de cortarla).
+  let acabada;
+  const mia = new Promise((r) => { acabada = r; });
+  sonando = true;
+  tocado = false;
+  finSonando = mia;
+  const soltar = () => { if (finSonando === mia) sonando = false; acabada(); };
   let fin;
-  fin = decirTurno(texto, opciones, miTurno, () => fin);
+  fin = decirTurno(texto, opciones, miTurno, () => fin, soltar);
   ultima = fin;
   return fin;
 }
@@ -79,16 +115,18 @@ export function decir(texto, opciones = {}) {
 // y las voces de dos pantallas no se mezclan (nota 8 del modo prueba).
 let ultima = null;
 
-async function decirTurno(texto, { audio, idioma = 'es-ES' }, miTurno, miFin) {
+async function decirTurno(texto, { audio, idioma = 'es-ES' }, miTurno, miFin, soltar) {
   const url = ajustes().vozGrabada === false ? null : await urlGrabacion(audio || idAudio(texto));
   if (miTurno === turno) { // sigue siendo la última frase pedida
     atenuarMusica(true); // la música de fondo baja mientras habla
     await (url ? reproducir(url) : hablar(texto, idioma));
+    soltar();
     if (miTurno === turno) {
       atenuarMusica(false);
       return;
     }
   }
+  soltar();
   // Se pidió otra frase mientras tanto (o se cortó esta): esperar a la última (si no hay otra, no espera nada).
   while (ultima && ultima !== miFin()) {
     const u = ultima;

@@ -249,6 +249,11 @@ async function irFamilia() {
     irDormir,
     abrirImagenes: async () => { await cargarTodoYo(); (await cargar.imagenes()).pantallaImagenes(raiz, { asignaturas, volver: irFamilia }); },
     abrirMesa: () => irMesa(irFamilia),
+    // Modo prueba: ver la introducción de la primera vez sin marcar nada (al terminar vuelve a Familia).
+    verIntroduccion: async () => {
+      const avatar = await avatarGuardado();
+      (await cargar.saludo()).pantallaSaludo(raiz, { comun, avatar, terminado: irFamilia });
+    },
   });
 }
 

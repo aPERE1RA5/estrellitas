@@ -24,6 +24,7 @@ import { aplicarFondo } from './fondos.js';
 import { ZONAS, MELODIAS, MUSICA_POR_DEFECTO, MINUTOS_MUSICA, probarMelodia, pararMusica, actualizarMusica } from '../core/musica.js';
 import { clavesCanciones, nuevaCancion, borrarImagen, nombreImagen } from '../core/imagenes.js';
 import { cargarEstilos } from './estilos.js';
+import { estadoPartidaReal, reactivarSaludoReal } from '../core/tienda.js';
 
 await cargarEstilos('adultos'); // sus estilos se descargan con la pantalla (no en el arranque)
 
@@ -57,7 +58,7 @@ export function retoAdulto(raiz, { superado, volver }) {
       el('div.teclado', teclas))));
 }
 
-export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, volver, recargar, irDormir, abrirImagenes, abrirMesa }) {
+export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, volver, recargar, irDormir, abrirImagenes, abrirMesa, verIntroduccion }) {
   const [regs, nivelesAsig, diasCopia, hayImagenes] = await Promise.all([mapa(), todasDificultades(asignaturas.filter(esActiva)), diasDesdeUltimaCopia(), bd.contar('imagenes').then((n) => n > 0)]);
   const activas = asignaturas.filter(esActiva);
   const [misTrofeos, vistas] = await Promise.all([leerTrofeos(), leccionesVistas()]);
@@ -390,6 +391,28 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
   const mesa = boton('🎲 Jugar en familia', abrirMesa, { clase: 'normal verde abrir-mesa', etiqueta: 'Jugar en familia' });
 
   const prueba = await seccionModoPrueba({ recargar, irDormir });
+  // La primera vez de ella: ¿ha empezado ya la partida real? ¿vio la introducción? En modo prueba, se puede ver tal cual la vería.
+  const real = await estadoPartidaReal();
+  const estadoIntro = el('p.ayuda');
+  const botonReactivar = boton('🔁 Que la vea otra vez al empezar', async () => {
+    await reactivarSaludoReal();
+    Object.assign(real, { saludoHecho: false });
+    pintarEstadoIntro();
+  }, { clase: 'normal' });
+  function pintarEstadoIntro() {
+    estadoIntro.textContent = real.saludoHecho
+      ? `✅ En la partida real de ella la introducción YA está hecha: al pulsar Empezar irá directa al mapa. Ejercicios jugados en la partida real: ${real.ejercicios}.`
+        + (real.ejercicios === 0 ? ' (Ninguno: si fue sin querer, puedes reactivarla.)' : '')
+      : `⏳ En la partida real de ella la introducción NO se ha visto todavía: la verá la primera vez que pulse Empezar. Ejercicios jugados en la partida real: ${real.ejercicios}.`;
+    botonReactivar.hidden = !real.saludoHecho;
+  }
+  pintarEstadoIntro();
+  const primeraVez = el('section.tarjeta.primera-vez',
+    el('h2', {}, '👧 La primera vez de ella'),
+    estadoIntro,
+    enPrueba() ? el('p.ayuda', {}, 'Aquí puedes ver la introducción (el saludo y la explicación de la tienda) tal como la verá ella. No cambia nada de su partida.') : null,
+    enPrueba() && verIntroduccion ? boton('👀 Ver la introducción', () => verIntroduccion(), { clase: 'normal verde', etiqueta: 'Ver la introducción' }) : null,
+    botonReactivar);
 
   const cred = creditosIlustraciones();
   const creditos = cred.length
@@ -412,7 +435,7 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
     ['sonido', '🔊 Sonido y voz', [musicaUI, vozUI, detalles]],
     ['imagenes', '🖼️ Imágenes y temas', [imagenes, temasUI]],
     ['copias', '💾 Copias', [copia]],
-    ['ajustes', '⚙️ Ajustes', [ajustesUI, enPrueba() ? null : prueba, creditos, pendientes]],
+    ['ajustes', '⚙️ Ajustes', [primeraVez, ajustesUI, enPrueba() ? null : prueba, creditos, pendientes]],
   ];
   let elegida = PESTANAS[0][0];
   try { elegida = sessionStorage.getItem('familia-pestana') || elegida; } catch { /* sin almacenamiento: la primera */ }

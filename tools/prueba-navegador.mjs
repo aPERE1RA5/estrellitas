@@ -569,6 +569,9 @@ await paso('bingo: la bola se canta, se marca en el cartón y al llenarlo ¡bing
 await paso('adivina quién: la respuesta tumba a los que no encajan y se adivina tocando', async () => {
   await abrirMesa('adivina', [YO], { opciones: { secreto: 'tablet' } });
   await p.waitForSelector('.pregunta-adivina');
+  comprobar((await p.$$('.personaje-adivina')).length === 24, 'con 6 preguntas hay 24 personajes');
+  comprobar(!!(await p.$('.pregunta-adivina[data-pregunta="nina"]')), 'se puede preguntar si es niña');
+  if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, 'adivina-24.png') });
   const secreto = await p.getAttribute('.juego-adivina', 'data-secreto');
   await tocarHasta('.pregunta-adivina[data-pregunta="gafas"]', async () => !!(await p.$('.pregunta-adivina.hecha')));
   await p.waitForFunction(() => document.querySelectorAll('.personaje-adivina.tumbado').length > 0);
@@ -2554,6 +2557,16 @@ await paso('modo prueba: datos aparte, notas y salida sin tocar los datos reales
   comprobar(await p.$('.lugar.bloqueado'), 'simulando los bloqueos debería verse alguna asignatura cerrada');
   await entrarFamilia('ajustes');
   await p.locator('label.ajuste', { hasText: 'ver los candados' }).locator('input').uncheck();
+  // «La primera vez de ella»: dice si la introducción de la partida real ya se vio y deja verla en modo prueba sin marcar nada.
+  const textoPrimera = await p.textContent('.primera-vez');
+  comprobar(/YA está hecha/.test(textoPrimera) || /NO se ha visto/.test(textoPrimera), 'Familia dice si la introducción de la partida real ya se vio');
+  const antesReal = await p.evaluate(async () => (await import('./core/db.js')).leerReal('estado', 'saludoHecho'));
+  await p.click('button[aria-label="Ver la introducción"]');
+  await p.waitForSelector('.pantalla.saludo');
+  await p.click('.saludo-seguir');
+  await p.click('.saludo-seguir:not(.oculto)');
+  await p.waitForSelector('.pantalla.familia');
+  comprobar(antesReal === await p.evaluate(async () => (await import('./core/db.js')).leerReal('estado', 'saludoHecho')), 'ver la introducción en modo prueba no cambia la partida real');
   await p.click('[aria-label="Inicio"]');
   await p.waitForSelector('.mapa .lugar.baldosa');
   comprobar(!(await p.$('.lugar.bloqueado')), 'al quitar la simulación todo vuelve a estar abierto');

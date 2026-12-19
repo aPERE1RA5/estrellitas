@@ -853,19 +853,29 @@ await prueba('juegos en familia: bingo, adivina quién, carrera y puzle', () => 
   assert.equal(mesa.siguienteBola(valores, valores), undefined);
   assert.ok(mesa.cartonLleno([1, 2], [2, 1, 5]) && !mesa.cartonLleno([1, 3], [1]));
 
-  const ids = new Set(mesa.PERSONAJES_ADIVINA.map((p) => JSON.stringify([p.pelo, p.largo, p.comp])));
+  const ids = new Set(mesa.PERSONAJES_ADIVINA.map((p) => JSON.stringify([p.pelo, p.largo, p.nina, p.comp, p.piel])));
   assert.equal(ids.size, mesa.PERSONAJES_ADIVINA.length, 'no hay dos personajes iguales (siempre se puede adivinar)');
-  let quedan = mesa.PERSONAJES_ADIVINA;
-  const secreto = quedan[6];
-  const hechas = [];
-  for (let k = 0; k < 10 && quedan.length > 1; k++) {
-    const q = mesa.mejorPregunta(quedan, hechas, 'lista');
-    hechas.push(q.id);
-    quedan = mesa.filtrarAdivina(quedan, q, q.cumple(secreto));
+  assert.equal(mesa.personajesAdivina(4).length, 12);
+  assert.equal(mesa.personajesAdivina(6).length, 24);
+  assert.equal(mesa.PERSONAJES_ADIVINA.filter((p) => p.nina).length, 12, 'mitad niñas, mitad niños');
+  // Todos los de cada tablero se descubren en pocas preguntas (4 con 12 personajes; 6 con 24), aunque se pregunte lo mejor posible.
+  for (const [cuantas, tope] of [[4, 4], [6, 6], [8, 6]]) {
+    const lista = mesa.personajesAdivina(cuantas);
+    let peor = 0;
+    for (const secreto of lista) {
+      let quedan = lista;
+      const hechas = [];
+      for (let k = 0; k < 12 && quedan.length > 1; k++) {
+        const q = mesa.mejorPregunta(quedan, hechas, 'lista');
+        hechas.push(q.id);
+        quedan = mesa.filtrarAdivina(quedan, q, q.cumple(secreto));
+      }
+      assert.deepEqual(quedan, [secreto], 'preguntando bien, se llega al secreto');
+      peor = Math.max(peor, hechas.length);
+    }
+    assert.ok(peor <= tope, `con ${lista.length} personajes bastan ${tope} preguntas (hacen falta ${peor})`);
   }
-  assert.deepEqual(quedan, [secreto], 'preguntando bien, se llega al secreto');
-  assert.ok(hechas.length <= 5, `con pocas preguntas (${hechas.length})`);
-  assert.equal(mesa.mejorPregunta([secreto], [], 'lista'), null);
+  assert.equal(mesa.mejorPregunta([mesa.PERSONAJES_ADIVINA[6]], [], 'lista'), null);
 
   // Carrera: un pasillo recto 0-1-2-3-4.
   const vecinos = (c) => [c - 1, c + 1].filter((x) => x >= 0 && x <= 4);

@@ -385,7 +385,7 @@ devuelve siempre algo que dibujar (su imagen o un dibujo de reserva) y, con `rec
 Nombres de archivo: base `pie`, `celebra` (= `look-base-celebra`), `saluda`, `duerme` (+ reservadas `tobogan`, `mochila`, `canta`, `lado`, `espalda`); looks `look-<id>-pie` / `look-<id>-celebra`; `mascota-<id>`; `comp-<id>`.
 Usos: mapa, botón y barra de juegos y fichas de Jugamos en familia = `pie` en recorte `cabeza`; Mi avatar = `pie` (y `celebra` unos segundos al comprar); final de sesión = `celebra`; portada = `mochila`/`saluda`
 (solo si hay imagen); «a dormir» = `duerme` (si falta, su `pie`). Un look nuevo: una línea en `LOOKS` y sus dos imágenes; la prueba comprueba nombres únicos y reconocidos.
-Primer contacto: `ui/saludo.js` (saluda + explica la tienda con iconos y voz; `estado/saludoHecho`). Los 12 personajes de «Adivina quién» se dibujan con `ui/mesa/personajes.js` (el SVG antiguo, solo para ese juego).
+Primer contacto: `ui/saludo.js` (saluda + explica la tienda con iconos y voz; `estado/saludoHecho`). Los personajes de «Adivina quién» (12 con 4 preguntas, 24 con 6 u 8: `personajesAdivina`, `IDS_ADIVINA` = p1…p24, rasgo `nina`) se dibujan con `ui/mesa/personajes.js` (el SVG antiguo, solo para ese juego).
 Las imágenes se recortaron de las hojas con un script que quita el papel por relleno desde el borde; para trajes blancos (cocinera, conejita…) no se quitan los huecos encerrados, y los huecos que sí
 deben ser transparentes (entre las piernas, diadema de gato) se quitan aparte: **al recortar, comprueba huecos entre piernas, brazos y accesorios**.
 

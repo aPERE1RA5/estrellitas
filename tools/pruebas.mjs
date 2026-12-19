@@ -992,6 +992,8 @@ await prueba('cuerpo humano y emociones: figuras con piezas únicas, caras compl
   const ch = JSON.parse(await readFile(new URL('../content/infantil-4/cuerpo-humano.json', import.meta.url)));
   const ce = JSON.parse(await readFile(new URL('../content/infantil-4/cuerpo-emociones.json', import.meta.url)));
   assert.deepEqual([...IDS_FIGURAS].sort(), ['huesos', 'musculos', 'organos']);
+  const { IDS_CARAS } = await import('../core/imagenes.js');
+  assert.deepEqual(IDS_CARAS, ['base', ...Object.keys(EMOCIONES_CARA)], 'una imagen de carita por emoción, más la base');
   for (const it of ch.items) {
     assert.ok(FIGURAS[it.figura]?.piezas[it.pieza], `${it.id}: su pieza existe en la figura ${it.figura}`);
     assert.ok(it.ejemplos?.[0]?.emoji && it.ejemplos[0].palabra, `${it.id}: tiene para qué sirve`);

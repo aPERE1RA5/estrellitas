@@ -7,7 +7,7 @@ import { rellenar } from '../core/frases.js';
 import { crearMascota } from './mascota.js';
 import { crearVisual } from './visual.js';
 import { aplicarFondo } from './fondos.js';
-import { asegurarFondos, asegurarPegatinas, urlPremio, urlIcono } from '../core/imagenes.js';
+import { asegurarFondos, asegurarPegatinas, urlPremio, urlIcono, asegurarYo, IDS_CUERPO, IDS_CARAS } from '../core/imagenes.js';
 import { dibujarAvatar } from './yo.js';
 import { juegosDe, juegoPorId, cargarJuegosDe } from '../games/indice.js';
 import { decir, callar } from '../core/audio.js';
@@ -23,7 +23,8 @@ import { sumarEstrellas, estrellas, alCambiarEstrellas, avatarGuardado } from '.
 export async function ejecutarSesion(raiz, { plan, juegoId, comun, alSalir, presentacion }) {
   // Los juegos y sus estilos se descargan al usarlos (no están en el arranque).
   await Promise.all([cargarJuegosDe(plan.map((p) => p.asignatura)), cargarEstilos('juegos'),
-    plan.some((p) => /^cuerpo-/.test(p.asignatura.id)) ? cargarEstilos('cuerpo') : null]); // los dibujos del cuerpo y las caritas, solo si hacen falta
+    plan.some((p) => /^cuerpo-/.test(p.asignatura.id)) ? cargarEstilos('cuerpo') : null, // los dibujos del cuerpo y las caritas, solo si hacen falta
+    plan.some((p) => /^cuerpo-/.test(p.asignatura.id)) ? asegurarYo([...IDS_CUERPO.map((f) => `cuerpo-${f}`), ...IDS_CARAS.map((c) => `cara-${c}`)]) : null]);
   const temas = new Set(plan.map((p) => p.asignatura.id));
   const fondo = temas.size === 1 ? [...temas][0] : 'repaso';
   await asegurarFondos([fondo]);

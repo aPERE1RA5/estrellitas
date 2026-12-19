@@ -235,6 +235,8 @@ export const IDS_FONDOS = ['vocales', 'letras', 'numeros', 'formas-colores', 'tr
   'nociones-espaciales', 'cuerpo-humano', 'cuerpo-emociones', 'repaso', 'fin', 'reino'];
 /** Imagen entera de cada muñeco del cuerpo humano (`cuerpo-<figura>`): de ella se recorta cada pieza (ver ui/cuerpo.js). */
 export const IDS_CUERPO = ['musculos', 'huesos', 'organos'];
+/** La cara sin cejas, ojos ni boca y una cara por emoción (`cara-<id>`): de ellas se montan las caritas (ver ui/cuerpo.js). */
+export const IDS_CARAS = ['base', 'contenta', 'triste', 'enfadada', 'asustada', 'sorprendida', 'tranquila'];
 /** Premios y personajes ilustrados: trofeos, regalo y los 12 de «Adivina quién» (p1…p12). Las pegatinas son `peg-<id>`. */
 export const IDS_PREMIOS = ['trofeo-medalla', 'trofeo-copa', 'regalo-cerrado', 'regalo-abierto'];
 /** Un icono ilustrado por juego (`juego-<id del juego>`): la baldosa de cada juego al elegir qué jugar. */
@@ -261,6 +263,7 @@ export const POSES_YO = [
   ...PEGATINAS.map((x) => ({ id: `peg-${x.id}`, grupo: 'premios', icono: x.emoji, nombre: `Pegatina · ${x.nombre}`, uso: 'álbum y final de sesión' })),
   ...IDS_PREMIOS.map((id) => ({ id, grupo: 'premios', icono: id.startsWith('trofeo') ? '🏆' : '🎁', nombre: id.replace('-', ' · '), uso: 'trofeos y premio al terminar' })),
   ...IDS_CUERPO.map((id) => ({ id: `cuerpo-${id}`, grupo: 'cuerpo', icono: '🦴', nombre: `Muñeco · ${id}`, uso: 'las piezas del juego «muñeco» y sus preguntas (se recortan de esta imagen)' })),
+  ...IDS_CARAS.map((id) => ({ id: `cara-${id}`, grupo: 'cuerpo', icono: '🙂', nombre: id === 'base' ? 'Carita · sin facciones' : `Carita · ${id}`, uso: 'el juego «caritas», sus preguntas y las lecciones de emociones (se recortan cejas, ojos y boca)' })),
   ...IDS_JUEGOS.map((id) => ({ id: `juego-${id}`, grupo: 'juegos', icono: '🎮', nombre: `Juego · ${id}`, uso: 'baldosa del juego al elegir qué jugar' })),
   ...IDS_ADIVINA.map((id) => ({ id, grupo: 'premios', icono: '🧒', nombre: `Adivina quién · ${id.slice(8)}`, uso: 'personajes de «Adivina quién»' })),
   ...imagenesDelAvatar(),

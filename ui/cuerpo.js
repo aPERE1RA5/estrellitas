@@ -7,6 +7,7 @@
 // debe tener esa misma pose y proporciones (se guarda a 640×880, sin recortar nada).
 // Las caritas (`CARAS`) se montan con tres piezas: cejas, ojos y boca.
 import { svg } from './dom.js';
+import { urlYo, IDS_CARAS } from '../core/imagenes.js';
 
 // --- Formas básicas: devuelven { d, x, y, w, h } (la caja que ocupan, para colocar y medir) ---
 const capsula = (x1, y1, x2, y2, r) => {
@@ -193,8 +194,36 @@ export const EMOCIONES_CARA = {
 };
 export const SLOTS_CARA = ['cejas', 'ojos', 'boca'];
 
+// Con los dibujos de la familia (`cara-base` y `cara-<emoción>`, ver `IDS_CARAS`), cada trozo es un recorte de la cara de esa emoción
+// (sus formas están medidas sobre esos dibujos, cara de 0 a 200) y se pueden mezclar: la variante de un trozo es el id de una emoción.
+export { IDS_CARAS };
+const ZONAS_CARA = {
+  cejas: { rects: [[50, 87, 100, 25]] },
+  ojos: { elipses: [[69, 120, 22, 17], [131, 120, 22, 17]], rects: [[138, 128, 14, 22]] },
+  boca: { elipses: [[100, 162, 32, 20]] },
+};
+/** ¿Están subidos todos los dibujos de las caritas? Entonces se usan en lugar de mis trazos. */
+export const carasConImagen = () => IDS_CARAS.every((id) => urlYo(`cara-${id}`));
+/** Las variantes entre las que se elige en un trozo (con imágenes: las emociones; sin ellas: mis trazos). */
+export const variantesCara = (slot) => (carasConImagen() ? Object.keys(EMOCIONES_CARA) : Object.keys(TROZOS_CARA[slot]));
+/** Los trozos de una emoción: { cejas, ojos, boca }. */
+export const trozosDe = (emocion) => (carasConImagen() ? { cejas: emocion, ojos: emocion, boca: emocion } : EMOCIONES_CARA[emocion]);
+
+let contadorCara = 0;
+function trozoConImagen(slot, emocion) {
+  const z = ZONAS_CARA[slot];
+  const id = `cara-recorte-${++contadorCara}`;
+  const formas = [
+    ...(z.rects || []).map(([x, y, w, h]) => svg('rect', { x, y, width: w, height: h, rx: 6 })),
+    ...(z.elipses || []).map(([cx, cy, rx, ry]) => svg('ellipse', { cx, cy, rx, ry })),
+  ];
+  return svg('g', { class: `trozo-cara ${slot}` }, svg('clipPath', { id }, ...formas),
+    svg('image', { href: urlYo(`cara-${emocion}`), x: 0, y: 0, width: 200, height: 200, 'clip-path': `url(#${id})` }));
+}
+
 /** El dibujo de un trozo de la carita (un grupo SVG en el sistema 0-200 de la cara). */
 export function trozoCara(slot, variante) {
+  if (carasConImagen()) return trozoConImagen(slot, variante);
   const g = svg('g', { class: `trozo-cara ${slot}` });
   if (slot === 'ojos' && (variante === 'normales' || variante === 'grandes')) {
     const r = variante === 'grandes' ? 15 : 9;
@@ -212,8 +241,11 @@ export function trozoCara(slot, variante) {
 
 /** La carita entera de una emoción, o con los trozos que se le pasen ({ cejas, ojos, boca }; los que falten quedan vacíos). */
 export function crearCara(trozos) {
-  const nodo = svg('svg', { viewBox: '0 0 200 200', class: 'cara-svg', 'aria-hidden': 'true' }, svg('circle', { cx: 100, cy: 100, r: 92, class: 'cabeza-cara' }));
+  const cabeza = carasConImagen()
+    ? svg('image', { href: urlYo('cara-base'), x: 0, y: 0, width: 200, height: 200 })
+    : svg('circle', { cx: 100, cy: 100, r: 92, class: 'cabeza-cara' });
+  const nodo = svg('svg', { viewBox: '0 0 200 200', class: 'cara-svg', 'aria-hidden': 'true' }, cabeza);
   for (const s of SLOTS_CARA) if (trozos[s]) nodo.append(trozoCara(s, trozos[s]));
   return nodo;
 }
-export const caraDe = (emocion) => (EMOCIONES_CARA[emocion] ? crearCara(EMOCIONES_CARA[emocion]) : null);
+export const caraDe = (emocion) => (EMOCIONES_CARA[emocion] ? crearCara(trozosDe(emocion)) : null);

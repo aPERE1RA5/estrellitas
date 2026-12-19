@@ -36,9 +36,12 @@ export function elegirArchivos({ varios = false } = {}) {
   });
 }
 
-async function recortarYGuardar(archivo, guardar, entera = false) {
+/** Las imágenes que se recortan por medidas (muñecos del cuerpo y caritas) se guardan enteras. */
+const imagenEntera = (archivo, id) => (id.startsWith('cara-') ? imagenMuneco(archivo, 480, 480, null) : imagenMuneco(archivo));
+
+async function recortarYGuardar(archivo, guardar, entera = null) {
   try {
-    const blob = entera ? await imagenMuneco(archivo) : await recortarImagen(archivo);
+    const blob = entera ? await imagenEntera(archivo, entera) : await recortarImagen(archivo);
     if (!blob) return false;
     await guardar(blob);
     sonar('compra');
@@ -103,7 +106,7 @@ export function pantallaImagenes(raiz, { asignaturas, volver }) {
         async () => {
           const [archivo] = await elegirArchivos();
           // El muñeco del cuerpo no se recorta a mano: debe conservar su proporción para que encajen las piezas.
-          const entera = h.clave.startsWith('yo/cuerpo-');
+          const entera = /^yo\/(cuerpo|cara)-/.test(h.clave) ? h.clave.slice(3) : null;
           if (archivo && (await recortarYGuardar(archivo, (blob) => guardarImagen(h.clave, blob), entera))) {
             pintar();
             alCambiar();
@@ -182,7 +185,7 @@ export function pantallaImagenes(raiz, { asignaturas, volver }) {
         const deFamilia = !letra && !pose && !hTema && /^familia(-|\s|\d|$)/.test(normalizar(archivo.name)); // familia-1.png, familia-papa.png…
         const d = letra || pose || hTema || deFamilia ? null : dibujoPorNombre(dibujos, archivo.name);
         // Lo que se ve pequeño se sube más pequeño (decodificar un 512 para dibujarlo a 60 px gasta tiempo y memoria en la tablet).
-        const blob = pose?.startsWith('cuerpo-') ? await imagenMuneco(archivo) : await recorteCentrado(archivo, hTema ? 256 : letra ? 320 : d ? 384 : 512);
+        const blob = /^(cuerpo|cara)-/.test(pose || '') ? await imagenEntera(archivo, pose) : await recorteCentrado(archivo, hTema ? 256 : letra ? 320 : d ? 384 : 512);
         if (deFamilia) {
           await nuevaFotoFamilia(blob);
           famil.push(archivo.name.replace(/\.[^.]+$/, ''));
@@ -260,7 +263,7 @@ export function pantallaImagenes(raiz, { asignaturas, volver }) {
       const pose = poseDeArchivo(archivo.name);
       if (!pose) { fallidas.push(archivo.name); continue; }
       try {
-        await guardarImagen(claveYo(pose), pose.startsWith('cuerpo-') ? await imagenMuneco(archivo) : await recorteCentrado(archivo));
+        await guardarImagen(claveYo(pose), /^(cuerpo|cara)-/.test(pose) ? await imagenEntera(archivo, pose) : await recorteCentrado(archivo));
         hechas.push(pose);
       } catch { fallidas.push(archivo.name); }
     }

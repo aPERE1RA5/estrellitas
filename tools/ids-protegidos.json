@@ -217,7 +217,12 @@
   "intruso-3",
   "intruso-4",
   "intruso-5",
-  "intruso-6"
+  "intruso-6",
+  "ruta-puente",
+  "ruta-islas",
+  "ruta-gran-rodeo",
+  "ruta-callejon",
+  "ruta-serpiente"
  ],
  "calculo": [
   "suma-1-1",

@@ -147,7 +147,7 @@ export async function ejecutarSesion(raiz, { plan, juegoId, comun, alSalir, pres
         marcarPista: () => { conPista = true; }, // los juegos la llaman cuando se pide una pista a demanda (💡)
         senal,
         alResultado,
-        opciones: opcionesDeNivel(difJuego.elegido),
+        opciones: opcionesDeNivel(difJuego.elegido, !!asignatura.suave),
         confusionesDe,
       });
       if (!senal.aborted) {

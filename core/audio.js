@@ -64,15 +64,37 @@ export function callar() {
  * Dice una frase. Devuelve una promesa que se resuelve al terminar.
  * opciones: { audio: id explícito, idioma: 'es-ES' }
  */
-export async function decir(texto, { audio, idioma = 'es-ES' } = {}) {
-  if (!texto || !ajustes().voz) return;
+export function decir(texto, opciones = {}) {
+  if (!texto || !ajustes().voz) return Promise.resolve();
   callar();
   const miTurno = turno;
+  let fin;
+  fin = decirTurno(texto, opciones, miTurno, () => fin);
+  ultima = fin;
+  return fin;
+}
+
+// Fin de la última frase pedida. Si una frase se corta porque llega otra (un toque, la pregunta siguiente…), quien la esperaba
+// (un juego que va a cambiar de pantalla) no sigue hasta que acabe la última: así la pantalla no cambia antes de que la voz termine
+// y las voces de dos pantallas no se mezclan (nota 8 del modo prueba).
+let ultima = null;
+
+async function decirTurno(texto, { audio, idioma = 'es-ES' }, miTurno, miFin) {
   const url = ajustes().vozGrabada === false ? null : await urlGrabacion(audio || idAudio(texto));
-  if (miTurno !== turno) return; // se pidió otra frase mientras tanto
-  atenuarMusica(true); // la música de fondo baja mientras habla
-  await (url ? reproducir(url) : hablar(texto, idioma));
-  if (miTurno === turno) atenuarMusica(false);
+  if (miTurno === turno) { // sigue siendo la última frase pedida
+    atenuarMusica(true); // la música de fondo baja mientras habla
+    await (url ? reproducir(url) : hablar(texto, idioma));
+    if (miTurno === turno) {
+      atenuarMusica(false);
+      return;
+    }
+  }
+  // Se pidió otra frase mientras tanto (o se cortó esta): esperar a la última (si no hay otra, no espera nada).
+  while (ultima && ultima !== miFin()) {
+    const u = ultima;
+    await u;
+    if (ultima === u) break;
+  }
 }
 
 function reproducir(url) {

@@ -44,6 +44,10 @@ Léela entera antes de cambiar nada. Está pensada para que cualquier sesión de
   - En esta máquina, los scripts largos de Python/JS con `${…}` dentro de un heredoc de bash pueden bloquearse: escríbelos a un archivo
     del directorio temporal y ejecútalo.
 
+- **Voz**: `decir()` (`core/audio.js`) no resuelve su promesa mientras otra frase más reciente siga sonando; así un juego que espera la voz antes de cambiar de pantalla no se adelanta. En modo prueba todos los niveles de cada juego están abiertos (`abiertoEnPrueba`, `core/dificultad.js`). Un modo de `elegir` puede llevar `desde` (opciones mínimas).
+
+- **Asignatura `"suave": true`** (cuerpo humano): `opcionesDeNivel(nivel, suave)` resta un escalón. **Mesa con dibujos de la familia**: `mesa-<juego>`, `mesa-op-<nombre>` (emoji → nombre en `ICONOS_OPCION_MESA`) y `ficha-<id>`; un juego, opción o ficha nuevos de la mesa deben añadirse a `IDS_MESA` / `ICONOS_OPCION_MESA` / `IDS_FICHAS` (hay prueba). Carrera de laberintos: salidas en esquinas a igual distancia, estrellas y cohetes.
+
 ## Qué es y para quién
 
 - PWA educativa para **una niña de 4 años (2º de Educación Infantil, España)** que crecerá con ella

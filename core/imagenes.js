@@ -179,7 +179,7 @@ export async function asegurarMiniaturas(ids) {
   }
 }
 /** Imágenes que se ven pequeñas (islas del mapa, pegatinas, iconos de juegos, «Adivina quién»): usan su miniatura de 256 px. */
-export const CON_MINIATURA = /^(isla|peg|juego|adivina)-/;
+export const CON_MINIATURA = /^(isla|peg|juego|adivina|mesa|ficha)-/;
 /** La miniatura si ya está lista; si no, la imagen grande. */
 export const urlIcono = (id) => urlYoMini(id) || urlYo(id);
 async function olvidarMini(id) {
@@ -191,7 +191,7 @@ async function olvidarMini(id) {
 /** Deja lista la imagen de ella vestida del tema de temporada de ahora (el tema puede cambiar desde Familia). */
 export const asegurarTemaYo = () => Promise.all([
   asegurarYo([...(temaActual() ? ['tema-' + temaActual()] : []), ...IDS_PREMIOS]),
-  asegurarMiniaturas([...IDS_ISLAS.map((i) => `isla-${i}`), ...IDS_JUEGOS.map((j) => `juego-${j}`)]),
+  asegurarMiniaturas([...IDS_ISLAS.map((i) => `isla-${i}`), ...IDS_JUEGOS.map((j) => `juego-${j}`), ...IDS_ICONOS_MESA]),
 ]);
 /** Deja listos los fondos ilustrados de esas pantallas (por nombre de fondo: «letras», «fin»…) antes de `aplicarFondo`. */
 export const asegurarFondos = (nombres) => asegurarYo(nombres.map((n) => `fondo-${n}`));
@@ -242,6 +242,20 @@ export const IDS_PREMIOS = ['trofeo-medalla', 'trofeo-copa', 'regalo-cerrado', '
 /** Un icono ilustrado por juego (`juego-<id del juego>`): la baldosa de cada juego al elegir qué jugar. */
 export const IDS_JUEGOS = ['elegir', 'globos', 'contar', 'memoria', 'unir', 'clasificar', 'trazar', 'laberinto', 'unir-puntos', 'palabras', 'colorear', 'construir',
   'serie', 'sombras', 'ruta', 'ordenar', 'intruso', 'calcular', 'silabas', 'lugar', 'fabrica', 'escenas', 'busca', 'muneco', 'cara'];
+/**
+ * Jugamos en familia con dibujos de la familia: el icono de cada juego (`mesa-<id>`), el de sus opciones (`mesa-op-<nombre>`, por el
+ * emoji que llevan hoy) y las fichas de la app (`ficha-<id>`). Si no están subidas, se ven los emojis de siempre.
+ */
+export const IDS_MESA = ['escaleras', 'oca', 'memoria-turnos', 'tres', 'cuatro', 'domino', 'bingo', 'adivina', 'carrera', 'puzle'];
+export const ICONOS_OPCION_MESA = {
+  '🖼️': 'imagenes', '👪': 'familia', '📷': 'fotos', '👸': 'personajes', '🍓': 'dibujos', '🃏': 'cartas', '🎲': 'dado', '🎱': 'bola',
+  '🔢': 'numeros', '🧩': 'puzle', '⚔️': 'duelo', '🤫': 'secreto', '🤖': 'tablet', '🙈': 'persona', '❓': 'pregunta', '🌀': 'laberinto',
+  '🐣': 'pequeno', '🐥': 'mediano', '🦉': 'grande', '🚀': 'cohete',
+};
+export const IDS_FICHAS = ['robot', 'unicornio', 'gato', 'perro', 'conejo', 'panda', 'zorro', 'rana', 'oso', 'princesa', 'hada', 'dragon', 'pollito'];
+export const IDS_ICONOS_MESA = [...IDS_MESA.map((i) => `mesa-${i}`), ...Object.values(ICONOS_OPCION_MESA).map((n) => `mesa-op-${n}`), ...IDS_FICHAS.map((i) => `ficha-${i}`)];
+/** Id del icono de una opción de un juego de mesa a partir de su emoji (o null si no tiene). */
+export const idIconoOpcionMesa = (emoji) => (ICONOS_OPCION_MESA[emoji] ? `mesa-op-${ICONOS_OPCION_MESA[emoji]}` : null);
 export const IDS_ADIVINA = Array.from({ length: 12 }, (_, k) => `adivina-p${k + 1}`);
 export const POSES_YO = [
   { id: 'pie', grupo: 'poses', icono: '🧍', nombre: 'De pie, sonriendo', uso: 'mapa, barra de los juegos, Mi avatar' },
@@ -265,6 +279,9 @@ export const POSES_YO = [
   ...IDS_CUERPO.map((id) => ({ id: `cuerpo-${id}`, grupo: 'cuerpo', icono: '🦴', nombre: `Muñeco · ${id}`, uso: 'las piezas del juego «muñeco» y sus preguntas (se recortan de esta imagen)' })),
   ...IDS_CARAS.map((id) => ({ id: `cara-${id}`, grupo: 'cuerpo', icono: '🙂', nombre: id === 'base' ? 'Carita · sin facciones' : `Carita · ${id}`, uso: 'el juego «caritas», sus preguntas y las lecciones de emociones (se recortan cejas, ojos y boca)' })),
   ...IDS_JUEGOS.map((id) => ({ id: `juego-${id}`, grupo: 'juegos', icono: '🎮', nombre: `Juego · ${id}`, uso: 'baldosa del juego al elegir qué jugar' })),
+  ...IDS_MESA.map((id) => ({ id: `mesa-${id}`, grupo: 'mesa', icono: '🎲', nombre: `Jugamos en familia · ${id}`, uso: 'baldosa del juego en «Jugamos en familia»' })),
+  ...Object.values(ICONOS_OPCION_MESA).map((n) => ({ id: `mesa-op-${n}`, grupo: 'mesa', icono: '🔘', nombre: `Opción · ${n}`, uso: 'botón de una opción al elegir cómo se juega en familia' })),
+  ...IDS_FICHAS.map((id) => ({ id: `ficha-${id}`, grupo: 'mesa', icono: '♟️', nombre: `Ficha · ${id}`, uso: 'ficha de la app para jugar en familia (con su dibujo en el marcador y el tablero)' })),
   ...IDS_ADIVINA.map((id) => ({ id, grupo: 'premios', icono: '🧒', nombre: `Adivina quién · ${id.slice(8)}`, uso: 'personajes de «Adivina quién»' })),
   ...imagenesDelAvatar(),
 ];

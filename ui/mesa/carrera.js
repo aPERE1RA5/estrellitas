@@ -70,6 +70,8 @@ export function laberintoJusto(cols, filas, jugadores, azar = Math.random, candi
     }
   }
   if (mejor) return mejor;
+  // Casi nunca falta un candidato bueno; antes de aflojar el largo mínimo, se prueba otra vez con más laberintos.
+  if (corto && candidatos < 600) return laberintoJusto(cols, filas, jugadores, azar, candidatos * 3, true, lado);
   return corto ? laberintoJusto(cols, filas, jugadores, azar, candidatos, false, lado) : laberintoJusto(cols, filas, jugadores, azar, candidatos, false, lado + 1);
 }
 

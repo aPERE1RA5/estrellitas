@@ -52,7 +52,7 @@ await contexto.addInitScript(() => { try { localStorage.setItem('estrellitas-rap
 const p = await contexto.newPage();
 const errores = [];
 p.on('pageerror', (e) => errores.push(`Error en la página: ${e.message}`));
-p.on('console', (m) => m.type() === 'error' && errores.push(`Consola: ${m.text()}`));
+p.on('console', (m) => m.type() === 'error' && errores.push(`Consola: ${m.text()} (${m.location().url || 'sin dirección'})`));
 p.on('dialog', (d) => d.accept());
 
 p.setDefaultTimeout(10000);
@@ -95,10 +95,13 @@ async function empezar() {
   await p.waitForSelector('.saludo, .baldosa, .dormir');
   if (await p.$('.saludo')) await pasarSaludo();
 }
+/** La visita guiada de la primera vez: pasa todos los pasos (hola, mapa, juegos, niveles, premios, tienda, ¡vamos!). */
 async function pasarSaludo() {
-  await p.click('.saludo-seguir'); // saluda → explica la tienda
-  await p.waitForSelector('.saludo-tienda');
-  await p.click('.saludo-seguir:not(.oculto)');
+  for (let k = 0; k < 12 && (await p.$('.saludo')); k++) {
+    await p.click('.saludo-seguir:not(.oculto)', { timeout: 15000 }).catch(() => {});
+    await p.waitForTimeout(150);
+  }
+  await p.waitForSelector('.saludo', { state: 'detached' });
 }
 
 /** Enciende o apaga la voz desde Familia (apagada, las pruebas de juegos van mucho más rápido). */
@@ -148,7 +151,15 @@ await paso('primera vez: ella saluda, explica la tienda y entra; la segunda vez 
   await p.waitForSelector('.saludo');
   comprobar(!!(await p.$('.saludo .avatar-grande svg')), 'el saludo debe mostrarla (su ilustración o el dibujo de reserva)');
   comprobar(!(await p.$('.saludo input, .saludo .pestana')), 'el saludo no es una pantalla de elegir');
-  await pasarSaludo();
+  // La visita guiada enseña, paso a paso, el mapa, los juegos, los niveles, los premios y la tienda.
+  const vistos = new Set();
+  for (let k = 0; k < 12 && (await p.$('.saludo')); k++) {
+    for (const c of ['.tour-mapa', '.tour-juegos', '.tour-niveles', '.tour-premios', '.saludo-tienda']) if (await p.$(`.saludo ${c}`)) vistos.add(c);
+    if (process.env.CAPTURAS) { await p.waitForTimeout(3200); await p.screenshot({ path: path.join(process.env.CAPTURAS, `saludo-${k}.png`) }); }
+    await p.click('.saludo-seguir:not(.oculto)', { timeout: 15000 }).catch(() => {});
+    await p.waitForTimeout(700);
+  }
+  comprobar(vistos.size === 5, `la visita guiada debe enseñar mapa, juegos, niveles, premios y tienda (vio ${[...vistos]})`);
   await p.waitForSelector('.baldosa');
   const hecho = await p.evaluate(() => new Promise((r) => {
     const q = indexedDB.open('estrellitas');
@@ -2168,6 +2179,42 @@ await paso('canjear premio: con estrellas, el regalo lleva a la tienda y se desb
 
 await paso('voz encendida de nuevo', () => conVoz(true));
 
+await paso('voz: una frase que suena no se corta sola porque llegue otra; solo si ella toca o se sale', async () => {
+  const r = await p.evaluate(async () => {
+    const audio = await import('./core/audio.js');
+    const comun = await (await fetch('content/comun.json')).json();
+    let pausas = 0;
+    const pausar = Audio.prototype.pause;
+    Audio.prototype.pause = function () { if (!this.ended) pausas++; return pausar.call(this); };
+    const A = comun.bienvenida, B = comun.saludoTienda;
+    // 1) dos frases seguidas, sin tocar: la segunda espera, la primera acaba entera.
+    audio.callar();
+    const t0 = performance.now();
+    const pa = audio.decir(A);
+    const pb = audio.decir(B);
+    await Promise.all([pa, pb]);
+    const sinTocar = { pausas, ms: performance.now() - t0 };
+    // 2) ella toca mientras suena: la nueva sí la corta.
+    pausas = 0;
+    let suena = false;
+    const jugar = Audio.prototype.play;
+    Audio.prototype.play = function () { suena = true; return jugar.call(this); };
+    const pc = audio.decir(A);
+    for (let k = 0; k < 60 && !suena; k++) await new Promise((r) => setTimeout(r, 50)); // que de verdad esté sonando
+    await new Promise((r) => setTimeout(r, 100));
+    document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    audio.decir(B);
+    await pc;
+    const tocando = { pausas };
+    audio.callar();
+    Audio.prototype.pause = pausar;
+    Audio.prototype.play = jugar;
+    return { sinTocar, tocando };
+  });
+  comprobar(r.sinTocar.pausas === 0, `una frase no debe cortarse sola cuando llega otra (cortes: ${r.sinTocar.pausas})`);
+  comprobar(r.tocando.pausas >= 1, 'si ella toca la pantalla, la frase nueva sí corta la anterior');
+});
+
 await paso('animaciones: destello al tocar, confeti al acertar, se limpian solas y se pueden apagar', async () => {
   // El resto de la prueba va con «reducir movimiento»; aquí se prueban los efectos de verdad.
   await p.emulateMedia({ reducedMotion: 'no-preference' });
@@ -2563,8 +2610,7 @@ await paso('modo prueba: datos aparte, notas y salida sin tocar los datos reales
   const antesReal = await p.evaluate(async () => (await import('./core/db.js')).leerReal('estado', 'saludoHecho'));
   await p.click('button[aria-label="Ver la introducción"]');
   await p.waitForSelector('.pantalla.saludo');
-  await p.click('.saludo-seguir');
-  await p.click('.saludo-seguir:not(.oculto)');
+  await pasarSaludo(); // desde Familia no marca nada: al terminar vuelve a ella
   await p.waitForSelector('.pantalla.familia');
   comprobar(antesReal === await p.evaluate(async () => (await import('./core/db.js')).leerReal('estado', 'saludoHecho')), 'ver la introducción en modo prueba no cambia la partida real');
   await p.click('[aria-label="Inicio"]');

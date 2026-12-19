@@ -491,3 +491,5 @@ La familia pidió que la app tenga **animaciones dinámicas** al usarla, ganar e
 - [ ] Enviar **fotos del orden de trazado de las letras** que usan en su clase.
 - [x] Colección de animales y objetos: aprobada.
 - [x] Mapa de aventura: aprobado, sin limitar la elección libre.
+
+- **Voz sin cortes**: `decir()` pone en cola la frase nueva si otra está sonando y ella no ha tocado la pantalla desde entonces; `callar()` descarta la cola. Un juego que cambia de pantalla no debería usar `callar()` salvo al salir.

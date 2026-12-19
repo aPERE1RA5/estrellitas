@@ -76,6 +76,7 @@ async function pantallaBienvenida() {
         return irSaludo();
       }
       decir(comun.bienvenida);
+      conservarVoz = true;
       inicioPreparado = datosInicio();
       await Promise.all([esperar(700), inicioPreparado.catch(() => {})]);
       irInicio();
@@ -106,8 +107,9 @@ function cursoActual() {
 // Los datos del mapa se pueden ir leyendo antes de pintarlo (en la portada, mientras Estrellita salta): así no se suman las esperas.
 let inicioPreparado = null;
 
+let conservarVoz = false; // la portada acaba de decir «bienvenida»: al pasar al mapa no se corta
 async function irInicio() {
-  callar();
+  if (conservarVoz) conservarVoz = false; else callar();
   aplicarFondo('base');
   if (agotado()) return irDormir();
   const datos = await (inicioPreparado || datosInicio());

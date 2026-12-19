@@ -52,7 +52,7 @@ await contexto.addInitScript(() => { try { localStorage.setItem('estrellitas-rap
 const p = await contexto.newPage();
 const errores = [];
 p.on('pageerror', (e) => errores.push(`Error en la página: ${e.message}`));
-p.on('console', (m) => m.type() === 'error' && errores.push(`Consola: ${m.text()}`));
+p.on('console', (m) => m.type() === 'error' && errores.push(`Consola: ${m.text()} (${m.location().url || 'sin dirección'})`));
 p.on('dialog', (d) => d.accept());
 
 p.setDefaultTimeout(10000);
@@ -2196,14 +2196,19 @@ await paso('voz: una frase que suena no se corta sola porque llegue otra; solo s
     const sinTocar = { pausas, ms: performance.now() - t0 };
     // 2) ella toca mientras suena: la nueva sí la corta.
     pausas = 0;
+    let suena = false;
+    const jugar = Audio.prototype.play;
+    Audio.prototype.play = function () { suena = true; return jugar.call(this); };
     const pc = audio.decir(A);
-    await new Promise((r) => setTimeout(r, 150));
+    for (let k = 0; k < 60 && !suena; k++) await new Promise((r) => setTimeout(r, 50)); // que de verdad esté sonando
+    await new Promise((r) => setTimeout(r, 100));
     document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
     audio.decir(B);
     await pc;
     const tocando = { pausas };
     audio.callar();
     Audio.prototype.pause = pausar;
+    Audio.prototype.play = jugar;
     return { sinTocar, tocando };
   });
   comprobar(r.sinTocar.pausas === 0, `una frase no debe cortarse sola cuando llega otra (cortes: ${r.sinTocar.pausas})`);

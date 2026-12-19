@@ -2557,6 +2557,16 @@ await paso('modo prueba: datos aparte, notas y salida sin tocar los datos reales
   comprobar(await p.$('.lugar.bloqueado'), 'simulando los bloqueos debería verse alguna asignatura cerrada');
   await entrarFamilia('ajustes');
   await p.locator('label.ajuste', { hasText: 'ver los candados' }).locator('input').uncheck();
+  // «La primera vez de ella»: dice si la introducción de la partida real ya se vio y deja verla en modo prueba sin marcar nada.
+  const textoPrimera = await p.textContent('.primera-vez');
+  comprobar(/YA está hecha/.test(textoPrimera) || /NO se ha visto/.test(textoPrimera), 'Familia dice si la introducción de la partida real ya se vio');
+  const antesReal = await p.evaluate(async () => (await import('./core/db.js')).leerReal('estado', 'saludoHecho'));
+  await p.click('button[aria-label="Ver la introducción"]');
+  await p.waitForSelector('.pantalla.saludo');
+  await p.click('.saludo-seguir');
+  await p.click('.saludo-seguir:not(.oculto)');
+  await p.waitForSelector('.pantalla.familia');
+  comprobar(antesReal === await p.evaluate(async () => (await import('./core/db.js')).leerReal('estado', 'saludoHecho')), 'ver la introducción en modo prueba no cambia la partida real');
   await p.click('[aria-label="Inicio"]');
   await p.waitForSelector('.mapa .lugar.baldosa');
   comprobar(!(await p.$('.lugar.bloqueado')), 'al quitar la simulación todo vuelve a estar abierto');

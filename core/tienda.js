@@ -62,6 +62,17 @@ export async function saludoHecho() {
   return !!(await bd.leer('estado', 'saludoHecho'));
 }
 
+/** Cómo está la partida REAL de ella (también desde el modo prueba): ¿vio ya la introducción? ¿cuántos ejercicios lleva? */
+export async function estadoPartidaReal() {
+  const [hecho, ejercicios] = await Promise.all([bd.leerReal('estado', 'saludoHecho'), bd.contarReal('progreso')]);
+  return { saludoHecho: !!hecho, ejercicios };
+}
+
+/** Vuelve a activar la introducción en la partida real (si se vio por error): la verá al pulsar Empezar. */
+export async function reactivarSaludoReal() {
+  await bd.escribirEstadoReal(false, 'saludoHecho');
+}
+
 export async function marcarSaludoHecho() {
   await bd.escribir('estado', true, 'saludoHecho');
 }

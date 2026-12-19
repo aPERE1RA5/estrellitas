@@ -293,24 +293,41 @@ export const cartonLleno = (carton, marcadas) => carton.every((v) => marcadas.in
 
 // ------------------------------------------------------------------------------------------------ Adivina quién
 
-/** Los personajes del tablero (se dibujan con el avatar de la app). Rasgos: pelo, largo, complemento y piel. */
+/** Los personajes del tablero (se dibujan con el avatar de la app). Rasgos: pelo, largo, niña/niño, complemento y piel. */
 export const PERSONAJES_ADIVINA = [
-  { id: 'p1', pelo: 'rubio', largo: true, comp: 'corona', piel: 'piel-1', ropa: 'ropa-princesa' },
-  { id: 'p2', pelo: 'rubio', largo: false, comp: 'gafas', piel: 'piel-2', ropa: 'ropa-azul' },
-  { id: 'p3', pelo: 'castano', largo: true, comp: 'lazo', piel: 'piel-3', ropa: 'ropa-vestido' },
-  { id: 'p4', pelo: 'castano', largo: false, comp: 'sombrero', piel: 'piel-4', ropa: 'ropa-verde' },
-  { id: 'p5', pelo: 'negro', largo: true, comp: 'gafas', piel: 'piel-5', ropa: 'ropa-amarilla' },
-  { id: 'p6', pelo: 'negro', largo: false, comp: 'corona', piel: 'piel-2', ropa: 'ropa-capa' },
-  { id: 'p7', pelo: 'pelirrojo', largo: true, comp: 'sombrero', piel: 'piel-1', ropa: 'ropa-rayas' },
-  { id: 'p8', pelo: 'pelirrojo', largo: false, comp: 'ninguno', piel: 'piel-3', ropa: 'ropa-roja' },
-  { id: 'p9', pelo: 'rubio', largo: true, comp: 'ninguno', piel: 'piel-4', ropa: 'ropa-rosa' },
-  { id: 'p10', pelo: 'castano', largo: true, comp: 'gafas', piel: 'piel-5', ropa: 'ropa-estrella' },
-  { id: 'p11', pelo: 'negro', largo: false, comp: 'lazo', piel: 'piel-1', ropa: 'ropa-pintora' },
-  { id: 'p12', pelo: 'pelirrojo', largo: true, comp: 'corona', piel: 'piel-2', ropa: 'ropa-hada' },
+  { id: 'p1', pelo: 'rubio', largo: true, nina: true, comp: 'corona', piel: 'piel-1', ropa: 'ropa-princesa' },
+  { id: 'p2', pelo: 'rubio', largo: false, nina: false, comp: 'gafas', piel: 'piel-2', ropa: 'ropa-azul' },
+  { id: 'p3', pelo: 'castano', largo: true, nina: true, comp: 'lazo', piel: 'piel-3', ropa: 'ropa-vestido' },
+  { id: 'p4', pelo: 'castano', largo: false, nina: false, comp: 'sombrero', piel: 'piel-4', ropa: 'ropa-verde' },
+  { id: 'p5', pelo: 'negro', largo: true, nina: true, comp: 'gafas', piel: 'piel-5', ropa: 'ropa-amarilla' },
+  { id: 'p6', pelo: 'negro', largo: false, nina: false, comp: 'corona', piel: 'piel-2', ropa: 'ropa-capa' },
+  { id: 'p7', pelo: 'pelirrojo', largo: true, nina: true, comp: 'sombrero', piel: 'piel-1', ropa: 'ropa-rayas' },
+  { id: 'p8', pelo: 'pelirrojo', largo: false, nina: false, comp: 'ninguno', piel: 'piel-3', ropa: 'ropa-roja' },
+  { id: 'p9', pelo: 'rubio', largo: true, nina: true, comp: 'ninguno', piel: 'piel-4', ropa: 'ropa-rosa' },
+  { id: 'p10', pelo: 'castano', largo: true, nina: true, comp: 'gafas', piel: 'piel-5', ropa: 'ropa-estrella' },
+  { id: 'p11', pelo: 'negro', largo: false, nina: true, comp: 'lazo', piel: 'piel-1', ropa: 'ropa-pintora' },
+  { id: 'p12', pelo: 'pelirrojo', largo: true, nina: true, comp: 'corona', piel: 'piel-2', ropa: 'ropa-hada' },
+  // Del 13 al 24: solo salen en el tablero grande (6 o más preguntas).
+  { id: 'p13', pelo: 'rubio', largo: false, nina: false, comp: 'corona', piel: 'piel-3', ropa: 'ropa-capa' },
+  { id: 'p14', pelo: 'castano', largo: false, nina: false, comp: 'gafas', piel: 'piel-1', ropa: 'ropa-azul' },
+  { id: 'p15', pelo: 'negro', largo: false, nina: false, comp: 'sombrero', piel: 'piel-5', ropa: 'ropa-verde' },
+  { id: 'p16', pelo: 'pelirrojo', largo: false, nina: false, comp: 'gafas', piel: 'piel-4', ropa: 'ropa-rayas' },
+  { id: 'p17', pelo: 'rubio', largo: false, nina: false, comp: 'sombrero', piel: 'piel-2', ropa: 'ropa-roja' },
+  { id: 'p18', pelo: 'castano', largo: false, nina: false, comp: 'ninguno', piel: 'piel-3', ropa: 'ropa-estrella' },
+  { id: 'p19', pelo: 'negro', largo: false, nina: false, comp: 'ninguno', piel: 'piel-1', ropa: 'ropa-amarilla' },
+  { id: 'p20', pelo: 'pelirrojo', largo: false, nina: false, comp: 'corona', piel: 'piel-5', ropa: 'ropa-azul' },
+  { id: 'p21', pelo: 'rubio', largo: true, nina: true, comp: 'lazo', piel: 'piel-4', ropa: 'ropa-vestido' },
+  { id: 'p22', pelo: 'castano', largo: true, nina: true, comp: 'corona', piel: 'piel-2', ropa: 'ropa-princesa' },
+  { id: 'p23', pelo: 'negro', largo: true, nina: true, comp: 'ninguno', piel: 'piel-3', ropa: 'ropa-rosa' },
+  { id: 'p24', pelo: 'pelirrojo', largo: true, nina: true, comp: 'gafas', piel: 'piel-1', ropa: 'ropa-hada' },
 ];
+
+/** Los personajes que hay en el tablero: 12 con pocas preguntas (4) y 24 con más; así las preguntas bastan en proporción. */
+export const personajesAdivina = (preguntas) => PERSONAJES_ADIVINA.slice(0, preguntas <= 4 ? 12 : 24);
 
 /** Preguntas que se pueden hacer (se tocan como iconos y la app las dice en voz alta). */
 export const PREGUNTAS_ADIVINA = [
+  { id: 'nina', pregunta: '¿Es una niña?', si: 'Sí, es una niña.', no: 'No, es un niño.', cumple: (p) => p.nina },
   { id: 'gafas', pregunta: '¿Lleva gafas?', si: 'Sí, lleva gafas.', no: 'No, no lleva gafas.', cumple: (p) => p.comp === 'gafas' },
   { id: 'corona', pregunta: '¿Lleva corona?', si: 'Sí, lleva corona.', no: 'No, no lleva corona.', cumple: (p) => p.comp === 'corona' },
   { id: 'sombrero', pregunta: '¿Lleva sombrero?', si: 'Sí, lleva sombrero.', no: 'No, no lleva sombrero.', cumple: (p) => p.comp === 'sombrero' },

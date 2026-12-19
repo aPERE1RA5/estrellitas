@@ -7,7 +7,7 @@ import { decir } from '../../core/audio.js';
 import { sonar } from '../../core/sonidos.js';
 import { asegurarMiniaturas, urlIcono, IDS_ADIVINA } from '../../core/imagenes.js';
 import { dibujarPersonaje } from './personajes.js';
-import { PERSONAJES_ADIVINA, PREGUNTAS_ADIVINA, filtrarAdivina, mejorPregunta, siguienteTurno } from '../../core/mesa.js';
+import { personajesAdivina, PREGUNTAS_ADIVINA, filtrarAdivina, mejorPregunta, siguienteTurno } from '../../core/mesa.js';
 import { crearMarcador, pantallaJuego, anunciarTurno, pensar } from './comun.js';
 import { confeti } from '../efectos.js';
 
@@ -28,6 +28,9 @@ function iconoPregunta(q) {
   if (propios) return el('span.icono-pregunta', { html: propios });
   const PIEL = { 'piel-clara': '#ffe0c7', 'piel-media': '#d9a37a', 'piel-oscura': '#7d4e31' };
   if (PIEL[q.id]) return el('span.icono-pregunta', { html: `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="${PIEL[q.id]}" stroke="#0002" stroke-width="3"/><circle cx="36" cy="44" r="5" fill="#333"/><circle cx="64" cy="44" r="5" fill="#333"/><path d="M34 62 Q50 76 66 62" stroke="#333" stroke-width="5" fill="none" stroke-linecap="round"/></svg>` });
+  if (q.id === 'nina') {
+    return el('span.icono-pregunta', { html: '<svg viewBox="0 0 100 100"><path d="M14 98 Q18 72 50 72 Q82 72 86 98Z" fill="#f06292"/><circle cx="50" cy="46" r="26" fill="#f5c9a3"/><path d="M22 50 Q18 14 50 14 Q82 14 78 50 Q66 28 50 30 Q34 28 22 50Z" fill="#e8c068"/><circle cx="20" cy="54" r="9" fill="#e8c068"/><circle cx="80" cy="54" r="9" fill="#e8c068"/><path d="M62 16 L82 6 L82 28Z M62 16 L42 6 L42 28Z" fill="#ec407a"/><circle cx="62" cy="16" r="6" fill="#d81b60"/><circle cx="41" cy="52" r="3.5" fill="#333"/><circle cx="59" cy="52" r="3.5" fill="#333"/><path d="M42 62 Q50 69 58 62" stroke="#333" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>' });
+  }
   const emoji = { corona: '👑', lazo: '🎀' }[q.id];
   if (emoji) return el('span.icono-pregunta', emoji);
   if (q.id === 'largo') {
@@ -39,7 +42,7 @@ function iconoPregunta(q) {
 export default {
   id: 'adivina',
   reglas: [
-    "Hay 12 personajes. Cada jugador (o la tablet) tiene un personaje secreto que hay que adivinar.",
+    "Hay 12 personajes con 4 preguntas y 24 con 6 u 8. Cada jugador (o la tablet) tiene un personaje secreto que hay que adivinar.",
     "Por turnos se hace una pregunta, por ejemplo «¿lleva gafas?» o «¿tiene la piel clara?». La respuesta es ✅ sí o ➖ no.",
     "Cada jugador tiene pocas preguntas (las estrellas ⭐ que se ven): cuando se acaban, solo se puede adivinar tocando a un personaje.",
     "Los personajes que no encajan se tumban.",
@@ -74,15 +77,16 @@ export default {
     const marcador = crearMarcador(jugadores);
     const { zona, vivo } = pantallaJuego(raiz, { clase: 'juego-adivina', marcador, volver });
     let esperando = null;
-    const cartas = PERSONAJES_ADIVINA.map((p) => {
+    const PERSONAJES = personajesAdivina(limite);
+    const cartas = PERSONAJES.map((p) => {
       const b = el('button.personaje-adivina', { type: 'button', 'aria-label': 'Personaje', html: urlIcono(`adivina-${p.id}`) ? '' : dibujarPersonaje(avatarDe(p)) });
       if (urlIcono(`adivina-${p.id}`)) b.append(el('img.adivina-img', { src: urlIcono(`adivina-${p.id}`), alt: '', draggable: 'false' }));
       b.dataset.personaje = p.id;
       b.addEventListener('click', () => esperando?.({ tipo: 'personaje', p }));
       return { p, b };
     });
-    const rejilla = el('div.rejilla-adivina', ...cartas.map((c) => c.b));
-    const elegirUnoAlAzar = () => PERSONAJES_ADIVINA[Math.floor(azar() * PERSONAJES_ADIVINA.length)];
+    const rejilla = el(`div.rejilla-adivina.de-${PERSONAJES.length}`, ...cartas.map((c) => c.b));
+    const elegirUnoAlAzar = () => PERSONAJES[Math.floor(azar() * PERSONAJES.length)];
 
     // Un tablero por jugador (en duelo) o uno para todos: personajes tumbados y preguntas ya hechas.
     const tableros = Array.from({ length: duelo ? n : 1 }, () => ({ tumbados: new Set(), hechas: new Map() }));

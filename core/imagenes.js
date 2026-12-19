@@ -256,7 +256,7 @@ export const IDS_FICHAS = ['robot', 'unicornio', 'gato', 'perro', 'conejo', 'pan
 export const IDS_ICONOS_MESA = [...IDS_MESA.map((i) => `mesa-${i}`), ...Object.values(ICONOS_OPCION_MESA).map((n) => `mesa-op-${n}`), ...IDS_FICHAS.map((i) => `ficha-${i}`)];
 /** Id del icono de una opción de un juego de mesa a partir de su emoji (o null si no tiene). */
 export const idIconoOpcionMesa = (emoji) => (ICONOS_OPCION_MESA[emoji] ? `mesa-op-${ICONOS_OPCION_MESA[emoji]}` : null);
-export const IDS_ADIVINA = Array.from({ length: 12 }, (_, k) => `adivina-p${k + 1}`);
+export const IDS_ADIVINA = Array.from({ length: 24 }, (_, k) => `adivina-p${k + 1}`);
 export const POSES_YO = [
   { id: 'pie', grupo: 'poses', icono: '🧍', nombre: 'De pie, sonriendo', uso: 'mapa, barra de los juegos, Mi avatar' },
   { id: 'look-base-celebra', grupo: 'poses', icono: '🙌', nombre: 'Brazos arriba (celebra)', uso: 'final de cada sesión, trofeos' },

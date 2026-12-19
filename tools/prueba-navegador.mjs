@@ -569,6 +569,9 @@ await paso('bingo: la bola se canta, se marca en el cartón y al llenarlo ¡bing
 await paso('adivina quién: la respuesta tumba a los que no encajan y se adivina tocando', async () => {
   await abrirMesa('adivina', [YO], { opciones: { secreto: 'tablet' } });
   await p.waitForSelector('.pregunta-adivina');
+  comprobar((await p.$$('.personaje-adivina')).length === 24, 'con 6 preguntas hay 24 personajes');
+  comprobar(!!(await p.$('.pregunta-adivina[data-pregunta="nina"]')), 'se puede preguntar si es niña');
+  if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, 'adivina-24.png') });
   const secreto = await p.getAttribute('.juego-adivina', 'data-secreto');
   await tocarHasta('.pregunta-adivina[data-pregunta="gafas"]', async () => !!(await p.$('.pregunta-adivina.hecha')));
   await p.waitForFunction(() => document.querySelectorAll('.personaje-adivina.tumbado').length > 0);

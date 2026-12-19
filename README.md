@@ -281,7 +281,7 @@ La app recuerda la última elección.
 | 🔴 Cuatro en línea | 2 | Planificar: la ficha cae; filas, columnas y diagonales |
 | Dominó | 2-4 | Emparejar: de dibujos, de puntos (0 a 5) o con vuestras fotos; las que encajan brillan |
 | 🎱 Bingo | 1-4 | Reconocer números del 1 al 20 o dibujos; la casilla brilla si no la ve |
-| 🕵️ Adivina quién | 1-4 | Razonar por descarte: cada respuesta tumba a los que no encajan (y se explica) |
+| 🕵️ Adivina quién | 1-4 | Razonar por descarte: cada respuesta tumba a los que no encajan (y se explica). 12 personajes con 4 preguntas y 24 con 6 u 8 (`personajesAdivina`); pregunta «¿es una niña?» |
 | 🌀 Carrera de laberintos | 1-4 | Dado + buscar el camino al tesoro del centro; las casillas a las que llega brillan |
 | 🧩 Puzle en equipo | 1-4 | 4, 9 o 16 piezas de vuestras fotos, sus personajes, sus cuadros o dibujos |
 
@@ -895,3 +895,4 @@ Siguiente paso posible (sin aprobar): escenario completo sin camino.
 - **Música de ambiente** (aprobada, opción 1): melodías propias por zona (inicio, mapa, taller y juegos en familia), nunca mientras aprende; se apaga o se elige por zona en Familia → 🔊 Sonido y voz.
 - **Tras la música (aprobado, 5 pasos)**: el mapa suena según el tema de temporada; la música descansa sola tras unos minutos; **cada juego se descarga al abrirlo**
   (arranque: de 416 KB de JS en 62 archivos a 227 KB en 34); **Familia en pestañas**; **canciones propias** subidas desde la tablet.
+- **Adivina quién proporcionado (19 dic., aprobado)**: 24 personajes (`PERSONAJES_ADIVINA`, rasgo `nina`; 12 niñas y 12 niños) y pregunta «¿Es una niña?». Con 4 preguntas salen los 12 de siempre; con 6 u 8, los 24 (rejilla 6×4). La prueba comprueba que la tablet «lista» siempre descubre al secreto en ≤4 (12) y ≤6 (24). Faltan las imágenes `adivina-p13…p24` (ORDEN I de `fotos-privadas/PROMPTS-GEMINI-DIBUJOS.md`); mientras, se dibujan con el avatar de siempre. Frases nuevas de voz (`¿Es una niña?`…) por generar con Piper.

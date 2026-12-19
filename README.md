@@ -737,6 +737,11 @@ licencia MIT; ver `LICENCIAS.md`, que también se muestra en Familia). Si falta 
       juego **busca** (nociones espaciales). **Decidido**: una asignatura está «completada» (medalla, candados, Familia) cuando TODOS sus juegos han ganado todos sus niveles; con más de 5 juegos las baldosas van en dos filas; minilecciones «lugar» en Nociones espaciales (encima/debajo, izquierda/derecha, dentro/cerca/lejos).
       Sin voz natural aún: `ocaRebote`, `unirIntro`, `unirCasi`.
 
+- [x] **Notas del modo prueba del 19 dic.** (versión 60f66502): *restas* con un solo montón (lo que «se comen» desaparece y luego se pregunta «¿cuántos quedan?»; antes dos montones con ➖ parecían sumar);
+      *cuerpo* nivel 1 más fácil (el modo «¿qué sirve para…?» de `elegir` empieza en el nivel 2: campo `desde` de los modos); *modo prueba*: todos los niveles de cada juego abiertos sin ganar los anteriores;
+      *trazar* más estrecho desde el nivel 2 (`FACTOR` 0,85 / 0,6 / 0,45); *ruta* (ordenar camino) con 5 mapas largos nuevos y niveles altos sin los mapas de 2-3 pasos (`MIN_PASOS_POR_NIVEL`);
+      *voz y pantalla*: si una frase se corta porque llega otra, quien la esperaba espera a la última (`decir` en `core/audio.js`: ya no cambia la pantalla antes de que acabe la voz ni se mezclan);
+      *laberinto en pareja*: ideas propuestas, sin hacer hasta que la familia elija. Frases nuevas sin voz natural aún: «¿Cuántos quedan?», «Vamos a contar los que quedan.».
 - [x] **Cuerpo humano y emociones** (aprobado por la familia, 18 dic.): asignatura nueva **El cuerpo por dentro** (`cuerpo-humano`: músculos, huesos y órganos; 20 piezas)
       y **Cuerpo y emociones** activada (6 emociones con su carita). Juegos nuevos: **muñeco** (`games/muneco.js`: arrastrar cada pieza a su hueco; nivel 1 hueco de color,
       2-3 solo contorno, 4+ la voz pide una pieza por su nombre; 3 piezas/4/5/7 según el nivel; ayudas en 3 pasos) y **caras** (`games/cara.js`: montar cejas + ojos + boca de una

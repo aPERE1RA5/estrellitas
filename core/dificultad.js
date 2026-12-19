@@ -112,6 +112,9 @@ export function ajustarAlMaximo(reg, max) {
   return { ...reg, desbloqueado, elegido: Math.min(Math.max(1, reg.elegido), desbloqueado), maximo: max };
 }
 
+/** En modo prueba todos los niveles de cada juego están abiertos (nota 5: probar cualquier nivel sin ganar antes los anteriores). */
+const abiertoEnPrueba = (reg, max) => (bd.MODO_PRUEBA ? { ...reg, desbloqueado: max } : reg);
+
 /**
  * Resumen de toda la asignatura a partir de TODOS sus juegos (para abrir asignaturas con `requiere`, los trofeos y Familia):
  * el nivel más alto abierto y, por nivel, las victorias del juego que MENOS haya ganado. Es decir, la asignatura está
@@ -144,7 +147,7 @@ export async function dificultadDe(asignatura, juego = null, juegos = null) {
   const { guardado, antiguos } = await leerNiveles();
   const base = migrar(guardado[asignatura], antiguos[asignatura]);
   const max = nivelMaximo();
-  if (juego) return ajustarAlMaximo(registroDeJuego(guardado[claveNivel(asignatura, juego)], base), max);
+  if (juego) return ajustarAlMaximo(abiertoEnPrueba(registroDeJuego(guardado[claveNivel(asignatura, juego)], base), max), max);
   // Lo ganado en la asignatura antes de separar los juegos cuenta para todos (nadie pierde lo que ya tenía).
   const suelo = (r) => ({ ...r, ganadas: Object.fromEntries([...new Set([...Object.keys(r.ganadas || {}), ...Object.keys(base.ganadas || {})])].map((n) => [n, Math.max(r.ganadas?.[n] || 0, base.ganadas?.[n] || 0)])) });
   if (juegos?.length) return resumenDeJuegos(ajustarAlMaximo(base, max), juegos.map((j) => ajustarAlMaximo(suelo(registroDeJuego(guardado[claveNivel(asignatura, j)], base)), max)), max);
@@ -157,7 +160,7 @@ export async function dificultadesDeJuegos(asignatura, juegos) {
   const { guardado, antiguos } = await leerNiveles();
   const base = migrar(guardado[asignatura], antiguos[asignatura]);
   const max = nivelMaximo();
-  return Object.fromEntries(juegos.map((j) => [j, ajustarAlMaximo(registroDeJuego(guardado[claveNivel(asignatura, j)], base), max)]));
+  return Object.fromEntries(juegos.map((j) => [j, ajustarAlMaximo(abiertoEnPrueba(registroDeJuego(guardado[claveNivel(asignatura, j)], base), max), max)]));
 }
 
 /** Resumen de cada asignatura (objetos de asignatura), con todos sus juegos. */

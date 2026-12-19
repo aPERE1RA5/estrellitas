@@ -447,6 +447,9 @@ await prueba('lógica: series bien formadas, sombras válidas y rutas con soluci
   }
   assert.equal(ruta.itemsValidos(lg).length, lg.items.filter((i) => i.ruta).length, 'todas las rutas deben ser válidas');
   assert.ok(ruta.itemsValidos(lg, { opciones: 2 }).length >= 3, 'en el nivel más bajo debe haber 3 rutas');
+  // Nota 7: los niveles altos tienen rutas largas y suficientes para una sesión de 5 sin repetir las fáciles.
+  for (const o of [4, 5]) assert.ok(ruta.itemsValidos(lg, { opciones: o }).length >= 5, `ruta: nivel con ${o} opciones necesita 5 mapas`);
+  assert.ok(ruta.itemsValidos(lg, { opciones: 5 }).every((it) => rutaMasCorta(it.ruta).length >= 7), 'ruta: el último nivel solo con rutas largas');
   const mapa = { cols: 3, filas: 3, salida: [0, 1], meta: [2, 1], obstaculos: [[1, 1]] };
   assert.equal(rutaMasCorta(mapa).length, 4);
   assert.deepEqual(ejecutar(mapa, 'DD'), { pasos: [], llega: false, bloqueado: true }, 'chocar con un árbol');

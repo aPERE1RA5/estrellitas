@@ -93,9 +93,10 @@ function ronda(ctx, item) {
   const hablar = () => ctx.decir(frase, { idioma: asignatura.idioma });
 
   const A = grupo(c.a);
-  const B = grupo(c.b, c.op === '-' ? '.se-van' : '');
-  const signo = c.op === '=' ? null : el('span.signo-calc', c.op === '+' ? '➕' : '➖');
-  const escena = el('div.escena-calc', A, signo, c.op === '=' ? B : B);
+  // Restar: solo se ve el montón que hay; los que «se comen» desaparecen delante de ella (un segundo montón con ➖ confundía: parecía sumar).
+  const B = c.op === '-' ? null : grupo(c.b);
+  const signo = c.op === '=' || c.op === '-' ? null : el('span.signo-calc', '➕');
+  const escena = el('div.escena-calc', A, signo, B);
   if (c.op === '=') escena.classList.add('comparar');
   const zonaRespuesta = el('div.respuestas-calc');
   const pantalla = el('div.juego-calcular',
@@ -120,6 +121,24 @@ function ronda(ctx, item) {
     let explicando = false;
     let explicado = false;
     senal.addEventListener('abort', () => resolver(null), { once: true });
+
+    // Restar: «Hay cuatro» → se comen uno (se ven desaparecer) → «¿Cuántos quedan?». Hasta entonces no se puede responder.
+    async function presentarResta() {
+      explicando = true;
+      pantalla.classList.add('explicando');
+      await ctx.decir(n(c.a));
+      if (senal.aborted) return;
+      const quitar = [...A.querySelectorAll('.objeto-calc')].slice(-c.b);
+      const dicho = ctx.decir(fraseComen(c));
+      await esperar(500, senal);
+      quitar.forEach((o) => o.classList.add('comido'));
+      await dicho;
+      await esperar(300, senal);
+      quitar.forEach((o) => o.remove());
+      await ctx.decir(comun.calcularCuantosQuedan);
+      pantalla.classList.remove('explicando');
+      explicando = false;
+    }
 
     async function contar(grupoNodo, desde = 0) {
       const objs = [...grupoNodo.querySelectorAll('.objeto-calc')];
@@ -146,12 +165,7 @@ function ronda(ctx, item) {
         await esperar(500, senal);
         await contar(A);
       } else if (c.op === '-') {
-        await ctx.decir(fraseComen(c));
-        B.classList.add('se-van');
-        const quitar = [...A.querySelectorAll('.objeto-calc')].slice(-c.b);
-        quitar.forEach((o) => o.classList.add('comido'));
-        await esperar(700, senal);
-        quitar.forEach((o) => o.remove());
+        await ctx.decir(comun.calcularQuedan);
         await contar(A);
       } else {
         await ctx.decir(comun.calcularContar);
@@ -215,6 +229,7 @@ function ronda(ctx, item) {
         zonaRespuesta.append(b);
       }
     }
-    hablar();
+    if (c.op === '-') presentarResta();
+    else hablar();
   });
 }

@@ -1470,6 +1470,10 @@ await paso('calcular: dos fallos enseñan la solución contando, y luego se acie
     const h = await p.$('.juego-calcular');
     const { op, correcta } = await h.evaluate((n) => ({ op: n.dataset.operacion, correcta: n.dataset.correcta }));
     vistos.add(op);
+    if (op === '-') { // restar: un solo montón y lo que «se comen» desaparece antes de pedir la respuesta
+      comprobar((await h.$$('.grupo-calc')).length === 1, 'restar: debe verse un solo montón (dos confundían con sumar)');
+    }
+    await p.waitForSelector('.juego-calcular:not(.explicando)', { timeout: 20000 });
     const mala = async () => (op === '='
       ? p.click(`.grupo-calc[data-monton="${correcta === 'a' ? 'b' : 'a'}"]`)
       : p.click(`.numero-calc:not([data-valor="${correcta}"]) >> nth=0`));

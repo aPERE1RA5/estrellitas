@@ -13,7 +13,8 @@ import { crearVisual } from '../ui/visual.js';
 
 const DECIR = 'Lleva a la princesa hasta el castillo.';
 const DIRS = { A: [0, -1, '⬆️', 'Arriba'], B: [0, 1, '⬇️', 'Abajo'], I: [-1, 0, '⬅️', 'Izquierda'], D: [1, 0, '➡️', 'Derecha'] };
-const MAX_PASOS_POR_NIVEL = { 2: 4, 3: 6, 4: 99, 5: 99 };
+const MAX_PASOS_POR_NIVEL = { 2: 4, 3: 6, 4: 8, 5: 99 }; // nota 7: el nivel 3 (opciones 4) pedía como mucho 6 pasos y se quedaba corto
+const MIN_PASOS_POR_NIVEL = { 4: 5, 5: 7 }; // los niveles altos no repiten los mapas de dos o tres pasos
 const MS_PASO = 380;
 
 const mismo = (a, b) => a[0] === b[0] && a[1] === b[1];
@@ -71,7 +72,8 @@ export default {
 
   itemsValidos(asignatura, { opciones } = {}) {
     const max = MAX_PASOS_POR_NIVEL[opciones] ?? Infinity;
-    return asignatura.items.filter((it) => valida(it) && rutaMasCorta(it.ruta).length <= max);
+    const min = MIN_PASOS_POR_NIVEL[opciones] ?? 0;
+    return asignatura.items.filter((it) => valida(it) && rutaMasCorta(it.ruta).length <= max && rutaMasCorta(it.ruta).length >= min);
   },
 
   admite(asignatura) {

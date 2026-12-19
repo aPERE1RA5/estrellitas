@@ -9,6 +9,7 @@
 //         "estimulo": "ejemplo.emoji", "opcion": "texto" }
 //     ]
 //   }
+// - "desde": (opcional) opciones mínimas para usar el modo (nivel 1 = 2, nivel 2 = 3): los modos más abstractos se guardan para después.
 // - "decir": frase que se dice; {campo} se sustituye por el campo del ítem
 //   y {ejemplo.campo} por un ejemplo al azar del ítem.
 // - "estimulo" (opcional): qué se enseña grande arriba.
@@ -124,7 +125,7 @@ async function pregunta(ctx, item) {
 
   // 1. Elegir un modo válido para el ítem (y que tenga al menos un distractor).
   const candidatos = config.modos
-    .filter((m) => modoValido(m, item))
+    .filter((m) => modoValido(m, item) && (!m.desde || (ctx.opciones || 0) >= m.desde)) // `desde`: opciones mínimas (el nivel 1 son 2)
     .map((m) => ({ m, otros: asignatura.items.filter((o) => o.id !== item.id && modoValido(m, o) && (!m.mismo || o[m.mismo] === item[m.mismo])) }))
     .filter((x) => x.otros.length);
   if (!candidatos.length) return { item: item.id, acierto: true, intentos: 0, confusiones: [], omitido: true };

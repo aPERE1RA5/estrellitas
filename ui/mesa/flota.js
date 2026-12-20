@@ -46,7 +46,7 @@ function barcoPuesto(lado, barco, clase = '') {
   const largo = barco.celdas.length;
   const url = urlIcono(`flota-barco-${Math.min(largo, 3)}`);
   const nodo = el(`div.barco-puesto${clase}${vertical ? '.vertical' : ''}`, { style: { gridRow: `${f} / span ${vertical ? largo : 1}`, gridColumn: `${c} / span ${vertical ? 1 : largo}` } },
-    url ? el('img', { src: url, alt: '', draggable: 'false', style: { aspectRatio: `${largo} / 1` } }) : el('span.dibujo-barco', { html: barcoSvg(largo, vertical) }));
+    url ? el('img', { src: url, alt: '', draggable: 'false' }) : el('span.dibujo-barco', { html: barcoSvg(largo, vertical) }));
   nodo.dataset.largo = largo;
   return nodo;
 }

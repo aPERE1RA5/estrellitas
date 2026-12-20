@@ -275,7 +275,8 @@ export const dominoCerrado = (manos, cadena, pozo) => !pozo.length && manos.ever
 export function cartonesBingo(jugadores, valores, tam = 6, azar = Math.random) {
   const res = [];
   while (res.length < jugadores) {
-    const carton = [...valores].sort(() => azar() - 0.5).slice(0, tam);
+    // Cada cartón sale ordenado como la lista de bolas (los números de menor a mayor, como en el bingo de verdad).
+    const carton = [...valores].sort(() => azar() - 0.5).slice(0, tam).sort((a, b) => valores.indexOf(a) - valores.indexOf(b));
     const clave = [...carton].sort().join();
     if (res.some((c) => [...c].sort().join() === clave) && valores.length > tam) continue;
     res.push(carton);
@@ -288,6 +289,17 @@ export function siguienteBola(valores, cantadas, azar = Math.random) {
   const quedan = valores.filter((v) => !cantadas.includes(v));
   return quedan.length ? elegirUno(quedan, azar) : undefined;
 }
+
+/** Las líneas de un cartón: sus filas (de `columnas` casillas cada una). */
+export function lineasBingo(carton, columnas = 3) {
+  const filas = [];
+  for (let i = 0; i < carton.length; i += columnas) filas.push(carton.slice(i, i + columnas));
+  return filas;
+}
+
+/** La primera línea completa de un cartón (su número de fila), o -1 si todavía no hay ninguna. */
+export const lineaCompleta = (carton, marcadas, columnas = 3) =>
+  lineasBingo(carton, columnas).findIndex((fila) => fila.every((v) => marcadas.includes(v)));
 
 export const cartonLleno = (carton, marcadas) => carton.every((v) => marcadas.includes(v));
 

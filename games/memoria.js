@@ -244,11 +244,15 @@ export default {
           const r = { item: a.item.id, acierto: intentos <= 2, intentos, confusiones: [], modo: 'memoria' };
           resultados.push(r);
           ctx.alResultado(r);
-          await ctx.decir(azar(comun.pareja));
           if (resultados.length === items.length) {
+            await ctx.decir(azar(comun.pareja));
             await esperar(300, senal);
             return resolver(resultados);
           }
+          // Se puede seguir jugando mientras suena la felicitación (no hay que esperar a la voz).
+          bloqueado = false;
+          ctx.decir(azar(comun.pareja));
+          return;
         } else {
           // No son pareja: se vuelven a tapar con calma (nunca como un error).
           seguidos++;

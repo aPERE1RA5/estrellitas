@@ -577,8 +577,32 @@ await paso('bingo: la bola se canta, se marca en el cartón y al llenarlo ¡bing
       await p.waitForSelector(`.celda-bingo.marcada[data-valor="${v}"]`);
     }
   }
+  comprobar((await p.$$('.premio-linea')).length === 1, 'bingo: al completar una fila sale el premio de la línea (una sola vez)');
+  const orden = await p.$$eval('.carton-bingo .celda-bingo', (c) => c.map((x) => Number(x.dataset.valor)));
+  comprobar(orden.every((v, i) => i === 0 || v > orden[i - 1]), 'bingo: los números del cartón salen ordenados');
   await p.waitForSelector('.mesa-fin');
   await volverAlMenuMesa();
+});
+
+await paso('bingo: ninguna casilla se sale de su cartón (3, 4 y 6 jugadores, 12 casillas, hasta el 50)', async () => {
+  for (const jugadores of [[YO, TABLET, PERSONA], [YO, TABLET, PERSONA, TABLET], [YO, TABLET, PERSONA, TABLET, PERSONA, TABLET]]) {
+    for (const vp of [{ width: 1333, height: 776 }, { width: 1333, height: 800 }]) {
+      await p.setViewportSize(vp);
+      await abrirMesa('bingo', jugadores, { opciones: { bolas: 'numeros50', carton: 12 } });
+      await p.waitForTimeout(400);
+      const fuera = await p.$$eval('.carton-bingo', (cs) => cs.flatMap((c, i) => {
+        const r = c.getBoundingClientRect();
+        return [...c.querySelectorAll('.celda-bingo')].filter((x) => {
+          const q = x.getBoundingClientRect();
+          return q.left < r.left - 1 || q.right > r.right + 1 || q.top < r.top - 1 || q.bottom > r.bottom + 1;
+        }).map((x) => `cartón ${i}: ${x.dataset.valor}`);
+      }));
+      comprobar(fuera.length === 0, `bingo ${jugadores.length} jugadores ${vp.width}x${vp.height}: casillas fuera del cartón (${fuera.slice(0, 4).join(', ')})`);
+      if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, `bingo-${jugadores.length}-${vp.height}.png`) });
+      await volverAlMenuMesa();
+    }
+  }
+  await p.setViewportSize({ width: 1180, height: 820 });
 });
 
 await paso('adivina quién: la respuesta tumba a los que no encajan y se adivina tocando', async () => {
@@ -879,8 +903,9 @@ await paso('memoria en Palabras: letras, palabras, sílabas y abc (sin personaje
       await p.locator('.carta').nth(y).click();
       await p.waitForSelector(`.carta.pareja[data-par="${id}"]`);
       await p.waitForTimeout(300);
-      const sale = await p.$$eval(`.carta[data-par="${id}"] .frente .v-texto`, (t) => t.filter((x) => x.scrollWidth > x.closest('.cara').clientWidth + 1).length);
-      comprobar(sale === 0, `${modo}: la palabra debe caber en su carta`);
+      const sale = await p.$$eval(`.carta[data-par="${id}"] .frente .v-texto`, (t) => t.filter((x) => x.scrollWidth > x.closest('.cara').clientWidth + 1)
+        .map((x) => `${x.textContent} ${x.scrollWidth}>${x.closest('.cara').clientWidth}`));
+      comprobar(sale.length === 0, `${modo}: la palabra debe caber en su carta (${sale.join(', ')})`);
     }
     await p.waitForSelector('.fin', { timeout: 20000 });
     await p.click('[aria-label="Inicio"]');

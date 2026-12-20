@@ -39,7 +39,7 @@
 .frente .v-texto { font-size: 1em; }
 /* Palabras largas (NUBE, CARACOL…): el texto se encoge para caber en la carta */
 .cara { container-type: size; }
-.frente .v-texto { font-size: min(1em, calc(84cqw / (var(--n, 1) * 0.66))); white-space: nowrap; }
+.frente .v-texto { font-size: min(1em, calc(76cqw / (var(--n, 1) * 0.72))); white-space: nowrap; }
 .carta.pareja { animation: salto 0.6s ease; }
 .carta.pareja .frente { background: #d9fbe6; box-shadow: 0 0 0 6px var(--verde), var(--sombra); }
 .carta.asoma .frente { box-shadow: 0 0 0 8px var(--amarillo), var(--sombra); }

@@ -172,6 +172,7 @@
   "memoria": {
     "a": "texto",
     "b": "cantidad",
+    "sinImagenes": true,
     "etiqueta": {
       "icono": "🔢",
       "nombre": "Números"

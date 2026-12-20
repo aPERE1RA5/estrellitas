@@ -47,6 +47,7 @@
   "memoria": {
     "a": "color",
     "b": "ejemplo.emoji",
+    "sinImagenes": true,
     "etiqueta": {
       "icono": "🎨",
       "nombre": "Colores"

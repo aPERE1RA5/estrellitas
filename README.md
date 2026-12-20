@@ -730,6 +730,8 @@ licencia MIT; ver `LICENCIAS.md`, que también se muestra en Familia). Si falta 
 
 ## Pendiente
 
+- **Notas del 20 dic.**: memoria de Formas y colores y de Números sin parejas de imágenes sueltas (`sinImagenes`, siempre relacionada con los colores); el texto de las cartas de memoria se encoge para caber (`--n` en `v-texto`, `cqw` en `.cara`); los dos montones de «calcular» (comparar) ya no se salen por la derecha. **Esperando a la familia**: fotos de los fallos de letras que no caben y lista de los iconos que dibuja la app (no Gemini).
+
 - [x] **Notas del modo prueba (versión c80674dd, 18 dic.)**: la oca exige el número justo y rebota (`OCA.exacta`); laberintos de la carrera más largos y **justos**
       (`laberintoJusto`: todos salen a la misma distancia); memoria de la mesa con fotos, personajes o dibujos; bingo de hasta 6 con cartones de 6, 9 o 12 y bolas hasta 20/30/50
       o dibujos; dominó en serpiente; opciones de la mesa con texto; **un nivel por juego** (cada juego de una asignatura sube o repite por su cuenta; insignia en cada baldosa y

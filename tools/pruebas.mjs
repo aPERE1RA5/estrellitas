@@ -16,7 +16,7 @@ import { remuestrear, longitud, seguir, puntoCercano } from '../core/geometria.j
 import { ABECEDARIO, nombreDeLetra, nombreNumero } from '../core/numeros.js';
 import { laberintoJusto, colocarObjetos } from '../ui/mesa/carrera.js';
 import { claveEmoji, emojisDe } from '../core/emoji.js';
-import memoria, { cartasImagenes, cartasDe, PAREJAS_POR_NIVEL } from '../games/memoria.js';
+import memoria, { cartasImagenes, cartasDe, PAREJAS_POR_NIVEL, modosDe } from '../games/memoria.js';
 import { calcularPremios, elegirPegatinas, elegirPersonaje, personajesGanados, TODAS, PAGINAS, MAX_POR_SESION } from '../core/coleccion.js';
 import { lugarSugerido, posicionesMapa } from '../ui/inicio.js';
 import colorear from '../games/colorear.js';
@@ -403,6 +403,13 @@ await prueba('mapa: sugiere el primer sitio sin visitar o el que menos domina, y
       assert.ok(pos.every(([x, y]) => x >= 5 && x <= 95 && y >= 5 && y <= 95));
       assert.equal(new Set(pos.map((p) => p.join())).size, n, 'dos lugares en el mismo sitio');
     }
+  }
+});
+
+await prueba('memoria de Formas y colores y Números: solo parejas de colores, nunca de imágenes sueltas', async () => {
+  for (const f of ['formas-colores', 'numeros']) {
+    const modos = modosDe(await leerJSON(`content/infantil-4/${f}.json`));
+    assert.ok(modos.length >= 1 && modos.every((m) => m.id !== 'imagenes'), `${f}: sin modo «Imágenes»`);
   }
 });
 

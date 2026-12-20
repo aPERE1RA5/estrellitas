@@ -806,6 +806,8 @@ await paso('memoria en Palabras: letras, palabras, sílabas y abc (sin personaje
       await p.locator('.carta').nth(y).click();
       await p.waitForSelector(`.carta.pareja[data-par="${id}"]`);
       await p.waitForTimeout(300);
+      const sale = await p.$$eval(`.carta[data-par="${id}"] .frente .v-texto`, (t) => t.filter((x) => x.scrollWidth > x.closest('.cara').clientWidth + 1).length);
+      comprobar(sale === 0, `${modo}: la palabra debe caber en su carta`);
     }
     await p.waitForSelector('.fin', { timeout: 20000 });
     await p.click('[aria-label="Inicio"]');
@@ -1061,30 +1063,16 @@ await paso('globos: un globo equivocado se menea, los tres pedidos revientan y s
   await p.click('[aria-label="Inicio"]');
 });
 
-await paso('memoria con imágenes: parejas de imágenes iguales (y fotos de la familia), sin números', async () => {
-  await p.click('[aria-label="Números del 1 al 20"]');
-  await p.click('[aria-label="memoria"]');
-  await p.click('.opcion-memoria[data-modo="imagenes"]');
-  await p.waitForSelector('.tablero');
-  const pares = await p.$$eval('.carta', (c) => c.map((x) => x.dataset.par));
-  const ids = [...new Set(pares)];
-  comprobar(ids.length >= 3 && ids.length * 2 === pares.length, 'cada pareja debe tener exactamente dos cartas');
-  const hayTexto = await p.$$eval('.carta .frente .v-texto', (x) => x.length);
-  comprobar(hayTexto === 0, 'en el modo imágenes no debería haber cartas con números');
-  const huella = await p.$$eval('.carta .frente', (c) => c.map((x) => x.innerHTML));
-  for (const id of ids) {
-    const dos = pares.flatMap((v, i) => (v === id ? [i] : []));
-    comprobar(huella[dos[0]] === huella[dos[1]], 'las dos cartas de una pareja deben ser la misma imagen');
+await paso('memoria de Números y de Formas y colores: nada de parejas de imágenes sueltas', async () => {
+  for (const nombre of ['Números del 1 al 20', 'Formas y colores']) {
+    await p.click(`[aria-label="${nombre}"]`);
+    await p.click('[aria-label="memoria"]');
+    await p.waitForSelector('.tablero, .opcion-memoria');
+    comprobar(!(await p.$('.opcion-memoria[data-modo="imagenes"]')), `${nombre}: no debe ofrecer parejas de imágenes`);
+    if (await p.$('.opcion-memoria')) await p.click('.opcion-memoria >> nth=0');
+    await p.waitForSelector('.tablero');
+    await p.click('[aria-label="Inicio"]');
   }
-  for (const id of ids) {
-    const [a, b] = pares.flatMap((v, i) => (v === id ? [i] : []));
-    await p.locator('.carta').nth(a).click();
-    await p.locator('.carta').nth(b).click();
-    await p.waitForSelector(`.carta.pareja[data-par="${id}"]`);
-    await p.waitForTimeout(900);
-  }
-  await p.waitForSelector('.fin', { timeout: 20000 });
-  await p.click('[aria-label="Inicio"]');
 });
 
 await paso('niveles: cada juego tiene el suyo (el que se le da bien sube, el otro se repite) y se puede volver a un nivel más fácil', async () => {

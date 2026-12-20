@@ -30,7 +30,9 @@ export function crearVisual(v) {
             ...urls.map((u) => el('img', { src: u, alt: '', draggable: 'false' })));
         }
       }
-      return el(`span.visual.v-texto.largo${Math.min(String(v.valor).length, 4)}`, {}, String(v.valor));
+      const caja = el(`span.visual.v-texto.largo${Math.min(String(v.valor).length, 4)}`, {}, String(v.valor));
+      caja.style.setProperty('--n', String(v.valor).length); // cuántas letras: las cartas ajustan el tamaño para que quepa
+      return caja;
     }
     case 'emoji':
       return el('span.visual.v-emoji', { 'aria-hidden': 'true' }, String(v.valor));

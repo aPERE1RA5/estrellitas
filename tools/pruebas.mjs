@@ -906,6 +906,11 @@ await prueba('juegos en familia: bingo, adivina quién, carrera y puzle', () => 
   assert.equal(mesa.siguienteBola(valores, cantadas), 20);
   assert.equal(mesa.siguienteBola(valores, valores), undefined);
   assert.ok(mesa.cartonLleno([1, 2], [2, 1, 5]) && !mesa.cartonLleno([1, 3], [1]));
+  // Los cartones salen ordenados y la línea es una fila completa (como en el bingo de verdad).
+  assert.ok(cartones.every((c) => c.every((v, i) => i === 0 || v > c[i - 1])), 'cartones ordenados de menor a mayor');
+  assert.deepEqual(mesa.lineasBingo([1, 2, 3, 4, 5, 6], 3), [[1, 2, 3], [4, 5, 6]]);
+  assert.equal(mesa.lineaCompleta([1, 2, 3, 4, 5, 6], [5, 4, 6, 1], 3), 1);
+  assert.equal(mesa.lineaCompleta([1, 2, 3, 4, 5, 6], [1, 2, 4, 5], 3), -1);
 
   const ids = new Set(mesa.PERSONAJES_ADIVINA.map((p) => JSON.stringify([p.pelo, p.largo, p.nina, p.comp, p.piel])));
   assert.equal(ids.size, mesa.PERSONAJES_ADIVINA.length, 'no hay dos personajes iguales (siempre se puede adivinar)');

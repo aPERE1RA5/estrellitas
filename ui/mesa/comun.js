@@ -147,7 +147,7 @@ export async function elegirJugadores(raiz, { juego, avatar, comun, volver, empe
       jugadores.push({ ficha: fichas.find((f) => !jugadores.some((j) => j.ficha === f)) || fichas[0], maquina: false });
       pintar();
     }, { clase: 'anadir-jugador', etiqueta: 'Añadir jugador' }) : null].filter(Boolean));
-    const hayMaquina = jugadores.some((j) => j.maquina);
+    const hayMaquina = jugadores.some((j) => j.maquina) || !!juego.nivelSiempre?.(opciones);
     zonaNivel.replaceChildren(...(hayMaquina ? [
       el('span.mesa-etiqueta', el('span.icono-etiqueta', '🤖'), el('small', 'La tablet juega')),
       ...[['facil', '🐣', 'Fácil'], ['lista', '🦉', 'Muy bien']].map(([v, icono, et]) => {

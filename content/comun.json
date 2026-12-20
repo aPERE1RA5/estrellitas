@@ -212,5 +212,17 @@
   "aprendeSerieSigue": "¡Este es el que sigue!",
   "aprendeSerieTu": "Toca el dibujo que viene después.",
   "aprendeSerieCasi": "Casi. Mira cómo se repite.",
-  "aprendeIntrusoTu": "Toca el que no es como los demás."
+  "aprendeIntrusoTu": "Toca el que no es como los demás.",
+  "flotaDuelo": "Un duelo. Cada uno esconde sus barcos en el mar. Después, por turnos, buscáis los barcos del otro.",
+  "flotaEquipo": "Jugáis juntos contra la tablet. Escondéis vuestros barcos y buscáis los de ella. ¡Gana quien encuentre todos primero!",
+  "flotaEsconde": "Esconde tus barcos. Toca un barco y luego un sitio del mar.",
+  "flotaPasa": "Pasa la tablet a quien va a esconder sus barcos. ¡Los demás, sin mirar!",
+  "flotaNoCabe": "Ahí no cabe. Prueba en otro sitio.",
+  "flotaListo": "Cuando estén escondidos, pulsa el botón verde.",
+  "flotaBusca": "Toca un sitio del mar para buscar un barco.",
+  "flotaAgua": "¡Agua!",
+  "flotaTocado": "¡Un barco!",
+  "flotaHundido": "¡Barco hundido!",
+  "flotaOtra": "¡Otra vez!",
+  "flotaTabletGana": "La tablet ha encontrado antes todos los barcos. ¡Revancha!"
 }

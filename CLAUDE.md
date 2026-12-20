@@ -492,4 +492,5 @@ La familia pidió que la app tenga **animaciones dinámicas** al usarla, ganar e
 - [x] Colección de animales y objetos: aprobada.
 - [x] Mapa de aventura: aprobado, sin limitar la elección libre.
 
+- **Hundir la flota** (`ui/mesa/flota.js`, 11.º juego de la mesa): duelo y «juntos contra la tablet» (`opciones.modo`), mar 4/5/6 (`opciones.tamano`). `juego.nivelSiempre(opciones)` hace que se pregunte el nivel de la tablet aunque no haya tablet entre los jugadores. Los barcos se dibujan vistos desde arriba para poder girarlos; los dibujos de la familia son `flota-*` (`IDS_FLOTA`). `DIBUJOS_EXTRA` (`core/imagenes.js`): emojis sueltos de la app (lógica, cálculo, botones) con nombre de archivo para sustituirlos; si la app empieza a dibujar un emoji nuevo que no es ejemplo de un ítem, añádelo ahí.
 - **Voz sin cortes**: `decir()` pone en cola la frase nueva si otra está sonando y ella no ha tocado la pantalla desde entonces; `callar()` descarta la cola. Un juego que cambia de pantalla no debería usar `callar()` salvo al salir.

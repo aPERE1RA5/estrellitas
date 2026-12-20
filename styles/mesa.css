@@ -269,3 +269,61 @@
 .reglas-mesa summary { font-weight: 800; font-size: 1.15rem; cursor: pointer; min-height: 44px; display: flex; align-items: center; }
 .reglas-mesa ol { margin: 6px 0 10px; padding-left: 1.4em; display: grid; gap: 6px; font-size: 1.05rem; }
 .escuchar-reglas { min-height: 64px; }
+
+/* ---------- Hundir la flota ---------- */
+.juego-flota { align-items: center; justify-content: center; }
+.campo-flota { display: flex; gap: clamp(14px, 3vmin, 40px); align-items: center; justify-content: center; width: 100%; height: 100%; min-height: 0; }
+.mar-marco { flex: 0 1 auto; display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 0; max-height: 100%; }
+.mar-flota {
+  --celda: min(calc((100vh - 190px) / var(--lado)), calc((100vw - 90px) / var(--lado)), 130px);
+  position: relative; display: grid; grid-template-columns: repeat(var(--lado), var(--celda)); grid-template-rows: repeat(var(--lado), var(--celda));
+  gap: 6px; padding: 12px; border-radius: 28px; box-shadow: var(--sombra), inset 0 0 0 6px #fff8;
+  background: linear-gradient(160deg, #81d4fa, #29b6f6 55%, #0288d1);
+}
+.campo-flota.buscar .mar-flota:not(.mini) { --celda: min(calc((100vh - 190px) / var(--lado)), calc((100vw - 300px) / var(--lado)), 130px); }
+.mar-flota.esperando { box-shadow: 0 0 0 8px rgba(255, 201, 40, 0.85), var(--sombra); }
+.casilla-mar { all: unset; box-sizing: border-box; width: 100%; height: 100%; min-width: 0; min-height: 0; border-radius: 16px; cursor: pointer; touch-action: manipulation;
+  background: rgba(255, 255, 255, 0.28); display: flex; align-items: center; justify-content: center; }
+.casilla-mar:focus-visible { outline: 4px solid var(--primario); outline-offset: 2px; }
+.casilla-mar:not(.probada):active { scale: 0.94; background: rgba(255, 255, 255, 0.55); }
+.mar-flota:not(.esperando) .casilla-mar:not(.probada) { cursor: default; }
+.casilla-mar.agua { background: rgba(255, 255, 255, 0.62); cursor: default; }
+.casilla-mar.barco { background: #fff2b3; cursor: default; }
+.casilla-mar.hundida { background: transparent; }
+.casilla-mar .marca { display: block; width: 62%; height: 62%; object-fit: contain; animation: aparece-suave 0.3s ease-out; }
+.casilla-mar .marca svg { width: 100%; height: 100%; display: block; }
+.mar-flota.mini { --celda: clamp(34px, 6.5vmin, 60px); gap: 3px; padding: 8px; border-radius: 20px; }
+.mar-flota.mini .casilla-mar { border-radius: 8px; min-width: 0; min-height: 0; pointer-events: none; }
+.capa-barcos { position: absolute; inset: 12px; display: grid; grid-template-columns: repeat(var(--lado), 1fr); grid-template-rows: repeat(var(--lado), 1fr); gap: 6px; pointer-events: none; }
+.mar-flota.mini .capa-barcos { inset: 8px; gap: 3px; }
+.barco-puesto { position: relative; display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 0; padding: 4%; }
+.barco-puesto .dibujo-barco, .barco-puesto .dibujo-barco svg { display: block; width: 100%; height: 100%; }
+.barco-puesto img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.barco-puesto.vertical img { width: 100%; height: auto; }
+.barco-puesto.hundido { animation: salto 0.7s ease; }
+.barco-puesto.hundido::after { content: '⭐'; position: absolute; top: -4px; right: -4px; font-size: clamp(22px, 4vmin, 40px); }
+.rotulo-mar { font-size: clamp(30px, 6vmin, 52px); line-height: 1; }
+.mar-lateral { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.campo-flota.esconder { align-items: center; }
+.panel-flota { display: flex; flex-direction: column; gap: 16px; align-items: stretch; width: clamp(200px, 26vw, 320px); }
+.bandeja-barcos { display: flex; flex-direction: column; gap: 12px; }
+.barco-bandeja { min-height: 72px; padding: 8px 16px; border-radius: 22px; background: #fff; box-shadow: var(--sombra); display: flex; align-items: center; justify-content: center; }
+.barco-bandeja .dibujo-barco { display: block; height: 56px; }
+.barco-bandeja .dibujo-barco svg { height: 100%; width: auto; display: block; }
+.barco-bandeja.elegido { box-shadow: 0 0 0 7px rgba(255, 201, 40, 0.9), var(--sombra); }
+.barco-bandeja.puesto { opacity: 0.5; }
+.barco-bandeja.puesto.elegido { opacity: 1; }
+.fila-flota { display: flex; gap: 12px; justify-content: center; }
+.girar-barco { min-width: 96px; min-height: 80px; }
+.girar-barco .dibujo-barco svg { height: 64px; width: auto; display: block; }
+.listo-flota.apagado { opacity: 0.45; }
+.tapa-flota { display: flex; flex-direction: column; gap: 24px; align-items: center; justify-content: center; width: 100%; height: 100%; }
+.tapa-flota .ficha-dibujo { width: clamp(140px, 28vmin, 240px); height: clamp(140px, 28vmin, 240px); box-shadow: var(--sombra); }
+@media (orientation: portrait) {
+  .campo-flota { flex-direction: column; }
+  .mar-flota { --celda: min(calc((100vw - 60px) / var(--lado)), calc((100vh - 470px) / var(--lado)), 130px); }
+  .campo-flota.buscar .mar-flota:not(.mini) { --celda: min(calc((100vw - 60px) / var(--lado)), calc((100vh - 330px) / var(--lado)), 130px); }
+  .panel-flota { width: 100%; flex-direction: row; flex-wrap: wrap; justify-content: center; }
+  .bandeja-barcos { flex-direction: row; }
+}
+.panel-flota .normal { font-size: 40px; min-width: 80px; }

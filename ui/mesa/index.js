@@ -16,8 +16,9 @@ import bingo from './bingo.js';
 import adivina from './adivina.js';
 import carrera from './carrera.js';
 import puzle from './puzle.js';
+import flota from './flota.js';
 
-export const JUEGOS_MESA = [escaleras, oca, memoria, tres, cuatro, domino, bingo, adivina, carrera, puzle];
+export const JUEGOS_MESA = [escaleras, oca, memoria, tres, cuatro, domino, bingo, adivina, carrera, puzle, flota];
 const COLORES = ['#ffb74d', '#7e8bff', '#f48fb1', '#e57373', '#4db6ac', '#ba68c8', '#4fc3f7', '#aed581', '#9575cd', '#ffd54f'];
 
 /** Jugadores que admite cada juego, como texto corto para la baldosa (👤 2-4). */
@@ -41,8 +42,8 @@ export function pantallaMesa(raiz, { comun, avatar, volver }) {
       ...eleccion,
       comun,
       volver: () => { callar(); preparar(juego); },
-      terminar: ({ ganadores = [], equipo = false } = {}) => finPartida(raiz, {
-        jugadores: eleccion.jugadores, ganadores, equipo, comun,
+      terminar: ({ ganadores = [], equipo = false, frase } = {}) => finPartida(raiz, {
+        jugadores: eleccion.jugadores, ganadores, equipo, comun, frase,
         otraVez: () => partida(juego, eleccion),
         menu,
         inicio: () => { callar(); volver(); },

@@ -37,6 +37,9 @@
 .frente { background: #fff; transform: rotateY(180deg); }
 .frente .visual { width: 100%; height: 100%; }
 .frente .v-texto { font-size: 1em; }
+/* Palabras largas (NUBE, CARACOL…): el texto se encoge para caber en la carta */
+.cara { container-type: size; }
+.frente .v-texto { font-size: min(1em, calc(84cqw / (var(--n, 1) * 0.66))); white-space: nowrap; }
 .carta.pareja { animation: salto 0.6s ease; }
 .carta.pareja .frente { background: #d9fbe6; box-shadow: 0 0 0 6px var(--verde), var(--sombra); }
 .carta.asoma .frente { box-shadow: 0 0 0 8px var(--amarillo), var(--sombra); }
@@ -189,8 +192,8 @@
 
 /* ---------- Calcular (sumas, restas y comparar con material) ---------- */
 .juego-calcular, .juego-silabas, .juego-lugar, .juego-ordenar, .juego-intruso { flex: 1; display: flex; flex-direction: column; align-items: center; gap: var(--hueco); min-height: 0; width: 100%; animation: aparece-suave 0.35s ease-out; }
-.escena-calc { display: flex; align-items: center; justify-content: center; gap: clamp(14px, 4vw, 48px); flex-wrap: wrap; }
-.grupo-calc { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: min(46vw, 460px); padding: 16px; border-radius: 28px; background: rgba(255, 255, 255, 0.8); box-shadow: var(--sombra); min-width: 100px; }
+.escena-calc { display: flex; align-items: center; justify-content: center; gap: clamp(10px, 2vw, 32px); flex-wrap: wrap; max-width: 100%; }
+.grupo-calc { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: min(43vw, 460px); box-sizing: border-box; padding: 16px; border-radius: 28px; background: rgba(255, 255, 255, 0.8); box-shadow: var(--sombra); min-width: 100px; }
 .objeto-calc { width: clamp(64px, 11vmin, 104px); height: clamp(64px, 11vmin, 104px); display: flex; align-items: center; justify-content: center; font-size: clamp(50px, 8.6vmin, 82px); font-family: var(--emoji); transition: scale 0.25s ease, opacity 0.5s ease; }
 .objeto-calc .visual { width: 100%; height: 100%; }
 .objeto-calc.cuenta { scale: 1.35; filter: drop-shadow(0 0 10px #ffc928); }

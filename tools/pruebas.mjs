@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { registroNuevo, actualizar, dominado, elegir } from '../core/repaso.js';
 import { idAudio, rellenar, comprimirLista, leerLista } from '../core/frases.js';
 import { modoValido, visualDe } from '../games/elegir.js';
-import { huecos, claveEjemplo, urlImagen, normalizar, dibujosDelContenido, dibujoPorNombre, claveDibujo } from '../core/imagenes.js';
+import { huecos, claveEjemplo, urlImagen, normalizar, dibujosDelContenido, dibujoPorNombre, claveDibujo, DIBUJOS_EXTRA } from '../core/imagenes.js';
 import { siguienteNivel, esVictoria, aplicarSesion, migrar, opcionesDeNivel, completada, VICTORIAS_PARA_SUBIR, registroDeJuego, resumenDeJuegos, claveNivel } from '../core/dificultad.js';
 import contar, { fraseContar } from '../games/contar.js';
 import trazar from '../games/trazar.js';
@@ -847,6 +847,53 @@ await prueba('juegos en familia: todos sus iconos, opciones y fichas se pueden c
   assert.equal(poseDeArchivo('mesa-carrera.webp'), 'mesa-carrera');
   assert.equal(poseDeArchivo('ficha-unicornio.png'), 'ficha-unicornio');
   assert.ok(POSES_YO.filter((p) => p.grupo === 'mesa').length >= 40);
+});
+
+await prueba('hundir la flota: flotas válidas, disparos y tablet que encuentra todos los barcos', () => {
+  for (const lado of [4, 5, 6]) {
+    for (let k = 0; k < 200; k++) {
+      const barcos = mesa.flotaAlAzar(lado);
+      const todas = barcos.flatMap((b) => b.celdas);
+      assert.equal(new Set(todas).size, todas.length, 'los barcos no se pisan');
+      assert.deepEqual(barcos.map((b) => b.largo), mesa.FLOTAS[lado]);
+      assert.ok(todas.every((x) => x >= 0 && x < lado * lado));
+      for (const b of barcos) { // en línea recta y sin salirse del mar
+        const filas = new Set(b.celdas.map((x) => Math.floor(x / lado)));
+        const cols = new Set(b.celdas.map((x) => x % lado));
+        assert.ok(filas.size === 1 || cols.size === 1);
+      }
+    }
+  }
+  assert.equal(mesa.casillasDeBarco(4, new Set(), 3, 2, false), null, 'no cabe en horizontal en el borde');
+  assert.deepEqual(mesa.casillasDeBarco(4, new Set(), 3, 2, true), [3, 7]);
+  assert.equal(mesa.casillasDeBarco(4, new Set([7]), 3, 2, true), null, 'no pisa otro barco');
+  const flota = [{ largo: 2, celdas: [0, 1] }, { largo: 1, celdas: [10] }];
+  assert.equal(mesa.disparo(flota, new Set(), 5).resultado, 'agua');
+  assert.equal(mesa.disparo(flota, new Set(), 0).resultado, 'tocado');
+  assert.equal(mesa.disparo(flota, new Set([0]), 1).resultado, 'hundido');
+  assert.equal(mesa.disparo(flota, new Set(), 10).resultado, 'hundido');
+  assert.ok(!mesa.flotaHundida(flota, new Set([0, 1])) && mesa.flotaHundida(flota, new Set([0, 1, 10])));
+  // La tablet acaba siempre, sin repetir casilla; la «lista» necesita menos tiros que la «fácil».
+  const media = { facil: 0, lista: 0 };
+  for (const nivel of ['facil', 'lista']) {
+    for (let k = 0; k < 150; k++) {
+      const barcos = mesa.flotaAlAzar(5);
+      const tiros = new Set();
+      let n = 0;
+      while (!mesa.flotaHundida(barcos, tiros)) {
+        const tocadas = barcos.flatMap((b) => b.celdas.filter((x) => tiros.has(x) && !b.celdas.every((y) => tiros.has(y))));
+        const i = mesa.tiroDeLaTablet(5, tiros, tocadas, nivel);
+        assert.ok(!tiros.has(i), 'no repite casilla');
+        tiros.add(i);
+        n++;
+      }
+      media[nivel] += n / 150;
+    }
+  }
+  assert.ok(media.lista < media.facil, `lista ${media.lista.toFixed(1)} < fácil ${media.facil.toFixed(1)}`);
+  // Los dibujos extra de la app (cupcake, botones…) se reconocen por el nombre del archivo.
+  const dib = dibujosDelContenido([]);
+  for (const [nombre, emoji] of DIBUJOS_EXTRA) assert.equal(dibujoPorNombre(dib, `${nombre}.png`)?.emoji, emoji, nombre);
 });
 
 await prueba('juegos en familia: bingo, adivina quién, carrera y puzle', () => {

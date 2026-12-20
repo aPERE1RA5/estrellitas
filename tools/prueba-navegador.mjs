@@ -58,7 +58,10 @@ p.on('dialog', (d) => d.accept());
 p.setDefaultTimeout(10000);
 let fallos = 0;
 const tiempos = [];
+let pasos = 0;
 async function paso(nombre, fn) {
+  // SOLO=<texto>: para desarrollar, ejecuta solo los pasos que lo contienen (más los 3 primeros, que dejan la app lista).
+  if (process.env.SOLO && ++pasos > 3 && !new RegExp(process.env.SOLO, 'i').test(nombre)) return;
   const inicio = Date.now();
   try {
     await fn();
@@ -446,7 +449,7 @@ await paso('mapa: sílabas, palabras y sumas están cerradas (🔒) hasta ganar 
 
 // ------------------------------------------------------------------ Jugamos en familia (juegos de mesa)
 /** Deja elegidos los jugadores (y el nivel de la tablet) para el siguiente juego de mesa, y lo abre desde el mapa. */
-async function abrirMesa(juego, jugadores, { nivel = 'facil', opciones = {} } = {}) {
+async function abrirMesa(juego, jugadores, { nivel = 'facil', opciones = {}, antes } = {}) {
   await p.evaluate(async ([j, n, o, id]) => {
     const bd = await import('./core/db.js');
     await bd.escribir('estado', { jugadores: j, nivel: n, opciones: { [id]: o } }, 'mesa');
@@ -458,6 +461,7 @@ async function abrirMesa(juego, jugadores, { nivel = 'facil', opciones = {} } = 
   await p.click(`[data-juego-mesa="${juego}"]`);
   await p.waitForSelector('.mesa-elegir');
   comprobar((await p.$$('.jugador-tarjeta')).length === jugadores.length, `${juego}: no salen los ${jugadores.length} jugadores elegidos`);
+  if (antes) await antes();
   await p.click('.empezar-mesa');
   await p.waitForSelector('.mesa-juego');
 }
@@ -482,10 +486,10 @@ async function volverAlMenuMesa() {
   await p.waitForSelector('.mesa-menu');
 }
 
-await paso('jugamos en familia: lugar en el mapa, 10 juegos, elegir jugadores (persona o tablet) y fichas', async () => {
+await paso('jugamos en familia: lugar en el mapa, 11 juegos, elegir jugadores (persona o tablet) y fichas', async () => {
   await p.click('[aria-label="Jugamos en familia"]');
   await p.waitForSelector('.mesa-menu');
-  comprobar((await p.$$('.mesa-menu .baldosa')).length === 10, 'deberían salir 10 juegos');
+  comprobar((await p.$$('.mesa-menu .baldosa')).length === 11, 'deberían salir 11 juegos');
   await abrirMesa('tres', [YO, PERSONA]);
   await p.click('[aria-label="Volver"]');
   await p.waitForSelector('.mesa-elegir');
@@ -589,6 +593,75 @@ await paso('adivina quién: la respuesta tumba a los que no encajan y se adivina
   comprobar(!(await p.$(`.personaje-adivina.tumbado[data-personaje="${secreto}"]`)), 'nunca se tumba al personaje secreto');
   await tocarHasta(`.personaje-adivina[data-personaje="${secreto}"]`, async () => !!(await p.$('.personaje-adivina.acertado')));
   await p.waitForSelector('.mesa-fin');
+  await volverAlMenuMesa();
+});
+
+/** Juega una partida de flota tocando casillas cuando es su turno, hasta la pantalla final. */
+async function jugarFlota(captura) {
+  let hecha = !process.env.CAPTURAS || !captura;
+  for (let k = 0; k < 900 && !(await p.$('.mesa-fin')); k++) {
+    if (!hecha && (await p.$$('.mar-flota:not(.mini) .casilla-mar.barco')).length >= 3) {
+      await p.waitForTimeout(1500);
+      await p.screenshot({ path: path.join(process.env.CAPTURAS, captura) });
+      hecha = true;
+    }
+    const libre = await p.$('.mar-flota.esperando:not(.mini) .casilla-mar:not(.probada)');
+    if (libre) await libre.click().catch(() => {});
+    else await p.waitForTimeout(150);
+  }
+  await p.waitForSelector('.mesa-fin', { timeout: 5000 });
+}
+
+await paso('hundir la flota: esconder los barcos (girar, recoger, no cabe) y duelo contra la tablet hasta que gana alguien', async () => {
+  await abrirMesa('flota', [YO, TABLET], { opciones: { modo: 'duelo', tamano: 4 }, antes: async () => {
+    comprobar(!!(await p.$('.opcion-mesa[data-opcion="modo=equipo"]')) && !!(await p.$('.opcion-mesa[data-opcion="tamano=6"]')), 'flota ofrece duelo, equipo y tres tamaños');
+  } });
+  await p.waitForSelector('.campo-flota.esconder');
+  comprobar((await p.$$('.barco-bandeja')).length === 3, 'un mar pequeño tiene 3 barcos');
+  const mide = await p.$$eval('.barco-bandeja, .girar-barco, .listo-flota, .casilla-mar', (l) => Math.min(...l.map((b) => Math.min(b.getBoundingClientRect().width, b.getBoundingClientRect().height))));
+  comprobar(mide >= 64, `todo lo que se toca mide al menos 64 px (${mide})`);
+  // «Listo» sin barcos puestos no avanza.
+  await p.click('.listo-flota');
+  comprobar(!!(await p.$('.campo-flota.esconder')), 'sin esconder todos los barcos no se puede seguir');
+  // Un barco de 2 que no cabe en horizontal en la última columna se gira solo.
+  await p.click('.barco-bandeja[data-largo="2"] >> nth=0');
+  await p.click('.casilla-mar[data-casilla="3"]');
+  comprobar((await p.getAttribute('.juego-flota', 'data-puestos')) === '1', 'el barco puesto en el borde cabe girándolo');
+  comprobar((await p.getAttribute('.girar-barco', 'data-vertical')) === '1', 'se queda girado');
+  // Tocar un barco puesto lo recoge.
+  await p.click('.casilla-mar[data-casilla="3"]');
+  comprobar((await p.getAttribute('.juego-flota', 'data-puestos')) === '0', 'tocar un barco puesto lo recoge');
+  // Los tres, a mano: 2 en horizontal arriba, 2 en horizontal en la segunda fila, 1 abajo.
+  if ((await p.getAttribute('.girar-barco', 'data-vertical')) === '1') await p.click('.girar-barco');
+  await p.click('.casilla-mar[data-casilla="0"]');
+  await p.click('.casilla-mar[data-casilla="4"]');
+  await p.click('.casilla-mar[data-casilla="15"]');
+  comprobar((await p.getAttribute('.juego-flota', 'data-puestos')) === '3', 'los tres barcos puestos a mano');
+  comprobar((await p.$$('.mar-flota .barco-puesto')).length === 3, 'se ven los tres barcos');
+  if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, 'flota-esconder.png') });
+  await p.click('.listo-flota');
+  await p.waitForSelector('.campo-flota.buscar');
+  comprobar(!(await p.$('.mar-lateral')), 'en el duelo no se enseña el mar propio');
+  comprobar((await p.$$('.barco-puesto')).length === 0, 'los barcos del otro no se ven hasta encontrarlos');
+  await p.waitForSelector('.mar-flota.esperando');
+  if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, 'flota-buscar.png') });
+  await jugarFlota('flota-juego.png');
+  await volverAlMenuMesa();
+});
+
+await paso('hundir la flota: juntos contra la tablet (mar propio a un lado, la tablet busca los nuestros)', async () => {
+  await abrirMesa('flota', [YO, PERSONA], { opciones: { modo: 'equipo', tamano: 5 }, antes: async () => {
+    comprobar(!!(await p.$('.opcion-mesa[data-nivel="lista"]')), 'en «juntos» se elige cómo juega la tablet aunque los dos sean personas');
+  } });
+  await p.waitForSelector('.campo-flota.esconder');
+  comprobar((await p.$$('.barco-bandeja')).length === 4, 'un mar mediano tiene 4 barcos');
+  await p.click('[aria-label="Barcos al azar"]');
+  comprobar((await p.$$('.mar-flota .barco-puesto')).length === 4, 'los barcos al azar se ven');
+  await p.click('.listo-flota');
+  await p.waitForSelector('.mar-lateral .mar-flota.mini');
+  comprobar((await p.$$('.mar-lateral .barco-puesto')).length === 4, 'nuestro mar enseña nuestros barcos');
+  if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, 'flota-equipo.png') });
+  await jugarFlota('flota-juego-equipo.png');
   await volverAlMenuMesa();
 });
 

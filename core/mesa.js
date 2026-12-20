@@ -431,3 +431,67 @@ export function ganadoresPorMenos(cuantas) {
   const min = Math.min(...cuantas);
   return cuantas.flatMap((p, i) => (p === min ? [i] : []));
 }
+
+// ------------------------------------------------------------------------------------------------ Hundir la flota
+
+/** Barcos de cada tamaño de mar (lado → largos): pocos y cortos, para que se entienda enseguida. 1 = patito, 2 = barquito, 3 = velero. */
+export const FLOTAS = { 4: [2, 2, 1], 5: [3, 2, 2, 1], 6: [3, 3, 2, 2, 1, 1] };
+
+/** Casillas (índices fila×lado+col) que ocuparía un barco de `largo` desde `inicio`, o null si se sale del mar o pisa otro barco. */
+export function casillasDeBarco(lado, ocupadas, inicio, largo, vertical) {
+  const f = Math.floor(inicio / lado);
+  const c = inicio % lado;
+  if (vertical ? f + largo > lado : c + largo > lado) return null;
+  const celdas = Array.from({ length: largo }, (_, k) => (vertical ? inicio + k * lado : inicio + k));
+  return celdas.some((x) => ocupadas.has(x)) ? null : celdas;
+}
+
+/** Una flota al azar: [{ largo, celdas }] sin que se pisen. */
+export function flotaAlAzar(lado, azar = Math.random, largos = FLOTAS[lado]) {
+  for (let intento = 0; intento < 200; intento++) {
+    const ocupadas = new Set();
+    const barcos = [];
+    let bien = true;
+    for (const largo of largos) {
+      let celdas = null;
+      for (let k = 0; k < 60 && !celdas; k++) {
+        celdas = casillasDeBarco(lado, ocupadas, Math.floor(azar() * lado * lado), largo, azar() < 0.5);
+      }
+      if (!celdas) { bien = false; break; }
+      celdas.forEach((x) => ocupadas.add(x));
+      barcos.push({ largo, celdas });
+    }
+    if (bien) return barcos;
+  }
+  throw new Error('no cabe la flota');
+}
+
+/** Lo que pasa al tirar a una casilla: { resultado: 'agua' | 'tocado' | 'hundido', barco } (los tiros ya hechos están en `tiros`, un Set). */
+export function disparo(barcos, tiros, casilla) {
+  const barco = barcos.find((b) => b.celdas.includes(casilla));
+  if (!barco) return { resultado: 'agua', barco: null };
+  const entero = barco.celdas.every((x) => x === casilla || tiros.has(x));
+  return { resultado: entero ? 'hundido' : 'tocado', barco };
+}
+
+/** ¿Están todos los barcos hundidos? */
+export const flotaHundida = (barcos, tiros) => barcos.every((b) => b.celdas.every((x) => tiros.has(x)));
+
+/**
+ * Dónde tira la tablet. `tiros`: casillas ya probadas; `tocadas`: casillas con barco encontrado cuyo barco aún no está hundido.
+ * «facil»: cualquier casilla nueva. «lista»: si hay un barco empezado, prueba al lado; si no, casillas en damero (así no se salta barcos).
+ */
+export function tiroDeLaTablet(lado, tiros, tocadas, nivel, azar = Math.random) {
+  const libres = Array.from({ length: lado * lado }, (_, i) => i).filter((i) => !tiros.has(i));
+  const elige = (lista) => lista[Math.floor(azar() * lista.length)];
+  if (nivel !== 'lista') return elige(libres);
+  const vecinos = (i) => {
+    const f = Math.floor(i / lado);
+    const c = i % lado;
+    return [f > 0 ? i - lado : -1, f < lado - 1 ? i + lado : -1, c > 0 ? i - 1 : -1, c < lado - 1 ? i + 1 : -1].filter((x) => x >= 0);
+  };
+  const alLado = libres.filter((i) => tocadas.some((t) => vecinos(t).includes(i)));
+  if (alLado.length) return elige(alLado);
+  const damero = libres.filter((i) => (Math.floor(i / lado) + (i % lado)) % 2 === 0);
+  return elige(damero.length ? damero : libres);
+}

@@ -179,7 +179,7 @@ export async function asegurarMiniaturas(ids) {
   }
 }
 /** Imágenes que se ven pequeñas (islas del mapa, pegatinas, iconos de juegos, «Adivina quién»): usan su miniatura de 256 px. */
-export const CON_MINIATURA = /^(isla|peg|juego|adivina|mesa|ficha)-/;
+export const CON_MINIATURA = /^(isla|peg|juego|adivina|mesa|ficha|flota)-/;
 /** La miniatura si ya está lista; si no, la imagen grande. */
 export const urlIcono = (id) => urlYoMini(id) || urlYo(id);
 async function olvidarMini(id) {
@@ -246,16 +246,18 @@ export const IDS_JUEGOS = ['elegir', 'globos', 'contar', 'memoria', 'unir', 'cla
  * Jugamos en familia con dibujos de la familia: el icono de cada juego (`mesa-<id>`), el de sus opciones (`mesa-op-<nombre>`, por el
  * emoji que llevan hoy) y las fichas de la app (`ficha-<id>`). Si no están subidas, se ven los emojis de siempre.
  */
-export const IDS_MESA = ['escaleras', 'oca', 'memoria-turnos', 'tres', 'cuatro', 'domino', 'bingo', 'adivina', 'carrera', 'puzle'];
+export const IDS_MESA = ['escaleras', 'oca', 'memoria-turnos', 'tres', 'cuatro', 'domino', 'bingo', 'adivina', 'carrera', 'puzle', 'flota'];
 export const ICONOS_OPCION_MESA = {
   '🖼️': 'imagenes', '👪': 'familia', '📷': 'fotos', '👸': 'personajes', '🍓': 'dibujos', '🃏': 'cartas', '🎲': 'dado', '🎱': 'bola',
   '🔢': 'numeros', '🧩': 'puzle', '⚔️': 'duelo', '🤫': 'secreto', '🤖': 'tablet', '🙈': 'persona', '❓': 'pregunta', '🌀': 'laberinto',
-  '🐣': 'pequeno', '🐥': 'mediano', '🦉': 'grande', '🚀': 'cohete',
+  '🐣': 'pequeno', '🐥': 'mediano', '🦉': 'grande', '🚀': 'cohete', '🤝': 'equipo',
 };
 export const IDS_FICHAS = ['robot', 'unicornio', 'gato', 'perro', 'conejo', 'panda', 'zorro', 'rana', 'oso', 'princesa', 'hada', 'dragon', 'pollito'];
 export const IDS_ICONOS_MESA = [...IDS_MESA.map((i) => `mesa-${i}`), ...Object.values(ICONOS_OPCION_MESA).map((n) => `mesa-op-${n}`), ...IDS_FICHAS.map((i) => `ficha-${i}`)];
 /** Id del icono de una opción de un juego de mesa a partir de su emoji (o null si no tiene). */
 export const idIconoOpcionMesa = (emoji) => (ICONOS_OPCION_MESA[emoji] ? `mesa-op-${ICONOS_OPCION_MESA[emoji]}` : null);
+/** Hundir la flota: los tres barcos (de 1, 2 y 3 casillas, de lado, proa a la derecha), el agua y el barco encontrado. */
+export const IDS_FLOTA = ['flota-barco-1', 'flota-barco-2', 'flota-barco-3', 'flota-agua', 'flota-tocado'];
 export const IDS_ADIVINA = Array.from({ length: 24 }, (_, k) => `adivina-p${k + 1}`);
 export const POSES_YO = [
   { id: 'pie', grupo: 'poses', icono: '🧍', nombre: 'De pie, sonriendo', uso: 'mapa, barra de los juegos, Mi avatar' },
@@ -282,6 +284,7 @@ export const POSES_YO = [
   ...IDS_MESA.map((id) => ({ id: `mesa-${id}`, grupo: 'mesa', icono: '🎲', nombre: `Jugamos en familia · ${id}`, uso: 'baldosa del juego en «Jugamos en familia»' })),
   ...Object.values(ICONOS_OPCION_MESA).map((n) => ({ id: `mesa-op-${n}`, grupo: 'mesa', icono: '🔘', nombre: `Opción · ${n}`, uso: 'botón de una opción al elegir cómo se juega en familia' })),
   ...IDS_FICHAS.map((id) => ({ id: `ficha-${id}`, grupo: 'mesa', icono: '♟️', nombre: `Ficha · ${id}`, uso: 'ficha de la app para jugar en familia (con su dibujo en el marcador y el tablero)' })),
+  ...IDS_FLOTA.map((id) => ({ id, grupo: 'mesa', icono: '⚓', nombre: `Hundir la flota · ${id.slice(6)}`, uso: 'tablero de «Hundir la flota»' })),
   ...IDS_ADIVINA.map((id) => ({ id, grupo: 'premios', icono: '🧒', nombre: `Adivina quién · ${id.slice(8)}`, uso: 'personajes de «Adivina quién»' })),
   ...imagenesDelAvatar(),
 ];
@@ -346,6 +349,66 @@ export function normalizar(texto) {
 }
 
 /**
+ * Emojis que la app dibuja pero que no son el ejemplo de ningún ítem (grupos de lógica, cálculo, flechas, botones…): la familia puede
+ * sustituirlos por dibujos suyos con el nombre de archivo de esta lista (`cupcake.png`, `boton-altavoz.png`…). Nombre → emoji.
+ */
+export const DIBUJOS_EXTRA = [
+  ['letra-a-roja', '🅰️'],
+  ['cupcake', '🧁'],
+  ['diamante-brillante', '💎'],
+  ['galleta-con-pepitas', '🍪'],
+  ['mariquita', '🐞'],
+  ['pintalabios', '💄'],
+  ['numeros-123', '🔢'],
+  ['paleta-de-pintura', '🎨'],
+  ['arcoiris', '🌈'],
+  ['hueso', '🦴'],
+  ['abecedario-abc', '🔤'],
+  ['cerezas', '🍒'],
+  ['donut', '🍩'],
+  ['pizza', '🍕'],
+  ['circulo-rojo', '🔴'],
+  ['circulo-azul', '🔵'],
+  ['circulo-verde', '🟢'],
+  ['circulo-amarillo', '🟡'],
+  ['circulo-morado', '🟣'],
+  ['circulo-naranja', '🟠'],
+  ['unas-pintadas', '💅'],
+  ['vestido', '👗'],
+  ['zapato-de-tacon', '👠'],
+  ['anillo', '💍'],
+  ['cara-de-vaca', '🐮'],
+  ['autobus', '🚌'],
+  ['bicicleta', '🚲'],
+  ['sombrero-de-paja', '👒'],
+  ['pantalon', '👖'],
+  ['huevo-frito', '🍳'],
+  ['cuchara', '🥄'],
+  ['cuenco', '🥣'],
+  ['piruleta', '🍭'],
+  ['flechas-arriba-abajo', '↕️'],
+  ['flecha-derecha', '➡️'],
+  ['caja-de-carton', '📦'],
+  ['carita-sonriente', '😊'],
+  ['hojas-de-otono', '🍂'],
+  ['boton-altavoz', '🔊'],
+  ['boton-atras', '⬅️'],
+  ['boton-play', '▶️'],
+  ['boton-correcto', '✅'],
+  ['boton-deshacer', '↩️'],
+  ['boton-repetir', '🔁'],
+  ['signo-menos', '➖'],
+  ['copa-trofeo', '🏆'],
+  ['cohete', '🚀'],
+  ['aplauso', '👏'],
+  ['cara-de-panda', '🐼'],
+  ['ojos-mirando', '👀'],
+  ['chispas', '✨'],
+  ['estrella-brillante', '🌟'],
+  ['remolino', '🌀'],
+];
+
+/**
  * Todos los dibujos (emojis) del contenido, sin repetir: [{ emoji, nombre, nombres: Set }].
  * `nombres` son las palabras con las que se puede reconocer una foto por el nombre de su archivo.
  */
@@ -368,6 +431,7 @@ export function dibujosDelContenido(asignaturas) {
       for (const ej of it.ejemplos || []) anotar(ej.emoji, ej.palabra);
     }
   }
+  for (const [nombre, emoji] of DIBUJOS_EXTRA) anotar(emoji, nombre);
   return [...porClave.values()];
 }
 

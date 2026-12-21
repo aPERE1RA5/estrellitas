@@ -2992,6 +2992,91 @@ await paso('funciona sin conexión (service worker)', async () => {
   for (let i = errores.length - 1; i >= erroresAntes; i--) if (/Failed to load resource/.test(errores[i])) errores.splice(i, 1);
 });
 
+// Opcional: IMAGENES_REALES=<carpeta con las imágenes de Gemini> sube todas las de la carpeta como lo hace la familia y recorre las pantallas
+// donde se ven (álbum, tableros, taller, juegos), comprobando que ninguna imagen sale rota ni se sale de la pantalla. Con CAPTURAS guarda cada vista.
+if (process.env.IMAGENES_REALES) await paso('imágenes reales: subirlas y recorrer las pantallas donde se ven', async () => {
+  const { readdirSync } = await import('node:fs');
+  const carpeta = process.env.IMAGENES_REALES;
+  const archivos = readdirSync(carpeta).filter((f) => /\.(webp|png|jpe?g)$/i.test(f));
+  const vista = async (nombre) => {
+    await p.waitForTimeout(500);
+    const r = await p.evaluate(() => ({
+      rotas: [...document.images].filter((i) => i.src && i.complete && i.naturalWidth === 0).map((i) => i.src.slice(-40)),
+      ancho: document.documentElement.scrollWidth > window.innerWidth + 1,
+    }));
+    comprobar(r.rotas.length === 0, `${nombre}: imágenes rotas (${r.rotas.join(', ')})`);
+    comprobar(!r.ancho, `${nombre}: la página se sale por los lados`);
+    if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, `real-${nombre.replace(/[^a-z0-9]+/gi, '-')}.png`) });
+  };
+  await p.setViewportSize({ width: 1333, height: 800 });
+  for (let k = 0; k < 8 && !(await p.isVisible('[aria-label="Familia (adultos)"]')); k++) await p.click('[aria-label="Inicio"]').catch(() => {});
+  await entrarFamilia('imagenes');
+  await p.click('text=Abrir mis imágenes');
+  const [varias] = await Promise.all([p.waitForEvent('filechooser'), p.click('.anadir-varias')]);
+  await varias.setFiles(archivos.map((f) => path.join(carpeta, f)));
+  await p.waitForSelector('.informe-fotos:not(:empty)', { timeout: 120000 });
+  const informe = await p.textContent('.informe-fotos');
+  console.log('   informe:', informe.slice(0, 300));
+  comprobar(!/A Personajes/.test(informe), `alguna imagen no se reconoció por su nombre: ${informe}`);
+  await vista('familia-imagenes');
+  // Todas las pegatinas conseguidas, para verlas en el álbum.
+  await p.evaluate(async () => {
+    const bd = await import('./core/db.js');
+    const { TODAS } = await import('./core/coleccion.js');
+    await bd.escribir('estado', { pegatinas: TODAS.map((x) => x.id), sesiones: 0, dominadosPremiados: 0, pendientes: 0, personajes: [] }, 'coleccion');
+  });
+  for (let k = 0; k < 6 && !(await p.isVisible('[aria-label="Mi álbum"]')); k++) await p.click('[aria-label="Volver"], [aria-label="Inicio"]').catch(() => {});
+  await p.waitForSelector('[aria-label="Mi álbum"]');
+  await vista('mapa');
+  await p.click('[aria-label="Mi álbum"]');
+  await p.waitForSelector('.album');
+  for (const pag of await p.$$eval('.pestana[data-pagina]', (bs) => bs.map((b) => b.dataset.pagina))) {
+    await p.click(`.pestana[data-pagina="${pag}"]`);
+    await p.waitForTimeout(3000); // las pegatinas entran una a una
+    await vista(`album-${pag}`);
+  }
+  await p.click('[aria-label="Inicio"]');
+  // Tableros y juegos de la mesa.
+  for (const [juego, jug, op] of [['oca', [YO, TABLET], {}], ['escaleras', [YO, TABLET], {}], ['tres', [YO, PERSONA], {}], ['domino', [YO, PERSONA], {}],
+    ['bingo', [YO, TABLET], {}], ['memoria-turnos', [YO, PERSONA], { cartas: 'dibujos' }], ['adivina', [YO, TABLET], {}], ['carrera', [YO, TABLET], {}], ['puzle', [YO, TABLET], {}]]) {
+    await abrirMesa(juego, jug, { opciones: op });
+    await p.waitForTimeout(600);
+    await vista(`mesa-${juego}`);
+    await volverAlMenuMesa();
+  }
+  await abrirMesa('flota', [YO, TABLET], { opciones: { modo: 'duelo', tamano: 5 } });
+  await p.click('[aria-label="Barcos al azar"]');
+  await vista('mesa-flota-esconder');
+  await volverAlMenuMesa();
+  for (let k = 0; k < 6 && !(await p.isVisible('[aria-label="Taller de pintar y construir"]')); k++) await p.click('[aria-label="Volver"], [aria-label="Inicio"]').catch(() => {});
+  // Taller.
+  for (const t of ['Pintar', 'Colorear', 'Construir']) {
+    await p.click('[aria-label="Taller de pintar y construir"]');
+    await p.click(`[aria-label="${t}"]`);
+    await p.waitForTimeout(600);
+    await vista(`taller-${t}`);
+    for (let k = 0; k < 6 && !(await p.isVisible('[aria-label="Taller de pintar y construir"]')); k++) await p.click('[aria-label="Inicio"]').catch(() => p.click('[aria-label="Volver"]').catch(() => {}));
+  }
+  // Todos los juegos de todas las asignaturas.
+  const nombres = await p.$$eval('.lugar[aria-label]', (l) => l.map((x) => x.getAttribute('aria-label')));
+  for (const nombre of nombres) {
+    if (/Taller|Mi |Repaso|Jugamos|Familia/i.test(nombre)) continue;
+    await p.click(`[aria-label="${nombre}"]`);
+    if (!(await p.waitForSelector('.elegir-juego', { timeout: 3000 }).catch(() => null))) { await p.click('[aria-label="Inicio"]').catch(() => {}); continue; }
+    await vista(`asig-${nombre}`);
+    const n = (await p.$$('.elegir-juego .baldosa:not(.aprende)')).length;
+    for (let i = 0; i < n; i++) {
+      await p.click(`.elegir-juego .baldosa:not(.aprende) >> nth=${i}`);
+      await p.waitForTimeout(1200);
+      await vista(`juego-${nombre}-${i}`);
+      await p.click('[aria-label="Inicio"]');
+      await p.click(`[aria-label="${nombre}"]`);
+      await p.waitForSelector('.elegir-juego');
+    }
+    await p.click('[aria-label="Inicio"]');
+  }
+});
+
 await paso('en vertical también se ve', async () => {
   await p.setViewportSize({ width: 820, height: 1180 });
   await p.waitForSelector('.opcion');

@@ -419,7 +419,7 @@ export const DIBUJOS_EXTRA = [
   ['corazon-brillante', '💖'],
   ['dragon-del-tablero', '🐉'],
   ['escalera-de-mano', '🪜'],
-  ['tobogan', '🛝'],
+  ['tobogan-de-parque', '🛝'],
   ['oca', '🪿'],
   ['puente', '🌉'],
   ['agujero', '🕳'],

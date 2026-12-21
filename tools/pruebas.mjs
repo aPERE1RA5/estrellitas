@@ -849,7 +849,7 @@ await prueba('juegos en familia: todos sus iconos, opciones y fichas se pueden c
   assert.ok(POSES_YO.filter((p) => p.grupo === 'mesa').length >= 40);
 });
 
-await prueba('hundir la flota: flotas válidas, disparos y tablet que encuentra todos los barcos', () => {
+await prueba('hundir la flota: flotas válidas, disparos y tablet que encuentra todos los barcos', async () => {
   for (const lado of [4, 5, 6]) {
     for (let k = 0; k < 200; k++) {
       const barcos = mesa.flotaAlAzar(lado);
@@ -894,6 +894,9 @@ await prueba('hundir la flota: flotas válidas, disparos y tablet que encuentra 
   // Los dibujos extra de la app (cupcake, botones…) se reconocen por el nombre del archivo.
   const dib = dibujosDelContenido([]);
   for (const [nombre, emoji] of DIBUJOS_EXTRA) assert.equal(dibujoPorNombre(dib, `${nombre}.png`)?.emoji, emoji, nombre);
+  // Ninguno se confunde con una pose de ella, una letra o un tema (iría a otro sitio al subirlo): «tobogan» es una pose reservada.
+  const { poseDeArchivo: pose, letraDeArchivo: letra, huecoTemaDeArchivo: hueco } = await import('../core/imagenes.js');
+  for (const [nombre] of DIBUJOS_EXTRA) assert.ok(!pose(`${nombre}.png`) && !letra(`${nombre}.png`) && !hueco(`${nombre}.png`), `${nombre} se confunde con otra imagen`);
 });
 
 await prueba('juegos en familia: bingo, adivina quién, carrera y puzle', () => {

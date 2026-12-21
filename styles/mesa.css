@@ -301,15 +301,19 @@
 .mar-flota.mini .capa-barcos { inset: 8px; gap: 3px; }
 .barco-puesto { position: relative; display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 0; padding: 4%; }
 .barco-puesto .dibujo-barco, .barco-puesto .dibujo-barco svg { display: block; width: 100%; height: 100%; }
-.barco-puesto img { max-width: 100%; max-height: 100%; object-fit: contain; }
-.barco-puesto.vertical img { width: 100%; height: auto; }
+/* El dibujo de la familia ocupa todas las casillas del barco; en vertical se gira (su caja intercambia ancho y alto). */
+.barco-puesto { container-type: size; }
+.barco-puesto img { flex: none; width: 100%; height: 100%; object-fit: fill; }
+.barco-puesto.vertical img { width: 100cqh; height: 100cqw; rotate: 90deg; }
 .barco-puesto.hundido { animation: salto 0.7s ease; }
 .barco-puesto.hundido::after { content: '⭐'; position: absolute; top: -4px; right: -4px; font-size: clamp(22px, 4vmin, 40px); }
 .rotulo-mar { font-size: clamp(30px, 6vmin, 52px); line-height: 1; }
 .mar-lateral { display: flex; flex-direction: column; align-items: center; gap: 10px; }
 .campo-flota.esconder { align-items: center; }
 .panel-flota { display: flex; flex-direction: column; gap: 16px; align-items: stretch; width: clamp(200px, 26vw, 320px); }
-.bandeja-barcos { display: flex; flex-direction: column; gap: 12px; }
+.bandeja-barcos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.bandeja-barcos .barco-bandeja { padding: 6px 10px; min-height: 68px; }
+.bandeja-barcos .barco-bandeja .dibujo-barco { height: 48px; }
 .barco-bandeja { min-height: 72px; padding: 8px 16px; border-radius: 22px; background: #fff; box-shadow: var(--sombra); display: flex; align-items: center; justify-content: center; }
 .barco-bandeja .dibujo-barco { display: block; height: 56px; }
 .barco-bandeja .dibujo-barco svg { height: 100%; width: auto; display: block; }
@@ -327,6 +331,6 @@
   .mar-flota { --celda: min(calc((100vw - 60px) / var(--lado)), calc((100vh - 470px) / var(--lado)), 130px); }
   .campo-flota.buscar .mar-flota:not(.mini) { --celda: min(calc((100vw - 60px) / var(--lado)), calc((100vh - 330px) / var(--lado)), 130px); }
   .panel-flota { width: 100%; flex-direction: row; flex-wrap: wrap; justify-content: center; }
-  .bandeja-barcos { flex-direction: row; }
+  .bandeja-barcos { display: flex; flex-direction: row; }
 }
 .panel-flota .normal { font-size: 40px; min-width: 80px; }

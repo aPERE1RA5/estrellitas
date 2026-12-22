@@ -99,7 +99,8 @@
   "pez"
  ],
  "letras/q": [
-  "queso"
+  "queso",
+  "quitasol"
  ],
  "letras/r": [
   "ratón",
@@ -380,5 +381,8 @@
  ],
  "cuerpo-emociones/tranquila": [
   "escucha música suave"
+ ],
+ "letras/w": [
+  "waterpolo"
  ]
 }

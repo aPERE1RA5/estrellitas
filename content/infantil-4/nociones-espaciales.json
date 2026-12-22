@@ -94,7 +94,14 @@
     },
     {
       "id": "fuera",
-      "decir": "fuera"
+      "decir": "fuera",
+      "escena": {
+        "grupo": "f",
+        "con": ["dentro"],
+        "frase": "fuera de",
+        "ancla": [36, 54, 52],
+        "animal": [81, 72, 26]
+      }
     },
     {
       "id": "cerca",

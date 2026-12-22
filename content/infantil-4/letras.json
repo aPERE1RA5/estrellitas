@@ -400,6 +400,10 @@
         {
           "emoji": "🧀",
           "palabra": "queso"
+        },
+        {
+          "emoji": "⛱️",
+          "palabra": "quitasol"
         }
       ]
     },
@@ -498,7 +502,13 @@
     {
       "id": "w",
       "texto": "W",
-      "decir": "uve doble"
+      "decir": "uve doble",
+      "ejemplos": [
+        {
+          "emoji": "🤽",
+          "palabra": "waterpolo"
+        }
+      ]
     },
     {
       "id": "x",

@@ -12,8 +12,12 @@
 // Usa los animales y la caja de la clave "lugar" de la asignatura.
 import { el, boton, esperar, azar, barajar, animar, svg } from '../ui/dom.js';
 import { svgEmoji } from '../ui/ilustraciones.js';
+import { sabido } from '../core/acierto.js';
 
 const OPCIONES_POR_NIVEL = { 2: 3, 3: 4, 4: 5, 5: 5 };
+/** Con qué otras escenas se puede comparar: las de su grupo o, si lleva «con», solo esas (fuera ↔ dentro: arriba o al lado también es «fuera»). */
+export const rivalesDe = (asignatura, it) => asignatura.items.filter((o) => o.id !== it.id && valida(o)
+  && (it.escena.con ? it.escena.con.includes(o.id) : o.escena.grupo === it.escena.grupo));
 const valida = (it) => !!it.escena?.frase && !!it.escena.grupo && Array.isArray(it.escena.ancla) && Array.isArray(it.escena.animal);
 
 export const fraseEscena = (animal, it) => `Busca la imagen en la que ${animal.nombre} está ${it.escena.frase} la caja.`;
@@ -37,7 +41,7 @@ export default {
   maxItems: 5,
 
   itemsValidos(asignatura) {
-    return asignatura.items.filter((it) => valida(it) && asignatura.items.filter((o) => valida(o) && o.escena.grupo === it.escena.grupo).length >= 2);
+    return asignatura.items.filter((it) => valida(it) && rivalesDe(asignatura, it).length >= 1);
   },
 
   admite(asignatura) {
@@ -71,7 +75,7 @@ function ronda(ctx, item) {
   const { asignatura, contenedor, comun, senal } = ctx;
   const animal = azar(asignatura.lugar.animales);
   const ancla = asignatura.lugar.ancla || '📦';
-  const otros = barajar(asignatura.items.filter((o) => valida(o) && o.id !== item.id && o.escena.grupo === item.escena.grupo));
+  const otros = barajar(rivalesDe(asignatura, item));
   const cuantas = Math.min(otros.length + 1, OPCIONES_POR_NIVEL[ctx.opciones] ?? 3);
   const opciones = barajar([item, ...otros.slice(0, cuantas - 1)]);
 
@@ -106,7 +110,7 @@ function ronda(ctx, item) {
         await ctx.decir(fraseDicha(animal, item), { idioma: asignatura.idioma });
         await ctx.decir(azar(comun.acierto));
         await esperar(350, senal);
-        return resolver({ item: item.id, acierto: fallos <= 1, intentos: 1 + fallos, confusiones: [...confusiones], modo: 'escenas' });
+        return resolver({ item: item.id, acierto: sabido(fallos, cuantas), intentos: 1 + fallos, confusiones: [...confusiones], modo: 'escenas' });
       }
       fallos++;
       confusiones.add(it.id);

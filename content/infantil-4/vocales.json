@@ -41,8 +41,12 @@
       }
     ]
   },
-  "unir": { "a": "texto", "b": "ejemplo.emoji" },
+  "unir": {
+    "a": "texto", "b": "ejemplo.emoji",
+    "sobra": [{ "emoji": "🌙", "palabra": "luna" }, { "emoji": "🐱", "palabra": "gato" }, { "emoji": "🍅", "palabra": "tomate" }, { "emoji": "🐟", "palabra": "pez" }]
+  },
   "memoria": {
+    "relleno": { "textos": [{ "texto": "M", "decir": "eme" }, { "texto": "P", "decir": "pe" }, { "texto": "L", "decir": "ele" }, { "texto": "S", "decir": "ese" }, { "texto": "T", "decir": "te" }, { "texto": "N", "decir": "ene" }, { "texto": "B", "decir": "be" }, { "texto": "D", "decir": "de" }, { "texto": "F", "decir": "efe" }, { "texto": "R", "decir": "erre" }] },
     "a": "texto",
     "b": "texto"
   },

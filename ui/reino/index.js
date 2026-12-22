@@ -7,7 +7,10 @@ import { avisarFalloGuardado } from '../guardado.js';
 import { hayEfectos, confeti, lluvia, mover } from '../efectos.js';
 import { decir, callar } from '../../core/audio.js';
 import { sonar, sonarNota } from '../../core/sonidos.js';
-import { asegurarYo, asegurarMiniaturas, IDS_REINO, IDS_FONDOS_REINO } from '../../core/imagenes.js';
+import { ajustes } from '../../core/ajustes.js';
+import { pegatinaDeAventura } from '../../core/coleccion.js';
+import { crearVisual } from '../visual.js';
+import { asegurarYo, asegurarMiniaturas, urlPremio, IDS_REINO, IDS_FONDOS_REINO } from '../../core/imagenes.js';
 import {
   PARADAS, OBJETOS, FRASES, SITIOS, COLORES_JOYA, fraseAbre, joyasDe, objetosDe, nivelReino, retoDe,
   PRUEBAS, leerReino, ganarPrueba, terminarAventura, empezarDeNuevo,
@@ -173,7 +176,7 @@ export async function pantallaReino(raiz, { avatar, volver, agotado = () => fals
       const zona = el('main.zona-reino', { 'data-prueba': ganadas });
       hueco.replaceChildren(pasosReino(ganadas), zona);
       ctx = { vivo: p.vivo, alSalir: p.alSalir, turno: p.turno, repetirAyuda: null, explicar(frase) { this.frase = frase; return decir(frase); } };
-      await JUGAR[id](zona, retoDe(id, nivelReino(estado.aventuras), ganadas), ctx);
+      await JUGAR[id](zona, retoDe(id, nivelReino(estado.aventuras), ganadas, Math.random, ajustes().dificultadReino), ctx);
       if (!p.vivo()) return;
       ganadas++;
       if (nueva) {
@@ -221,6 +224,7 @@ export async function pantallaReino(raiz, { avatar, volver, agotado = () => fals
     otra.hidden = true;
     const p = montar('castillo', { atras: () => { callar(); inicio(false); } },
       el('main.castillo-reino', el('div.torres-reino', cosa('castillo')), el('div.fiesta-reino', cosa('unicornio-feliz'), el('div.centro-fiesta', corona, ella), cosa('dragon-feliz')), otra));
+    const antes = estado.aventuras;
     await guardar(terminarAventura); // antes de la fiesta: si se cierra la app ahora, no se pierde
     ayuda = () => decir(FRASES.final);
     await decir(FRASES.castillo);
@@ -241,7 +245,21 @@ export async function pantallaReino(raiz, { avatar, volver, agotado = () => fals
     sonar('fin');
     if (hayEfectos()) lluvia();
     otra.hidden = false;
+    // Su pegatina de aventura (sale de las aventuras guardadas: no se puede perder). Si no se ha guardado, no se celebra.
+    const peg = estado.aventuras > antes ? pegatinaDeAventura(estado.aventuras) : null;
+    if (peg) await asegurarYo([`peg-${peg.id}`]);
     await decir(FRASES.final);
+    if (!peg || !p.vivo()) return;
+    const url = urlPremio(`peg-${peg.id}`);
+    const premioPeg = boton(url ? el('img.prem-img', { src: url, alt: '' }) : crearVisual({ tipo: 'emoji', valor: peg.emoji }), () => { sonar('estrella'); animar(premioPeg, 'salta-reino'); decir(peg.nombre); },
+      { clase: 'pegatina-aventura', etiqueta: peg.nombre });
+    premioPeg.dataset.pegatina = peg.id; // lo usa la prueba automática
+    otra.after(premioPeg);
+    sonar('compra');
+    if (hayEfectos()) confeti(premioPeg, { cantidad: 14 });
+    ayuda = () => decir(peg.nombre);
+    await decir(FRASES.pegatina);
+    if (p.vivo()) decir(peg.nombre);
   }
 
   inicio();

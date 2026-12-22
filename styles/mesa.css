@@ -2,8 +2,8 @@
    Animaciones solo con transform/opacity/translate/scale; sin rojo ni castigos. */
 
 .pantalla.en-familia { background: linear-gradient(#fff3e0, #fce4ec); }
+body[data-fondo="mesa"] .pantalla.en-familia { background: none; } /* se ve el fondo que ha subido la familia */
 .en-familia .barra h1 { font-size: 30px; text-align: center; }
-.titulo-mesa { letter-spacing: 0.2em; }
 .icono-mesa { font-size: 1em; line-height: 1; }
 .icono-mesa.icono-imagen img, .icono-opcion.icono-imagen img { width: 1.15em; height: 1.15em; object-fit: contain; display: block; }
 .lugar-en-familia .isla { background: radial-gradient(circle at 35% 30%, #fff 0, transparent 50%), linear-gradient(135deg, #ffcc80, #f48fb1) !important; }
@@ -244,12 +244,21 @@
 .icono-svg { display: inline-flex; width: 1em; height: 1em; vertical-align: middle; }
 .icono-svg svg { width: 100%; height: 100%; }
 
-/* Menú: 15 juegos que caben sin desplazar (5 × 3 en horizontal, 3 × 5 en vertical). */
-.mesa-menu .baldosas { grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); align-content: stretch; min-height: 0; }
-@media (orientation: portrait) { .mesa-menu .baldosas { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.mesa-menu .baldosa { aspect-ratio: auto; height: 100%; max-width: none; min-height: 140px; font-size: clamp(48px, 9vmin, 88px); border-radius: 30px; }
-.mesa-menu .rotulo-juego b { font-size: clamp(17px, 2.4vmin, 22px); }
-.mesa-menu .rotulo-juego small { font-size: 14px; }
+/* Menú: una pestaña por grupo y sus 3 a 5 juegos en grande, sin desplazar. */
+.grupos-mesa { flex: 1; display: flex; justify-content: center; gap: clamp(8px, 2vw, 22px); }
+.grupo-mesa { width: clamp(76px, 13vw, 132px); height: clamp(68px, 11vmin, 92px); font-size: clamp(40px, 7vmin, 58px); border-radius: 26px; background: #fffffff0; display: flex; align-items: center; justify-content: center; }
+.grupo-mesa.activa { background: var(--amarillo); box-shadow: 0 0 0 5px #fff, var(--sombra); }
+.mesa-menu .baldosas { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); align-content: stretch; min-height: 0; }
+.mesa-menu .baldosa { grid-column: span 2; aspect-ratio: auto; height: 100%; max-width: none; min-height: 140px; font-size: clamp(72px, 17vmin, 150px); border-radius: 34px; }
+.mesa-menu [data-cuantas="3"] .baldosa { font-size: clamp(110px, min(20vw, 32vmin), 260px); }
+.mesa-menu [data-cuantas="4"] .baldosa, .mesa-menu [data-cuantas="5"] .baldosa:nth-child(n + 4) { grid-column: span 3; }
+.mesa-menu .rotulo-juego b { font-size: clamp(20px, 3.4vmin, 30px); }
+.mesa-menu .rotulo-juego small { font-size: 17px; }
+@media (orientation: portrait) {
+  .mesa-menu .baldosas .baldosa { grid-column: span 3; }
+  .mesa-menu [data-cuantas="3"] .baldosa { font-size: clamp(90px, 20vmin, 170px); }
+  .mesa-menu [data-cuantas="3"] .baldosa, .mesa-menu [data-cuantas="5"] .baldosa:last-child { grid-column: 1 / -1; }
+}
 
 /* Reglas de cada juego (en la pantalla de «¿quién juega?») */
 .reglas-mesa { width: min(720px, 100%); background: #fffe; border-radius: 22px; padding: 12px 18px; box-shadow: 0 3px 0 #0001; }

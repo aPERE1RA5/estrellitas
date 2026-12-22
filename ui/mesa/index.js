@@ -1,10 +1,11 @@
 // «Jugamos en familia»: juegos de mesa para 2 a 4 jugadores (personas o la tablet), en la misma tablet.
 // Son juego libre, como el taller: sin estrellas, sin progreso, sin límite de tiempo (no cuentan en el tiempo diario,
 // porque se juegan con un adulto) y nadie pierde nada: al final todos celebran.
-import { el, boton } from '../dom.js';
+import { el, boton, esClaro } from '../dom.js';
 import { cargarEstilos } from '../estilos.js';
 import { decir, callar } from '../../core/audio.js';
 import { sonar } from '../../core/sonidos.js';
+import { crearVisual } from '../visual.js';
 import { elegirJugadores, finPartida, iconoJuego } from './comun.js';
 import escaleras from './escaleras.js';
 import oca from './oca.js';
@@ -23,6 +24,14 @@ import parchis from './parchis.js';
 import diferencias from './diferencias.js';
 
 export const JUEGOS_MESA = [escaleras, oca, memoria, tres, cuatro, domino, bingo, adivina, carrera, puzle, flota, topo, fruta, parchis, diferencias];
+/** El menú va por grupos (pestañas con icono y voz): pocas baldosas grandes en vez de quince pequeñas. Todo juego está en uno (hay prueba). */
+export const GRUPOS_MESA = [
+  { id: 'tableros', icono: '🎲', nombre: 'Juegos de tablero', juegos: ['parchis', 'oca', 'escaleras'] },
+  { id: 'cartas', icono: '🃏', nombre: 'Cartas y fichas', juegos: ['memoria-turnos', 'domino', 'bingo', 'adivina'] },
+  { id: 'pensar', icono: '🧩', nombre: 'Juegos de pensar', juegos: ['tres', 'cuatro', 'flota', 'diferencias', 'puzle'] },
+  { id: 'rapidos', icono: '🚀', nombre: 'Juegos rápidos', juegos: ['topo', 'fruta', 'carrera'] },
+];
+let grupoActual = GRUPOS_MESA[0]; // al volver de un juego, el menú sigue en su grupo
 const COLORES = ['#ffb74d', '#7e8bff', '#f48fb1', '#e57373', '#4db6ac', '#ba68c8', '#4fc3f7', '#aed581', '#9575cd', '#ffd54f', '#64b5f6', '#a1c181', '#ff8a80', '#ffb3c6', '#80cbc4'];
 
 /** Jugadores que admite cada juego, como texto corto para la baldosa (👤 2-4). */
@@ -55,16 +64,32 @@ export function pantallaMesa(raiz, { comun, avatar, volver }) {
     }).catch((e) => console.error(e));
   };
 
-  raiz.replaceChildren(el('div.pantalla.en-familia.mesa-menu',
-    el('header.barra', boton('🏠', () => { callar(); volver(); }, { clase: 'redondo', etiqueta: 'Inicio' }),
-      el('h1.titulo-mesa', '🎲 👪')),
-    el('main.baldosas', ...JUEGOS_MESA.map((j, i) => {
+  const baldosas = el('main.baldosas');
+  const pestanas = el('nav.grupos-mesa');
+  const pintar = () => {
+    pestanas.replaceChildren(...GRUPOS_MESA.map((g) => {
+      const b = boton(crearVisual({ tipo: 'emoji', valor: g.icono }), () => { sonar('toque'); grupoActual = g; pintar(); decir(g.nombre); },
+        { clase: `grupo-mesa${g === grupoActual ? ' activa' : ''}`, etiqueta: g.nombre });
+      b.setAttribute('aria-pressed', g === grupoActual);
+      b.dataset.juegos = g.juegos.join(' '); // lo usa la prueba automática
+      return b;
+    }));
+    baldosas.dataset.cuantas = grupoActual.juegos.length;
+    baldosas.replaceChildren(...grupoActual.juegos.map((id, i) => {
+      const n = JUEGOS_MESA.findIndex((x) => x.id === id);
+      const j = JUEGOS_MESA[n];
+      const color = COLORES[n % COLORES.length];
       const b = boton([iconoJuego(j), el('span.rotulo-juego', el('b', j.nombre), el('small', `👤 ${quienes(j)}${j.maquina ? ' · 🤖' : ''}`))],
-        () => { sonar('toque'); preparar(j); }, { clase: 'baldosa con-rotulo', etiqueta: j.nombre });
-      b.style.setProperty('--color', COLORES[i % COLORES.length]);
+        () => { sonar('toque'); preparar(j); }, { clase: `baldosa con-rotulo${esClaro(color) ? ' claro' : ''}`, etiqueta: j.nombre });
+      b.style.setProperty('--color', color);
       b.style.setProperty('--i', i);
       b.dataset.juegoMesa = j.id;
       return b;
-    }))));
+    }));
+  };
+  pintar();
+  raiz.replaceChildren(el('div.pantalla.en-familia.mesa-menu',
+    el('header.barra', boton('🏠', () => { callar(); volver(); }, { clase: 'redondo', etiqueta: 'Inicio' }), pestanas),
+    baldosas));
   decir(comun.mesaIntro);
 }

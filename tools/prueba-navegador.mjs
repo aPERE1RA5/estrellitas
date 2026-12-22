@@ -508,6 +508,11 @@ await paso('mapa: sílabas, palabras y sumas están cerradas (🔒) hasta ganar 
 });
 
 // ------------------------------------------------------------------ Jugamos en familia (juegos de mesa)
+/** En el menú de «Jugamos en familia»: abre la pestaña de ese juego y lo toca. */
+async function tocarJuegoMesa(juego) {
+  await p.click(`.grupo-mesa[data-juegos~="${juego}"]`);
+  await p.click(`[data-juego-mesa="${juego}"]`);
+}
 /** Deja elegidos los jugadores (y el nivel de la tablet) para el siguiente juego de mesa, y lo abre desde el mapa. */
 async function abrirMesa(juego, jugadores, { nivel = 'facil', opciones = {}, antes } = {}) {
   await p.evaluate(async ([j, n, o, id]) => {
@@ -518,7 +523,7 @@ async function abrirMesa(juego, jugadores, { nivel = 'facil', opciones = {}, ant
     if (!(await p.$('.mapa'))) await p.click('[aria-label="Inicio"]').catch(() => {});
     await p.click('[aria-label="Jugamos en familia"]');
   }
-  await p.click(`[data-juego-mesa="${juego}"]`);
+  await tocarJuegoMesa(juego);
   await p.waitForSelector('.mesa-elegir');
   comprobar((await p.$$('.jugador-tarjeta')).length === jugadores.length, `${juego}: no salen los ${jugadores.length} jugadores elegidos`);
   if (antes) await antes();
@@ -549,7 +554,21 @@ async function volverAlMenuMesa() {
 await paso('jugamos en familia: lugar en el mapa, 15 juegos, elegir jugadores (persona o tablet) y fichas', async () => {
   await p.click('[aria-label="Jugamos en familia"]');
   await p.waitForSelector('.mesa-menu');
-  comprobar((await p.$$('.mesa-menu .baldosa')).length === 15, 'deberían salir 15 juegos');
+  // Los 15 juegos, en 4 grupos: todos caben sin desplazar, en horizontal y en vertical.
+  const tamano = p.viewportSize();
+  for (const [width, height] of [[1333, 776], [820, 1180], [1024, 640], [640, 1024]]) {
+    await p.setViewportSize({ width, height });
+    const vistos = [];
+    for (const g of await p.$$eval('.grupo-mesa', (l) => l.map((b) => b.getAttribute('aria-label')))) {
+      await p.click(`.grupo-mesa[aria-label="${g}"]`);
+      vistos.push(...await p.$$eval('.mesa-menu .baldosa', (l) => l.map((b) => b.dataset.juegoMesa)));
+      const fuera = await p.$$eval('.mesa-menu button', (l) => l.filter((b) => { const r = b.getBoundingClientRect(); return r.left < 0 || r.top < 0 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || Math.min(r.width, r.height) < 64; }).length);
+      comprobar(!fuera, `${g}: ${fuera} botones no caben a ${width}×${height}`);
+      if (process.env.CAPTURAS) { await p.waitForTimeout(600); await p.screenshot({ path: path.join(process.env.CAPTURAS, `mesa-menu-${vistos.length}-${width}.png`) }); }
+    }
+    comprobar(new Set(vistos).size === 15, `deberían salir 15 juegos: ${vistos}`);
+  }
+  await p.setViewportSize(tamano);
   await abrirMesa('tres', [YO, PERSONA]);
   await p.click('[aria-label="Volver"]');
   await p.waitForSelector('.mesa-elegir');
@@ -581,9 +600,9 @@ await paso('jugamos en familia: ▶️ se ve sin desplazar en los 15 juegos (133
   await p.evaluate(async () => (await import('./core/db.js')).escribir('estado', { jugadores: [], nivel: 'facil', opciones: {} }, 'mesa'));
   if (!(await p.$('.mesa-menu'))) await p.click('[aria-label="Jugamos en familia"]');
   await p.waitForSelector('.mesa-menu');
-  const ids = await p.$$eval('[data-juego-mesa]', (l) => l.map((b) => b.dataset.juegoMesa));
+  const ids = await p.$$eval('.grupo-mesa', (l) => l.flatMap((b) => b.dataset.juegos.split(' ')));
   for (const id of ids) {
-    await p.click(`[data-juego-mesa="${id}"]`);
+    await tocarJuegoMesa(id);
     await p.waitForSelector('.mesa-elegir');
     for (const [width, height] of [[1333, 776], [1024, 640]]) {
       await p.setViewportSize({ width, height });
@@ -1048,9 +1067,11 @@ await paso('jugamos en familia: el icono del juego, el de una opción y una fich
   await p.waitForSelector('.mapa');
   await p.click('[aria-label="Jugamos en familia"]');
   await p.waitForSelector('.mesa-menu');
+  await p.click('.grupo-mesa[data-juegos~="carrera"]');
   comprobar(!!(await p.$('[data-juego-mesa="carrera"] .icono-mesa.icono-imagen img')), 'el icono de la carrera debe ser el dibujo de la familia');
-  comprobar(!(await p.$('[data-juego-mesa="oca"] .icono-mesa.icono-imagen')), 'los demás juegos siguen con su emoji');
-  await p.click('[data-juego-mesa="carrera"]');
+  await p.click('.grupo-mesa[data-juegos~="oca"]');
+  comprobar(await p.$('[data-juego-mesa="oca"]') && !(await p.$('[data-juego-mesa="oca"] .icono-mesa.icono-imagen')), 'los demás juegos siguen con su emoji');
+  await tocarJuegoMesa('carrera');
   await p.waitForSelector('.mesa-elegir');
   comprobar(!!(await p.$('[data-opcion="cosas=si"] .icono-opcion.icono-imagen img')), 'el icono de la opción del cohete debe ser el dibujo de la familia');
   await p.evaluate(async () => {
@@ -3110,7 +3131,7 @@ await paso('Mis imágenes por apartados: una foto de la familia con su nombre sa
   await p.click('[aria-label="Volver"]');
   await p.click('.abrir-mesa'); // desde Familia (sirve aunque se haya acabado el tiempo de hoy)
   await p.waitForSelector('.mesa-menu');
-  await p.click('[data-juego-mesa="tres"]');
+  await tocarJuegoMesa('tres');
   await p.click('.jugador-tarjeta[data-jugador="1"] .ficha-grande');
   comprobar(!!(await p.$('.ficha-opcion[data-ficha^="familia/"][aria-label="papá"]')), 'la foto de la familia con su nombre debe salir como ficha');
   await p.click('.ficha-opcion[data-ficha^="familia/"]');
@@ -3509,6 +3530,9 @@ await paso('El Reino de las Estrellas Perdidas: cuatro pruebas por parada que se
   await p.waitForSelector('.de-fiesta');
   const fin = await guardado();
   comprobar(fin.hechas === 0 && fin.prueba === 0 && fin.aventuras === 1, `aventura terminada y otra limpia: ${JSON.stringify(fin)}`);
+  // Su pegatina de aventura: sale en la fiesta y se queda en el álbum.
+  await p.waitForSelector('.pegatina-aventura[data-pegatina="aventura-1"]', { timeout: 30000 });
+  await captura('pegatina');
   await p.click('[aria-label="Otra aventura"]');
   comprobar((await p.$$('.coronas-reino .dib-reino')).length === 1, 'una corona por aventura terminada');
   // «Nueva aventura» manteniendo el dedo.
@@ -3520,6 +3544,12 @@ await paso('El Reino de las Estrellas Perdidas: cuatro pruebas por parada que se
   await p.waitForSelector('.reino-inicio[data-hechas="0"]');
   comprobar((await guardado()).aventuras === 1, 'las coronas no se pierden');
   await p.click('[aria-label="Volver"]');
+  await p.waitForSelector('.mapa');
+  await p.click('[aria-label="Mi álbum"]');
+  await p.click('.pestanas-album [data-pagina="aventuras"]');
+  comprobar((await p.$$('.pegatina[data-pegatina]')).length === 1 && (await p.$$('.pegatina.vacia')).length === 11, 'una pegatina de aventura conseguida y once por conseguir');
+  await captura('album-aventuras');
+  await p.click('[aria-label="Inicio"]');
   await p.waitForSelector('.mapa');
 });
 
@@ -3709,6 +3739,58 @@ await paso('islas del mapa con imágenes de la familia: sustituyen al círculo y
   await p.click('.empezar');
   await p.waitForSelector('.inicio .lugar');
   comprobar(!(await p.$('.lugar .isla-img')), 'sin imágenes debe volver el círculo de la app');
+});
+
+await paso('fondos y dorso de las cartas de la familia: Jugamos en familia, álbum y taller los usan, y sin ellos todo sigue igual', async () => {
+  const ids = ['fondo-mesa', 'fondo-album', 'fondo-taller', 'carta-dorso'];
+  const abrir = async () => { await p.goto(`${URL_APP}?sw`); await p.click('.empezar'); await p.waitForSelector('.inicio .lugar'); };
+  const seVe = () => p.evaluate(() => document.body.style.backgroundImage.includes('blob:') && getComputedStyle(document.querySelector('.pantalla')).backgroundImage === 'none');
+  await p.evaluate(async (l) => {
+    const im = await import('./core/imagenes.js');
+    for (const id of l) await im.guardarImagen(im.claveYo(id), await (await fetch('icons/icono-192.png')).blob());
+  }, ids);
+  for (const con of [true, false]) {
+    if (!con) await p.evaluate(async (l) => { const im = await import('./core/imagenes.js'); for (const id of l) await im.borrarImagen(im.claveYo(id)); }, ids);
+    await abrir();
+    for (const [boton, pantalla] of [['Mi álbum', '.album'], ['Taller de pintar y construir', '.taller'], ['Jugamos en familia', '.mesa-menu']]) {
+      await p.click(`[aria-label="${boton}"]`);
+      await p.waitForSelector(`.pantalla${pantalla}`);
+      comprobar((await seVe()) === con, `${boton}: ${con ? 'no se ve el fondo de la familia' : 'queda un fondo que ya no está'}`);
+      if (pantalla !== '.mesa-menu') { await p.click('[aria-label="Inicio"]'); await p.waitForSelector('.inicio .lugar'); }
+    }
+    await abrirMesa('memoria-turnos', [YO, PERSONA]);
+    comprobar(!!(await p.$('.dorso-imagen')) === con, `dorso de las cartas ${con ? 'con' : 'sin'} imagen`);
+    await volverAlMenuMesa();
+  }
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.inicio');
+});
+
+await paso('Familia: la dificultad del Reino se elige y se recuerda, y en Mis imágenes salen primero los dibujos que faltan', async () => {
+  await entrarFamilia('ajustes');
+  await p.selectOption('[data-reino]', 'suave');
+  await p.waitForTimeout(300); // se guarda al elegir
+  comprobar(await p.evaluate(async () => (await (await import('./core/db.js')).leer('estado', 'ajustes'))?.dificultadReino === 'suave'), 'el ajuste no se guarda');
+  comprobar(await p.evaluate(async () => (await import('./core/ajustes.js')).ajustes().dificultadReino === 'suave'), 'el ajuste no llega a la app');
+  await p.selectOption('[data-reino]', 'normal');
+  await p.evaluate(async () => { const im = await import('./core/imagenes.js'); await im.guardarImagen(im.claveDibujo('🐧'), await (await fetch('icons/icono-192.png')).blob()); });
+  await pestana('imagenes');
+  await p.click('text=Abrir mis imágenes');
+  await p.click('#seccion-dibujos summary');
+  await p.waitForSelector('.grupo-dibujos[data-grupo="hechos"]');
+  const r = await p.evaluate(async () => {
+    const im = await import('./core/imagenes.js');
+    const l = [...document.querySelectorAll('.grupo-dibujos, [data-dibujo]')];
+    const corte = l.findIndex((x) => x.dataset.grupo === 'hechos');
+    const tiene = (x) => !!im.urlImagen(x.dataset.dibujo);
+    return { primero: l[0].dataset.grupo, faltan: l.slice(1, corte).filter(tiene).length, hechos: l.slice(corte + 1).filter((x) => !tiene(x)).length, total: l.length, archivos: document.querySelector('#seccion-dibujos').textContent.match(/dibujo-(pie|mochila)/g) };
+  });
+  comprobar(r.primero === 'faltan' && !r.faltan && !r.hechos && r.total > 200, `orden de los dibujos: ${JSON.stringify(r)}`);
+  comprobar(new Set(r.archivos).size === 2, `debe decir cómo se llaman los archivos del pie y la mochila: ${r.archivos}`);
+  await p.evaluate(async () => { const im = await import('./core/imagenes.js'); await im.borrarImagen(im.claveDibujo('🐧')); });
+  await p.click('[aria-label="Volver"]');
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.inicio');
 });
 
 await paso('fondo ilustrado de la familia: sustituye al degradado al abrir su asignatura y se quita sin dejar restos', async () => {

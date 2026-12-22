@@ -18,7 +18,7 @@ import * as bd from './db.js';
 import { idAudio } from './frases.js';
 import { claveEmoji } from './emoji.js';
 import { temaActual, IDS_TEMAS } from './temporadas.js';
-import { TODAS as PEGATINAS } from './coleccion.js';
+import { TODAS, PAGINA_AVENTURAS } from './coleccion.js';
 import { imagenesDelAvatar, imagenesDelAvatarPuesto, avatarValido } from './avatar.js';
 
 export const PREFIJO_FAVORITOS = 'favoritos/';
@@ -192,7 +192,8 @@ export async function asegurarMiniaturas(ids) {
   }
 }
 /** Imágenes que se ven pequeñas (islas del mapa, pegatinas, iconos de juegos, «Adivina quién»): usan su miniatura de 256 px. */
-export const CON_MINIATURA = /^(isla|peg|juego|adivina|mesa|ficha|flota|topo|fruta|reino|oca|escaleras|parchis)-/;
+const PEGATINAS = [...TODAS, ...PAGINA_AVENTURAS.pegatinas];
+export const CON_MINIATURA = /^(carta|isla|peg|juego|adivina|mesa|ficha|flota|topo|fruta|reino|oca|escaleras|parchis)-/;
 /** La miniatura si ya está lista; si no, la imagen grande. */
 export const urlIcono = (id) => urlYoMini(id) || urlYo(id);
 async function olvidarMini(id) {
@@ -252,9 +253,11 @@ export const IDS_REINO = [
   'telon', 'lamina-castillo', 'lamina-unicornio', 'lamina-dragon', ...[...PARADAS_REINO, 'castillo'].map((p) => `parada-${p}`),
 ].map((x) => `reino-${x}`);
 export const IDS_FONDOS_REINO = ['inicio', 'mapa', ...PARADAS_REINO, 'castillo'].map((x) => `fondo-reino-${x}`);
-/** Fondos de pantalla ilustrados (13): uno por asignatura, el del repaso, el del final de sesión y el del reino. */
+/** Pantallas sin asignatura que también pueden llevar un fondo de la familia (sin él, siguen como siempre). */
+const FONDOS_PANTALLA = { mesa: 'Jugamos en familia', taller: 'el taller', album: 'el álbum', avatar: 'Mi avatar (la tienda)', dormir: 'la pantalla de «a dormir»' };
+/** Fondos de pantalla ilustrados: uno por asignatura, el del repaso, el del final de sesión, el del reino y los de las pantallas de arriba. */
 export const IDS_FONDOS = ['vocales', 'letras', 'numeros', 'formas-colores', 'trazos', 'palabras', 'silabas-lectura', 'logica', 'calculo',
-  'nociones-espaciales', 'cuerpo-humano', 'cuerpo-emociones', 'repaso', 'fin', 'reino'];
+  'nociones-espaciales', 'cuerpo-humano', 'cuerpo-emociones', 'repaso', 'fin', 'reino', ...Object.keys(FONDOS_PANTALLA)];
 /** Imagen entera de cada muñeco del cuerpo humano (`cuerpo-<figura>`): de ella se recorta cada pieza (ver ui/cuerpo.js). */
 export const IDS_CUERPO = ['musculos', 'huesos', 'organos'];
 /** La cara sin cejas, ojos ni boca y una cara por emoción (`cara-<id>`): de ellas se montan las caritas (ver ui/cuerpo.js). */
@@ -275,7 +278,7 @@ export const ICONOS_OPCION_MESA = {
   '🐣': 'pequeno', '🐥': 'mediano', '🦉': 'grande', '🚀': 'cohete', '🤝': 'equipo', '🕳️': 'agujero', '⏳': 'tiempo', '🧺': 'cesta', '♟️': 'ficha', '🔍': 'lupa',
 };
 export const IDS_FICHAS = ['robot', 'unicornio', 'gato', 'perro', 'conejo', 'panda', 'zorro', 'rana', 'oso', 'princesa', 'hada', 'dragon', 'pollito'];
-export const IDS_ICONOS_MESA = [...IDS_MESA.map((i) => `mesa-${i}`), ...Object.values(ICONOS_OPCION_MESA).map((n) => `mesa-op-${n}`), ...IDS_FICHAS.map((i) => `ficha-${i}`)];
+export const IDS_ICONOS_MESA = [...IDS_MESA.map((i) => `mesa-${i}`), ...Object.values(ICONOS_OPCION_MESA).map((n) => `mesa-op-${n}`), ...IDS_FICHAS.map((i) => `ficha-${i}`), 'carta-dorso'];
 /** Id del icono de una opción de un juego de mesa a partir de su emoji (o null si no tiene). */
 export const idIconoOpcionMesa = (emoji) => (ICONOS_OPCION_MESA[emoji] ? `mesa-op-${ICONOS_OPCION_MESA[emoji]}` : null);
 /** Hundir la flota: los tres barcos (de 1, 2 y 3 casillas, de lado, proa a la derecha), el agua y el barco encontrado. */
@@ -304,7 +307,7 @@ export const POSES_YO = [
   ...IDS_TEMAS.map((t) => ({ id: `tema-${t}`, grupo: 'temporada', icono: ICONO_TEMA[t] || '🗓️', nombre: `De temporada · ${t}`, uso: 'portada y mapa durante esa época' })),
   // Islas del mapa (medallones circulares): sustituyen al círculo de color y su icono en cada lugar.
   ...IDS_ISLAS.map((id) => ({ id: `isla-${id}`, grupo: 'islas', icono: '🏝️', nombre: `Isla · ${id}`, uso: 'el lugar en el mapa' })),
-  ...IDS_FONDOS.map((id) => ({ id: `fondo-${id}`, grupo: 'fondos', icono: '🖼️', nombre: `Fondo · ${id}`, uso: 'detrás de las preguntas de esa asignatura' })),
+  ...IDS_FONDOS.map((id) => ({ id: `fondo-${id}`, grupo: 'fondos', icono: '🖼️', nombre: `Fondo · ${id}`, uso: FONDOS_PANTALLA[id] || 'detrás de las preguntas de esa asignatura' })),
   ...PEGATINAS.map((x) => ({ id: `peg-${x.id}`, grupo: 'premios', icono: x.emoji, nombre: `Pegatina · ${x.nombre}`, uso: 'álbum y final de sesión' })),
   ...IDS_PREMIOS.map((id) => ({ id, grupo: 'premios', icono: id.startsWith('trofeo') ? '🏆' : '🎁', nombre: id.replace('-', ' · '), uso: 'trofeos y premio al terminar' })),
   ...IDS_CUERPO.map((id) => ({ id: `cuerpo-${id}`, grupo: 'cuerpo', icono: '🦴', nombre: `Muñeco · ${id}`, uso: 'las piezas del juego «muñeco» y sus preguntas (se recortan de esta imagen)' })),
@@ -313,6 +316,7 @@ export const POSES_YO = [
   ...IDS_MESA.map((id) => ({ id: `mesa-${id}`, grupo: 'mesa', icono: '🎲', nombre: `Jugamos en familia · ${id}`, uso: 'baldosa del juego en «Jugamos en familia»' })),
   ...Object.values(ICONOS_OPCION_MESA).map((n) => ({ id: `mesa-op-${n}`, grupo: 'mesa', icono: '🔘', nombre: `Opción · ${n}`, uso: 'botón de una opción al elegir cómo se juega en familia' })),
   ...IDS_FICHAS.map((id) => ({ id: `ficha-${id}`, grupo: 'mesa', icono: '♟️', nombre: `Ficha · ${id}`, uso: 'ficha de la app para jugar en familia (con su dibujo en el marcador y el tablero)' })),
+  { id: 'carta-dorso', grupo: 'mesa', icono: '🃏', nombre: 'Cartas · por detrás', uso: 'el dorso de las cartas de la memoria (en las asignaturas y en familia)' },
   ...IDS_FLOTA.map((id) => ({ id, grupo: 'mesa', icono: '⚓', nombre: `Hundir la flota · ${id.slice(6)}`, uso: 'tablero de «Hundir la flota»' })),
   ...IDS_REFLEJOS.map((id) => ({ id, grupo: 'mesa', icono: '🐹', nombre: id.replace('-', ' · '), uso: id.startsWith('topo') ? 'juego «El topo»' : 'juego «Atrapa la fruta»' })),
   ...IDS_ESCENAS.map((id) => ({ id, grupo: 'mesa', icono: '🔍', nombre: `Diferencias · ${id.slice(7)}`, uso: 'fondo de «Las diferencias» (se guarda entero, sin recortar)' })),
@@ -527,7 +531,8 @@ const ARCHIVO_DE_DIBUJO = { 'tarta-cumple': '🎂' };
 
 /** Busca el dibujo que corresponde a un nombre de archivo («gato.jpg», «La fresa.png»). */
 export function dibujoPorNombre(dibujos, archivo) {
-  const n = normalizar(archivo);
+  // «dibujo-pie» y «dibujo-mochila»: el dibujo, y no la imagen de ella que se llama igual (`poseDeArchivo` mira antes).
+  const n = normalizar(archivo).replace(/^dibujo-/, '');
   if (!n) return null;
   const aparte = ARCHIVO_DE_DIBUJO[n];
   if (aparte) return dibujos.find((d) => claveEmoji(d.emoji) === claveEmoji(aparte)) || null;

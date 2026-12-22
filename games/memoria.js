@@ -18,7 +18,7 @@
 // resuelta («neutro»): no lleva estrella, pero tampoco baja en el repaso ni impide ganar el nivel.
 import { el, boton, esperar, azar, barajar, animar } from '../ui/dom.js';
 import { favoritos, fotosFamilia as fotosDeLaFamilia } from '../core/imagenes.js';
-import { crearVisual } from '../ui/visual.js';
+import { crearVisual, dorsoCarta } from '../ui/visual.js';
 import { visualDe } from './elegir.js';
 
 // Parejas por sesión según la dificultad (nivel 1 a 4): pocas al empezar y muchas solo en los niveles altos (en casa juega con 15 y se le da bien).
@@ -232,7 +232,7 @@ export default {
       for (const carta of cartas) {
         carta.el = el('button.carta', { type: 'button', 'aria-label': 'Carta' },
           el('span.carta-interior',
-            el('span.cara.dorso', { 'aria-hidden': 'true' }, '⭐'),
+            el('span.cara.dorso', { 'aria-hidden': 'true' }, dorsoCarta()),
             el('span.cara.frente', crearVisual(carta.visual))));
         carta.el.dataset.par = carta.item.id; // lo usa la prueba automática
         carta.el.classList.add('rebota');

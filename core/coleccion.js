@@ -61,6 +61,22 @@ export const PAGINAS = [
   },
 ].map((p) => ({ ...p, pegatinas: p.pegatinas.map(([id, emoji, nombre]) => ({ id, emoji, nombre, pagina: p.id })) }));
 
+/**
+ * Pegatinas de aventura: una por cada aventura terminada en El Reino de las Estrellas Perdidas, en este orden. No salen en las sesiones ni se
+ * guardan aparte: cuáles tiene se sabe por las aventuras de `estado/reino` (así también cuentan las terminadas antes de existir esta página).
+ */
+export const PAGINA_AVENTURAS = {
+  id: 'aventuras', icono: '🏰', titulo: 'Mis aventuras',
+  pegatinas: [
+    ['🌷', 'las flores que cantan'], ['👠', 'los zapatitos brillantes'], ['🧺', 'el picnic del bosque'], ['🌈', 'el puente de arcoíris'],
+    ['🪞', 'el espejo mágico'], ['🦄', 'el unicornio contento'], ['🐉', 'el dragón que se ríe'], ['💎', 'las cinco joyas mágicas'],
+    ['👑', 'la corona del reino'], ['👸', 'la princesa valiente'], ['🎉', 'la fiesta del castillo'], ['🌟', 'la gran estrella del reino'],
+  ].map(([emoji, nombre], i) => ({ id: `aventura-${i + 1}`, emoji, nombre, pagina: 'aventuras' })),
+};
+export const pegatinasDeAventura = (aventuras) => PAGINA_AVENTURAS.pegatinas.slice(0, aventuras);
+/** La que se gana al terminar la aventura número `n` (null cuando ya las tiene todas). */
+export const pegatinaDeAventura = (n) => PAGINA_AVENTURAS.pegatinas[n - 1] || null;
+
 export const TODAS = PAGINAS.flatMap((p) => p.pegatinas);
 export const pegatinaPorId = (id) => TODAS.find((x) => x.id === id);
 

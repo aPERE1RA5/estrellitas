@@ -21,6 +21,7 @@ import { enPrueba } from '../core/modo-prueba.js';
 import { TEMAS, IDS_TEMAS, TEMAS_OPCIONALES, temaActual } from '../core/temporadas.js';
 import { aplicarTema } from './temas.js';
 import { aplicarFondo } from './fondos.js';
+import { MODOS_REINO } from '../core/reino.js';
 import { ZONAS, MELODIAS, MUSICA_POR_DEFECTO, MINUTOS_MUSICA, probarMelodia, pararMusica, actualizarMusica } from '../core/musica.js';
 import { clavesCanciones, nuevaCancion, borrarImagen, nombreImagen } from '../core/imagenes.js';
 import { cargarEstilos } from './estilos.js';
@@ -363,6 +364,8 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
     casilla('animaciones', 'Animaciones y efectos (confeti, destellos…)',
       (si) => document.body.classList.toggle('sin-animaciones', !si)),
     el('label.ajuste', {}, 'Preguntas por sesión ', selectorPreguntas),
+    el('label.ajuste', {}, 'El Reino de las Estrellas Perdidas ', el('select', { 'data-reino': '', onchange: (e) => guardarAjustes({ dificultadReino: e.target.value }) },
+      ...Object.entries(MODOS_REINO).map(([id, texto]) => el('option', { value: id, selected: (aj.dificultadReino || 'normal') === id }, texto)))),
     el('label.ajuste', {}, 'Dificultad máxima (según la edad) ', el('select', { onchange: (e) => guardarAjustes({ nivelMaximo: Number(e.target.value) }) },
       ...Array.from({ length: NIVELES }, (_, k) => el('option', { value: k + 1, selected: (aj.nivelMaximo ?? NIVELES) === k + 1 },
         `Nivel ${k + 1}${k + 1 === 3 ? ' (previsto para 4-5 años)' : k + 1 === 4 ? ' (reto extra, por si le va muy bien)' : ''}`)))));

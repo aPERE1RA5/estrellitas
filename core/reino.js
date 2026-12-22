@@ -68,6 +68,7 @@ export const FRASES = {
   abreTorre: '¡La Capa Real! Ya eres valiente para conocer al dragón.',
   abreDragon: '¡El dragón ya es nuestro amigo! Nos lleva volando al castillo.',
   castillo: '¡Hemos llegado al castillo! Las cinco joyas vuelven a la corona.',
+  pegatina: '¡Y una pegatina de aventura para tu álbum!',
   final: '¡El reino vuelve a brillar! Lo habéis conseguido entre todos.',
 };
 /** Lo que se dice al ganar una parada (su objeto y el camino que abre). */
@@ -77,8 +78,15 @@ export const frasesReino = () => [...PARADAS.map((p) => p.nombre), 'El Castillo'
 export const NIVELES_REINO = 4;
 /** Pruebas de cada parada: las que hay que ganar para llevarse su joya y abrir el camino. */
 export const PRUEBAS = 4;
+/** Cómo de difícil quiere la familia el Reino (Familia → Ajustes, ajuste `dificultadReino`). */
+export const MODOS_REINO = { suave: 'Suave (sube despacio)', normal: 'Normal', dificil: 'Difícil (empieza más arriba)' };
 /** Dificultad (1-7) de la prueba `k` (0-3) en el nivel de esta aventura: sube en cada prueba y en cada aventura. */
-export const dificultadReino = (nivel, k) => Math.max(1, Math.min(NIVELES_REINO, nivel)) + Math.max(0, Math.min(PRUEBAS - 1, k));
+export function dificultadReino(nivel, k, modo = 'normal') {
+  const n = Math.max(1, Math.min(NIVELES_REINO, nivel));
+  const p = Math.max(0, Math.min(PRUEBAS - 1, k));
+  if (modo === 'suave') return 1 + Math.floor((n - 1) / 2) + Math.floor(p / 2);
+  return Math.min(7, n + p + (modo === 'dificil' ? 2 : 0));
+}
 /** Cada aventura terminada hace la siguiente un poco más difícil, hasta el nivel 4. */
 export const nivelReino = (aventuras) => Math.min(NIVELES_REINO, 1 + aventuras);
 export const joyasDe = (hechas) => PARADAS.slice(0, hechas).filter((p) => p.joya != null).length;
@@ -214,7 +222,7 @@ function otroOrden(n, azar) {
   return orden;
 }
 /** El reto de la prueba `k` de una parada en el nivel de esta aventura. */
-export const retoDe = (id, nivel, k = 0, azar = Math.random) => RETOS[id](dificultadReino(nivel, k), k, azar);
+export const retoDe = (id, nivel, k = 0, azar = Math.random, modo = 'normal') => RETOS[id](dificultadReino(nivel, k, modo), k, azar);
 
 /** Lugares del mapa en % (en horizontal; en vertical se cambian x e y): las 6 paradas y el castillo. */
 export const SITIOS = [[9, 66], [22, 28], [36, 68], [51, 28], [64, 68], [77, 28], [90, 62]];

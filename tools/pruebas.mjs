@@ -1443,11 +1443,17 @@ await prueba('reino: paradas, joyas, niveles y guardado', async () => {
 });
 
 await prueba('reino: todos los retos de todos los niveles se pueden ganar y cada prueba es más difícil', async () => {
-  const { retoDe, dificultadReino, NIVELES_REINO, PRUEBAS, PARADAS } = await import('../core/reino.js');
+  const { retoDe: retoModo, MODOS_REINO, dificultadReino, NIVELES_REINO, PRUEBAS, PARADAS } = await import('../core/reino.js');
   const { mejorLaberinto } = await import('../games/laberinto.js');
   assert.deepEqual([[1, 0], [1, 3], [4, 0], [4, 3], [9, 9]].map(([n, k]) => dificultadReino(n, k)), [1, 4, 4, 7, 7]);
+  for (let n = 1; n <= NIVELES_REINO; n++) for (let k = 0; k < PRUEBAS; k++) {
+    const [s, m, d] = ['suave', 'normal', 'dificil'].map((x) => dificultadReino(n, k, x));
+    assert.ok(s >= 1 && s <= m && m <= d && d <= 7 && (m === 1 || s < m) && (m === 7 || d > m), `suave < normal < difícil (${n}, ${k}): ${s} ${m} ${d}`);
+  }
+  assert.deepEqual(Object.keys(MODOS_REINO), ['suave', 'normal', 'dificil']);
   const tipos = new Set();
-  for (let n = 1; n <= NIVELES_REINO; n++) for (let k = 0; k < PRUEBAS; k++) for (let v = 0; v < 60; v++) {
+  for (const modo of Object.keys(MODOS_REINO)) for (let n = 1; n <= NIVELES_REINO; n++) for (let k = 0; k < PRUEBAS; k++) for (let v = 0; v < 30; v++) {
+    const retoDe = (id, nivel, prueba) => retoModo(id, nivel, prueba, Math.random, modo);
     for (const p of PARADAS) tipos.add(`${p.id}/${retoDe(p.id, n, k).tipo}`);
     const j = retoDe('jardin', n, k);
     assert.ok(j.rondas.every((r) => r.length >= 3 && r.every((f) => f >= 0 && f < j.flores)) && !/(\d),\1,\1/.test(j.rondas.at(-1).join()));
@@ -1480,6 +1486,25 @@ await prueba('reino: todos los retos de todos los niveles se pueden ganar y cada
     else assert.ok(d.manos.length >= 6 && d.manos.every(([a, c]) => a < 3 && c >= 3));
   }
   assert.equal(tipos.size, 11, 'dos tipos de reto por parada (el jardín, uno que cambia de sitio)');
+});
+
+await prueba('pegatinas de aventura: una por aventura terminada, aparte de las de las sesiones', async () => {
+  const { PAGINA_AVENTURAS, pegatinasDeAventura, pegatinaDeAventura } = await import('../core/coleccion.js');
+  assert.equal(PAGINA_AVENTURAS.pegatinas.length, 12);
+  assert.ok(PAGINA_AVENTURAS.pegatinas.every((x) => !TODAS.some((y) => y.id === x.id)), 'no se regalan en las sesiones');
+  assert.deepEqual([0, 1, 12, 40].map((n) => pegatinasDeAventura(n).length), [0, 1, 12, 12]);
+  assert.deepEqual([pegatinaDeAventura(1).id, pegatinaDeAventura(12).id, pegatinaDeAventura(13)], ['aventura-1', 'aventura-12', null]);
+});
+
+await prueba('dibujos que se llaman como una imagen de ella: con «dibujo-» delante van al dibujo', async () => {
+  const { poseDeArchivo, dibujoPorNombre, dibujosDelContenido } = await import('../core/imagenes.js');
+  const { asignaturas } = await cargarContenido();
+  const dibujos = dibujosDelContenido(asignaturas);
+  for (const n of ['pie', 'mochila']) {
+    assert.equal(poseDeArchivo(`${n}.png`), n);
+    assert.equal(poseDeArchivo(`dibujo-${n}.png`), null);
+    assert.ok(dibujoPorNombre(dibujos, `dibujo-${n}.png`)?.nombres.has(n), n);
+  }
 });
 
 console.log(`\n${ok} pruebas correctas.`);

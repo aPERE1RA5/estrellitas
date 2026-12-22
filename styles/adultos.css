@@ -108,4 +108,4 @@ div.hueco { border-radius: var(--radio); box-shadow: var(--sombra); }
 .hueco-tema .hueco { width: 100px; height: 100px; padding: 8px; }
 .hueco-tema .hueco svg, .hueco-tema .hueco img { width: 100%; height: 100%; object-fit: contain; }
 .hueco-tema small { text-align: center; font-size: 14px; color: var(--suave); }
-
+.grupo-dibujos { grid-column: 1 / -1; flex-basis: 100%; margin: 8px 0 0; }

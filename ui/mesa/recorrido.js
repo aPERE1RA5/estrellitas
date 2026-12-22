@@ -1,87 +1,55 @@
 // Tablero de recorrido común (escaleras y toboganes, la oca): se tira el dado, la ficha avanza contando las casillas
 // en voz alta y las casillas especiales hacen su efecto (saltos, tirar otra vez, descansar un turno). Gana quien llega antes.
-import { el, esperar, svg } from '../dom.js';
+import { el, esperar } from '../dom.js';
 import { decir } from '../../core/audio.js';
 import { sonar } from '../../core/sonidos.js';
 import { NUMEROS } from '../../core/numeros.js';
-import { posCasilla, moverTablero, siguienteTurno } from '../../core/mesa.js';
+import { moverTablero, siguienteTurno } from '../../core/mesa.js';
 import { crearMarcador, pantallaJuego, anunciarTurno, crearDado, dibujoFicha } from './comun.js';
-import { confeti } from '../efectos.js';
+import { asegurarMiniaturas, asegurarYo, IDS_TABLEROS } from '../../core/imagenes.js';
+import { confeti, hayEfectos } from '../efectos.js';
 
 const nombreNumero = (n) => NUMEROS[n - 1] || String(n);
 const decirCorto = (texto, ms = 650) => Promise.race([decir(texto), esperar(ms)]);
 
 /**
- * `cfg`: { clase, tablero, meta (icono de la última casilla), intro (clave de frase), tipos: { tipo: { icono, frase } },
- * dibujarSaltos: pinta escaleras y toboganes encima }. Cada casilla se puede tocar para oír qué hace.
+ * `cfg`: { clase, tablero, intro (clave de frase), fraseMeta, tipos: { tipo: { icono, frase } }, dibujar(vertical): el tablero dibujado
+ * (ver ui/mesa/tableros.js) }. Cada casilla especial se puede tocar para oír qué hace.
  */
 export async function jugarRecorrido(raiz, { jugadores, comun, volver, terminar, azar = Math.random }, cfg) {
-  const { casillas, cols, especiales } = cfg.tablero;
-  const filas = Math.ceil(casillas / cols);
   const marcador = crearMarcador(jugadores);
   const dado = crearDado();
   const { zona, vivo } = pantallaJuego(raiz, { clase: cfg.clase, marcador, volver, extra: null });
+  const suyas = IDS_TABLEROS.filter((id) => id.startsWith(cfg.imagenes));
+  await Promise.all([asegurarMiniaturas(suyas), asegurarYo(suyas.filter((id) => id === 'oca-jardin'))]).catch(() => {});
+  if (!vivo()) return;
 
-  // Centro de una casilla en % del tablero (0 = la salida, debajo de la casilla 1).
-  const centro = (n) => {
-    if (n <= 0) return [100 / cols / 2, 100 + 6];
-    const { fila, col } = posCasilla(n, cols);
-    return [((col + 0.5) * 100) / cols, ((filas - 1 - fila + 0.5) * 100) / filas];
+  const tablero = el('div.tablero-dibujado');
+  tablero.addEventListener('click', (ev) => {
+    const casilla = ev.target.closest('.casilla-escaleras.especial');
+    if (!casilla) return;
+    const n = Number(casilla.dataset.casilla);
+    const esMeta = n === cfg.tablero.casillas;
+    sonar('toque');
+    if (esMeta) confeti(casilla, { cantidad: 12 });
+    decir(comun[esMeta ? cfg.fraseMeta : cfg.tipos[cfg.tablero.especiales[n].tipo].frase]);
+  });
+  // El dibujo depende de cómo esté la tablet: al girarla se vuelve a dibujar y las fichas siguen en su casilla.
+  const enVertical = matchMedia('(orientation: portrait)');
+  let plano;
+  const dibujar = () => {
+    plano?.dibujo.remove();
+    plano = cfg.dibujar(enVertical.matches);
+    tablero.style.setProperty('--proporcion', plano.ancho / plano.alto);
+    tablero.prepend(plano.dibujo);
   };
-
-  const tablero = el('div.tablero-escaleras', { style: { '--cols': cols, '--filas': filas } });
-  for (let n = 1; n <= casillas; n++) {
-    const { fila, col } = posCasilla(n, cols);
-    const tipo = n === casillas ? 'meta' : especiales[n]?.tipo;
-    const info = tipo === 'meta' ? { icono: cfg.meta, frase: cfg.fraseMeta } : cfg.tipos[tipo];
-    const casilla = el('div.casilla-escaleras', { style: { gridColumn: col + 1, gridRow: filas - fila } },
-      el('span.numero-casilla', String(n)),
-      info?.icono && !(cfg.dibujarSaltos && ['escalera', 'tobogan'].includes(tipo))
-        ? el(`span.${tipo === 'meta' ? 'meta-castillo' : 'icono-casilla'}`, info.icono) : null);
-    casilla.classList.toggle('par', (fila + col) % 2 === 0);
-    if (tipo) casilla.classList.add('especial', `tipo-${tipo}`);
-    casilla.dataset.casilla = n;
-    if (info?.frase) {
-      // Tocar una casilla especial dice qué hace (y la meta aplaude).
-      casilla.tabIndex = 0;
-      casilla.setAttribute('role', 'button');
-      casilla.setAttribute('aria-label', tipo);
-      casilla.addEventListener('click', () => {
-        sonar('toque');
-        if (tipo === 'meta' && vivo()) confeti(casilla, { cantidad: 12 });
-        decir(comun[info.frase]);
-      });
-    }
-    tablero.append(casilla);
-  }
-  if (cfg.dibujarSaltos) {
-    // Escaleras (marrones, con peldaños) y toboganes (de colores) encima de las casillas.
-    const capa = svg('svg', { class: 'capa-saltos', viewBox: '0 0 100 100', preserveAspectRatio: 'none', 'aria-hidden': 'true' });
-    for (const [de, e] of Object.entries(especiales).filter(([, x]) => x.tipo === 'escalera' || x.tipo === 'tobogan')) {
-      const [x1, y1] = centro(Number(de));
-      const [x2, y2] = centro(e.a);
-      if (e.a > Number(de)) {
-        const largo = Math.hypot(x2 - x1, y2 - y1);
-        const [nx, ny] = [-(y2 - y1) / largo * 2.2, (x2 - x1) / largo * 2.2];
-        const g = svg('g', { class: 'escalera' },
-          svg('line', { x1: x1 + nx, y1: y1 + ny, x2: x2 + nx, y2: y2 + ny }),
-          svg('line', { x1: x1 - nx, y1: y1 - ny, x2: x2 - nx, y2: y2 - ny }));
-        const peldanos = Math.max(3, Math.round(largo / 5));
-        for (let k = 1; k < peldanos; k++) {
-          const t = k / peldanos;
-          const [px, py] = [x1 + (x2 - x1) * t, y1 + (y2 - y1) * t];
-          g.append(svg('line', { class: 'peldano', x1: px + nx, y1: py + ny, x2: px - nx, y2: py - ny }));
-        }
-        capa.append(g);
-      } else {
-        const mx = (x1 + x2) / 2 + (x1 < x2 ? 8 : -8);
-        const my = (y1 + y2) / 2;
-        const d = `M${x1} ${y1} Q${mx} ${my} ${x2} ${y2}`;
-        capa.append(svg('path', { class: 'tobogan-borde', d }), svg('path', { class: 'tobogan', d }));
-      }
-    }
-    tablero.append(capa);
-  }
+  dibujar();
+  const alGirar = () => {
+    if (!vivo()) { enVertical.removeEventListener('change', alGirar); return; }
+    dibujar();
+    colocarTodas();
+  };
+  enVertical.addEventListener('change', alGirar);
   const fichas = jugadores.map((j, i) => {
     const f = el('div.ficha-tablero', { style: { '--color': j.color } }, dibujoFicha(j.ficha));
     f.dataset.jugador = i;
@@ -91,16 +59,20 @@ export async function jugarRecorrido(raiz, { jugadores, comun, volver, terminar,
   const posiciones = jugadores.map(() => 0);
   const descanso = jugadores.map(() => 0);
   const colocar = (i) => {
-    const [x, y] = centro(posiciones[i]);
+    const [x, y] = plano.centro(posiciones[i]);
     // Si hay varias fichas en la misma casilla, se separan un poco.
     const juntas = posiciones.map((p, k) => (p === posiciones[i] ? k : -1)).filter((k) => k >= 0);
-    const desvio = (juntas.indexOf(i) - (juntas.length - 1) / 2) * (posiciones[i] === 0 ? 9 : 3.2);
-    fichas[i].style.left = `${x + desvio}%`;
-    fichas[i].style.top = `${y + (juntas.length > 1 ? desvio * 0.4 : 0)}%`;
+    const desvio = juntas.indexOf(i) - (juntas.length - 1) / 2;
+    // En la salida, si son muchas, de dos en dos: que se vean todas.
+    const cuadro = posiciones[i] === 0 && juntas.length > 2;
+    const k = juntas.indexOf(i);
+    const [dx, dy] = cuadro ? [k % 2 ? 2.9 : -2.9, (k < 2 ? -2.9 : 2.9) * (plano.ancho / plano.alto)] : [desvio * 2.6, desvio * 2];
+    fichas[i].style.left = `${x + dx}%`;
+    fichas[i].style.top = `${y + dy}%`;
   };
   const colocarTodas = () => jugadores.forEach((_, i) => colocar(i));
   colocarTodas();
-  zona.append(el('div.marco-escaleras', tablero), el('div.lado-dado', dado.nodo));
+  zona.append(el('div.marco-tablero', tablero), el('div.lado-dado', dado.nodo));
   await decir(comun[cfg.intro]);
 
   let turno = 0;
@@ -139,8 +111,11 @@ export async function jugarRecorrido(raiz, { jugadores, comun, volver, terminar,
       if (mov.salto != null) {
         fichas[turno].classList.add(sube ? 'subiendo' : 'resbalando');
         await esperar(300);
+        const curva = mov.efecto.tipo === 'tobogan' && hayEfectos() && plano.camino?.(posiciones[turno]);
         posiciones[turno] = mov.salto;
         colocarTodas();
+        // Por el tobogán se resbala siguiendo sus curvas.
+        if (curva) fichas[turno].animate(curva.map(([x, y]) => ({ left: `${x}%`, top: `${y}%` })), { duration: 1300, easing: 'ease-in-out' });
       }
       if (info?.frase) await decir(comun[info.frase]);
       fichas[turno].classList.remove('subiendo', 'resbalando');

@@ -694,13 +694,13 @@ await prueba('juegos en familia: escaleras y toboganes y la oca', () => {
   for (const t of ['escalera', 'tobogan', 'otra', 'avanza', 'retrocede', 'pierde']) assert.ok(tipos.has(t), `falta ${t}`);
   assert.deepEqual(mesa.posCasilla(1), { fila: 0, col: 0 });
   assert.deepEqual(mesa.posCasilla(9, 8), { fila: 1, col: 7 }, 'la segunda fila va de derecha a izquierda');
-  assert.deepEqual(mesa.moverEscaleras(0, 4), { camino: [1, 2, 3, 4], efecto: null, salto: null, final: 4, rebota: false, gana: false, otra: false, pierde: 0 });
-  assert.equal(mesa.moverEscaleras(0, 3).final, 15, 'la escalera del 3 sube al 15');
-  assert.equal(mesa.moverEscaleras(18, 3).final, 7, 'el tobogán del 21 baja al 7');
+  assert.deepEqual(mesa.moverEscaleras(0, 2), { camino: [1, 2], efecto: null, salto: null, final: 2, rebota: false, gana: false, otra: false, pierde: 0 });
+  assert.equal(mesa.moverEscaleras(0, 3).final, 16, 'la escalera del 3 sube al 16');
+  assert.equal(mesa.moverEscaleras(18, 4).final, 6, 'el tobogán del 22 baja al 6');
   const regalo = mesa.moverEscaleras(8, 4);
   assert.ok(regalo.otra && regalo.final === 12, 'el regalo deja tirar otra vez');
   assert.equal(mesa.moverEscaleras(6, 4).final, 8, 'la lluvia retrocede dos');
-  assert.equal(mesa.moverEscaleras(15, 4).pierde, 1, 'el sueño hace descansar un turno');
+  assert.equal(mesa.moverEscaleras(1, 6).pierde, 1, 'el sueño hace descansar un turno');
   const fin = mesa.moverEscaleras(44, 6);
   assert.ok(fin.gana && fin.final === casillas && fin.camino.at(-1) === casillas, 'no hace falta el número exacto');
   // La oca
@@ -852,22 +852,27 @@ await prueba('juegos en familia: todos sus iconos, opciones y fichas se pueden c
   assert.ok(POSES_YO.filter((p) => p.grupo === 'mesa').length >= 40);
 });
 
-await prueba('mini parchís: casillas iguales para todos, rebote hasta la casa segura y partidas que acaban', async () => {
+await prueba('parchís: tablero de 68 iguales para todos, rebote hasta la última estrella y partidas que acaban', async () => {
   const P = await import('../core/parchis.js');
-  for (const lado of [0, 1, 2, 3]) assert.equal(new Set(Array.from({ length: 24 }, (_, i) => P.casillaAnillo(lado, i + 1))).size, 24);
-  // La misma casilla es del mismo tipo la mire quien la mire.
-  for (let i = 0; i < 24; i++) assert.equal(new Set([0, 1, 2, 3].map((l) => P.tipoParchis(Array.from({ length: 24 }, (_, k) => k + 1).find((p) => P.casillaAnillo(l, p) === i)))).size, 1);
-  assert.deepEqual([1, 4, 7, 8, 24].map(P.casaSegura), [1, 1, 7, 7, 19]);
+  // Cada lado recorre 64 casillas distintas, sale de la suya y acaba en la del centro de su borde, justo antes de su pasillo.
+  assert.deepEqual([0, 1, 2, 3].map((l) => [P.casillaParchis(l, 1), P.casillaParchis(l, 64)]), [[39, 34], [22, 17], [5, 68], [56, 51]]);
+  for (const l of [0, 1, 2, 3]) {
+    const suyas = Array.from({ length: 64 }, (_, i) => P.casillaParchis(l, i + 1));
+    assert.equal(new Set(suyas).size, 64);
+    // Las estrellas caen en los mismos pasos la mire quien la mire.
+    assert.deepEqual(suyas.flatMap((c, i) => (P.esSeguro(c) ? [i + 1] : [])), [1, 8, 13, 18, 25, 30, 35, 42, 47, 52, 59, 64]);
+  }
+  assert.deepEqual([0, 65, 72].map((x) => P.casillaParchis(2, x)), [null, null, null]);
+  assert.deepEqual([1, 7, 8, 12, 64].map(P.ultimoSeguro), [1, 1, 8, 8, 64]);
   const lados = P.ladosParchis(2);
-  let m = P.moverParchis([[0, 0], [0, 0]], lados, 0, 0, 3); // sale con cualquier número y cae en la estrella
-  assert.deepEqual([m.camino, m.efecto, m.otra, m.fichas[0]], [[1, 2, 3], 'estrella', true, [3, 0]]);
-  m = P.moverParchis([[0, 0], [0, 0]], lados, 0, 0, 5);
-  assert.deepEqual([m.efecto, m.final], ['puente', 8]);
-  m = P.moverParchis([[2, 0], [16, 0]], lados, 0, 0, 2); // 4 de uno = 16 del otro: la ficha comida vuelve a su última casa segura
-  assert.deepEqual([m.comidas, m.fichas[1]], [[{ j: 1, k: 0, a: 13 }], [13, 0]]);
-  assert.equal(P.moverParchis([[2, 0], [19, 0]], lados, 0, 0, 5).comidas.length, 0, 'en una casa segura no se come');
-  m = P.moverParchis([[22, 25], [0, 0]], lados, 0, 0, 6);
-  assert.deepEqual([m.camino, m.gana, m.otra], [[23, 24, 25], true, false]);
+  let m = P.moverParchis([[0, 0], [0, 0]], lados, 0, 0, 3); // sale con cualquier número
+  assert.deepEqual([m.camino, m.otra, m.fichas[0]], [[1, 2, 3], false, [3, 0]]);
+  assert.ok(P.moverParchis([[0, 0], [0, 0]], lados, 0, 0, 6).otra, 'con un seis se tira otra vez');
+  m = P.moverParchis([[2, 0], [38, 0]], lados, 0, 0, 2); // la 4 de uno es la 38 del otro: la comida vuelve a su última estrella
+  assert.deepEqual([P.casillaParchis(2, 4), P.casillaParchis(0, 38), m.comidas, m.fichas[1]], [8, 8, [{ j: 1, k: 0, a: 35 }], [35, 0]]);
+  assert.equal(P.moverParchis([[6, 0], [42, 0]], lados, 0, 0, 2).comidas.length, 0, 'en una estrella no se come');
+  m = P.moverParchis([[70, 72], [0, 0]], lados, 0, 0, 6);
+  assert.deepEqual([m.camino, m.llega, m.gana, m.otra], [[71, 72], true, true, false]);
   let semilla = 7;
   const azar = () => ((semilla = (semilla * 16807) % 2147483647) / 2147483647);
   const turnos = [];
@@ -885,8 +890,22 @@ await prueba('mini parchís: casillas iguales para todos, rebote hasta la casa s
     }
     turnos.push(n);
   }
-  assert.ok(Math.max(...turnos) < 150, 'todas las partidas acaban');
+  assert.ok(Math.max(...turnos) < 200, `todas las partidas acaban (${Math.max(...turnos)})`);
   assert.ok(ganadas[1] > ganadas[0], `la tablet «lista» gana más que la «fácil» (${ganadas})`);
+});
+
+await prueba('tableros: la espiral de la oca no se pisa y las casillas del parchís encajan en la cruz', async () => {
+  const T = await import('../core/tableros.js');
+  for (const m of [{ ancho: 1200, alto: 690, w: 99 }, { ancho: 800, alto: 1040, w: 100 }]) {
+    const { casillas, dentro, paso } = T.espiralOca({ ...m, n: 62 });
+    assert.equal(casillas.length, 62);
+    assert.ok(paso > 0.8 * m.w && dentro.ancho > 2 * m.w && dentro.alto > 1.5 * m.w, 'casillas anchas y sitio para el jardín');
+    for (const { borde } of casillas) for (const [x, y] of borde) assert.ok(x > -1 && y > -1 && x < m.ancho + 1 && y < m.alto + 1);
+    casillas.forEach((a, i) => casillas.forEach((b, j) => i < j && assert.ok(Math.hypot(a.centro[0] - b.centro[0], a.centro[1] - b.centro[1]) > 0.7 * m.w, `la ${i + 1} y la ${j + 1} se pisan`)));
+  }
+  const centros = Array.from({ length: 68 }, (_, i) => T.centroParchis(i + 1));
+  centros.forEach((a, i) => centros.forEach((b, j) => i < j && assert.ok(Math.hypot(a[0] - b[0], a[1] - b[1]) > 40, `la ${i + 1} y la ${j + 1} se pisan`)));
+  centros.forEach((a, i) => { const b = centros[(i + 1) % 68]; assert.ok(Math.hypot(a[0] - b[0], a[1] - b[1]) < 105, `la ${i + 1} y la siguiente están juntas`); });
 });
 
 await prueba('el topo y la fruta: agujeros libres, columnas distintas, ventaja para la niña y la tablet no toca lo que no vale', async () => {

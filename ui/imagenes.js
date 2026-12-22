@@ -23,8 +23,8 @@ import { cargarEstilos } from './estilos.js';
 await cargarEstilos('adultos'); // sus estilos se descargan con la pantalla (no en el arranque)
 
 /** Las imágenes que se recortan por medidas (muñecos del cuerpo y caritas) se guardan enteras. */
-const ENTERA = /^(cuerpo|cara|escena|fondo)-|^reino-llave$/; // se guardan tal cual (recortarlas movería lo que va encima; un fondo perdería sus lados)
-const imagenEntera = (archivo, id) => (id.startsWith('escena-') ? imagenMuneco(archivo, 1000, 850, null) : id.startsWith('fondo-') ? imagenMuneco(archivo, 1280, 853, null) : id === 'reino-llave' ? imagenMuneco(archivo, 640, 640, null) : id.startsWith('cara-') ? imagenMuneco(archivo, 480, 480, null) : imagenMuneco(archivo));
+const ENTERA = /^(cuerpo|cara|escena|fondo)-|^(reino-llave|oca-jardin|parchis-casa-[1-4])$/; // se guardan tal cual (recortarlas movería lo que va encima; un fondo perdería sus lados)
+const imagenEntera = (archivo, id) => (id.startsWith('escena-') ? imagenMuneco(archivo, 1000, 850, null) : id.startsWith('fondo-') || id === 'oca-jardin' ? imagenMuneco(archivo, 1280, 853, null) : id === 'reino-llave' ? imagenMuneco(archivo, 640, 640, null) : /^(cara|parchis-casa)-/.test(id) ? imagenMuneco(archivo, 480, 480, null) : imagenMuneco(archivo));
 
 async function recortarYGuardar(archivo, guardar, entera = null) {
   try {

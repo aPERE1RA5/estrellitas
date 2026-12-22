@@ -22,19 +22,19 @@ export const ESCALERAS = {
   casillas: 48,
   cols: 8,
   especiales: {
-    3: salto('escalera', 15), 9: salto('escalera', 22), 17: salto('escalera', 30), 26: salto('escalera', 38), 33: salto('escalera', 44),
-    21: salto('tobogan', 7), 29: salto('tobogan', 11), 36: salto('tobogan', 20), 41: salto('tobogan', 25), 46: salto('tobogan', 31),
-    5: salto('avanza', 8), 35: salto('avanza', 38), 12: { tipo: 'otra', otra: true }, 24: { tipo: 'otra', otra: true }, 40: { tipo: 'otra', otra: true },
-    10: salto('retrocede', 8), 27: salto('retrocede', 25), 45: salto('retrocede', 43), 19: descansa('pierde'), 34: descansa('pierde'),
+    // Repartidos para que ninguna escalera se cruce con un tobogán y los dibujos de las demás casillas queden a la vista.
+    3: salto('escalera', 16), 4: salto('escalera', 18), 17: salto('escalera', 31), 25: salto('escalera', 43), 27: salto('escalera', 44),
+    22: salto('tobogan', 6), 26: salto('tobogan', 9), 28: salto('tobogan', 13), 35: salto('tobogan', 19), 46: salto('tobogan', 33),
+    5: salto('avanza', 8), 29: salto('avanza', 32), 12: { tipo: 'otra', otra: true }, 36: { tipo: 'otra', otra: true }, 40: { tipo: 'otra', otra: true },
+    10: salto('retrocede', 8), 45: salto('retrocede', 43), 7: descansa('pierde'), 42: descansa('pierde'),
   },
 };
 
-/** La oca: 63 casillas (9 por fila, en zigzag como el camino de la oca). Para ganar hay que llegar al jardín con el número exacto: si te pasas, rebotas y vuelves atrás lo que te sobra (y si caes en una casilla mala, te toca). */
+/** La oca: 63 casillas (62 en espiral y el jardín en el centro). Para ganar hay que llegar al jardín con el número exacto: si te pasas, rebotas y vuelves atrás lo que te sobra (y si caes en una casilla mala, te toca). */
 const OCAS = [5, 9, 14, 18, 23, 27, 32, 36, 41, 45, 50, 54, 59];
 export const OCA = {
   casillas: 63,
   exacta: true,
-  cols: 9,
   especiales: {
     ...Object.fromEntries(OCAS.map((n, i) => [n, salto('oca', OCAS[i + 1] ?? 63, true)])),
     6: salto('puente', 12, true), 26: salto('dados', 53, true), 53: salto('dados', 26, true),

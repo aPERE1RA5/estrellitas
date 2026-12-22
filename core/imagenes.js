@@ -192,7 +192,7 @@ export async function asegurarMiniaturas(ids) {
   }
 }
 /** Imágenes que se ven pequeñas (islas del mapa, pegatinas, iconos de juegos, «Adivina quién»): usan su miniatura de 256 px. */
-export const CON_MINIATURA = /^(isla|peg|juego|adivina|mesa|ficha|flota|topo|fruta|reino)-/;
+export const CON_MINIATURA = /^(isla|peg|juego|adivina|mesa|ficha|flota|topo|fruta|reino|oca|escaleras|parchis)-/;
 /** La miniatura si ya está lista; si no, la imagen grande. */
 export const urlIcono = (id) => urlYoMini(id) || urlYo(id);
 async function olvidarMini(id) {
@@ -283,6 +283,9 @@ export const IDS_FLOTA = ['flota-barco-1', 'flota-barco-2', 'flota-barco-3', 'fl
 export const IDS_REFLEJOS = ['topo-normal', 'topo-fiesta', 'topo-nube', 'fruta-bota', 'fruta-calcetin'];
 /** El fondo de cada escena de «Encuentra las diferencias» (400 × 340); encima van los dibujos de la app. */
 export const IDS_ESCENAS = ['jardin', 'mar', 'juguetes', 'espacio'].map((e) => `escena-${e}`);
+/** Los tableros de la oca, escaleras y toboganes y el parchís (ui/mesa/tableros.js). `oca-jardin` se guarda entera. */
+export const IDS_TABLEROS = [...['oca', 'puente', 'dados', 'posada', 'pozo', 'carcel', 'laberinto', 'dragon', 'salida', 'jardin'].map((x) => `oca-${x}`),
+  ...['castillo', 'salida', 'sube-1', 'sube-2', 'baja-1', 'baja-2'].map((x) => `escaleras-${x}`), ...['casa-1', 'casa-2', 'casa-3', 'casa-4', 'centro'].map((x) => `parchis-${x}`)];
 export const IDS_ADIVINA = Array.from({ length: 24 }, (_, k) => `adivina-p${k + 1}`);
 export const POSES_YO = [
   { id: 'pie', grupo: 'poses', icono: '🧍', nombre: 'De pie, sonriendo', uso: 'mapa, barra de los juegos, Mi avatar' },
@@ -312,6 +315,7 @@ export const POSES_YO = [
   ...IDS_FLOTA.map((id) => ({ id, grupo: 'mesa', icono: '⚓', nombre: `Hundir la flota · ${id.slice(6)}`, uso: 'tablero de «Hundir la flota»' })),
   ...IDS_REFLEJOS.map((id) => ({ id, grupo: 'mesa', icono: '🐹', nombre: id.replace('-', ' · '), uso: id.startsWith('topo') ? 'juego «El topo»' : 'juego «Atrapa la fruta»' })),
   ...IDS_ESCENAS.map((id) => ({ id, grupo: 'mesa', icono: '🔍', nombre: `Diferencias · ${id.slice(7)}`, uso: 'fondo de «Las diferencias» (se guarda entero, sin recortar)' })),
+  ...IDS_TABLEROS.map((id) => ({ id, grupo: 'mesa', icono: '🎲', nombre: id.replace(/-/g, ' · '), uso: 'el tablero de ese juego en «Jugamos en familia»' })),
   ...IDS_REINO.map((id) => ({ id, grupo: 'reino', icono: '🏰', nombre: id.slice(6).replace(/-/g, ' · '), uso: 'El Reino de las Estrellas Perdidas' })),
   ...IDS_FONDOS_REINO.map((id) => ({ id, grupo: 'reino', icono: '🖼️', nombre: `Fondo · ${id.slice(12)}`, uso: 'fondo de esa pantalla del reino (se guarda entero)' })),
   ...IDS_ADIVINA.map((id) => ({ id, grupo: 'premios', icono: '🧒', nombre: `Adivina quién · ${id.slice(8)}`, uso: 'personajes de «Adivina quién»' })),

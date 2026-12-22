@@ -864,6 +864,16 @@ await paso('atrapa la fruta: el calcetín no quita nada, el arcoíris vale 2 y g
   comprobar((await llenos()).includes(2), 'el arcoíris llena dos huecos');
   await azarFijo(null);
   if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, 'fruta.png') });
+  // Nota de la familia: en la tablet caían todas pegadas al borde. Cada una entera dentro de su mitad y repartidas por varias calles.
+  const vistas = new Set();
+  for (let k = 0; k < 14; k++) {
+    for (const { x, dentro } of await p.$$eval('.mitad[data-jugador="0"] .fruta', (l) => l.map((f) => {
+      const [a, c] = [f.getBoundingClientRect(), f.closest('.campo-mitad').getBoundingClientRect()];
+      return { x: Math.round(a.x), dentro: a.left >= c.left - 1 && a.right <= c.right + 1 };
+    }))) { vistas.add(x); comprobar(dentro, 'una fruta se sale por el borde'); }
+    await p.waitForTimeout(250);
+  }
+  comprobar(vistas.size >= 2, `las frutas caen por varias calles (${[...vistas]})`);
   for (let k = 0; k < 120 && !(await p.$('.mesa-fin')); k++) {
     await p.click('.mitad[data-jugador="0"] .fruta:is([data-tipo="fruta"], [data-tipo="arcoiris"])', { timeout: 1500 }).catch(() => {});
   }
@@ -872,28 +882,34 @@ await paso('atrapa la fruta: el calcetín no quita nada, el arcoíris vale 2 y g
   await volverAlMenuMesa();
 });
 
-await paso('mini parchís: se sale con cualquier número, la ficha que puede mover bota y se toca, y la partida acaba', async () => {
+await paso('parchís: el tablero de siempre; se sale con cualquier número, la ficha que puede mover bota y se toca, y la partida acaba', async () => {
   await abrirMesa('parchis', [YO, TABLET], { opciones: { fichas: 1 } });
-  comprobar((await p.$$('.casilla-parchis')).length === 24, 'el anillo tiene 24 casillas');
+  comprobar((await p.$$('.casilla-parchis')).length === 68 && (await p.$$('.casilla-parchis.segura')).length === 12, 'el tablero tiene 68 casillas y 12 estrellas');
+  comprobar((await p.$$('.pasillo-parchis')).length === 28 && (await p.$$('.meta-parchis')).length === 4, 'cuatro pasillos de siete casillas y cuatro metas');
   const pequenas = await p.$$eval('.ficha-parchis', (l) => l.filter((f) => f.getBoundingClientRect().width < 63.5).length);
   comprobar(pequenas === 0, 'las fichas miden al menos 64 px');
   let tiradas = 0;
-  for (let k = 0; k < 600 && !(await p.$('.mesa-fin')); k++) {
+  await azarFijo(0.7); // cincos: juegan los dos por turnos
+  for (let k = 0; k < 3000 && !(await p.$('.mesa-fin')); k++) {
     if (await p.$('.dado.esperando')) { await p.click('.dado.esperando', { timeout: 1000 }).catch(() => {}); continue; }
     const puede = await p.$('.ficha-parchis.puede');
     if (puede) {
       const [antes, dado] = [Number(await puede.getAttribute('data-progreso')), Number(await p.getAttribute('.dado', 'data-valor'))];
       await p.click('.ficha-parchis.puede');
-      await p.waitForFunction(([a, d]) => document.querySelector('.mesa-fin') || Number(document.querySelector('.ficha-parchis[data-jugador="0"]')?.dataset.progreso) >= Math.min(25, a + d), [antes, dado]);
+      await p.waitForFunction(([a, d]) => document.querySelector('.mesa-fin') || Number(document.querySelector('.ficha-parchis[data-jugador="0"]')?.dataset.progreso) >= Math.min(72, a + d), [antes, dado]);
       tiradas++;
-      if (tiradas === 2 && process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, 'parchis.png') });
+      if (tiradas === 3) {
+        comprobar(Number(await p.getAttribute('.ficha-parchis[data-jugador="1"]', 'data-progreso')) >= 5, 'la tablet también mueve su ficha');
+        if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, 'parchis.png') });
+        await azarFijo(0.95); // seises: tira otra vez hasta llegar a la meta
+      }
       continue;
     }
     await p.waitForTimeout(100);
   }
   await p.waitForSelector('.mesa-fin');
-  // Con dados, puentes y estrellas de verdad, la tablet puede ganar muy pronto: basta con que ella haya jugado.
-  comprobar(tiradas >= 1 && (await p.$$('.podio-jugador.ganador')).length === 1, `alguien mete su ficha y gana (${tiradas} tiradas)`);
+  await azarFijo(null);
+  comprobar(tiradas >= 12 && (await p.$$('.podio-jugador.ganador')).length === 1, `alguien mete su ficha y gana (${tiradas} tiradas)`);
   await volverAlMenuMesa();
 });
 
@@ -1080,6 +1096,13 @@ await paso('escaleras y toboganes: tocar el dado mueve la ficha (y la tablet tir
   comprobar((await p.$$('.casilla-escaleras')).length === 48, 'el tablero de escaleras debería tener 48 casillas');
   comprobar((await p.$$('.casilla-escaleras.tipo-otra, .casilla-escaleras.tipo-avanza')).length >= 4, 'faltan casillas de premio');
   comprobar((await p.$$('.casilla-escaleras.tipo-retrocede, .casilla-escaleras.tipo-pierde')).length >= 4, 'faltan casillas de tropiezo');
+  // Al girar la tablet el tablero se vuelve a dibujar entero y las fichas siguen encima.
+  const antesDeGirar = p.viewportSize();
+  await p.setViewportSize({ width: 820, height: 1180 });
+  await p.waitForTimeout(300);
+  comprobar((await p.$$('.casilla-escaleras')).length === 48 && (await p.$$('.tablero-dibujado > svg')).length === 1, 'al girar la tablet hay un solo tablero, entero');
+  await p.setViewportSize(antesDeGirar);
+  await p.waitForTimeout(300);
   await p.click('.casilla-escaleras[data-casilla="48"]');
   await p.click('.casilla-escaleras.tipo-otra >> nth=0');
   await p.click('[aria-label="Volver"]');

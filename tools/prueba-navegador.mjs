@@ -72,6 +72,12 @@ p.on('console', async (m) => {
   errores[k] += ` ${JSON.stringify(quien)}`;
 });
 p.on('dialog', (d) => d.accept());
+// Lo último que ha pasado (páginas abiertas y avisos): sale con cada fallo, para entender los que solo ocurren a veces.
+const rastro = [];
+const anotarRastro = (texto) => { rastro.push(`${new Date().toISOString().slice(17, 23)} ${texto}`); if (rastro.length > 8) rastro.shift(); };
+p.on('framenavigated', (f) => anotarRastro(`abre ${f.url().slice(-20)}`));
+p.on('console', (m) => ['warning', 'error'].includes(m.type()) && anotarRastro(`${m.type()}: ${m.text().slice(0, 140)}`));
+p.on('requestfailed', (q) => anotarRastro(`petición fallida: ${q.url().slice(-50)} ${q.failure()?.errorText}`));
 
 p.setDefaultTimeout(10000);
 let fallos = 0;
@@ -91,6 +97,13 @@ async function paso(nombre, fn) {
     const esperando = e.message.split('\n').find((l) => l.includes('waiting for'));
     console.log('✖', nombre, '\n   ', e.message.split('\n')[0], esperando ? `\n    ${esperando.trim()}` : '');
     await p.screenshot({ path: path.join(RAIZ, `fallo-${fallos}.png`) }).catch(() => {});
+    // Con un tope: si la app está colgada, esto no debe colgar también la prueba.
+    const seVe = await Promise.race([new Promise((ok) => setTimeout(() => ok('la página no responde'), 5000)), p.evaluate(async () => ({
+      pantalla: [...document.querySelectorAll('.pantalla')].map((x) => x.className).join(' | ') || document.body.innerText.slice(0, 80),
+      visible: document.visibilityState, versionNueva: document.documentElement.dataset.versionNueva || 'no',
+      tiempo: await (await import('./core/db.js')).leer('estado', 'tiempo'), limite: (await import('./core/ajustes.js')).ajustes().minutosDiarios,
+    })).catch((x) => x.message.split('\n')[0])]);
+    console.log('    se veía:', JSON.stringify(seVe), '\n    antes:', rastro.join('\n           '));
     // Volver al inicio para que el siguiente paso empiece limpio.
     await p.goto(`${URL_APP}?sw`).catch(() => {});
     await p.click('.empezar').catch(() => {});

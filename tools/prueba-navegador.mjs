@@ -2643,7 +2643,7 @@ await paso('la copia de seguridad incluye progreso e imágenes', async () => {
   await pestana('copias');
   const [descarga] = await Promise.all([p.waitForEvent('download'), p.click('text=Exportar copia')]);
   const copia = JSON.parse(await readFile(await descarga.path(), 'utf8'));
-  comprobar(copia.progreso.length > 0 && copia.imagenes.length === 5 && copia.imagenes.filter((i) => i.clave.startsWith("dibujos/")).length === 3, 'copia incompleta');
+  comprobar(copia.progreso.length > 0 && copia.imagenes.length === 6 && copia.imagenes.filter((i) => i.clave.startsWith("dibujos/")).length === 4, 'copia incompleta');
   await p.click('[aria-label="Inicio"]');
 });
 

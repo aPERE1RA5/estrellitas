@@ -3,7 +3,7 @@
 // Cada asignatura es un lugar del mapa, unidos por un camino. Debajo de cada lugar, cinco estrellitas se
 // encienden según los temas que domina. Los lugares que aún no ha visitado están tapados por una nube que se
 // aparta al tocarla: SE ABREN AL MOMENTO (condición de la familia), salvo las pocas asignaturas que piden haber
-// ganado antes todos los niveles de otras (`requiere`, con 🔒; la familia lo pidió y puede apagarlo en Familia). Su personaje espera junto al lugar que se SUGIERE (el siguiente sin explorar o el que menos domina),
+// ganado antes el nivel 2 de los juegos de otras (`requiere`, con 🔒; la familia lo pidió y puede apagarlo en Familia). Su personaje espera junto al lugar que se SUGIERE (el siguiente sin explorar o el que menos domina),
 // pero puede tocar cualquier otro. El mapa está vivo: los decorados del tema y dos bichitos hacen una gracia al tocarlos,
 // Estrellita reacciona al entrar en un lugar y el progreso se ve como farolillos que se encienden (todos = dominado).
 // Al principio del camino está la fuente del repaso ✨; al final, el taller (pintar y construir) y «Jugamos en familia»
@@ -14,7 +14,7 @@ import { hayEfectos } from './efectos.js';
 import { dibujarAvatar } from './yo.js';
 import { estrellas, avatarGuardado } from '../core/tienda.js';
 import { coleccion } from '../core/coleccion.js';
-import { urlYo, urlIcono } from '../core/imagenes.js';
+import { urlIcono } from '../core/imagenes.js';
 import { crearMascota, alegrar, estadoMascota } from './mascota.js';
 import { sonar } from '../core/sonidos.js';
 import { decir } from '../core/audio.js';

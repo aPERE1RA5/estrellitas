@@ -10,6 +10,7 @@
 //     itemsValidos(asignatura, { opciones }) {...}, // (opcional) ítems con los que puede jugar (si no, todos);
 //                                    `opciones` es el nivel de dificultad (2 a 4) por si filtra por dificultad
 //     admiteItems(asignatura, items) {...}, // (opcional) ¿sirve para estos ítems? (repaso mezclado)
+//     (resultado.neutro: true = lo resolvió, pero no dice si lo sabe: no da estrella, no baja en el repaso y no impide ganar)
 //     unicos: true, maxItems: 6,  // (opcional) cada ítem una sola vez y como máximo 6 por sesión
 //   }
 //
@@ -88,6 +89,10 @@ export function juegosDe(asignatura) {
     .map(juegoPorId)
     .filter((j) => j && j.disponible && j.admite(asignatura));
 }
+
+/** ¿Hay algún juego que pueda preguntar este ítem él solo? (repaso mezclado; con los juegos ya cargados) */
+export const sePuedePreguntar = (asignatura, item) => juegosDe(asignatura).some((j) => (j.admiteItems ? j.admiteItems(asignatura, [item])
+  : !j.itemsValidos || j.itemsValidos(asignatura).some((it) => it.id === item.id)));
 
 /** Nombre corto y para qué sirve cada juego (se ve escrito en la pantalla de elegir juego, para los adultos). */
 export const INFO_JUEGOS = {

@@ -39,13 +39,13 @@ async function urlGrabacion(id) {
     // bien con la caché del service worker también en Safari/iPad.
     const r = await fetch(`audio/${id}.mp3`);
     const tipo = r.headers.get('content-type') || '';
-    if (!r.ok || tipo.includes('text/html')) throw new Error('no existe');
+    if (r.status === 404 || (r.ok && tipo.includes('text/html'))) ausentes.add(id); // no existe de verdad: no se vuelve a pedir
+    if (!r.ok || tipo.includes('text/html')) return null;
     const url = URL.createObjectURL(await r.blob());
     urls.set(id, url);
     return url;
   } catch {
-    ausentes.add(id);
-    return null;
+    return null; // sin conexión un momento: esta vez la dice la voz del navegador y otra vez se intentará
   }
 }
 

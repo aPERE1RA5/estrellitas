@@ -12,16 +12,18 @@ import { vigilarMusica } from './core/musica.js';
 import { mapa, resumenAsignatura } from './core/progreso.js';
 import { dominado } from './core/repaso.js';
 import { premiarSesion } from './core/coleccion.js';
-import { nivelDe, dificultadDe, idsDeJuegos, dificultadesDeJuegos, elegirNivel, completada, todasDificultades, VICTORIAS_PARA_SUBIR } from './core/dificultad.js';
-import { planAsignatura, planRepaso } from './core/planificador.js';
+import { nivelDe, dificultadDe, idsDeJuegos, dificultadesDeJuegos, elegirNivel, completada, abreOtras, todasDificultades, VICTORIAS_PARA_SUBIR } from './core/dificultad.js';
+import { planDeJuego, planRepaso } from './core/planificador.js';
 import { avatarGuardado, saludoHecho, marcarSaludoHecho, proximoPremio } from './core/tienda.js';
 import { dibujarAvatar, tieneImagen } from './ui/yo.js';
 import { imagenesDeOpcion } from './core/avatar.js';
 import { cargarImagenes, asegurarFondos, asegurarPegatinas, asegurarYo, asegurarTemaYo, cargarTodoYo, favoritos, clavesFavoritos, urlImagen } from './core/imagenes.js';
-import { juegosDe, cargarJuegosDe, tieneJuegos, INFO_JUEGOS } from './games/indice.js';
+import { fraseCerrado } from './core/frases.js';
+import { juegosDe, cargarJuegosDe, tieneJuegos, sePuedePreguntar, INFO_JUEGOS } from './games/indice.js';
 import { pantallaInicio, pantallaElegirJuego } from './ui/inicio.js';
 import { ejecutarSesion, pantallaFin } from './ui/sesion.js';
 import { iniciarModoPrueba } from './ui/prueba.js';
+import { comprobarGuardado } from './ui/guardado.js';
 import { destello } from './ui/efectos.js';
 import { cargarEstilos } from './ui/estilos.js';
 import { iniciarIlustraciones } from './ui/ilustraciones.js';
@@ -55,6 +57,7 @@ async function arrancar() {
   iniciarAudio();
   vigilarMusica(raiz); // música de ambiente según la pantalla (inicio, mapa, taller y juegos en familia)
   pantallaBienvenida();
+  comprobarGuardado(); // si la tablet no puede guardar, un aviso para los mayores
 }
 
 // La primera pantalla pide un toque: así el navegador permite el sonido y la voz.
@@ -134,16 +137,16 @@ async function datosInicio() {
   // En el mapa, las asignaturas de su curso. El repaso ✨ mezcla todas las ya vistas.
   const delCurso = jugables.filter((a) => a.curso === curso?.id);
   const regs = await mapa();
-  // Asignaturas cerradas hasta ganar todos los niveles de las que piden (`requiere`), si la familia no lo ha apagado.
+  // Asignaturas cerradas hasta superar el nivel 2 en todos los juegos de las que piden (`requiere`), si la familia no lo ha apagado.
   const requeridas = [...new Set(delCurso.flatMap((a) => a.requiere || []))];
   // En modo prueba no hay asignaturas cerradas: el adulto tiene que poder probar todos los juegos.
   const difs = ajustes().bloqueos === false || (MODO_PRUEBA && !ajustes().simularBloqueos) ? {} : await todasDificultades(requeridas.map((id) => jugables.find((x) => x.id === id)).filter(Boolean));
   const bloqueadas = delCurso.map((a) => {
     if ((ajustes().abiertas || []).includes(a.id)) return null;
-    const faltan = (a.requiere || []).filter((id) => difs[id] && !completada(difs[id]));
+    const faltan = (a.requiere || []).filter((id) => difs[id] && !abreOtras(difs[id]));
     if (!faltan.length) return null;
     const nombres = faltan.map((id) => jugables.find((x) => x.id === id)?.titulo || id);
-    return { faltan, iconos: faltan.map((id) => jugables.find((x) => x.id === id)?.icono).filter(Boolean), texto: `Este lugar se abre cuando ganes todos los niveles de ${nombres.join(' y ')}.` };
+    return { faltan, iconos: faltan.map((id) => jugables.find((x) => x.id === id)?.icono).filter(Boolean), texto: fraseCerrado(nombres) };
   });
   const copiaPendiente = (regs.size > 0 || (await contar('imagenes')) > 0) && ((await diasDesdeUltimaCopia()) ?? Infinity) > DIAS_AVISO_COPIA;
   return { copiaPendiente, asignaturas: delCurso, bloqueadas, resumenes: delCurso.map((a) => resumenAsignatura(a, regs)) };
@@ -211,7 +214,7 @@ async function irTaller() {
   callar();
   aplicarFondo('base');
   sonar('toque');
-  (await cargar.taller()).pantallaTaller(raiz, { comun, volver: irInicio, alGuardar: () => irAlbum('cuadros') });
+  (await cargar.taller()).pantallaTaller(raiz, { comun, volver: irInicio, alGuardar: () => irAlbum('cuadros'), agotado });
 }
 
 // Jugamos en familia: no comprueba el tiempo (se juega con un adulto y no cuenta en el límite diario).
@@ -315,10 +318,7 @@ async function sesionAsignatura(asignatura, juegoId) {
   const juego = juegosDe(asignatura).find((j) => j.id === juegoId);
   // Cada juego puede pedir ítems concretos (contar: los que tienen cantidad) y un máximo (memoria: 6 parejas).
   const opciones = await nivelDe(asignatura.id, juegoId, !!asignatura.suave); // dificultad de este juego (2 a 5)
-  const solo = juego?.itemsValidos ? new Set(juego.itemsValidos(asignatura, { opciones }).map((i) => i.id)) : null;
-  // Un juego puede fijar cuántos ítems lleva cada sesión según la dificultad (memoria: 10 a 18 parejas).
-  const n = juego?.itemsPara ? juego.itemsPara(opciones) : Math.min(ajustes().preguntasPorSesion, juego?.maxItems || Infinity);
-  const plan = planAsignatura(asignatura, await mapa(), n, { solo, unicos: !!juego?.unicos, clave: juego?.claveUnica && asignatura.memoria?.a === 'inicial' ? (it) => juego.claveUnica(asignatura, it) : undefined });
+  const plan = planDeJuego(asignatura, juego, await mapa(), { opciones, preguntas: ajustes().preguntasPorSesion });
   jugarSesion({ plan, juegoId, presentacion: { texto: asignatura.presentacion, idioma: asignatura.idioma } },
     () => sesionAsignatura(asignatura, juegoId));
 }
@@ -326,15 +326,20 @@ async function sesionAsignatura(asignatura, juegoId) {
 async function abrirRepaso() {
   if (agotado()) return irInicio();
   sonar('toque');
-  const plan = planRepaso(jugables, await mapa(), ajustes().preguntasPorSesion);
+  const regs = await mapa();
+  // Solo preguntas que algún juego sepa hacer (hay que tener cargados los juegos de lo que ya ha visto).
+  const vistas = new Set([...regs.values()].map((r) => r.asignatura));
+  await cargarJuegosDe(jugables.filter((a, i) => i === 0 || vistas.has(a.id)));
+  const plan = planRepaso(jugables, regs, ajustes().preguntasPorSesion, { sirve: sePuedePreguntar });
   jugarSesion({ plan, presentacion: { texto: comun.repaso } }, abrirRepaso);
 }
 
 async function jugarSesion(opciones, otraVez) {
   if (!opciones.plan.length) return irInicio();
   const unica = new Set(opciones.plan.map((p) => p.asignatura.id)).size === 1 ? opciones.plan[0].asignatura : null;
-  const { ganadas, completa, victoria, nivel } = await ejecutarSesion(raiz, { ...opciones, comun, alSalir: irInicio });
+  const { resultados, ganadas, completa, victoria, nivel } = await ejecutarSesion(raiz, { ...opciones, comun, alSalir: irInicio });
   if (!completa) return;
+  if (!resultados.length) return irInicio(); // no se ha podido preguntar nada: al mapa, sin celebrar
   const avatar = await avatarGuardado();
   // Pegatinas para el álbum: por los temas que ha llegado a dominar y por practicar (ver core/coleccion.js).
   const regs = await mapa();

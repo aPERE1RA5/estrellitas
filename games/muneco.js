@@ -8,6 +8,7 @@
 // Los pares (los dos bíceps) son dos piezas con el mismo nombre y valen en cualquiera de sus huecos. Un ítem cuenta cuando están todas colocadas.
 // Configuración en la asignatura: "muneco": { "decir": "Pon cada pieza en su sitio." }
 import { el, boton, esperar, azar, barajar, animar } from '../ui/dom.js';
+import { sabido } from '../core/acierto.js';
 import { arrastrable } from '../ui/arrastrar.js';
 import { crearFigura, crearPieza, parteLlena, FIGURAS, IDS_FIGURAS } from '../ui/cuerpo.js';
 import { asegurarYo, urlYo } from '../core/imagenes.js';
@@ -127,7 +128,7 @@ function ronda(ctx, figura, grupo) {
       if (!faltan(pieza.item)) {
         pendientes.delete(pieza.item.id);
         const f = fallos.get(pieza.item.id) || 0;
-        const r = { item: pieza.item.id, acierto: f <= 1, intentos: 1 + f, confusiones: [...(confusiones.get(pieza.item.id) || [])], modo: 'muneco' };
+        const r = { item: pieza.item.id, acierto: sabido(f, grupo.length), intentos: 1 + f, confusiones: [...(confusiones.get(pieza.item.id) || [])], modo: 'muneco' };
         ctx.alResultado(r);
         resultados.push(r);
         if (!pendientes.size) return terminar();

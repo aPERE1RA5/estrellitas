@@ -10,6 +10,7 @@
 // Configuración en la asignatura: "serie": { "decir": "¿Qué viene después?", "conjuntos": [ ["🍓","🍌","🍇",…], … ] }
 import { el, boton, esperar, azar, barajar, animar } from '../ui/dom.js';
 import { crearVisual } from '../ui/visual.js';
+import { sabido } from '../core/acierto.js';
 import { arrastrable, dentroDe } from '../ui/arrastrar.js';
 
 const DECIR = '¿Qué viene después?';
@@ -185,7 +186,7 @@ function ronda(ctx, item) {
       ctx.celebrar?.(pantalla.querySelector('.fila-serie'), { cantidad: 16 });
       await ctx.decir(azar(comun.acierto));
       await esperar(350, senal);
-      resolver({ item: item.id, acierto: fallos <= 1, intentos: 1 + fallos, confusiones: [], modo: 'serie' });
+      resolver({ item: item.id, acierto: sabido(fallos, opciones.length), intentos: 1 + fallos, confusiones: [], modo: 'serie' });
     }
 
     hablar();

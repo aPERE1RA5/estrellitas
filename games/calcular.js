@@ -11,6 +11,7 @@
 // Configuración en la asignatura: "calcular": { "objetos": ["🧁","🍓","🍪","🍩"] }
 import { el, boton, esperar, azar, barajar, animar } from '../ui/dom.js';
 import { crearVisual } from '../ui/visual.js';
+import { sabido } from '../core/acierto.js';
 import { NUMEROS } from '../core/numeros.js';
 
 const MAX_POR_NIVEL = { 2: 3, 3: 6, 4: 10, 5: 20 };
@@ -187,7 +188,7 @@ function ronda(ctx, item) {
         if (c.op !== '=') await ctx.decir(n(correcta));
         await ctx.decir(azar(comun.acierto));
         await esperar(350, senal);
-        return resolver({ item: item.id, acierto: fallos <= 1, intentos: 1 + fallos, confusiones: [], modo: 'calcular' });
+        return resolver({ item: item.id, acierto: sabido(fallos, c.op === '=' ? 2 : numeros.length), intentos: 1 + fallos, confusiones: [], modo: 'calcular' });
       }
       fallos++;
       ctx.sonar('casi');

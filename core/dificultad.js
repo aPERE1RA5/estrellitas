@@ -1,25 +1,9 @@
-// Dificultad adaptativa: cuántas opciones se ven en cada asignatura.
-//
-// Si en una sesión acierta casi todo a la primera, la próxima vez habrá una opción más;
-// si le cuesta, una menos. Solo cambia el número de opciones: nunca se adelantan
-// contenidos de cursos posteriores (decisión de la familia).
+// Niveles de cada juego (1 a 4): qué nivel toca, cuándo se abre el siguiente y cuándo se da por ganada una asignatura.
 import * as bd from './db.js';
 import { cargarJuegosDe, juegosDe } from '../games/indice.js';
 
 export const MIN_OPCIONES = 2;
-export const MAX_OPCIONES = 4;
-export const OPCIONES_INICIALES = 3;
-const MIN_RESULTADOS = 3; // con menos preguntas no se cambia nada (p. ej. un repaso mezclado)
-
-/** Función pura: siguiente número de opciones según los resultados de una sesión. */
-export function siguienteNivel(actual, resultados) {
-  const validos = resultados.filter((r) => !r.omitido);
-  if (validos.length < MIN_RESULTADOS) return actual;
-  const tasa = validos.filter((r) => r.acierto).length / validos.length;
-  if (tasa >= 0.8) return Math.min(actual + 1, MAX_OPCIONES);
-  if (tasa <= 0.4) return Math.max(actual - 1, MIN_OPCIONES);
-  return actual;
-}
+const MIN_RESULTADOS = 3; // con menos preguntas no cuenta como ganar (p. ej. un repaso mezclado), salvo que el nivel no tenga más
 
 export async function niveles() {
   return (await bd.leer('estado', 'niveles')) || {};
@@ -35,7 +19,7 @@ export async function actualizarNivel(asignatura, resultados, opciones) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
-// NIVELES VISIBLES (1 a 3) con candado. Cada asignatura tiene sus niveles: empieza con el 1 y, cada vez que gana una
+// NIVELES VISIBLES (1 a 4) con candado. Cada juego de una asignatura tiene sus niveles: empieza con el 1 y, cada vez que gana una
 // sesión en su nivel más alto abierto, se acerca al siguiente: con 2 victorias se abre el nivel siguiente y pasa a jugar
 // con él («la próxima vez es más difícil»). Puede volver a un nivel más fácil cuando quiera. El nivel más alto posible
 // lo fija la familia según la edad (Familia → Dificultad máxima; 3 es lo previsto para 4-5 años y el 4 es un reto extra por si le va muy bien).
@@ -47,36 +31,45 @@ export const NIVELES = 4;
 // Tope de la «dificultad» que reciben los juegos (ctx.opciones): el nivel N da N + 1, de 2 (nivel 1) a 5 (nivel 4).
 export const MAX_DIFICULTAD = 5;
 export const VICTORIAS_PARA_SUBIR = 2;
-const TASA_VICTORIA = 0.7;
+const TASA_VICTORIA = 2 / 3; // dos de cada tres (con 3 preguntas, 2; con 5, 4)
 
 /** Opciones (dificultad) de un nivel. `suave` (campo de la asignatura: p. ej. el cuerpo humano): todo un nivel más fácil, así que el nivel 1 y el 2 piden lo mismo. */
 export const opcionesDeNivel = (nivel, suave = false) => Math.min(MAX_DIFICULTAD, Math.max(MIN_OPCIONES, nivel + 1 - (suave ? 1 : 0)));
 export const nivelMaximo = () => Math.min(NIVELES, Math.max(1, ajustes().nivelMaximo ?? NIVELES));
 
-// Una asignatura está «completada» cuando se han ganado todos los niveles previstos para su edad (del 1 al 3; el 4 es un extra)
-// o, si la familia ha bajado el máximo, todos hasta ese máximo. Sirve para abrir las asignaturas que lo piden (`requiere`).
+// Una asignatura está «completada» (medalla 🏅) cuando se ha ganado una vez el nivel 3 en todos sus juegos (el 4 es un extra) o, si la
+// familia ha bajado el máximo, el nivel de ese máximo.
 export const NIVEL_COMPLETO = 3;
 export function completada(dif) {
   const tope = Math.min(dif?.maximo ?? nivelMaximo(), NIVEL_COMPLETO);
+  return (dif?.ganadas?.[tope] || 0) >= 1;
+}
+// Las asignaturas que piden otras (`requiere`) se abren antes: basta con superar el nivel 2 en todos los juegos de las que piden.
+export const NIVEL_PARA_ABRIR = 2;
+export function abreOtras(dif) {
+  const tope = Math.min(dif?.maximo ?? nivelMaximo(), NIVEL_PARA_ABRIR);
   return (dif?.ganadas?.[tope] || 0) >= VICTORIAS_PARA_SUBIR;
 }
 
 export const registroNuevo = () => ({ elegido: 1, desbloqueado: 1, ganadas: {} });
 
-/** ¿Cuenta como «ganar» una sesión? (al menos 3 preguntas y 7 de cada 10 a la primera). Función pura. */
-export function esVictoria(resultados) {
+/**
+ * ¿Cuenta como «ganar» una sesión? (al menos `minimo` preguntas y 2 de cada 3 sabidas). Función pura.
+ * `neutro`: resuelto sin que se pueda decir si lo sabe (una pareja de la memoria que costó encontrar): no impide ganar.
+ */
+export function esVictoria(resultados, minimo = MIN_RESULTADOS) {
   const validos = resultados.filter((r) => !r.omitido);
-  return validos.length >= MIN_RESULTADOS && validos.filter((r) => r.acierto).length / validos.length >= TASA_VICTORIA;
+  return validos.length >= Math.max(1, minimo) && validos.filter((r) => r.acierto || r.neutro).length / validos.length >= TASA_VICTORIA - 1e-9;
 }
 
 /**
  * Aplica una sesión jugada en el nivel `nivel`: devuelve { reg, gana, sube }. Función pura.
  * Solo cuenta la victoria en el nivel más alto abierto; al llegar a VICTORIAS_PARA_SUBIR se abre el siguiente (hasta `max`).
  */
-export function aplicarSesion(reg, resultados, nivel, max = NIVELES, { conPista = false } = {}) {
+export function aplicarSesion(reg, resultados, nivel, max = NIVELES, { conPista = false, minimo } = {}) {
   const nuevo = { ...reg, ganadas: { ...(reg.ganadas || {}) } };
   // Pedir una pista (💡) durante la sesión hace que no cuente como victoria: no se sube de nivel con ayuda.
-  const gana = !conPista && esVictoria(resultados);
+  const gana = !conPista && esVictoria(resultados, minimo);
   let sube = false;
   if (gana) {
     nuevo.ganadas[nivel] = (nuevo.ganadas[nivel] || 0) + 1;
@@ -169,21 +162,27 @@ export async function todasDificultades(asignaturas) {
   return Object.fromEntries(await Promise.all(asignaturas.map(async (a) => [a.id, await dificultadDe(a.id, null, await idsDeJuegos(a))])));
 }
 
-async function guardarDificultad(asignatura, reg, juego = null) {
-  const guardado = (await bd.leer('estado', 'dificultad')) || {};
-  const { maximo, ...limpio } = reg;
-  guardado[claveNivel(asignatura, juego)] = limpio;
-  await bd.escribir('estado', guardado, 'dificultad');
+/** Lo que se guarda: el registro nuevo sin perder niveles que ya estaban abiertos (la «Dificultad máxima» solo limita lo que se ve). Pura. */
+export function fusionarRegistro(anterior, { maximo, ...nuevo }) {
+  return { ...nuevo, desbloqueado: Math.max(nuevo.desbloqueado, Math.min(NIVELES, anterior?.desbloqueado || 1)) };
 }
 
+async function guardarDificultad(asignatura, reg, juego = null) {
+  const { guardado, antiguos } = await leerNiveles();
+  const clave = claveNivel(asignatura, juego);
+  guardado[clave] = fusionarRegistro(guardado[clave] || migrar(guardado[asignatura], antiguos[asignatura]), reg);
+  await bd.escribir('estado', guardado, 'dificultad');
+}
+const enTurno = (tarea) => bd.enSerie('dificultad', tarea);
+
 /** Elegir el nivel con el que jugar (solo entre los abiertos). Devuelve el estado nuevo. */
-export async function elegirNivel(asignatura, nivel, juego = null) {
+export const elegirNivel = (asignatura, nivel, juego = null) => enTurno(async () => {
   const reg = await dificultadDe(asignatura, juego);
   if (nivel < 1 || nivel > reg.desbloqueado) return reg;
   const nuevo = { ...reg, elegido: nivel };
   await guardarDificultad(asignatura, nuevo, juego);
   return nuevo;
-}
+});
 
 /** Opciones (2 a 5) con las que jugar ahora este juego (o la asignatura). */
 export async function opcionesActuales(asignatura, juego = null, suave = false) {
@@ -191,9 +190,9 @@ export async function opcionesActuales(asignatura, juego = null, suave = false) 
 }
 
 /** Tras una sesión: apunta la victoria y abre el nivel siguiente si toca. Devuelve { reg, antes, gana, sube }. */
-export async function registrarSesion(asignatura, resultados, { conPista = false, juego = null } = {}) {
+export const registrarSesion = (asignatura, resultados, { conPista = false, juego = null, minimo } = {}) => enTurno(async () => {
   const antes = await dificultadDe(asignatura, juego);
-  const r = aplicarSesion(antes, resultados, antes.elegido, antes.maximo, { conPista });
+  const r = aplicarSesion(antes, resultados, antes.elegido, antes.maximo, { conPista, minimo });
   await guardarDificultad(asignatura, r.reg, juego);
   return { ...r, antes, reg: await dificultadDe(asignatura, juego) };
-}
+});

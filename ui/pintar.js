@@ -255,8 +255,9 @@ export function pantallaPintar(raiz, { comun, decir, sonar, volver, guardar, sel
     }, { clase: 'herramienta', etiqueta: 'Borrar todo' }),
     boton('💾', async () => {
       if (!trazos.length) return;
+      const cuantos = trazos.length; // si sigue pintando mientras se guarda, eso nuevo se queda en el borrador
       const blob = await new Promise((r) => lienzo.toBlob((b) => (b?.type === 'image/webp' ? r(b) : lienzo.toBlob(r, 'image/jpeg', 0.88)), 'image/webp', 0.88));
-      if (await guardarCuadro(() => guardar(blob), { comun, lienzo })) borradorListo();
+      await guardarCuadro(async () => { await guardar(blob); if (trazos.length === cuantos) borradorListo(); }, { comun, lienzo });
     }, { clase: 'herramienta guardar verde', etiqueta: 'Guardar en mi álbum' }));
   elegirHerramienta('pincel');
 

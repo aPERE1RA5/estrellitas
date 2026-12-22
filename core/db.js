@@ -48,7 +48,7 @@ export function enSerie(clave, tarea) {
 // así no se pierden al borrar los datos de prueba ni al empezar de cero.
 export const CLAVE_NOMBRES_IMAGENES = 'nombresImagenes';
 // Lo mismo para los ajustes de Familia: nunca dependen del modo prueba ni se pierden al reiniciar el progreso.
-export const CLAVES_DE_FAMILIA = [CLAVE_NOMBRES_IMAGENES, 'ajustes'];
+export const CLAVES_DE_FAMILIA = [CLAVE_NOMBRES_IMAGENES, 'ajustes', 'misiones'];
 const esDeFamilia = (nombre, clave) => nombre === 'imagenes' || (nombre === 'estado' && CLAVES_DE_FAMILIA.includes(clave));
 // Segunda copia (pequeña) de los ajustes en localStorage, por si IndexedDB llegara a quedar vacía.
 const espejo = (clave) => `estrellitas-espejo-${clave}`;
@@ -217,15 +217,15 @@ export async function todos(nombre) {
   return aPromesa(a.getAll());
 }
 
-/** Todos los valores cuya clave (texto) NO empieza por `prefijo`: sirve para no leer de golpe lo que se carga bajo demanda. */
-export async function todosSin(nombre, prefijo) {
+/** Todos los valores cuya clave (texto) NO empieza por ninguno de los `prefijos`: sirve para no leer de golpe lo que se carga bajo demanda. */
+export async function todosSin(nombre, ...prefijos) {
+  prefijos.sort();
   const a = await almacen(nombre, 'readonly');
-  if (!a) return [...memoria[nombre].entries()].filter(([k]) => !String(k).startsWith(prefijo)).map(([, v]) => structuredClone(v));
-  const [antes, despues] = await Promise.all([
-    aPromesa(a.getAll(IDBKeyRange.upperBound(prefijo, true))),
-    aPromesa(a.getAll(IDBKeyRange.lowerBound(`${prefijo}\uffff`, true))),
-  ]);
-  return [...antes, ...despues];
+  if (!a) return [...memoria[nombre].entries()].filter(([k]) => !prefijos.some((p) => String(k).startsWith(p))).map(([, v]) => structuredClone(v));
+  // Los tramos entre un prefijo y el siguiente (antes del primero y después del último incluidos).
+  const tramos = [IDBKeyRange.upperBound(prefijos[0], true),
+    ...prefijos.map((p, k) => (prefijos[k + 1] ? IDBKeyRange.bound(`${p}\uffff`, prefijos[k + 1], true, true) : IDBKeyRange.lowerBound(`${p}\uffff`, true)))];
+  return (await Promise.all(tramos.map((t) => aPromesa(a.getAll(t))))).flat();
 }
 
 /** Lee varios valores por su clave, en una sola transacción (los que no existan salen como undefined). */

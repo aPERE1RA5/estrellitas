@@ -1060,6 +1060,25 @@ await prueba('ideas para casa: todas las asignaturas activas y todos sus temas t
   for (let v = 0; v < 12; v++) assert.equal(ideasPara({}, activas, v).length, 3);
 });
 
+await prueba('misiones en casa: las hechas no se repiten si quedan otras, y se cuentan por días', async () => {
+  const { ideasPara, IDEAS } = await import('../core/ideas.js');
+  const { hechasEn } = await import('../core/misiones.js');
+  const { asignaturas } = await cargarContenido();
+  const activas = asignaturas.filter((a) => a.estado === 'activa');
+  const r = { refuerzo: ['letras/m'], asignaturas: [] };
+  const hechas = new Set();
+  const total = IDEAS.letras.tema(activas.find((a) => a.id === 'letras').items.find((i) => i.id === 'm')).length;
+  for (let k = 0; k < total; k++) {
+    const { texto } = ideasPara(r, activas, 5, 3, hechas)[0];
+    assert.ok(!hechas.has(texto), `se repite una ya hecha: ${texto}`);
+    hechas.add(texto);
+  }
+  assert.equal(ideasPara(r, activas, 5, 3, hechas).length, 3, 'con todas hechas, se vuelven a proponer');
+  const m = ['2026-12-10', '2026-12-16', '2026-12-22'].map((fecha) => ({ fecha }));
+  assert.equal(hechasEn(m, '2026-12-22', 7).length, 2);
+  assert.equal(hechasEn(m, '2026-12-22', 30).length, 3);
+});
+
 await prueba('el trofeo más cercano: el más avanzado y, a igualdad, el que menos le falta; sin empezar, ninguno', async () => {
   const { masCercaDeTrofeo } = await import('../core/dificultad.js');
   const x = (id, hechos, total) => ({ id, tipo: 'copa', hechos, total });

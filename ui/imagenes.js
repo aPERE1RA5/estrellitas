@@ -6,7 +6,7 @@
 // - 🎄 Temas de temporada: decorados del mapa, lo que cae y el personaje de visita (clave tema/…)
 // - 🖼️ Sus cuadros: lo que pinta (se pueden borrar desde aquí)
 // - 📍 Solo en un sitio concreto: el dibujo de una pregunta de una asignatura.
-import { el, boton } from './dom.js';
+import { el, boton, elegirArchivos } from './dom.js';
 import { recortarImagen, recorteCentrado, imagenMuneco } from './recortar.js';
 import { urlIlustracion } from './ilustraciones.js';
 import {
@@ -21,20 +21,6 @@ import { sonar } from '../core/sonidos.js';
 import { cargarEstilos } from './estilos.js';
 
 await cargarEstilos('adultos'); // sus estilos se descargan con la pantalla (no en el arranque)
-
-/** Abre el selector de fotos de la tablet (galería o cámara). */
-export function elegirArchivos({ varios = false } = {}) {
-  return new Promise((resolver) => {
-    const entrada = el('input', { type: 'file', accept: 'image/*', multiple: varios, hidden: true });
-    entrada.addEventListener('change', () => {
-      resolver([...entrada.files]);
-      entrada.remove();
-    });
-    // Si se cierra sin elegir, algunos navegadores no avisan: no pasa nada, la promesa queda sin usar.
-    document.body.append(entrada);
-    entrada.click();
-  });
-}
 
 /** Las imágenes que se recortan por medidas (muñecos del cuerpo y caritas) se guardan enteras. */
 const imagenEntera = (archivo, id) => (id.startsWith('cara-') ? imagenMuneco(archivo, 480, 480, null) : imagenMuneco(archivo));

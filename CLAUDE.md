@@ -54,6 +54,8 @@ Léela entera antes de cambiar nada. Está pensada para que cualquier sesión de
 - **Familia → Progreso**: cada asignatura es un `details` plegado; arriba, `masCercaDeTrofeo` (`core/dificultad.js`).
 - **Resumen semanal** (Familia → Progreso): `core/diario.js` (`estado/diario`: por día, segundos, temas, nuevos y dominados; lo escriben `registrar` y, al cambiar de día, `core/tiempo.js`), `ui/semana.js` y
   `core/ideas.js` (ideas para casa por asignatura: una asignatura activa nueva necesita las suyas, hay prueba; nada de piezas pequeñas de comida con riesgo de atragantarse).
+- **Misiones en casa** (`core/misiones.js`, `ui/misiones.js`): `estado/misiones` (en `CLAVES_DE_FAMILIA`: base real, no se borra al reiniciar) y la foto en `mision/<id>` del almacén `imagenes`, que **no se lee al arrancar**
+  (`todosSin(…, 'yo/', 'mision/')`): antes de usar `fotoMision`, `await asegurarFotos(misiones)`. No dan estrellas (premian solo aprender en la app). `ui/ampliar.js` = ver algo en grande; `elegirArchivos` está en `ui/dom.js`.
 - **Medidas de referencia**: arranque hasta el mapa = 228 KB de JS en 35 archivos (los juegos se cargan al abrir su asignatura), el contenido en un solo
   `content/todo.json` (59 KB) y la lista de grabaciones `audio/lista.txt` (28 KB); instalación = 2 MB (la voz, 25 MB, llega después);
   `styles/app.css` 57 KB (juegos.css 36 KB, album.css 2 KB, adultos.css 4 KB y mesa.css 24 KB van aparte). `npm run todo` tarda unos 9 min: 62 pruebas de lógica, ~86 pasos en navegador y la prueba de actualización.
@@ -312,7 +314,7 @@ Fase 3 (juegos):
 - [x] Memoria para dos (y 8 juegos de mesa más): **Jugamos en familia** (`ui/mesa/`, `core/mesa.js`).
 - [ ] Cocina y salón de belleza como escenarios; secuencias y patrones; palmear sílabas; nociones espaciales arrastrando.
 
-Fase 4: [x] minilecciones «Aprende» (números y sumas/restas; faltan letras, vocales, formas…); cuentos interactivos; misiones en casa con foto; resumen semanal en Familia;
+Fase 4: [x] minilecciones «Aprende» (números y sumas/restas; faltan letras, vocales, formas…); cuentos interactivos; [x] misiones en casa con foto; [x] resumen semanal en Familia;
 ilustraciones propias en SVG para sustituir a los emojis (la familia lo prefiere).
 
 Descartado: canciones y rimas.

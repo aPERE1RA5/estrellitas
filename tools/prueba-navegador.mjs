@@ -2648,6 +2648,56 @@ await paso('Familia: reto de adultos, progreso, tiempo de juego, voz y aviso de 
   await pestana('progreso');
 });
 
+await paso('misiones en casa: se marcan con foto o sin ella, salen en su álbum, se pueden borrar y van en la copia', async () => {
+  await entrarFamilia('progreso');
+  await p.waitForSelector('.misiones');
+  comprobar(!(await p.isVisible('.misiones-hechas')), 'sin misiones hechas no se enseña la lista');
+  const textos = () => p.$$eval('[data-idea] .mision-botones', (l) => l.map((b) => b.parentElement.firstChild.textContent));
+  const contarFotos = () => p.evaluate(async () => (await (await import('./core/db.js')).todos('imagenes')).filter((r) => r.clave.startsWith('mision/')).length);
+  const cerrarGrande = async () => { await p.click('.ampliado-album [aria-label="Cerrar"]'); await p.waitForSelector('.ampliado-album', { state: 'detached' }); };
+  const [conFoto, sinFoto] = await textos();
+  // Una foto apaisada de 2000×1000: se guarda entera y reducida.
+  const datos = await p.evaluate(() => { const c = document.createElement('canvas'); c.width = 2000; c.height = 1000; const g = c.getContext('2d'); g.fillStyle = '#e36'; g.fillRect(0, 0, 2000, 1000); return c.toDataURL('image/jpeg').split(',')[1]; });
+  const [selector] = await Promise.all([p.waitForEvent('filechooser'), p.locator('[data-idea]').nth(0).locator('[aria-label="Hecha, con foto"]').click()]);
+  await selector.setFiles({ name: 'foto.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(datos, 'base64') });
+  await p.waitForSelector('.ampliado-album .mision-grande img');
+  await cerrarGrande();
+  await p.locator('[data-idea]').nth(1).locator('[aria-label="Hecha"]').click();
+  await p.waitForSelector('.ampliado-album .mision-grande');
+  await cerrarGrande();
+  comprobar((await p.$$('.mision-ok')).length === 2, 'las dos ideas deben quedar como hechas');
+  const g = await p.evaluate(async () => {
+    const bd = await import('./core/db.js');
+    const l = await bd.leer('estado', 'misiones');
+    const fotos = (await bd.todos('imagenes')).filter((r) => r.clave.startsWith('mision/'));
+    const b = await createImageBitmap(fotos[0].blob);
+    const copia = await (await import('./core/copia.js')).exportar();
+    return { textos: l.map((m) => m.texto), fotos: fotos.length, w: b.width, h: b.height, enCopia: copia.estado.misiones?.length, fotosCopia: copia.imagenes.filter((i) => i.clave.startsWith('mision/')).length };
+  });
+  comprobar(g.textos.join() === [conFoto, sinFoto].join() && g.fotos === 1, `misiones mal guardadas (${JSON.stringify(g)})`);
+  comprobar(g.w === 960 && g.h === 480, `la foto debe guardarse entera y reducida (${g.w}×${g.h})`);
+  comprobar(g.enCopia === 2 && g.fotosCopia === 1, 'las misiones y sus fotos deben ir en la copia de seguridad');
+  // Tras cerrar y volver a abrir: están en el álbum y las ideas hechas ya no se proponen.
+  await p.reload();
+  await p.click('.empezar');
+  await p.click('[aria-label="Mi álbum"]');
+  await p.click('[aria-label="Mis misiones"]');
+  comprobar((await p.$$('.mision-album')).length === 2 && (await p.$$('.mision-album img[src^="blob:"]')).length === 1, 'el álbum debe enseñar las dos misiones, una con su foto');
+  await p.click('.mision-album:has(img[src^="blob:"])');
+  await p.waitForSelector('.ampliado-album .mision-grande img');
+  await cerrarGrande();
+  await p.click('[aria-label="Inicio"]');
+  await entrarFamilia('progreso');
+  comprobar(!(await textos()).includes(conFoto), 'una idea hecha no se vuelve a proponer');
+  // Borrar: se va la misión y también su foto.
+  await p.click('.misiones-hechas summary');
+  await p.click('.misiones-lista li:has(img[src^="blob:"]) [aria-label="Borrar la misión"]');
+  await p.waitForFunction(() => document.querySelectorAll('.misiones-lista li').length === 1);
+  comprobar((await contarFotos()) === 0, 'al borrar la misión debe borrarse su foto');
+  await p.click('.misiones-lista [aria-label="Borrar la misión"]');
+  await p.waitForSelector('.misiones-hechas', { state: 'hidden' });
+});
+
 await paso('dibujos preparados: si la familia borra una imagen que esperaba su turno, no se pide', async () => {
   // Cualquier petición a una imagen que ya no existe deja un aviso en la consola, y eso hace fallar la prueba al final.
   const antes = errores.length;

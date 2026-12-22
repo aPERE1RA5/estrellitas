@@ -12,6 +12,7 @@
 //   dibujo/1f431      -> una foto que sustituye a ese dibujo (aquí, el gato 🐱) EN TODA LA APP
 //   letra/A, letra/7  -> otro estilo para esa letra (mayúscula) o número cuando se MUESTRA en los juegos
 //   yo/pie, yo/look-hada-pie, yo/mascota-gato, yo/comp-nube… -> «Mi personaje»: su ilustración (poses, looks, mascotas y compañeros)
+//   mision/xxxx       -> foto de una misión hecha en casa (se lee bajo demanda: álbum y Familia)
 //   dibujos/xxxx      -> lo que ella pinta en el taller de pintura («Mis cuadros»)
 import * as bd from './db.js';
 import { idAudio } from './frases.js';
@@ -27,6 +28,7 @@ export const PREFIJO_TEMA = 'tema/';
 export const PREFIJO_FAMILIA = 'familia/';
 export const PREFIJO_LETRAS = 'letra/';
 export const PREFIJO_YO = 'yo/';
+export const PREFIJO_MISION = 'mision/'; // fotos de las misiones en casa (core/misiones.js)
 export const PREFIJO_CANCION = 'cancion/'; // canciones propias de la familia para la música de ambiente (se guardan como las imágenes)
 
 /**
@@ -73,8 +75,9 @@ function ponerUrl(clave, blob) {
 /** Cargar al arrancar la app. */
 export async function cargarImagenes() {
   await bd.migrarImagenesDePrueba().catch(() => {}); // modo prueba: las imágenes de la familia viven en la base real
+  // Las fotos de las misiones solo se leen al abrir el álbum o Familia (pueden ser muchas).
   // Lo de «Mi personaje» (yo/…, unos 33 KB cada imagen) se carga bajo demanda: al arrancar solo lo que lleva puesto.
-  for (const r of await bd.todosSin('imagenes', PREFIJO_YO)) if (r.blob) ponerUrl(r.clave, r.blob);
+  for (const r of await bd.todosSin('imagenes', PREFIJO_YO, PREFIJO_MISION)) if (r.blob) ponerUrl(r.clave, r.blob);
   nombres = (await bd.leer('estado', CLAVE_NOMBRES)) || {};
   if (!(await bd.leer('estado', 'subidasAjustadas'))) enReposo(() => ajustarSubidas()); // una sola vez, sin retrasar el arranque
   await asegurarYo([...imagenesDelAvatarPuesto(avatarValido(await bd.leer('estado', 'avatar'))), ...(temaActual() ? ['tema-' + temaActual()] : []), ...imagenesDeEstrellita()]);
@@ -517,6 +520,13 @@ export async function guardarImagen(clave, blob) {
     await olvidarMini(id); // la miniatura se rehace con la imagen nueva
     if (CON_MINIATURA.test(id)) await asegurarMiniaturas([id]).catch(() => {}); // al subirla, para no pagarla al abrir la pantalla
   }
+}
+
+/** Lee de la base las imágenes de esas claves que aún no estén en memoria (las que se cargan bajo demanda). */
+export async function asegurarImagenes(claves) {
+  const faltan = claves.filter((k) => !urls.has(k));
+  if (!faltan.length) return;
+  for (const r of await bd.leerVarios('imagenes', faltan)) if (r?.blob && !urls.has(r.clave)) ponerUrl(r.clave, r.blob);
 }
 
 /** Canciones propias (claves cancion/…), en el orden en que se subieron. */

@@ -6,7 +6,7 @@ import { ideasPara, nombreTema } from '../core/ideas.js';
 const conFecha = (fecha) => new Date(`${fecha}T12:00:00`);
 const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
 
-export function seccionSemana({ asignaturas, diario, regs, segundosHoy }) {
+export function seccionSemana({ asignaturas, diario, regs, segundosHoy, misiones }) {
   const porId = new Map(asignaturas.map((a) => [a.id, a]));
   const fecha = hoy();
   const r = resumenSemana({ diario, regs, fecha, segundosHoy });
@@ -36,8 +36,9 @@ export function seccionSemana({ asignaturas, diario, regs, segundosHoy }) {
   // Tres ideas; cambian cada semana y con «Otras ideas».
   let vuelta = Math.floor(conFecha(fecha).getTime() / (7 * 864e5));
   const lista = el('ul.semana-ideas');
-  const pintarIdeas = () => lista.replaceChildren(...ideasPara(r, asignaturas, vuelta).map((i) =>
-    el('li', { 'data-idea': i.asignatura }, el('span.semana-icono', { 'aria-hidden': 'true' }, i.icono), el('span', {}, i.texto, el('small', {}, porId.get(i.asignatura).titulo)))));
+  const pintarIdeas = () => lista.replaceChildren(...ideasPara(r, asignaturas, vuelta, 3, misiones.hechas()).map((i) =>
+    el('li', { 'data-idea': i.asignatura }, el('span.semana-icono', { 'aria-hidden': 'true' }, i.icono),
+      el('div', {}, i.texto, el('small', {}, porId.get(i.asignatura).titulo), misiones.botones(i)))));
   pintarIdeas();
 
   return el('section.tarjeta.semana', {},

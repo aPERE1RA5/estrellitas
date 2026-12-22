@@ -175,7 +175,7 @@ las suyas). No suena música (no es zona de música) y cuenta en el tiempo diari
 
 ## Trofeos al ganar una asignatura entera
 
-Al terminar una sesión de una asignatura, si ya ha ganado **todos los niveles de su edad** (los tres; el reto extra no hace falta) gana la
+Al terminar una sesión de una asignatura, si ya ha ganado **el nivel 3 en todos sus juegos** (basta una vez; el reto extra no hace falta) gana la
 **🏅 medalla** de esa asignatura, y si **domina todos sus temas** (100 %), la **🏆 copa**. Se celebran **una sola vez**, por encima del final
 de siempre: el trofeo grande con el icono de la asignatura, rayos de luz, confeti, Estrellita contenta y la voz («¡Has ganado todos los
 niveles de Letras! ¡Una medalla para ti!»). Con ✅ sigue al final de siempre; con 📖 va a su álbum. Nada se pierde: si luego olvida algo, el
@@ -227,7 +227,7 @@ Para un tema nuevo: su entrada en `TEMAS` (`core/temporadas.js`) y en `APARIENCI
 - **Formar palabras**: en el nivel bajo cada hueco enseña su letra tenue (como calcar), en el medio la primera; el 💡 da pista cuando se quiera y tras el primer fallo se guía.
 
 ## Niveles con candado, memoria con imágenes y personajes ganados
-- **Niveles (1 a 4) por asignatura**, visibles al elegir juego. Se empieza en el 1; con **2 victorias** (una sesión con 7 de cada 10 a la primera) en el nivel
+- **Niveles (1 a 4) por asignatura**, visibles al elegir juego. Se empieza en el 1; con **2 victorias** (una sesión con 2 de cada 3 preguntas sabidas) en el nivel
   más alto abierto se **abre el siguiente** y la próxima vez se juega con él, más difícil. Los cerrados llevan 🔒 y avisan «gana el nivel anterior». Se puede
   volver a un nivel más fácil. En Familia → Ajustes, **«Dificultad máxima (según la edad)»** limita el nivel más alto (3 está previsto para 4-5 años; el **4 es un reto extra** por si le va muy bien: más opciones, palabras y laberintos más largos, caminos más estrechos…).
   Un nivel N da a los juegos una dificultad N + 1, de 2 a 5 (`core/dificultad.js`; cada juego decide qué cambia); lo que ya tuviera guardado pasa al nivel equivalente.
@@ -728,6 +728,20 @@ licencia MIT; ver `LICENCIAS.md`, que también se muestra en Familia). Si falta 
 - **Estrellita** (`ui/mascota.js`) es la mascota animada (estados: idle, saluda, feliz, pensando). Sale en la bienvenida,
   el inicio y el final de cada sesión; se apaga con «Animaciones» o «reducir movimiento».
 
+## Arreglos de la auditoría (22 de diciembre)
+
+- **Repaso ✨**: siempre llega al final. Solo elige preguntas que algún juego sepa hacer (`sePuedePreguntar`), y si un juego falla, la sesión sigue.
+- **Todos los niveles se pueden ganar** (ordenar 1, muñeco 1-2 y laberinto 4 tenían menos de 3 preguntas y nunca contaban como victoria).
+- **Aciertos más fiables** (`core/acierto.js`): un fallo solo se perdona si había 4 cosas o más donde elegir. Ella no nota nada distinto.
+- **Memoria**: una pareja que costó encontrar no baja en el repaso ni impide ganar (`neutro`); parejas de relleno para que los niveles sean distintos.
+- **Copia de seguridad**: se revisa entera, pregunta antes (fecha, ítems, estrellas) y sustituye todo de una vez o nada; desactivada en modo prueba.
+- **Guardado**: si la tablet no puede guardar, un aviso pequeño para los mayores; las estrellas y lo comprado se guardan juntos.
+- **Sílabas, Palabras y Sumas** se abren al ganar el nivel 2 (antes el 3) en todos los juegos de las asignaturas que piden.
+- **Jugamos en familia**: ▶️ arriba, siempre a la vista; reglas plegadas; la flota marca solo el barco hundido.
+- **Pintar**: solo se dibuja el tramo nuevo (con 150 trazos y CPU ×6, de ~1.100 ms a menos de 1 ms por movimiento) y el dibujo a medias se guarda solo
+  (`estado/borradorPintar`). Sin tiempo, puede terminar el dibujo, pero no empezar otro.
+- **«Fuera»** ya se pregunta (solo comparado con «dentro»); Q y W tienen un dibujo más; voz natural en todas las frases en español que no llevan nombres de la familia.
+
 ## Pendiente
 
 - **Hundir la flota (20 dic.)**: 11.º juego de «Jugamos en familia» (`ui/mesa/flota.js`, lógica en `core/mesa.js`: `FLOTAS`, `flotaAlAzar`, `disparo`, `tiroDeLaTablet`). Mar de 4×4, 5×5 o 6×6 con barcos de 1-3 casillas; se esconden tocando un barco y un sitio (o 🎲 al azar), se busca tocando el mar («¡Agua!» / «¡Un barco!», y quien encuentra uno tira otra vez); gana quien encuentra antes todos. **Duelo** (2 jugadores, cada uno esconde los suyos; con dos personas hay pantalla de «pasa la tablet») y **Juntos contra la tablet** (el equipo esconde una flota y busca la de la tablet mientras ella busca la suya; siempre hay ganador). Barcos dibujados en SVG vistos desde arriba (giran bien); la familia puede cambiarlos (`flota-barco-1…3`, `flota-agua`, `flota-tocado`, `mesa-flota`, `mesa-op-equipo`: ORDEN K de `fotos-privadas/PROMPTS-GEMINI-DIBUJOS.md`). 12 frases nuevas `flota*` en `comun.json`: **faltan sus grabaciones** (se oyen con la voz del navegador hasta generarlas).
@@ -769,7 +783,7 @@ licencia MIT; ver `LICENCIAS.md`, que también se muestra en Familia). Si falta 
 - [x] Minilecciones de **formas y colores** y de **lógica** (series y «¿cuál sobra?»).
 - [ ] Minilecciones de **nociones espaciales**, **cuerpo y emociones** y el resto de letras (las letras, en el orden de su clase).
 - [x] Contraste: sobre los colores claros de asignatura (amarillo, naranja, azul claro…) el texto de las baldosas es oscuro (`esClaro` en `ui/dom.js`).
-- [x] **Voz natural en español con Piper**: las 2.271 frases en español están grabadas (`audio/`, voz `es_ES-sharvard-medium`, hablante 1 = mujer,
+- [x] **Voz natural en español con Piper**: las 2856 frases en español están grabadas (`audio/`, voz `es_ES-sharvard-medium`, hablante 1 = mujer,
       CC BY 3.0 con crédito en `LICENCIAS.md`). La app las usa sola (si falta una, voz del navegador). **Tras cada cambio de contenido o de frases hay que
       generar las nuevas**: `node tools/generar-voces.mjs --voz es_ES-sharvard-medium --hablante 1 --piper "py -3.12 -m piper"` (solo crea las que faltan;
       `--seco` dice cuántas son). Pasos en `docs/VOCES-PIPER.md`. Las frases en inglés siguen con la voz del navegador.
@@ -827,7 +841,7 @@ selector de voz y aviso de copia de seguridad.
 - **Zoom al pintar** (nota 17): 🔍 acercar, 🔎 alejar y ✋ mover en el pintar libre y en los dibujos del taller (`ui/zoom.js`).
   **«Ciertas zonas no pintan»**: en los dibujos, el trazo solo pintaba en la zona donde empezaba; ahora sigue en cada zona que cruza (siempre recortado a la línea),
   y deshacer quita el trazo entero.
-- **Asignaturas cerradas** (notas 18 y 19): en el mapa, 🔒 en **Sílabas** y **Primeras palabras** hasta ganar todos los niveles (hasta el 3, dos victorias cada uno; el 4 es un extra)
+- **Asignaturas cerradas** (notas 18 y 19): en el mapa, 🔒 en **Sílabas** y **Primeras palabras** hasta ganar el nivel 2 (dos victorias) en todos los juegos de las que piden
   de **Vocales** y **Letras**, y en **Sumas y restas** hasta ganar los de **Números**. Se declara con `"requiere": ["vocales", "letras"]` en el JSON de la asignatura
   (`completada()` en `core/dificultad.js`) y se apaga en Familia → Ajustes. Tocar una cerrada dice con voz qué falta, sin avisos feos.
 
@@ -836,7 +850,7 @@ selector de voz y aviso de copia de seguridad.
   (en CI se instalan solos; en local: `npm i --prefix <carpeta> csso terser` y `MODULOS_TOOLS=<carpeta>/node_modules`). El repositorio sigue con código legible.
 - **Primera carga rápida**: el service worker guarda al instalar solo lo imprescindible; las 288 ilustraciones (3 MB) se guardan en segundo plano
   cuando la app está en reposo (mensaje `precalentar`, `DIFERIDOS` en `sw.js`) y, mientras, se guardan al usarse.
-- **Voz sin frenar la instalación**: las 2.271 grabaciones (25 MB) no se bajan al instalar (la app queda instalada con 2 MB): se guardan
+- **Voz sin frenar la instalación**: las 2856 grabaciones (25 MB) no se bajan al instalar (la app queda instalada con 2 MB): se guardan
   después, de 6 en 6, en su propia caché `estrellitas-voz-1`, que **no se borra al publicar otra versión** (antes la tablet volvía a bajar los
   25 MB con cada PR). Las que se usan antes se guardan al pedirlas. Si se regeneran todas con otra voz, sube `VOZ` en `sw.js`.
 - **Contenido en una sola descarga**: al publicar, los JSON se guardan sin espacios (118 KB → 67 KB) y todo el contenido va junto en

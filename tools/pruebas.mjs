@@ -4,7 +4,7 @@ import { registroNuevo, actualizar, dominado, elegir } from '../core/repaso.js';
 import { idAudio, rellenar, comprimirLista, leerLista } from '../core/frases.js';
 import { modoValido, visualDe } from '../games/elegir.js';
 import { huecos, claveEjemplo, urlImagen, normalizar, dibujosDelContenido, dibujoPorNombre, claveDibujo, DIBUJOS_EXTRA } from '../core/imagenes.js';
-import { siguienteNivel, esVictoria, aplicarSesion, migrar, opcionesDeNivel, completada, VICTORIAS_PARA_SUBIR, registroDeJuego, resumenDeJuegos, claveNivel } from '../core/dificultad.js';
+import { abreOtras, fusionarRegistro, esVictoria, aplicarSesion, migrar, opcionesDeNivel, completada, VICTORIAS_PARA_SUBIR, registroDeJuego, resumenDeJuegos, claveNivel } from '../core/dificultad.js';
 import contar, { fraseContar } from '../games/contar.js';
 import trazar from '../games/trazar.js';
 import laberinto, { generarLaberinto, azarConSemilla, caminoEntre, vecinosAbiertos, mejorLaberinto, decisiones } from '../games/laberinto.js';
@@ -38,9 +38,12 @@ import { APARIENCIA, patronDelTema, SITIOS_DECORADO } from '../ui/temas.js';
 import { huecosDeTema } from '../ui/imagenes-tema.js';
 import { bordes, engordar, rellenar as inundar, contar as contarMarcas } from '../core/relleno.js';
 import { claveTema } from '../core/imagenes.js';
-import { planAsignatura } from '../core/planificador.js';
+import { planAsignatura, planRepaso, planDeJuego } from '../core/planificador.js';
 import { segundosRestantes, hoy } from '../core/tiempo.js';
-import { leerJSON } from './comun.mjs';
+import { leerJSON, cargarContenido } from './comun.mjs';
+import { cargarJuegos } from '../games/indice.js';
+
+await cargarJuegos();
 import * as mesa from '../core/mesa.js';
 
 const DIA = 864e5;
@@ -123,16 +126,6 @@ await prueba('sin dibujo propio se usa el emoji de la app', async () => {
   const item = a.items[0];
   assert.equal(urlImagen('vocales/a/abeja'), null);
   assert.deepEqual(visualDe('ejemplo.emoji', item, item.ejemplos[0], { asignatura: 'vocales' }), { tipo: 'emoji', valor: '🐝' });
-});
-
-await prueba('dificultad: sube si acierta casi todo, baja si le cuesta, sin salirse de 2–4', () => {
-  const r = (aciertos, total) => Array.from({ length: total }, (_, i) => ({ acierto: i < aciertos }));
-  assert.equal(siguienteNivel(3, r(5, 5)), 4);
-  assert.equal(siguienteNivel(4, r(5, 5)), 4);
-  assert.equal(siguienteNivel(3, r(1, 5)), 2);
-  assert.equal(siguienteNivel(2, r(0, 5)), 2);
-  assert.equal(siguienteNivel(3, r(3, 5)), 3);
-  assert.equal(siguienteNivel(3, r(2, 2)), 3, 'con menos de 3 preguntas no cambia');
 });
 
 await prueba('tiempo: el límite diario y los minutos extra', () => {
@@ -601,7 +594,14 @@ await prueba('colorear personajes: bordes de una imagen, relleno entre líneas y
 await prueba('niveles con candado: se abre el siguiente al ganar 2 veces, nunca por encima del máximo', () => {
   const buenos = Array.from({ length: 5 }, () => ({ acierto: true }));
   const malos = Array.from({ length: 5 }, (_, i) => ({ acierto: i === 0 }));
-  assert.ok(esVictoria(buenos) && !esVictoria(malos) && !esVictoria(buenos.slice(0, 2)), 'ganar = 7 de cada 10 y al menos 3 preguntas');
+  assert.ok(esVictoria(buenos) && !esVictoria(malos) && !esVictoria(buenos.slice(0, 2)), 'ganar = 2 de cada 3 y al menos 3 preguntas');
+  // Niveles con menos de 3 cosas que preguntar (ordenar nivel 1, laberinto nivel 4…): basta con las que tenga.
+  assert.ok(esVictoria(buenos.slice(0, 2), 2) && !esVictoria([], 0), 'con mínimo 2 bastan 2; sin preguntas nunca');
+  // Una pareja de la memoria que costó («neutro») no impide ganar.
+  assert.ok(esVictoria([{ neutro: true }, { neutro: true }, { acierto: true }]));
+  // La «Dificultad máxima» de Familia solo limita lo que se ve: no borra lo ya abierto.
+  assert.equal(fusionarRegistro({ desbloqueado: 4 }, { elegido: 2, desbloqueado: 2, ganadas: {}, maximo: 2 }).desbloqueado, 4);
+  assert.equal(fusionarRegistro(undefined, { elegido: 1, desbloqueado: 2, ganadas: {} }).desbloqueado, 2);
   let reg = { elegido: 1, desbloqueado: 1, ganadas: {} };
   let r = aplicarSesion(reg, buenos, 1);
   assert.ok(r.gana && !r.sube && r.reg.ganadas[1] === 1 && r.reg.desbloqueado === 1);
@@ -671,7 +671,10 @@ await prueba('memoria con imágenes: parejas idénticas, con fotos de la familia
 
 await prueba('asignaturas cerradas hasta completar otras (completada, lugar sugerido)', () => {
   assert.equal(completada({ ganadas: { 1: 2, 2: 2 }, maximo: 4 }), false, 'faltan los niveles 3');
-  assert.equal(completada({ ganadas: { 1: 2, 2: 2, 3: 1 }, maximo: 4 }), false, 'el nivel 3 solo una vez');
+  assert.equal(completada({ ganadas: { 1: 2, 2: 2, 3: 1 }, maximo: 4 }), true, 'basta con ganar una vez el nivel 3');
+  assert.equal(abreOtras({ ganadas: { 1: 2, 2: 2 }, maximo: 4 }), true, 'para abrir otras asignaturas basta el nivel 2');
+  assert.equal(abreOtras({ ganadas: { 1: 2, 2: 1 }, maximo: 4 }), false);
+  assert.equal(abreOtras({ ganadas: { 1: 2 }, maximo: 1 }), true, 'si la familia baja el máximo a 1, vale el 1');
   assert.equal(completada({ ganadas: { 1: 2, 2: 2, 3: 2 }, maximo: 4 }), true, 'el nivel 4 es un extra: no hace falta');
   assert.equal(completada({ ganadas: { 1: 2, 2: 2 }, maximo: 2 }), true, 'si la familia baja el máximo a 2, vale con ganar hasta el 2');
   assert.equal(completada(undefined, 4), false);
@@ -1112,6 +1115,93 @@ await prueba('cuerpo humano y emociones: figuras con piezas únicas, caras compl
   const esc = escenasLeccion(l, ch);
   assert.equal(esc[0].modo, 'mira');
   assert.ok(esc.length >= 3 && esc.slice(1).every((e) => e.modo === 'tu'), 'una para mirar y varias para tocar');
+});
+
+await prueba('acierto: un fallo solo se perdona si había 4 cosas o más donde elegir', async () => {
+  const { sabido } = await import('../core/acierto.js');
+  assert.ok(sabido(0, 2) && sabido(1, 4) && !sabido(1, 3) && !sabido(1, 2) && !sabido(2, 6));
+});
+
+await prueba('repaso: todo ítem se puede preguntar él solo, y lo que ningún juego sabe preguntar no entra en el plan', async () => {
+  const { sePuedePreguntar } = await import('../games/indice.js');
+  const { asignaturas } = await cargarContenido();
+  const activas = asignaturas.filter((a) => a.estado === 'activa');
+  for (const a of activas) for (const it of a.items) assert.ok(sePuedePreguntar(a, it), `${a.id}/${it.id}: ningún juego lo pregunta (nunca se podría dominar)`);
+  const plan = planRepaso(activas, new Map(), 5, { sirve: (a, it) => it.id !== activas[0].items[0].id });
+  assert.ok(plan.length && plan.every((x) => x.item.id !== activas[0].items[0].id));
+});
+
+await prueba('niveles: todos los niveles de todos los juegos se pueden ganar', async () => {
+  const { juegosDe } = await import('../games/indice.js');
+  const { asignaturas } = await cargarContenido();
+  for (const a of asignaturas.filter((x) => x.estado === 'activa')) for (const j of juegosDe(a)) for (let n = 1; n <= 4; n++) {
+    const plan = planDeJuego(a, j, new Map(), { opciones: opcionesDeNivel(n, !!a.suave), preguntas: 5 });
+    assert.ok(plan.length >= 1, `${a.id}/${j.id} nivel ${n}: sin preguntas`);
+    assert.ok(esVictoria(plan.map(() => ({ acierto: true })), Math.min(3, plan.length)), `${a.id}/${j.id} nivel ${n}: no se puede ganar`);
+  }
+});
+
+await prueba('memoria: las parejas de relleno hacen distintos los niveles y no son preguntas', async () => {
+  const { rellenoDe, PAREJAS_POR_NIVEL } = await import('../games/memoria.js');
+  const vocales = await leerJSON('content/infantil-4/vocales.json');
+  assert.equal(rellenoDe(vocales).length + vocales.items.length, PAREJAS_POR_NIVEL[5], 'Vocales llega a 15 parejas');
+  for (const id of ['formas-colores', 'cuerpo-emociones']) {
+    const a = await leerJSON(`content/infantil-4/${id}.json`);
+    assert.ok(rellenoDe(a).length >= 6 && rellenoDe(a).every((r) => r.item.id.startsWith('relleno-') && r.decir && r.visual), id);
+  }
+});
+
+await prueba('«fuera» solo se compara con «dentro» (arriba o al lado también es fuera)', async () => {
+  const { rivalesDe } = await import('../games/escenas.js');
+  const a = await leerJSON('content/infantil-4/nociones-espaciales.json');
+  const it = (id) => a.items.find((x) => x.id === id);
+  assert.deepEqual(rivalesDe(a, it('fuera')).map((x) => x.id), ['dentro']);
+  assert.ok(!rivalesDe(a, it('dentro')).some((x) => x.id === 'fuera') && !rivalesDe(a, it('arriba')).some((x) => x.id === 'fuera'));
+});
+
+await prueba('copia: se revisa entera antes de tocar nada; las antiguas valen y las dañadas no', async () => {
+  const { revisarCopia } = await import('../core/copia.js');
+  const formato = 'estrellitas-copia';
+  const reg = { id: 'vocales/a', asignatura: 'vocales', item: 'a', caja: 2 };
+  const buena = { formato, version: 1, progreso: [reg, { id: 'roto' }], estado: { estrellas: 7 } };
+  const r = revisarCopia(buena);
+  assert.deepEqual([r.progreso.length, r.estrellas, r.imagenes, r.progreso[0].aciertos], [1, 7, null, 0]);
+  for (const mala of [null, [], {}, { ...buena, estado: null }, { ...buena, estado: [] }, { ...buena, progreso: 'x' }, { ...buena, progreso: [{ id: 'roto' }] }, { ...buena, version: 99 }]) {
+    assert.throws(() => revisarCopia(mala));
+  }
+});
+
+await prueba('guardar en serie: sumar estrellas a la vez no pierde ninguna y comprar gasta y desbloquea junto', async () => {
+  const { sumarEstrellas, estrellas, comprar, desbloqueados } = await import('../core/tienda.js');
+  const { CATALOGO } = await import('../core/avatar.js');
+  const antes = await estrellas();
+  await Promise.all(Array.from({ length: 20 }, () => sumarEstrellas(1)));
+  assert.equal(await estrellas(), antes + 20);
+  const barato = Object.values(CATALOGO).flatMap((c) => c.opciones).filter((o) => o.precio).sort((x, y) => x.precio - y.precio)[0];
+  await sumarEstrellas(barato.precio);
+  const tenia = await estrellas();
+  const dos = await Promise.all([comprar(barato.id), comprar(barato.id)]);
+  assert.equal(await estrellas(), tenia - barato.precio, 'dos toques seguidos no cobran dos veces');
+  assert.ok(dos[0] && (await desbloqueados()).has(barato.id));
+});
+
+await prueba('pintar: el borrador guarda los trazos redondeados y los sellos de la familia por su clave', async () => {
+  const { trazosParaGuardar, trazosGuardados } = await import('../ui/pintar.js');
+  const trazos = [{ color: '#f00', grosor: 10, goma: false, puntos: [[1.23456, 2.34567, 0.98765]] }, { sello: '⭐', x: 1, y: 2, tam: 50 },
+    { sello: 'blob:a', x: 1, y: 2, tam: 50 }, { sello: 'blob:sin-clave', x: 1, y: 2, tam: 50 }];
+  const g = trazosParaGuardar(trazos, (u) => (u === 'blob:a' ? 'favoritos/x' : null));
+  assert.deepEqual(g[0].puntos, [[1.2, 2.3, 0.99]]);
+  assert.equal(g.length, 3);
+  assert.ok(!JSON.stringify(g).includes('blob:'));
+  assert.equal(trazosGuardados(g, () => 'blob:b')[2].sello, 'blob:b');
+  assert.equal(trazosGuardados(g, () => null).length, 2, 'si la imagen ya no está, el sello se quita');
+  assert.deepEqual(trazosGuardados(undefined), []);
+});
+
+await prueba('contracciones: «Le toca al gatito»', async () => {
+  const { contraer } = await import('../core/frases.js');
+  assert.equal(contraer('Le toca a el gatito.'), 'Le toca al gatito.');
+  assert.equal(contraer('Le toca a la ranita.'), 'Le toca a la ranita.');
 });
 
 console.log(`\n${ok} pruebas correctas.`);

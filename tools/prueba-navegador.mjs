@@ -516,6 +516,30 @@ await paso('jugamos en familia: lugar en el mapa, 11 juegos, elegir jugadores (p
   await volverAlMenuMesa();
 });
 
+await paso('jugamos en familia: ▶️ se ve sin desplazar en los 11 juegos (1333×776 y 1024×640) y las reglas están plegadas', async () => {
+  const antes = p.viewportSize();
+  await p.evaluate(async () => (await import('./core/db.js')).escribir('estado', { jugadores: [], nivel: 'facil', opciones: {} }, 'mesa'));
+  if (!(await p.$('.mesa-menu'))) await p.click('[aria-label="Jugamos en familia"]');
+  await p.waitForSelector('.mesa-menu');
+  const ids = await p.$$eval('[data-juego-mesa]', (l) => l.map((b) => b.dataset.juegoMesa));
+  for (const id of ids) {
+    await p.click(`[data-juego-mesa="${id}"]`);
+    await p.waitForSelector('.mesa-elegir');
+    for (const [width, height] of [[1333, 776], [1024, 640]]) {
+      await p.setViewportSize({ width, height });
+      const r = await p.$eval('.empezar-mesa', (b) => { const c = b.getBoundingClientRect(); return { ok: c.top >= 0 && c.left >= 0 && c.bottom <= innerHeight && c.right <= innerWidth, alto: c.height, ancho: c.width }; });
+      comprobar(r.ok && r.alto >= 64 && r.ancho >= 64, `${id}: ▶️ no se ve entero a ${width}×${height}`);
+    }
+    if (process.env.CAPTURAS) { await p.setViewportSize({ width: 1333, height: 776 }); await p.screenshot({ path: path.join(process.env.CAPTURAS, `mesa-elegir-${id}.png`) }); }
+    comprobar(!(await p.$('.reglas-mesa[open]')) && (await p.$$('.reglas-mesa li')).length > 0, `${id}: las reglas deben estar, plegadas`);
+    await p.setViewportSize(antes);
+    await p.click('[aria-label="Volver"]');
+    await p.waitForSelector('.mesa-menu');
+  }
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.mapa');
+});
+
 await paso('cuatro en línea: la ficha cae y cuatro seguidas ganan (corona en el final)', async () => {
   await abrirMesa('cuatro', [YO, PERSONA]);
   for (const [k, col] of [0, 1, 0, 1, 0, 1, 0].entries()) {
@@ -629,6 +653,9 @@ async function jugarFlota(captura) {
       await p.screenshot({ path: path.join(process.env.CAPTURAS, captura) });
       hecha = true;
     }
+    // Un barco solo se marca como hundido si lo están todas SUS casillas (no otro del mismo tamaño).
+    const mal = await p.$$eval('.barco-puesto.hundido', (l) => l.filter((b) => { const c = b.closest('.mar-flota').querySelectorAll('.casilla-mar'); return !b.dataset.celdas.split('-').every((i) => c[i].classList.contains('hundida')); }).length);
+    comprobar(!mal, 'hay un barco marcado como hundido que no lo está');
     const libre = await p.$('.mar-flota.esperando:not(.mini) .casilla-mar:not(.probada)');
     if (libre) await libre.click().catch(() => {});
     else await p.waitForTimeout(150);
@@ -1533,6 +1560,56 @@ await paso('taller: pintar con el lápiz y guardar, colorear una lámina y const
   await p.click('[aria-label="Inicio"]');
 });
 
+await paso('taller: el dibujo a medias sigue al volver, un cuadro que no cabe no se celebra y, sin tiempo, no se empieza otro', async () => {
+  const pintados = () => p.$eval('.lienzo-pintar', (cv) => { const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let n = 0; for (let i = 0; i < d.length; i += 4 * 97) if (d[i] < 250 || d[i + 1] < 250) n++; return n; });
+  await p.click('[aria-label="Taller de pintar y construir"]');
+  await p.click('[aria-label="Pintar"]');
+  const c = await (await p.waitForSelector('.lienzo-pintar')).boundingBox();
+  await trazarPor([[c.x + 80, c.y + 80], [c.x + c.width / 2, c.y + c.height / 2], [c.x + c.width - 80, c.y + 100]]);
+  const antes = await pintados();
+  // Lo que se va dibujando tramo a tramo es lo mismo que se vería al rehacer la hoja entera.
+  const distintos = await p.evaluate(async () => {
+    const { dibujarTrazos, ANCHO, ALTO } = await import('./ui/pintar.js');
+    await new Promise((r) => setTimeout(r, 1200));
+    const b = await (await import('./core/db.js')).leer('estado', 'borradorPintar');
+    const otro = Object.assign(document.createElement('canvas'), { width: ANCHO, height: ALTO });
+    dibujarTrazos(otro.getContext('2d'), b.trazos);
+    const x = otro.getContext('2d').getImageData(0, 0, ANCHO, ALTO).data;
+    const y = document.querySelector('.lienzo-pintar').getContext('2d').getImageData(0, 0, ANCHO, ALTO).data;
+    let n = 0;
+    for (let i = 0; i < x.length; i += 4) if (Math.abs(x[i + 1] - y[i + 1]) > 60) n++;
+    return n;
+  });
+  comprobar(distintos < 60, `el trazo dibujado por tramos no coincide con el completo (${distintos} puntos)`);
+  await p.click('[aria-label="Volver"]');
+  await p.click('[aria-label="Pintar"]');
+  await p.waitForSelector('.lienzo-pintar');
+  comprobar(antes > 50 && Math.abs((await pintados()) - antes) < antes * 0.1, 'el dibujo a medias debería seguir ahí al volver');
+  // Sin espacio: no se celebra, se avisa a los mayores y el dibujo no se pierde.
+  await p.evaluate(() => {
+    const put = IDBObjectStore.prototype.put;
+    window.arreglarPut = () => { IDBObjectStore.prototype.put = put; };
+    IDBObjectStore.prototype.put = function (...a) { if (this.name === 'imagenes') throw new DOMException('sin espacio', 'QuotaExceededError'); return put.apply(this, a); };
+  });
+  const nErrores = errores.length;
+  await p.click('[aria-label="Guardar en mi álbum"]');
+  await p.waitForSelector('.aviso-guardado');
+  errores.splice(nErrores); // el aviso también va a la consola: es lo esperado
+  await p.evaluate(() => window.arreglarPut());
+  await p.click('[aria-label="Cerrar aviso"]');
+  await p.click('[aria-label="Guardar en mi álbum"]');
+  await p.waitForFunction(async () => (await (await import('./core/db.js')).leer('estado', 'borradorPintar')).trazos.length === 0);
+  // Se acaba el tiempo mientras pinta: puede terminar; al salir del dibujo se va a dormir.
+  await p.evaluate(async () => { await (await import('./core/ajustes.js')).guardarAjustes({ minutosDiarios: 10 }); await (await import('./core/tiempo.js')).darMasTiempo(-100000); });
+  comprobar(!!(await p.$('.lienzo-pintar')), 'el tiempo no corta el dibujo');
+  await p.click('[aria-label="Volver"]');
+  await p.waitForSelector('.dormir');
+  await p.evaluate(async () => { await (await import('./core/tiempo.js')).darMasTiempo(100000); });
+  await p.goto(`${URL_APP}?sw`);
+  await p.click('.empezar');
+  await p.waitForSelector('.mapa');
+});
+
 await paso('serie: una pieza equivocada no se queda en el hueco, la buena sí, y se completa', async () => {
   await abrirJuego('Lógica', 'serie');
   comprobar((await p.evaluate(() => document.body.dataset.fondo)) === 'logica', 'la asignatura debería tener su fondo temático');
@@ -2390,6 +2467,29 @@ await paso('el repaso inteligente funciona (con cualquiera de los juegos que pue
   console.log(`   (en 8 repasos salieron: ${[...vistos].join(', ')})`);
 });
 
+await paso('sesión: una pregunta que ningún juego sabe hacer se salta y se llega igual al final', async () => {
+  await p.evaluate(async () => {
+    const { ejecutarSesion } = await import('./ui/sesion.js');
+    const { cargarTodas, cargarComun } = await import('./core/contenido.js');
+    const { cargarJuegosDe } = await import('./games/indice.js');
+    const vocales = { ...(await cargarTodas()).find((a) => a.id === 'vocales'), juegos: ['elegir'] };
+    await cargarJuegosDe([vocales]);
+    const nada = { ...vocales, id: 'nada', juegos: [], items: [{ id: 'x', decir: 'x' }] };
+    window.fin = null;
+    ejecutarSesion(document.getElementById('app'), { plan: [{ asignatura: vocales, item: vocales.items[0] }, { asignatura: nada, item: nada.items[0] }, { asignatura: vocales, item: vocales.items[1] }], comun: await cargarComun(), alSalir() {} })
+      .then((r) => { window.fin = { completa: r.completa, n: r.resultados.length, puntos: document.querySelectorAll('.puntos > *').length }; });
+  });
+  await responderPregunta();
+  await p.waitForSelector('.opcion:not(.descartada)');
+  await p.tap('.opcion[data-respuesta]'); // la última: ya no viene otra pantalla
+  await p.waitForFunction(() => window.fin);
+  const r = await p.evaluate(() => window.fin);
+  comprobar(r.completa && r.n === 2 && r.puntos === 2, `la sesión debería terminar con sus 2 preguntas: ${JSON.stringify(r)}`);
+  await p.goto(`${URL_APP}?sw`);
+  await p.click('.empezar');
+  await p.waitForSelector('.mapa');
+});
+
 await paso('tienda: con sus imágenes subidas, compra un look, una mascota y un compañero y se ven en Mi avatar', async () => {
   await escribirEstado('estrellas', 600);
   await p.goto(`${URL_APP}?sw`);
@@ -2545,6 +2645,46 @@ await paso('la copia de seguridad incluye progreso e imágenes', async () => {
   const copia = JSON.parse(await readFile(await descarga.path(), 'utf8'));
   comprobar(copia.progreso.length > 0 && copia.imagenes.length === 5 && copia.imagenes.filter((i) => i.clave.startsWith("dibujos/")).length === 3, 'copia incompleta');
   await p.click('[aria-label="Inicio"]');
+});
+
+await paso('importar una copia: la dañada no cambia nada; la buena pregunta antes y sustituye todo de una vez', async () => {
+  const foto = () => p.evaluate(async () => {
+    const bd = await import('./core/db.js');
+    return JSON.stringify([(await bd.todos('progreso')).length, await bd.leer('estado', 'estrellas'), (await bd.todos('imagenes')).length]);
+  });
+  const original = await p.evaluate(async () => JSON.stringify(await (await import('./core/copia.js')).exportar()));
+  const antes = await foto();
+  const importar = (texto) => p.evaluate(async (t) => { try { await (await import('./core/copia.js')).importar(JSON.parse(t)); return 'bien'; } catch (e) { return e.message; } }, texto);
+  const copia = JSON.parse(original);
+  for (const mala of [{ ...copia, estado: null }, { ...copia, progreso: [{ id: 'roto' }] }, { ...copia, estado: { ...copia.estado, estrellas: 1 }, version: 99 }]) {
+    comprobar((await importar(JSON.stringify(mala))) !== 'bien', 'una copia dañada debe rechazarse');
+    comprobar((await foto()) === antes, 'una copia dañada no debe cambiar nada');
+  }
+  // Un fallo a mitad de guardar (sin espacio) deja todo como estaba.
+  await p.evaluate(() => { const put = IDBObjectStore.prototype.put; window.arreglarPut = () => { IDBObjectStore.prototype.put = put; }; IDBObjectStore.prototype.put = function (...a) { if (this.name === 'estado') throw new DOMException('sin espacio', 'QuotaExceededError'); return put.apply(this, a); }; });
+  comprobar((await importar(JSON.stringify({ ...copia, progreso: copia.progreso.slice(0, 1) }))) !== 'bien', 'debería fallar sin espacio');
+  await p.evaluate(() => window.arreglarPut());
+  comprobar((await foto()) === antes, 'un fallo a mitad no debe perder nada');
+  // La buena, desde Familia: si no se confirma, no cambia nada.
+  const archivo = { name: 'copia.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ ...copia, progreso: copia.progreso.slice(0, 2) })) };
+  await entrarFamilia('copias');
+  p.removeAllListeners('dialog');
+  let mensaje = '';
+  p.once('dialog', (d) => { mensaje = d.message(); d.dismiss(); });
+  let [sel] = await Promise.all([p.waitForEvent('filechooser'), p.click('text=Importar copia')]);
+  await sel.setFiles(archivo);
+  await p.waitForTimeout(500);
+  comprobar(/2 ítems de progreso/.test(mensaje) && /Sustituirá TODO/.test(mensaje), `debe preguntar antes de sustituir (dijo: «${mensaje}»)`);
+  comprobar((await foto()) === antes, 'sin confirmar no cambia nada');
+  p.on('dialog', (d) => d.accept());
+  [sel] = await Promise.all([p.waitForEvent('filechooser'), p.click('text=Importar copia')]);
+  await sel.setFiles(archivo);
+  await p.waitForSelector('.empezar');
+  comprobar(JSON.parse(await foto())[0] === 2, 'la copia confirmada sustituye el progreso');
+  comprobar((await importar(original)) === 'bien' && (await foto()) === antes, 'la copia entera se recupera igual');
+  await p.goto(`${URL_APP}?sw`);
+  await p.click('.empezar');
+  await p.waitForSelector('.mapa');
 });
 
 await paso('Mis imágenes por apartados: una foto de la familia con su nombre sale como ficha en los juegos en familia', async () => {
@@ -2720,6 +2860,7 @@ await paso('modo prueba: datos aparte, notas y salida sin tocar los datos reales
   comprobar(!(await p.$('.lugar.bloqueado')), 'en modo prueba no debería haber asignaturas bloqueadas');
   // El adulto puede ver los 🔒 como los ve ella (Familia) y volver a abrirlo todo.
   await entrarFamilia('ajustes');
+  comprobar(!(await p.$('button:has-text("Importar copia")')) && !(await p.$('button:has-text("Exportar copia")')) && !!(await p.$('.copias-en-prueba')), 'en modo prueba no se hacen ni importan copias');
   await p.locator('label.ajuste', { hasText: 'ver los candados' }).locator('input').check();
   await p.click('[aria-label="Inicio"]');
   await p.waitForSelector('.mapa .lugar.baldosa');

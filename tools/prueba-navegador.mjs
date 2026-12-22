@@ -2606,6 +2606,19 @@ await paso('la tienda del avatar se abre y cambia de pestaña', async () => {
 await paso('Familia: reto de adultos, progreso, tiempo de juego, voz y aviso de copia', async () => {
   await entrarFamilia();
   comprobar(await p.$('.fila-progreso'), 'no hay filas de progreso');
+  // Cada asignatura, plegada: al tocar su barra (de 64 px) se ve el detalle; arriba, lo que tiene más cerca abre la suya.
+  comprobar(!(await p.isVisible('[data-falta="letras/copa"], [data-lecciones="letras"]')), 'el detalle de cada asignatura debe empezar plegado');
+  const barra = p.locator('[data-asignatura="letras"] summary');
+  comprobar((await barra.boundingBox()).height >= 64, 'la barra de cada asignatura debe medir al menos 64 px');
+  await barra.click();
+  comprobar(await p.isVisible('[data-lecciones="letras"]'), 'al tocar la asignatura debe verse su detalle');
+  await barra.click();
+  comprobar(!(await p.isVisible('[data-lecciones="letras"]')), 'al tocarla otra vez se pliega');
+  if (await p.$('.mas-cerca')) {
+    const [cerca] = (await p.getAttribute('.mas-cerca', 'data-cerca')).split('/');
+    await p.click('.mas-cerca .boton');
+    comprobar(await p.isVisible(`[data-asignatura="${cerca}"] [data-falta]`) || await p.isVisible(`[data-asignatura="${cerca}"] small`), '«Ver» debe abrir la asignatura más cercana a un trofeo');
+  }
   comprobar(await p.$('text=Tiempo de juego'), 'falta el tiempo de juego');
   comprobar(await p.$('label:has-text("Voz en español") select'), 'falta el selector de voz');
   // Nota del modo prueba: la voz natural (grabada) se puede elegir; con una voz del navegador no se usan las grabaciones.
@@ -2625,6 +2638,29 @@ await paso('Familia: reto de adultos, progreso, tiempo de juego, voz y aviso de 
   comprobar(await p.isVisible('text=Haz una copia de seguridad'), 'el aviso de copia debe verse en todas las pestañas');
   const botones = await p.$$eval('[data-pestana]', (bs) => bs.map((b) => b.getBoundingClientRect().height));
   comprobar(botones.every((h) => h >= 64), `pestañas de menos de 64 px (${botones.join(', ')})`);
+  await pestana('progreso');
+});
+
+await paso('Familia → Ajustes: dice si la tablet tiene ya la última versión publicada', async () => {
+  let publicada = { version: 'otra', pr: 99, titulo: 'Cambio de prueba', fecha: '2026-12-22T10:00:00Z' };
+  const ruta = /version\.json\?red=/;
+  await p.route(ruta, (r) => (publicada ? r.fulfill({ json: publicada }) : r.abort()));
+  await pestana('ajustes');
+  const mirar = async (estado) => {
+    await p.locator('.version-app .boton', { hasText: 'Volver a mirar' }).click();
+    await p.waitForSelector('.version-estado[data-estado]');
+    await p.waitForSelector(`.version-estado[data-estado="${estado}"] .version-frase`);
+    return p.textContent('.version-estado');
+  };
+  const nueva = await mirar('nueva');
+  comprobar(/PR #99/.test(nueva) && /Cambio de prueba/.test(nueva), `debe decir qué PR falta (${nueva})`);
+  comprobar(await p.isVisible('text=Actualizar ahora'), 'debe ofrecer actualizar');
+  publicada = await p.evaluate(async () => (await import('./core/version.js')).leerVersion());
+  comprobar(publicada?.version, 'la app publicada debe traer version.json');
+  comprobar(/última versión publicada/.test(await mirar('al-dia')), 'debe decir que está al día');
+  publicada = null;
+  comprobar(/internet/.test(await mirar('sin-conexion')), 'sin conexión debe decirlo');
+  await p.unroute(ruta);
   await pestana('progreso');
 });
 

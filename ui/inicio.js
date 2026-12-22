@@ -139,7 +139,7 @@ export async function pantallaInicio(raiz, {
         b.classList.remove('nublado');
         b.classList.add('despejando');
         sonar('estrella');
-        if (hayEfectos()) await esperar(300);
+        if (hayEfectos()) await esperar(220);
       } else if (hayEfectos()) await esperar(180);
       abrirAsignatura(a);
     }, { clase: `lugar baldosa${nube ? ' nublado' : ''}${cierre ? ' bloqueado' : ''}${dominado ? ' dominado' : ''}`, etiqueta: a.titulo });

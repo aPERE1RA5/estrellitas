@@ -742,6 +742,13 @@ licencia MIT; ver `LICENCIAS.md`, que también se muestra en Familia). Si falta 
   (`estado/borradorPintar`). Sin tiempo, puede terminar el dibujo, pero no empezar otro.
 - **«Fuera»** ya se pregunta (solo comparado con «dentro»); Q y W tienen un dibujo más; voz natural en todas las frases en español que no llevan nombres de la familia.
 
+## Entrar antes en las asignaturas, Progreso plegado y versión de la app (22 de diciembre)
+
+- Los datos de una asignatura se leen todos a la vez mientras dura el saltito del mapa (antes, uno detrás de otro y al acabar).
+- Familia → Progreso: cada asignatura plegada en su barra y, arriba, el trofeo que tiene más cerca.
+- Familia → Ajustes → 📦 Versión de la app: qué PR hay en la tablet, cuál es el último publicado y un botón para actualizar.
+- Arreglado: una versión nueva podía quedarse esperando para siempre (y la app, colgada al recargar) si la vieja recibía trabajo justo al entrar la nueva.
+
 ## Mapa y álbum más rápidos y cuánto falta para cada trofeo (22 de diciembre)
 
 - **Lo que viene se prepara en los ratos libres** (`prepararDibujos` en `ui/ilustraciones.js`, de uno en uno): en la portada, los dibujos del mapa; en el mapa, el álbum

@@ -18,7 +18,7 @@ import { avatarGuardado, saludoHecho, marcarSaludoHecho, proximoPremio } from '.
 import { dibujarAvatar, tieneImagen } from './ui/yo.js';
 import { imagenesDeOpcion } from './core/avatar.js';
 import { PAGINAS } from './core/coleccion.js';
-import { cargarImagenes, asegurarFondos, asegurarPegatinas, asegurarYo, asegurarTemaYo, cargarTodoYo, favoritos, clavesFavoritos, urlImagen } from './core/imagenes.js';
+import { cargarImagenes, asegurarFondos, asegurarPegatinas, asegurarYo, asegurarTemaYo, cargarTodoYo, favoritos, clavesFavoritos, urlImagen, urlIcono } from './core/imagenes.js';
 import { fraseCerrado } from './core/frases.js';
 import { juegosDe, cargarJuegosDe, tieneJuegos, sePuedePreguntar, INFO_JUEGOS } from './games/indice.js';
 import { pantallaInicio, pantallaElegirJuego, dibujosDelMapa } from './ui/inicio.js';
@@ -129,11 +129,12 @@ async function irInicio() {
   if (agotado()) return irDormir();
   const datos = await (inicioPreparado || datosInicio());
   inicioPreparado = null;
+  entrada = null;
   await asegurarTemaYo().catch(() => {}); // ella vestida de la temporada (si cambió el tema en Familia)
   pantallaInicio(raiz, {
     ...datos,
     abrirAsignatura,
-    precargar: prepararAsignatura,
+    precargar: prepararEntrada,
     abrirAlbum: () => irAlbum(),
     abrirTaller: () => irTaller(),
     abrirMesa: () => irMesa(),
@@ -192,7 +193,10 @@ function precargarEnReposo(delCurso) {
   enReposo = true;
   const tareas = [
     prepararAlbum,
-    ...delCurso.map((a) => () => prepararAsignatura(a)),
+    ...delCurso.map((a) => async () => {
+      await prepararAsignatura(a);
+      prepararDibujos(juegosDe(a).map((j) => urlIcono(`juego-${j.id}`) || j.icono));
+    }),
     () => cargar.avatar(), () => cargar.taller(), () => cargar.aprende(),
   ];
   const cuandoPueda = (fn) => ('requestIdleCallback' in self ? requestIdleCallback(fn, { timeout: 3000 }) : setTimeout(fn, 300));
@@ -285,19 +289,37 @@ async function irFamilia() {
   });
 }
 
+/**
+ * Todo lo que hace falta para pintar una asignatura (juegos, lecciones, niveles y fondo), leído a la vez. Se empieza al apoyar el dedo en
+ * su lugar del mapa, así que está listo cuando acaba el saltito. Solo vale para esa entrada: al volver al mapa se lee otra vez.
+ */
+let entrada = null;
+function prepararEntrada(asignatura) {
+  if (entrada?.id !== asignatura.id) {
+    const datos = Promise.all([
+      prepararAsignatura(asignatura).then(async ([, lecciones]) => {
+        const juegos = juegosDe(asignatura);
+        return { lecciones, juegos, niveles: await dificultadesDeJuegos(asignatura.id, juegos.map((j) => j.id)) }; // cada juego tiene su nivel
+      }),
+      asignatura.aprende?.lecciones?.length ? import('./core/lecciones.js').then((l) => l.leccionesVistas()) : null,
+      asegurarFondos([asignatura.id]),
+    ]).then(([d, vistas]) => ({ ...d, vistas }));
+    datos.catch(() => { entrada = null; });
+    entrada = { id: asignatura.id, datos };
+  }
+  return entrada.datos;
+}
+
 async function abrirAsignatura(asignatura) {
   if (agotado()) return irInicio();
   sonar('toque');
-  // Sus juegos y lecciones (normalmente ya preparados: ver prepararAsignatura) y su nivel, todo a la vez.
-  const [, lecciones] = await prepararAsignatura(asignatura);
-  await asegurarFondos([asignatura.id]);
+  const { lecciones, juegos, niveles, vistas } = await prepararEntrada(asignatura);
+  entrada = null;
   aplicarFondo(asignatura.id); // cada asignatura tiene su fondo (letras, números, formas…)
-  const juegos = juegosDe(asignatura);
-  const niveles = await dificultadesDeJuegos(asignatura.id, juegos.map((j) => j.id)); // cada juego tiene su nivel
   // Minilecciones «Aprende» (si la asignatura tiene): la baldosa late mientras haya alguna sin ver.
   let aprende = null;
   if (lecciones) {
-    const nuevas = lecciones.nuevasDe(await lecciones.leccionesVistas(), asignatura);
+    const nuevas = lecciones.nuevasDe(vistas, asignatura);
     aprende = {
       nuevas: nuevas.length, total: asignatura.aprende.lecciones.length, abrir: () => irAprende(asignatura),
       lecciones: asignatura.aprende.lecciones.map((l) => ({ icono: l.icono, nueva: nuevas.includes(l) })),
@@ -462,7 +484,11 @@ function registrarServiceWorker() {
   if (navigator.serviceWorker.controller) esperarVersion(registro);
   registro.then(() => navigator.serviceWorker.ready).then((reg) => {
     // Con la app ya en marcha y la tablet sin hacer nada, se guardan las ilustraciones restantes.
-    const avisar = () => reg.active?.postMessage('precalentar');
+    // Nunca al service worker viejo mientras entra uno nuevo (lo dejaría esperando): ya se lo pedirá la próxima vez que se abra.
+    const avisar = async () => {
+      await sinInstalar();
+      if (!reg.installing && !reg.waiting) reg.active?.postMessage('precalentar');
+    };
     if ('requestIdleCallback' in self) requestIdleCallback(avisar, { timeout: 8000 }); else setTimeout(avisar, 4000);
   }).catch((e) => console.warn('Service worker', e));
 }

@@ -44,8 +44,14 @@ Léela entera antes de cambiar nada. Está pensada para que cualquier sesión de
   - `tools/generar-ilustraciones.mjs` rehace todo y sustituye `LICENCIAS.md` (borra Nunito y la voz): conserva lo anterior y añade solo los dibujos nuevos.
 - **Mapa y álbum rápidos (22 dic.)**: una pantalla con muchos dibujos nuevos los prepara antes con `prepararDibujos(lista)` (`ui/ilustraciones.js`; `dibujosDelMapa`, `dibujosDelAlbum`).
   **Se para mientras se instala una versión nueva** (`await sinInstalar()` antes de adelantar cualquier carga; `pausarDibujos`): pedir archivos al service worker viejo en ese momento dejaba la nueva esperando.
+  **Nada debe mandar trabajo (`postMessage`, cargas adelantadas) al service worker viejo cuando el nuevo está instalado**: Chrome deja la nueva esperando para siempre y la app
+  se cuelga al recargar (pasaba con «precalentar» desde antes). Red de seguridad: `insistir()` en `sw.js` vuelve a pedir `skipWaiting` hasta entrar. En las pruebas, no abras con `caches.open` una caché que quizá ya no existe: la crea.
   En `ui/inicio.js`, lo que no se toca para jugar va en `adornos` (se añade tras pintarse los lugares). `album.css` se carga en reposo desde el mapa: sus reglas no pueden afectar a otras pantallas.
   **Falta para cada trofeo** en Familia: `faltaParaMedalla` y `ganadoDeTodas` (`core/dificultad.js`), con la misma cuenta que `completada`.
+- **Versión en Familia → Ajustes** (`core/version.js`, `ui/version.js`): PR en la tablet y último publicado. `version.json` = `{ version, pr, titulo, fecha }`, sacado del mensaje del commit de fusión
+  (`datosDeCommit`); con `?red=…` el service worker no responde y se lee lo publicado. Al crear un PR, su título es lo que verá la familia: claro y en español. Tras fusionar, publicar tarda ~10 min (y puede fallar).
+- **Entrar en una asignatura**: `prepararEntrada` (`app.js`) lee juegos, niveles, lecciones y fondo a la vez al apoyar el dedo; solo vale para esa entrada (se olvida al volver al mapa). Nada de `await` nuevos en fila en `abrirAsignatura`.
+- **Familia → Progreso**: cada asignatura es un `details` plegado; arriba, `masCercaDeTrofeo` (`core/dificultad.js`).
 - **Medidas de referencia**: arranque hasta el mapa = 228 KB de JS en 35 archivos (los juegos se cargan al abrir su asignatura), el contenido en un solo
   `content/todo.json` (59 KB) y la lista de grabaciones `audio/lista.txt` (28 KB); instalación = 2 MB (la voz, 25 MB, llega después);
   `styles/app.css` 57 KB (juegos.css 36 KB, album.css 2 KB, adultos.css 4 KB y mesa.css 24 KB van aparte). `npm run todo` tarda unos 9 min: 62 pruebas de lógica, ~86 pasos en navegador y la prueba de actualización.

@@ -102,7 +102,7 @@ export const esFoto = (url) => !!url && !url.endsWith('.svg');
 // (~10 ms cada una en la tablet): si se cargan antes, de una en una y sin nada que hacer, la pantalla sale ya con ellas.
 // Se guarda la imagen (no solo se pide) para que el navegador no la suelte; las más antiguas se olvidan al pasar del tope.
 const listas = new Map(); // url -> <img> cargada
-const TOPE_LISTAS = 130; // el mapa (~25) y el álbum entero (~95)
+const TOPE_LISTAS = 160; // el mapa (~25), los iconos de los juegos (~25) y el álbum entero (~95)
 const porCargar = [];
 let cargando = false;
 let enPausa = false;

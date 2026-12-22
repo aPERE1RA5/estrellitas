@@ -72,6 +72,12 @@ export function decoradosDelMapa() {
   }));
 }
 
+/** Imágenes de la familia que usa el mapa con el tema actual (los dibujos de la app van dentro de la página: no hay nada que cargar). */
+export const imagenesDelTema = () => {
+  const id = temaActual();
+  return id ? [...SITIOS_DECORADO.map((_, k) => urlTema(id, `deco-${k}`)), urlTema(id, 'visita') || urlYo(`tema-${id}`)].filter(Boolean) : [];
+};
+
 /** Personaje «de visita» del tema actual (imagen propia de la familia), junto a Estrellita en el mapa, o null. */
 export function visitaDelMapa() {
   const id = temaActual();

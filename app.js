@@ -17,16 +17,17 @@ import { planDeJuego, planRepaso } from './core/planificador.js';
 import { avatarGuardado, saludoHecho, marcarSaludoHecho, proximoPremio } from './core/tienda.js';
 import { dibujarAvatar, tieneImagen } from './ui/yo.js';
 import { imagenesDeOpcion } from './core/avatar.js';
+import { PAGINAS } from './core/coleccion.js';
 import { cargarImagenes, asegurarFondos, asegurarPegatinas, asegurarYo, asegurarTemaYo, cargarTodoYo, favoritos, clavesFavoritos, urlImagen } from './core/imagenes.js';
 import { fraseCerrado } from './core/frases.js';
 import { juegosDe, cargarJuegosDe, tieneJuegos, sePuedePreguntar, INFO_JUEGOS } from './games/indice.js';
-import { pantallaInicio, pantallaElegirJuego } from './ui/inicio.js';
+import { pantallaInicio, pantallaElegirJuego, dibujosDelMapa } from './ui/inicio.js';
 import { ejecutarSesion, pantallaFin } from './ui/sesion.js';
 import { iniciarModoPrueba } from './ui/prueba.js';
 import { comprobarGuardado } from './ui/guardado.js';
 import { destello } from './ui/efectos.js';
 import { cargarEstilos } from './ui/estilos.js';
-import { iniciarIlustraciones } from './ui/ilustraciones.js';
+import { iniciarIlustraciones, prepararDibujos, pausarDibujos } from './ui/ilustraciones.js';
 import { aplicarFondo } from './ui/fondos.js';
 import { aplicarTema, visitaDelMapa, poseDeTemporada } from './ui/temas.js';
 import { cargarTiempo, iniciarContador, agotado } from './core/tiempo.js';
@@ -60,6 +61,8 @@ async function arrancar() {
   comprobarGuardado(); // si la tablet no puede guardar, un aviso para los mayores
 }
 
+const ESPERA_SALTO = 450; // Estrellita salta un momento (se ve que ha respondido) antes de pasar al mapa
+
 // La primera pantalla pide un toque: así el navegador permite el sonido y la voz.
 async function pantallaBienvenida() {
   const mascota = crearMascota({ estado: 'saluda', tam: '100%' });
@@ -81,11 +84,20 @@ async function pantallaBienvenida() {
       decir(comun.bienvenida);
       conservarVoz = true;
       inicioPreparado = datosInicio();
-      await Promise.all([esperar(700), inicioPreparado.catch(() => {})]);
+      await Promise.all([esperar(ESPERA_SALTO), inicioPreparado.catch(() => {})]);
       irInicio();
     }, { clase: 'empezar', etiqueta: 'Empezar' }),
     yoBienvenida ? el('span.visita-bienvenida.yo-bienvenida', { 'aria-hidden': 'true', html: yoBienvenida }) : null,
     visita && !yoBienvenida ? el('span.visita-bienvenida', { 'aria-hidden': 'true', html: visita.html }) : null));
+  setTimeout(() => prepararMapa().catch(() => {}), 300); // cuando ya se ve la portada
+}
+
+/** Con la portada en pantalla: los juegos que hacen falta para saber qué lugares están cerrados y los dibujos del mapa. */
+async function prepararMapa() {
+  await sinInstalar();
+  await datosInicio(); // solo para dejarlo todo cargado: los datos se vuelven a leer al tocar
+  await asegurarTemaYo();
+  prepararDibujos(dibujosDelMapa(asignaturasDelCurso()));
 }
 
 async function irSaludo() {
@@ -132,10 +144,14 @@ async function irInicio() {
   precargarEnReposo(datos.asignaturas);
 }
 
-async function datosInicio() {
+/** En el mapa, las asignaturas de su curso. El repaso ✨ mezcla todas las ya vistas. */
+function asignaturasDelCurso() {
   const curso = cursoActual();
-  // En el mapa, las asignaturas de su curso. El repaso ✨ mezcla todas las ya vistas.
-  const delCurso = jugables.filter((a) => a.curso === curso?.id);
+  return jugables.filter((a) => a.curso === curso?.id);
+}
+
+async function datosInicio() {
+  const delCurso = asignaturasDelCurso();
   const regs = await mapa();
   // Asignaturas cerradas hasta superar el nivel 2 en todos los juegos de las que piden (`requiere`), si la familia no lo ha apagado.
   const requeridas = [...new Set(delCurso.flatMap((a) => a.requiere || []))];
@@ -175,16 +191,23 @@ function precargarEnReposo(delCurso) {
   if (enReposo) return;
   enReposo = true;
   const tareas = [
+    prepararAlbum,
     ...delCurso.map((a) => () => prepararAsignatura(a)),
-    () => cargar.album(), () => cargar.avatar(), () => cargar.taller(), () => cargar.aprende(),
+    () => cargar.avatar(), () => cargar.taller(), () => cargar.aprende(),
   ];
   const cuandoPueda = (fn) => ('requestIdleCallback' in self ? requestIdleCallback(fn, { timeout: 3000 }) : setTimeout(fn, 300));
   const siguiente = () => {
     const tarea = tareas.shift();
     if (!tarea) return;
-    cuandoPueda(() => Promise.resolve(tarea()).catch(() => {}).finally(siguiente));
+    cuandoPueda(() => sinInstalar().then(tarea).catch(() => {}).finally(siguiente));
   };
   setTimeout(siguiente, 1500); // que primero se pinte el mapa y empiece su música
+}
+
+/** El álbum es lo que más tardaba en abrirse: su código, sus estilos, las pegatinas de la familia y los dibujos de la primera página. */
+async function prepararAlbum() {
+  const [album] = await Promise.all([cargar.album(), cargarEstilos('album'), asegurarPegatinas()]);
+  prepararDibujos(album.dibujosDelAlbum(PAGINAS.slice(0, 1)));
 }
 
 async function irAlbum(pagina) {
@@ -402,13 +425,42 @@ async function jugarSesion(opciones, otraVez) {
   });
 }
 
+/**
+ * Adelantar trabajo (juegos, dibujos) son peticiones al service worker. Si llegan al viejo justo cuando la versión nueva va a entrar, el
+ * navegador la deja esperando. Por eso, antes de adelantar nada: `await sinInstalar()` (al abrir se mira si hay versión nueva y, si la hay, se
+ * espera a que entre). Si ella toca antes, todo se abre igual, solo que sin adelantar.
+ */
+let versionLista = Promise.resolve();
+async function sinInstalar() {
+  for (let v = null; v !== versionLista;) { v = versionLista; await v; }
+}
+function esperarVersion(registro) {
+  const alInstalar = (sw) => {
+    if (!sw) return;
+    pausarDibujos(true);
+    versionLista = new Promise((listo) => {
+      const mirar = () => { if (['activated', 'redundant'].includes(sw.state)) { pausarDibujos(false); listo(); } };
+      sw.addEventListener('statechange', mirar);
+      mirar();
+    });
+  };
+  const mirada = registro.then(async (reg) => {
+    reg.addEventListener('updatefound', () => alInstalar(reg.installing));
+    alInstalar(reg.installing);
+    await reg.update(); // sin conexión falla enseguida: no hay versión nueva que esperar
+  }).catch(() => {});
+  versionLista = Promise.race([mirada, new Promise((r) => setTimeout(r, 5000))]); // con mala conexión no se espera más
+}
+
 function registrarServiceWorker() {
   if (!('serviceWorker' in navigator)) return;
   // En local (localhost) no se usa, para ver los cambios al momento. Añade ?sw a la URL para probarlo.
   const local = ['localhost', '127.0.0.1'].includes(location.hostname);
   if (local && !new URLSearchParams(location.search).has('sw')) return;
   vigilarVersionNueva();
-  navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then((reg) => {
+  const registro = navigator.serviceWorker.register('sw.js');
+  if (navigator.serviceWorker.controller) esperarVersion(registro);
+  registro.then(() => navigator.serviceWorker.ready).then((reg) => {
     // Con la app ya en marcha y la tablet sin hacer nada, se guardan las ilustraciones restantes.
     const avisar = () => reg.active?.postMessage('precalentar');
     if ('requestIdleCallback' in self) requestIdleCallback(avisar, { timeout: 8000 }); else setTimeout(avisar, 4000);

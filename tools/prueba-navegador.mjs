@@ -326,6 +326,25 @@ await paso('al terminar una sesión se ve el premio al que se acerca', async () 
   await p.click('[aria-label="Inicio"]');
 });
 
+await paso('mapa y álbum: los adornos llegan tras los lugares, y en reposo quedan listos los estilos del álbum sin tocar los de la tienda', async () => {
+  await p.waitForSelector('.inicio .lugar');
+  await p.waitForSelector('.mapa .juguete', { state: 'attached' });
+  const orden = await p.$eval('.mapa', (m) => [...m.children].map((n) => (n.matches('.lugar') ? 'L' : n.matches('.decorado, .bicho') ? 'd' : 'c')).join(''));
+  comprobar(/^cd*L+$/.test(orden), `los adornos van detrás de los lugares (${orden})`);
+  await p.waitForSelector('link[data-estilos="album"]', { state: 'attached', timeout: 15000 });
+  await p.click('[aria-label="Mi avatar"]');
+  await p.waitForSelector('.pestanas .pestana.activa');
+  const [ancho, fondo, primario] = await p.$eval('.pestanas .pestana.activa', (b) => {
+    const m = document.body.appendChild(Object.assign(document.createElement('i'), { style: 'background: var(--primario)' }));
+    const r = [b.offsetWidth, getComputedStyle(b).backgroundColor, getComputedStyle(m).backgroundColor];
+    m.remove();
+    return r;
+  });
+  comprobar(ancho === 80 && fondo === primario, `las pestañas de la tienda no deben tomar los estilos del álbum (${ancho} px, ${fondo})`);
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.inicio');
+});
+
 await paso('trofeo: al ganar todos los niveles de una asignatura, celebración especial (una sola vez) y se guarda en el álbum', async () => {
   // La primera asignatura, con todos los niveles de su edad ganados salvo la última partida: la sesión siguiente da la 🏅.
   const id = await p.evaluate(async (titulo) => {
@@ -363,6 +382,14 @@ await paso('trofeo: al ganar todos los niveles de una asignatura, celebración e
   await p.waitForSelector(`[data-trofeo="${id}/medalla"]`);
   comprobar(await p.$(`.balda-trofeo[data-asignatura="${id}"] .trofeo-balda.vacia`), 'la copa que falta debe verse en silueta');
   await p.click('[aria-label="Inicio"]');
+  // Familia → Progreso: con la medalla ya ganada solo falta la copa; en otra asignatura se dice qué juegos faltan.
+  await entrarFamilia('progreso');
+  comprobar(!(await p.$(`[data-falta="${id}/medalla"]`)), 'la medalla ya ganada no debe salir como pendiente');
+  comprobar(/faltan? \d+ temas?/.test(await p.textContent(`[data-falta="${id}/copa"]`)), 'debe decir cuántos temas faltan para la copa');
+  const otra = await p.textContent('[data-falta="letras/medalla"]');
+  comprobar(/Nivel 3 ganado en 0 de \d+ juegos/.test(otra) && /Memoria \(va por el \d\)|Todos van por el nivel \d/.test(otra), `debe decir qué juegos faltan para la medalla (${otra})`);
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.inicio');
   // El resto de pasos no debe toparse con celebraciones: todos los trofeos, ya ganados.
   await p.evaluate(async (ids) => {
     const bd = await import('./core/db.js');

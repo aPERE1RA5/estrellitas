@@ -3,6 +3,7 @@
 // Lo que aún no tiene se ve como una silueta: nunca como algo perdido o bloqueado.
 import { el, boton, animar } from './dom.js';
 import { crearVisual } from './visual.js';
+import { prepararDibujos } from './ilustraciones.js';
 import { PAGINAS, coleccion, personajesGanados } from '../core/coleccion.js';
 import { TROFEOS, trofeos as leerTrofeos, trofeosDe } from '../core/trofeos.js';
 import { clavesCuadros, clavesFavoritos, clavesFamilia, nombreImagen, urlImagen, urlPremio, urlIcono, asegurarYo } from '../core/imagenes.js';
@@ -11,6 +12,9 @@ import { sonar } from '../core/sonidos.js';
 
 /** La ilustración de la familia para ese id (<img>) o, si no hay, el emoji de siempre. */
 const imagenOEmoji = (id, emoji) => (urlIcono(id) ? el('img.prem-img', { src: urlIcono(id), alt: '', draggable: 'false' }) : emoji);
+
+/** Dibujos del álbum, los de la primera página delante, para dejarlos listos en los ratos libres. */
+export const dibujosDelAlbum = (paginas = PAGINAS) => [...PAGINAS.map((p) => p.icono), ...paginas.flatMap((p) => p.pegatinas.map((x) => urlIcono(`peg-${x.id}`) || x.emoji))];
 
 /** Ver una pegatina, personaje o cuadro en grande: se cierra tocando en cualquier sitio. */
 function ampliar(contenido, nombre) {
@@ -134,5 +138,6 @@ export async function pantallaAlbum(raiz, { comun, volver, pagina: inicial, asig
     el('header.barra', boton('🏠', volver, { clase: 'redondo', etiqueta: 'Inicio' }), pestanas),
     hoja));
   pintar();
+  prepararDibujos(dibujosDelAlbum()); // las demás páginas, mientras mira esta
   decir(comun.album);
 }

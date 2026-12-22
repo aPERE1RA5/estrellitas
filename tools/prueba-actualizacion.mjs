@@ -72,8 +72,13 @@ async function escenario() {
     await p.waitForTimeout(500);
     return { llegó, antes };
   };
+  const abrirConVersion = async (v) => {
+    await writeFile(path.join(sitio, 'sw.js'), conVersion(v));
+    await p.reload();
+    return hasta((c) => `estrellitas-${v}` in c && !('estrellitas-B' in c), 30000);
+  };
   const cerrar = async () => { await nav.close(); srv.close(); await rm(sitio, { recursive: true, force: true }); };
-  return { p, cachés, publicarB, cerrar, errores, vozLlena, mp3: () => mp3, recargas: () => recargas };
+  return { p, cachés, publicarB, abrirConVersion, cerrar, errores, vozLlena, mp3: () => mp3, recargas: () => recargas };
 }
 
 // 1 y 2a: versión nueva con la app abierta; se abre Familia (cargada bajo demanda) → se recarga sola y después funciona.
@@ -106,6 +111,11 @@ async function escenario() {
   });
   await e.p.waitForTimeout(2000);
   comprobar(e.recargas() - antes === 1, `al pasar a segundo plano con versión nueva, se recarga (${e.recargas() - antes})`);
+  // 3: lo normal en la tablet: se abre la app con otra versión ya publicada. Entra mientras la portada prepara los dibujos del mapa
+  // (pedírselos al service worker viejo en ese momento lo tenía ocupado y la versión nueva se quedaba esperando).
+  comprobar(await e.abrirConVersion('C'), 'al abrir la app con una versión nueva publicada, entra enseguida');
+  await e.p.waitForFunction(() => performance.getEntriesByType('resource').some((r) => r.name.endsWith('/1f98b.svg')), null, { timeout: 20000 }).then(
+    () => comprobar(true, 'y después siguen preparándose los dibujos del mapa'), () => comprobar(false, 'y después siguen preparándose los dibujos del mapa'));
   await e.cerrar();
 }
 

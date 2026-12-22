@@ -19,8 +19,8 @@ Léela entera antes de cambiar nada. Está pensada para que cualquier sesión de
 - **Hecho tras la revisión del PR del avatar**: miniaturas de 256 px (`yo/mini/<id>`, `urlYoMini`, `asegurarMiniaturas`: la tienda decodifica 4× menos; no van a la copia de seguridad, se rehacen solas);
   el ambiente de la temporada (`#ambiente`) solo cae en el mapa (`body:not(:has(.pantalla.inicio))`); `app.css` 66 → 57 KB (globos, palabras, clasificar, unir y laberinto → `juegos.css`; página del álbum y trofeos → `album.css`,
   que carga `irAlbum`); guía para medir en la tablet real en `tools/medir/README.md` (no se puede hacer desde el entorno: lo hace la familia o un adulto con el cable).
-- **Pendiente de aprobar (pregúntalo)**: en Familia, cuánto falta para el siguiente trofeo («Letras: nivel 2 de 3»); igualar el tamaño de los iconos de texto (AEI, 123)
-  y de dibujo en baldas y botones; abrir el álbum con lo primero visible y cargar el resto después (hoy ~770 ms a CPU ×6); que la familia pruebe en la tablet la duración
+- **Pendiente de aprobar (pregúntalo)**: igualar el tamaño de los iconos de texto (AEI, 123)
+  y de dibujo en baldas y botones; que la familia pruebe en la tablet la duración
   de la celebración del trofeo con la voz real.
 - **Hecho después (rama `ccr-0b057593-cub3bf`)**: minilecciones de números y cálculo, y luego de vocales, letras, sílabas, palabras, formas, colores y
   lógica; franja «Aprende» y lecciones vistas en Familia; texto oscuro (`.baldosa.claro`) sobre los colores claros de asignatura. **Voz natural hecha**: `audio/` con las 2856 frases (Piper, `es_ES-sharvard-medium`, hablante 1; CC BY 3.0 en `LICENCIAS.md`); tras cambiar frases, regenerar las nuevas (README, Pendiente, y `docs/VOCES-PIPER.md`).
@@ -42,6 +42,10 @@ Léela entera antes de cambiar nada. Está pensada para que cualquier sesión de
   - Frase nueva fuera de los juegos: añádela a `core/frases-app.js`. **Voz**: se puede grabar aquí mismo (el modelo está en las versiones de GitHub de `k2-fsa/sherpa-onnx`,
     `tts-models/vits-piper-es_ES-sharvard-medium.tar.bz2`; `pip install piper-tts` y `tools/generar-voces.mjs`). `comprobar` avisa de frases sin grabar y de grabaciones que sobran.
   - `tools/generar-ilustraciones.mjs` rehace todo y sustituye `LICENCIAS.md` (borra Nunito y la voz): conserva lo anterior y añade solo los dibujos nuevos.
+- **Mapa y álbum rápidos (22 dic.)**: una pantalla con muchos dibujos nuevos los prepara antes con `prepararDibujos(lista)` (`ui/ilustraciones.js`; `dibujosDelMapa`, `dibujosDelAlbum`).
+  **Se para mientras se instala una versión nueva** (`await sinInstalar()` antes de adelantar cualquier carga; `pausarDibujos`): pedir archivos al service worker viejo en ese momento dejaba la nueva esperando.
+  En `ui/inicio.js`, lo que no se toca para jugar va en `adornos` (se añade tras pintarse los lugares). `album.css` se carga en reposo desde el mapa: sus reglas no pueden afectar a otras pantallas.
+  **Falta para cada trofeo** en Familia: `faltaParaMedalla` y `ganadoDeTodas` (`core/dificultad.js`), con la misma cuenta que `completada`.
 - **Medidas de referencia**: arranque hasta el mapa = 228 KB de JS en 35 archivos (los juegos se cargan al abrir su asignatura), el contenido en un solo
   `content/todo.json` (59 KB) y la lista de grabaciones `audio/lista.txt` (28 KB); instalación = 2 MB (la voz, 25 MB, llega después);
   `styles/app.css` 57 KB (juegos.css 36 KB, album.css 2 KB, adultos.css 4 KB y mesa.css 24 KB van aparte). `npm run todo` tarda unos 9 min: 62 pruebas de lógica, ~86 pasos en navegador y la prueba de actualización.

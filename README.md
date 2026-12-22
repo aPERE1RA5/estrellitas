@@ -742,6 +742,14 @@ licencia MIT; ver `LICENCIAS.md`, que también se muestra en Familia). Si falta 
   (`estado/borradorPintar`). Sin tiempo, puede terminar el dibujo, pero no empezar otro.
 - **«Fuera»** ya se pregunta (solo comparado con «dentro»); Q y W tienen un dibujo más; voz natural en todas las frases en español que no llevan nombres de la familia.
 
+## Mapa y álbum más rápidos y cuánto falta para cada trofeo (22 de diciembre)
+
+- **Lo que viene se prepara en los ratos libres** (`prepararDibujos` en `ui/ilustraciones.js`, de uno en uno): en la portada, los dibujos del mapa; en el mapa, el álbum
+  (código, estilos, pegatinas de la familia y primera página); en el álbum, las demás páginas. En el mapa salen primero los lugares y, un fotograma después, los adornos.
+  El salto de Estrellita en la portada dura 0,45 s (antes 0,7). Medido con CPU ×6 y las imágenes de la familia, hasta verse entero: portada → mapa de ~1.260 a ~730 ms;
+  mapa → álbum de ~300 a ~215 ms (con los dibujos de la app, de ~750 a ~220); cambiar de página del álbum, de ~150 a ~40 ms (de ~580 a ~125).
+- **Familia → Progreso**: en cada asignatura, qué falta para la 🏅 (juegos sin ganar en el último nivel de su edad y por cuál van) y para la 🏆 (temas por dominar).
+
 ## Pendiente
 
 - **Hundir la flota (20 dic.)**: 11.º juego de «Jugamos en familia» (`ui/mesa/flota.js`, lógica en `core/mesa.js`: `FLOTAS`, `flotaAlAzar`, `disparo`, `tiroDeLaTablet`). Mar de 4×4, 5×5 o 6×6 con barcos de 1-3 casillas; se esconden tocando un barco y un sitio (o 🎲 al azar), se busca tocando el mar («¡Agua!» / «¡Un barco!», y quien encuentra uno tira otra vez); gana quien encuentra antes todos. **Duelo** (2 jugadores, cada uno esconde los suyos; con dos personas hay pantalla de «pasa la tablet») y **Juntos contra la tablet** (el equipo esconde una flota y busca la de la tablet mientras ella busca la suya; siempre hay ganador). Barcos dibujados en SVG vistos desde arriba (giran bien); la familia puede cambiarlos (`flota-barco-1…3`, `flota-agua`, `flota-tocado`, `mesa-flota`, `mesa-op-equipo`: ORDEN K de `fotos-privadas/PROMPTS-GEMINI-DIBUJOS.md`). 12 frases nuevas `flota*` en `comun.json`: **faltan sus grabaciones** (se oyen con la voz del navegador hasta generarlas).

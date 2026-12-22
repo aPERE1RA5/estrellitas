@@ -2,6 +2,7 @@
 // un SVG de aquí o la ilustración de un emoji. Los SVG no llevan animaciones infinitas dentro (ver «Rendimiento» en CLAUDE.md).
 import { el } from '../dom.js';
 import { urlIcono, urlYo } from '../../core/imagenes.js';
+import { urlIlustracion } from '../ilustraciones.js';
 import { COLORES_JOYA } from '../../core/reino.js';
 
 const T = 'stroke="#4a3a6b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"';
@@ -66,14 +67,26 @@ const dragon = (rie) => caja('0 0 400 360', `
 
 const joya = (i) => caja('0 0 100 100', `<path d="M28 18H72L94 42L50 92L6 42Z" fill="${COLORES_JOYA[i]}" ${T}/><path d="M28 18L38 42L50 18L62 42L72 18M6 42H94M38 42L50 92L62 42" fill="none" stroke="#fff" stroke-width="3" opacity=".75" stroke-linejoin="round"/>`);
 
+const PAISAJE = `<rect width="300" height="300" fill="#cfe9ff"/><rect y="66" width="300" height="60" fill="#e6dcff"/><rect y="126" width="300" height="60" fill="#ffe3ee"/><path d="M0 214Q80 176 160 206T300 192V300H0Z" fill="#a8dfb4"/><path d="M0 254Q120 226 300 256V300H0Z" fill="#7fcb93"/>
+    <circle cx="44" cy="42" r="24" fill="#ffd75e"/><g fill="#fff"><circle cx="232" cy="44" r="17"/><circle cx="254" cy="38" r="22"/><circle cx="276" cy="48" r="15"/></g>${flor(40, 272, 18, '#ff9ec7')}${flor(262, 276, 18, '#b79cf2')}${flor(150, 284, 13, '#ffb15e')}${estrella(20, 104, 10)}${estrella(280, 104, 10)}${estrella(22, 196, 10)}${estrella(278, 190, 10)}`;
 /** La lámina de la llave (300 × 300): cada trozo se distingue girado (cielo arriba, hierba abajo, sol y nube a los lados). */
 export const laminaLlave = () => {
   const url = urlYo('reino-llave');
   if (url) return `<image href="${url}" width="300" height="300" preserveAspectRatio="xMidYMid slice"/>`;
-  return `<rect width="300" height="300" fill="#cfe9ff"/><rect y="66" width="300" height="60" fill="#e6dcff"/><rect y="126" width="300" height="60" fill="#ffe3ee"/><path d="M0 214Q80 176 160 206T300 192V300H0Z" fill="#a8dfb4"/><path d="M0 254Q120 226 300 256V300H0Z" fill="#7fcb93"/>
-    <circle cx="44" cy="42" r="24" fill="#ffd75e"/><g fill="#fff"><circle cx="232" cy="44" r="17"/><circle cx="254" cy="38" r="22"/><circle cx="276" cy="48" r="15"/></g>${flor(40, 272, 18, '#ff9ec7')}${flor(262, 276, 18, '#b79cf2')}${flor(150, 284, 13, '#ffb15e')}
+  return `${PAISAJE}
     <g transform="rotate(38 150 150)" fill="#ffc83d" stroke="#a8741a" stroke-width="7" stroke-linejoin="round"><path d="M138 128h24v132h-24zM162 204h34v20h-34zM162 236h26v20h-26z"/><circle cx="150" cy="86" r="50"/><circle cx="150" cy="86" r="24" fill="#ffe3ee"/></g>${estrella(66, 150, 14)}${estrella(238, 128, 14)}`;
 };
+
+/** Los dibujos de los puzles de la torre: la llave, el castillo, el unicornio o el dragón sobre el mismo paisaje. */
+export function lamina(id) {
+  if (id === 'llave') return laminaLlave();
+  const entera = urlYo(`reino-lamina-${id}`);
+  if (entera) return `<image href="${entera}" width="300" height="300" preserveAspectRatio="xMidYMid slice"/>`;
+  const que = { unicornio: 'unicornio-feliz', dragon: 'dragon-feliz' }[id] || id;
+  const url = urlYo(`reino-${que}`) || (!SVG[que] && urlIlustracion(EMOJI[que]));
+  const sitio = 'x="26" y="26" width="248" height="248"';
+  return PAISAJE + (url ? `<image href="${url}" ${sitio}/>` : SVG[que] ? SVG[que].replace('<svg ', `<svg ${sitio} `) : `<text x="150" y="160" font-size="200" text-anchor="middle" dominant-baseline="central">${EMOJI[que]}</text>`);
+}
 
 const SVG = {
   dragon: dragon(false), 'dragon-feliz': dragon(true),
@@ -101,6 +114,12 @@ export function cosa(id, clase = '') {
   if (SVG[id]) return el(`span.dib-reino${c}`, { html: SVG[id] });
   return el(`span.dib-reino.de-emoji${c}`, EMOJI[id] || id); // un emoji suelto (las frutas) se dibuja como en toda la app
 }
+
+/** El dragón como dirección de imagen (para ponerlo dentro de otro dibujo). */
+export const urlDragon = () => urlYo('reino-dragon') || `data:image/svg+xml,${encodeURIComponent(SVG.dragon)}`;
+
+/** El telón de «¿qué falta?» pintado por la familia, o null (el de rayas de los estilos). */
+export const telonReino = () => { const url = urlYo('reino-telon'); return url && `url("${url}") center / cover`; };
 
 /** Fondo de una pantalla del reino: el ilustrado de la familia o un paisaje de cuento de la app. */
 export function fondoReino(id, [cielo, medio, suelo]) {

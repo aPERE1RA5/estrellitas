@@ -207,8 +207,8 @@ export function tableroParchis(colores) {
     const [x, y] = CASAS_PARCHIS[lado];
     const url = urlPremio(`parchis-casa-${CASA_DE_COLOR[COLORES_JUGADOR.indexOf(color)]}`); // el medallón va con el color, no con el sitio
     nodo.append(svg('rect', { x: x - 142, y: y - 142, width: 284, height: 284, rx: 26, fill: claro(color) }),
-      svg('circle', { cx: x, cy: y, r: 128, fill: color, stroke: '#fff', 'stroke-width': 6 }), svg('circle', { cx: x, cy: y, r: 100, fill: '#fffdf7' }));
-    if (url) nodo.append(svg('image', { href: url, x: x - 100, y: y - 100, width: 200, height: 200, style: 'clip-path: circle(50%)', preserveAspectRatio: 'xMidYMid slice' }));
+      svg('circle', { cx: x, cy: y, r: 128, fill: color, stroke: '#fff', 'stroke-width': 6 }), svg('circle', { cx: x, cy: y, r: url ? 119 : 100, fill: '#fffdf7' }));
+    if (url) nodo.append(svg('image', { href: url, x: x - 119, y: y - 119, width: 238, height: 238, style: 'clip-path: circle(50%)', preserveAspectRatio: 'xMidYMid slice' }));
     else for (const [dx, dy] of [[-42, -42], [42, -42], [-42, 42], [42, 42]]) nodo.append(svg('circle', { cx: x + dx, cy: y + dy, r: 35, fill: claro(color) }));
   });
   for (let n = 1; n <= 68; n++) {

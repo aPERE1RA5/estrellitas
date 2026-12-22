@@ -248,7 +248,8 @@ const PARADAS_REINO = ['jardin', 'baile', 'picnic', 'lago', 'torre', 'dragon'];
 export const IDS_REINO = [
   'princesa-0', 'princesa-1', 'princesa-2', 'princesa-3', 'princesa-4', 'princesa-5', 'princesa-6', 'princesa-corona', 'unicornio', 'unicornio-feliz',
   'dragon', 'dragon-feliz', 'castillo', 'llave', 'corona', 'joya-1', 'joya-2', 'joya-3', 'joya-4', 'joya-5', 'varita', 'zapatos', 'arcoiris', 'espejo', 'capa',
-  'zapato', 'abanico', 'mochila', 'flor-1', 'flor-2', 'flor-3', 'flor-4', 'flor-5', ...[...PARADAS_REINO, 'castillo'].map((p) => `parada-${p}`),
+  'zapato', 'abanico', 'mochila', 'flor-1', 'flor-2', 'flor-3', 'flor-4', 'flor-5',
+  'telon', 'lamina-castillo', 'lamina-unicornio', 'lamina-dragon', ...[...PARADAS_REINO, 'castillo'].map((p) => `parada-${p}`),
 ].map((x) => `reino-${x}`);
 export const IDS_FONDOS_REINO = ['inicio', 'mapa', ...PARADAS_REINO, 'castillo'].map((x) => `fondo-reino-${x}`);
 /** Fondos de pantalla ilustrados (13): uno por asignatura, el del repaso, el del final de sesión y el del reino. */
@@ -489,6 +490,9 @@ export const DIBUJOS_EXTRA = [
   ['abrazo-familia', '👪'],
   ['sin-nada', '🚫'],
   ['bolso', '👜'],
+  ['caracol', '🐌'],
+  ['pinguino', '🐧'],
+  ['interrogacion', '❓'],
 ];
 
 /**

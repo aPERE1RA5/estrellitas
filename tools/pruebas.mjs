@@ -1424,35 +1424,62 @@ await prueba('reino: paradas, joyas, niveles y guardado', async () => {
   assert.equal(r.SITIOS.length, r.PARADAS.length + 1);
   for (const id of [...IDS_REINO, ...IDS_FONDOS_REINO]) assert.equal(poseDeArchivo(`${id}.png`), id);
   assert.equal(new Set(POSES_YO.map((x) => x.id)).size, POSES_YO.length, 'ids de imagen repetidos');
-  // Guardado: solo avanza la parada que toca; el castillo suma una aventura y empieza limpia.
+  assert.deepEqual(r.sanear({ hechas: 2, aventuras: 1 }), { hechas: 2, prueba: 0, aventuras: 1 }, 'lo guardado antes de haber pruebas sigue valiendo');
+  assert.equal(r.sanear({ hechas: 1, prueba: 9 }).prueba, r.PRUEBAS - 1);
+  assert.equal(r.sanear({ hechas: 6, prueba: 2 }).prueba, 0);
+  // Guardado: solo avanza la parada que toca y tras ganar todas sus pruebas; el castillo suma una aventura y empieza limpia.
+  const parada = async (i) => { let e; for (let k = 0; k < r.PRUEBAS; k++) e = await r.ganarPrueba(i); return e; };
   await r.empezarDeNuevo();
   const { aventuras } = await r.leerReino();
-  assert.equal((await r.ganarParada(3)).hechas, 0, 'no se puede saltar');
-  for (let i = 0; i < 3; i++) await r.ganarParada(i);
-  assert.equal((await r.ganarParada(0)).hechas, 3, 'repetir una hecha no cambia nada');
+  assert.equal((await parada(3)).hechas, 0, 'no se puede saltar');
+  assert.deepEqual(await r.ganarPrueba(0), { hechas: 0, prueba: 1, aventuras }, 'una prueba se guarda, pero no basta para seguir');
+  await r.empezarDeNuevo();
+  assert.equal((await r.leerReino()).prueba, 0);
+  for (let i = 0; i < 3; i++) await parada(i);
+  assert.equal((await parada(0)).hechas, 3, 'repetir una hecha no cambia nada');
   assert.equal((await r.terminarAventura()).aventuras, aventuras, 'sin las 6 paradas no se termina');
-  for (let i = 3; i < 6; i++) await r.ganarParada(i);
-  assert.deepEqual(await r.terminarAventura(), { hechas: 0, aventuras: aventuras + 1 });
+  for (let i = 3; i < 6; i++) await parada(i);
+  assert.deepEqual(await r.terminarAventura(), { hechas: 0, prueba: 0, aventuras: aventuras + 1 });
 });
 
-await prueba('reino: todos los retos de todos los niveles se pueden ganar', async () => {
-  const { retoDe, NIVELES_REINO } = await import('../core/reino.js');
-  for (let n = 1; n <= NIVELES_REINO; n++) for (let k = 0; k < 200; k++) {
-    const j = retoDe('jardin', n);
-    assert.ok(j.rondas.every((r) => r.every((f) => f >= 0 && f < j.flores)) && !/(\d),\1,\1/.test(j.rondas.at(-1).join()));
+await prueba('reino: todos los retos de todos los niveles se pueden ganar y cada prueba es más difícil', async () => {
+  const { retoDe, dificultadReino, NIVELES_REINO, PRUEBAS, PARADAS } = await import('../core/reino.js');
+  const { mejorLaberinto } = await import('../games/laberinto.js');
+  assert.deepEqual([[1, 0], [1, 3], [4, 0], [4, 3], [9, 9]].map(([n, k]) => dificultadReino(n, k)), [1, 4, 4, 7, 7]);
+  const tipos = new Set();
+  for (let n = 1; n <= NIVELES_REINO; n++) for (let k = 0; k < PRUEBAS; k++) for (let v = 0; v < 60; v++) {
+    for (const p of PARADAS) tipos.add(`${p.id}/${retoDe(p.id, n, k).tipo}`);
+    const j = retoDe('jardin', n, k);
+    assert.ok(j.rondas.every((r) => r.length >= 3 && r.every((f) => f >= 0 && f < j.flores)) && !/(\d),\1,\1/.test(j.rondas.at(-1).join()));
     assert.deepEqual(j.rondas[1].slice(0, j.rondas[0].length), j.rondas[0], 'la melodía crece');
-    const b = retoDe('baile', n);
-    assert.deepEqual([...b.cosas].sort(), [...b.sombras].sort());
-    assert.equal(new Set(b.cosas).size, b.cosas.length);
-    const p = retoDe('picnic', n);
-    for (const x of p.pedido) assert.ok(p.mesa.filter((f) => f === x.fruta).length >= x.cuantas, 'falta fruta en la mesa');
+    for (const o of j.ordenes) assert.ok(new Set(o).size === j.flores && o.every((x, i) => x !== i), 'todas las flores cambian de sitio');
+    const b = retoDe('baile', n, k);
+    if (b.tipo === 'sombras') {
+      assert.deepEqual([...b.cosas].sort(), [...b.sombras].sort());
+      assert.ok(new Set(b.cosas).size === b.cosas.length && b.cosas.length >= 5 && b.cosas.length <= 8 && b.giros.length === b.cosas.length);
+    } else for (const r of b.rondas) {
+      assert.deepEqual([...r.quedan, r.falta].sort(), [...r.cosas].sort());
+      assert.ok(r.opciones.length >= 3 && r.opciones.filter((x) => x === r.falta).length === 1 && !r.opciones.some((x) => r.quedan.includes(x)), 'solo una opción falta y las demás no estaban');
+    }
+    const p = retoDe('picnic', n, k);
+    for (const x of p.pedido) assert.ok(p.mesa.filter((f) => f === x.fruta).length > x.cuantas, 'tiene que sobrar fruta en la mesa: contar es el reto');
     assert.ok(p.mesa.some((f) => !p.pedido.some((x) => x.fruta === f)), 'hay que poder elegir');
-    assert.ok(p.mesa.length <= 14);
-    for (const r of retoDe('lago', n).rondas) assert.ok(r.cual >= 0 && r.cual < r.espejos && (r.tipo !== 'otro') === (r.igual === r.distinto));
-    const t = retoDe('torre', n);
-    assert.ok(t.giros.length === t.lado ** 2 && t.giros.some(Boolean) && t.giros.every((g) => g >= 0 && g < 4));
+    assert.ok(p.mesa.length <= 14 && new Set(p.pedido.map((x) => x.fruta)).size === p.pedido.length);
+    for (const r of retoDe('lago', n, k).rondas) {
+      if (r.reflejos) {
+        const cuentas = {};
+        r.reflejos.forEach((x) => { cuentas[x.e + x.como] = (cuentas[x.e + x.como] || 0) + 1; });
+        assert.deepEqual([r.reflejos.length, Object.values(cuentas).filter((c) => c === 2).length, Math.max(...Object.values(cuentas)), r.iguales.length], [r.espejos, 1, 2, 2], 'una sola pareja igual');
+      } else assert.ok(r.cual >= 0 && r.cual < r.espejos && (r.tipo !== 'otro') === (r.igual === r.distinto));
+    }
+    const t = retoDe('torre', n, k);
+    if (t.tipo === 'girar') assert.ok(t.giros.length === t.lado ** 2 && t.giros.filter(Boolean).length >= 7 && t.giros.every((g) => g >= 0 && g < 4));
+    else assert.ok(new Set(t.orden).size === t.lado ** 2 && t.orden.every((x, i) => x !== i));
+    const d = retoDe('dragon', n, k);
+    if (d.tipo === 'laberinto') { if (!v) assert.ok(mejorLaberinto(d.cols, d.filas, Math.random, 4, 0.35).solucion.length > d.cols); }
+    else assert.ok(d.manos.length >= 6 && d.manos.every(([a, c]) => a < 3 && c >= 3));
   }
-  assert.deepEqual(retoDe('picnic', 1).pedido, [{ fruta: '🍓', cuantas: 3 }]);
+  assert.equal(tipos.size, 11, 'dos tipos de reto por parada (el jardín, uno que cambia de sitio)');
 });
 
 console.log(`\n${ok} pruebas correctas.`);

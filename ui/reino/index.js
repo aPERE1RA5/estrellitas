@@ -10,7 +10,7 @@ import { sonar, sonarNota } from '../../core/sonidos.js';
 import { asegurarYo, asegurarMiniaturas, IDS_REINO, IDS_FONDOS_REINO } from '../../core/imagenes.js';
 import {
   PARADAS, OBJETOS, FRASES, SITIOS, COLORES_JOYA, fraseAbre, joyasDe, objetosDe, nivelReino, retoDe,
-  leerReino, ganarParada, terminarAventura, empezarDeNuevo,
+  PRUEBAS, leerReino, ganarPrueba, terminarAventura, empezarDeNuevo,
 } from '../../core/reino.js';
 import { cosa, princesa, fondoReino } from './dibujos.js';
 import { JUGAR } from './paradas.js';
@@ -20,7 +20,7 @@ const PAISAJE = {
   picnic: ['#bfe8ff', '#fff6d8', '#a5dc9c'], lago: ['#b6d8ff', '#e6f4ff', '#7fc4e8'], torre: ['#8f86cf', '#ffd2c2', '#a99bc9'], dragon: ['#ffd9b0', '#fff0da', '#c5b59a'], castillo: ['#a48cf0', '#ffd6ea', '#b8dfae'],
 };
 const MANTENER_MS = 1300;
-const GRANDES = /princesa|unicornio|dragon|llave|castillo/; // lo que se ve grande usa la imagen entera; el resto, su miniatura
+const GRANDES = /princesa|unicornio|dragon|llave|castillo|telon/; // lo que se ve grande usa la imagen entera; el resto, su miniatura
 
 export async function pantallaReino(raiz, { avatar, volver, agotado = () => false }) {
   await Promise.all([
@@ -68,7 +68,7 @@ export async function pantallaReino(raiz, { avatar, volver, agotado = () => fals
 
   // --- Inicio
   function inicio(saluda = true) {
-    const aMedias = estado.hechas > 0;
+    const aMedias = estado.hechas > 0 || estado.prueba > 0;
     const jugar = boton([princesa(estado.hechas), el('span.play-reino', '▶️')], () => { sonar('estrella'); mapa(); }, { clase: 'jugar-reino', etiqueta: aMedias ? 'Continuar' : 'Jugar' });
     const coronas = el('div.coronas-reino', { 'aria-label': `Aventuras terminadas: ${estado.aventuras}` },
       ...Array.from({ length: Math.min(estado.aventuras, 8) }, () => cosa('corona')), estado.aventuras > 8 ? el('b', String(estado.aventuras)) : null);
@@ -98,7 +98,7 @@ export async function pantallaReino(raiz, { avatar, volver, agotado = () => fals
     const enCastillo = hechas === PARADAS.length;
     const lugares = [...PARADAS, { id: 'castillo', nombre: 'El Castillo', color: '#d9c4ff' }].map((l, i) => {
       const como = i < hechas ? 'hecha' : i === hechas ? 'toca' : 'lejos';
-      const b = boton([cosa(`parada-${l.id}`), i < hechas ? el('span.hecha-reino', '⭐') : null], () => {
+      const b = boton([cosa(`parada-${l.id}`), i < hechas ? el('span.hecha-reino', '⭐') : null, como === 'toca' && estado.prueba ? pasosReino(estado.prueba) : null], () => {
         if (como === 'lejos') { rebotar(b); decir(FRASES.cerrado); return; }
         sonar('estrella');
         animar(b, 'salta-reino');
@@ -156,17 +156,41 @@ export async function pantallaReino(raiz, { avatar, volver, agotado = () => fals
     if (enCastillo) decir(FRASES.camino); // el dragón ya la ha llevado volando
   }
 
-  // --- Una parada
+  /** Las pruebas de una parada, como estrellitas: ganadas, la de ahora y las que faltan. */
+  const pasosReino = (ganadas) => el('div.pruebas-reino', { 'aria-label': `Prueba ${Math.min(ganadas + 1, PRUEBAS)} de ${PRUEBAS}`, 'data-ganadas': ganadas },
+    ...Array.from({ length: PRUEBAS }, (_, k) => el(`span${k < ganadas ? '.ganada' : k === ganadas ? '.ahora' : ''}`, '⭐')));
+
+  // --- Una parada: sus pruebas seguidas, cada una más difícil. Se guarda al ganar cada una: se puede dejar a medias y seguir otro día.
   async function parada(i) {
     const { id } = PARADAS[i];
-    const zona = el('main.zona-reino');
-    const p = montar(id, { atras: () => { callar(); mapa(); }, turnos: true, clase: '.en-parada' }, zona);
-    const ctx = { vivo: p.vivo, alSalir: p.alSalir, turno: p.turno, repetirAyuda: null };
-    ayuda = () => (ctx.repetirAyuda ? ctx.repetirAyuda() : decir(FRASES[id]));
-    await JUGAR[id](zona, retoDe(id, nivelReino(estado.aventuras)), ctx);
-    if (!p.vivo()) return;
     const nueva = i === estado.hechas;
-    await guardar(() => ganarParada(i));
+    let ganadas = nueva ? estado.prueba : 0;
+    const hueco = el('div.hueco-zona');
+    const p = montar(id, { atras: () => { callar(); mapa(); }, turnos: true, clase: '.en-parada' }, hueco);
+    let ctx = {};
+    ayuda = () => (ctx.repetirAyuda ? ctx.repetirAyuda() : decir(ctx.frase || FRASES[id]));
+    while (ganadas < PRUEBAS) {
+      const zona = el('main.zona-reino', { 'data-prueba': ganadas });
+      hueco.replaceChildren(pasosReino(ganadas), zona);
+      ctx = { vivo: p.vivo, alSalir: p.alSalir, turno: p.turno, repetirAyuda: null, explicar(frase) { this.frase = frase; return decir(frase); } };
+      await JUGAR[id](zona, retoDe(id, nivelReino(estado.aventuras), ganadas), ctx);
+      if (!p.vivo()) return;
+      ganadas++;
+      if (nueva) {
+        await guardar(() => ganarPrueba(i));
+        p.avisarGuardado();
+      }
+      if (ganadas === PRUEBAS) break;
+      if (agotado()) { irse(); return; } // lo ganado está guardado
+      const pasos = pasosReino(ganadas);
+      hueco.firstChild.replaceWith(pasos);
+      animar(pasos.children[ganadas - 1], 'salta-reino');
+      sonar('estrella');
+      if (hayEfectos()) confeti(pasos.children[ganadas - 1], { cantidad: 10 });
+      ctx.repetirAyuda = null;
+      await decir(FRASES[`prueba${ganadas}`]);
+      if (!p.vivo()) return;
+    }
     premio(i, nueva);
   }
 

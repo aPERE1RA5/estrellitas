@@ -794,7 +794,8 @@ Diseño en `docs/disenos/reino-estrellas-perdidas.md`; código en `core/reino.js
 
 ## Pendiente
 
-- [ ] **El Reino**: recibir las imágenes de la ORDEN P y que la familia lo pruebe en la tablet.
+- [x] **El Reino más exigente y largo** (pedido tras probarlo): 4 pruebas por parada, 12 maneras de jugar, se guarda en cada prueba.
+- [ ] **El Reino**: que la familia diga si la dificultad nueva es la justa (se ajusta en `RETOS`, `core/reino.js`).
 
 - **Hundir la flota (20 dic.)**: 11.º juego de «Jugamos en familia» (`ui/mesa/flota.js`, lógica en `core/mesa.js`: `FLOTAS`, `flotaAlAzar`, `disparo`, `tiroDeLaTablet`). Mar de 4×4, 5×5 o 6×6 con barcos de 1-3 casillas; se esconden tocando un barco y un sitio (o 🎲 al azar), se busca tocando el mar («¡Agua!» / «¡Un barco!», y quien encuentra uno tira otra vez); gana quien encuentra antes todos. **Duelo** (2 jugadores, cada uno esconde los suyos; con dos personas hay pantalla de «pasa la tablet») y **Juntos contra la tablet** (el equipo esconde una flota y busca la de la tablet mientras ella busca la suya; siempre hay ganador). Barcos dibujados en SVG vistos desde arriba (giran bien); la familia puede cambiarlos (`flota-barco-1…3`, `flota-agua`, `flota-tocado`, `mesa-flota`, `mesa-op-equipo`: ORDEN K de `fotos-privadas/PROMPTS-GEMINI-DIBUJOS.md`). 12 frases nuevas `flota*` en `comun.json`: **faltan sus grabaciones** (se oyen con la voz del navegador hasta generarlas).
 - **Dibujos extra (20 dic.)**: `DIBUJOS_EXTRA` (`core/imagenes.js`): 53 emojis que la app dibuja sin ser ejemplo de ningún ítem (cupcake, vestido, círculos de colores, botones…) ya se reconocen por el nombre del archivo al subir imágenes (ORDEN J). **Esperando a la familia**: las imágenes de Gemini de las órdenes J y K.

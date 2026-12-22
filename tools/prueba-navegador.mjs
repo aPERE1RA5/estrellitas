@@ -760,7 +760,7 @@ await paso('hundir la flota: esconder los barcos (girar, recoger, no cabe) y due
   await volverAlMenuMesa();
 });
 
-await paso('hundir la flota con dibujos de la familia: cada barco ocupa todas sus casillas (también en vertical)', async () => {
+await paso('hundir la flota con dibujos de la familia: cada barco va a lo largo de sus casillas sin deformarse (también en vertical)', async () => {
   await p.evaluate(async () => {
     const im = await import('./core/imagenes.js');
     const medidas = { 'flota-barco-1': [354, 253], 'flota-barco-2': [477, 311], 'flota-barco-3': [512, 267] };
@@ -781,11 +781,13 @@ await paso('hundir la flota con dibujos de la familia: cada barco ocupa todas su
       const img = b.querySelector('img');
       if (!img) return ['sin imagen'];
       const r = b.getBoundingClientRect(), q = img.getBoundingClientRect();
-      const largo = Math.max(r.width, r.height), corto = Math.min(r.width, r.height);
+      const largo = Math.max(r.width, r.height);
       const ql = Math.max(q.width, q.height), qc = Math.min(q.width, q.height);
-      return ql >= largo * 0.8 && qc >= corto * 0.6 && ql / qc >= Number(b.dataset.largo) * 0.6 ? [] : [`largo ${b.dataset.largo}: caja ${Math.round(r.width)}x${Math.round(r.height)}, dibujo ${Math.round(q.width)}x${Math.round(q.height)}`];
+      // La caja del dibujo es cuadrada (el barco va centrado dentro, en sus proporciones) y tan ancha como largo es el barco.
+      const centrado = Math.hypot(r.x + r.width / 2 - q.x - q.width / 2, r.y + r.height / 2 - q.y - q.height / 2) < 3;
+      return ql >= largo * 0.8 && ql <= largo * 1.02 && ql - qc < 1.5 && getComputedStyle(img).objectFit === 'contain' && centrado ? [] : [`largo ${b.dataset.largo}: caja ${Math.round(r.width)}x${Math.round(r.height)}, dibujo ${Math.round(q.width)}x${Math.round(q.height)}`];
     }));
-    comprobar(malos.length === 0, `${vp.width}x${vp.height}: el dibujo del barco no ocupa sus casillas (${malos.join('; ')})`);
+    comprobar(malos.length === 0, `${vp.width}x${vp.height}: el dibujo del barco no va bien en sus casillas (${malos.join('; ')})`);
     if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, `flota-imagenes-${vp.width}.png`) });
   }
   await p.setViewportSize({ width: 1180, height: 820 });
@@ -956,6 +958,34 @@ await paso('juegos nuevos con dibujos de la familia: el topo, la bota, el icono 
       const im = await import('./core/imagenes.js');
       for (const id of ['topo-normal', 'fruta-bota', 'mesa-topo', 'escena-jardin', 'escena-mar', 'escena-juguetes', 'escena-espacio']) await im.borrarImagen(im.claveYo(id));
     });
+  }
+});
+
+await paso('hundir la flota con los barcos de la familia: sin deformar, también en los botones, y el mar no tapa a los jugadores', async () => {
+  const ids = ['flota-barco-1', 'flota-barco-2', 'flota-barco-3'];
+  await p.evaluate(async (l) => {
+    const im = await import('./core/imagenes.js');
+    const c = Object.assign(document.createElement('canvas'), { width: 300, height: 300 });
+    c.getContext('2d').fillRect(0, 75, 300, 150);
+    const blob = await new Promise((r) => c.toBlob(r, 'image/webp'));
+    for (const id of l) await im.guardarImagen(im.claveYo(id), blob);
+  }, ids);
+  try {
+    await abrirMesa('flota', [YO, TABLET], { opciones: { modo: 'duelo', tamano: 6 } });
+    await p.click('[aria-label="Barcos al azar"]');
+    await p.waitForSelector('.barco-puesto img');
+    const m = await p.evaluate(() => {
+      const cajas = (s) => [...document.querySelectorAll(s)].map((x) => x.getBoundingClientRect());
+      const mar = document.querySelector('.mar-flota').getBoundingClientRect();
+      return { deformes: cajas('.barco-puesto img, .bandeja-barcos img, .girar-barco img').filter((c) => c.width < 20 || Math.abs(c.width - c.height) > 1.5).length,
+        puestos: cajas('.barco-puesto img').length, botones: cajas('.bandeja-barcos img').length, giro: cajas('.girar-barco img').length,
+        tapa: cajas('.marcador-jugador').some((c) => c.bottom > mar.top), cabe: mar.bottom <= innerHeight };
+    });
+    comprobar(m.deformes === 0 && m.puestos === 6 && m.botones === 6 && m.giro === 1, `barcos sin deformar: ${JSON.stringify(m)}`);
+    comprobar(!m.tapa && m.cabe, `el mar cabe entero bajo los jugadores: ${JSON.stringify(m)}`);
+    await volverAlMenuMesa();
+  } finally {
+    await p.evaluate(async (l) => { const im = await import('./core/imagenes.js'); for (const id of l) await im.borrarImagen(im.claveYo(id)); }, ids);
   }
 });
 

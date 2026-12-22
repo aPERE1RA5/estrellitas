@@ -468,6 +468,12 @@ export const DIBUJOS_EXTRA = [
   ['despertador', '⏰'],
   ['robot-de-juguete', '🤖'],
   ['astronauta', '👩‍🚀'],
+  ['cuadro', '🖼'],
+  ['superheroe', '🦸'],
+  ['camara-de-fotos', '📷'],
+  ['huellas', '🐾'],
+  ['abrazo-familia', '👪'],
+  ['sin-nada', '🚫'],
 ];
 
 /**

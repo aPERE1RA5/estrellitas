@@ -285,7 +285,7 @@ await paso('música de ambiente: mapa según la temporada, taller y familia, nun
 });
 
 // Lo que aparece al empezar cualquiera de los juegos (para comprobar que arrancan sin tener que jugarlos).
-const RAIZ_JUEGO = '.opcion, .juego-contar, .tablero, .juego-trazar, .juego-laberinto, .juego-puntos, .juego-clasificar, .juego-palabras, .juego-fabrica, .juego-globos, .juego-colorear, .juego-construir, .juego-serie, .juego-sombras, .juego-ruta, .juego-calcular, .juego-silabas, .juego-lugar, .juego-escenas, .juego-ordenar, .juego-intruso, .menu-memoria, .juego-unir, .juego-muneco, .juego-cara';
+const RAIZ_JUEGO = '.opcion, .juego-contar, .tablero, .juego-trazar, .juego-laberinto, .juego-puntos, .juego-clasificar, .juego-palabras, .juego-fabrica, .juego-globos, .juego-colorear, .juego-construir, .juego-serie, .juego-sombras, .juego-ruta, .juego-calcular, .juego-silabas, .juego-lugar, .juego-escenas, .juego-ordenar, .juego-intruso, .menu-memoria, .juego-unir, .juego-busca, .juego-muneco, .juego-cara';
 
 for (const nombre of asignaturas) {
   await paso(`«${nombre}» abre y arranca su primer juego`, async () => {
@@ -2604,7 +2604,7 @@ await paso('la tienda del avatar se abre y cambia de pestaña', async () => {
 });
 
 await paso('Familia: reto de adultos, progreso, tiempo de juego, voz y aviso de copia', async () => {
-  await entrarFamilia();
+  await entrarFamilia('progreso');
   comprobar(await p.$('.fila-progreso'), 'no hay filas de progreso');
   // Cada asignatura, plegada: al tocar su barra (de 64 px) se ve el detalle; arriba, lo que tiene más cerca abre la suya.
   comprobar(!(await p.isVisible('[data-falta="letras/copa"], [data-lecciones="letras"]')), 'el detalle de cada asignatura debe empezar plegado');

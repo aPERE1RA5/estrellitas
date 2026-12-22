@@ -38,6 +38,14 @@ function marca(resultado) {
     : el('span.marca', { html: barcoSvg(1) });
 }
 
+/** El dibujo de un barco para un botón: el de la familia, en sus proporciones, o el de la app. */
+function dibujoBarco(largo, vertical = false) {
+  const url = urlIcono(`flota-barco-${largo}`);
+  return url
+    ? el(`span.dibujo-barco.de-familia${vertical ? '.vertical' : ''}`, { style: { '--largo': largo } }, el('img', { src: url, alt: '', draggable: 'false' }))
+    : el('span.dibujo-barco', { html: barcoSvg(largo, vertical) });
+}
+
 /** El barco entero sobre sus casillas (a juego con la rejilla): su dibujo de la familia si lo hay, o el de la app. */
 function barcoPuesto(lado, barco, clase = '') {
   const vertical = barco.celdas.length > 1 && barco.celdas[1] - barco.celdas[0] === lado;
@@ -45,7 +53,7 @@ function barcoPuesto(lado, barco, clase = '') {
   const c = (barco.celdas[0] % lado) + 1;
   const largo = barco.celdas.length;
   const url = urlIcono(`flota-barco-${Math.min(largo, 3)}`);
-  const nodo = el(`div.barco-puesto${clase}${vertical ? '.vertical' : ''}`, { style: { gridRow: `${f} / span ${vertical ? largo : 1}`, gridColumn: `${c} / span ${vertical ? 1 : largo}` } },
+  const nodo = el(`div.barco-puesto.de-${largo}${clase}${vertical ? '.vertical' : ''}`, { style: { gridRow: `${f} / span ${vertical ? largo : 1}`, gridColumn: `${c} / span ${vertical ? 1 : largo}` } },
     url ? el('img', { src: url, alt: '', draggable: 'false' }) : el('span.dibujo-barco', { html: barcoSvg(largo, vertical) }));
   nodo.dataset.largo = largo;
   nodo.dataset.celdas = barco.celdas.join('-');
@@ -143,12 +151,12 @@ function esconder(zona, { lado, largos, comun, vivo }) {
       mar.ponerBarcos(barcos);
       bandeja.replaceChildren(...largos.map((largo, id) => {
         const puesto = barcos.some((b) => b.id === id);
-        const b = boton(el('span.dibujo-barco', { html: barcoSvg(largo) }), () => { elegido = id; sonar('toque'); pintar(); },
+        const b = boton(dibujoBarco(largo), () => { elegido = id; sonar('toque'); pintar(); },
           { clase: `barco-bandeja${elegido === id ? ' elegido' : ''}${puesto ? ' puesto' : ''}`, etiqueta: `Barco de ${largo} casillas` });
         b.dataset.largo = largo;
         return b;
       }));
-      girar.replaceChildren(el('span.dibujo-barco', { html: barcoSvg(2, vertical) }));
+      girar.replaceChildren(dibujoBarco(2, vertical));
       girar.dataset.vertical = vertical ? '1' : '0';
       listo.classList.toggle('apagado', barcos.length < largos.length);
       zona.dataset.puestos = barcos.length;

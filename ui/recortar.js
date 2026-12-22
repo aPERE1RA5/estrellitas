@@ -21,8 +21,8 @@ function cargarImagen(archivo) {
 }
 
 /** Reduce la foto a un tamaño manejable (una foto de 12 MP es muy lenta de mover). */
-function reducir(img) {
-  const escala = Math.min(1, TAM_TRABAJO / Math.max(img.naturalWidth, img.naturalHeight));
+function reducir(img, lado = TAM_TRABAJO) {
+  const escala = Math.min(1, lado / Math.max(img.naturalWidth, img.naturalHeight));
   const c = document.createElement('canvas');
   c.width = Math.round(img.naturalWidth * escala);
   c.height = Math.round(img.naturalHeight * escala);
@@ -284,6 +284,14 @@ export function quitarFondoBlanco(bmp, tope = 640) {
   }
   g.putImageData(img, 0, 0);
   return c;
+}
+
+/** La foto entera (sin recortar), a un tamaño razonable. Al rehacerla se pierden los datos ocultos de la cámara (lugar, fecha). */
+export async function fotoEntera(archivo, lado = 960) {
+  const { img, url } = await cargarImagen(archivo);
+  const blob = await aBlob(reducir(img, lado));
+  URL.revokeObjectURL(url);
+  return blob;
 }
 
 export function aBlob(canvas) {

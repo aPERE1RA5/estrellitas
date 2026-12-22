@@ -53,6 +53,14 @@ const EFECTOS = {
     nota(c, { frec: 900, hasta: 180, dur: 0.09, tipo: 'square', vol: 0.12 });
     nota(c, { frec: 1500, hasta: 300, dur: 0.06, tipo: 'triangle', vol: 0.12 });
   },
+  // Juegos en familia: un «bup» suave (ahí no es), campanita (¡una diferencia!), muelle (la ficha rebota) y «puaj» (un calcetín).
+  bup: (c) => nota(c, { frec: 220, hasta: 150, dur: 0.14, tipo: 'sine', vol: 0.25 }),
+  campana: (c) => [1568, 3136, 2349].forEach((f, i) => nota(c, { frec: f, dur: 0.7 - i * 0.2, tipo: 'sine', vol: 0.16 - i * 0.05 })),
+  muelle: (c) => [0, 0.14, 0.27, 0.38].forEach((t, i) => nota(c, { frec: 180 + i * 50, hasta: 620 + i * 70, inicio: t, dur: 0.13, tipo: 'triangle', vol: 0.24 - i * 0.04 })),
+  puaj: (c) => {
+    nota(c, { frec: 300, hasta: 120, dur: 0.28, tipo: 'sawtooth', vol: 0.1 });
+    nota(c, { frec: 160, hasta: 90, inicio: 0.2, dur: 0.3, tipo: 'sawtooth', vol: 0.1 });
+  },
 };
 
 export function sonar(nombre) {
@@ -67,7 +75,7 @@ export function sonar(nombre) {
 }
 
 /** Efectos que se pueden oír uno a uno en Familia → Sonido y voz (nombre en la app → su clave). */
-export const NOMBRES_EFECTOS = { toque: 'Toque', acierto: 'Acierto', casi: 'Casi', estrella: 'Estrella', fin: 'Fin de sesión', compra: 'Compra', pop: 'Pop' };
+export const NOMBRES_EFECTOS = { toque: 'Toque', acierto: 'Acierto', casi: 'Casi', estrella: 'Estrella', fin: 'Fin de sesión', compra: 'Compra', pop: 'Pop', bup: 'Bup', campana: 'Campanita', muelle: 'Muelle', puaj: '¡Puaj!' };
 
 /** Suena un efecto aunque «Efectos de sonido» esté apagado (para probarlo desde Familia). */
 export function probarEfecto(nombre) {

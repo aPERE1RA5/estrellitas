@@ -12,6 +12,7 @@
 //   dibujo/1f431      -> una foto que sustituye a ese dibujo (aquí, el gato 🐱) EN TODA LA APP
 //   letra/A, letra/7  -> otro estilo para esa letra (mayúscula) o número cuando se MUESTRA en los juegos
 //   yo/pie, yo/look-hada-pie, yo/mascota-gato, yo/comp-nube… -> «Mi personaje»: su ilustración (poses, looks, mascotas y compañeros)
+//   mision/xxxx       -> foto de una misión hecha en casa (se lee bajo demanda: álbum y Familia)
 //   dibujos/xxxx      -> lo que ella pinta en el taller de pintura («Mis cuadros»)
 import * as bd from './db.js';
 import { idAudio } from './frases.js';
@@ -27,8 +28,10 @@ export const PREFIJO_TEMA = 'tema/';
 export const PREFIJO_FAMILIA = 'familia/';
 export const PREFIJO_LETRAS = 'letra/';
 export const PREFIJO_YO = 'yo/';
+export const PREFIJO_MISION = 'mision/'; // fotos de las misiones en casa (core/misiones.js)
 export const PREFIJO_CANCION = 'cancion/'; // canciones propias de la familia para la música de ambiente (se guardan como las imágenes)
 
+const ESPERA_BAJA = 30000; // ms
 /**
  * clave -> dirección de la imagen. Guarda el blob y crea la dirección (objectURL) la primera vez que se pide: crear 250 a la vez al
  * arrancar costaba ~550 ms con el procesador ×6 y casi ninguna se usa en la pantalla de inicio.
@@ -43,7 +46,13 @@ class Direcciones {
     return this.#urls.get(k);
   }
   set(k, blob) { this.delete(k); this.#blobs.set(k, blob); return this; }
-  delete(k) { if (this.#urls.has(k)) URL.revokeObjectURL(this.#urls.get(k)); this.#urls.delete(k); return this.#blobs.delete(k); }
+  delete(k) {
+    // La dirección vieja sigue valiendo un rato: algo en pantalla puede estar empezando a cargarla justo ahora.
+    const vieja = this.#urls.get(k);
+    if (vieja) setTimeout(() => URL.revokeObjectURL(vieja), ESPERA_BAJA);
+    this.#urls.delete(k);
+    return this.#blobs.delete(k);
+  }
   keys() { return this.#blobs.keys(); }
   *values() { for (const k of this.#blobs.keys()) yield this.get(k); }
   *[Symbol.iterator]() { for (const k of this.#blobs.keys()) yield [k, this.get(k)]; }
@@ -73,8 +82,9 @@ function ponerUrl(clave, blob) {
 /** Cargar al arrancar la app. */
 export async function cargarImagenes() {
   await bd.migrarImagenesDePrueba().catch(() => {}); // modo prueba: las imágenes de la familia viven en la base real
+  // Las fotos de las misiones solo se leen al abrir el álbum o Familia (pueden ser muchas).
   // Lo de «Mi personaje» (yo/…, unos 33 KB cada imagen) se carga bajo demanda: al arrancar solo lo que lleva puesto.
-  for (const r of await bd.todosSin('imagenes', PREFIJO_YO)) if (r.blob) ponerUrl(r.clave, r.blob);
+  for (const r of await bd.todosSin('imagenes', PREFIJO_YO, PREFIJO_MISION)) if (r.blob) ponerUrl(r.clave, r.blob);
   nombres = (await bd.leer('estado', CLAVE_NOMBRES)) || {};
   if (!(await bd.leer('estado', 'subidasAjustadas'))) enReposo(() => ajustarSubidas()); // una sola vez, sin retrasar el arranque
   await asegurarYo([...imagenesDelAvatarPuesto(avatarValido(await bd.leer('estado', 'avatar'))), ...(temaActual() ? ['tema-' + temaActual()] : []), ...imagenesDeEstrellita()]);
@@ -182,7 +192,7 @@ export async function asegurarMiniaturas(ids) {
   }
 }
 /** Imágenes que se ven pequeñas (islas del mapa, pegatinas, iconos de juegos, «Adivina quién»): usan su miniatura de 256 px. */
-export const CON_MINIATURA = /^(isla|peg|juego|adivina|mesa|ficha|flota)-/;
+export const CON_MINIATURA = /^(isla|peg|juego|adivina|mesa|ficha|flota|topo|fruta)-/;
 /** La miniatura si ya está lista; si no, la imagen grande. */
 export const urlIcono = (id) => urlYoMini(id) || urlYo(id);
 async function olvidarMini(id) {
@@ -249,11 +259,11 @@ export const IDS_JUEGOS = ['elegir', 'globos', 'contar', 'memoria', 'unir', 'cla
  * Jugamos en familia con dibujos de la familia: el icono de cada juego (`mesa-<id>`), el de sus opciones (`mesa-op-<nombre>`, por el
  * emoji que llevan hoy) y las fichas de la app (`ficha-<id>`). Si no están subidas, se ven los emojis de siempre.
  */
-export const IDS_MESA = ['escaleras', 'oca', 'memoria-turnos', 'tres', 'cuatro', 'domino', 'bingo', 'adivina', 'carrera', 'puzle', 'flota'];
+export const IDS_MESA = ['escaleras', 'oca', 'memoria-turnos', 'tres', 'cuatro', 'domino', 'bingo', 'adivina', 'carrera', 'puzle', 'flota', 'topo', 'fruta', 'parchis', 'diferencias'];
 export const ICONOS_OPCION_MESA = {
   '🖼️': 'imagenes', '👪': 'familia', '📷': 'fotos', '👸': 'personajes', '🍓': 'dibujos', '🃏': 'cartas', '🎲': 'dado', '🎱': 'bola',
   '🔢': 'numeros', '🧩': 'puzle', '⚔️': 'duelo', '🤫': 'secreto', '🤖': 'tablet', '🙈': 'persona', '❓': 'pregunta', '🌀': 'laberinto',
-  '🐣': 'pequeno', '🐥': 'mediano', '🦉': 'grande', '🚀': 'cohete', '🤝': 'equipo',
+  '🐣': 'pequeno', '🐥': 'mediano', '🦉': 'grande', '🚀': 'cohete', '🤝': 'equipo', '🕳️': 'agujero', '⏳': 'tiempo', '🧺': 'cesta', '♟️': 'ficha', '🔍': 'lupa',
 };
 export const IDS_FICHAS = ['robot', 'unicornio', 'gato', 'perro', 'conejo', 'panda', 'zorro', 'rana', 'oso', 'princesa', 'hada', 'dragon', 'pollito'];
 export const IDS_ICONOS_MESA = [...IDS_MESA.map((i) => `mesa-${i}`), ...Object.values(ICONOS_OPCION_MESA).map((n) => `mesa-op-${n}`), ...IDS_FICHAS.map((i) => `ficha-${i}`)];
@@ -261,6 +271,10 @@ export const IDS_ICONOS_MESA = [...IDS_MESA.map((i) => `mesa-${i}`), ...Object.v
 export const idIconoOpcionMesa = (emoji) => (ICONOS_OPCION_MESA[emoji] ? `mesa-op-${ICONOS_OPCION_MESA[emoji]}` : null);
 /** Hundir la flota: los tres barcos (de 1, 2 y 3 casillas, de lado, proa a la derecha), el agua y el barco encontrado. */
 export const IDS_FLOTA = ['flota-barco-1', 'flota-barco-2', 'flota-barco-3', 'flota-agua', 'flota-tocado'];
+/** El topo y Atrapa la fruta: quien asoma por los agujeros y lo que cae sin ser fruta (las frutas son los dibujos de siempre). */
+export const IDS_REFLEJOS = ['topo-normal', 'topo-fiesta', 'topo-nube', 'fruta-bota', 'fruta-calcetin'];
+/** El fondo de cada escena de «Encuentra las diferencias» (400 × 340); encima van los dibujos de la app. */
+export const IDS_ESCENAS = ['jardin', 'mar', 'juguetes', 'espacio'].map((e) => `escena-${e}`);
 export const IDS_ADIVINA = Array.from({ length: 24 }, (_, k) => `adivina-p${k + 1}`);
 export const POSES_YO = [
   { id: 'pie', grupo: 'poses', icono: '🧍', nombre: 'De pie, sonriendo', uso: 'mapa, barra de los juegos, Mi avatar' },
@@ -288,6 +302,8 @@ export const POSES_YO = [
   ...Object.values(ICONOS_OPCION_MESA).map((n) => ({ id: `mesa-op-${n}`, grupo: 'mesa', icono: '🔘', nombre: `Opción · ${n}`, uso: 'botón de una opción al elegir cómo se juega en familia' })),
   ...IDS_FICHAS.map((id) => ({ id: `ficha-${id}`, grupo: 'mesa', icono: '♟️', nombre: `Ficha · ${id}`, uso: 'ficha de la app para jugar en familia (con su dibujo en el marcador y el tablero)' })),
   ...IDS_FLOTA.map((id) => ({ id, grupo: 'mesa', icono: '⚓', nombre: `Hundir la flota · ${id.slice(6)}`, uso: 'tablero de «Hundir la flota»' })),
+  ...IDS_REFLEJOS.map((id) => ({ id, grupo: 'mesa', icono: '🐹', nombre: id.replace('-', ' · '), uso: id.startsWith('topo') ? 'juego «El topo»' : 'juego «Atrapa la fruta»' })),
+  ...IDS_ESCENAS.map((id) => ({ id, grupo: 'mesa', icono: '🔍', nombre: `Diferencias · ${id.slice(7)}`, uso: 'fondo de «Las diferencias» (se guarda entero, sin recortar)' })),
   ...IDS_ADIVINA.map((id) => ({ id, grupo: 'premios', icono: '🧒', nombre: `Adivina quién · ${id.slice(8)}`, uso: 'personajes de «Adivina quién»' })),
   ...imagenesDelAvatar(),
 ];
@@ -445,6 +461,19 @@ export const DIBUJOS_EXTRA = [
   ['flechas-girar', '🔄'],
   ['comodin', '🃏'],
   ['pez-tropical', '🐠'],
+  ['margarita-suelta', '🌼'],
+  ['concha', '🐚'],
+  ['ancla', '⚓'],
+  ['pila-de-libros', '📚'],
+  ['despertador', '⏰'],
+  ['robot-de-juguete', '🤖'],
+  ['astronauta', '👩‍🚀'],
+  ['cuadro', '🖼'],
+  ['superheroe', '🦸'],
+  ['camara-de-fotos', '📷'],
+  ['huellas', '🐾'],
+  ['abrazo-familia', '👪'],
+  ['sin-nada', '🚫'],
 ];
 
 /**
@@ -517,6 +546,13 @@ export async function guardarImagen(clave, blob) {
     await olvidarMini(id); // la miniatura se rehace con la imagen nueva
     if (CON_MINIATURA.test(id)) await asegurarMiniaturas([id]).catch(() => {}); // al subirla, para no pagarla al abrir la pantalla
   }
+}
+
+/** Lee de la base las imágenes de esas claves que aún no estén en memoria (las que se cargan bajo demanda). */
+export async function asegurarImagenes(claves) {
+  const faltan = claves.filter((k) => !urls.has(k));
+  if (!faltan.length) return;
+  for (const r of await bd.leerVarios('imagenes', faltan)) if (r?.blob && !urls.has(r.clave)) ponerUrl(r.clave, r.blob);
 }
 
 /** Canciones propias (claves cancion/…), en el orden en que se subieron. */

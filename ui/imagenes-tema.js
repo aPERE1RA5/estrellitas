@@ -2,9 +2,8 @@
 // de los dibujos de la app en cada tema: los 6 decorados del mapa, lo que cae de ambiente y un personaje «de visita» junto a
 // Estrellita. Si un hueco queda vacío se ve el dibujo cartoon de la app, así que un tema nunca queda a medias.
 // Se guardan en el mismo almacén que «Mis imágenes» (clave tema/<tema>/<hueco>), recortadas y reducidas, y viajan en la copia de seguridad.
-import { el, boton } from './dom.js';
+import { el, boton, elegirArchivos } from './dom.js';
 import { recorteCentrado } from './recortar.js';
-import { elegirArchivos } from './imagenes.js';
 import { sprite } from './sprites.js';
 import { APARIENCIA } from './temas.js';
 import { urlImagen, guardarImagen, borrarImagen, claveTema } from '../core/imagenes.js';

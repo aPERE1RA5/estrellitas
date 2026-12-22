@@ -54,6 +54,9 @@ Léela entera antes de cambiar nada. Está pensada para que cualquier sesión de
 - **Familia → Progreso**: cada asignatura es un `details` plegado; arriba, `masCercaDeTrofeo` (`core/dificultad.js`).
 - **Resumen semanal** (Familia → Progreso): `core/diario.js` (`estado/diario`: por día, segundos, temas, nuevos y dominados; lo escriben `registrar` y, al cambiar de día, `core/tiempo.js`), `ui/semana.js` y
   `core/ideas.js` (ideas para casa por asignatura: una asignatura activa nueva necesita las suyas, hay prueba; nada de piezas pequeñas de comida con riesgo de atragantarse).
+- **Misiones en casa** (`core/misiones.js`, `ui/misiones.js`): `estado/misiones` (en `CLAVES_DE_FAMILIA`: base real, no se borra al reiniciar) y la foto en `mision/<id>` del almacén `imagenes`, que **no se lee al arrancar**
+  (`todosSin(…, 'yo/', 'mision/')`): antes de usar `fotoMision`, `await asegurarFotos(misiones)`. No dan estrellas (premian solo aprender en la app). `ui/ampliar.js` = ver algo en grande; `elegirArchivos` está en `ui/dom.js`.
+- **Direcciones `blob:`**: al borrar o cambiar una imagen, su dirección vale 30 s más (`Direcciones` en `core/imagenes.js`): no la des de baja en el acto. En la prueba en navegador, un error de consola con `blob:` dice en qué paso fue y quién la dio de baja.
 - **Medidas de referencia**: arranque hasta el mapa = 228 KB de JS en 35 archivos (los juegos se cargan al abrir su asignatura), el contenido en un solo
   `content/todo.json` (59 KB) y la lista de grabaciones `audio/lista.txt` (28 KB); instalación = 2 MB (la voz, 25 MB, llega después);
   `styles/app.css` 57 KB (juegos.css 36 KB, album.css 2 KB, adultos.css 4 KB y mesa.css 24 KB van aparte). `npm run todo` tarda unos 9 min: 62 pruebas de lógica, ~86 pasos en navegador y la prueba de actualización.
@@ -312,7 +315,7 @@ Fase 3 (juegos):
 - [x] Memoria para dos (y 8 juegos de mesa más): **Jugamos en familia** (`ui/mesa/`, `core/mesa.js`).
 - [ ] Cocina y salón de belleza como escenarios; secuencias y patrones; palmear sílabas; nociones espaciales arrastrando.
 
-Fase 4: [x] minilecciones «Aprende» (números y sumas/restas; faltan letras, vocales, formas…); cuentos interactivos; misiones en casa con foto; resumen semanal en Familia;
+Fase 4: [x] minilecciones «Aprende» (números y sumas/restas; faltan letras, vocales, formas…); cuentos interactivos; [x] misiones en casa con foto; [x] resumen semanal en Familia;
 ilustraciones propias en SVG para sustituir a los emojis (la familia lo prefiere).
 
 Descartado: canciones y rimas.
@@ -513,8 +516,14 @@ La familia pidió que la app tenga **animaciones dinámicas** al usarla, ganar e
 - [x] Colección de animales y objetos: aprobada.
 - [x] Mapa de aventura: aprobado, sin limitar la elección libre.
 
+- **Cuatro juegos nuevos de la mesa (22 dic., son 15)**: `topo`, `fruta` (pantalla partida, `ui/mesa/dividida.js`), `parchis` y `diferencias`. Lógica con pruebas en `core/reflejos.js`, `core/parchis.js` y `core/diferencias.js`.
+  - En pantalla partida se toca con `alTocar` (pointerdown), **nunca con `click`**: Chrome no lo manda para el segundo dedo. Quien juega contra la tablet no tiene la mitad de enfrente girada. «Juntos» no lleva reloj.
+  - Una escena nueva de diferencias: en `ui/mesa/diferencias-escenas.js` y en `IDS_ESCENAS`; las cosas no se pueden pisar, tampoco donde se mueven ni agrandadas (hay prueba). Sus fondos `escena-*` se guardan enteros (`ENTERA` en `ui/imagenes.js`).
+  - En la prueba en navegador, `azarFijo(v)` decide el azar de estos juegos. El icono de un juego: primero `mesa-<id>` de la familia, luego su `iconoSvg` y luego su emoji.
+  - Imágenes pedidas a Gemini: orden N de `fotos-privadas/PROMPTS-GEMINI-DIBUJOS.md` (25; recibidas y entregadas en `juegos-nuevos-25.zip`). Orden O (6): cuadro, superhéroe y otros iconos sueltos. **Todo lo nuevo que se dibuje lleva su orden para Gemini con el mismo estilo** (lo pide la familia).
+
 - **Hundir la flota** (`ui/mesa/flota.js`, 11.º juego de la mesa): duelo y «juntos contra la tablet» (`opciones.modo`), mar 4/5/6 (`opciones.tamano`). `juego.nivelSiempre(opciones)` hace que se pregunte el nivel de la tablet aunque no haya tablet entre los jugadores. Los barcos se dibujan vistos desde arriba para poder girarlos; los dibujos de la familia son `flota-*` (`IDS_FLOTA`). `DIBUJOS_EXTRA` (`core/imagenes.js`): emojis sueltos de la app (lógica, cálculo, botones) con nombre de archivo para sustituirlos; si la app empieza a dibujar un emoji nuevo que no es ejemplo de un ítem, añádelo ahí.
 - **Voz sin cortes**: `decir()` pone en cola la frase nueva si otra está sonando y ella no ha tocado la pantalla desde entonces; `callar()` descarta la cola. Un juego que cambia de pantalla no debería usar `callar()` salvo al salir.
 
 - **Bingo** (notas de la versión a430faef): el cartón sale ordenado (`cartonesBingo`), `lineaCompleta`/`lineasBingo` dan el premio de la línea (🏅, una vez por partida) y las casillas se reparten en el alto del cartón (`grid-auto-rows: minmax(0,1fr)`, sin `aspect-ratio`). Memoria: tras acertar una pareja ya se puede seguir sin esperar a la voz (antes la prueba de CI fallaba a veces por eso).
-- **Notas de 20 dic. (versión 48708487)**: los dibujos de barco de la familia ocupan todas las casillas del barco y se giran en vertical (`.barco-puesto` es `container-type: size`; en vertical la imagen intercambia ancho y alto con `100cqh`/`100cqw` y `rotate`; las imágenes de Gemini no son 1:1, 2:1 ni 3:1, se estiran con `object-fit: fill`). Álbum con **88 pegatinas** (36 nuevas: ids al final de cada página de `core/coleccion.js`; imágenes `peg-<id>`, orden M de `fotos-privadas/PROMPTS-GEMINI-DIBUJOS.md`). `DIBUJOS_EXTRA` +36 emojis del tablero, el taller y los botones (orden L; `lupa-zoom` y no `lupa`, que ya es 🔍).
+- **Notas de 20 dic. (versión 48708487)**: los dibujos de barco de la familia van a lo largo de sus casillas **sin deformarse** (corregido el 22 dic.: antes se estiraban): la imagen guardada es un cuadrado con el barco centrado y se pinta cuadrada, tan ancha como largo es el barco (`.barco-puesto`, `container-type: size`), y girada en vertical; los botones usan el mismo dibujo (`dibujoBarco`). El mar mide su sitio con `cqh` (`.campo-flota`). Álbum con **88 pegatinas** (36 nuevas: ids al final de cada página de `core/coleccion.js`; imágenes `peg-<id>`, orden M de `fotos-privadas/PROMPTS-GEMINI-DIBUJOS.md`). `DIBUJOS_EXTRA` +36 emojis del tablero, el taller y los botones (orden L; `lupa-zoom` y no `lupa`, que ya es 🔍).

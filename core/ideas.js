@@ -79,11 +79,16 @@ export function nombreTema(asignatura, it) {
 
 /**
  * `n` ideas: primero, para lo que conviene repasar (una por asignatura); después, para lo que más ha practicado; si falta, de las demás.
+ * `hechas`: textos de las que ya han hecho hace poco (se proponen otras del mismo tema, si quedan).
  * `vuelta` cambia cuáles salen (la semana, o «Otras ideas»). Función pura: [{ asignatura, icono, texto }].
  */
-export function ideasPara({ refuerzo = [], asignaturas: practicadas = [] }, asignaturas, vuelta = 0, n = 3) {
+export function ideasPara({ refuerzo = [], asignaturas: practicadas = [] }, asignaturas, vuelta = 0, n = 3, hechas = new Set()) {
   const porId = new Map(asignaturas.filter((a) => IDEAS[a.id]).map((a) => [a.id, a]));
-  const una = (lista) => lista[((vuelta % lista.length) + lista.length) % lista.length];
+  const una = (todas) => {
+    const sinHacer = todas.filter(([, texto]) => !hechas.has(texto));
+    const lista = sinHacer.length ? sinHacer : todas;
+    return lista[((vuelta % lista.length) + lista.length) % lista.length];
+  };
   const salen = new Map();
   const poner = (id, lista) => { if (salen.size < n && !salen.has(id) && lista.length) { const [icono, texto] = una(lista); salen.set(id, { asignatura: id, icono, texto }); } };
   for (const tema of refuerzo) {

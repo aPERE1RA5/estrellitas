@@ -7,6 +7,9 @@ import { prepararDibujos } from './ilustraciones.js';
 import { PAGINAS, coleccion, personajesGanados } from '../core/coleccion.js';
 import { TROFEOS, trofeos as leerTrofeos, trofeosDe } from '../core/trofeos.js';
 import { clavesCuadros, clavesFavoritos, clavesFamilia, nombreImagen, urlImagen, urlPremio, urlIcono, asegurarYo } from '../core/imagenes.js';
+import { leerMisiones, asegurarFotos } from '../core/misiones.js';
+import { imagenMision } from './misiones.js';
+import { ampliar } from './ampliar.js';
 import { decir } from '../core/audio.js';
 import { sonar } from '../core/sonidos.js';
 
@@ -16,17 +19,6 @@ const imagenOEmoji = (id, emoji) => (urlIcono(id) ? el('img.prem-img', { src: ur
 /** Dibujos del álbum, los de la primera página delante, para dejarlos listos en los ratos libres. */
 export const dibujosDelAlbum = (paginas = PAGINAS) => [...PAGINAS.map((p) => p.icono), ...paginas.flatMap((p) => p.pegatinas.map((x) => urlIcono(`peg-${x.id}`) || x.emoji))];
 
-/** Ver una pegatina, personaje o cuadro en grande: se cierra tocando en cualquier sitio. */
-function ampliar(contenido, nombre) {
-  const cierre = () => capa.remove();
-  const capa = el('div.ampliado-album', { role: 'dialog', 'aria-label': nombre || 'Imagen ampliada' },
-    el('div.ampliado-marco', contenido),
-    boton('✖️', cierre, { clase: 'redondo grande', etiqueta: 'Cerrar' }));
-  capa.addEventListener('click', cierre);
-  document.body.append(capa);
-  animar(capa.firstChild, 'salta');
-}
-
 export async function pantallaAlbum(raiz, { comun, volver, pagina: inicial, asignaturas = [] }) {
   const estadoColeccion = await coleccion();
   const misTrofeos = await leerTrofeos();
@@ -35,10 +27,13 @@ export async function pantallaAlbum(raiz, { comun, volver, pagina: inicial, asig
   const ganados = new Set(personajesGanados(estadoColeccion, favs));
   const cuadros = clavesCuadros();
   const familia = clavesFamilia();
+  const misiones = (await leerMisiones()).reverse(); // la última, la primera
+  await asegurarFotos(misiones);
   const paginas = [...PAGINAS];
   if (favs.length) paginas.push({ id: 'personajes', icono: '🦸', titulo: 'Mis personajes' });
   if (familia.length) paginas.push({ id: 'familia', icono: '👪', titulo: 'Mi familia' });
   if (cuadros.length) paginas.push({ id: 'cuadros', icono: '🖼️', titulo: 'Mis cuadros' });
+  if (misiones.length) paginas.push({ id: 'misiones', icono: '📷', titulo: 'Mis misiones' });
   // Trofeos: la página aparece con el primero (medalla o copa de una asignatura).
   if (Object.keys(misTrofeos).length) paginas.push({ id: 'trofeos', icono: '🏆', titulo: 'Mis trofeos' });
   let actual = paginas.find((p) => p.id === inicial) || paginas[0];
@@ -48,7 +43,7 @@ export async function pantallaAlbum(raiz, { comun, volver, pagina: inicial, asig
 
   function pintar() {
     pestanas.replaceChildren(...paginas.map((p) => {
-      const conseguidas = p.id === 'personajes' ? ganados.size : p.id === 'familia' ? familia.length : p.pegatinas ? p.pegatinas.filter((x) => tengo.has(x.id)).length : p.id === 'trofeos' ? Object.keys(misTrofeos).length : cuadros.length;
+      const conseguidas = p.id === 'personajes' ? ganados.size : p.id === 'familia' ? familia.length : p.id === 'misiones' ? misiones.length : p.pegatinas ? p.pegatinas.filter((x) => tengo.has(x.id)).length : p.id === 'trofeos' ? Object.keys(misTrofeos).length : cuadros.length;
       const b = boton([p.icono, el('small', {}, p.pegatinas ? `${conseguidas}/${p.pegatinas.length}` : p.id === 'personajes' ? `${conseguidas}/${favs.length}` : String(conseguidas))], () => {
         sonar('toque');
         actual = p;
@@ -101,6 +96,16 @@ export async function pantallaAlbum(raiz, { comun, volver, pagina: inicial, asig
             if (ganado) b.dataset.trofeo = `${a.id}/${tipo}`;
             return b;
           })))));
+      return;
+    }
+    if (actual.id === 'misiones') {
+      // Lo que ha hecho en casa, sin pantalla (lo marcan los mayores en Familia → Progreso).
+      hoja.replaceChildren(el('div.rejilla-album.cuadros',
+        ...misiones.map((m, i) => {
+          const b = el('button.mision-album.rebota', { type: 'button', style: { '--i': Math.min(i, 12) }, 'aria-label': m.texto, 'data-mision': m.id }, imagenMision(m));
+          b.addEventListener('click', () => { sonar('estrella'); ampliar(el('div.mision-grande', {}, imagenMision(m)), m.texto); decir(comun.misionAlbum); });
+          return b;
+        })));
       return;
     }
     if (actual.id === 'cuadros') {

@@ -13,7 +13,7 @@ const grupos = (l) => l.reduce((r, x) => [...r, ...r.map((g) => [...g, x])], [[]
 export function frasesApp(asignaturas, comun, { juegosMesa = [], fichas = [], colores = [] } = {}) {
   const f = [];
   const anadir = (origen, ...textos) => textos.filter(Boolean).forEach((texto) => f.push({ texto, origen }));
-  anadir('Álbum', ...PAGINAS.flatMap((p) => [p.titulo, ...p.pegatinas.map((x) => x.nombre)]));
+  anadir('Álbum', 'Mis personajes', 'Mi familia', 'Mis cuadros', 'Mis misiones', 'Mis trofeos', ...PAGINAS.flatMap((p) => [p.titulo, ...p.pegatinas.map((x) => x.nombre)]));
   const activas = asignaturas.filter((a) => a.estado === 'activa');
   anadir('Trofeos', ...activas.flatMap((a) => [...Object.values(TROFEOS).map((t) => `${t.nombre} de ${a.titulo}`),
     ...['trofeoMedalla', 'trofeoCopa'].filter((k) => comun[k]).map((k) => rellenar(comun[k], { asignatura: a.titulo }))]));

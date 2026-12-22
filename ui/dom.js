@@ -106,3 +106,17 @@ export function esClaro(hex) {
   const [r, g, b] = [n >> 16 & 255, n >> 8 & 255, n & 255].map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
   return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.3;
 }
+
+/** Abre el selector de fotos de la tablet (galería o cámara). */
+export function elegirArchivos({ varios = false } = {}) {
+  return new Promise((resolver) => {
+    const entrada = el('input', { type: 'file', accept: 'image/*', multiple: varios, hidden: true });
+    entrada.addEventListener('change', () => {
+      resolver([...entrada.files]);
+      entrada.remove();
+    });
+    // Si se cierra sin elegir, algunos navegadores no avisan: no pasa nada, la promesa queda sin usar.
+    document.body.append(entrada);
+    entrada.click();
+  });
+}

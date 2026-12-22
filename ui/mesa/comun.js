@@ -68,9 +68,9 @@ export function fraseTurno(j, comun) {
   return nombre ? contraer(rellenar(comun.mesaTurno, { nombre })) : comun.mesaSiguiente;
 }
 
-/** Icono de un juego (emoji o dibujo propio en SVG). */
-export const iconoJuego = (j) => (j.iconoSvg ? el('span.icono-mesa.icono-svg', { html: j.iconoSvg })
-  : urlIcono(`mesa-${j.id}`) ? el('span.icono-mesa.icono-imagen', el('img', { src: urlIcono(`mesa-${j.id}`), alt: '', draggable: 'false' })) : el('span.icono-mesa', j.icono));
+/** Icono de un juego: la imagen de la familia, el dibujo propio en SVG o su emoji. */
+export const iconoJuego = (j) => (urlIcono(`mesa-${j.id}`) ? el('span.icono-mesa.icono-imagen', el('img', { src: urlIcono(`mesa-${j.id}`), alt: '', draggable: 'false' }))
+  : j.iconoSvg ? el('span.icono-mesa.icono-svg', { html: j.iconoSvg }) : el('span.icono-mesa', j.icono));
 /** Icono de una opción: el dibujo de la familia si lo hay y, si no, su emoji o texto de siempre. */
 const iconoOpcion = (icono) => {
   const id = idIconoOpcionMesa(icono);

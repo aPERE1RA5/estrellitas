@@ -49,11 +49,35 @@ const contexto = await navegador.newContext({
   viewport: process.env.VISTA ? { width: +process.env.VISTA.split('x')[0], height: +process.env.VISTA.split('x')[1] } : { width: 1180, height: 820 }, hasTouch: true, reducedMotion: 'reduce', acceptDownloads: true,
 });
 await contexto.addInitScript(() => { try { localStorage.setItem('estrellitas-rapido', '1'); } catch { /* sin almacenamiento */ } });
+// Quién dio de baja cada imagen (`blob:`) y cuándo: si algo la pide después, el aviso de la consola por sí solo no dice de dónde sale.
+await contexto.addInitScript(() => {
+  const bajas = (window.__bajas = new Map());
+  const baja = URL.revokeObjectURL.bind(URL);
+  URL.revokeObjectURL = (u) => { bajas.set(u, { t: performance.now(), pila: new Error().stack.split('\n').slice(2, 6).map((l) => l.trim().replace(/https?:\/\/[^/]+/g, '')).join(' < ') }); baja(u); };
+});
 const p = await contexto.newPage();
 const errores = [];
+let pasoActual = '';
 p.on('pageerror', (e) => errores.push(`Error en la página: ${e.message}`));
-p.on('console', (m) => m.type() === 'error' && errores.push(`Consola: ${m.text()} (${m.location().url || 'sin dirección'})`));
+p.on('console', async (m) => {
+  if (m.type() !== 'error') return;
+  const url = m.location().url;
+  const k = errores.push(`Consola: ${m.text()} (${url || 'sin dirección'}) en «${pasoActual}»`) - 1;
+  if (!url?.startsWith('blob:')) return;
+  const quien = await p.evaluate((u) => {
+    const b = window.__bajas?.get(u);
+    const donde = [...document.querySelectorAll('*')].filter((e) => e.src === u || e.getAttribute('href') === u || e.getAttribute('style')?.includes(u)).map((e) => e.outerHTML.slice(0, 160));
+    return { baja: b ? `hace ${Math.round(performance.now() - b.t)} ms: ${b.pila}` : 'no en esta página', donde };
+  }, url).catch(() => null);
+  errores[k] += ` ${JSON.stringify(quien)}`;
+});
 p.on('dialog', (d) => d.accept());
+// Lo último que ha pasado (páginas abiertas y avisos): sale con cada fallo, para entender los que solo ocurren a veces.
+const rastro = [];
+const anotarRastro = (texto) => { rastro.push(`${new Date().toISOString().slice(17, 23)} ${texto}`); if (rastro.length > 8) rastro.shift(); };
+p.on('framenavigated', (f) => anotarRastro(`abre ${f.url().slice(-20)}`));
+p.on('console', (m) => ['warning', 'error'].includes(m.type()) && anotarRastro(`${m.type()}: ${m.text().slice(0, 140)}`));
+p.on('requestfailed', (q) => anotarRastro(`petición fallida: ${q.url().slice(-50)} ${q.failure()?.errorText}`));
 
 p.setDefaultTimeout(10000);
 let fallos = 0;
@@ -63,6 +87,7 @@ async function paso(nombre, fn) {
   // SOLO=<texto>: para desarrollar, ejecuta solo los pasos que lo contienen (más los 3 primeros, que dejan la app lista).
   if (process.env.SOLO && ++pasos > 3 && !new RegExp(process.env.SOLO, 'i').test(nombre)) return;
   const inicio = Date.now();
+  pasoActual = nombre;
   try {
     await fn();
     tiempos.push([Date.now() - inicio, nombre]);
@@ -72,6 +97,13 @@ async function paso(nombre, fn) {
     const esperando = e.message.split('\n').find((l) => l.includes('waiting for'));
     console.log('✖', nombre, '\n   ', e.message.split('\n')[0], esperando ? `\n    ${esperando.trim()}` : '');
     await p.screenshot({ path: path.join(RAIZ, `fallo-${fallos}.png`) }).catch(() => {});
+    // Con un tope: si la app está colgada, esto no debe colgar también la prueba.
+    const seVe = await Promise.race([new Promise((ok) => setTimeout(() => ok('la página no responde'), 5000)), p.evaluate(async () => ({
+      pantalla: [...document.querySelectorAll('.pantalla')].map((x) => x.className).join(' | ') || document.body.innerText.slice(0, 80),
+      visible: document.visibilityState, versionNueva: document.documentElement.dataset.versionNueva || 'no',
+      tiempo: await (await import('./core/db.js')).leer('estado', 'tiempo'), limite: (await import('./core/ajustes.js')).ajustes().minutosDiarios,
+    })).catch((x) => x.message.split('\n')[0])]);
+    console.log('    se veía:', JSON.stringify(seVe), '\n    antes:', rastro.join('\n           '));
     // Volver al inicio para que el siguiente paso empiece limpio.
     await p.goto(`${URL_APP}?sw`).catch(() => {});
     await p.click('.empezar').catch(() => {});
@@ -234,7 +266,8 @@ await paso('música de ambiente: mapa según la temporada, taller y familia, nun
   await suena('');
   // Nota del modo prueba: cada efecto se puede oír uno a uno (aunque los efectos estén apagados).
   const efectos = await p.$$('[aria-label^="Escuchar el efecto"]');
-  comprobar(efectos.length === 7, `faltan botones de efectos: ${efectos.length}`);
+  const cuantosEfectos = await p.evaluate(async () => Object.keys((await import('./core/sonidos.js')).NOMBRES_EFECTOS).length);
+  comprobar(efectos.length === cuantosEfectos && cuantosEfectos >= 11, `faltan botones de efectos: ${efectos.length} de ${cuantosEfectos}`);
   const sonaron = await p.evaluate(async () => {
     const { contexto } = await import('./core/sonidos.js');
     const c = contexto();
@@ -513,10 +546,10 @@ async function volverAlMenuMesa() {
   await p.waitForSelector('.mesa-menu');
 }
 
-await paso('jugamos en familia: lugar en el mapa, 11 juegos, elegir jugadores (persona o tablet) y fichas', async () => {
+await paso('jugamos en familia: lugar en el mapa, 15 juegos, elegir jugadores (persona o tablet) y fichas', async () => {
   await p.click('[aria-label="Jugamos en familia"]');
   await p.waitForSelector('.mesa-menu');
-  comprobar((await p.$$('.mesa-menu .baldosa')).length === 11, 'deberían salir 11 juegos');
+  comprobar((await p.$$('.mesa-menu .baldosa')).length === 15, 'deberían salir 15 juegos');
   await abrirMesa('tres', [YO, PERSONA]);
   await p.click('[aria-label="Volver"]');
   await p.waitForSelector('.mesa-elegir');
@@ -543,7 +576,7 @@ await paso('jugamos en familia: lugar en el mapa, 11 juegos, elegir jugadores (p
   await volverAlMenuMesa();
 });
 
-await paso('jugamos en familia: ▶️ se ve sin desplazar en los 11 juegos (1333×776 y 1024×640) y las reglas están plegadas', async () => {
+await paso('jugamos en familia: ▶️ se ve sin desplazar en los 15 juegos (1333×776 y 1024×640) y las reglas están plegadas', async () => {
   const antes = p.viewportSize();
   await p.evaluate(async () => (await import('./core/db.js')).escribir('estado', { jugadores: [], nivel: 'facil', opciones: {} }, 'mesa'));
   if (!(await p.$('.mesa-menu'))) await p.click('[aria-label="Jugamos en familia"]');
@@ -727,7 +760,7 @@ await paso('hundir la flota: esconder los barcos (girar, recoger, no cabe) y due
   await volverAlMenuMesa();
 });
 
-await paso('hundir la flota con dibujos de la familia: cada barco ocupa todas sus casillas (también en vertical)', async () => {
+await paso('hundir la flota con dibujos de la familia: cada barco va a lo largo de sus casillas sin deformarse (también en vertical)', async () => {
   await p.evaluate(async () => {
     const im = await import('./core/imagenes.js');
     const medidas = { 'flota-barco-1': [354, 253], 'flota-barco-2': [477, 311], 'flota-barco-3': [512, 267] };
@@ -748,11 +781,13 @@ await paso('hundir la flota con dibujos de la familia: cada barco ocupa todas su
       const img = b.querySelector('img');
       if (!img) return ['sin imagen'];
       const r = b.getBoundingClientRect(), q = img.getBoundingClientRect();
-      const largo = Math.max(r.width, r.height), corto = Math.min(r.width, r.height);
+      const largo = Math.max(r.width, r.height);
       const ql = Math.max(q.width, q.height), qc = Math.min(q.width, q.height);
-      return ql >= largo * 0.8 && qc >= corto * 0.6 && ql / qc >= Number(b.dataset.largo) * 0.6 ? [] : [`largo ${b.dataset.largo}: caja ${Math.round(r.width)}x${Math.round(r.height)}, dibujo ${Math.round(q.width)}x${Math.round(q.height)}`];
+      // La caja del dibujo es cuadrada (el barco va centrado dentro, en sus proporciones) y tan ancha como largo es el barco.
+      const centrado = Math.hypot(r.x + r.width / 2 - q.x - q.width / 2, r.y + r.height / 2 - q.y - q.height / 2) < 3;
+      return ql >= largo * 0.8 && ql <= largo * 1.02 && ql - qc < 1.5 && getComputedStyle(img).objectFit === 'contain' && centrado ? [] : [`largo ${b.dataset.largo}: caja ${Math.round(r.width)}x${Math.round(r.height)}, dibujo ${Math.round(q.width)}x${Math.round(q.height)}`];
     }));
-    comprobar(malos.length === 0, `${vp.width}x${vp.height}: el dibujo del barco no ocupa sus casillas (${malos.join('; ')})`);
+    comprobar(malos.length === 0, `${vp.width}x${vp.height}: el dibujo del barco no va bien en sus casillas (${malos.join('; ')})`);
     if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, `flota-imagenes-${vp.width}.png`) });
   }
   await p.setViewportSize({ width: 1180, height: 820 });
@@ -777,6 +812,181 @@ await paso('hundir la flota: juntos contra la tablet (mar propio a un lado, la t
   if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, 'flota-equipo.png') });
   await jugarFlota('flota-juego-equipo.png');
   await volverAlMenuMesa();
+});
+
+// En los juegos de pantalla partida, el azar lo decide la prueba (`azarFijo(null)` = el de verdad).
+const azarFijo = (v) => p.evaluate((x) => {
+  window.azarDeVerdad ||= Math.random;
+  window.azarPrueba = x;
+  Math.random = () => window.azarPrueba ?? window.azarDeVerdad();
+}, v);
+
+await paso('el topo: mitades enfrentadas, la nube solo duerme un segundo, se toca a la vez en las dos, y juntos se llena la barra', async () => {
+  await azarFijo(0.05); // nubes en el primer agujero
+  await abrirMesa('topo', [YO, PERSONA], { opciones: { modo: 'juntos', ventaja: 'si', agujeros: 6 } });
+  comprobar((await p.$$('.mitad')).length === 2 && !!(await p.$('.mitad.girada[data-jugador="1"]')) && !(await p.$('.mitad.girada[data-jugador="0"]')), 'la mitad de enfrente está girada y la suya no');
+  const pequenos = await p.$$eval('.agujero', (l) => l.filter((a) => { const c = a.getBoundingClientRect(); return c.width < 64 || c.height < 64; }).length);
+  comprobar(pequenos === 0, `${pequenos} agujeros miden menos de 64 px`);
+  await p.click('.mitad[data-jugador="0"] .agujero[data-tipo="nube"]');
+  await p.waitForSelector('.mitad[data-jugador="0"].dormida');
+  comprobar((await p.textContent('.mitad[data-jugador="0"] .puntos-mitad')) === '0', 'la nube no da ni quita puntos');
+  await p.waitForSelector('.mitad[data-jugador="0"]:not(.dormida)');
+  await azarFijo(0.2); // topos con gorro de fiesta: valen 2
+  await p.waitForFunction(() => [0, 1].every((i) => document.querySelector(`.mitad[data-jugador="${i}"] [data-tipo="fiesta"]`)));
+  // Dos dedos a la vez, uno en cada mitad (el segundo no es el «principal»: Chrome no le manda click).
+  await p.evaluate(() => [0, 1].forEach((i) => document.querySelector(`.mitad[data-jugador="${i}"] [data-tipo="fiesta"]`)
+    .dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 10 + i, pointerType: 'touch', isPrimary: i === 0 }))));
+  comprobar((await p.$$eval('.puntos-mitad', (l) => l.map((x) => x.textContent))).join() === '2,2', 'cada uno suma 2 a la vez');
+  await azarFijo(null);
+  if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, 'topo.png') });
+  for (let k = 0; k < 200 && !(await p.$('.mesa-fin')); k++) {
+    await p.click('.agujero.fuera:not([data-tipo="nube"])', { timeout: 1500 }).catch(() => {});
+  }
+  await p.waitForSelector('.mesa-fin');
+  comprobar((await p.$$('.podio-jugador.ganador')).length === 2, 'juntos: ganan los dos');
+  await volverAlMenuMesa();
+  // Duelo contra la tablet: nadie toca, el reloj del centro se acaba y gana la tablet.
+  await abrirMesa('topo', [YO, TABLET], { nivel: 'lista', opciones: { modo: 'duelo', tiempo: 45 } });
+  comprobar(!(await p.$('.mitad.girada')), 'si enfrente juega la tablet, su mitad no se gira');
+  await p.waitForSelector('.mesa-fin', { timeout: 60000 });
+  comprobar(!!(await p.$('.podio-jugador:nth-child(2).ganador')) && (await p.$$('.podio-jugador.ganador')).length === 1, 'gana quien más puntos tiene');
+  await volverAlMenuMesa();
+});
+
+await paso('atrapa la fruta: el calcetín no quita nada, el arcoíris vale 2 y gana quien llena la cesta', async () => {
+  await azarFijo(0.1); // calcetines
+  await abrirMesa('fruta', [YO, PERSONA], { opciones: { modo: 'duelo', meta: 10 } });
+  const llenos = () => p.$$eval('.mitad', (l) => l.map((m) => m.querySelectorAll('.hueco-cesta.lleno').length));
+  await p.click('.mitad[data-jugador="0"] .fruta[data-tipo="calcetin"]');
+  comprobar((await llenos()).join() === '0,0' && !!(await p.$('.cesta-fruta.ladea-mitad')), 'el calcetín solo sacude la cesta');
+  await azarFijo(0.2);
+  await p.click('.mitad[data-jugador="0"] .fruta[data-tipo="arcoiris"]');
+  comprobar((await llenos()).includes(2), 'el arcoíris llena dos huecos');
+  await azarFijo(null);
+  if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, 'fruta.png') });
+  for (let k = 0; k < 120 && !(await p.$('.mesa-fin')); k++) {
+    await p.click('.mitad[data-jugador="0"] .fruta:is([data-tipo="fruta"], [data-tipo="arcoiris"])', { timeout: 1500 }).catch(() => {});
+  }
+  await p.waitForSelector('.mesa-fin');
+  comprobar((await p.$$('.podio-jugador.ganador')).length === 1, 'gana quien llena antes su cesta');
+  await volverAlMenuMesa();
+});
+
+await paso('mini parchís: se sale con cualquier número, la ficha que puede mover bota y se toca, y la partida acaba', async () => {
+  await abrirMesa('parchis', [YO, TABLET], { opciones: { fichas: 1 } });
+  comprobar((await p.$$('.casilla-parchis')).length === 24, 'el anillo tiene 24 casillas');
+  const pequenas = await p.$$eval('.ficha-parchis', (l) => l.filter((f) => f.getBoundingClientRect().width < 63.5).length);
+  comprobar(pequenas === 0, 'las fichas miden al menos 64 px');
+  let tiradas = 0;
+  for (let k = 0; k < 600 && !(await p.$('.mesa-fin')); k++) {
+    if (await p.$('.dado.esperando')) { await p.click('.dado.esperando', { timeout: 1000 }).catch(() => {}); continue; }
+    const puede = await p.$('.ficha-parchis.puede');
+    if (puede) {
+      const [antes, dado] = [Number(await puede.getAttribute('data-progreso')), Number(await p.getAttribute('.dado', 'data-valor'))];
+      await p.click('.ficha-parchis.puede');
+      await p.waitForFunction(([a, d]) => document.querySelector('.mesa-fin') || Number(document.querySelector('.ficha-parchis[data-jugador="0"]')?.dataset.progreso) >= Math.min(25, a + d), [antes, dado]);
+      tiradas++;
+      if (tiradas === 2 && process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, 'parchis.png') });
+      continue;
+    }
+    await p.waitForTimeout(100);
+  }
+  await p.waitForSelector('.mesa-fin');
+  comprobar(tiradas >= 3 && (await p.$$('.podio-jugador.ganador')).length === 1, `alguien mete su ficha y gana (${tiradas} tiradas)`);
+  await volverAlMenuMesa();
+});
+
+await paso('las diferencias: un toque en otro sitio no pasa nada, la bombilla señala, se rodea en las dos láminas y tras tres ganan todos', async () => {
+  await abrirMesa('diferencias', [YO, PERSONA], { opciones: { cuantas: 3 } });
+  const escenas = new Set();
+  const tocarEn = async (lamina, [x, y]) => {
+    const c = await (await p.$$('.lamina-diferencias'))[lamina].boundingBox();
+    // La lámina puede tener aire alrededor (se ajusta sin deformarse).
+    const esc = Math.min(c.width / 400, c.height / 340);
+    await p.mouse.click(c.x + (c.width - 400 * esc) / 2 + x * esc, c.y + (c.height - 340 * esc) / 2 + y * esc);
+  };
+  for (let n = 0; n < 3; n++) {
+    await p.waitForFunction((v) => { const z = document.querySelector('.juego-diferencias'); return z?.dataset.escena && !v.includes(z.dataset.escena); }, [...escenas]);
+    escenas.add(await p.getAttribute('.juego-diferencias', 'data-escena'));
+    const dif = JSON.parse(await p.getAttribute('.juego-diferencias', 'data-diferencias'));
+    comprobar(dif.length === 3 && (await p.$$('.estrella-diferencia')).length === 3, 'tres diferencias, tres estrellas');
+    if (n === 0) {
+      const lejos = [];
+      for (let x = 20; x < 400; x += 20) for (let y = 20; y < 340; y += 20) if (dif.every((d) => d.puntos.every(([a, b]) => Math.hypot(a - x, b - y) > d.radio + 15))) lejos.push([x, y]);
+      await tocarEn(0, lejos[0]);
+      comprobar(!(await p.$('.estrella-diferencia.lograda')) && !(await p.$('.aro-diferencia')), 'tocar donde no es no cambia nada');
+      await p.click('[aria-label="Pista"]');
+      comprobar((await p.$$('.pista-diferencia')).length === 2, 'la pista se ve en las dos láminas');
+    }
+    for (const [k, d] of dif.entries()) {
+      await tocarEn(k % 2, d.puntos[k % 2]);
+      comprobar((await p.$$('.aro-diferencia')).length === 2 * (k + 1), `la diferencia ${d.id} (${d.tipo}) se rodea en las dos`);
+    }
+    if (n === 0 && process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, 'diferencias.png') });
+  }
+  await p.waitForSelector('.mesa-fin');
+  comprobar((await p.$$('.podio-jugador.ganador')).length === 2, 'ganan todos');
+  await volverAlMenuMesa();
+});
+
+await paso('juegos nuevos con dibujos de la familia: el topo, la bota, el icono del juego y el fondo de una escena', async () => {
+  await p.evaluate(async () => {
+    const im = await import('./core/imagenes.js');
+    const c = Object.assign(document.createElement('canvas'), { width: 400, height: 340 });
+    c.getContext('2d').fillRect(0, 0, 400, 340);
+    const blob = await new Promise((r) => c.toBlob(r, 'image/webp'));
+    for (const id of ['topo-normal', 'fruta-bota', 'mesa-topo', 'escena-jardin', 'escena-mar', 'escena-juguetes', 'escena-espacio']) await im.guardarImagen(im.claveYo(id), blob);
+  });
+  try {
+    await azarFijo(0.5);
+    await abrirMesa('topo', [YO, PERSONA], { opciones: { modo: 'juntos' }, antes: async () => comprobar(!!(await p.$('.titulo-juego-mesa .icono-imagen img')), 'el icono del juego es el de la familia (aunque el juego tenga el suyo)') });
+    await p.waitForSelector('.agujero[data-tipo="topo"] .topo img');
+    await volverAlMenuMesa();
+    await azarFijo(0.05);
+    await abrirMesa('fruta', [YO, PERSONA]);
+    await p.waitForSelector('.fruta[data-tipo="bota"] > img');
+    await volverAlMenuMesa();
+    await azarFijo(null);
+    await abrirMesa('diferencias', [YO], { opciones: { cuantas: 5 } });
+    await p.waitForSelector('.lamina-diferencias image[href^="blob:"]', { state: 'attached' });
+    const dif = JSON.parse(await p.getAttribute('.juego-diferencias', 'data-diferencias'));
+    comprobar(dif.length === 5 && dif.every((d) => d.tipo !== 'color'), 'con el fondo de la familia no se piden cambios de color del fondo');
+    await volverAlMenuMesa();
+  } finally {
+    await azarFijo(null);
+    await p.evaluate(async () => {
+      const im = await import('./core/imagenes.js');
+      for (const id of ['topo-normal', 'fruta-bota', 'mesa-topo', 'escena-jardin', 'escena-mar', 'escena-juguetes', 'escena-espacio']) await im.borrarImagen(im.claveYo(id));
+    });
+  }
+});
+
+await paso('hundir la flota con los barcos de la familia: sin deformar, también en los botones, y el mar no tapa a los jugadores', async () => {
+  const ids = ['flota-barco-1', 'flota-barco-2', 'flota-barco-3'];
+  await p.evaluate(async (l) => {
+    const im = await import('./core/imagenes.js');
+    const c = Object.assign(document.createElement('canvas'), { width: 300, height: 300 });
+    c.getContext('2d').fillRect(0, 75, 300, 150);
+    const blob = await new Promise((r) => c.toBlob(r, 'image/webp'));
+    for (const id of l) await im.guardarImagen(im.claveYo(id), blob);
+  }, ids);
+  try {
+    await abrirMesa('flota', [YO, TABLET], { opciones: { modo: 'duelo', tamano: 6 } });
+    await p.click('[aria-label="Barcos al azar"]');
+    await p.waitForSelector('.barco-puesto img');
+    const m = await p.evaluate(() => {
+      const cajas = (s) => [...document.querySelectorAll(s)].map((x) => x.getBoundingClientRect());
+      const mar = document.querySelector('.mar-flota').getBoundingClientRect();
+      return { deformes: cajas('.barco-puesto img, .bandeja-barcos img, .girar-barco img').filter((c) => c.width < 20 || Math.abs(c.width - c.height) > 1.5).length,
+        puestos: cajas('.barco-puesto img').length, botones: cajas('.bandeja-barcos img').length, giro: cajas('.girar-barco img').length,
+        tapa: cajas('.marcador-jugador').some((c) => c.bottom > mar.top), cabe: mar.bottom <= innerHeight };
+    });
+    comprobar(m.deformes === 0 && m.puestos === 6 && m.botones === 6 && m.giro === 1, `barcos sin deformar: ${JSON.stringify(m)}`);
+    comprobar(!m.tapa && m.cabe, `el mar cabe entero bajo los jugadores: ${JSON.stringify(m)}`);
+    await volverAlMenuMesa();
+  } finally {
+    await p.evaluate(async (l) => { const im = await import('./core/imagenes.js'); for (const id of l) await im.borrarImagen(im.claveYo(id)); }, ids);
+  }
 });
 
 await paso('carrera de laberintos: el dado dice cuántos pasos y se va a una casilla que brilla', async () => {
@@ -1366,9 +1576,13 @@ await paso('construir torre: con un bloque de más se avisa, se quita el de arri
     if (!fallado && n < 10) { // (la torre llega como mucho a 10: con 10 no cabe uno de más)
       fallado = true;
       // Uno de más (el primero, arrastrándolo, para probar el arrastre): se avisa y se quita tocando el de arriba.
+      // Antes, a que la pieza termine de entrar: si aún no se ve, el arrastre no coge nada.
+      await p.waitForFunction(() => document.querySelector('.bandeja-bloques .pieza-bloque')?.getAnimations().every((x) => x.playState === 'finished'));
       const pieza = await (await p.$('.bandeja-bloques .pieza-bloque')).boundingBox();
       const col = await (await p.$('.columna-obra')).boundingBox();
       await trazarPor([[pieza.x + pieza.width / 2, pieza.y + pieza.height / 2], [col.x + col.width / 2, col.y + col.height / 2]]);
+      const puestos = await p.getAttribute('.juego-construir', 'data-altura');
+      comprobar(puestos === '1', `el bloque arrastrado debe quedarse en la torre (altura ${puestos}; pieza ${JSON.stringify(pieza)}; columna ${JSON.stringify(col)})`);
       for (let k = 1; k <= n; k++) await p.click('.bandeja-bloques .pieza-bloque >> nth=1');
       await p.click('.listo-torre');
       await p.waitForTimeout(300);
@@ -2648,6 +2862,56 @@ await paso('Familia: reto de adultos, progreso, tiempo de juego, voz y aviso de 
   await pestana('progreso');
 });
 
+await paso('misiones en casa: se marcan con foto o sin ella, salen en su álbum, se pueden borrar y van en la copia', async () => {
+  if (await p.$('.pantalla.familia')) await pestana('progreso'); else await entrarFamilia('progreso');
+  await p.waitForSelector('.misiones');
+  comprobar(!(await p.isVisible('.misiones-hechas')), 'sin misiones hechas no se enseña la lista');
+  const textos = () => p.$$eval('[data-idea] .mision-botones', (l) => l.map((b) => b.parentElement.firstChild.textContent));
+  const contarFotos = () => p.evaluate(async () => (await (await import('./core/db.js')).todos('imagenes')).filter((r) => r.clave.startsWith('mision/')).length);
+  const cerrarGrande = async () => { await p.click('.ampliado-album [aria-label="Cerrar"]'); await p.waitForSelector('.ampliado-album', { state: 'detached' }); };
+  const [conFoto, sinFoto] = await textos();
+  // Una foto apaisada de 2000×1000: se guarda entera y reducida.
+  const datos = await p.evaluate(() => { const c = document.createElement('canvas'); c.width = 2000; c.height = 1000; const g = c.getContext('2d'); g.fillStyle = '#e36'; g.fillRect(0, 0, 2000, 1000); return c.toDataURL('image/jpeg').split(',')[1]; });
+  const [selector] = await Promise.all([p.waitForEvent('filechooser'), p.locator('[data-idea]').nth(0).locator('[aria-label="Hecha, con foto"]').click()]);
+  await selector.setFiles({ name: 'foto.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(datos, 'base64') });
+  await p.waitForSelector('.ampliado-album .mision-grande img');
+  await cerrarGrande();
+  await p.locator('[data-idea]').nth(1).locator('[aria-label="Hecha"]').click();
+  await p.waitForSelector('.ampliado-album .mision-grande');
+  await cerrarGrande();
+  comprobar((await p.$$('.mision-ok')).length === 2, 'las dos ideas deben quedar como hechas');
+  const g = await p.evaluate(async () => {
+    const bd = await import('./core/db.js');
+    const l = await bd.leer('estado', 'misiones');
+    const fotos = (await bd.todos('imagenes')).filter((r) => r.clave.startsWith('mision/'));
+    const b = await createImageBitmap(fotos[0].blob);
+    const copia = await (await import('./core/copia.js')).exportar();
+    return { textos: l.map((m) => m.texto), fotos: fotos.length, w: b.width, h: b.height, enCopia: copia.estado.misiones?.length, fotosCopia: copia.imagenes.filter((i) => i.clave.startsWith('mision/')).length };
+  });
+  comprobar(g.textos.join() === [conFoto, sinFoto].join() && g.fotos === 1, `misiones mal guardadas (${JSON.stringify(g)})`);
+  comprobar(g.w === 960 && g.h === 480, `la foto debe guardarse entera y reducida (${g.w}×${g.h})`);
+  comprobar(g.enCopia === 2 && g.fotosCopia === 1, 'las misiones y sus fotos deben ir en la copia de seguridad');
+  // Tras cerrar y volver a abrir: están en el álbum y las ideas hechas ya no se proponen.
+  await p.reload();
+  await p.click('.empezar');
+  await p.click('[aria-label="Mi álbum"]');
+  await p.click('[aria-label="Mis misiones"]');
+  comprobar((await p.$$('.mision-album')).length === 2 && (await p.$$('.mision-album img[src^="blob:"]')).length === 1, 'el álbum debe enseñar las dos misiones, una con su foto');
+  await p.click('.mision-album:has(img[src^="blob:"])');
+  await p.waitForSelector('.ampliado-album .mision-grande img');
+  await cerrarGrande();
+  await p.click('[aria-label="Inicio"]');
+  await entrarFamilia('progreso');
+  comprobar(!(await textos()).includes(conFoto), 'una idea hecha no se vuelve a proponer');
+  // Borrar: se va la misión y también su foto.
+  await p.click('.misiones-hechas summary');
+  await p.click('.misiones-lista li:has(img[src^="blob:"]) [aria-label="Borrar la misión"]');
+  await p.waitForFunction(() => document.querySelectorAll('.misiones-lista li').length === 1);
+  comprobar((await contarFotos()) === 0, 'al borrar la misión debe borrarse su foto');
+  await p.click('.misiones-lista [aria-label="Borrar la misión"]');
+  await p.waitForSelector('.misiones-hechas', { state: 'hidden' });
+});
+
 await paso('dibujos preparados: si la familia borra una imagen que esperaba su turno, no se pide', async () => {
   // Cualquier petición a una imagen que ya no existe deja un aviso en la consola, y eso hace fallar la prueba al final.
   const antes = errores.length;
@@ -2659,6 +2923,11 @@ await paso('dibujos preparados: si la familia borra una imagen que esperaba su t
     const u = im.urlDibujo('🦔');
     prepararDibujos(['🦔']);
     await im.borrarImagen(clave);
+    // Y si algo en pantalla la empieza a pintar justo al borrarla, aún se puede leer (la dirección no se da de baja en el acto).
+    const fondo = document.createElement('div');
+    fondo.style.cssText = `position:fixed;width:40px;height:40px;background-image:url("${u}")`;
+    document.body.append(fondo);
+    setTimeout(() => fondo.remove(), 1500);
     return u;
   });
   comprobar(url?.startsWith('blob:'), 'la imagen de prueba debía estar puesta');
@@ -3285,7 +3554,7 @@ if (process.env.IMAGENES_REALES) await paso('imágenes reales: subirlas y recorr
   await p.click('[aria-label="Inicio"]');
   // Tableros y juegos de la mesa.
   for (const [juego, jug, op] of [['oca', [YO, TABLET], {}], ['escaleras', [YO, TABLET], {}], ['tres', [YO, PERSONA], {}], ['domino', [YO, PERSONA], {}],
-    ['bingo', [YO, TABLET], {}], ['memoria-turnos', [YO, PERSONA], { cartas: 'dibujos' }], ['adivina', [YO, TABLET], {}], ['carrera', [YO, TABLET], {}], ['puzle', [YO, TABLET], {}]]) {
+    ['bingo', [YO, TABLET], {}], ['memoria-turnos', [YO, PERSONA], { cartas: 'dibujos' }], ['adivina', [YO, TABLET], {}], ['carrera', [YO, TABLET], {}], ['puzle', [YO, TABLET], {}], ['topo', [YO, PERSONA], {}], ['fruta', [YO, PERSONA], {}], ['parchis', [YO, TABLET], {}], ['diferencias', [YO, PERSONA], {}]]) {
     await abrirMesa(juego, jug, { opciones: op });
     await p.waitForTimeout(600);
     await vista(`mesa-${juego}`);

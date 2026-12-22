@@ -26,6 +26,7 @@ import { clavesCanciones, nuevaCancion, borrarImagen, nombreImagen } from '../co
 import { cargarEstilos } from './estilos.js';
 import { seccionVersion } from './version.js';
 import { seccionSemana } from './semana.js';
+import { crearMisiones } from './misiones.js';
 import { leerDiario } from '../core/diario.js';
 import { estadoPartidaReal, reactivarSaludoReal } from '../core/tienda.js';
 
@@ -64,7 +65,7 @@ export function retoAdulto(raiz, { superado, volver }) {
 export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, volver, recargar, irDormir, abrirImagenes, abrirMesa, verIntroduccion }) {
   const [regs, nivelesAsig, diasCopia, hayImagenes] = await Promise.all([mapa(), todasDificultades(asignaturas.filter(esActiva)), diasDesdeUltimaCopia(), bd.contar('imagenes').then((n) => n > 0)]);
   const activas = asignaturas.filter(esActiva);
-  const [misTrofeos, vistas, ganado, diario] = await Promise.all([leerTrofeos(), leccionesVistas(), ganadoDeTodas(activas), leerDiario()]);
+  const [misTrofeos, vistas, ganado, diario, misiones] = await Promise.all([leerTrofeos(), leccionesVistas(), ganadoDeTodas(activas), leerDiario(), crearMisiones({ comun, asignaturas: activas })]);
   const porId = new Map(asignaturas.map((a) => [a.id, a]));
 
   const textoItem = (asigId, itemId) => {
@@ -191,7 +192,7 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
       : el('p.ayuda', {}, 'Todavía no hay datos suficientes.'));
 
   // A un lado, la semana y lo que más cuesta; al otro, el progreso de siempre.
-  const semana = el('div.columna-familia', {}, seccionSemana({ asignaturas: activas, diario, regs, segundosHoy: segundosHoy() }), cuesta);
+  const semana = el('div.columna-familia', {}, seccionSemana({ asignaturas: activas, diario, regs, segundosHoy: segundosHoy(), misiones }), misiones.tarjeta, cuesta);
 
   // --- Ajustes
   const aj = ajustes();

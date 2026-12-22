@@ -2648,6 +2648,24 @@ await paso('Familia: reto de adultos, progreso, tiempo de juego, voz y aviso de 
   await pestana('progreso');
 });
 
+await paso('dibujos preparados: si la familia borra una imagen que esperaba su turno, no se pide', async () => {
+  // Cualquier petición a una imagen que ya no existe deja un aviso en la consola, y eso hace fallar la prueba al final.
+  const antes = errores.length;
+  const url = await p.evaluate(async () => {
+    const im = await import('./core/imagenes.js');
+    const { prepararDibujos } = await import('./ui/ilustraciones.js');
+    const clave = im.claveDibujo('🦔');
+    await im.guardarImagen(clave, await (await fetch('icons/icono-192.png')).blob());
+    const u = im.urlDibujo('🦔');
+    prepararDibujos(['🦔']);
+    await im.borrarImagen(clave);
+    return u;
+  });
+  comprobar(url?.startsWith('blob:'), 'la imagen de prueba debía estar puesta');
+  await p.waitForTimeout(2500);
+  comprobar(errores.length === antes, `se ha pedido una imagen borrada (${errores.slice(antes).join(' | ')})`);
+});
+
 await paso('diario: al cambiar de día, los minutos de ayer pasan al resumen semanal', async () => {
   const r = await p.evaluate(async () => {
     const bd = await import('./core/db.js');

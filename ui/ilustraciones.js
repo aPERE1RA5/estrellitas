@@ -12,7 +12,7 @@
 // Orden de preferencia para cada dibujo: 1) la foto que la familia puso en la tablet para ese dibujo (Mis imágenes),
 // 2) una foto del repositorio (imagenes/fotos/, ver tools/anadir-fotos.mjs), 3) la ilustración, 4) el emoji de texto.
 import { EMOJI, claveEmoji } from '../core/emoji.js';
-import { urlDibujo } from '../core/imagenes.js';
+import { urlDibujo, urlVigente } from '../core/imagenes.js';
 import { svg } from './dom.js';
 
 const BASE = 'imagenes/emoji/';
@@ -127,7 +127,8 @@ export function pausarDibujos(si) {
   seguirPreparando();
 }
 function cargarSiguiente() {
-  const url = enPausa ? null : porCargar.shift();
+  let url = enPausa ? null : porCargar.shift();
+  while (url && !urlVigente(url)) url = porCargar.shift(); // la familia la ha borrado o cambiado mientras esperaba su turno
   if (!url) { cargando = false; return; }
   const img = new Image();
   const seguir = () => cuandoPueda(cargarSiguiente);

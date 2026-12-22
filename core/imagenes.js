@@ -47,9 +47,12 @@ class Direcciones {
   keys() { return this.#blobs.keys(); }
   *values() { for (const k of this.#blobs.keys()) yield this.get(k); }
   *[Symbol.iterator]() { for (const k of this.#blobs.keys()) yield [k, this.get(k)]; }
+  tiene(url) { for (const u of this.#urls.values()) if (u === url) return true; return false; }
   clear() { for (const u of this.#urls.values()) URL.revokeObjectURL(u); this.#urls.clear(); this.#blobs.clear(); }
 }
 const urls = new Direcciones();
+/** ¿Sigue existiendo esta dirección? (al borrar o cambiar una imagen, su `blob:` deja de valer) */
+export const urlVigente = (url) => !url.startsWith('blob:') || urls.tiene(url);
 // Nombre opcional de una imagen («papá», «la abuela», «Elsa»): se dice en voz alta («le toca a papá»).
 // Se guarda en el almacén «estado» (viaja en la copia de seguridad sin cambiar su formato).
 const CLAVE_NOMBRES = bd.CLAVE_NOMBRES_IMAGENES;

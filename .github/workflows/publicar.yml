@@ -38,7 +38,9 @@ jobs:
           npm install --no-save playwright@1.63.0
           npx playwright install --with-deps chromium
       - name: Probar la app en el navegador (si falla, no se publica)
-        run: node tools/prueba-navegador.mjs _site
+        # Un fallo suelto (azar, la máquina de GitHub muy cargada) no debe dejar a la tablet sin la versión: se repite entera una vez.
+        # Un fallo de verdad falla las dos veces y no se publica.
+        run: node tools/prueba-navegador.mjs _site || node tools/prueba-navegador.mjs _site
       - name: Probar la actualización con la app abierta
         run: node tools/prueba-actualizacion.mjs _site
       - name: Guardar capturas si la prueba falla

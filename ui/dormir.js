@@ -1,5 +1,6 @@
 // Pantalla de «a dormir»: se acabó el tiempo de juego de hoy.
-// Es una despedida amable, no un castigo: el avatar duerme bajo la luna y las estrellas.
+// Es una despedida amable, no un castigo: ella, en pijama y con su peluche (imagen «duerme» de la familia), bajo la luna y las
+// estrellas, lleve el look que lleve. Sin esa imagen, su avatar.
 // Solo un adulto (desde Familia) puede dar más tiempo.
 import { el, boton } from './dom.js';
 import { dibujarAvatar } from './yo.js';
@@ -18,7 +19,9 @@ export function pantallaDormir(raiz, { comun, avatar, abrirFamilia }) {
     el('header.barra', el('span'), boton('👪', abrirFamilia, { clase: 'redondo discreto', etiqueta: 'Familia (adultos)' })),
     el('main.dormir-cuerpo',
       el('div.luna', { 'aria-hidden': 'true' }, '🌙'),
-      el('div.avatar-grande.dormido', { html: dibujarAvatar(avatar, { pose: 'duerme', acompanantes: false }) }),
+      urlYo('duerme')
+        ? el('img.nina-duerme', { src: urlYo('duerme'), alt: '', draggable: 'false' })
+        : el('div.avatar-grande.dormido', { html: dibujarAvatar(avatar, { pose: 'duerme', acompanantes: false }) }),
       urlYo('estrella-duerme')
         ? el('img.estrella-duerme', { src: urlYo('estrella-duerme'), alt: '', draggable: 'false' }) // Estrellita durmiendo (imagen de la familia)
         : el('div.zzz', { 'aria-hidden': 'true' }, 'z z z'))));

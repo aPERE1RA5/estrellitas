@@ -781,7 +781,17 @@ licencia MIT; ver `LICENCIAS.md`, que también se muestra en Familia). Si falta 
   mapa → álbum de ~300 a ~215 ms (con los dibujos de la app, de ~750 a ~220); cambiar de página del álbum, de ~150 a ~40 ms (de ~580 a ~125).
 - **Familia → Progreso**: en cada asignatura, qué falta para la 🏅 (juegos sin ganar en el último nivel de su edad y por cuál van) y para la 🏆 (temas por dominar).
 
+## El Reino de las Estrellas Perdidas
+
+Aventura **cooperativa** en su propia isla del mapa (🏰): 6 paradas y el castillo para devolver las 5 joyas mágicas (repetir la melodía de las flores, cada cosa con su
+sombra, el picnic del unicornio, el espejo diferente, la llave rota en trozos y las cosquillas al dragón). **Se guarda al ganar cada parada**; al terminar se gana una corona y
+empieza otra aventura limpia, con retos nuevos y un poco más difíciles (4 niveles). Nadie pierde: al segundo fallo, pista. Cuenta en el tiempo del día y no da estrellas.
+Diseño en `docs/disenos/reino-estrellas-perdidas.md`; código en `core/reino.js`, `ui/reino/` y `styles/reino.css` (se cargan al abrirla). Imágenes de la familia: `reino-*` y
+`fondo-reino-*` (Mis imágenes → «El Reino…»; ORDEN P de Gemini); sin ellas, dibujos de la app.
+
 ## Pendiente
+
+- [ ] **El Reino**: recibir las imágenes de la ORDEN P y que la familia lo pruebe en la tablet.
 
 - **Hundir la flota (20 dic.)**: 11.º juego de «Jugamos en familia» (`ui/mesa/flota.js`, lógica en `core/mesa.js`: `FLOTAS`, `flotaAlAzar`, `disparo`, `tiroDeLaTablet`). Mar de 4×4, 5×5 o 6×6 con barcos de 1-3 casillas; se esconden tocando un barco y un sitio (o 🎲 al azar), se busca tocando el mar («¡Agua!» / «¡Un barco!», y quien encuentra uno tira otra vez); gana quien encuentra antes todos. **Duelo** (2 jugadores, cada uno esconde los suyos; con dos personas hay pantalla de «pasa la tablet») y **Juntos contra la tablet** (el equipo esconde una flota y busca la de la tablet mientras ella busca la suya; siempre hay ganador). Barcos dibujados en SVG vistos desde arriba (giran bien); la familia puede cambiarlos (`flota-barco-1…3`, `flota-agua`, `flota-tocado`, `mesa-flota`, `mesa-op-equipo`: ORDEN K de `fotos-privadas/PROMPTS-GEMINI-DIBUJOS.md`). 12 frases nuevas `flota*` en `comun.json`: **faltan sus grabaciones** (se oyen con la voz del navegador hasta generarlas).
 - **Dibujos extra (20 dic.)**: `DIBUJOS_EXTRA` (`core/imagenes.js`): 53 emojis que la app dibuja sin ser ejemplo de ningún ítem (cupcake, vestido, círculos de colores, botones…) ya se reconocen por el nombre del archivo al subir imágenes (ORDEN J). **Esperando a la familia**: las imágenes de Gemini de las órdenes J y K.

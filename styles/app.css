@@ -921,6 +921,7 @@ body:has(.mision-grande) #efectos { z-index: 210; } /* las estrellas, por delant
 /* El ambiente (nieve, hojas…) solo cae en el mapa: sobre juegos y lecciones distrae y gasta batería. */
 body:not(:has(.pantalla.inicio)) #ambiente { display: none; }
 
+.nina-duerme { -webkit-mask-image: linear-gradient(#000 84%, transparent 97%); mask-image: linear-gradient(#000 84%, transparent 97%); width: clamp(200px, 50vmin, 440px); height: auto; pointer-events: none; animation: respirar 4s ease-in-out infinite; }
 .estrella-duerme { width: clamp(90px, 16vmin, 170px); height: auto; margin-top: 8px; pointer-events: none; }
 /* Icono ilustrado de un juego (juego-<id>) en su baldosa: del tamaño del emoji al que sustituye. */
 .baldosa.con-rotulo > .v-imagen { width: 1.5em; height: 1.5em; flex: none; }

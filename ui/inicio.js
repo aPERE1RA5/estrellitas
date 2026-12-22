@@ -45,7 +45,7 @@ export function dibujosDelMapa(asignaturas) {
   const deIsla = (id, icono) => urlIcono(`isla-${id}`) || (icono?.tipo === 'emoji' ? icono.valor : null);
   return ['⭐', '📖', '👪', '☁️', '🔒',
     deIsla('repaso', { tipo: 'emoji', valor: '✨' }), ...asignaturas.map((a) => deIsla(a.id, a.icono)),
-    deIsla('taller', { tipo: 'emoji', valor: '🖍️' }), deIsla('mesa', { tipo: 'emoji', valor: '🎲' }),
+    deIsla('taller', { tipo: 'emoji', valor: '🖍️' }), deIsla('mesa', { tipo: 'emoji', valor: '🎲' }), deIsla('reino', { tipo: 'emoji', valor: '🏰' }),
     ...asignaturas.map((a) => JUGUETES[a.id]?.[0]), ...BICHOS.map(([e]) => e), ...imagenesDelTema()].filter(Boolean);
 }
 
@@ -83,7 +83,7 @@ function caminoSuave(p) {
 
 
 export async function pantallaInicio(raiz, {
-  asignaturas, resumenes = [], bloqueadas = [], abrirAsignatura, abrirRepaso, abrirAvatar, abrirFamilia, abrirAlbum, abrirTaller, abrirMesa, copiaPendiente = false,
+  asignaturas, resumenes = [], bloqueadas = [], abrirAsignatura, abrirRepaso, abrirAvatar, abrirFamilia, abrirAlbum, abrirTaller, abrirMesa, abrirReino, copiaPendiente = false,
   precargar = () => {},
 }) {
   const [n, avatar, col] = await Promise.all([estrellas(), avatarGuardado(), coleccion()]);
@@ -164,6 +164,11 @@ export async function pantallaInicio(raiz, {
       clase: 'lugar taller lugar-en-familia', etiqueta: 'Jugamos en familia',
     });
     lugares.push(mesa);
+  }
+  if (abrirReino) {
+    lugares.push(boton([isla('reino', crearVisual({ tipo: 'emoji', valor: '🏰' })), el('span.rotulo-lugar', 'El Reino')], entrar(abrirReino), {
+      clase: 'lugar taller lugar-reino-mapa', etiqueta: 'El Reino de las Estrellas Perdidas',
+    }));
   }
   lugares.forEach((b, i) => b.style.setProperty('--i', i + 1));
 

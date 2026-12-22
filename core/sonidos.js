@@ -74,6 +74,15 @@ export function sonar(nombre) {
   }
 }
 
+/** Una nota suelta, como de campanita (las flores que cantan en el reino). */
+export function sonarNota(frec, dur = 0.5) {
+  if (!ajustes().sonidos) return;
+  const c = contexto();
+  if (!c) return;
+  nota(c, { frec, dur, tipo: 'triangle', vol: 0.3 });
+  nota(c, { frec: frec * 2, dur: dur * 0.7, tipo: 'sine', vol: 0.1 });
+}
+
 /** Efectos que se pueden oír uno a uno en Familia → Sonido y voz (nombre en la app → su clave). */
 export const NOMBRES_EFECTOS = { toque: 'Toque', acierto: 'Acierto', casi: 'Casi', estrella: 'Estrella', fin: 'Fin de sesión', compra: 'Compra', pop: 'Pop', bup: 'Bup', campana: 'Campanita', muelle: 'Muelle', puaj: '¡Puaj!' };
 

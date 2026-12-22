@@ -138,6 +138,7 @@ async function irInicio() {
     abrirAlbum: () => irAlbum(),
     abrirTaller: () => irTaller(),
     abrirMesa: () => irMesa(),
+    abrirReino: () => irReino(),
     abrirRepaso,
     abrirAvatar: () => abrirAvatar(),
     abrirFamilia: () => retoAdulto(raiz, { superado: irFamilia, volver: irInicio }),
@@ -197,7 +198,7 @@ function precargarEnReposo(delCurso) {
       await prepararAsignatura(a);
       prepararDibujos(juegosDe(a).map((j) => urlIcono(`juego-${j.id}`) || j.icono));
     }),
-    () => cargar.avatar(), () => cargar.taller(), () => cargar.aprende(),
+    () => cargar.avatar(), () => cargar.taller(), () => cargar.aprende(), () => cargar.reino(),
   ];
   const cuandoPueda = (fn) => ('requestIdleCallback' in self ? requestIdleCallback(fn, { timeout: 3000 }) : setTimeout(fn, 300));
   const siguiente = () => {
@@ -230,6 +231,7 @@ const cargar = {
   dormir: () => import('./ui/dormir.js'),
   taller: () => import('./ui/taller.js'),
   mesa: () => import('./ui/mesa/index.js'),
+  reino: () => import('./ui/reino/index.js'),
   familia: () => import('./ui/familia.js'),
   imagenes: () => import('./ui/imagenes.js'),
   aprende: () => import('./ui/aprende.js'),
@@ -258,9 +260,19 @@ async function irMesa(volver = irInicio) {
   pantallaMesa(raiz, { comun, avatar, volver });
 }
 
+// El Reino de las Estrellas Perdidas: cuenta en el tiempo del día; se guarda en cada parada, así que parar no pierde nada.
+async function irReino() {
+  if (agotado()) return irInicio();
+  callar();
+  aplicarFondo('base');
+  sonar('toque');
+  const [{ pantallaReino }, avatar] = await Promise.all([cargar.reino(), avatarGuardado()]);
+  await pantallaReino(raiz, { avatar, volver: irInicio, agotado });
+}
+
 // Se acabó el tiempo de hoy: despedida amable. Solo un adulto puede dar más tiempo (Familia).
 async function irDormir() {
-  await asegurarYo(['estrella-duerme']).catch(() => {}); // Estrellita durmiendo (si la familia la ha subido)
+  await asegurarYo(['duerme', 'estrella-duerme']).catch(() => {}); // ella en pijama y Estrellita durmiendo (si la familia las ha subido)
   (await cargar.dormir()).pantallaDormir(raiz, {
     comun,
     avatar: await avatarGuardado(),
@@ -533,5 +545,6 @@ document.addEventListener('contextmenu', (e) => {
 
 arrancar().catch((e) => {
   console.error(e);
+  if (/module|fetch/i.test(e?.message || '') && window.reintentarArranque?.()) return; // un archivo no llegó: se abre otra vez sola
   raiz.replaceChildren(el('div.pantalla.error', {}, el('p', {}, '😿'), el('small', {}, String(e.message || e))));
 });

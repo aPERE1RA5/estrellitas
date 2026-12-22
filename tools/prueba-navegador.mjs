@@ -2643,8 +2643,9 @@ await paso('Familia: reto de adultos, progreso, tiempo de juego, voz y aviso de 
 
 await paso('Familia → Ajustes: dice si la tablet tiene ya la última versión publicada', async () => {
   let publicada = { version: 'otra', pr: 99, titulo: 'Cambio de prueba', fecha: '2026-12-22T10:00:00Z' };
+  // Sin red: una respuesta ilegible (cortarla de verdad deja un aviso en la consola, y aquí cualquier aviso es un fallo).
   const ruta = /version\.json\?red=/;
-  await p.route(ruta, (r) => (publicada ? r.fulfill({ json: publicada }) : r.abort()));
+  await p.route(ruta, (r) => r.fulfill(publicada ? { json: publicada } : { body: 'sin red' }));
   await pestana('ajustes');
   const mirar = async (estado) => {
     await p.locator('.version-app .boton', { hasText: 'Volver a mirar' }).click();

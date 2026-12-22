@@ -43,6 +43,8 @@ const SITIOS = [
 const TEMAS = {
   base: null,
   mapa: null,
+  // Sin dibujitos de la app: solo cambian si la familia sube su fondo (`fondo-mesa`, `fondo-taller`…).
+  mesa: {}, taller: {}, album: {}, avatar: {},
   vocales: { degradado: ['#fff4ec', '#ffe3d3'], tinta: ['#ff8a65', '#ffb74d', '#f06292'], cosas: ['A', 'E', 'I', 'O', 'U'].map(texto) },
   letras: { degradado: ['#eaf7ff', '#d6efff'], tinta: ['#4fc3f7', '#7986cb', '#4db6ac'], cosas: ['M', 'P', 'S', 'T', 'L', 'B'].map(texto) },
   numeros: { degradado: ['#effaf0', '#d9f2dc'], tinta: ['#66bb6a', '#26a69a', '#9ccc65'], cosas: ['1', '2', '3', '4', '5', '6', '7'].map(texto) },
@@ -83,7 +85,7 @@ export function aplicarFondo(nombre) {
   const capaTema = capaDeFondo();
   const imagenes = [];
   const tamanos = [];
-  const propio = t?.degradado ? urlFondo(nombre) : null; // fondo ilustrado de la familia: sustituye al degradado, a sus dibujitos y a la capa de temporada
+  const propio = t ? urlFondo(nombre) : null; // fondo ilustrado de la familia: sustituye al degradado, a sus dibujitos y a la capa de temporada
   if (capaTema && !propio) { imagenes.push(capaTema); tamanos.push(tamanoCapa); }
   if (propio) {
     imagenes.push(`url("${propio}")`);
@@ -95,5 +97,5 @@ export function aplicarFondo(nombre) {
   estilo.backgroundImage = imagenes.join(', ');
   estilo.backgroundSize = tamanos.join(', ');
   estilo.backgroundPosition = propio ? 'center' : '';
-  document.body.dataset.fondo = t?.degradado ? nombre : 'base';
+  document.body.dataset.fondo = t?.degradado || propio ? nombre : 'base';
 }

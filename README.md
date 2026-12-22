@@ -274,8 +274,8 @@ La app recuerda la última elección.
 
 | Juego | Jugadores | Qué trabaja |
 |---|---|---|
-| 🪜 Escaleras y toboganes | 2-4 | Dado con puntos y contar casillas en voz alta; camino largo (48 casillas) con escaleras, toboganes, regalos 🎁 (tiras otra vez), cohetes 🚀, lluvia 🌧️ (retrocedes 2) y siestas 💤 (un turno sin tirar) |
-| 🪿 La oca | 2-4 | La oca de siempre, suave: 63 casillas, 13 ocas («de oca a oca y tiro porque me toca»), puentes, dados, posada, pozo, cárcel (2 turnos), laberinto y dragón; gana quien llega al jardín |
+| 🪜 Escaleras y toboganes | 2-4 | Dado con puntos y contar casillas en voz alta; tablero de damero con marco (48 casillas), escaleras de colores y toboganes con curvas que no se cruzan (la ficha resbala por ellas), toboganes, regalos 🎁 (tiras otra vez), cohetes 🚀, lluvia 🌧️ (retrocedes 2) y siestas 💤 (un turno sin tirar) |
+| 🪿 La oca | 2-4 | La oca de siempre, suave: 63 casillas en espiral, cada una con su dibujo, y el jardín en el centro; 13 ocas («de oca a oca y tiro porque me toca»), puentes, dados, posada, pozo, cárcel (2 turnos), laberinto y dragón; gana quien llega al jardín |
 | 🃏 Memoria por turnos | 2-4 | Memoria; con vuestras fotos y sus personajes (6, 8 o 10 parejas) |
 | ⭕ Tres en raya | 2 | Lógica espacial: la tablet lista gana si puede y tapa |
 | 🔴 Cuatro en línea | 2 | Planificar: la ficha cae; filas, columnas y diagonales |
@@ -287,8 +287,11 @@ La app recuerda la última elección.
 | ⛵ Hundir la flota | 2 | Buscar por casillas y recordar dónde se ha mirado; duelo o juntos contra la tablet |
 | El topo | 2 | Atención y reflejos, con la pantalla partida (la mitad de enfrente, girada). Duelo con reloj (45 o 60 s) o «juntos» sin reloj; ventaja opcional para la pequeña; la nube dormida para su jardín un segundo |
 | 🍓 Atrapa la fruta | 2 | Contar hasta 10 o 20 en una rejilla de diez, con la pantalla partida. El arcoíris vale 2; la bota y el calcetín solo sacuden la cesta |
-| Mini parchís | 2-4 | Contar casillas y elegir ficha: anillo de 24, 1 o 2 fichas, se sale con cualquier número, estrellas (tira otra vez), puentes (salta tres) y casas seguras. La ficha comida rebota solo hasta su última casa segura |
+| Parchís | 2-4 | Contar casillas y elegir ficha: el tablero de siempre (68 casillas, 12 estrellas seguras, pasillo de 7 y casa por color), con 1, 2 o 4 fichas. Se sale con cualquier número, el seis tira otra vez y se llega sin número exacto. La ficha comida rebota solo hasta la última estrella por la que pasó |
 | 🔍 Las diferencias | 1-4 | Observar: 3, 4 o 5 cambios entre dos láminas (jardín, mar, juguetes, espacio), en equipo, tres láminas por partida; pista con 💡 |
+
+**Tableros dibujados** (`ui/mesa/tableros.js`, SVG; medidas en `core/tableros.js`, con pruebas): escaleras, oca y parchís. Se dibujan una vez (la oca, distinta en vertical) y las fichas
+se mueven encima en HTML. Imágenes opcionales de la familia: `oca-…`, `escaleras-…` y `parchis-…` (`IDS_TABLEROS`); sin ellas, los dibujos de la app.
 
 **Pantalla partida** (`ui/mesa/dividida.js`): se toca con `alTocar` (pointerdown), porque Chrome solo manda `click` del primer dedo y aquí hay varias manos a la vez.
 Lógica aparte, con pruebas: `core/reflejos.js`, `core/parchis.js` y `core/diferencias.js` (escenas en `ui/mesa/diferencias-escenas.js`).
@@ -791,7 +794,12 @@ Diseño en `docs/disenos/reino-estrellas-perdidas.md`; código en `core/reino.js
 
 ## Pendiente
 
-- [ ] **El Reino**: recibir las imágenes de la ORDEN P y que la familia lo pruebe en la tablet.
+- [x] **El Reino más exigente y largo** (pedido tras probarlo): 4 pruebas por parada, 12 maneras de jugar, se guarda en cada prueba.
+- [ ] **El Reino**: que la familia diga si la dificultad nueva es la justa (se elige en Familia → Ajustes: suave, normal o difícil; `dificultadReino`, `core/reino.js`).
+- [x] **Pegatinas de aventura**: página «Mis aventuras» del álbum, 12, una por aventura terminada (`PAGINA_AVENTURAS`, `core/coleccion.js`; imágenes `peg-aventura-1…12`).
+- [x] **Menú de Jugamos en familia por grupos** (`GRUPOS_MESA`, `ui/mesa/index.js`): tablero, cartas y fichas, pensar y rápidos.
+- [x] **Mis imágenes → Ver todos los dibujos**: primero los que faltan; el pie y la mochila se suben como `dibujo-pie` y `dibujo-mochila`.
+- [x] **Fondos de la familia en más pantallas**: `fondo-mesa`, `fondo-taller`, `fondo-album`, `fondo-avatar`, `fondo-dormir`, y `carta-dorso` (dorso de las cartas de la memoria). Orden T de Gemini.
 
 - **Hundir la flota (20 dic.)**: 11.º juego de «Jugamos en familia» (`ui/mesa/flota.js`, lógica en `core/mesa.js`: `FLOTAS`, `flotaAlAzar`, `disparo`, `tiroDeLaTablet`). Mar de 4×4, 5×5 o 6×6 con barcos de 1-3 casillas; se esconden tocando un barco y un sitio (o 🎲 al azar), se busca tocando el mar («¡Agua!» / «¡Un barco!», y quien encuentra uno tira otra vez); gana quien encuentra antes todos. **Duelo** (2 jugadores, cada uno esconde los suyos; con dos personas hay pantalla de «pasa la tablet») y **Juntos contra la tablet** (el equipo esconde una flota y busca la de la tablet mientras ella busca la suya; siempre hay ganador). Barcos dibujados en SVG vistos desde arriba (giran bien); la familia puede cambiarlos (`flota-barco-1…3`, `flota-agua`, `flota-tocado`, `mesa-flota`, `mesa-op-equipo`: ORDEN K de `fotos-privadas/PROMPTS-GEMINI-DIBUJOS.md`). 12 frases nuevas `flota*` en `comun.json`: **faltan sus grabaciones** (se oyen con la voz del navegador hasta generarlas).
 - **Dibujos extra (20 dic.)**: `DIBUJOS_EXTRA` (`core/imagenes.js`): 53 emojis que la app dibuja sin ser ejemplo de ningún ítem (cupcake, vestido, círculos de colores, botones…) ya se reconocen por el nombre del archivo al subir imágenes (ORDEN J). **Esperando a la familia**: las imágenes de Gemini de las órdenes J y K.
@@ -843,6 +851,7 @@ Diseño en `docs/disenos/reino-estrellas-perdidas.md`; código en `core/reino.js
       (rutinas), emociones y cuentos con decisiones, componer escenas con pegatinas y misiones en casa con foto.
 - [ ] Fotos vuestras para los dibujos (Familia → Mis imágenes → Fotos para los dibujos de la app, o pasándomelas para el repositorio).
 - [x] Juegos en familia (22 dic., pedido por la familia): el topo, atrapa la fruta, mini parchís y las diferencias.
+- [x] Tableros de la oca (espiral), escaleras (damero y toboganes con curvas) y parchís (68 casillas) como los de toda la vida (22 dic.). Faltan sus imágenes (orden R).
 - [ ] Juegos en familia: escaleras y oca con temas (cocina, princesas).
 - [ ] Más láminas para colorear y páginas del álbum (princesas, cocina, maquillaje).
 - [ ] Más **laberintos** (con trampas de color, llaves y puertas) y dibujos para **unir puntos** (con princesas y animales).

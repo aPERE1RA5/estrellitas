@@ -1,21 +1,18 @@
-// Mini parchís: anillo de 24 casillas, una o dos fichas por jugador y partidas de 5 a 8 minutos. Se sale de casa con cualquier número y
-// se llega sin número exacto. ⭐ tira otra vez, 🌉 salta tres, 🏠 casa segura. La ficha comida rebota solo hasta su última casa segura.
+// El parchís de toda la vida (68 casillas, pasillo de color y casas en las esquinas) con reglas suaves: se sale de casa con cualquier
+// número, se llega sin número exacto y la ficha comida rebota solo hasta la última estrella por la que pasó. Un seis tira otra vez.
 import { el, esperar } from '../dom.js';
 import { decir } from '../../core/audio.js';
 import { sonar } from '../../core/sonidos.js';
 import { NUMEROS } from '../../core/numeros.js';
 import { siguienteTurno } from '../../core/mesa.js';
-import { PARCHIS, ladosParchis, casillaAnillo, tipoParchis, movibles, moverParchis, jugadaParchis } from '../../core/parchis.js';
-import { crearMarcador, pantallaJuego, anunciarTurno, crearDado, dibujoFicha } from './comun.js';
+import { PARCHIS, ladosParchis, casillaParchis, esSeguro, movibles, moverParchis, jugadaParchis } from '../../core/parchis.js';
+import { CASAS_PARCHIS, METAS_PARCHIS, centroParchis, rectPasillo } from '../../core/tableros.js';
+import { asegurarMiniaturas, asegurarYo, IDS_TABLEROS } from '../../core/imagenes.js';
+import { tableroParchis } from './tableros.js';
+import { COLORES_JUGADOR, crearMarcador, pantallaJuego, anunciarTurno, crearDado, dibujoFicha } from './comun.js';
 import { confeti, mover } from '../efectos.js';
 
 const decirCorto = (texto, ms) => Promise.race([decir(texto), esperar(ms)]);
-const ICONOS = { segura: '🏠', estrella: '⭐', puente: '🌉' };
-const LADO = 7; // el tablero es de 7 × 7: el anillo es el borde
-const posAnillo = (i) => (i < 6 ? [0, i] : i < 12 ? [i - 6, 6] : i < 18 ? [6, 18 - i] : [24 - i, 0]); // [fila, columna]
-const CASA = [[1, 5], [5, 5], [5, 1], [1, 1]]; // por lado: junto a su salida
-const META = [[1, 3], [3, 5], [5, 3], [3, 1]]; // por lado: el centro de su meta (ocupa tres casillas)
-
 const TABLERO_SVG = `<svg viewBox="0 0 100 100"><rect x="4" y="4" width="92" height="92" rx="18" fill="#fff" stroke="#d6cdf5" stroke-width="4"/>
   <circle cx="28" cy="28" r="15" fill="#ff7eb6"/><circle cx="72" cy="28" r="15" fill="#42a5f5"/><circle cx="28" cy="72" r="15" fill="#ffa726"/><circle cx="72" cy="72" r="15" fill="#66bb6a"/>
   <rect x="39" y="39" width="22" height="22" rx="6" fill="#fff" stroke="#5b4bd6" stroke-width="3"/><circle cx="50" cy="50" r="4" fill="#5b4bd6"/></svg>`;
@@ -24,19 +21,18 @@ export default {
   id: 'parchis',
   reglas: [
     'En tu turno toca el dado. Las fichas que puedes mover botan: toca una y avanza esas casillas.',
-    'Para salir de casa vale cualquier número.',
-    'Si caes en una estrella, tiras otra vez. Si caes en un puente, saltas tres casillas.',
-    'Si caes donde hay otra ficha, ¡boing!: rebota hasta su última casa segura. En las casas seguras nadie rebota.',
-    'Da la vuelta entera y entra en la meta de tu color. Gana quien mete antes todas sus fichas.',
+    'Para salir de casa vale cualquier número. Si sacas un seis, tiras otra vez.',
+    'Si caes donde hay otra ficha, ¡boing!: rebota hasta la última estrella por la que pasó. En las estrellas nadie rebota.',
+    'Da la vuelta entera y sube por el pasillo de tu color hasta el centro. Gana quien mete antes todas sus fichas.',
   ],
-  nombre: 'Mini parchís',
+  nombre: 'Parchís',
   icono: '🎲',
   iconoSvg: TABLERO_SVG,
   min: 2,
   max: 4,
   maquina: true,
   opciones: [
-    { id: 'fichas', icono: '♟️', titulo: 'Fichas cada uno', defecto: 2, valores: [{ valor: 1, icono: '1', etiqueta: '1 ficha' }, { valor: 2, icono: '2', etiqueta: '2 fichas' }] },
+    { id: 'fichas', icono: '♟️', titulo: 'Fichas cada uno', defecto: 1, valores: [{ valor: 1, icono: '1', etiqueta: '1 ficha' }, { valor: 2, icono: '2', etiqueta: '2 fichas' }, { valor: 4, icono: '4', etiqueta: '4 fichas' }] },
   ],
 
   async jugar(raiz, { jugadores, nivel, opciones, comun, volver, terminar, azar = Math.random }) {
@@ -44,45 +40,29 @@ export default {
     const marcador = crearMarcador(jugadores);
     const dado = crearDado();
     const { zona, vivo } = pantallaJuego(raiz, { clase: 'juego-parchis', marcador, volver });
-    const quien = (lado) => jugadores[lados.indexOf(lado)];
-    const caja = (selector, [fila, col], [alto, ancho] = [1, 1], ...hijos) => el(selector, { style: { gridArea: `${fila + 1} / ${col + 1} / span ${alto} / span ${ancho}` } }, ...hijos);
-
-    const tablero = el('div.tablero-parchis');
-    for (let i = 0; i < PARCHIS.casillas; i++) {
-      const progreso = ((i - 3 + PARCHIS.casillas) % PARCHIS.casillas) || PARCHIS.casillas; // visto desde el lado de arriba (se repite cada 6)
-      const tipo = tipoParchis(progreso);
-      const nodo = caja(`div.casilla-parchis${tipo ? `.tipo-${tipo}` : ''}`, posAnillo(i), [1, 1], tipo ? el('span.icono-parchis', ICONOS[tipo]) : null);
-      if (tipo === 'segura') { // la salida de cada lado, de su color
-        const j = quien(Math.floor(((i - 4 + 24) % 24) / 6));
-        if (j) nodo.style.setProperty('--color', j.color);
-      }
-      nodo.dataset.casilla = i;
-      tablero.append(nodo);
-    }
-    for (let lado = 0; lado < 4; lado++) {
-      const j = quien(lado);
-      const color = j?.color || '#e6e1f3';
-      const casa = caja('div.casa-parchis', CASA[lado]);
-      const [f, c] = META[lado];
-      const meta = caja('div.meta-parchis', lado % 2 ? [f - 1, c] : [f, c - 1], lado % 2 ? [3, 1] : [1, 3], j ? el('span', '👑') : null);
-      [casa, meta].forEach((n) => n.style.setProperty('--color', color));
-      meta.dataset.lado = lado;
-      tablero.append(casa, meta);
-    }
-    tablero.append(caja('div.centro-parchis', [2, 2], [3, 3], dado.nodo));
+    const suyas = IDS_TABLEROS.filter((id) => id.startsWith('parchis-'));
+    await Promise.all([asegurarMiniaturas(['parchis-centro']), asegurarYo(suyas)]).catch(() => {});
+    if (!vivo()) return;
+    // Cada lado, del color de quien juega en él; los que sobran, con los colores que quedan (el tablero siempre tiene cuatro).
+    const libres = COLORES_JUGADOR.filter((c) => !jugadores.some((j) => j.color === c));
+    const colores = [0, 1, 2, 3].map((lado) => jugadores[lados.indexOf(lado)]?.color || libres.shift());
+    const plano = tableroParchis(colores);
+    const tablero = el('div.tablero-dibujado.tablero-parchis', { style: { '--proporcion': 1 } }, plano.dibujo);
 
     let fichas = jugadores.map(() => Array(opciones.fichas).fill(0));
     let elegir = null;
     const nodos = jugadores.map((j, i) => fichas[i].map((_, k) => {
-      const n = el('button.ficha-tablero.ficha-parchis', { type: 'button', 'aria-label': `Ficha ${k + 1}`, style: { '--color': j.color } }, dibujoFicha(j.ficha));
+      const n = el('button.ficha-parchis', { type: 'button', 'aria-label': `Ficha ${k + 1}`, style: { '--color': j.color } }, dibujoFicha(j.ficha));
       n.dataset.jugador = i;
       n.dataset.ficha = k;
       n.addEventListener('click', () => { if (elegir && n.classList.contains('puede')) elegir(k); });
       tablero.append(n);
       return n;
     }));
-    const sitio = (i, p) => (p === 0 ? CASA[lados[i]] : p === PARCHIS.meta ? META[lados[i]] : posAnillo(casillaAnillo(lados[i], p)));
-    /** Coloca todas las fichas; las que comparten casilla se separan un poco. */
+    const pasillo = (lado, k) => { const r = rectPasillo(lado, k); return [r.x + r.ancho / 2, r.y + r.alto / 2]; };
+    const sitio = (i, p) => (p === 0 ? CASAS_PARCHIS[lados[i]] : p === PARCHIS.meta ? METAS_PARCHIS[lados[i]]
+      : p > PARCHIS.camino ? pasillo(lados[i], p - PARCHIS.camino) : centroParchis(casillaParchis(lados[i], p)));
+    /** Coloca todas las fichas; las que comparten casilla se separan un poco (en casa, de dos en dos). */
     function colocar() {
       const grupos = new Map();
       fichas.forEach((l, i) => l.forEach((p, k) => {
@@ -90,18 +70,24 @@ export default {
         grupos.set(clave, [...(grupos.get(clave) || []), [i, k, p]]);
         nodos[i][k].dataset.progreso = p;
       }));
-      for (const [clave, juntas] of grupos) {
-        const [f, c] = clave.split(',').map(Number);
+      for (const juntas of grupos.values()) {
         juntas.forEach(([i, k, p], n) => {
-          const enMeta = p === PARCHIS.meta;
-          const d = (n - (juntas.length - 1) / 2) * (enMeta ? 1 : 0.34);
-          nodos[i][k].style.left = `${((c + 0.5 + (enMeta && lados[i] % 2 ? 0 : d)) * 100) / LADO}%`;
-          nodos[i][k].style.top = `${((f + 0.5 + (enMeta ? (lados[i] % 2 ? d : 0) : d * 0.5)) * 100) / LADO}%`;
+          const [x, y] = sitio(i, p);
+          const c = n - (juntas.length - 1) / 2;
+          // En casa, en los cuatro huecos; en el camino, a lo ancho de la casilla.
+          const [dx, dy] = p === 0 ? (juntas.length === 1 ? [0, 0] : [n % 2 ? 48 : -48, juntas.length === 2 ? 0 : n < 2 ? -48 : 48])
+            : p === PARCHIS.meta ? (lados[i] % 2 ? [0, c * 38] : [c * 38, 0])
+              : tumbada(i, p) ? [c * 58, 0] : [0, c * 58];
+          const [l, t] = plano.a100([x + dx, y + dy]);
+          nodos[i][k].style.left = `${l}%`;
+          nodos[i][k].style.top = `${t}%`;
         });
       }
     }
+    // En los brazos de arriba y abajo las casillas son más anchas que altas; en los otros, al revés.
+    const tumbada = (i, p) => (p > PARCHIS.camino ? lados[i] % 2 === 0 : Math.floor(((casillaParchis(lados[i], p) + 8) % 68) / 17) % 2 === 0);
     colocar();
-    zona.append(tablero);
+    zona.append(el('div.marco-tablero', tablero), el('div.lado-dado', dado.nodo));
     await decir(comun.parchisIntro);
 
     let turno = 0;
@@ -135,14 +121,6 @@ export default {
         await decirCorto(NUMEROS[paso], 600);
         if (!vivo()) return;
       }
-      if (m.efecto) {
-        sonar('estrella');
-        if (m.efecto === 'puente') {
-          fichas[turno][k] = m.final;
-          colocar();
-        }
-        await decir(m.efecto === 'puente' ? comun.parchisPuente : comun.parchisEstrella);
-      }
       nodo.classList.remove('se-mueve');
       if (m.comidas.length) {
         sonar('muelle');
@@ -150,6 +128,9 @@ export default {
         colocar();
         m.comidas.forEach((c) => mover(nodos[c.j][c.k], [{ scale: 1 }, { scale: '1.3 0.6' }, { scale: '0.7 1.5' }, { scale: '1.15 0.85' }, { scale: 1 }], { duration: 800 }));
         await decir(comun.parchisRebote);
+      } else if (!m.llega && esSeguro(casillaParchis(lados[turno], m.final))) {
+        sonar('estrella');
+        await decir(comun.parchisEstrella);
       }
       fichas = m.fichas;
       colocar();
@@ -164,7 +145,8 @@ export default {
         }
         await decir(comun.parchisMeta);
       }
-      if (!m.otra) turno = siguienteTurno(turno, jugadores.length);
+      if (m.otra) await decir(comun.parchisSeis);
+      else turno = siguienteTurno(turno, jugadores.length);
     }
   },
 };

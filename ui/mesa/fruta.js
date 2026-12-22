@@ -74,23 +74,26 @@ export default {
 
     async function caer(i) {
       const { campo } = lados[i];
+      // Cada columna es una caja de verdad: en la tablet la posición horizontal de cada fruta (`left` en %) no se aplicaba y caían todas por el borde.
+      const calles = Array.from({ length: COLUMNAS_FRUTA }, () => el('div.calle-fruta'));
+      campo.append(...calles);
       const dura = tiempoDe(TIEMPO_FRUTA, i, ventaja);
       let columna = -1;
       while (jugando && vivo()) {
         const cosa = siguienteFruta(columna, azar);
         columna = cosa.columna;
-        const pieza = el('button.fruta', { type: 'button', 'aria-label': cosa.tipo, style: { left: `${((columna + 0.5) * 100) / COLUMNAS_FRUTA}%` } });
+        const pieza = el('button.fruta', { type: 'button', 'aria-label': cosa.tipo });
         const propia = !VALOR_FRUTA[cosa.tipo] && urlIcono(`fruta-${cosa.tipo}`);
         if (propia) pieza.append(el('img', { src: propia, alt: '', draggable: 'false' }));
         else if (cosa.emoji) pieza.append(cosa.emoji);
         else pieza.innerHTML = CALCETIN;
         pieza.dataset.tipo = cosa.tipo;
         alTocar(pieza, () => atrapar(i, pieza, cosa));
-        campo.append(pieza);
+        calles[columna].append(pieza);
         const recorrido = Math.max(0, campo.clientHeight - pieza.offsetHeight);
         // Sin animaciones, la fruta aparece quieta en un sitio y se queda el mismo tiempo.
-        if (hayEfectos()) pieza.animate([{ translate: '-50% 0' }, { translate: `-50% ${recorrido}px` }], { duration: dura, easing: 'linear', fill: 'forwards' });
-        else pieza.style.top = `${Math.round(azar() * recorrido)}px`;
+        if (hayEfectos()) pieza.animate([{ transform: 'translateY(0)' }, { transform: `translateY(${recorrido}px)` }], { duration: dura, easing: 'linear', fill: 'forwards' });
+        else pieza.style.marginTop = `${Math.round(azar() * recorrido)}px`;
         setTimeout(() => pieza.remove(), dura);
         if (jugadores[i].maquina) {
           const ms = reflejoTablet(nivel, VALOR_FRUTA[cosa.tipo], azar);

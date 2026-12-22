@@ -16,6 +16,7 @@ export const AJUSTES_POR_DEFECTO = {
   bloqueos: true, // algunas asignaturas se abren al ganar todos los niveles de otras (p. ej. las sílabas tras las vocales y las letras)
   simularBloqueos: false, // solo en modo prueba: ver las asignaturas cerradas como las ve la niña (por defecto, abiertas para poder probarlo todo)
   nivelMaximo: 4, // dificultad máxima (1 a 4) según la edad; los niveles altos se abren ganando los anteriores
+  dificultadReino: 'normal', // El Reino de las Estrellas Perdidas: 'suave', 'normal' o 'dificil' (core/reino.js)
   tema: 'auto', // tema de temporada: 'auto' (según la fecha), 'ninguno' o el id de un tema fijo
   temasDesactivados: [],
   musica: true, // música de ambiente en el inicio, el mapa, el taller y los juegos en familia (nunca mientras aprende)

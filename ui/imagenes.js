@@ -23,8 +23,8 @@ import { cargarEstilos } from './estilos.js';
 await cargarEstilos('adultos'); // sus estilos se descargan con la pantalla (no en el arranque)
 
 /** Las imágenes que se recortan por medidas (muñecos del cuerpo y caritas) se guardan enteras. */
-const ENTERA = /^(cuerpo|cara|escena|fondo)-|^reino-llave$/; // se guardan tal cual (recortarlas movería lo que va encima; un fondo perdería sus lados)
-const imagenEntera = (archivo, id) => (id.startsWith('escena-') ? imagenMuneco(archivo, 1000, 850, null) : id.startsWith('fondo-') ? imagenMuneco(archivo, 1280, 853, null) : id === 'reino-llave' ? imagenMuneco(archivo, 640, 640, null) : id.startsWith('cara-') ? imagenMuneco(archivo, 480, 480, null) : imagenMuneco(archivo));
+const ENTERA = /^(cuerpo|cara|escena|fondo)-|^(reino-llave|reino-telon|reino-lamina-.+|oca-jardin|parchis-casa-[1-4])$/; // se guardan tal cual (recortarlas movería lo que va encima; un fondo perdería sus lados)
+const imagenEntera = (archivo, id) => (id.startsWith('escena-') ? imagenMuneco(archivo, 1000, 850, null) : id.startsWith('fondo-') || id === 'oca-jardin' || id === 'reino-telon' ? imagenMuneco(archivo, 1280, 853, null) : /^reino-(llave|lamina)/.test(id) ? imagenMuneco(archivo, 640, 640, null) : /^(cara|parchis-casa)-/.test(id) ? imagenMuneco(archivo, 480, 480, null) : imagenMuneco(archivo));
 
 async function recortarYGuardar(archivo, guardar, entera = null) {
   try {
@@ -119,6 +119,13 @@ export function pantallaImagenes(raiz, { asignaturas, volver }) {
   const rejillaDibujos = el('div.rejilla-imagenes');
   const informe = el('p.ayuda.informe-fotos');
   const contadorDibujos = el('span.ayuda');
+  /** Los que aún no tienen imagen, delante: así se ve de un vistazo qué falta. */
+  const pintarDibujos = () => {
+    const [faltan, hechos] = [false, true].map((con) => dibujos.filter((d) => !!urlImagen(claveDibujo(d.emoji)) === con));
+    rejillaDibujos.replaceChildren(
+      ...(faltan.length ? [el('h3.grupo-dibujos', { 'data-grupo': 'faltan' }, `Sin imagen vuestra (${faltan.length})`), ...faltan.map(tarjetaDibujo)] : []),
+      ...(hechos.length ? [el('h3.grupo-dibujos', { 'data-grupo': 'hechos' }, `Ya tienen imagen (${hechos.length})`), ...hechos.map(tarjetaDibujo)] : []));
+  };
   const contarDibujos = () => {
     contadorDibujos.textContent = ` · ${dibujos.filter((d) => urlImagen(claveDibujo(d.emoji))).length} de ${dibujos.length} con foto`;
   };
@@ -147,7 +154,8 @@ export function pantallaImagenes(raiz, { asignaturas, volver }) {
           contarDibujos();
         }, { clase: 'quitar', etiqueta: 'Volver al dibujo de la app' }));
       }
-      contenedor.replaceChildren(b, el('small', d.nombre || d.emoji));
+      contenedor.replaceChildren(b, el('small', d.nombre || d.emoji),
+        poseDeArchivo(d.nombre) ? el('small.ayuda', `archivo: dibujo-${normalizar(d.nombre)}`) : null); // se llama como una imagen de ella
     };
     pintar();
     return contenedor;
@@ -206,7 +214,7 @@ export function pantallaImagenes(raiz, { asignaturas, volver }) {
       favs.length ? `🦸 A Personajes (${favs.length}): ${favs.join(', ')}. Se ganan jugando, se colorean en grande y salen en los juegos en familia.` : '',
       fallidas.length ? `❔ No se han podido leer (${fallidas.length}): ${fallidas.join(', ')}.` : '',
     ].filter(Boolean).join(' ');
-    if (rejillaDibujos.childElementCount) rejillaDibujos.replaceChildren(...dibujos.map(tarjetaDibujo));
+    if (rejillaDibujos.childElementCount) pintarDibujos();
     pintarFavoritos();
     familia.pintar();
     pintarLetras();
@@ -320,7 +328,7 @@ export function pantallaImagenes(raiz, { asignaturas, volver }) {
     informe,
     el('details', {
       ontoggle: (e) => {
-        if (e.target.open && !rejillaDibujos.childElementCount) rejillaDibujos.append(...dibujos.map(tarjetaDibujo));
+        if (e.target.open && !rejillaDibujos.childElementCount) pintarDibujos();
       },
     }, el('summary', el('b', 'Ver todos los dibujos'), contadorDibujos), rejillaDibujos));
 

@@ -3,7 +3,7 @@
 import { el, esperar } from '../dom.js';
 import { decir } from '../../core/audio.js';
 import { sonar } from '../../core/sonidos.js';
-import { crearVisual } from '../visual.js';
+import { crearVisual, dorsoCarta } from '../visual.js';
 import { fotosFamilia, favoritos } from '../../core/imagenes.js';
 import { eleccionMemoria, RECUERDO_MEMORIA, ganadoresPorPuntos, siguienteTurno } from '../../core/mesa.js';
 import { crearMarcador, pantallaJuego, anunciarTurno, pensar } from './comun.js';
@@ -63,7 +63,7 @@ export default {
 
     cartas.forEach((c, i) => {
       c.el = el('button.carta', { type: 'button', 'aria-label': 'Carta' },
-        el('span.carta-interior', el('span.cara.dorso', { 'aria-hidden': 'true' }, '⭐'), el('span.cara.frente', crearVisual(c.visual))));
+        el('span.carta-interior', el('span.cara.dorso', { 'aria-hidden': 'true' }, dorsoCarta()), el('span.cara.frente', crearVisual(c.visual))));
       c.el.dataset.par = c.par; // lo usa la prueba automática
       c.el.dataset.indice = i;
       c.el.addEventListener('click', () => {

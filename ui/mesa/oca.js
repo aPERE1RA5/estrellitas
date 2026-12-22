@@ -1,7 +1,8 @@
-// El juego de la oca (versión suave): 63 casillas en espiral-zigzag. De oca a oca y tiro porque me toca; puentes y dados
+// El juego de la oca (versión suave): 63 casillas en espiral hacia el jardín del centro. De oca a oca y tiro porque me toca; puentes y dados
 // que saltan; la posada, el pozo y la cárcel hacen descansar; el laberinto y el dragón te llevan atrás. Gana quien llega al jardín.
 import { OCA } from '../../core/mesa.js';
 import { jugarRecorrido } from './recorrido.js';
+import { tableroOca } from './tableros.js';
 
 const TIPOS = {
   oca: { icono: '🪿', frase: 'ocaOca' },
@@ -31,7 +32,7 @@ export default {
 
   jugar(raiz, ctx) {
     return jugarRecorrido(raiz, ctx, {
-      clase: 'juego-oca', tablero: OCA, meta: '🌳', fraseMeta: 'ocaMeta', intro: 'ocaIntro', tipos: TIPOS, dibujarSaltos: false,
+      clase: 'juego-oca', imagenes: 'oca-', tablero: OCA, fraseMeta: 'ocaMeta', intro: 'ocaIntro', tipos: TIPOS, dibujar: (vertical) => tableroOca(OCA, TIPOS, vertical),
     });
   },
 };

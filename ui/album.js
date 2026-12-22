@@ -4,9 +4,10 @@
 import { el, boton, animar } from './dom.js';
 import { crearVisual } from './visual.js';
 import { prepararDibujos } from './ilustraciones.js';
-import { PAGINAS, coleccion, personajesGanados } from '../core/coleccion.js';
+import { PAGINAS, PAGINA_AVENTURAS, pegatinasDeAventura, coleccion, personajesGanados } from '../core/coleccion.js';
 import { TROFEOS, trofeos as leerTrofeos, trofeosDe } from '../core/trofeos.js';
 import { clavesCuadros, clavesFavoritos, clavesFamilia, nombreImagen, urlImagen, urlPremio, urlIcono, asegurarYo } from '../core/imagenes.js';
+import { leerReino } from '../core/reino.js';
 import { leerMisiones, asegurarFotos } from '../core/misiones.js';
 import { imagenMision } from './misiones.js';
 import { ampliar } from './ampliar.js';
@@ -22,7 +23,8 @@ export const dibujosDelAlbum = (paginas = PAGINAS) => [...PAGINAS.map((p) => p.i
 export async function pantallaAlbum(raiz, { comun, volver, pagina: inicial, asignaturas = [] }) {
   const estadoColeccion = await coleccion();
   const misTrofeos = await leerTrofeos();
-  const tengo = new Set(estadoColeccion.pegatinas);
+  const deAventura = pegatinasDeAventura((await leerReino()).aventuras);
+  const tengo = new Set([...estadoColeccion.pegatinas, ...deAventura.map((x) => x.id)]);
   const favs = clavesFavoritos();
   const ganados = new Set(personajesGanados(estadoColeccion, favs));
   const cuadros = clavesCuadros();
@@ -30,6 +32,7 @@ export async function pantallaAlbum(raiz, { comun, volver, pagina: inicial, asig
   const misiones = (await leerMisiones()).reverse(); // la última, la primera
   await asegurarFotos(misiones);
   const paginas = [...PAGINAS];
+  if (deAventura.length) paginas.push(PAGINA_AVENTURAS); // aparece con la primera aventura terminada
   if (favs.length) paginas.push({ id: 'personajes', icono: '🦸', titulo: 'Mis personajes' });
   if (familia.length) paginas.push({ id: 'familia', icono: '👪', titulo: 'Mi familia' });
   if (cuadros.length) paginas.push({ id: 'cuadros', icono: '🖼️', titulo: 'Mis cuadros' });
@@ -143,6 +146,6 @@ export async function pantallaAlbum(raiz, { comun, volver, pagina: inicial, asig
     el('header.barra', boton('🏠', volver, { clase: 'redondo', etiqueta: 'Inicio' }), pestanas),
     hoja));
   pintar();
-  prepararDibujos(dibujosDelAlbum()); // las demás páginas, mientras mira esta
+  prepararDibujos(dibujosDelAlbum(paginas.filter((p) => p.pegatinas))); // las demás páginas, mientras mira esta
   decir(comun.album);
 }

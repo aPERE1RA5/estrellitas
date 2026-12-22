@@ -513,6 +513,7 @@ La familia pidió que la app tenga **animaciones dinámicas** al usarla, ganar e
       (cada cambio nuevo llega a la tablet al fusionar su pull request a `main`).
 - [x] Tablet y lápiz: Galaxy Tab S6 Lite con S Pen.
 - [ ] Enviar **fotos del orden de trazado de las letras** que usan en su clase.
+- [ ] Hacer en Gemini la **orden T8** (`carta-dorso`: el dorso de las cartas de la memoria, 1 imagen cuadrada).
 - [x] Colección de animales y objetos: aprobada.
 - [x] Mapa de aventura: aprobado, sin limitar la elección libre.
 
@@ -523,8 +524,13 @@ La familia pidió que la app tenga **animaciones dinámicas** al usarla, ganar e
   - Imágenes pedidas a Gemini: orden N de `fotos-privadas/PROMPTS-GEMINI-DIBUJOS.md` (25; recibidas y entregadas en `juegos-nuevos-25.zip`). Orden O (6): cuadro, superhéroe y otros iconos sueltos. **Todo lo nuevo que se dibuje lleva su orden para Gemini con el mismo estilo** (lo pide la familia).
 
 - **El Reino de las Estrellas Perdidas** (22 dic., PR #38 ya fusionado): isla propia (`irReino` en `app.js`), `core/reino.js` (lógica, retos por nivel y todas sus `FRASES`), `ui/reino/` y `styles/reino.css`, bajo demanda.
-  Diseño y reglas en `docs/disenos/reino-estrellas-perdidas.md`. `estado/reino` = `{ hechas, aventuras }` (no cambies el orden ni los ids de `PARADAS`). Un reto nuevo: su función en `RETOS` y en `JUGAR` y su fila en las dos pruebas.
+  Diseño y reglas en `docs/disenos/reino-estrellas-perdidas.md`. `estado/reino` = `{ hechas, prueba, aventuras }` (no cambies el orden ni los ids de `PARADAS`). **Cada parada son 4 pruebas** (`PRUEBAS`), de dos tipos que se alternan, y se guarda en cada una (`ganarPrueba`); `retoDe(id, nivel, k)`, dificultad 1-7 = nivel + k. Pedido por la familia: exigente y largo. Un reto nuevo: su función en `RETOS` y en `JUGAR`, su caso en `resolverReino` (prueba en navegador) y en la prueba de lógica.
   Cada dibujo sale de `cosa(id)` / `princesa(n)`: imagen `reino-<id>` de la familia o SVG. Imágenes: `ORDEN-P-REINO.md` (`IDS_REINO`, `IDS_FONDOS_REINO`).
+- **Imágenes que faltan (22 dic.)**: la orden S llegó entera (`finales-15.zip`). De la **orden T** llegaron 17 (`pantallas-y-aventuras-17.zip`: `peg-aventura-1…12` y `fondo-mesa|taller|album|avatar|dormir`); **falta solo la T8, `carta-dorso`** (la familia se quedó sin límite en Gemini y pidió que se lo recordemos; está en `fotos-privadas/ORDEN-T-PANTALLAS.md`). Próxima letra: U.
+- **Fondos de pantallas sin asignatura**: `FONDOS_PANTALLA` (`core/imagenes.js`) y su entrada vacía en `TEMAS` (`ui/fondos.js`); si la pantalla tiene fondo propio en CSS, necesita su regla `body[data-fondo="…"] .pantalla.… { background: none; }`.
+- **Dibujo que se llama como una imagen de ella** (`pie`, `mochila`): el archivo lleva `dibujo-` delante.
+- **Dificultad del Reino**: ajuste `dificultadReino` (`MODOS_REINO`: suave, normal, dificil). **Pegatinas de aventura** (`PAGINA_AVENTURAS`): no se guardan, salen de `estado/reino.aventuras`; no cambies su orden.
+- **Menú de la mesa por grupos** (`GRUPOS_MESA`): un juego nuevo va también en su grupo; en la prueba, `tocarJuegoMesa('<id>')` abre su pestaña.
 - **Fondos `fondo-*`**: se guardan enteros a 1280×853 (`ENTERA`); hasta el 22 dic. se guardaba solo el cuadrado del centro a 512: los subidos antes hay que volver a subirlos.
 - **Arranque**: `arranque.js` (sin módulos, antes que `app.js`) vuelve a abrir la app sola, una vez por minuto como mucho, si un archivo no llega al arrancar (antes se quedaba en blanco; tumbó la publicación del PR #38).
 - **Si la familia dice que no se actualiza**: mira primero si «Publicar en GitHub Pages» falló (`gh api repos/…/actions/runs`); si fue un fallo suelto de la prueba, relánzalo con `rerun-failed-jobs` y arregla esa prueba: ninguna debe depender de la suerte (dados, sorteos). La publicación repite la prueba una vez antes de rendirse.
@@ -535,3 +541,8 @@ La familia pidió que la app tenga **animaciones dinámicas** al usarla, ganar e
 
 - **Bingo** (notas de la versión a430faef): el cartón sale ordenado (`cartonesBingo`), `lineaCompleta`/`lineasBingo` dan el premio de la línea (🏅, una vez por partida) y las casillas se reparten en el alto del cartón (`grid-auto-rows: minmax(0,1fr)`, sin `aspect-ratio`). Memoria: tras acertar una pareja ya se puede seguir sin esperar a la voz (antes la prueba de CI fallaba a veces por eso).
 - **Notas de 20 dic. (versión 48708487)**: los dibujos de barco de la familia van a lo largo de sus casillas **sin deformarse** (corregido el 22 dic.: antes se estiraban): la imagen guardada es un cuadrado con el barco centrado y se pinta cuadrada, tan ancha como largo es el barco (`.barco-puesto`, `container-type: size`), y girada en vertical; los botones usan el mismo dibujo (`dibujoBarco`). El mar mide su sitio con `cqh` (`.campo-flota`). Álbum con **88 pegatinas** (36 nuevas: ids al final de cada página de `core/coleccion.js`; imágenes `peg-<id>`, orden M de `fotos-privadas/PROMPTS-GEMINI-DIBUJOS.md`). `DIBUJOS_EXTRA` +36 emojis del tablero, el taller y los botones (orden L; `lupa-zoom` y no `lupa`, que ya es 🔍).
+- **Tableros como los de toda la vida (22 dic., pedido con fotos)**: `ui/mesa/tableros.js` dibuja en SVG escaleras, oca y parchís (geometría pura y con pruebas en `core/tableros.js`); `recorrido.js` recibe `cfg.dibujar(vertical)` y solo mueve fichas.
+  Las fotos eran de juegos comerciales: solo formato, nunca sus dibujos. Si cambian los saltos de `ESCALERAS`, comprueba en una captura que ninguna escalera cruce un tobogán ni tape un icono (los actuales salieron de una búsqueda que lo evita).
+  Parchís: 68 casillas, `progreso` 1…64 camino, 65…71 pasillo, 72 meta; estrellas = seguros; 1, 2 o 4 fichas (por defecto 1: con más, la partida es larga). Imágenes `IDS_TABLEROS`, orden R (`fotos-privadas/ORDEN-R-TABLEROS.md`): recibidas la oca y el parchís (`tableros-15.zip`); falta la hoja R3 (`escaleras-*`).
+- **Atrapa la fruta, frutas pegadas al borde (nota con foto)**: no se pudo reproducir en Chromium; la foto decía que la tablet no aplicaba `left` en %. Ahora cada columna es una caja `.calle-fruta` y la fruta solo se anima en vertical (`transform`).
+  Regla: lo que se anima no lleva su posición horizontal en el mismo elemento.

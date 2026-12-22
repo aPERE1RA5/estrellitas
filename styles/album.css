@@ -2,6 +2,7 @@
 /* Se carga en reposo desde el mapa: nada de aquí puede cambiar otra pantalla (las pestañas, solo las de .pestanas-album). */
 /* ---------- Álbum de pegatinas ---------- */
 .album { background: linear-gradient(#fff3e0, #fde7f1); }
+body[data-fondo="album"] .pantalla.album { background: none; } /* se ve el fondo que ha subido la familia */
 .pestanas-album { display: flex; gap: 10px; flex: 1; justify-content: center; flex-wrap: wrap; }
 .pestanas-album .pestana { flex-direction: column; min-width: 88px; padding: 6px 12px; font-size: 34px; gap: 2px; border-radius: 22px; }
 .pestanas-album .pestana small { font-size: 15px; font-weight: 800; color: var(--suave); }

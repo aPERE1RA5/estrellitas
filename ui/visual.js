@@ -2,7 +2,7 @@
 // Tipos: texto (letras, números), emoji, color, forma, cantidad, imagen, pieza (una figurita con esa pieza del cuerpo de color) y cara (una carita).
 // Para añadir un tipo nuevo, añade un caso aquí.
 import { el } from './dom.js';
-import { urlLetra, urlYo } from '../core/imagenes.js';
+import { urlLetra, urlYo, urlIcono } from '../core/imagenes.js';
 import { crearMini, caraDe, figuraDe } from './cuerpo.js';
 
 const FORMAS = {
@@ -17,6 +17,9 @@ const FORMAS = {
 };
 
 const COLORES_FORMA = ['#ef5350', '#42a5f5', '#66bb6a', '#ffa726', '#ab47bc', '#26c6da'];
+
+/** Lo que se ve en una carta boca abajo: el dorso que haya subido la familia (`carta-dorso`) o la estrella de siempre. */
+export const dorsoCarta = () => (urlIcono('carta-dorso') ? el('img.dorso-imagen', { src: urlIcono('carta-dorso'), alt: '', draggable: 'false' }) : '⭐');
 
 export function crearVisual(v) {
   switch (v.tipo) {

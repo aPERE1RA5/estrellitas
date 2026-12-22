@@ -6,7 +6,7 @@ import { el, boton } from './dom.js';
 import { dibujarAvatar } from './yo.js';
 import { decir } from '../core/audio.js';
 import { sonar } from '../core/sonidos.js';
-import { urlYo } from '../core/imagenes.js';
+import { urlYo, urlFondo } from '../core/imagenes.js';
 
 export function pantallaDormir(raiz, { comun, avatar, abrirFamilia }) {
   const cielo = el('div.cielo', { 'aria-hidden': 'true' },
@@ -14,11 +14,12 @@ export function pantallaDormir(raiz, { comun, avatar, abrirFamilia }) {
       style: { left: `${(i * 37) % 100}%`, top: `${(i * 53) % 60}%`, animationDelay: `${(i % 5) * 0.4}s` },
     }, '✦')));
 
-  raiz.replaceChildren(el('div.pantalla.dormir',
-    cielo,
+  const fondo = urlFondo('dormir');
+  raiz.replaceChildren(el('div.pantalla.dormir', fondo ? { style: { background: `center / cover url("${fondo}")` } } : {},
+    fondo ? null : cielo,
     el('header.barra', el('span'), boton('👪', abrirFamilia, { clase: 'redondo discreto', etiqueta: 'Familia (adultos)' })),
     el('main.dormir-cuerpo',
-      el('div.luna', { 'aria-hidden': 'true' }, '🌙'),
+      fondo ? null : el('div.luna', { 'aria-hidden': 'true' }, '🌙'),
       urlYo('duerme')
         ? el('img.nina-duerme', { src: urlYo('duerme'), alt: '', draggable: 'false' })
         : el('div.avatar-grande.dormido', { html: dibujarAvatar(avatar, { pose: 'duerme', acompanantes: false }) }),

@@ -217,9 +217,9 @@ async function prepararAlbum() {
 
 async function irAlbum(pagina) {
   callar();
-  aplicarFondo('base');
   sonar('toque');
-  const [album] = await Promise.all([cargar.album(), cargarEstilos('album'), asegurarPegatinas()]);
+  const [album] = await Promise.all([cargar.album(), cargarEstilos('album'), asegurarPegatinas(), asegurarFondos(['album'])]);
+  aplicarFondo('album');
   album.pantallaAlbum(raiz, { comun, volver: irInicio, pagina, asignaturas: jugables });
 }
 
@@ -241,22 +241,24 @@ const retoAdulto = (...args) => cargar.familia().then((m) => m.retoAdulto(...arg
 async function irTaller() {
   if (agotado()) return irInicio();
   callar();
-  aplicarFondo('base');
   sonar('toque');
-  (await cargar.taller()).pantallaTaller(raiz, { comun, volver: irInicio, alGuardar: () => irAlbum('cuadros'), agotado });
+  const [taller] = await Promise.all([cargar.taller(), asegurarFondos(['taller'])]);
+  aplicarFondo('taller');
+  taller.pantallaTaller(raiz, { comun, volver: irInicio, alGuardar: () => irAlbum('cuadros'), agotado });
 }
 
 // Jugamos en familia: no comprueba el tiempo (se juega con un adulto y no cuenta en el límite diario).
 async function abrirAvatar(preseleccion) {
-  const { pantallaAvatar } = await cargar.avatar();
+  const [{ pantallaAvatar }] = await Promise.all([cargar.avatar(), asegurarFondos(['avatar'])]);
+  aplicarFondo('avatar');
   pantallaAvatar(raiz, { comun, volver: irInicio, ...(preseleccion ? { preseleccion } : {}) });
 }
 async function irMesa(volver = irInicio) {
   callar();
-  aplicarFondo('base');
   sonar('toque');
-  const [{ pantallaMesa, cargarEstilosMesa }, avatar] = await Promise.all([cargar.mesa(), avatarGuardado()]);
+  const [{ pantallaMesa, cargarEstilosMesa }, avatar] = await Promise.all([cargar.mesa(), avatarGuardado(), asegurarFondos(['mesa'])]);
   await cargarEstilosMesa(); // los estilos de los juegos de mesa (24 KB) solo se descargan al abrir «Jugamos en familia»
+  aplicarFondo('mesa');
   pantallaMesa(raiz, { comun, avatar, volver });
 }
 
@@ -272,7 +274,7 @@ async function irReino() {
 
 // Se acabó el tiempo de hoy: despedida amable. Solo un adulto puede dar más tiempo (Familia).
 async function irDormir() {
-  await asegurarYo(['duerme', 'estrella-duerme']).catch(() => {}); // ella en pijama y Estrellita durmiendo (si la familia las ha subido)
+  await asegurarYo(['duerme', 'estrella-duerme', 'fondo-dormir']).catch(() => {}); // ella en pijama y Estrellita durmiendo (si la familia las ha subido)
   (await cargar.dormir()).pantallaDormir(raiz, {
     comun,
     avatar: await avatarGuardado(),

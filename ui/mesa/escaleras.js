@@ -3,6 +3,7 @@
 // (🌧️ retrocede un poco, 💤 descansa un turno). Gana quien llega antes al castillo. De 2 a 4 jugadores.
 import { ESCALERAS } from '../../core/mesa.js';
 import { jugarRecorrido } from './recorrido.js';
+import { tableroEscaleras } from './tableros.js';
 
 const TIPOS = {
   escalera: { icono: '🪜', frase: 'escalerasEscalera' },
@@ -30,7 +31,8 @@ export default {
 
   jugar(raiz, ctx) {
     return jugarRecorrido(raiz, ctx, {
-      clase: 'juego-escaleras', tablero: ESCALERAS, meta: '🏰', fraseMeta: 'escalerasMeta', intro: 'escalerasIntro', tipos: TIPOS, dibujarSaltos: true,
+      clase: 'juego-escaleras', imagenes: 'escaleras-', tablero: ESCALERAS, fraseMeta: 'escalerasMeta', intro: 'escalerasIntro', tipos: TIPOS,
+      dibujar: () => tableroEscaleras(ESCALERAS, { ...TIPOS, castillo: '🏰' }),
     });
   },
 };

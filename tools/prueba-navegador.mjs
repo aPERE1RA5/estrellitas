@@ -49,10 +49,28 @@ const contexto = await navegador.newContext({
   viewport: process.env.VISTA ? { width: +process.env.VISTA.split('x')[0], height: +process.env.VISTA.split('x')[1] } : { width: 1180, height: 820 }, hasTouch: true, reducedMotion: 'reduce', acceptDownloads: true,
 });
 await contexto.addInitScript(() => { try { localStorage.setItem('estrellitas-rapido', '1'); } catch { /* sin almacenamiento */ } });
+// Quién dio de baja cada imagen (`blob:`) y cuándo: si algo la pide después, el aviso de la consola por sí solo no dice de dónde sale.
+await contexto.addInitScript(() => {
+  const bajas = (window.__bajas = new Map());
+  const baja = URL.revokeObjectURL.bind(URL);
+  URL.revokeObjectURL = (u) => { bajas.set(u, { t: performance.now(), pila: new Error().stack.split('\n').slice(2, 6).map((l) => l.trim().replace(/https?:\/\/[^/]+/g, '')).join(' < ') }); baja(u); };
+});
 const p = await contexto.newPage();
 const errores = [];
+let pasoActual = '';
 p.on('pageerror', (e) => errores.push(`Error en la página: ${e.message}`));
-p.on('console', (m) => m.type() === 'error' && errores.push(`Consola: ${m.text()} (${m.location().url || 'sin dirección'})`));
+p.on('console', async (m) => {
+  if (m.type() !== 'error') return;
+  const url = m.location().url;
+  const k = errores.push(`Consola: ${m.text()} (${url || 'sin dirección'}) en «${pasoActual}»`) - 1;
+  if (!url?.startsWith('blob:')) return;
+  const quien = await p.evaluate((u) => {
+    const b = window.__bajas?.get(u);
+    const donde = [...document.querySelectorAll('*')].filter((e) => e.src === u || e.getAttribute('href') === u || e.getAttribute('style')?.includes(u)).map((e) => e.outerHTML.slice(0, 160));
+    return { baja: b ? `hace ${Math.round(performance.now() - b.t)} ms: ${b.pila}` : 'no en esta página', donde };
+  }, url).catch(() => null);
+  errores[k] += ` ${JSON.stringify(quien)}`;
+});
 p.on('dialog', (d) => d.accept());
 
 p.setDefaultTimeout(10000);
@@ -63,6 +81,7 @@ async function paso(nombre, fn) {
   // SOLO=<texto>: para desarrollar, ejecuta solo los pasos que lo contienen (más los 3 primeros, que dejan la app lista).
   if (process.env.SOLO && ++pasos > 3 && !new RegExp(process.env.SOLO, 'i').test(nombre)) return;
   const inicio = Date.now();
+  pasoActual = nombre;
   try {
     await fn();
     tiempos.push([Date.now() - inicio, nombre]);
@@ -1366,9 +1385,13 @@ await paso('construir torre: con un bloque de más se avisa, se quita el de arri
     if (!fallado && n < 10) { // (la torre llega como mucho a 10: con 10 no cabe uno de más)
       fallado = true;
       // Uno de más (el primero, arrastrándolo, para probar el arrastre): se avisa y se quita tocando el de arriba.
+      // Antes, a que la pieza termine de entrar: si aún no se ve, el arrastre no coge nada.
+      await p.waitForFunction(() => document.querySelector('.bandeja-bloques .pieza-bloque')?.getAnimations().every((x) => x.playState === 'finished'));
       const pieza = await (await p.$('.bandeja-bloques .pieza-bloque')).boundingBox();
       const col = await (await p.$('.columna-obra')).boundingBox();
       await trazarPor([[pieza.x + pieza.width / 2, pieza.y + pieza.height / 2], [col.x + col.width / 2, col.y + col.height / 2]]);
+      const puestos = await p.getAttribute('.juego-construir', 'data-altura');
+      comprobar(puestos === '1', `el bloque arrastrado debe quedarse en la torre (altura ${puestos}; pieza ${JSON.stringify(pieza)}; columna ${JSON.stringify(col)})`);
       for (let k = 1; k <= n; k++) await p.click('.bandeja-bloques .pieza-bloque >> nth=1');
       await p.click('.listo-torre');
       await p.waitForTimeout(300);
@@ -2649,7 +2672,7 @@ await paso('Familia: reto de adultos, progreso, tiempo de juego, voz y aviso de 
 });
 
 await paso('misiones en casa: se marcan con foto o sin ella, salen en su álbum, se pueden borrar y van en la copia', async () => {
-  await entrarFamilia('progreso');
+  if (await p.$('.pantalla.familia')) await pestana('progreso'); else await entrarFamilia('progreso');
   await p.waitForSelector('.misiones');
   comprobar(!(await p.isVisible('.misiones-hechas')), 'sin misiones hechas no se enseña la lista');
   const textos = () => p.$$eval('[data-idea] .mision-botones', (l) => l.map((b) => b.parentElement.firstChild.textContent));
@@ -2709,6 +2732,11 @@ await paso('dibujos preparados: si la familia borra una imagen que esperaba su t
     const u = im.urlDibujo('🦔');
     prepararDibujos(['🦔']);
     await im.borrarImagen(clave);
+    // Y si algo en pantalla la empieza a pintar justo al borrarla, aún se puede leer (la dirección no se da de baja en el acto).
+    const fondo = document.createElement('div');
+    fondo.style.cssText = `position:fixed;width:40px;height:40px;background-image:url("${u}")`;
+    document.body.append(fondo);
+    setTimeout(() => fondo.remove(), 1500);
     return u;
   });
   comprobar(url?.startsWith('blob:'), 'la imagen de prueba debía estar puesta');

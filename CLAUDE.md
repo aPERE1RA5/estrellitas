@@ -56,6 +56,7 @@ Léela entera antes de cambiar nada. Está pensada para que cualquier sesión de
   `core/ideas.js` (ideas para casa por asignatura: una asignatura activa nueva necesita las suyas, hay prueba; nada de piezas pequeñas de comida con riesgo de atragantarse).
 - **Misiones en casa** (`core/misiones.js`, `ui/misiones.js`): `estado/misiones` (en `CLAVES_DE_FAMILIA`: base real, no se borra al reiniciar) y la foto en `mision/<id>` del almacén `imagenes`, que **no se lee al arrancar**
   (`todosSin(…, 'yo/', 'mision/')`): antes de usar `fotoMision`, `await asegurarFotos(misiones)`. No dan estrellas (premian solo aprender en la app). `ui/ampliar.js` = ver algo en grande; `elegirArchivos` está en `ui/dom.js`.
+- **Direcciones `blob:`**: al borrar o cambiar una imagen, su dirección vale 30 s más (`Direcciones` en `core/imagenes.js`): no la des de baja en el acto. En la prueba en navegador, un error de consola con `blob:` dice en qué paso fue y quién la dio de baja.
 - **Medidas de referencia**: arranque hasta el mapa = 228 KB de JS en 35 archivos (los juegos se cargan al abrir su asignatura), el contenido en un solo
   `content/todo.json` (59 KB) y la lista de grabaciones `audio/lista.txt` (28 KB); instalación = 2 MB (la voz, 25 MB, llega después);
   `styles/app.css` 57 KB (juegos.css 36 KB, album.css 2 KB, adultos.css 4 KB y mesa.css 24 KB van aparte). `npm run todo` tarda unos 9 min: 62 pruebas de lógica, ~86 pasos en navegador y la prueba de actualización.

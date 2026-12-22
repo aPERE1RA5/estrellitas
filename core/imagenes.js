@@ -31,6 +31,7 @@ export const PREFIJO_YO = 'yo/';
 export const PREFIJO_MISION = 'mision/'; // fotos de las misiones en casa (core/misiones.js)
 export const PREFIJO_CANCION = 'cancion/'; // canciones propias de la familia para la música de ambiente (se guardan como las imágenes)
 
+const ESPERA_BAJA = 30000; // ms
 /**
  * clave -> dirección de la imagen. Guarda el blob y crea la dirección (objectURL) la primera vez que se pide: crear 250 a la vez al
  * arrancar costaba ~550 ms con el procesador ×6 y casi ninguna se usa en la pantalla de inicio.
@@ -45,7 +46,13 @@ class Direcciones {
     return this.#urls.get(k);
   }
   set(k, blob) { this.delete(k); this.#blobs.set(k, blob); return this; }
-  delete(k) { if (this.#urls.has(k)) URL.revokeObjectURL(this.#urls.get(k)); this.#urls.delete(k); return this.#blobs.delete(k); }
+  delete(k) {
+    // La dirección vieja sigue valiendo un rato: algo en pantalla puede estar empezando a cargarla justo ahora.
+    const vieja = this.#urls.get(k);
+    if (vieja) setTimeout(() => URL.revokeObjectURL(vieja), ESPERA_BAJA);
+    this.#urls.delete(k);
+    return this.#blobs.delete(k);
+  }
   keys() { return this.#blobs.keys(); }
   *values() { for (const k of this.#blobs.keys()) yield this.get(k); }
   *[Symbol.iterator]() { for (const k of this.#blobs.keys()) yield [k, this.get(k)]; }

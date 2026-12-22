@@ -266,7 +266,8 @@ await paso('música de ambiente: mapa según la temporada, taller y familia, nun
   await suena('');
   // Nota del modo prueba: cada efecto se puede oír uno a uno (aunque los efectos estén apagados).
   const efectos = await p.$$('[aria-label^="Escuchar el efecto"]');
-  comprobar(efectos.length === 7, `faltan botones de efectos: ${efectos.length}`);
+  const cuantosEfectos = await p.evaluate(async () => Object.keys((await import('./core/sonidos.js')).NOMBRES_EFECTOS).length);
+  comprobar(efectos.length === cuantosEfectos && cuantosEfectos >= 11, `faltan botones de efectos: ${efectos.length} de ${cuantosEfectos}`);
   const sonaron = await p.evaluate(async () => {
     const { contexto } = await import('./core/sonidos.js');
     const c = contexto();

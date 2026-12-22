@@ -192,7 +192,7 @@ export async function asegurarMiniaturas(ids) {
   }
 }
 /** Imágenes que se ven pequeñas (islas del mapa, pegatinas, iconos de juegos, «Adivina quién»): usan su miniatura de 256 px. */
-export const CON_MINIATURA = /^(isla|peg|juego|adivina|mesa|ficha|flota|topo|fruta)-/;
+export const CON_MINIATURA = /^(isla|peg|juego|adivina|mesa|ficha|flota|topo|fruta|reino)-/;
 /** La miniatura si ya está lista; si no, la imagen grande. */
 export const urlIcono = (id) => urlYoMini(id) || urlYo(id);
 async function olvidarMini(id) {
@@ -242,7 +242,15 @@ const ICONO_ESTADO = { idle: '🙂', saluda: '👋', feliz: '😄', pensando: '�
 const ICONO_TEMA = { colegio: '🎒', otono: '🍂', halloween: '🎃', navidad: '🎅', invierno: '⛄', carnaval: '🎭', primavera: '🌸', verano: '☀️' };
 /** Lugares del mapa con isla ilustrada: el nombre del archivo es isla-<id>. */
 export const IDS_ISLAS = ['repaso', 'vocales', 'letras', 'numeros', 'formas-colores', 'trazos', 'palabras', 'silabas-lectura', 'logica',
-  'nociones-espaciales', 'calculo', 'taller', 'mesa', 'ingles', 'animales-estaciones', 'cuerpo-emociones', 'cuerpo-humano'];
+  'nociones-espaciales', 'calculo', 'taller', 'mesa', 'reino', 'ingles', 'animales-estaciones', 'cuerpo-emociones', 'cuerpo-humano'];
+/** Todo lo del Reino de las Estrellas Perdidas (`reino-<id>`) y sus fondos (`fondo-reino-<pantalla>`). Aquí y no en core/reino.js, que no se carga al arrancar. */
+const PARADAS_REINO = ['jardin', 'baile', 'picnic', 'lago', 'torre', 'dragon'];
+export const IDS_REINO = [
+  'princesa-0', 'princesa-1', 'princesa-2', 'princesa-3', 'princesa-4', 'princesa-5', 'princesa-6', 'princesa-corona', 'unicornio', 'unicornio-feliz',
+  'dragon', 'dragon-feliz', 'castillo', 'llave', 'corona', 'joya-1', 'joya-2', 'joya-3', 'joya-4', 'joya-5', 'varita', 'zapatos', 'arcoiris', 'espejo', 'capa',
+  'zapato', 'abanico', 'mochila', 'flor-1', 'flor-2', 'flor-3', 'flor-4', 'flor-5', ...[...PARADAS_REINO, 'castillo'].map((p) => `parada-${p}`),
+].map((x) => `reino-${x}`);
+export const IDS_FONDOS_REINO = ['inicio', 'mapa', ...PARADAS_REINO, 'castillo'].map((x) => `fondo-reino-${x}`);
 /** Fondos de pantalla ilustrados (13): uno por asignatura, el del repaso, el del final de sesión y el del reino. */
 export const IDS_FONDOS = ['vocales', 'letras', 'numeros', 'formas-colores', 'trazos', 'palabras', 'silabas-lectura', 'logica', 'calculo',
   'nociones-espaciales', 'cuerpo-humano', 'cuerpo-emociones', 'repaso', 'fin', 'reino'];
@@ -304,6 +312,8 @@ export const POSES_YO = [
   ...IDS_FLOTA.map((id) => ({ id, grupo: 'mesa', icono: '⚓', nombre: `Hundir la flota · ${id.slice(6)}`, uso: 'tablero de «Hundir la flota»' })),
   ...IDS_REFLEJOS.map((id) => ({ id, grupo: 'mesa', icono: '🐹', nombre: id.replace('-', ' · '), uso: id.startsWith('topo') ? 'juego «El topo»' : 'juego «Atrapa la fruta»' })),
   ...IDS_ESCENAS.map((id) => ({ id, grupo: 'mesa', icono: '🔍', nombre: `Diferencias · ${id.slice(7)}`, uso: 'fondo de «Las diferencias» (se guarda entero, sin recortar)' })),
+  ...IDS_REINO.map((id) => ({ id, grupo: 'reino', icono: '🏰', nombre: id.slice(6).replace(/-/g, ' · '), uso: 'El Reino de las Estrellas Perdidas' })),
+  ...IDS_FONDOS_REINO.map((id) => ({ id, grupo: 'reino', icono: '🖼️', nombre: `Fondo · ${id.slice(12)}`, uso: 'fondo de esa pantalla del reino (se guarda entero)' })),
   ...IDS_ADIVINA.map((id) => ({ id, grupo: 'premios', icono: '🧒', nombre: `Adivina quién · ${id.slice(8)}`, uso: 'personajes de «Adivina quién»' })),
   ...imagenesDelAvatar(),
 ];
@@ -474,6 +484,7 @@ export const DIBUJOS_EXTRA = [
   ['huellas', '🐾'],
   ['abrazo-familia', '👪'],
   ['sin-nada', '🚫'],
+  ['bolso', '👜'],
 ];
 
 /**

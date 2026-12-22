@@ -522,6 +522,14 @@ La familia pidió que la app tenga **animaciones dinámicas** al usarla, ganar e
   - En la prueba en navegador, `azarFijo(v)` decide el azar de estos juegos. El icono de un juego: primero `mesa-<id>` de la familia, luego su `iconoSvg` y luego su emoji.
   - Imágenes pedidas a Gemini: orden N de `fotos-privadas/PROMPTS-GEMINI-DIBUJOS.md` (25; recibidas y entregadas en `juegos-nuevos-25.zip`). Orden O (6): cuadro, superhéroe y otros iconos sueltos. **Todo lo nuevo que se dibuje lleva su orden para Gemini con el mismo estilo** (lo pide la familia).
 
+- **El Reino de las Estrellas Perdidas** (22 dic., PR #38 ya fusionado): isla propia (`irReino` en `app.js`), `core/reino.js` (lógica, retos por nivel y todas sus `FRASES`), `ui/reino/` y `styles/reino.css`, bajo demanda.
+  Diseño y reglas en `docs/disenos/reino-estrellas-perdidas.md`. `estado/reino` = `{ hechas, aventuras }` (no cambies el orden ni los ids de `PARADAS`). Un reto nuevo: su función en `RETOS` y en `JUGAR` y su fila en las dos pruebas.
+  Cada dibujo sale de `cosa(id)` / `princesa(n)`: imagen `reino-<id>` de la familia o SVG. Imágenes: `ORDEN-P-REINO.md` (`IDS_REINO`, `IDS_FONDOS_REINO`).
+- **Fondos `fondo-*`**: se guardan enteros a 1280×853 (`ENTERA`); hasta el 22 dic. se guardaba solo el cuadrado del centro a 512: los subidos antes hay que volver a subirlos.
+- **Arranque**: `arranque.js` (sin módulos, antes que `app.js`) vuelve a abrir la app sola, una vez por minuto como mucho, si un archivo no llega al arrancar (antes se quedaba en blanco; tumbó la publicación del PR #38).
+- **Si la familia dice que no se actualiza**: mira primero si «Publicar en GitHub Pages» falló (`gh api repos/…/actions/runs`); si fue un fallo suelto de la prueba, relánzalo con `rerun-failed-jobs`.
+- **Al recortar imágenes de Gemini**: quita también los huecos cerrados (asas de cestas, anillas, entre brazos y cuerpo), que si no se quedan blancos.
+
 - **Hundir la flota** (`ui/mesa/flota.js`, 11.º juego de la mesa): duelo y «juntos contra la tablet» (`opciones.modo`), mar 4/5/6 (`opciones.tamano`). `juego.nivelSiempre(opciones)` hace que se pregunte el nivel de la tablet aunque no haya tablet entre los jugadores. Los barcos se dibujan vistos desde arriba para poder girarlos; los dibujos de la familia son `flota-*` (`IDS_FLOTA`). `DIBUJOS_EXTRA` (`core/imagenes.js`): emojis sueltos de la app (lógica, cálculo, botones) con nombre de archivo para sustituirlos; si la app empieza a dibujar un emoji nuevo que no es ejemplo de un ítem, añádelo ahí.
 - **Voz sin cortes**: `decir()` pone en cola la frase nueva si otra está sonando y ella no ha tocado la pantalla desde entonces; `callar()` descarta la cola. Un juego que cambia de pantalla no debería usar `callar()` salvo al salir.
 

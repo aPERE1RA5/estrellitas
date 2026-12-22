@@ -1525,7 +1525,7 @@ await paso('mapa de aventura: lugares con nubes que se abren al tocarlas, camino
       return r.left < -2 || r.top < -2 || r.right > innerWidth + 2 || r.bottom > innerHeight + 2;
     }).length,
   }));
-  comprobar(info.lugares === asignaturas.length + 3, `lugares en el mapa: ${info.lugares}`);
+  comprobar(info.lugares === asignaturas.length + 4, `lugares en el mapa: ${info.lugares}`);
   comprobar(info.camino > 20 && info.sugeridas === 1 && info.fuera === 0, `mapa: ${JSON.stringify(info)}`);
   // Un lugar con nube (sin visitar) se abre igual al primer toque: nada está bloqueado.
   const nublado = await p.$('.lugar.nublado');
@@ -3282,6 +3282,163 @@ await paso('modo prueba: datos aparte, notas y salida sin tocar los datos reales
   }));
 });
 
+await paso('El Reino de las Estrellas Perdidas: se guarda en cada parada, pistas al segundo fallo, y el castillo termina la aventura', async () => {
+  await escribirEstado('reino', { hechas: 0, aventuras: 0 });
+  await p.goto(`${URL_APP}?sw`);
+  await p.click('.empezar');
+  await p.click('[aria-label="El Reino de las Estrellas Perdidas"]');
+  await p.click('.jugar-reino');
+  const guardado = () => p.evaluate(async () => (await import('./core/reino.js')).leerReino());
+  const entrar = async (id) => {
+    await p.waitForSelector(`.lugar-reino.toca[data-parada="${id}"]`);
+    await p.waitForTimeout(700); // la princesa acaba de llegar
+    await p.click(`[data-parada="${id}"]`);
+    await p.waitForSelector(`.reino-${id} .zona-reino`);
+    const chicos = await p.$$eval('.reino button', (l) => l.map((b) => b.getBoundingClientRect()).filter((r) => r.width && Math.min(r.width, r.height) < 63.5).length);
+    comprobar(!chicos, `botones de menos de 64 px en ${id}: ${chicos}`);
+  };
+  const ganada = async (id, n) => {
+    await p.waitForSelector(`[data-premio="${id}"]`);
+    comprobar((await guardado()).hechas === n, `al ganar «${id}» deben quedar guardadas ${n} paradas`);
+    await p.click('[aria-label="Seguir"]');
+  };
+  // Un lugar lejano no se abre, solo se explica.
+  await p.click('[data-parada="torre"]');
+  comprobar(!!(await p.$('.mapa-reino')), 'la torre aún no se abre');
+  // 1. La melodía: un fallo a propósito la repite más despacio y al segundo la flor que toca brilla.
+  await entrar('jardin');
+  const escuchada = () => p.waitForFunction(() => document.querySelector('.zona-reino')?.dataset.melodia && !document.querySelector('.escuchando'));
+  for (let ronda = 0; ronda < 2; ronda++) {
+    await p.waitForFunction((r) => Number(document.querySelector('.zona-reino').dataset.ronda || 0) === r && document.querySelector('.zona-reino').dataset.melodia?.split(',').length === r + 2, ronda);
+    await p.waitForTimeout(150);
+    await escuchada();
+    await p.waitForTimeout(100);
+    const notas = (await p.getAttribute('.zona-reino', 'data-melodia')).split(',');
+    if (!ronda) {
+      const mala = ['0', '1', '2', '3'].find((x) => x !== notas[0]);
+      for (let f = 0; f < 2; f++) {
+        await p.click(`[data-flor="${mala}"]`);
+        await p.waitForSelector('.escuchando');
+        await escuchada();
+        await p.waitForTimeout(100);
+      }
+      comprobar(!!(await p.$(`.pista[data-flor="${notas[0]}"]`)), 'al segundo fallo brilla la flor que toca');
+    }
+    for (const f of notas) await p.click(`[data-flor="${f}"]`);
+  }
+  await ganada('jardin', 1);
+  // 2. Sombras: una arrastrando y las demás tocando; se sale a medias y no se pierde lo ganado.
+  await entrar('baile');
+  await p.click('[aria-label="Volver"]');
+  await entrar('baile');
+  const cosas = await p.$$eval('.cosa-reino', (l) => l.map((x) => x.dataset.cosa));
+  await p.dragAndDrop(`.cosa-reino[data-cosa="${cosas[0]}"]`, `.sombra-reino[data-cosa="${cosas[0]}"]`);
+  await p.click(`.cosa-reino[data-cosa="${cosas[1]}"]`);
+  await p.click(`.sombra-reino[data-cosa="${cosas[2]}"]`);
+  comprobar((await p.$$('.sombra-reino.lista')).length === 1, 'la sombra equivocada no se queda la cosa');
+  for (const c of cosas.slice(1)) { await p.click(`.cosa-reino[data-cosa="${c}"]`); await p.click(`.sombra-reino[data-cosa="${c}"]`); }
+  await ganada('baile', 2);
+  // 3. Picnic: lo que no ha pedido no entra.
+  await entrar('picnic');
+  await p.click('.fruta-reino:not([data-fruta="🍓"])');
+  comprobar(!(await p.$('.fruta-pedida.puesta')), 'una fruta que no ha pedido no cuenta');
+  for (let k = 0; k < 3; k++) await p.click('.fruta-reino[data-fruta="🍓"]:not(.usada)');
+  await ganada('picnic', 3);
+  comprobar(await p.$('.puente-reino.puesto'), 'el arcoíris hace de puente en el mapa');
+  // Cerrar la app a medias: al volver sigue donde estaba.
+  await p.goto(`${URL_APP}?sw`);
+  await p.click('.empezar');
+  await p.click('[aria-label="El Reino de las Estrellas Perdidas"]');
+  await p.waitForSelector('.reino-inicio[data-hechas="3"] [data-joyas="2"]');
+  await p.click('.nueva-reino'); // un toque suelto no borra nada
+  await p.waitForTimeout(300);
+  comprobar((await guardado()).hechas === 3, 'un toque en «nueva aventura» no debe borrar la partida');
+  await p.click('.jugar-reino');
+  // 4. Espejos.
+  await entrar('lago');
+  for (let r = 0; r < 2; r++) {
+    await p.waitForFunction((n) => Number(document.querySelector('.zona-reino')?.dataset.ronda || 0) === n && document.querySelector('[data-raro]:not(.hallado)'), r);
+    for (let f = 0; f < 2; f++) await p.click('.espejo-reino:not([data-raro])');
+    comprobar(!!(await p.$('[data-raro].pista')), 'al segundo fallo brilla el espejo diferente');
+    await p.click('[data-raro]');
+  }
+  await ganada('lago', 4);
+  // 5. La llave.
+  await entrar('torre');
+  for (const x of await p.$$('.pieza-reino')) for (let n = Number(await x.getAttribute('data-faltan')); n > 0; n--) await x.click();
+  await ganada('torre', 5);
+  // 6. Cosquillas con las dos manos.
+  await entrar('dragon');
+  for (let i = 0; i < 20; i++) await p.dispatchEvent(i % 2 ? '.pluma-reino.izq' : '.pluma-reino.der', 'pointerdown');
+  await ganada('dragon', 6);
+  await p.click('.boton-mochila');
+  comprobar((await p.$$('.objeto-reino:not(.falta)')).length === 5, 'la mochila lleva los 5 objetos');
+  await p.waitForTimeout(700);
+  await p.click('[data-parada="castillo"]');
+  await p.waitForSelector('.de-fiesta');
+  const fin = await guardado();
+  comprobar(fin.hechas === 0 && fin.aventuras === 1, `aventura terminada y otra limpia: ${JSON.stringify(fin)}`);
+  await p.click('[aria-label="Otra aventura"]');
+  comprobar((await p.$$('.coronas-reino .dib-reino')).length === 1, 'una corona por aventura terminada');
+  // «Nueva aventura» manteniendo el dedo.
+  await escribirEstado('reino', { hechas: 2, aventuras: 1 });
+  await p.goto(`${URL_APP}?sw`);
+  await p.click('.empezar');
+  await p.click('[aria-label="El Reino de las Estrellas Perdidas"]');
+  await p.click('.nueva-reino', { delay: 1700 });
+  await p.waitForSelector('.reino-inicio[data-hechas="0"]');
+  comprobar((await guardado()).aventuras === 1, 'las coronas no se pierden');
+  await p.click('[aria-label="Volver"]');
+  await p.waitForSelector('.mapa');
+});
+
+await paso('si un archivo no llega al arrancar, la app se vuelve a abrir sola (una vez) en lugar de quedarse en blanco', async () => {
+  const otro = await navegador.newContext({ serviceWorkers: 'block' });
+  try {
+    const q = await otro.newPage();
+    let cortes = 0;
+    await q.route('**/core/db.js', (r) => (cortes++ ? r.continue() : r.abort()));
+    await q.goto(URL_APP);
+    await q.waitForSelector('.empezar', { timeout: 10000 });
+    comprobar(cortes === 2, `debió pedirlo otra vez (peticiones: ${cortes})`);
+    // Si sigue sin llegar, no se queda recargando en bucle.
+    await q.unroute('**/core/db.js');
+    let veces = 0;
+    await q.route('**/core/db.js', (r) => { veces++; return r.abort(); });
+    await q.goto(URL_APP);
+    await q.waitForTimeout(1500);
+    comprobar(veces <= 2, `recarga en bucle: ${veces} veces`);
+  } finally {
+    await otro.close();
+  }
+});
+
+await paso('los fondos que sube la familia se guardan enteros (no solo el cuadrado del centro)', async () => {
+  await entrarFamilia('imagenes');
+  await p.click('text=Abrir mis imágenes');
+  await p.waitForSelector('.anadir-poses');
+  const buffer = Buffer.from(await p.evaluate(async () => {
+    const c = Object.assign(document.createElement('canvas'), { width: 1280, height: 853 });
+    c.getContext('2d').fillStyle = '#8ad';
+    c.getContext('2d').fillRect(0, 0, 1280, 853);
+    return c.toDataURL('image/png').split(',')[1];
+  }), 'base64');
+  const [varias] = await Promise.all([p.waitForEvent('filechooser'), p.click('.anadir-poses')]);
+  await varias.setFiles([{ name: 'fondo-reino-mapa.png', mimeType: 'image/png', buffer }]);
+  const leerFondo = () => p.evaluate(async () => {
+    const r = await (await import('./core/db.js')).leer('imagenes', 'yo/fondo-reino-mapa');
+    if (!r) return null;
+    const b = await createImageBitmap(r.blob);
+    return [b.width, b.height];
+  });
+  let medidas = null;
+  for (let k = 0; k < 40 && !medidas; k++) { await p.waitForTimeout(100); medidas = await leerFondo(); }
+  comprobar(medidas?.join() === '1280,853', `fondo guardado a ${medidas}`);
+  await p.evaluate(async () => (await import('./core/imagenes.js')).borrarImagen('yo/fondo-reino-mapa'));
+  await p.goto(`${URL_APP}?sw`);
+  await p.click('.empezar');
+});
+
 await paso('límite diario: al acabarse el tiempo «se van a dormir» y un adulto puede dar más', async () => {
   const d = new Date();
   const fecha = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -3591,7 +3748,7 @@ if (process.env.IMAGENES_REALES) await paso('imágenes reales: subirlas y recorr
   // Todos los juegos de todas las asignaturas.
   const nombres = await p.$$eval('.lugar[aria-label]', (l) => l.map((x) => x.getAttribute('aria-label')));
   for (const nombre of nombres) {
-    if (/Taller|Mi |Repaso|Jugamos|Familia/i.test(nombre)) continue;
+    if (/Taller|Mi |Repaso|Jugamos|Familia|Reino/i.test(nombre)) continue;
     await p.click(`[aria-label="${nombre}"]`);
     if (!(await p.waitForSelector('.elegir-juego', { timeout: 3000 }).catch(() => null))) { await p.click('[aria-label="Inicio"]').catch(() => {}); continue; }
     await vista(`asig-${nombre}`);

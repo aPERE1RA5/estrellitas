@@ -5,7 +5,7 @@ import { mapa, resumenAsignatura, masDificiles } from '../core/progreso.js';
 import * as bd from '../core/db.js';
 import { ajustes, guardarAjustes } from '../core/ajustes.js';
 import { descargarCopia, compartirCopia, puedeCompartir, copiasDisponibles, revisarCopia, importar, borrarTodo, diasDesdeUltimaCopia, DIAS_AVISO_COPIA } from '../core/copia.js';
-import { todasDificultades, ganadoDeTodas, faltaParaMedalla, NIVELES } from '../core/dificultad.js';
+import { todasDificultades, ganadoDeTodas, faltaParaMedalla, masCercaDeTrofeo, NIVELES } from '../core/dificultad.js';
 import { minutosHoy, restante, darMasTiempo } from '../core/tiempo.js';
 import { frasesAprende, leccionesDe, leccionesVistas } from '../core/lecciones.js';
 import { crearVisual } from './visual.js';
@@ -24,6 +24,7 @@ import { aplicarFondo } from './fondos.js';
 import { ZONAS, MELODIAS, MUSICA_POR_DEFECTO, MINUTOS_MUSICA, probarMelodia, pararMusica, actualizarMusica } from '../core/musica.js';
 import { clavesCanciones, nuevaCancion, borrarImagen, nombreImagen } from '../core/imagenes.js';
 import { cargarEstilos } from './estilos.js';
+import { seccionVersion } from './version.js';
 import { estadoPartidaReal, reactivarSaludoReal } from '../core/tienda.js';
 
 await cargarEstilos('adultos'); // sus estilos se descargan con la pantalla (no en el arranque)
@@ -69,26 +70,45 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
     return it ? (it.texto || it.emoji || it.decir || it.id) : itemId;
   };
 
-  // --- Progreso por asignatura
+  // --- Progreso por asignatura: cada una plegada en su barra (al tocarla, el detalle) y, arriba, la que tiene más cerca un trofeo.
+  const filas = new Map(activas.map((a) => [a.id, filaProgreso(a)]));
+  const cerca = masCercaDeTrofeo(activas.flatMap((a) => pendientesDe(a)));
+  const abrirFila = (id) => {
+    const fila = filas.get(id);
+    fila.open = true;
+    fila.scrollIntoView({ block: 'center' });
+  };
   const progreso = el('section.tarjeta',
     el('h2', {}, 'Progreso'),
     el('p.ayuda', {}, 'Porcentaje de ítems dominados: acertados a la primera en repasos de al menos 3 días distintos, sin fallos entre medias.'),
     el('p.ayuda', {}, '🏅 Medalla: ganar el último nivel de su edad en todos los juegos de la asignatura.', el('br'), '🏆 Copa: dominar todos sus temas.'),
+    cerca ? el('div.mas-cerca', { 'data-cerca': `${cerca.id}/${cerca.tipo}` },
+      el('span.falta-icono', {}, TROFEOS[cerca.tipo].icono),
+      el('span', {}, 'Lo que tiene más cerca: ', el('b', {}, `${TROFEOS[cerca.tipo].nombre} de ${porId.get(cerca.id).titulo}`), ` (${cerca.hechos} de ${cerca.total} ${cerca.tipo === 'medalla' ? 'juegos' : 'temas'})`),
+      boton('Ver', () => abrirFila(cerca.id), { clase: 'normal', etiqueta: 'Ver lo que tiene más cerca' })) : null,
     ...cursos.filter((c) => activas.some((a) => a.curso === c.id)).flatMap((c) => [
       el('h3.titulo-curso', {}, c.titulo),
-      ...activas.filter((a) => a.curso === c.id).map((a) => filaProgreso(a)),
+      ...activas.filter((a) => a.curso === c.id).map((a) => filas.get(a.id)),
     ]));
 
   function filaProgreso(a) {
     const r = resumenAsignatura(a, regs);
-    return el('div.fila-progreso',
-      el('div.fila-titulo', {}, el('span', {}, a.titulo, ' ', ...trofeosDe(misTrofeos, a.id).filter((t) => t.ganado).map((t) => el('span.trofeo-familia', { title: TROFEOS[t.tipo].nombre }, TROFEOS[t.tipo].icono))), el('b', {}, `${r.porcentaje} %`)),
-      el('div.barra-progreso', {}, el('span', { style: { width: `${r.porcentaje}%`, background: a.color } })),
+    return el('details.fila-progreso', { 'data-asignatura': a.id },
+      el('summary', {}, el('div.fila-titulo', {}, el('span', {}, a.titulo, ' ', ...trofeosDe(misTrofeos, a.id).filter((t) => t.ganado).map((t) => el('span.trofeo-familia', { title: TROFEOS[t.tipo].nombre }, TROFEOS[t.tipo].icono))), el('b', {}, `${r.porcentaje} %`)),
+      el('div.barra-progreso', {}, el('span', { style: { width: `${r.porcentaje}%`, background: a.color } }))),
       el('small', {}, `${r.dominados} de ${r.total} dominados · ${r.vistos} vistos` +
         (r.acierto != null ? ` · ${r.acierto} % a la primera` : '') +
         ` · nivel ${nivelesAsig[a.id].elegido} (abierto hasta el ${nivelesAsig[a.id].desbloqueado} de ${nivelesAsig[a.id].maximo})`),
       filaTrofeos(a, r),
       filaLecciones(a));
+  }
+
+  /** Los trofeos que aún no tiene de esa asignatura, con lo que lleva hecho: [{ id, tipo, hechos, total }]. */
+  function pendientesDe(a) {
+    const r = resumenAsignatura(a, regs);
+    const m = faltaParaMedalla(ganado[a.id]);
+    const cuenta = { medalla: [m.ganados, m.total], copa: [r.dominados, r.total] };
+    return trofeosDe(misTrofeos, a.id).filter((t) => !t.ganado).map((t) => ({ id: a.id, tipo: t.tipo, hechos: cuenta[t.tipo][0], total: cuenta[t.tipo][1] }));
   }
 
   /** Cuánto le falta para cada trofeo de la asignatura que aún no tiene. */
@@ -466,7 +486,7 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
     ['sonido', '🔊 Sonido y voz', [musicaUI, vozUI, detalles]],
     ['imagenes', '🖼️ Imágenes y temas', [imagenes, temasUI]],
     ['copias', '💾 Copias', [copia]],
-    ['ajustes', '⚙️ Ajustes', [primeraVez, ajustesUI, enPrueba() ? null : prueba, creditos, pendientes]],
+    ['ajustes', '⚙️ Ajustes', [seccionVersion(), primeraVez, ajustesUI, enPrueba() ? null : prueba, creditos, pendientes]],
   ];
   let elegida = PESTANAS[0][0];
   try { elegida = sessionStorage.getItem('familia-pestana') || elegida; } catch { /* sin almacenamiento: la primera */ }

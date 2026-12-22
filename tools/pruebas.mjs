@@ -1012,6 +1012,29 @@ await prueba('trofeos: cuánto falta para la medalla coincide con lo que la da',
   }
 });
 
+await prueba('el trofeo más cercano: el más avanzado y, a igualdad, el que menos le falta; sin empezar, ninguno', async () => {
+  const { masCercaDeTrofeo } = await import('../core/dificultad.js');
+  const x = (id, hechos, total) => ({ id, tipo: 'copa', hechos, total });
+  assert.equal(masCercaDeTrofeo([x('a', 1, 4), x('b', 3, 5), x('c', 0, 1)]).id, 'b');
+  assert.equal(masCercaDeTrofeo([x('a', 5, 10), x('b', 1, 2)]).id, 'b');
+  assert.equal(masCercaDeTrofeo([x('a', 0, 4), x('b', 0, 0)]), null);
+});
+
+await prueba('versión de la app: PR del que sale y si la tablet está al día', async () => {
+  const { datosDeCommit, estadoVersion } = await import('../core/version.js');
+  assert.deepEqual(datosDeCommit('Merge pull request #36 from uno/rama\n\nBarcos con tus dibujos\n'), { pr: 36, titulo: 'Barcos con tus dibujos' });
+  assert.deepEqual(datosDeCommit('Mapa más rápido (#37)\n\n* detalle'), { pr: 37, titulo: 'Mapa más rápido' });
+  assert.deepEqual(datosDeCommit('Un cambio suelto'), { pr: null, titulo: 'Un cambio suelto' });
+  assert.deepEqual(datosDeCommit(), { pr: null, titulo: '' });
+  const a = { version: 'a' };
+  const b = { version: 'b' };
+  assert.equal(estadoVersion({ instalada: a, publicada: { version: 'a' } }), 'al-dia');
+  assert.equal(estadoVersion({ instalada: a, publicada: b }), 'nueva');
+  assert.equal(estadoVersion({ instalada: b, publicada: b, reiniciar: true }), 'reiniciar', 'descargada, pero la app abierta es la vieja');
+  assert.equal(estadoVersion({ instalada: a, publicada: null }), 'sin-conexion');
+  assert.equal(estadoVersion({ instalada: null, publicada: a }), 'local');
+});
+
 await prueba('trofeos: medalla al ganar todos los niveles y copa al dominarlo todo, una sola vez', async () => {
   const { trofeosNuevos, trofeosDe } = await import('../core/trofeos.js');
   assert.deepEqual(trofeosNuevos({}, { asignatura: 'letras', completada: false, porcentaje: 40 }), []);

@@ -13,7 +13,19 @@
 .tarjeta h2 { margin: 0 0 8px; font-size: 21px; display: inline; }
 details.tarjeta summary { cursor: pointer; min-height: 48px; }
 .ayuda { color: var(--suave); font-size: 15px; margin: 8px 0 12px; }
-.fila-progreso { margin: 12px 0; }
+.fila-progreso { margin: 4px 0; border-bottom: 1px solid #f0edf7; }
+.fila-progreso summary { cursor: pointer; min-height: 64px; display: grid; align-content: center; list-style: none; }
+.fila-progreso summary::-webkit-details-marker { display: none; }
+.fila-progreso .fila-titulo > span::before { content: '▸'; display: inline-block; width: 1.1em; color: var(--primario); }
+.fila-progreso[open] .fila-titulo > span::before { content: '▾'; }
+.fila-progreso[open] { padding-bottom: 12px; }
+.mas-cerca { display: flex; align-items: center; gap: 12px; margin: 12px 0; padding: 8px 14px; background: #fff6d6; border-radius: 16px; }
+.mas-cerca > span:nth-child(2) { flex: 1; }
+/* Versión de la app */
+.version-app h2 { display: block; }
+.version-frase { font-size: 19px; font-weight: 700; margin: 6px 0; }
+.version-ficha { margin: 6px 0 12px; }
+.version-ficha small { display: block; color: var(--suave); }
 .lecciones-familia { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 4px; }
 .lecciones-familia small { margin-right: 4px; }
 .leccion-familia { display: inline-flex; align-items: center; gap: 3px; height: 34px; padding: 0 8px; font-size: 20px; background: #f3f0fb; border-radius: 10px; }

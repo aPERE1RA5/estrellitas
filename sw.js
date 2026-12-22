@@ -26,10 +26,21 @@ self.addEventListener('install', (evento) => {
       /* sin grabaciones: se usará la voz del navegador */
     }
     await self.skipWaiting();
+    insistir();
   })());
 });
 
+// Si a la versión vieja le llega trabajo justo cuando esta va a entrar, Chrome se olvida de activarla: se queda esperando para siempre
+// y la app, colgada al recargar. Volver a pedirlo lo desatasca (también con la app abierta en una versión antigua).
+let activada = false;
+function insistir(veces = 30) {
+  if (activada || !veces) return;
+  self.skipWaiting();
+  setTimeout(() => insistir(veces - 1), 1000);
+}
+
 self.addEventListener('activate', (evento) => {
+  activada = true;
   evento.waitUntil((async () => {
     const voz = await caches.open(VOZ);
     for (const nombre of await caches.keys()) {
@@ -102,6 +113,7 @@ const abrir = (nombre) => {
 self.addEventListener('fetch', (evento) => {
   const peticion = evento.request;
   if (peticion.method !== 'GET' || new URL(peticion.url).origin !== self.location.origin) return;
+  if (new URL(peticion.url).searchParams.has('red')) return; // lo que hay publicado ahora mismo (core/version.js): directo a internet
 
   evento.respondWith((async () => {
     const url = new URL(peticion.url);

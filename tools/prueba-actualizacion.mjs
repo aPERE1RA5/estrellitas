@@ -43,9 +43,11 @@ async function escenario() {
   p.on('pageerror', (e) => errores.push(e.message));
   let recargas = 0;
   p.on('framenavigated', (fr) => { if (fr === p.mainFrame()) recargas++; });
+  // Nombre de cada caché y cuántas grabaciones hay en la de voz. Las demás no se abren: `caches.open` crea la que no existe, y abrir la
+  // vieja justo cuando la app la borra la volvía a crear (la prueba creía que la versión nueva no había entrado).
   const cachés = () => p.evaluate(async () => {
     const r = {};
-    for (const c of await caches.keys()) r[c] = (await (await caches.open(c)).keys()).filter((x) => x.url.endsWith('.mp3')).length;
+    for (const c of await caches.keys()) r[c] = c.startsWith('estrellitas-voz-') ? (await (await caches.open(c)).keys()).length : 0;
     return r;
   }).catch(() => ({}));
   const hasta = async (cond, ms = 60000) => {
@@ -77,8 +79,12 @@ async function escenario() {
     await p.reload();
     return hasta((c) => `estrellitas-${v}` in c && !('estrellitas-B' in c), 30000);
   };
+  const publicarVersion = async (v, datos) => {
+    await writeFile(path.join(sitio, 'sw.js'), conVersion(v));
+    await writeFile(path.join(sitio, 'version.json'), JSON.stringify({ version: v, ...datos }));
+  };
   const cerrar = async () => { await nav.close(); srv.close(); await rm(sitio, { recursive: true, force: true }); };
-  return { p, cachés, publicarB, abrirConVersion, cerrar, errores, vozLlena, mp3: () => mp3, recargas: () => recargas };
+  return { p, cachés, publicarB, abrirConVersion, publicarVersion, cerrar, errores, vozLlena, mp3: () => mp3, recargas: () => recargas };
 }
 
 // 1 y 2a: versión nueva con la app abierta; se abre Familia (cargada bajo demanda) → se recarga sola y después funciona.
@@ -116,6 +122,25 @@ async function escenario() {
   comprobar(await e.abrirConVersion('C'), 'al abrir la app con una versión nueva publicada, entra enseguida');
   await e.p.waitForFunction(() => performance.getEntriesByType('resource').some((r) => r.name.endsWith('/1f98b.svg')), null, { timeout: 20000 }).then(
     () => comprobar(true, 'y después siguen preparándose los dibujos del mapa'), () => comprobar(false, 'y después siguen preparándose los dibujos del mapa'));
+  // 4: el peor momento: a la versión vieja le llega trabajo justo cuando la nueva ya está instalada y va a entrar. Chrome la dejaba
+  // esperando para siempre y la app se colgaba al recargar (sw.js insiste hasta entrar). De paso, lo que usa Familia → Ajustes → Versión.
+  await e.publicarVersion('D', { pr: 99, titulo: 'De prueba' });
+  const r = await e.p.evaluate(async () => {
+    const { leerVersion, traerVersion, estadoVersion } = await import('./core/version.js');
+    const reg = await navigator.serviceWorker.getRegistration();
+    const viejo = reg.active;
+    reg.addEventListener('updatefound', () => {
+      const nuevo = reg.installing;
+      nuevo.addEventListener('statechange', () => {
+        if (nuevo.state === 'installed') for (const ms of [0, 5, 15, 40]) setTimeout(() => viejo.postMessage('precalentar'), ms);
+      });
+    });
+    const [instalada, publicada] = await Promise.all([leerVersion(), leerVersion({ red: true })]);
+    return { antes: estadoVersion({ instalada, publicada }), pr: publicada?.pr, entra: await traerVersion(20000), ahora: (await leerVersion())?.version };
+  });
+  comprobar(r.antes === 'nueva' && r.pr === 99, `Familia sabe que hay una versión más nueva publicada (${JSON.stringify(r)})`);
+  comprobar(r.entra && r.ahora === 'D', 'la versión nueva entra aunque la vieja reciba trabajo en el último momento');
+  comprobar(await e.p.reload({ timeout: 15000 }).then(() => e.p.waitForSelector('.empezar', { timeout: 15000 })).then(() => true, () => false), 'y la app se vuelve a abrir sin quedarse colgada');
   await e.cerrar();
 }
 

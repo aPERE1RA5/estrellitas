@@ -55,6 +55,14 @@ export function faltaParaMedalla(juegos) {
     .sort((a, b) => b.nivel - a.nivel); // los que están más cerca, primero
   return { nivel: todos.length ? nivelDeMedalla(todos[0][1]) : NIVEL_COMPLETO, total: todos.length, ganados: todos.length - faltan.length, faltan };
 }
+/**
+ * De lo que le falta por ganar ([{ id, tipo, hechos, total }]), lo que tiene más avanzado (a igualdad, lo que menos le falta); null si
+ * no ha empezado ninguno. Función pura.
+ */
+export function masCercaDeTrofeo(pendientes) {
+  return pendientes.filter((x) => x.hechos > 0 && x.total > 0)
+    .sort((a, b) => b.hechos / b.total - a.hechos / a.total || (a.total - a.hechos) - (b.total - b.hechos))[0] || null;
+}
 // Las asignaturas que piden otras (`requiere`) se abren antes: basta con superar el nivel 2 en todos los juegos de las que piden.
 export const NIVEL_PARA_ABRIR = 2;
 export function abreOtras(dif) {

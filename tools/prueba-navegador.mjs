@@ -3289,6 +3289,21 @@ await paso('límite diario: al acabarse el tiempo «se van a dormir» y un adult
   await p.goto(`${URL_APP}?sw`);
   await p.click('.empezar');
   await p.waitForSelector('.dormir');
+  // Nota de la familia: con cualquier look puesto sale ella en pijama (imagen «duerme»), no el avatar.
+  comprobar(!!(await p.$('.avatar-grande.dormido')) && !(await p.$('.nina-duerme')), 'sin la imagen «duerme» se ve su avatar');
+  const enPijama = await p.evaluate(async () => {
+    const im = await import('./core/imagenes.js');
+    const { pantallaDormir } = await import('./ui/dormir.js');
+    const c = Object.assign(document.createElement('canvas'), { width: 64, height: 64 });
+    c.getContext('2d').fillRect(8, 8, 48, 48);
+    await im.guardarImagen(im.claveYo('duerme'), await new Promise((r) => c.toBlob(r, 'image/webp')));
+    const caja = document.createElement('div');
+    pantallaDormir(caja, { comun: { dormir: '' }, avatar: { look: 'look-hada', mascota: 'masc-ninguna', compania: 'compa-ninguno' }, abrirFamilia() {} });
+    const bien = !!caja.querySelector('.nina-duerme') && !caja.querySelector('.avatar-grande');
+    await im.borrarImagen(im.claveYo('duerme'));
+    return bien;
+  });
+  comprobar(enPijama, 'con otro look puesto, a dormir va en pijama');
   comprobar(!(await p.$('.baldosa')), 'con el tiempo agotado no debería poder jugar');
   await entrarFamilia('tiempo');
   // Quitar el límite (más rápido que sumar minutos a un día entero) y volver.

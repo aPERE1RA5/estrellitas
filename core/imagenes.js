@@ -280,7 +280,7 @@ export const POSES_YO = [
   { id: 'pie', grupo: 'poses', icono: '🧍', nombre: 'De pie, sonriendo', uso: 'mapa, barra de los juegos, Mi avatar' },
   { id: 'look-base-celebra', grupo: 'poses', icono: '🙌', nombre: 'Brazos arriba (celebra)', uso: 'final de cada sesión, trofeos' },
   { id: 'saluda', grupo: 'poses', icono: '👋', nombre: 'Saludando', uso: 'portada y primer saludo' },
-  { id: 'duerme', grupo: 'poses', icono: '😴', nombre: 'Con el conejito (duerme)', uso: 'pantalla de «a dormir»' },
+  { id: 'duerme', grupo: 'poses', icono: '😴', nombre: 'Con el conejito (duerme)', uso: 'pantalla de «a dormir» (con cualquier look)' },
   { id: 'tobogan', grupo: 'poses', icono: '🛝', nombre: 'En el tobogán', uso: 'reservada' },
   { id: 'mochila', grupo: 'poses', icono: '🎒', nombre: 'Andando con mochila', uso: 'portada (si no hay «saluda»)' },
   { id: 'canta', grupo: 'poses', icono: '🎤', nombre: 'Cantando', uso: 'reservada' },

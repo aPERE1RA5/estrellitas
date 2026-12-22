@@ -260,7 +260,7 @@ async function irMesa(volver = irInicio) {
 
 // Se acabó el tiempo de hoy: despedida amable. Solo un adulto puede dar más tiempo (Familia).
 async function irDormir() {
-  await asegurarYo(['estrella-duerme']).catch(() => {}); // Estrellita durmiendo (si la familia la ha subido)
+  await asegurarYo(['duerme', 'estrella-duerme']).catch(() => {}); // ella en pijama y Estrellita durmiendo (si la familia las ha subido)
   (await cargar.dormir()).pantallaDormir(raiz, {
     comun,
     avatar: await avatarGuardado(),

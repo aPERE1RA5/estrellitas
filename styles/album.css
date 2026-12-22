@@ -1,11 +1,12 @@
 /* Álbum de pegatinas y estantería de trofeos: se carga solo al abrir el álbum (antes en app.css). */
+/* Se carga en reposo desde el mapa: nada de aquí puede cambiar otra pantalla (las pestañas, solo las de .pestanas-album). */
 /* ---------- Álbum de pegatinas ---------- */
 .album { background: linear-gradient(#fff3e0, #fde7f1); }
 .pestanas-album { display: flex; gap: 10px; flex: 1; justify-content: center; flex-wrap: wrap; }
-.pestana { flex-direction: column; min-width: 88px; padding: 6px 12px; font-size: 34px; gap: 2px; border-radius: 22px; }
-.pestana small { font-size: 15px; font-weight: 800; color: var(--suave); }
-.pestana.activa { background: var(--amarillo); }
-.pestana.activa small { color: var(--texto); }
+.pestanas-album .pestana { flex-direction: column; min-width: 88px; padding: 6px 12px; font-size: 34px; gap: 2px; border-radius: 22px; }
+.pestanas-album .pestana small { font-size: 15px; font-weight: 800; color: var(--suave); }
+.pestanas-album .pestana.activa { background: var(--amarillo); }
+.pestanas-album .pestana.activa small { color: var(--texto); }
 .hoja-album { flex: 1; min-height: 0; overflow-y: auto; background: #fffdf8; border-radius: var(--radio); box-shadow: var(--sombra); padding: var(--hueco); }
 .rejilla-album {
   display: grid; gap: var(--hueco); justify-items: center;

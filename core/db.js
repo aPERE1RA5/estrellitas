@@ -24,10 +24,25 @@ const VERSION_BD = 2; // 2: almacén de imágenes
 //  - progreso: un registro por ítem ({ id: 'vocales/a', ... })
 //  - estado:   pares clave-valor (ajustes, estrellas, avatar, desbloqueos)
 //  - imagenes: dibujos subidos por la familia ({ clave: 'vocales/a/abeja', blob, fecha })
-export const ALMACENES = ['progreso', 'estado', 'imagenes'];
+const ALMACENES = ['progreso', 'estado', 'imagenes'];
 
 const conexiones = new Map(); // nombre de la base -> promesa de la conexión
 let memoria = null; // respaldo en memoria
+
+/** ¿Se está guardando de verdad en la tablet? (false: no se pudo abrir la base de datos y todo queda en memoria) */
+export const guardadoDisponible = () => memoria === null;
+const ESPERAS_REINTENTO = [150, 500, 1200]; // un fallo al abrir suele ser pasajero (la tablet ocupada, otra versión cerrándose)
+const MAX_BLOQUEO = 5000;
+
+// Leer un valor, cambiarlo y volver a escribirlo no debe mezclarse con otro cambio del mismo valor: se hacen de uno en uno.
+const colas = new Map();
+export function enSerie(clave, tarea) {
+  const p = (colas.get(clave) || Promise.resolve()).then(tarea, tarea);
+  const fin = p.catch(() => {});
+  colas.set(clave, fin);
+  fin.then(() => { if (colas.get(clave) === fin) colas.delete(clave); });
+  return p;
+}
 
 // Las imágenes que sube la familia (y sus nombres) viven SIEMPRE en la base real, también en modo prueba:
 // así no se pierden al borrar los datos de prueba ni al empezar de cero.
@@ -41,10 +56,9 @@ const leerEspejo = (clave) => { try { return JSON.parse(localStorage.getItem(esp
 const escribirEspejo = (clave, valor) => { try { localStorage.setItem(espejo(clave), JSON.stringify(valor)); } catch { /* no es grave */ } };
 const baseDe = (nombre, clave) => (MODO_PRUEBA && esDeFamilia(nombre, clave) ? NOMBRE_BD_REAL : NOMBRE_BD);
 
-function abrir(nombreBD = NOMBRE_BD) {
-  if (conexiones.has(nombreBD)) return conexiones.get(nombreBD);
-  const promesa = new Promise((resolver) => {
-    if (!('indexedDB' in self)) return resolver(null);
+/** Un intento de abrir la base (null si no se puede). */
+function intentarAbrir(nombreBD) {
+  return new Promise((resolver) => {
     let peticion;
     try {
       peticion = indexedDB.open(nombreBD, VERSION_BD);
@@ -62,14 +76,30 @@ function abrir(nombreBD = NOMBRE_BD) {
     };
     peticion.onsuccess = () => resolver(peticion.result);
     peticion.onerror = () => resolver(null);
-    peticion.onblocked = () => resolver(null);
-  }).then((bd) => {
+    // Otra pestaña con la versión anterior: en cuanto se cierre, la petición sigue sola; solo se deja de esperar tras un rato.
+    peticion.onblocked = () => setTimeout(() => resolver(null), MAX_BLOQUEO);
+  });
+}
+
+function abrir(nombreBD = NOMBRE_BD) {
+  if (conexiones.has(nombreBD)) return conexiones.get(nombreBD);
+  const promesa = (async () => {
+    if (!globalThis.indexedDB) return null;
+    let bd = await intentarAbrir(nombreBD);
+    for (const ms of ESPERAS_REINTENTO) {
+      if (bd) break;
+      await new Promise((r) => setTimeout(r, ms));
+      bd = await intentarAbrir(nombreBD);
+    }
+    return bd;
+  })().then((bd) => {
     if (!bd) {
       console.warn('IndexedDB no disponible: el progreso solo se guardará en memoria.');
       memoria ||= { progreso: new Map(), estado: new Map(), imagenes: new Map() };
     }
     return bd;
   });
+  promesa.then((bd) => { if (bd) bd.onclose = () => conexiones.delete(nombreBD); }); // si el navegador la cierra, se vuelve a abrir
   conexiones.set(nombreBD, promesa);
   return promesa;
 }
@@ -98,12 +128,61 @@ export async function leer(nombre, clave) {
 /** Escribe un valor. En 'estado' hay que pasar la clave. */
 export async function escribir(nombre, valor, clave) {
   if (nombre === 'estado' && CLAVES_DE_FAMILIA.includes(clave)) escribirEspejo(clave, valor);
-  const a = await almacen(nombre, 'readwrite', clave);
-  if (!a) {
+  const bd = await abrir(baseDe(nombre, clave));
+  if (!bd) {
     memoria[nombre].set(clave ?? valor.id ?? valor.clave, structuredClone(valor));
     return;
   }
-  await aPromesa(clave === undefined ? a.put(valor) : a.put(valor, clave));
+  // Se espera a que esté guardado de verdad: si no queda espacio, el fallo llega al cerrar la transacción.
+  await enTransaccion(bd, [nombre], (t) => { const a = t.objectStore(nombre); if (clave === undefined) a.put(valor); else a.put(valor, clave); });
+}
+
+/** Escribe varios valores de 'estado' a la vez: o se guardan todos o ninguno. pares: [[clave, valor], …] (no vale para las claves de la familia). */
+export async function escribirVarios(pares) {
+  const bd = await abrir(NOMBRE_BD);
+  if (!bd) { for (const [k, v] of pares) memoria.estado.set(k, structuredClone(v)); return; }
+  await enTransaccion(bd, ['estado'], (t) => { for (const [k, v] of pares) t.objectStore('estado').put(v, k); });
+}
+
+/** Una transacción entera: se resuelve cuando todo está guardado de verdad; si algo falla, no cambia nada. */
+function enTransaccion(bd, almacenes, tarea) {
+  return new Promise((resolver, rechazar) => {
+    const t = bd.transaction(almacenes, 'readwrite');
+    t.oncomplete = () => resolver();
+    t.onerror = t.onabort = () => rechazar(t.error || new Error('No se ha podido guardar.'));
+    try { tarea(t); } catch (e) { try { t.abort(); } catch { /* ya estaba cerrada */ } rechazar(e); }
+  });
+}
+
+/**
+ * Sustituye de una vez todo el progreso y el estado (y, si se dan, las imágenes): importar una copia o empezar de cero.
+ * Todo va en UNA transacción: si la app se cierra a mitad o un dato no vale, se queda exactamente lo que había.
+ * progreso: registros; estado: { clave: valor }; imagenes: registros { clave, blob, … } o null (no se tocan).
+ */
+export async function reemplazar({ progreso = [], estado = {}, imagenes = null }) {
+  if (MODO_PRUEBA && imagenes) throw new Error('En modo prueba no se sustituyen las imágenes de la familia.');
+  const bd = await abrir(NOMBRE_BD);
+  const deFamilia = Object.entries(estado).filter(([k]) => CLAVES_DE_FAMILIA.includes(k));
+  if (!bd) {
+    memoria.progreso = new Map(progreso.map((r) => [r.id, structuredClone(r)]));
+    memoria.estado = new Map(Object.entries(structuredClone(estado)));
+    if (imagenes) memoria.imagenes = new Map(imagenes.map((r) => [r.clave, r]));
+  } else {
+    await enTransaccion(bd, imagenes ? ALMACENES : ['progreso', 'estado'], (t) => {
+      const p = t.objectStore('progreso');
+      const e = t.objectStore('estado');
+      p.clear();
+      e.clear();
+      for (const r of progreso) p.put(r);
+      for (const [k, v] of Object.entries(estado)) e.put(v, k);
+      if (imagenes) {
+        const i = t.objectStore('imagenes');
+        i.clear();
+        for (const r of imagenes) i.put(r);
+      }
+    });
+  }
+  if (!MODO_PRUEBA) for (const [k, v] of deFamilia) escribirEspejo(k, v);
 }
 
 /** Lee de la base REAL aunque estemos en modo prueba (solo para que un adulto compruebe el estado de la partida de ella). */

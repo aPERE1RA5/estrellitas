@@ -12,7 +12,7 @@
 // Orden de preferencia para cada dibujo: 1) la foto que la familia puso en la tablet para ese dibujo (Mis imágenes),
 // 2) una foto del repositorio (imagenes/fotos/, ver tools/anadir-fotos.mjs), 3) la ilustración, 4) el emoji de texto.
 import { EMOJI, claveEmoji } from '../core/emoji.js';
-import { urlDibujo } from '../core/imagenes.js';
+import { urlDibujo, urlVigente } from '../core/imagenes.js';
 import { svg } from './dom.js';
 
 const BASE = 'imagenes/emoji/';
@@ -97,6 +97,47 @@ export function urlIlustracion(emoji) {
 
 /** ¿Es una foto (y no una ilustración)? Las fotos se recortan redondeadas. */
 export const esFoto = (url) => !!url && !url.endsWith('.svg');
+
+// Dibujos que se van a ver pronto. Abrir una pantalla con 25 ilustraciones nuevas hace que el navegador las monte todas de golpe
+// (~10 ms cada una en la tablet): si se cargan antes, de una en una y sin nada que hacer, la pantalla sale ya con ellas.
+// Se guarda la imagen (no solo se pide) para que el navegador no la suelte; las más antiguas se olvidan al pasar del tope.
+const listas = new Map(); // url -> <img> cargada
+const TOPE_LISTAS = 160; // el mapa (~25), los iconos de los juegos (~25) y el álbum entero (~95)
+const porCargar = [];
+let cargando = false;
+let enPausa = false;
+const cuandoPueda = (fn) => (globalThis.requestIdleCallback ? requestIdleCallback(fn, { timeout: 2000 }) : setTimeout(fn, 200));
+
+/** Deja listos esos dibujos (emojis o direcciones de imagen) en los ratos libres. */
+export function prepararDibujos(dibujos) {
+  for (const d of dibujos) {
+    const url = d && (/^[a-z]+:|[/.]/i.test(d) ? d : urlIlustracion(d));
+    if (url && !listas.has(url) && !porCargar.includes(url)) porCargar.push(url);
+  }
+  seguirPreparando();
+}
+function seguirPreparando() {
+  if (cargando || enPausa || !porCargar.length) return;
+  cargando = true;
+  cuandoPueda(cargarSiguiente);
+}
+/** Mientras se instala una versión nueva no se piden dibujos: tener ocupado al service worker viejo impide que entre la nueva. */
+export function pausarDibujos(si) {
+  enPausa = si;
+  seguirPreparando();
+}
+function cargarSiguiente() {
+  let url = enPausa ? null : porCargar.shift();
+  while (url && !urlVigente(url)) url = porCargar.shift(); // la familia la ha borrado o cambiado mientras esperaba su turno
+  if (!url) { cargando = false; return; }
+  const img = new Image();
+  const seguir = () => cuandoPueda(cargarSiguiente);
+  img.onload = seguir;
+  img.onerror = () => { listas.delete(url); seguir(); };
+  listas.set(url, img);
+  if (listas.size > TOPE_LISTAS) listas.delete(listas.keys().next().value);
+  img.src = url;
+}
 
 function imagen(emoji, url) {
   const img = document.createElement('img');

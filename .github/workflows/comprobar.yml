@@ -1,14 +1,17 @@
-# Comprueba cada cambio (en cualquier rama y en los pull requests) sin publicar nada.
+# Comprueba cada cambio de cualquier rama sin publicar nada (una sola vez: el resultado también se ve en su pull request).
 # Así los fallos se ven antes de llegar a main.
 name: Comprobar
 
 on:
   push:
     branches-ignore: [main] # main ya se comprueba en el workflow de publicación
-  pull_request:
 
 permissions:
   contents: read
+
+concurrency: # si llega otro cambio a la misma rama, se deja la comprobación anterior a medias
+  group: comprobar-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   comprobar:

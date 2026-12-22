@@ -14,6 +14,7 @@
 import { el, boton, esperar, azar, barajar, animar } from '../ui/dom.js';
 import { arrastrable, dentroDe } from '../ui/arrastrar.js';
 import { crearVisual } from '../ui/visual.js';
+import { sabido } from '../core/acierto.js';
 import { visualDe } from './elegir.js';
 import { rellenar } from '../core/frases.js';
 
@@ -125,7 +126,7 @@ function ronda(ctx, item) {
       }
       await ctx.decir(azar(ayudada ? comun.aciertoTarde : comun.acierto));
       await esperar(350, senal);
-      resolver({ item: item.id, acierto: fallos <= 1, intentos: 1 + fallos, confusiones: [], modo: 'fabrica' });
+      resolver({ item: item.id, acierto: sabido(fallos, cuantas), intentos: 1 + fallos, confusiones: [], modo: 'fabrica' });
     }
 
     async function elegirVocal(casilla) {

@@ -11,7 +11,7 @@ import { esPalma, presion } from './lapiz.js';
 import { crearZoom } from './zoom.js';
 import { PALETA_LIBRE } from './colorear.js';
 import { aBlob } from './recortar.js';
-import { hayEfectos, confeti } from './efectos.js';
+import { guardarCuadro } from './guardado.js';
 import { bordes, engordar, rellenar, fondoExterior } from '../core/relleno.js';
 import { clavesFavoritos, urlImagen } from '../core/imagenes.js';
 import { coleccion, personajesGanados } from '../core/coleccion.js';
@@ -209,15 +209,12 @@ async function colorearPersonaje(raiz, { clave, comun, volver, guardar, decir, s
     boton('↩️', () => { const u = deshacer.pop(); if (u) { gc.globalCompositeOperation = 'source-over'; gc.putImageData(u, 0, 0); sonar('toque'); } }, { clase: 'herramienta', etiqueta: 'Deshacer' }));
 
   const guardarBtn = boton('💾', async () => {
-    sonar('acierto');
     const sal = document.createElement('canvas');
     sal.width = N; sal.height = N;
     const g = sal.getContext('2d');
     g.fillStyle = '#ffffff'; g.fillRect(0, 0, N, N);
     g.drawImage(cColor, 0, 0); g.drawImage(cLineas, 0, 0);
-    if (hayEfectos()) confeti(overlay, { cantidad: 22 });
-    await guardar(await aBlob(sal));
-    await decir(comun.pintarGuardado);
+    await guardarCuadro(async () => guardar(await aBlob(sal)), { comun, lienzo: overlay });
   }, { clase: 'redondo verde', etiqueta: 'Guardar en mi álbum' });
 
   raiz.replaceChildren(el('div.pantalla.colorear-personaje',

@@ -12,18 +12,18 @@ Léela entera antes de cambiar nada. Está pensada para que cualquier sesión de
   Tras cada implementación: revisión crítica de toda la app con datos medidos y 3-5 recomendaciones **sin hacerlas** hasta que las aprueben.
 - **Último trabajo (PR del avatar nuevo)**: página **«Mi familia»** del álbum (fotos de `familia/` en grande con su nombre en voz) y **carga perezosa de `yo/`** (ver «Mi personaje»). Antes: **avatar nuevo** = su ilustración con looks, mascotas y compañeros que flotan (ver «Mi personaje»);
   el avatar de dibujos y `ui/crear-avatar.js` ya no existen; primer saludo `ui/saludo.js`. **Esperando a la familia**: subir los zips de imágenes (looks pie/celebra,
-  poses, mascotas y compañeros; los entrega la sesión, no van al repositorio) y probar en la tablet. Voz natural de `saludoAvatar` y `saludoTienda` por generar (suenan con la voz del navegador).
+  poses, mascotas y compañeros; los entrega la sesión, no van al repositorio) y probar en la tablet. 
 - **Último trabajo**: PR #22 «Más fluida»: mapa y juegos de 89 %/33 % a 2 % de procesador (animaciones fuera de los SVG), precarga de asignaturas,
   service worker más ligero y arreglo de las versiones mezcladas al actualizar con la app abierta (ver «Rendimiento en la tablet»). Antes: voz natural,
   minilecciones «Aprende», trofeos, música, Familia en pestañas. Comprobar si el PR #22 ya está fusionado antes de empezar.
 - **Hecho tras la revisión del PR del avatar**: miniaturas de 256 px (`yo/mini/<id>`, `urlYoMini`, `asegurarMiniaturas`: la tienda decodifica 4× menos; no van a la copia de seguridad, se rehacen solas);
   el ambiente de la temporada (`#ambiente`) solo cae en el mapa (`body:not(:has(.pantalla.inicio))`); `app.css` 66 → 57 KB (globos, palabras, clasificar, unir y laberinto → `juegos.css`; página del álbum y trofeos → `album.css`,
   que carga `irAlbum`); guía para medir en la tablet real en `tools/medir/README.md` (no se puede hacer desde el entorno: lo hace la familia o un adulto con el cable).
-- **Pendiente de aprobar (pregúntalo)**: en Familia, cuánto falta para el siguiente trofeo («Letras: nivel 2 de 3»); igualar el tamaño de los iconos de texto (AEI, 123)
-  y de dibujo en baldas y botones; abrir el álbum con lo primero visible y cargar el resto después (hoy ~770 ms a CPU ×6); que la familia pruebe en la tablet la duración
-  de la celebración del trofeo con la voz real; voz natural de `saludoAvatar`/`saludoTienda`.
+- **Pendiente de aprobar (pregúntalo)**: igualar el tamaño de los iconos de texto (AEI, 123)
+  y de dibujo en baldas y botones; que la familia pruebe en la tablet la duración
+  de la celebración del trofeo con la voz real.
 - **Hecho después (rama `ccr-0b057593-cub3bf`)**: minilecciones de números y cálculo, y luego de vocales, letras, sílabas, palabras, formas, colores y
-  lógica; franja «Aprende» y lecciones vistas en Familia; texto oscuro (`.baldosa.claro`) sobre los colores claros de asignatura. **Voz natural hecha**: `audio/` con las 2.271 frases (Piper, `es_ES-sharvard-medium`, hablante 1; CC BY 3.0 en `LICENCIAS.md`); tras cambiar frases, regenerar las nuevas (README, Pendiente, y `docs/VOCES-PIPER.md`).
+  lógica; franja «Aprende» y lecciones vistas en Familia; texto oscuro (`.baldosa.claro`) sobre los colores claros de asignatura. **Voz natural hecha**: `audio/` con las 2856 frases (Piper, `es_ES-sharvard-medium`, hablante 1; CC BY 3.0 en `LICENCIAS.md`); tras cambiar frases, regenerar las nuevas (README, Pendiente, y `docs/VOCES-PIPER.md`).
 - **Revisión de diseño (rama `ccr-0b057593-cub3bf`, skill frontend-design)**: tipo de letra propio Nunito (`styles/fuentes/`, OFL, en `LICENCIAS.md`; `--fuente`), franja «Aprende» plana y en una sola fila,
   patrones de fondo sin dibujos cortados en el borde del mosaico (`POS` en `ui/temas.js`, `SITIOS` en `ui/fondos.js`: nada pasa de los 360 px) y más suaves.
 - **Lo siguiente (aprobado por la familia)**: **minilecciones «Aprende»** (explicación animada con voz antes de practicar), empezando por
@@ -33,9 +33,30 @@ Léela entera antes de cambiar nada. Está pensada para que cualquier sesión de
 - **Esperando a la familia**: fotos del orden de trazado de letras y de sus libros (reordenar consonantes de Sílabas); subir en la tablet los
   lotes de fotos 11-13 (el pulpo pirata lleva pipa: no va al repositorio); aclarar la nota 3 antigua («categorías a elegir no se entienden»);
   idea para el «escenario completo» del mapa.
+- **Auditoría (22 dic., rama `ccr-0b057593-cub3bf`)**: hecho todo lo de «Arreglos de la auditoría» del README. Reglas que salen de ahí:
+  - Un juego de elegir usa `sabido(fallos, cuántasOpciones)` (`core/acierto.js`) para su `acierto`, no `fallos <= 1`.
+  - Resultado `neutro: true` = resuelto, pero no dice si lo sabe (memoria). `ctx.elegido` = ha elegido ella el juego (false en el repaso mezclado).
+  - Todo ítem activo debe poder preguntarlo algún juego él solo, y todo nivel de todo juego debe poder ganarse (hay pruebas).
+  - Leer-cambiar-guardar un mismo valor: con `bd.enSerie(clave, …)`; varios valores que van juntos: `escribirVarios` o `reemplazar` (una transacción).
+  - Un guardado que falla se avisa con `avisarFalloGuardado` (`ui/guardado.js`); los cuadros, con `guardarCuadro` (no se celebra lo que no se guardó).
+  - Frase nueva fuera de los juegos: añádela a `core/frases-app.js`. **Voz**: se puede grabar aquí mismo (el modelo está en las versiones de GitHub de `k2-fsa/sherpa-onnx`,
+    `tts-models/vits-piper-es_ES-sharvard-medium.tar.bz2`; `pip install piper-tts` y `tools/generar-voces.mjs`). `comprobar` avisa de frases sin grabar y de grabaciones que sobran.
+  - `tools/generar-ilustraciones.mjs` rehace todo y sustituye `LICENCIAS.md` (borra Nunito y la voz): conserva lo anterior y añade solo los dibujos nuevos.
+- **Mapa y álbum rápidos (22 dic.)**: una pantalla con muchos dibujos nuevos los prepara antes con `prepararDibujos(lista)` (`ui/ilustraciones.js`; `dibujosDelMapa`, `dibujosDelAlbum`).
+  **Se para mientras se instala una versión nueva** (`await sinInstalar()` antes de adelantar cualquier carga; `pausarDibujos`): pedir archivos al service worker viejo en ese momento dejaba la nueva esperando.
+  **Nada debe mandar trabajo (`postMessage`, cargas adelantadas) al service worker viejo cuando el nuevo está instalado**: Chrome deja la nueva esperando para siempre y la app
+  se cuelga al recargar (pasaba con «precalentar» desde antes). Red de seguridad: `insistir()` en `sw.js` vuelve a pedir `skipWaiting` hasta entrar. En las pruebas, no abras con `caches.open` una caché que quizá ya no existe: la crea.
+  En `ui/inicio.js`, lo que no se toca para jugar va en `adornos` (se añade tras pintarse los lugares). `album.css` se carga en reposo desde el mapa: sus reglas no pueden afectar a otras pantallas.
+  **Falta para cada trofeo** en Familia: `faltaParaMedalla` y `ganadoDeTodas` (`core/dificultad.js`), con la misma cuenta que `completada`.
+- **Versión en Familia → Ajustes** (`core/version.js`, `ui/version.js`): PR en la tablet y último publicado. `version.json` = `{ version, pr, titulo, fecha }`, sacado del mensaje del commit de fusión
+  (`datosDeCommit`); con `?red=…` el service worker no responde y se lee lo publicado. Al crear un PR, su título es lo que verá la familia: claro y en español. Tras fusionar, publicar tarda ~10 min (y puede fallar).
+- **Entrar en una asignatura**: `prepararEntrada` (`app.js`) lee juegos, niveles, lecciones y fondo a la vez al apoyar el dedo; solo vale para esa entrada (se olvida al volver al mapa). Nada de `await` nuevos en fila en `abrirAsignatura`.
+- **Familia → Progreso**: cada asignatura es un `details` plegado; arriba, `masCercaDeTrofeo` (`core/dificultad.js`).
+- **Resumen semanal** (Familia → Progreso): `core/diario.js` (`estado/diario`: por día, segundos, temas, nuevos y dominados; lo escriben `registrar` y, al cambiar de día, `core/tiempo.js`), `ui/semana.js` y
+  `core/ideas.js` (ideas para casa por asignatura: una asignatura activa nueva necesita las suyas, hay prueba; nada de piezas pequeñas de comida con riesgo de atragantarse).
 - **Medidas de referencia**: arranque hasta el mapa = 228 KB de JS en 35 archivos (los juegos se cargan al abrir su asignatura), el contenido en un solo
   `content/todo.json` (59 KB) y la lista de grabaciones `audio/lista.txt` (28 KB); instalación = 2 MB (la voz, 25 MB, llega después);
-  `styles/app.css` 57 KB (juegos.css 36 KB, album.css 2 KB, adultos.css 4 KB y mesa.css 24 KB van aparte). `npm run todo` tarda unos 7 min: 47 pruebas de lógica, ~82 pasos en navegador y la prueba de actualización.
+  `styles/app.css` 57 KB (juegos.css 36 KB, album.css 2 KB, adultos.css 4 KB y mesa.css 24 KB van aparte). `npm run todo` tarda unos 9 min: 62 pruebas de lógica, ~86 pasos en navegador y la prueba de actualización.
 - **Trampas conocidas**:
   - Los emojis del texto se cambian por `<img>`: en las pruebas no busques por emoji (`textContent` no lo tiene); usa texto, `aria-label` o `data-*`.
   - Un clic con `{ force: true }` en la prueba puede esconder fallos reales (pasó en la carrera de laberintos): usa clics reales.
@@ -238,7 +259,7 @@ Decidido por la familia (pendiente de hacer):
   al dominar temas o al practicar. Se mantiene el avatar con estrellas.
 - **Mapa de aventura** (aprobado): asignaturas como lugares, temas como paradas que se iluminan al
   dominarlos y donde viven los elementos de la colección. **Condición de la familia: no limita la
-  elección** (excepción pedida después por la familia: Sílabas y Palabras se cierran 🔒 hasta ganar Vocales y Letras, y Sumas hasta ganar Números; campo `requiere`, ajuste `bloqueos`). Todo se puede tocar en cualquier momento (las «nubes» de lo no explorado se abren al tocarlas,
+  elección** (excepción pedida después por la familia: Sílabas y Palabras se cierran 🔒 hasta ganar el nivel 2 de Vocales y Letras, y Sumas el de Números (`abreOtras`); campo `requiere`, ajuste `bloqueos`). Todo se puede tocar en cualquier momento (las «nubes» de lo no explorado se abren al tocarlas,
   no hay que desbloquear nada en orden) y el camino solo *sugiere* qué toca.
 
 ## Resultado de las primeras pruebas en la tablet (modo prueba, versión publicada 197014c)
@@ -451,7 +472,7 @@ Franja «Aprende» (Estrellita y el icono de cada lección, ✨ nueva / ⭐ vist
 `core/lecciones.js` (lógica pura con pruebas: escenas, frases, validación; vistas en `estado/lecciones`) y `ui/aprende.js` + `styles/aprende.css`
 (bajo demanda). Tipos: `contar` (con `base` 5/10), `sumar`, `restar`, `comparar`, `letra` (vocales y letras; «con» = letras que se mezclan), `silabas`
 (por `consonante`; no se nombra la consonante), `palabra` (en trozos), `color`, `forma`, `serie` (patrones A B C con `serie.conjuntos`) `intruso`
-(ids de `intruso.grupos`) y `lugar` (nociones espaciales: `lugares` = ids de ítems con `escena`; «mira» una escena, «ahora tú» tres escenas) y `lugar` (nociones espaciales: `lugares` = ids de ítems con `escena`; «mira» una escena, «ahora tú» tres escenas); los que no son de números sacan sus datos de los ítems/ajustes de la asignatura: `escenasLeccion(l, asignatura)`.
+(ids de `intruso.grupos`) y `lugar` (nociones espaciales: `lugares` = ids de ítems con `escena`; «mira» una escena, «ahora tú» tres escenas); los que no son de números sacan sus datos de los ítems/ajustes de la asignatura: `escenasLeccion(l, asignatura)`.
 Las escenas de «ahora tú» con tarjetas comparten `tocarTarjetas` en `ui/aprende.js` (las que no valen solo se apartan y dicen por qué).
 El primer ejemplo «👀 mira», los demás «✋ ahora tú» (sin fallos posibles; en comparar, si toca la fila con menos, se ponen en parejas; en letra,
 un dibujo de otra letra se aparta y se dice por qué letra empieza). Frases `aprende…` en `comun.json`. Un tipo nuevo: su escena en `ESCENAS`
@@ -495,5 +516,5 @@ La familia pidió que la app tenga **animaciones dinámicas** al usarla, ganar e
 - **Hundir la flota** (`ui/mesa/flota.js`, 11.º juego de la mesa): duelo y «juntos contra la tablet» (`opciones.modo`), mar 4/5/6 (`opciones.tamano`). `juego.nivelSiempre(opciones)` hace que se pregunte el nivel de la tablet aunque no haya tablet entre los jugadores. Los barcos se dibujan vistos desde arriba para poder girarlos; los dibujos de la familia son `flota-*` (`IDS_FLOTA`). `DIBUJOS_EXTRA` (`core/imagenes.js`): emojis sueltos de la app (lógica, cálculo, botones) con nombre de archivo para sustituirlos; si la app empieza a dibujar un emoji nuevo que no es ejemplo de un ítem, añádelo ahí.
 - **Voz sin cortes**: `decir()` pone en cola la frase nueva si otra está sonando y ella no ha tocado la pantalla desde entonces; `callar()` descarta la cola. Un juego que cambia de pantalla no debería usar `callar()` salvo al salir.
 
-- **Bingo** (notas de la versión a430faef): el cartón sale ordenado (`cartonesBingo`), `lineaCompleta`/`lineasBingo` dan el premio de la línea (🏅, una vez por partida; la voz `bingoLinea` está sin grabar con Piper) y las casillas se reparten en el alto del cartón (`grid-auto-rows: minmax(0,1fr)`, sin `aspect-ratio`). Memoria: tras acertar una pareja ya se puede seguir sin esperar a la voz (antes la prueba de CI fallaba a veces por eso).
+- **Bingo** (notas de la versión a430faef): el cartón sale ordenado (`cartonesBingo`), `lineaCompleta`/`lineasBingo` dan el premio de la línea (🏅, una vez por partida) y las casillas se reparten en el alto del cartón (`grid-auto-rows: minmax(0,1fr)`, sin `aspect-ratio`). Memoria: tras acertar una pareja ya se puede seguir sin esperar a la voz (antes la prueba de CI fallaba a veces por eso).
 - **Notas de 20 dic. (versión 48708487)**: los dibujos de barco de la familia ocupan todas las casillas del barco y se giran en vertical (`.barco-puesto` es `container-type: size`; en vertical la imagen intercambia ancho y alto con `100cqh`/`100cqw` y `rotate`; las imágenes de Gemini no son 1:1, 2:1 ni 3:1, se estiran con `object-fit: fill`). Álbum con **88 pegatinas** (36 nuevas: ids al final de cada página de `core/coleccion.js`; imágenes `peg-<id>`, orden M de `fotos-privadas/PROMPTS-GEMINI-DIBUJOS.md`). `DIBUJOS_EXTRA` +36 emojis del tablero, el taller y los botones (orden L; `lupa-zoom` y no `lupa`, que ya es 🔍).

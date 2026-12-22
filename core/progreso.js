@@ -1,6 +1,7 @@
 // Progreso por ítem guardado en IndexedDB.
 import * as bd from './db.js';
 import { actualizar, registroNuevo, dominado, tasaFallo } from './repaso.js';
+import { apuntar, hoy } from './diario.js';
 
 export const idRegistro = (asignatura, item) => `${asignatura}/${item}`;
 
@@ -8,13 +9,18 @@ export const idRegistro = (asignatura, item) => `${asignatura}/${item}`;
  * Guarda el resultado de un ítem.
  * resultado: { asignatura, item, acierto (a la primera), confusiones: [idItem] }
  */
-export async function registrar({ asignatura, item, acierto, confusiones = [] }) {
+export function registrar({ asignatura, item, acierto, confusiones = [] }) {
   const id = idRegistro(asignatura, item);
-  const reg = (await bd.leer('progreso', id)) || registroNuevo(asignatura, item);
-  actualizar(reg, acierto);
-  for (const c of confusiones) reg.confusiones[c] = (reg.confusiones[c] || 0) + 1;
-  await bd.escribir('progreso', reg);
-  return reg;
+  return bd.enSerie(`progreso/${id}`, async () => {
+    const reg = (await bd.leer('progreso', id)) || registroNuevo(asignatura, item);
+    const nuevo = !reg.fecha;
+    const antes = dominado(reg);
+    actualizar(reg, acierto);
+    for (const c of confusiones) reg.confusiones[c] = (reg.confusiones[c] || 0) + 1;
+    await bd.escribir('progreso', reg);
+    apuntar(hoy(), { tema: id, acierto, nuevo, dominado: !antes && dominado(reg) }); // para el resumen semanal
+    return reg;
+  });
 }
 
 /** Mapa id -> registro con todo el progreso. */

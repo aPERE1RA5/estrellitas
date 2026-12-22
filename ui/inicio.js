@@ -3,7 +3,7 @@
 // Cada asignatura es un lugar del mapa, unidos por un camino. Debajo de cada lugar, cinco estrellitas se
 // encienden según los temas que domina. Los lugares que aún no ha visitado están tapados por una nube que se
 // aparta al tocarla: SE ABREN AL MOMENTO (condición de la familia), salvo las pocas asignaturas que piden haber
-// ganado antes todos los niveles de otras (`requiere`, con 🔒; la familia lo pidió y puede apagarlo en Familia). Su personaje espera junto al lugar que se SUGIERE (el siguiente sin explorar o el que menos domina),
+// ganado antes el nivel 2 de los juegos de otras (`requiere`, con 🔒; la familia lo pidió y puede apagarlo en Familia). Su personaje espera junto al lugar que se SUGIERE (el siguiente sin explorar o el que menos domina),
 // pero puede tocar cualquier otro. El mapa está vivo: los decorados del tema y dos bichitos hacen una gracia al tocarlos,
 // Estrellita reacciona al entrar en un lugar y el progreso se ve como farolillos que se encienden (todos = dominado).
 // Al principio del camino está la fuente del repaso ✨; al final, el taller (pintar y construir) y «Jugamos en familia»
@@ -14,12 +14,12 @@ import { hayEfectos } from './efectos.js';
 import { dibujarAvatar } from './yo.js';
 import { estrellas, avatarGuardado } from '../core/tienda.js';
 import { coleccion } from '../core/coleccion.js';
-import { urlYo, urlIcono } from '../core/imagenes.js';
+import { urlIcono } from '../core/imagenes.js';
 import { crearMascota, alegrar, estadoMascota } from './mascota.js';
 import { sonar } from '../core/sonidos.js';
 import { decir } from '../core/audio.js';
 import { INFO_JUEGOS } from '../games/indice.js';
-import { decoradosDelMapa, visitaDelMapa } from './temas.js';
+import { decoradosDelMapa, visitaDelMapa, imagenesDelTema } from './temas.js';
 
 // Objetos con personalidad: un juguete junto a la isla de los lugares más usados que hace «lo suyo» mientras se mira el mapa
 // (la noria gira, el tren va y viene…). Solo adorno: no se toca (el toque va al lugar) y se apaga con las animaciones.
@@ -30,6 +30,7 @@ function isla(id, visual) {
   return el('span.isla.con-imagen', el('img.isla-img', { src: url, alt: '', draggable: 'false' }));
 }
 
+const BICHOS = [['🦋', 'b1'], ['🐞', 'b2']];
 export const JUGUETES = {
   vocales: ['🐝', 'zumba'],
   letras: ['✏️', 'escribe'],
@@ -38,6 +39,15 @@ export const JUGUETES = {
   logica: ['🦉', 'cabecea'],
   calculo: ['🧮', 'late'],
 };
+
+/** Dibujos que necesita el mapa, para dejarlos listos antes de abrirlo (ver prepararDibujos en ui/ilustraciones.js). */
+export function dibujosDelMapa(asignaturas) {
+  const deIsla = (id, icono) => urlIcono(`isla-${id}`) || (icono?.tipo === 'emoji' ? icono.valor : null);
+  return ['⭐', '📖', '👪', '☁️', '🔒',
+    deIsla('repaso', { tipo: 'emoji', valor: '✨' }), ...asignaturas.map((a) => deIsla(a.id, a.icono)),
+    deIsla('taller', { tipo: 'emoji', valor: '🖍️' }), deIsla('mesa', { tipo: 'emoji', valor: '🎲' }),
+    ...asignaturas.map((a) => JUGUETES[a.id]?.[0]), ...BICHOS.map(([e]) => e), ...imagenesDelTema()].filter(Boolean);
+}
 
 /** Lugar sugerido (puro): el primero sin visitar; si no, el de menor porcentaje dominado. */
 export function lugarSugerido(resumenes, bloqueadas = []) {
@@ -80,6 +90,7 @@ export async function pantallaInicio(raiz, {
   const sugerida = lugarSugerido(resumenes, bloqueadas);
 
   const lugares = [];
+  const adornos = []; // lo que no se toca para jugar (juguetes, decorados, bichitos): se añade justo después de verse los lugares
   let mascota = null; // se crea más abajo; aquí solo se usa al tocar
   // Al entrar en un lugar: da un saltito y Estrellita se alegra (un instante, solo si hay animaciones).
   const entrar = (accion) => async (ev) => {
@@ -128,14 +139,14 @@ export async function pantallaInicio(raiz, {
         b.classList.remove('nublado');
         b.classList.add('despejando');
         sonar('estrella');
-        if (hayEfectos()) await esperar(300);
+        if (hayEfectos()) await esperar(220);
       } else if (hayEfectos()) await esperar(180);
       abrirAsignatura(a);
     }, { clase: `lugar baldosa${nube ? ' nublado' : ''}${cierre ? ' bloqueado' : ''}${dominado ? ' dominado' : ''}`, etiqueta: a.titulo });
     b.style.setProperty('--color', a.color || '#90caf9');
     if (!cierre) b.addEventListener('pointerdown', () => precargar(a), { passive: true }); // aún antes: al apoyar el dedo
     const juguete = JUGUETES[a.id];
-    if (juguete) b.append(el(`span.juguete.j-${juguete[1]}`, { 'aria-hidden': 'true' }, crearVisual({ tipo: 'emoji', valor: juguete[0] })));
+    if (juguete) adornos.push(() => b.append(el(`span.juguete.j-${juguete[1]}`, { 'aria-hidden': 'true' }, crearVisual({ tipo: 'emoji', valor: juguete[0] }))));
     b.dataset.dominado = r.porcentaje; // lo usa la prueba automática
     if (i === sugerida) {
       b.classList.add('sugerida');
@@ -156,15 +167,20 @@ export async function pantallaInicio(raiz, {
   }
   lugares.forEach((b, i) => b.style.setProperty('--i', i + 1));
 
-  const visita = visitaDelMapa();
   const camino = svg('svg', { class: 'camino-mapa', viewBox: '0 0 100 100', preserveAspectRatio: 'none', 'aria-hidden': 'true' });
   const mapa = el('main.mapa',
     camino,
-    ...decoradosDelMapa().map((d) => el('span.decorado', { 'aria-hidden': 'true', style: { left: `${d.x}%`, top: `${d.y}%`, '--s': d.s }, html: d.svg })),
-    visita ? el('span.decorado.visita-tema', { 'aria-hidden': 'true', style: { left: `${visita.x}%`, top: `${visita.y}%`, '--s': visita.s }, html: visita.html }) : null,
-    // Dos bichitos que pasean despacio por el mapa (por debajo de los lugares: nunca tapan un toque).
-    ...(hayEfectos() ? [['🦋', 'b1'], ['🐞', 'b2']].map(([e, c]) => el(`span.bicho.${c}`, { 'aria-hidden': 'true' }, crearVisual({ tipo: 'emoji', valor: e }))) : []),
     ...lugares);
+  adornos.unshift(() => {
+    const visita = visitaDelMapa();
+    // Detrás de los lugares (van antes en el documento), como siempre.
+    camino.after(...[
+      ...decoradosDelMapa().map((d) => el('span.decorado', { 'aria-hidden': 'true', style: { left: `${d.x}%`, top: `${d.y}%`, '--s': d.s }, html: d.svg })),
+      visita ? el('span.decorado.visita-tema', { 'aria-hidden': 'true', style: { left: `${visita.x}%`, top: `${visita.y}%`, '--s': visita.s }, html: visita.html }) : null,
+      // Dos bichitos que pasean despacio por el mapa (por debajo de los lugares: nunca tapan un toque).
+      ...(hayEfectos() ? BICHOS.map(([e, c]) => el(`span.bicho.${c}`, { 'aria-hidden': 'true' }, crearVisual({ tipo: 'emoji', valor: e }))) : []),
+    ].filter(Boolean));
+  });
   // Tocar un decorado o un bichito: hace una gracia corta, suena y Estrellita se ríe. No abre nada.
   const GRACIAS = ['gracia-brinca', 'gracia-gira', 'gracia-late'];
   mapa.addEventListener('pointerdown', (ev) => {
@@ -217,6 +233,8 @@ export async function pantallaInicio(raiz, {
       el('div.derecha', album, boton(['👪', copiaPendiente ? el('span.punto-aviso', { 'aria-hidden': 'true' }) : null], abrirFamilia, { clase: 'redondo discreto', etiqueta: 'Familia (adultos)' }))),
     mapa));
   colocar();
+  // Primero se pinta el mapa con sus lugares (ya se pueden tocar); en el fotograma siguiente, los adornos.
+  requestAnimationFrame(() => setTimeout(() => { if (mapa.isConnected) adornos.forEach((poner) => poner()); }));
   const vigia = new ResizeObserver(() => colocar());
   vigia.observe(mapa);
   // Al cambiar de pantalla, el mapa desaparece del documento: se deja de vigilar.

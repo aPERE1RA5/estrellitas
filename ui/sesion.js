@@ -14,6 +14,7 @@ import { decir, callar } from '../core/audio.js';
 import { sonar } from '../core/sonidos.js';
 import { registrar, mapa, idRegistro } from '../core/progreso.js';
 import { dificultadDe, opcionesDeNivel, actualizarNivel, esVictoria, VICTORIAS_PARA_SUBIR } from '../core/dificultad.js';
+import { avisarFalloGuardado } from './guardado.js';
 import { sumarEstrellas, estrellas, alCambiarEstrellas, avatarGuardado } from '../core/tienda.js';
 
 /**
@@ -79,20 +80,22 @@ export async function ejecutarSesion(raiz, { plan, juegoId, comun, alSalir, pres
   let nivel = null; // nivel del juego jugado (último grupo): { asignatura, juegoId, antes, despues }
   puntos[0]?.classList.add('actual');
 
+  let asignaturaActual = plan[0]?.asignatura;
   const alResultado = (r) => {
+    if (r.omitido) return; // no se ha llegado a preguntar
     const i = resultados.length;
     resultados.push(r);
-    const p = puntos[i];
-    p.classList.remove('actual');
-    p.classList.add(r.acierto ? 'estrella' : 'hecho');
+    puntos[i]?.classList.remove('actual');
+    puntos[i]?.classList.add(r.acierto ? 'estrella' : 'hecho');
     puntos[i + 1]?.classList.add('actual');
-    const { asignatura, item } = plan[i];
     // El resultado dice de qué ítem es: así un juego puede resolverlos en cualquier orden (memoria).
-    registrar({ asignatura: asignatura.id, item: r.item || item.id, acierto: r.acierto, confusiones: r.confusiones })
-      .catch((e) => console.error('No se pudo guardar el progreso', e));
+    if (!r.neutro) {
+      registrar({ asignatura: asignaturaActual.id, item: r.item || plan[i]?.item.id, acierto: r.acierto, confusiones: r.confusiones })
+        .catch((e) => { console.error('No se pudo guardar el progreso', e); avisarFalloGuardado(); });
+    }
     if (r.acierto) {
       ganadas++;
-      sumarEstrellas(1);
+      sumarEstrellas(1).catch((e) => { console.error('No se pudieron guardar las estrellas', e); avisarFalloGuardado(); });
       sonar('estrella');
       estrellaVoladora(zona, contador);
     }
@@ -105,6 +108,7 @@ export async function ejecutarSesion(raiz, { plan, juegoId, comun, alSalir, pres
     let i = 0;
     while (i < plan.length && !senal.aborted) {
       const asignatura = plan[i].asignatura;
+      asignaturaActual = asignatura;
       let j = i;
       while (j < plan.length && plan[j].asignatura === asignatura) j++;
       let itemsGrupo = plan.slice(i, j).map((p) => p.item);
@@ -124,8 +128,8 @@ export async function ejecutarSesion(raiz, { plan, juegoId, comun, alSalir, pres
           j = i + n;
         }
       }
-      if (!juego) {
-        i = j;
+      if (!juego) { // no debería pasar (planRepaso solo elige lo que se puede preguntar): se salta esa pregunta y se sigue con las demás
+        i++;
         continue;
       }
       // Lo que suele confundir cada ítem, de más a menos veces (solo lectura para el juego).
@@ -135,24 +139,33 @@ export async function ejecutarSesion(raiz, { plan, juegoId, comun, alSalir, pres
       };
       const difJuego = await dificultadDe(asignatura.id, juego.id);
       pintarNivel(difJuego);
-      const resultadosGrupo = await juego.jugar({
-        contenedor: zona,
-        asignatura,
-        items: itemsGrupo,
-        comun,
-        decir,
-        callar,
-        sonar: sonarYReaccionar,
-        celebrar, // celebrar(elemento, { cantidad }): confeti desde ese elemento
-        marcarPista: () => { conPista = true; }, // los juegos la llaman cuando se pide una pista a demanda (💡)
-        senal,
-        alResultado,
-        opciones: opcionesDeNivel(difJuego.elegido, !!asignatura.suave),
-        confusionesDe,
-      });
+      let resultadosGrupo = [];
+      try {
+        resultadosGrupo = (await juego.jugar({
+          contenedor: zona,
+          asignatura,
+          items: itemsGrupo,
+          comun,
+          decir,
+          callar,
+          sonar: sonarYReaccionar,
+          celebrar, // celebrar(elemento, { cantidad }): confeti desde ese elemento
+          marcarPista: () => { conPista = true; }, // los juegos la llaman cuando se pide una pista a demanda (💡)
+          senal,
+          alResultado,
+          opciones: opcionesDeNivel(difJuego.elegido, !!asignatura.suave),
+          confusionesDe,
+          elegido: !!juegoId, // ha elegido ella el juego (false: repaso mezclado, con pocas preguntas de cada cosa)
+        })) || [];
+      } catch (e) {
+        // Un fallo dentro de un juego nunca debe dejarla en una pantalla parada: se apunta y la sesión sigue.
+        if (!senal.aborted) setTimeout(() => { throw e; });
+      }
       if (!senal.aborted) {
-        victoria = !conPista && esVictoria(resultadosGrupo || []);
-        const r = await actualizarNivel(asignatura.id, resultadosGrupo || [], { conPista, juego: juego.id });
+        // Hay niveles con menos de 3 cosas que preguntar: ahí basta con las que tenga (en el repaso mezclado, no).
+        const minimo = juegoId ? Math.min(3, plan.length) : 3;
+        victoria = !conPista && esVictoria(resultadosGrupo, minimo);
+        const r = await actualizarNivel(asignatura.id, resultadosGrupo, { conPista, juego: juego.id, minimo });
         nivel = { asignatura: asignatura.id, juegoId: juego.id, antes: difJuego, despues: r.reg };
         pintarNivel(r.reg);
       }
@@ -161,7 +174,9 @@ export async function ejecutarSesion(raiz, { plan, juegoId, comun, alSalir, pres
   } finally {
     quitarOyente();
   }
-  return { resultados, ganadas, victoria, nivel, completa: !senal.aborted && resultados.length === plan.length };
+  // Termina siempre bien: con las preguntas que se hayan podido hacer (si no ha salido ella con 🏠).
+  if (!senal.aborted) puntos.slice(resultados.length).forEach((p) => p.remove());
+  return { resultados, ganadas, victoria, nivel, completa: !senal.aborted };
 }
 
 function estrellaVoladora(zona, destino) {

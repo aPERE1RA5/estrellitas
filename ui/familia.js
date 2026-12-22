@@ -4,16 +4,16 @@ import { el, boton } from './dom.js';
 import { mapa, resumenAsignatura, masDificiles } from '../core/progreso.js';
 import * as bd from '../core/db.js';
 import { ajustes, guardarAjustes } from '../core/ajustes.js';
-import { descargarCopia, compartirCopia, puedeCompartir, importar, borrarTodo, diasDesdeUltimaCopia, DIAS_AVISO_COPIA } from '../core/copia.js';
-import { todasDificultades, NIVELES } from '../core/dificultad.js';
-import { minutosHoy, restante, darMasTiempo } from '../core/tiempo.js';
+import { descargarCopia, compartirCopia, puedeCompartir, copiasDisponibles, revisarCopia, importar, borrarTodo, diasDesdeUltimaCopia, DIAS_AVISO_COPIA } from '../core/copia.js';
+import { todasDificultades, ganadoDeTodas, faltaParaMedalla, masCercaDeTrofeo, NIVELES } from '../core/dificultad.js';
+import { minutosHoy, segundosHoy, restante, darMasTiempo } from '../core/tiempo.js';
 import { frasesAprende, leccionesDe, leccionesVistas } from '../core/lecciones.js';
 import { crearVisual } from './visual.js';
 import { todasLasFrases } from '../core/frases.js';
 import { decir, hayGrabacion, listarVoces } from '../core/audio.js';
 import { NOMBRES_EFECTOS, probarEfecto } from '../core/sonidos.js';
 import { esActiva } from '../core/contenido.js';
-import { cargarJuegos } from '../games/indice.js';
+import { cargarJuegos, INFO_JUEGOS } from '../games/indice.js';
 import { trofeos as leerTrofeos, trofeosDe, TROFEOS } from '../core/trofeos.js';
 import { seccionModoPrueba } from './prueba.js';
 import { creditosIlustraciones } from './ilustraciones.js';
@@ -24,6 +24,9 @@ import { aplicarFondo } from './fondos.js';
 import { ZONAS, MELODIAS, MUSICA_POR_DEFECTO, MINUTOS_MUSICA, probarMelodia, pararMusica, actualizarMusica } from '../core/musica.js';
 import { clavesCanciones, nuevaCancion, borrarImagen, nombreImagen } from '../core/imagenes.js';
 import { cargarEstilos } from './estilos.js';
+import { seccionVersion } from './version.js';
+import { seccionSemana } from './semana.js';
+import { leerDiario } from '../core/diario.js';
 import { estadoPartidaReal, reactivarSaludoReal } from '../core/tienda.js';
 
 await cargarEstilos('adultos'); // sus estilos se descargan con la pantalla (no en el arranque)
@@ -61,7 +64,7 @@ export function retoAdulto(raiz, { superado, volver }) {
 export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, volver, recargar, irDormir, abrirImagenes, abrirMesa, verIntroduccion }) {
   const [regs, nivelesAsig, diasCopia, hayImagenes] = await Promise.all([mapa(), todasDificultades(asignaturas.filter(esActiva)), diasDesdeUltimaCopia(), bd.contar('imagenes').then((n) => n > 0)]);
   const activas = asignaturas.filter(esActiva);
-  const [misTrofeos, vistas] = await Promise.all([leerTrofeos(), leccionesVistas()]);
+  const [misTrofeos, vistas, ganado, diario] = await Promise.all([leerTrofeos(), leccionesVistas(), ganadoDeTodas(activas), leerDiario()]);
   const porId = new Map(asignaturas.map((a) => [a.id, a]));
 
   const textoItem = (asigId, itemId) => {
@@ -69,24 +72,67 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
     return it ? (it.texto || it.emoji || it.decir || it.id) : itemId;
   };
 
-  // --- Progreso por asignatura
+  // --- Progreso por asignatura: cada una plegada en su barra (al tocarla, el detalle) y, arriba, la que tiene más cerca un trofeo.
+  const filas = new Map(activas.map((a) => [a.id, filaProgreso(a)]));
+  const cerca = masCercaDeTrofeo(activas.flatMap((a) => pendientesDe(a)));
+  const abrirFila = (id) => {
+    const fila = filas.get(id);
+    fila.open = true;
+    fila.scrollIntoView({ block: 'center' });
+  };
   const progreso = el('section.tarjeta',
     el('h2', {}, 'Progreso'),
     el('p.ayuda', {}, 'Porcentaje de ítems dominados: acertados a la primera en repasos de al menos 3 días distintos, sin fallos entre medias.'),
+    el('p.ayuda', {}, '🏅 Medalla: ganar el último nivel de su edad en todos los juegos de la asignatura.', el('br'), '🏆 Copa: dominar todos sus temas.'),
+    cerca ? el('div.mas-cerca', { 'data-cerca': `${cerca.id}/${cerca.tipo}` },
+      el('span.falta-icono', {}, TROFEOS[cerca.tipo].icono),
+      el('span', {}, 'Lo que tiene más cerca: ', el('b', {}, `${TROFEOS[cerca.tipo].nombre} de ${porId.get(cerca.id).titulo}`), ` (${cerca.hechos} de ${cerca.total} ${cerca.tipo === 'medalla' ? 'juegos' : 'temas'})`),
+      boton('Ver', () => abrirFila(cerca.id), { clase: 'normal', etiqueta: 'Ver lo que tiene más cerca' })) : null,
     ...cursos.filter((c) => activas.some((a) => a.curso === c.id)).flatMap((c) => [
       el('h3.titulo-curso', {}, c.titulo),
-      ...activas.filter((a) => a.curso === c.id).map((a) => filaProgreso(a)),
+      ...activas.filter((a) => a.curso === c.id).map((a) => filas.get(a.id)),
     ]));
 
   function filaProgreso(a) {
     const r = resumenAsignatura(a, regs);
-    return el('div.fila-progreso',
-      el('div.fila-titulo', {}, el('span', {}, a.titulo, ' ', ...trofeosDe(misTrofeos, a.id).filter((t) => t.ganado).map((t) => el('span.trofeo-familia', { title: TROFEOS[t.tipo].nombre }, TROFEOS[t.tipo].icono))), el('b', {}, `${r.porcentaje} %`)),
-      el('div.barra-progreso', {}, el('span', { style: { width: `${r.porcentaje}%`, background: a.color } })),
+    return el('details.fila-progreso', { 'data-asignatura': a.id },
+      el('summary', {}, el('div.fila-titulo', {}, el('span', {}, a.titulo, ' ', ...trofeosDe(misTrofeos, a.id).filter((t) => t.ganado).map((t) => el('span.trofeo-familia', { title: TROFEOS[t.tipo].nombre }, TROFEOS[t.tipo].icono))), el('b', {}, `${r.porcentaje} %`)),
+      el('div.barra-progreso', {}, el('span', { style: { width: `${r.porcentaje}%`, background: a.color } }))),
       el('small', {}, `${r.dominados} de ${r.total} dominados · ${r.vistos} vistos` +
         (r.acierto != null ? ` · ${r.acierto} % a la primera` : '') +
         ` · nivel ${nivelesAsig[a.id].elegido} (abierto hasta el ${nivelesAsig[a.id].desbloqueado} de ${nivelesAsig[a.id].maximo})`),
+      filaTrofeos(a, r),
       filaLecciones(a));
+  }
+
+  /** Los trofeos que aún no tiene de esa asignatura, con lo que lleva hecho: [{ id, tipo, hechos, total }]. */
+  function pendientesDe(a) {
+    const r = resumenAsignatura(a, regs);
+    const m = faltaParaMedalla(ganado[a.id]);
+    const cuenta = { medalla: [m.ganados, m.total], copa: [r.dominados, r.total] };
+    return trofeosDe(misTrofeos, a.id).filter((t) => !t.ganado).map((t) => ({ id: a.id, tipo: t.tipo, hechos: cuenta[t.tipo][0], total: cuenta[t.tipo][1] }));
+  }
+
+  /** Cuánto le falta para cada trofeo de la asignatura que aún no tiene. */
+  function filaTrofeos(a, r) {
+    const tiene = Object.fromEntries(trofeosDe(misTrofeos, a.id).map((t) => [t.tipo, t.ganado]));
+    const linea = (tipo, hechos, total, texto) => el('div.falta-trofeo', { 'data-falta': `${a.id}/${tipo}` },
+      el('span.falta-icono', {}, TROFEOS[tipo].icono),
+      el('span.falta-barra', { 'aria-hidden': 'true' }, el('i', { style: { width: `${total ? Math.round((100 * hechos) / total) : 0}%` } })),
+      el('small', {}, texto));
+    const m = faltaParaMedalla(ganado[a.id]);
+    const nombres = m.faltan.map((f) => `${INFO_JUEGOS[f.juego]?.[0] || f.juego} (va por el ${f.nivel})`);
+    const pendientes = !m.ganados && m.faltan.length > 1 && m.faltan.every((f) => f.nivel === m.faltan[0].nivel) ? `Todos van por el nivel ${m.faltan[0].nivel}.`
+      : `Le ${m.faltan.length === 1 ? 'falta' : 'faltan'}: ${nombres.join(', ')}.`;
+    const lineas = [
+      tiene.medalla ? null : linea('medalla', m.ganados, m.total, m.faltan.length
+        ? `Nivel ${m.nivel} ganado en ${m.ganados} de ${m.total} juegos. ${pendientes}`
+        : 'Lo tiene todo ganado: la recibirá al terminar la próxima sesión.'),
+      tiene.copa ? null : linea('copa', r.dominados, r.total, r.dominados < r.total
+        ? `Le ${r.total - r.dominados === 1 ? 'falta 1 tema' : `faltan ${r.total - r.dominados} temas`} por dominar.`
+        : 'Lo domina todo: la recibirá al terminar la próxima sesión.'),
+    ].filter(Boolean);
+    return lineas.length ? el('div.faltan-trofeos', ...lineas) : null;
   }
 
   /** Minilecciones «Aprende»: cuáles ha visto y cuántas veces (✨ = aún no). */
@@ -101,7 +147,7 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
   }
 
   // --- Aviso de copia de seguridad (si nunca se ha hecho o hace más de un mes)
-  const avisoCopia = (regs.size || hayImagenes) && (diasCopia == null || diasCopia > DIAS_AVISO_COPIA)
+  const avisoCopia = copiasDisponibles() && (regs.size || hayImagenes) && (diasCopia == null || diasCopia > DIAS_AVISO_COPIA)
     ? el('section.tarjeta.aviso',
         el('h2', {}, '💾 Haz una copia de seguridad'),
         el('p.ayuda', {}, diasCopia == null
@@ -143,6 +189,9 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
               (confusiones.length ? ` · lo confunde con ${confusiones.join(', ')}` : '')));
         }))
       : el('p.ayuda', {}, 'Todavía no hay datos suficientes.'));
+
+  // A un lado, la semana y lo que más cuesta; al otro, el progreso de siempre.
+  const semana = el('div.columna-familia', {}, seccionSemana({ asignaturas: activas, diario, regs, segundosHoy: segundosHoy() }), cuesta);
 
   // --- Ajustes
   const aj = ajustes();
@@ -297,7 +346,7 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
   const ajustesUI = el('section.tarjeta',
     el('h2', {}, 'Ajustes'),
     el('label.ajuste', {}, 'Curso ', selectorCurso),
-    casilla('bloqueos', 'Abrir Sílabas, Palabras y Sumas solo al ganar todos los niveles de Vocales, Letras y Números'),
+    casilla('bloqueos', 'Abrir Sílabas, Palabras y Sumas solo al ganar el nivel 2 de los juegos de Vocales, Letras y Números'),
     bd.MODO_PRUEBA ? casilla('simularBloqueos', 'Modo prueba: ver los candados como los ve ella (si no, todo abierto)') : null,
     // Abrir a mano una sola asignatura cerrada (por ejemplo, si ya sabe sumar).
     ...activas.filter((a) => (a.requiere || []).length).map((a) => el('label.ajuste', {},
@@ -358,21 +407,28 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
       const archivo = e.target.files[0];
       if (!archivo) return;
       try {
-        const r = await importar(JSON.parse(await archivo.text()));
+        const datos = JSON.parse(await archivo.text().catch(() => ''));
+        const c = revisarCopia(datos);
+        const dia = c.fecha ? new Date(c.fecha).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }) : 'fecha desconocida';
+        if (!confirm(`Esta copia es del ${dia}: ${c.progreso.length} ítems de progreso, ${c.estrellas} estrellas${c.imagenes == null ? '' : ` y ${c.imagenes} imágenes`}.\n\n`
+          + `Sustituirá TODO lo que hay ahora en la tablet (${regs.size} ítems de progreso). ¿Seguir?`)) { e.target.value = ''; return; }
+        const r = await importar(datos);
         alert(`Copia importada: ${r.progreso} ítems de progreso` + (r.imagenes != null ? ` y ${r.imagenes} imágenes.` : '.'));
         recargar();
       } catch (err) {
-        alert(`No se pudo importar: ${err.message}`);
+        alert(`No se ha importado nada (lo que había sigue igual): ${err instanceof SyntaxError ? 'el archivo no es una copia o está dañado.' : err.message}`);
+        e.target.value = '';
       }
     },
   });
   const copia = el('section.tarjeta',
     el('h2', {}, 'Copia de seguridad'),
     el('p.ayuda', {}, 'Los datos y las imágenes solo se guardan en esta tablet. Exporta una copia de vez en cuando (incluye las imágenes).'),
+    copiasDisponibles() ? null : el('p.ayuda.copias-en-prueba', {}, '🧪 En modo prueba no se pueden hacer ni importar copias: serían de la partida de prueba y se perderían las imágenes de verdad. Sal del modo prueba para usarlas.'),
     el('div.acciones-familia',
-      puedeCompartir() ? boton('📤 Enviar copia (correo, nube…)', async () => { if (!(await compartirCopia())) await descargarCopia(); }, { clase: 'normal verde' }) : null,
-      boton('Exportar copia', () => descargarCopia(), { clase: 'normal' }),
-      boton('Importar copia', () => entradaArchivo.click(), { clase: 'normal' }),
+      copiasDisponibles() && puedeCompartir() ? boton('📤 Enviar copia (correo, nube…)', async () => { if (!(await compartirCopia())) await descargarCopia(); }, { clase: 'normal verde' }) : null,
+      copiasDisponibles() ? boton('Exportar copia', () => descargarCopia(), { clase: 'normal' }) : null,
+      copiasDisponibles() ? boton('Importar copia', () => entradaArchivo.click(), { clase: 'normal' }) : null,
       boton('Borrar progreso', async () => {
         if (!confirm('¿Borrar todo el progreso, las estrellas y el avatar? Los ajustes y las imágenes se conservan.')) return;
         if (!confirm('Esta acción no se puede deshacer. ¿Seguro?')) return;
@@ -430,12 +486,12 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
   // --- Pestañas: así no hay que recorrer una pantalla larguísima. Lo urgente (modo prueba activo, aviso de copia y
   // Jugar en familia) queda siempre arriba. Se recuerda la última pestaña mientras la app esté abierta.
   const PESTANAS = [
-    ['progreso', '📊 Progreso', [progreso, cuesta]],
+    ['progreso', '📊 Progreso', [semana, progreso]],
     ['tiempo', '⏰ Tiempo', [tiempo]],
     ['sonido', '🔊 Sonido y voz', [musicaUI, vozUI, detalles]],
     ['imagenes', '🖼️ Imágenes y temas', [imagenes, temasUI]],
     ['copias', '💾 Copias', [copia]],
-    ['ajustes', '⚙️ Ajustes', [primeraVez, ajustesUI, enPrueba() ? null : prueba, creditos, pendientes]],
+    ['ajustes', '⚙️ Ajustes', [seccionVersion(), primeraVez, ajustesUI, enPrueba() ? null : prueba, creditos, pendientes]],
   ];
   let elegida = PESTANAS[0][0];
   try { elegida = sessionStorage.getItem('familia-pestana') || elegida; } catch { /* sin almacenamiento: la primera */ }

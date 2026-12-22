@@ -13,7 +13,7 @@
 //     "etiquetas": "letras",           // opcional: A, B, C… en vez de 1, 2, 3…
 //     "emojiPos": [50, 76], "emojiTam": 20,   // opcional: dónde y de qué tamaño sale el dibujo final
 //     "puntos": [[14, 80], [14, 38], …] }   // en orden, en una caja de 0 a 100 (mínimo 9 de separación)
-import { el, boton, esperar, azar, svg, aUnidades } from '../ui/dom.js';
+import { el, boton, esperar, svg, aUnidades } from '../ui/dom.js';
 import { svgEmoji } from '../ui/ilustraciones.js';
 import { distancia, puntoCercano, centro } from '../core/geometria.js';
 import { esPalma } from '../ui/lapiz.js';

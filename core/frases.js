@@ -21,18 +21,25 @@ export function rellenar(plantilla, datos) {
   });
 }
 
+/** «Le toca a el gatito» → «Le toca al gatito». */
+export const contraer = (t) => t.replace(/\ba el /g, 'al ').replace(/\bde el /g, 'del ');
+
 export function leerRuta(obj, ruta) {
   return ruta.split('.').reduce((o, k) => (o == null ? undefined : o[k]), obj);
 }
+
+/** Lo que se dice al tocar una asignatura cerrada (nombres: títulos de las que faltan). */
+export const fraseCerrado = (nombres) => `Este lugar se abre cuando ganes el nivel dos en todos los juegos de ${nombres.join(' y de ')}.`;
 
 /**
  * Lista de todas las frases que puede decir la app, sin repetir.
  * juegos: lista de módulos de juego (cada uno puede tener frases(asignatura)).
  * otras: más fuentes de frases por asignatura, (asignatura, comun) => [textos] (p. ej. las lecciones «Aprende»,
  *   frasesAprende de core/lecciones.js: se pasan desde fuera para que este archivo, que se carga al arrancar, no las arrastre).
+ * sueltas: frases ya hechas [{ texto, origen }] (frasesApp de core/frases-app.js).
  * Devuelve [{ id, texto, idioma, origen }]
  */
-export function todasLasFrases(asignaturas, comun, juegos, otras = []) {
+export function todasLasFrases(asignaturas, comun, juegos, otras = [], sueltas = []) {
   const vistas = new Map();
   const anadir = (texto, idioma, origen) => {
     if (!texto) return;
@@ -50,6 +57,7 @@ export function todasLasFrases(asignaturas, comun, juegos, otras = []) {
       for (const t of j.frases(a)) anadir(t, a.idioma || 'es-ES', a.titulo);
     }
   }
+  for (const s of sueltas) anadir(s.texto, 'es-ES', s.origen);
   return [...vistas.values()];
 }
 

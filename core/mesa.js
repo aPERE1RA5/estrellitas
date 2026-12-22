@@ -6,8 +6,6 @@
 
 const elegirUno = (lista, azar) => lista[Math.floor(azar() * lista.length)];
 
-/** Dado de `caras` caras (1 a caras). */
-export const tirarDado = (azar = Math.random, caras = 6) => 1 + Math.floor(azar() * caras);
 
 // ------------------------------------------------------------------------------------------------ Escaleras y toboganes
 
@@ -355,7 +353,6 @@ export const PREGUNTAS_ADIVINA = [
   { id: 'piel-oscura', pregunta: '¿Tiene la piel oscura?', si: 'Sí, tiene la piel oscura.', no: 'No, no tiene la piel oscura.', cumple: (p) => ['piel-4', 'piel-5'].includes(p.piel) },
 ];
 
-export const preguntaPorId = (id) => PREGUNTAS_ADIVINA.find((q) => q.id === id);
 
 /** Quedan en pie los que dan la misma respuesta que el secreto. */
 export function filtrarAdivina(candidatos, pregunta, respuesta) {

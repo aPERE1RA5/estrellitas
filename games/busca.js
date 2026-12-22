@@ -3,16 +3,18 @@
 // La caja está en el centro y varios animales están a su alrededor (arriba, abajo, a la izquierda, a la derecha, dentro).
 // Hay que tocar el que está donde dice la voz. A más nivel, más animales (2 a 5). Complementa a «lugar» (colocar el animal)
 // y a «escenas» (elegir la imagen): aquí se mira UNA escena y se señala una parte.
-// Usa los ítems de la asignatura con "escena.grupo" «a» (arriba, abajo, dentro, izquierda, derecha) o «b» (cerca, lejos) y los animales y la caja de "lugar".
+// Usa los ítems de la asignatura con "escena.grupo" «a» (arriba, abajo, dentro, izquierda, derecha), «b» (cerca, lejos) o «f» (fuera, que solo se compara con dentro) y los animales y la caja de "lugar".
 // Si se toca otro: «casi» (sin castigo); al segundo fallo el bueno late en dorado y se dice la frase.
 import { el, boton, esperar, azar, barajar, animar } from '../ui/dom.js';
 import { crearVisual } from '../ui/visual.js';
+import { rivalesDe } from './escenas.js';
+import { sabido } from '../core/acierto.js';
 
 // Dónde se pone el animal de cada ítem alrededor de la caja ([x, y] en %).
 // Grupo «a»: la caja en el centro. Grupo «b» (cerca y lejos): la caja en una esquina, un animal pegado y otro al otro lado.
-const SITIOS = { arriba: [50, 14], abajo: [50, 86], izquierda: [14, 50], derecha: [86, 50], dentro: [50, 52], cerca: [40, 70], lejos: [88, 88] };
+const SITIOS = { arriba: [50, 14], abajo: [50, 86], izquierda: [14, 50], derecha: [86, 50], dentro: [50, 52], fuera: [86, 74], cerca: [40, 70], lejos: [88, 88] };
 const ANIMALES_POR_NIVEL = { 2: 2, 3: 3, 4: 4, 5: 5 };
-const valida = (it) => !!SITIOS[it.id] && (it.escena?.grupo === 'a' || it.escena?.grupo === 'b') && !!it.escena.frase;
+const valida = (it) => !!SITIOS[it.id] && ['a', 'b', 'f'].includes(it.escena?.grupo) && !!it.escena.frase;
 
 export const fraseBusca = (it) => `Toca el animal que está ${it.escena.frase} la caja.`;
 export const fraseBuscaDicha = (it) => `Está ${it.escena.frase} la caja.`;
@@ -55,7 +57,7 @@ export default {
 
 function ronda(ctx, item) {
   const { asignatura, contenedor, comun, senal } = ctx;
-  const validos = asignatura.items.filter((o) => valida(o) && o.escena.grupo === item.escena.grupo); // cerca y lejos no se mezclan con derecha
+  const validos = [item, ...rivalesDe(asignatura, item).filter(valida)]; // cerca y lejos no se mezclan con derecha
   const cuantos = Math.min(validos.length, ANIMALES_POR_NIVEL[ctx.opciones] ?? 3);
   const sitios = barajar([item, ...barajar(validos.filter((o) => o.id !== item.id)).slice(0, cuantos - 1)]);
   const animales = barajar(asignatura.lugar.animales);
@@ -96,7 +98,7 @@ function ronda(ctx, item) {
         await ctx.decir(fraseBuscaDicha(item), { idioma: asignatura.idioma });
         await ctx.decir(azar(comun.acierto));
         await esperar(350, senal);
-        return resolver({ item: item.id, acierto: fallos <= 1, intentos: 1 + fallos, confusiones: [...confusiones], modo: 'busca' });
+        return resolver({ item: item.id, acierto: sabido(fallos, cuantos), intentos: 1 + fallos, confusiones: [...confusiones], modo: 'busca' });
       }
       fallos++;
       confusiones.add(it.id);

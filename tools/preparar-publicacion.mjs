@@ -6,8 +6,10 @@
 // - Rellena en sw.js la versión y la lista de archivos para funcionar sin conexión.
 import { cp, mkdir, rm, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { RAIZ, PUBLICOS, listar, grabaciones } from './comun.mjs';
 import { comprimirLista } from '../core/frases.js';
+import { datosDeCommit } from '../core/version.js';
 
 const destino = path.resolve(process.argv[2] || '_site');
 await rm(destino, { recursive: true, force: true });
@@ -87,7 +89,9 @@ sw = sw
   .replace(/const DIFERIDOS = \[\];/, `const DIFERIDOS = ${JSON.stringify(diferidos)};`);
 if (!sw.includes(version)) throw new Error('No se pudo escribir la versión en sw.js');
 await writeFile(rutaSW, sw);
-// La versión también se puede consultar desde la app (se ve en las notas del modo prueba).
-await writeFile(path.join(destino, 'version.json'), JSON.stringify({ version }) + '\n');
+// La versión también se puede consultar desde la app (notas del modo prueba y Familia → Ajustes, con el PR del que sale).
+let mensaje = '';
+try { mensaje = execFileSync('git', ['log', '-1', '--format=%B'], { cwd: RAIZ, encoding: 'utf8' }); } catch { /* sin git: solo el código de versión */ }
+await writeFile(path.join(destino, 'version.json'), JSON.stringify({ version, ...datosDeCommit(mensaje), fecha: new Date().toISOString() }) + '\n');
 
 console.log(`✔ ${archivos.length} archivos y ${audios.length} grabaciones en ${destino} (versión ${version}).`);

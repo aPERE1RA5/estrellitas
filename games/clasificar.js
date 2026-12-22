@@ -11,6 +11,7 @@
 //   - "caja": qué se ve en la caja (visual: "texto", "color"…), "objeto": qué se arrastra.
 import { el, boton, esperar, azar, barajar, animar } from '../ui/dom.js';
 import { crearVisual } from '../ui/visual.js';
+import { sabido } from '../core/acierto.js';
 import { arrastrable, dentroDe } from '../ui/arrastrar.js';
 import { visualDe } from './elegir.js';
 
@@ -173,7 +174,7 @@ function ronda(ctx, grupo) {
       const resultados = grupo.map((item) => {
         const f = fallos.get(item.id) || 0;
         return {
-          item: item.id, acierto: f <= 1, intentos: 1 + f, confusiones: [...(confusiones.get(item.id) || [])], modo: 'clasificar',
+          item: item.id, acierto: sabido(f, cajas.length), intentos: 1 + f, confusiones: [...(confusiones.get(item.id) || [])], modo: 'clasificar',
         };
       });
       resultados.forEach((r) => ctx.alResultado(r));

@@ -54,3 +54,10 @@ export async function cargarContenido() {
   }
   return { cursos, asignaturas, comun: await leerJSON('content/comun.json') };
 }
+
+/** Frases de fuera de los juegos (álbum, trofeos, Jugamos en familia…): ver core/frases-app.js. */
+export async function frasesSueltas(asignaturas, comun) {
+  const [{ frasesApp }, { JUEGOS_MESA }, { FICHAS_APP }, { PALETA_LIBRE }] = await Promise.all([
+    import('../core/frases-app.js'), import('../ui/mesa/index.js'), import('../ui/mesa/comun.js'), import('../ui/colorear.js')]);
+  return frasesApp(asignaturas, comun, { juegosMesa: JUEGOS_MESA, fichas: FICHAS_APP, colores: PALETA_LIBRE.map(([n]) => n) });
+}

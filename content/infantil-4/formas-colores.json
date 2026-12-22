@@ -45,6 +45,7 @@
     ]
   },
   "memoria": {
+    "relleno": { "campo": "forma" },
     "a": "color",
     "b": "ejemplo.emoji",
     "sinImagenes": true,

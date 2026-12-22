@@ -187,6 +187,5 @@ export const SPRITES = {
     + brillo('M24 48C26 40 32 36 38 36C32 42 30 50 30 58C26 56 24 52 24 48Z', 0.6)),
 };
 
-export const NOMBRES_SPRITES = Object.keys(SPRITES);
 /** El SVG (texto) de un sprite. */
 export const sprite = (nombre) => SPRITES[nombre]?.() || '';

@@ -9,6 +9,7 @@
 // Configuración en la asignatura: "sombras": { "decir": "Pon cada uno en su sombra." }
 import { el, boton, esperar, azar, barajar, animar } from '../ui/dom.js';
 import { crearVisual } from '../ui/visual.js';
+import { sabido } from '../core/acierto.js';
 import { urlIlustracion, urlIlustracionApp, tieneTransparencia } from '../ui/ilustraciones.js';
 import { arrastrable, dentroDe } from '../ui/arrastrar.js';
 import { hayEfectos, mover } from '../ui/efectos.js';
@@ -34,7 +35,7 @@ export default {
   },
 
   admiteItems(asignatura, items) {
-    return items.length >= 2 && new Set(items.map((i) => i.id)).size === items.length && items.every(valida);
+    return items.length >= 1 && new Set(items.map((i) => i.id)).size === items.length && items.every(valida);
   },
 
   frases(asignatura) {
@@ -43,19 +44,22 @@ export default {
 
   async jugar(ctx) {
     const items = [...new Map(ctx.items.map((i) => [i.id, i])).values()].filter(valida);
+    if (!items.length) return [];
+    // Un solo dibujo (repaso mezclado): se le ponen otros dos de compañía, que no cuentan como preguntas.
+    const extra = items.length > 1 ? [] : barajar(this.itemsValidos(ctx.asignatura).filter((it) => it.id !== items[0].id)).slice(0, 2);
     const porRonda = POR_RONDA[ctx.opciones] ?? 3;
     const resultados = [];
     // Una foto sin recortar (fondo opaco) daría una sombra cuadrada: para la silueta se usa entonces el dibujo de la app.
     const opacas = new Set();
-    await Promise.all(items.map(async (it) => {
+    await Promise.all([...items, ...extra].map(async (it) => {
       const u = urlIlustracion(it.emoji);
       if (u && u !== urlIlustracionApp(it.emoji) && !(await tieneTransparencia(u))) opacas.add(it.id);
     }));
     ctx.opacas = opacas;
     let desde = 0;
-    for (const tam of items.length >= 2 ? trocear(items.length, porRonda) : []) {
+    for (const tam of items.length >= 2 ? trocear(items.length, porRonda) : [1]) {
       if (ctx.senal.aborted) break;
-      const rs = await ronda(ctx, items.slice(desde, desde + tam));
+      const rs = await ronda(ctx, [...items.slice(desde, desde + tam), ...extra], new Set(extra));
       desde += tam;
       if (!rs) break;
       resultados.push(...rs);
@@ -64,7 +68,7 @@ export default {
   },
 };
 
-function ronda(ctx, grupo) {
+function ronda(ctx, grupo, compania) {
   const { asignatura, contenedor, comun, senal } = ctx;
   const visual = (it) => crearVisual({ tipo: 'emoji', valor: it.emoji });
 
@@ -169,9 +173,9 @@ function ronda(ctx, grupo) {
       ctx.celebrar?.(zonaSombras, { cantidad: 18 });
       await ctx.decir(azar(comun.acierto));
       await esperar(350, senal);
-      const resultados = grupo.map((item) => {
+      const resultados = grupo.filter((item) => !compania.has(item)).map((item) => {
         const f = fallos.get(item.id) || 0;
-        return { item: item.id, acierto: f <= 1, intentos: 1 + f, confusiones: [...(confusiones.get(item.id) || [])], modo: 'sombras' };
+        return { item: item.id, acierto: sabido(f, grupo.length), intentos: 1 + f, confusiones: [...(confusiones.get(item.id) || [])], modo: 'sombras' };
       });
       resultados.forEach((r) => ctx.alResultado(r));
       resolver(resultados);

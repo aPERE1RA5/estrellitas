@@ -153,6 +153,7 @@
   ],
   "cara": {},
   "memoria": {
+    "relleno": { "campo": "emoji" },
     "a": "cara",
     "b": "emoji"
   },

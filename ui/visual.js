@@ -77,4 +77,3 @@ export function crearVisual(v) {
   }
 }
 
-export const TIPOS_VISUAL = ['texto', 'emoji', 'color', 'forma', 'cantidad', 'imagen', 'pieza', 'cara'];

@@ -13,7 +13,34 @@
 .tarjeta h2 { margin: 0 0 8px; font-size: 21px; display: inline; }
 details.tarjeta summary { cursor: pointer; min-height: 48px; }
 .ayuda { color: var(--suave); font-size: 15px; margin: 8px 0 12px; }
-.fila-progreso { margin: 12px 0; }
+.fila-progreso { margin: 4px 0; border-bottom: 1px solid #f0edf7; }
+.fila-progreso summary { cursor: pointer; min-height: 64px; display: grid; align-content: center; list-style: none; }
+.fila-progreso summary::-webkit-details-marker { display: none; }
+.fila-progreso .fila-titulo > span::before { content: '▸'; display: inline-block; width: 1.1em; color: var(--primario); }
+.fila-progreso[open] .fila-titulo > span::before { content: '▾'; }
+.fila-progreso[open] { padding-bottom: 12px; }
+.mas-cerca { display: flex; align-items: center; gap: 12px; margin: 12px 0; padding: 8px 14px; background: #fff6d6; border-radius: 16px; }
+.mas-cerca > span:nth-child(2) { flex: 1; }
+/* Los últimos 7 días */
+.columna-familia { display: grid; gap: var(--hueco); align-content: start; }
+.semana h2 { display: block; }
+.semana h3 { margin: 16px 0 4px; font-size: 18px; }
+.semana-dias { display: flex; gap: 8px; align-items: flex-end; height: 104px; margin: 4px 0 10px; }
+.semana-dia { flex: 1; display: grid; justify-items: center; gap: 2px; font-size: 14px; color: var(--suave); }
+.semana-dia i { width: 70%; max-width: 36px; background: var(--primario); border-radius: 6px 6px 0 0; opacity: 0.55; }
+.semana-dia.hoy i { opacity: 1; }
+.semana-dia.hoy { font-weight: 700; color: var(--primario); }
+.semana-frase { margin: 6px 0; font-weight: 700; }
+.semana-lista, .semana-ideas { list-style: none; padding: 0; margin: 0 0 12px; }
+.semana-lista li, .semana-ideas li { display: flex; gap: 10px; padding: 6px 0; }
+.semana-ideas li { padding: 10px 12px; margin-top: 8px; background: #f7f4ff; border-radius: 14px; }
+.semana-ideas small { display: block; color: var(--suave); }
+.semana-icono { flex: none; width: 30px; font-size: 22px; font-family: var(--emoji); }
+/* Versión de la app */
+.version-app h2 { display: block; }
+.version-frase { font-size: 19px; font-weight: 700; margin: 6px 0; }
+.version-ficha { margin: 6px 0 12px; }
+.version-ficha small { display: block; color: var(--suave); }
 .lecciones-familia { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 4px; }
 .lecciones-familia small { margin-right: 4px; }
 .leccion-familia { display: inline-flex; align-items: center; gap: 3px; height: 34px; padding: 0 8px; font-size: 20px; background: #f3f0fb; border-radius: 10px; }
@@ -22,6 +49,12 @@ details.tarjeta summary { cursor: pointer; min-height: 48px; }
 .leccion-familia .v-texto { font-size: 0.8em; font-weight: 800; }
 .leccion-familia .emoji-img { width: 1em; height: 1em; }
 .titulo-curso { margin: 16px 0 4px; font-size: 16px; color: var(--primario); }
+/* Cuánto falta para la medalla y la copa */
+.faltan-trofeos { display: grid; gap: 4px; margin-top: 6px; }
+.falta-trofeo { display: flex; align-items: center; gap: 8px; }
+.falta-icono { flex: none; font-size: 22px; font-family: var(--emoji); }
+.falta-barra { flex: none; width: 96px; height: 8px; background: #eeeaf8; border-radius: 99px; overflow: hidden; }
+.falta-barra i { display: block; height: 100%; background: #ffc928; border-radius: 99px; }
 .fila-titulo { display: flex; justify-content: space-between; }
 .barra-progreso { height: 14px; background: #eeeaf8; border-radius: 99px; overflow: hidden; margin: 6px 0; }
 .barra-progreso span { display: block; height: 100%; border-radius: 99px; }

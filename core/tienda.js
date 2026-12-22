@@ -15,20 +15,12 @@ export async function estrellas() {
   return (await bd.leer('estado', 'estrellas')) || 0;
 }
 
-export async function sumarEstrellas(n = 1) {
+export const sumarEstrellas = (n = 1) => bd.enSerie('estrellas', async () => {
   const total = (await estrellas()) + n;
   await bd.escribir('estado', total, 'estrellas');
   oyentes.forEach((fn) => fn(total));
   return total;
-}
-
-async function gastarEstrellas(n) {
-  const actual = await estrellas();
-  if (actual < n) return false;
-  await bd.escribir('estado', actual - n, 'estrellas');
-  oyentes.forEach((fn) => fn(actual - n));
-  return true;
-}
+});
 
 /** Ids de elementos desbloqueados (los gratuitos siempre lo están). */
 export async function desbloqueados() {
@@ -38,16 +30,19 @@ export async function desbloqueados() {
 }
 
 /** Intenta comprar. Devuelve true si se ha desbloqueado. */
-export async function comprar(idElemento) {
+export const comprar = (idElemento) => bd.enSerie('estrellas', async () => {
   const elemento = Object.values(CATALOGO).flatMap((c) => c.opciones).find((o) => o.id === idElemento);
   if (!elemento) return false;
   const tengo = await desbloqueados();
   if (tengo.has(idElemento)) return true;
-  if (!(await gastarEstrellas(elemento.precio))) return false;
+  const saldo = (await estrellas()) - elemento.precio;
+  if (saldo < 0) return false;
   const guardados = (await bd.leer('estado', 'desbloqueados')) || [];
-  await bd.escribir('estado', [...guardados, idElemento], 'desbloqueados');
+  // Las estrellas y lo comprado se guardan a la vez: nunca se gastan sin recibirlo.
+  await bd.escribirVarios([['estrellas', saldo], ['desbloqueados', [...guardados, idElemento]]]);
+  oyentes.forEach((fn) => fn(saldo));
   return true;
-}
+});
 
 export async function avatarGuardado() {
   return avatarValido(await bd.leer('estado', 'avatar'));

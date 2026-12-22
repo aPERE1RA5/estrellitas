@@ -12,19 +12,22 @@ import { vigilarMusica } from './core/musica.js';
 import { mapa, resumenAsignatura } from './core/progreso.js';
 import { dominado } from './core/repaso.js';
 import { premiarSesion } from './core/coleccion.js';
-import { nivelDe, dificultadDe, idsDeJuegos, dificultadesDeJuegos, elegirNivel, completada, todasDificultades, VICTORIAS_PARA_SUBIR } from './core/dificultad.js';
-import { planAsignatura, planRepaso } from './core/planificador.js';
+import { nivelDe, dificultadDe, idsDeJuegos, dificultadesDeJuegos, elegirNivel, completada, abreOtras, todasDificultades, VICTORIAS_PARA_SUBIR } from './core/dificultad.js';
+import { planDeJuego, planRepaso } from './core/planificador.js';
 import { avatarGuardado, saludoHecho, marcarSaludoHecho, proximoPremio } from './core/tienda.js';
 import { dibujarAvatar, tieneImagen } from './ui/yo.js';
 import { imagenesDeOpcion } from './core/avatar.js';
-import { cargarImagenes, asegurarFondos, asegurarPegatinas, asegurarYo, asegurarTemaYo, cargarTodoYo, favoritos, clavesFavoritos, urlImagen } from './core/imagenes.js';
-import { juegosDe, cargarJuegosDe, tieneJuegos, INFO_JUEGOS } from './games/indice.js';
-import { pantallaInicio, pantallaElegirJuego } from './ui/inicio.js';
+import { PAGINAS } from './core/coleccion.js';
+import { cargarImagenes, asegurarFondos, asegurarPegatinas, asegurarYo, asegurarTemaYo, cargarTodoYo, favoritos, clavesFavoritos, urlImagen, urlIcono } from './core/imagenes.js';
+import { fraseCerrado } from './core/frases.js';
+import { juegosDe, cargarJuegosDe, tieneJuegos, sePuedePreguntar, INFO_JUEGOS } from './games/indice.js';
+import { pantallaInicio, pantallaElegirJuego, dibujosDelMapa } from './ui/inicio.js';
 import { ejecutarSesion, pantallaFin } from './ui/sesion.js';
 import { iniciarModoPrueba } from './ui/prueba.js';
+import { comprobarGuardado } from './ui/guardado.js';
 import { destello } from './ui/efectos.js';
 import { cargarEstilos } from './ui/estilos.js';
-import { iniciarIlustraciones } from './ui/ilustraciones.js';
+import { iniciarIlustraciones, prepararDibujos, pausarDibujos } from './ui/ilustraciones.js';
 import { aplicarFondo } from './ui/fondos.js';
 import { aplicarTema, visitaDelMapa, poseDeTemporada } from './ui/temas.js';
 import { cargarTiempo, iniciarContador, agotado } from './core/tiempo.js';
@@ -55,7 +58,10 @@ async function arrancar() {
   iniciarAudio();
   vigilarMusica(raiz); // música de ambiente según la pantalla (inicio, mapa, taller y juegos en familia)
   pantallaBienvenida();
+  comprobarGuardado(); // si la tablet no puede guardar, un aviso para los mayores
 }
+
+const ESPERA_SALTO = 450; // Estrellita salta un momento (se ve que ha respondido) antes de pasar al mapa
 
 // La primera pantalla pide un toque: así el navegador permite el sonido y la voz.
 async function pantallaBienvenida() {
@@ -78,11 +84,20 @@ async function pantallaBienvenida() {
       decir(comun.bienvenida);
       conservarVoz = true;
       inicioPreparado = datosInicio();
-      await Promise.all([esperar(700), inicioPreparado.catch(() => {})]);
+      await Promise.all([esperar(ESPERA_SALTO), inicioPreparado.catch(() => {})]);
       irInicio();
     }, { clase: 'empezar', etiqueta: 'Empezar' }),
     yoBienvenida ? el('span.visita-bienvenida.yo-bienvenida', { 'aria-hidden': 'true', html: yoBienvenida }) : null,
     visita && !yoBienvenida ? el('span.visita-bienvenida', { 'aria-hidden': 'true', html: visita.html }) : null));
+  setTimeout(() => prepararMapa().catch(() => {}), 300); // cuando ya se ve la portada
+}
+
+/** Con la portada en pantalla: los juegos que hacen falta para saber qué lugares están cerrados y los dibujos del mapa. */
+async function prepararMapa() {
+  await sinInstalar();
+  await datosInicio(); // solo para dejarlo todo cargado: los datos se vuelven a leer al tocar
+  await asegurarTemaYo();
+  prepararDibujos(dibujosDelMapa(asignaturasDelCurso()));
 }
 
 async function irSaludo() {
@@ -114,11 +129,12 @@ async function irInicio() {
   if (agotado()) return irDormir();
   const datos = await (inicioPreparado || datosInicio());
   inicioPreparado = null;
+  entrada = null;
   await asegurarTemaYo().catch(() => {}); // ella vestida de la temporada (si cambió el tema en Familia)
   pantallaInicio(raiz, {
     ...datos,
     abrirAsignatura,
-    precargar: prepararAsignatura,
+    precargar: prepararEntrada,
     abrirAlbum: () => irAlbum(),
     abrirTaller: () => irTaller(),
     abrirMesa: () => irMesa(),
@@ -129,21 +145,25 @@ async function irInicio() {
   precargarEnReposo(datos.asignaturas);
 }
 
-async function datosInicio() {
+/** En el mapa, las asignaturas de su curso. El repaso ✨ mezcla todas las ya vistas. */
+function asignaturasDelCurso() {
   const curso = cursoActual();
-  // En el mapa, las asignaturas de su curso. El repaso ✨ mezcla todas las ya vistas.
-  const delCurso = jugables.filter((a) => a.curso === curso?.id);
+  return jugables.filter((a) => a.curso === curso?.id);
+}
+
+async function datosInicio() {
+  const delCurso = asignaturasDelCurso();
   const regs = await mapa();
-  // Asignaturas cerradas hasta ganar todos los niveles de las que piden (`requiere`), si la familia no lo ha apagado.
+  // Asignaturas cerradas hasta superar el nivel 2 en todos los juegos de las que piden (`requiere`), si la familia no lo ha apagado.
   const requeridas = [...new Set(delCurso.flatMap((a) => a.requiere || []))];
   // En modo prueba no hay asignaturas cerradas: el adulto tiene que poder probar todos los juegos.
   const difs = ajustes().bloqueos === false || (MODO_PRUEBA && !ajustes().simularBloqueos) ? {} : await todasDificultades(requeridas.map((id) => jugables.find((x) => x.id === id)).filter(Boolean));
   const bloqueadas = delCurso.map((a) => {
     if ((ajustes().abiertas || []).includes(a.id)) return null;
-    const faltan = (a.requiere || []).filter((id) => difs[id] && !completada(difs[id]));
+    const faltan = (a.requiere || []).filter((id) => difs[id] && !abreOtras(difs[id]));
     if (!faltan.length) return null;
     const nombres = faltan.map((id) => jugables.find((x) => x.id === id)?.titulo || id);
-    return { faltan, iconos: faltan.map((id) => jugables.find((x) => x.id === id)?.icono).filter(Boolean), texto: `Este lugar se abre cuando ganes todos los niveles de ${nombres.join(' y ')}.` };
+    return { faltan, iconos: faltan.map((id) => jugables.find((x) => x.id === id)?.icono).filter(Boolean), texto: fraseCerrado(nombres) };
   });
   const copiaPendiente = (regs.size > 0 || (await contar('imagenes')) > 0) && ((await diasDesdeUltimaCopia()) ?? Infinity) > DIAS_AVISO_COPIA;
   return { copiaPendiente, asignaturas: delCurso, bloqueadas, resumenes: delCurso.map((a) => resumenAsignatura(a, regs)) };
@@ -172,16 +192,26 @@ function precargarEnReposo(delCurso) {
   if (enReposo) return;
   enReposo = true;
   const tareas = [
-    ...delCurso.map((a) => () => prepararAsignatura(a)),
-    () => cargar.album(), () => cargar.avatar(), () => cargar.taller(), () => cargar.aprende(),
+    prepararAlbum,
+    ...delCurso.map((a) => async () => {
+      await prepararAsignatura(a);
+      prepararDibujos(juegosDe(a).map((j) => urlIcono(`juego-${j.id}`) || j.icono));
+    }),
+    () => cargar.avatar(), () => cargar.taller(), () => cargar.aprende(),
   ];
   const cuandoPueda = (fn) => ('requestIdleCallback' in self ? requestIdleCallback(fn, { timeout: 3000 }) : setTimeout(fn, 300));
   const siguiente = () => {
     const tarea = tareas.shift();
     if (!tarea) return;
-    cuandoPueda(() => Promise.resolve(tarea()).catch(() => {}).finally(siguiente));
+    cuandoPueda(() => sinInstalar().then(tarea).catch(() => {}).finally(siguiente));
   };
   setTimeout(siguiente, 1500); // que primero se pinte el mapa y empiece su música
+}
+
+/** El álbum es lo que más tardaba en abrirse: su código, sus estilos, las pegatinas de la familia y los dibujos de la primera página. */
+async function prepararAlbum() {
+  const [album] = await Promise.all([cargar.album(), cargarEstilos('album'), asegurarPegatinas()]);
+  prepararDibujos(album.dibujosDelAlbum(PAGINAS.slice(0, 1)));
 }
 
 async function irAlbum(pagina) {
@@ -211,7 +241,7 @@ async function irTaller() {
   callar();
   aplicarFondo('base');
   sonar('toque');
-  (await cargar.taller()).pantallaTaller(raiz, { comun, volver: irInicio, alGuardar: () => irAlbum('cuadros') });
+  (await cargar.taller()).pantallaTaller(raiz, { comun, volver: irInicio, alGuardar: () => irAlbum('cuadros'), agotado });
 }
 
 // Jugamos en familia: no comprueba el tiempo (se juega con un adulto y no cuenta en el límite diario).
@@ -259,19 +289,37 @@ async function irFamilia() {
   });
 }
 
+/**
+ * Todo lo que hace falta para pintar una asignatura (juegos, lecciones, niveles y fondo), leído a la vez. Se empieza al apoyar el dedo en
+ * su lugar del mapa, así que está listo cuando acaba el saltito. Solo vale para esa entrada: al volver al mapa se lee otra vez.
+ */
+let entrada = null;
+function prepararEntrada(asignatura) {
+  if (entrada?.id !== asignatura.id) {
+    const datos = Promise.all([
+      prepararAsignatura(asignatura).then(async ([, lecciones]) => {
+        const juegos = juegosDe(asignatura);
+        return { lecciones, juegos, niveles: await dificultadesDeJuegos(asignatura.id, juegos.map((j) => j.id)) }; // cada juego tiene su nivel
+      }),
+      asignatura.aprende?.lecciones?.length ? import('./core/lecciones.js').then((l) => l.leccionesVistas()) : null,
+      asegurarFondos([asignatura.id]),
+    ]).then(([d, vistas]) => ({ ...d, vistas }));
+    datos.catch(() => { entrada = null; });
+    entrada = { id: asignatura.id, datos };
+  }
+  return entrada.datos;
+}
+
 async function abrirAsignatura(asignatura) {
   if (agotado()) return irInicio();
   sonar('toque');
-  // Sus juegos y lecciones (normalmente ya preparados: ver prepararAsignatura) y su nivel, todo a la vez.
-  const [, lecciones] = await prepararAsignatura(asignatura);
-  await asegurarFondos([asignatura.id]);
+  const { lecciones, juegos, niveles, vistas } = await prepararEntrada(asignatura);
+  entrada = null;
   aplicarFondo(asignatura.id); // cada asignatura tiene su fondo (letras, números, formas…)
-  const juegos = juegosDe(asignatura);
-  const niveles = await dificultadesDeJuegos(asignatura.id, juegos.map((j) => j.id)); // cada juego tiene su nivel
   // Minilecciones «Aprende» (si la asignatura tiene): la baldosa late mientras haya alguna sin ver.
   let aprende = null;
   if (lecciones) {
-    const nuevas = lecciones.nuevasDe(await lecciones.leccionesVistas(), asignatura);
+    const nuevas = lecciones.nuevasDe(vistas, asignatura);
     aprende = {
       nuevas: nuevas.length, total: asignatura.aprende.lecciones.length, abrir: () => irAprende(asignatura),
       lecciones: asignatura.aprende.lecciones.map((l) => ({ icono: l.icono, nueva: nuevas.includes(l) })),
@@ -315,10 +363,7 @@ async function sesionAsignatura(asignatura, juegoId) {
   const juego = juegosDe(asignatura).find((j) => j.id === juegoId);
   // Cada juego puede pedir ítems concretos (contar: los que tienen cantidad) y un máximo (memoria: 6 parejas).
   const opciones = await nivelDe(asignatura.id, juegoId, !!asignatura.suave); // dificultad de este juego (2 a 5)
-  const solo = juego?.itemsValidos ? new Set(juego.itemsValidos(asignatura, { opciones }).map((i) => i.id)) : null;
-  // Un juego puede fijar cuántos ítems lleva cada sesión según la dificultad (memoria: 10 a 18 parejas).
-  const n = juego?.itemsPara ? juego.itemsPara(opciones) : Math.min(ajustes().preguntasPorSesion, juego?.maxItems || Infinity);
-  const plan = planAsignatura(asignatura, await mapa(), n, { solo, unicos: !!juego?.unicos, clave: juego?.claveUnica && asignatura.memoria?.a === 'inicial' ? (it) => juego.claveUnica(asignatura, it) : undefined });
+  const plan = planDeJuego(asignatura, juego, await mapa(), { opciones, preguntas: ajustes().preguntasPorSesion });
   jugarSesion({ plan, juegoId, presentacion: { texto: asignatura.presentacion, idioma: asignatura.idioma } },
     () => sesionAsignatura(asignatura, juegoId));
 }
@@ -326,15 +371,20 @@ async function sesionAsignatura(asignatura, juegoId) {
 async function abrirRepaso() {
   if (agotado()) return irInicio();
   sonar('toque');
-  const plan = planRepaso(jugables, await mapa(), ajustes().preguntasPorSesion);
+  const regs = await mapa();
+  // Solo preguntas que algún juego sepa hacer (hay que tener cargados los juegos de lo que ya ha visto).
+  const vistas = new Set([...regs.values()].map((r) => r.asignatura));
+  await cargarJuegosDe(jugables.filter((a, i) => i === 0 || vistas.has(a.id)));
+  const plan = planRepaso(jugables, regs, ajustes().preguntasPorSesion, { sirve: sePuedePreguntar });
   jugarSesion({ plan, presentacion: { texto: comun.repaso } }, abrirRepaso);
 }
 
 async function jugarSesion(opciones, otraVez) {
   if (!opciones.plan.length) return irInicio();
   const unica = new Set(opciones.plan.map((p) => p.asignatura.id)).size === 1 ? opciones.plan[0].asignatura : null;
-  const { ganadas, completa, victoria, nivel } = await ejecutarSesion(raiz, { ...opciones, comun, alSalir: irInicio });
+  const { resultados, ganadas, completa, victoria, nivel } = await ejecutarSesion(raiz, { ...opciones, comun, alSalir: irInicio });
   if (!completa) return;
+  if (!resultados.length) return irInicio(); // no se ha podido preguntar nada: al mapa, sin celebrar
   const avatar = await avatarGuardado();
   // Pegatinas para el álbum: por los temas que ha llegado a dominar y por practicar (ver core/coleccion.js).
   const regs = await mapa();
@@ -397,15 +447,48 @@ async function jugarSesion(opciones, otraVez) {
   });
 }
 
+/**
+ * Adelantar trabajo (juegos, dibujos) son peticiones al service worker. Si llegan al viejo justo cuando la versión nueva va a entrar, el
+ * navegador la deja esperando. Por eso, antes de adelantar nada: `await sinInstalar()` (al abrir se mira si hay versión nueva y, si la hay, se
+ * espera a que entre). Si ella toca antes, todo se abre igual, solo que sin adelantar.
+ */
+let versionLista = Promise.resolve();
+async function sinInstalar() {
+  for (let v = null; v !== versionLista;) { v = versionLista; await v; }
+}
+function esperarVersion(registro) {
+  const alInstalar = (sw) => {
+    if (!sw) return;
+    pausarDibujos(true);
+    versionLista = new Promise((listo) => {
+      const mirar = () => { if (['activated', 'redundant'].includes(sw.state)) { pausarDibujos(false); listo(); } };
+      sw.addEventListener('statechange', mirar);
+      mirar();
+    });
+  };
+  const mirada = registro.then(async (reg) => {
+    reg.addEventListener('updatefound', () => alInstalar(reg.installing));
+    alInstalar(reg.installing);
+    await reg.update(); // sin conexión falla enseguida: no hay versión nueva que esperar
+  }).catch(() => {});
+  versionLista = Promise.race([mirada, new Promise((r) => setTimeout(r, 5000))]); // con mala conexión no se espera más
+}
+
 function registrarServiceWorker() {
   if (!('serviceWorker' in navigator)) return;
   // En local (localhost) no se usa, para ver los cambios al momento. Añade ?sw a la URL para probarlo.
   const local = ['localhost', '127.0.0.1'].includes(location.hostname);
   if (local && !new URLSearchParams(location.search).has('sw')) return;
   vigilarVersionNueva();
-  navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then((reg) => {
+  const registro = navigator.serviceWorker.register('sw.js');
+  if (navigator.serviceWorker.controller) esperarVersion(registro);
+  registro.then(() => navigator.serviceWorker.ready).then((reg) => {
     // Con la app ya en marcha y la tablet sin hacer nada, se guardan las ilustraciones restantes.
-    const avisar = () => reg.active?.postMessage('precalentar');
+    // Nunca al service worker viejo mientras entra uno nuevo (lo dejaría esperando): ya se lo pedirá la próxima vez que se abra.
+    const avisar = async () => {
+      await sinInstalar();
+      if (!reg.installing && !reg.waiting) reg.active?.postMessage('precalentar');
+    };
     if ('requestIdleCallback' in self) requestIdleCallback(avisar, { timeout: 8000 }); else setTimeout(avisar, 4000);
   }).catch((e) => console.warn('Service worker', e));
 }

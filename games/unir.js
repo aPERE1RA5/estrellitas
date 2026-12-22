@@ -4,8 +4,11 @@
 //
 // Se configura en el JSON de la asignatura con "unir": qué se ve a la izquierda y a la derecha (como en «memoria»):
 //   "unir": { "a": "texto", "b": "ejemplo.emoji" }
+// Opcional, "sobra": [{ "emoji": "🌙", "palabra": "luna" }]: si el nivel pide más parejas de las que hay (solo hay 5 vocales), a la
+// derecha sale además algún dibujo que no es pareja de nadie.
 import { el, svg, boton, esperar, azar, barajar, animar } from '../ui/dom.js';
 import { crearVisual } from '../ui/visual.js';
+import { sabido } from '../core/acierto.js';
 import { visualDe } from './elegir.js';
 
 // Parejas por sesión según el nivel (opciones 2 a 5): pocas al empezar.
@@ -51,6 +54,7 @@ export default {
         if (p) frases.push(p.decirA, p.decirB);
       }
     }
+    frases.push(...(asignatura.unir.sobra || []).map((s) => s.palabra));
     return frases;
   },
 
@@ -91,7 +95,10 @@ export default {
         return b;
       };
       const cartasA = parejas.map((p) => hacerCarta(p, 'a'));
-      const cartasB = barajar(parejas).map((p) => hacerCarta(p, 'b'));
+      const cuantasSobran = ctx.elegido ? Math.max(0, (PARES_POR_NIVEL[ctx.opciones] ?? 0) - parejas.length) : 0;
+      const sobran = barajar(asignatura.unir.sobra || []).slice(0, cuantasSobran)
+        .map((s) => ({ item: { id: `sobra-${s.palabra}` }, b: { tipo: 'emoji', valor: s.emoji }, decirB: s.palabra }));
+      const cartasB = barajar([...parejas, ...sobran]).map((p) => hacerCarta(p, 'b'));
       izquierda.append(...cartasA);
       derecha.append(...cartasB);
 
@@ -129,7 +136,7 @@ export default {
           ctx.celebrar?.(nodo, { cantidad: 6 });
           ctx.sonar('acierto');
           const intentos = 1 + (fallos.get(par.item.id) || 0);
-          const r = { item: par.item.id, acierto: intentos <= 2, intentos, confusiones: [], modo: 'unir' };
+          const r = { item: par.item.id, acierto: sabido(intentos - 1, cartasB.length), intentos, confusiones: [], modo: 'unir' };
           resultados.push(r);
           ctx.alResultado(r);
           await ctx.decir(azar(comun.pareja));

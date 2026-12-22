@@ -9,6 +9,13 @@
 // Se configura en el JSON de la asignatura con "memoria": qué se ve en cada carta de la pareja
 // (con los mismos nombres que los visuales de «elegir»):
 //   "memoria": { "a": "texto", "b": "ejemplo.emoji" }
+// Opcional, "relleno": parejas de cartas iguales que se añaden cuando el nivel pide más parejas de las que tiene la asignatura
+// (solo hay 5 vocales). No son preguntas: no dan estrella ni cambian el progreso.
+//   "relleno": { "campo": "forma" }                              las de los ítems sin cartas propias que tengan ese campo
+//   "relleno": { "textos": [{ "texto": "M", "decir": "eme" }] }   letras u otros textos
+//
+// El azar también cuenta: tardar en encontrar una pareja no quiere decir que no la sepa. Por eso una pareja que costó se da por
+// resuelta («neutro»): no lleva estrella, pero tampoco baja en el repaso ni impide ganar el nivel.
 import { el, boton, esperar, azar, barajar, animar } from '../ui/dom.js';
 import { favoritos, fotosFamilia as fotosDeLaFamilia } from '../core/imagenes.js';
 import { crearVisual } from '../ui/visual.js';
@@ -77,6 +84,16 @@ function elegirModo(ctx, modos) {
     senal.addEventListener('abort', () => resolver(null), { once: true });
     ctx.decir(comun.memoriaElige);
   });
+}
+
+/** Parejas de relleno de una asignatura: [{ item: { id }, visual, decir }] (las dos cartas son iguales). Pura. */
+export function rellenoDe(asignatura) {
+  const cfg = asignatura.memoria?.relleno;
+  if (!cfg) return [];
+  if (cfg.textos) return cfg.textos.map((t) => ({ item: { id: `relleno-${t.texto}` }, visual: { tipo: 'texto', valor: t.texto }, decir: t.decir }));
+  return asignatura.items.filter((it) => !cartasDe(asignatura, it) && it[cfg.campo] != null)
+    .map((it) => ({ item: { id: `relleno-${it.id}` }, visual: visualDe(cfg.campo, it, undefined, { asignatura: asignatura.id }), decir: it.decir }))
+    .filter((r) => r.visual);
 }
 
 /** Las dos cartas de un ítem, o null si le falta algo. `ejemplo` solo si se usa «ejemplo.…». */
@@ -148,6 +165,7 @@ export default {
         }
       }
     }
+    frases.push(...rellenoDe(asignatura).map((r) => r.decir));
     return frases;
   },
 
@@ -178,10 +196,12 @@ export default {
       contar: azar(fotosFamilia.length && Math.random() < 0.4
         ? [{ imagen: azar(fotosFamilia) }] : [{ emoji: azar(asignatura.emojisContar || ['⭐']) }]),
     };
+    const relleno = ctx.elegido && modo === 'normal' ? barajar(rellenoDe(asignatura)).slice(0, Math.max(0, (PAREJAS_POR_NIVEL[ctx.opciones] ?? 0) - items.length)) : [];
     const cartas = modo === 'imagenes' ? cartasImagenes(asignatura, items, fotosFamilia) : barajar(items.flatMap((item) => {
       const ejemplo = item.ejemplos?.length ? azar(item.ejemplos) : undefined;
       return cartasDe(asigJuego, item, ejemplo, extra).map((c) => ({ ...c, item }));
-    }));
+    }).concat(relleno.flatMap((r) => [{ ...r }, { ...r }])));
+    const parejas = cartas.length / 2;
 
     // Tablero: filas y columnas según cuántas cartas hay (en vertical, más estrecho).
     const filas = cartas.length <= 10 ? 2 : cartas.length <= 18 ? 3 : cartas.length <= 28 ? 4 : 5;
@@ -200,6 +220,7 @@ export default {
     const resultados = [];
     return new Promise((resolver) => {
       const fallos = new Map(); // ítem -> veces que una carta suya no era pareja
+      let encontradas = 0;
       let abiertas = [];
       let bloqueado = false;
       let seguidos = 0; // fallos seguidos (para la ayuda)
@@ -241,10 +262,12 @@ export default {
           await esperar(500, senal);
           ctx.sonar('acierto');
           const intentos = 1 + (fallos.get(a.item.id) || 0);
-          const r = { item: a.item.id, acierto: intentos <= 2, intentos, confusiones: [], modo: 'memoria' };
-          resultados.push(r);
-          ctx.alResultado(r);
-          if (resultados.length === items.length) {
+          if (items.includes(a.item)) { // las de relleno no son preguntas
+            const r = { item: a.item.id, acierto: intentos <= 2, neutro: intentos > 2, intentos, confusiones: [], modo: 'memoria' };
+            resultados.push(r);
+            ctx.alResultado(r);
+          }
+          if (++encontradas === parejas) {
             await ctx.decir(azar(comun.pareja));
             await esperar(300, senal);
             return resolver(resultados);
@@ -270,9 +293,9 @@ export default {
       // Ayuda: se asoma una pareja que aún no se ha encontrado.
       async function ayuda() {
         seguidos = 0;
-        const pendientes = items.filter((it) => !cartas.find((c) => c.item.id === it.id && c.hecha));
+        const pendientes = cartas.filter((c) => !c.hecha);
         if (!pendientes.length || senal.aborted) return;
-        const elegida = azar(pendientes).id;
+        const elegida = azar(pendientes).item.id;
         const par = cartas.filter((c) => c.item.id === elegida);
         for (const c of par) {
           voltear(c, true);

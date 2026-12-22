@@ -40,9 +40,20 @@ export const nivelMaximo = () => Math.min(NIVELES, Math.max(1, ajustes().nivelMa
 // Una asignatura está «completada» (medalla 🏅) cuando se ha ganado una vez el nivel 3 en todos sus juegos (el 4 es un extra) o, si la
 // familia ha bajado el máximo, el nivel de ese máximo.
 export const NIVEL_COMPLETO = 3;
+const nivelDeMedalla = (dif) => Math.min(dif?.maximo ?? nivelMaximo(), NIVEL_COMPLETO);
 export function completada(dif) {
-  const tope = Math.min(dif?.maximo ?? nivelMaximo(), NIVEL_COMPLETO);
+  const tope = nivelDeMedalla(dif);
   return (dif?.ganadas?.[tope] || 0) >= 1;
+}
+/**
+ * Cuánto falta para la medalla, con los juegos de la asignatura ({ juego: dificultad }): { nivel, total, ganados, faltan: [{ juego, nivel }] }
+ * (`nivel` de cada juego = por cuál va). `faltan` vacío = `completada`. Función pura.
+ */
+export function faltaParaMedalla(juegos) {
+  const todos = Object.entries(juegos);
+  const faltan = todos.filter(([, d]) => !completada(d)).map(([juego, d]) => ({ juego, nivel: Math.min(d.desbloqueado, nivelDeMedalla(d)) }))
+    .sort((a, b) => b.nivel - a.nivel); // los que están más cerca, primero
+  return { nivel: todos.length ? nivelDeMedalla(todos[0][1]) : NIVEL_COMPLETO, total: todos.length, ganados: todos.length - faltan.length, faltan };
 }
 // Las asignaturas que piden otras (`requiere`) se abren antes: basta con superar el nivel 2 en todos los juegos de las que piden.
 export const NIVEL_PARA_ABRIR = 2;
@@ -129,6 +140,23 @@ export async function idsDeJuegos(asignatura) {
   return juegosDe(asignatura).map((j) => j.id);
 }
 
+/** Lo que de verdad lleva ganado un juego: lo ganado en la asignatura antes de separar los juegos cuenta para todos (nadie pierde lo que ya tenía). Pura. */
+function ganadoPorJuego(guardado, base, max) {
+  const r = registroDeJuego(guardado, base);
+  const ganadas = Object.fromEntries([...new Set([...Object.keys(r.ganadas), ...Object.keys(base.ganadas || {})])].map((n) => [n, Math.max(r.ganadas[n] || 0, base.ganadas?.[n] || 0)]));
+  return ajustarAlMaximo({ ...r, ganadas }, max);
+}
+
+/** Qué lleva ganado cada juego de cada asignatura, con lo mismo que decide la medalla: { asignatura: { juego: dificultad } }. */
+export async function ganadoDeTodas(asignaturas) {
+  const { guardado, antiguos } = await leerNiveles();
+  const max = nivelMaximo();
+  return Object.fromEntries(await Promise.all(asignaturas.map(async (a) => {
+    const base = migrar(guardado[a.id], antiguos[a.id]);
+    return [a.id, Object.fromEntries((await idsDeJuegos(a)).map((j) => [j, ganadoPorJuego(guardado[claveNivel(a.id, j)], base, max)]))];
+  })));
+}
+
 async function leerNiveles() {
   return { guardado: (await bd.leer('estado', 'dificultad')) || {}, antiguos: await niveles() };
 }
@@ -142,9 +170,7 @@ export async function dificultadDe(asignatura, juego = null, juegos = null) {
   const base = migrar(guardado[asignatura], antiguos[asignatura]);
   const max = nivelMaximo();
   if (juego) return ajustarAlMaximo(abiertoEnPrueba(registroDeJuego(guardado[claveNivel(asignatura, juego)], base), max), max);
-  // Lo ganado en la asignatura antes de separar los juegos cuenta para todos (nadie pierde lo que ya tenía).
-  const suelo = (r) => ({ ...r, ganadas: Object.fromEntries([...new Set([...Object.keys(r.ganadas || {}), ...Object.keys(base.ganadas || {})])].map((n) => [n, Math.max(r.ganadas?.[n] || 0, base.ganadas?.[n] || 0)])) });
-  if (juegos?.length) return resumenDeJuegos(ajustarAlMaximo(base, max), juegos.map((j) => ajustarAlMaximo(suelo(registroDeJuego(guardado[claveNivel(asignatura, j)], base)), max)), max);
+  if (juegos?.length) return resumenDeJuegos(ajustarAlMaximo(base, max), juegos.map((j) => ganadoPorJuego(guardado[claveNivel(asignatura, j)], base, max)), max);
   const propios = Object.entries(guardado).filter(([k]) => k.startsWith(`${asignatura}/`)).map(([, r]) => r);
   return propios.length ? resumenDeJuegos(ajustarAlMaximo(base, max), propios.map((r) => ajustarAlMaximo(r, max)), max) : ajustarAlMaximo(base, max);
 }

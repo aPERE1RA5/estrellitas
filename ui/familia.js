@@ -5,7 +5,7 @@ import { mapa, resumenAsignatura, masDificiles } from '../core/progreso.js';
 import * as bd from '../core/db.js';
 import { ajustes, guardarAjustes } from '../core/ajustes.js';
 import { descargarCopia, compartirCopia, puedeCompartir, copiasDisponibles, revisarCopia, importar, borrarTodo, diasDesdeUltimaCopia, DIAS_AVISO_COPIA } from '../core/copia.js';
-import { todasDificultades, NIVELES } from '../core/dificultad.js';
+import { todasDificultades, ganadoDeTodas, faltaParaMedalla, NIVELES } from '../core/dificultad.js';
 import { minutosHoy, restante, darMasTiempo } from '../core/tiempo.js';
 import { frasesAprende, leccionesDe, leccionesVistas } from '../core/lecciones.js';
 import { crearVisual } from './visual.js';
@@ -13,7 +13,7 @@ import { todasLasFrases } from '../core/frases.js';
 import { decir, hayGrabacion, listarVoces } from '../core/audio.js';
 import { NOMBRES_EFECTOS, probarEfecto } from '../core/sonidos.js';
 import { esActiva } from '../core/contenido.js';
-import { cargarJuegos } from '../games/indice.js';
+import { cargarJuegos, INFO_JUEGOS } from '../games/indice.js';
 import { trofeos as leerTrofeos, trofeosDe, TROFEOS } from '../core/trofeos.js';
 import { seccionModoPrueba } from './prueba.js';
 import { creditosIlustraciones } from './ilustraciones.js';
@@ -61,7 +61,7 @@ export function retoAdulto(raiz, { superado, volver }) {
 export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, volver, recargar, irDormir, abrirImagenes, abrirMesa, verIntroduccion }) {
   const [regs, nivelesAsig, diasCopia, hayImagenes] = await Promise.all([mapa(), todasDificultades(asignaturas.filter(esActiva)), diasDesdeUltimaCopia(), bd.contar('imagenes').then((n) => n > 0)]);
   const activas = asignaturas.filter(esActiva);
-  const [misTrofeos, vistas] = await Promise.all([leerTrofeos(), leccionesVistas()]);
+  const [misTrofeos, vistas, ganado] = await Promise.all([leerTrofeos(), leccionesVistas(), ganadoDeTodas(activas)]);
   const porId = new Map(asignaturas.map((a) => [a.id, a]));
 
   const textoItem = (asigId, itemId) => {
@@ -73,6 +73,7 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
   const progreso = el('section.tarjeta',
     el('h2', {}, 'Progreso'),
     el('p.ayuda', {}, 'Porcentaje de ítems dominados: acertados a la primera en repasos de al menos 3 días distintos, sin fallos entre medias.'),
+    el('p.ayuda', {}, '🏅 Medalla: ganar el último nivel de su edad en todos los juegos de la asignatura.', el('br'), '🏆 Copa: dominar todos sus temas.'),
     ...cursos.filter((c) => activas.some((a) => a.curso === c.id)).flatMap((c) => [
       el('h3.titulo-curso', {}, c.titulo),
       ...activas.filter((a) => a.curso === c.id).map((a) => filaProgreso(a)),
@@ -86,7 +87,30 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
       el('small', {}, `${r.dominados} de ${r.total} dominados · ${r.vistos} vistos` +
         (r.acierto != null ? ` · ${r.acierto} % a la primera` : '') +
         ` · nivel ${nivelesAsig[a.id].elegido} (abierto hasta el ${nivelesAsig[a.id].desbloqueado} de ${nivelesAsig[a.id].maximo})`),
+      filaTrofeos(a, r),
       filaLecciones(a));
+  }
+
+  /** Cuánto le falta para cada trofeo de la asignatura que aún no tiene. */
+  function filaTrofeos(a, r) {
+    const tiene = Object.fromEntries(trofeosDe(misTrofeos, a.id).map((t) => [t.tipo, t.ganado]));
+    const linea = (tipo, hechos, total, texto) => el('div.falta-trofeo', { 'data-falta': `${a.id}/${tipo}` },
+      el('span.falta-icono', {}, TROFEOS[tipo].icono),
+      el('span.falta-barra', { 'aria-hidden': 'true' }, el('i', { style: { width: `${total ? Math.round((100 * hechos) / total) : 0}%` } })),
+      el('small', {}, texto));
+    const m = faltaParaMedalla(ganado[a.id]);
+    const nombres = m.faltan.map((f) => `${INFO_JUEGOS[f.juego]?.[0] || f.juego} (va por el ${f.nivel})`);
+    const pendientes = !m.ganados && m.faltan.length > 1 && m.faltan.every((f) => f.nivel === m.faltan[0].nivel) ? `Todos van por el nivel ${m.faltan[0].nivel}.`
+      : `Le ${m.faltan.length === 1 ? 'falta' : 'faltan'}: ${nombres.join(', ')}.`;
+    const lineas = [
+      tiene.medalla ? null : linea('medalla', m.ganados, m.total, m.faltan.length
+        ? `Nivel ${m.nivel} ganado en ${m.ganados} de ${m.total} juegos. ${pendientes}`
+        : 'Lo tiene todo ganado: la recibirá al terminar la próxima sesión.'),
+      tiene.copa ? null : linea('copa', r.dominados, r.total, r.dominados < r.total
+        ? `Le ${r.total - r.dominados === 1 ? 'falta 1 tema' : `faltan ${r.total - r.dominados} temas`} por dominar.`
+        : 'Lo domina todo: la recibirá al terminar la próxima sesión.'),
+    ].filter(Boolean);
+    return lineas.length ? el('div.faltan-trofeos', ...lineas) : null;
   }
 
   /** Minilecciones «Aprende»: cuáles ha visto y cuántas veces (✨ = aún no). */

@@ -998,6 +998,20 @@ await prueba('música de ambiente: melodías bien escritas y una por zona', asyn
   assert.equal(zonaDePantalla(clases('pantalla', 'dormir')), null);
 });
 
+await prueba('trofeos: cuánto falta para la medalla coincide con lo que la da', async () => {
+  const { faltaParaMedalla, completada, resumenDeJuegos } = await import('../core/dificultad.js');
+  const d = (desbloqueado, ganadas, maximo = 4) => ({ elegido: 1, desbloqueado, ganadas, maximo });
+  const juegos = { elegir: d(3, { 1: 2, 2: 2, 3: 1 }), globos: d(1, { 1: 1 }), memoria: d(3, { 1: 2, 2: 2 }) };
+  assert.deepEqual(faltaParaMedalla(juegos), { nivel: 3, total: 3, ganados: 1, faltan: [{ juego: 'memoria', nivel: 3 }, { juego: 'globos', nivel: 1 }] });
+  // Si la familia baja el máximo a 2, basta ese nivel.
+  assert.deepEqual(faltaParaMedalla({ elegir: d(2, { 1: 2, 2: 1 }, 2) }), { nivel: 2, total: 1, ganados: 1, faltan: [] });
+  // La misma cuenta que la medalla: sin nada pendiente ⇔ completada.
+  for (const g of [0, 1, 2]) {
+    const js = { a: d(3, { 1: 2, 2: 2, 3: 1 }), b: d(3, { 1: 2, 2: 2, 3: g }) };
+    assert.equal(faltaParaMedalla(js).faltan.length === 0, completada(resumenDeJuegos(js.a, Object.values(js), 4)));
+  }
+});
+
 await prueba('trofeos: medalla al ganar todos los niveles y copa al dominarlo todo, una sola vez', async () => {
   const { trofeosNuevos, trofeosDe } = await import('../core/trofeos.js');
   assert.deepEqual(trofeosNuevos({}, { asignatura: 'letras', completada: false, porcentaje: 40 }), []);

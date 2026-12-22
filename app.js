@@ -76,6 +76,7 @@ async function pantallaBienvenida() {
         return irSaludo();
       }
       decir(comun.bienvenida);
+      conservarVoz = true;
       inicioPreparado = datosInicio();
       await Promise.all([esperar(700), inicioPreparado.catch(() => {})]);
       irInicio();
@@ -106,8 +107,9 @@ function cursoActual() {
 // Los datos del mapa se pueden ir leyendo antes de pintarlo (en la portada, mientras Estrellita salta): así no se suman las esperas.
 let inicioPreparado = null;
 
+let conservarVoz = false; // la portada acaba de decir «bienvenida»: al pasar al mapa no se corta
 async function irInicio() {
-  callar();
+  if (conservarVoz) conservarVoz = false; else callar();
   aplicarFondo('base');
   if (agotado()) return irDormir();
   const datos = await (inicioPreparado || datosInicio());
@@ -249,6 +251,11 @@ async function irFamilia() {
     irDormir,
     abrirImagenes: async () => { await cargarTodoYo(); (await cargar.imagenes()).pantallaImagenes(raiz, { asignaturas, volver: irFamilia }); },
     abrirMesa: () => irMesa(irFamilia),
+    // Modo prueba: ver la introducción de la primera vez sin marcar nada (al terminar vuelve a Familia).
+    verIntroduccion: async () => {
+      const avatar = await avatarGuardado();
+      (await cargar.saludo()).pantallaSaludo(raiz, { comun, avatar, terminado: irFamilia });
+    },
   });
 }
 
@@ -307,7 +314,7 @@ async function sesionAsignatura(asignatura, juegoId) {
   await cargarJuegosDe([asignatura]);
   const juego = juegosDe(asignatura).find((j) => j.id === juegoId);
   // Cada juego puede pedir ítems concretos (contar: los que tienen cantidad) y un máximo (memoria: 6 parejas).
-  const opciones = await nivelDe(asignatura.id, juegoId); // dificultad de este juego (2 a 5)
+  const opciones = await nivelDe(asignatura.id, juegoId, !!asignatura.suave); // dificultad de este juego (2 a 5)
   const solo = juego?.itemsValidos ? new Set(juego.itemsValidos(asignatura, { opciones }).map((i) => i.id)) : null;
   // Un juego puede fijar cuántos ítems lleva cada sesión según la dificultad (memoria: 10 a 18 parejas).
   const n = juego?.itemsPara ? juego.itemsPara(opciones) : Math.min(ajustes().preguntasPorSesion, juego?.maxItems || Infinity);

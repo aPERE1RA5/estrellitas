@@ -6,7 +6,7 @@ import { decir } from '../../core/audio.js';
 import { sonar } from '../../core/sonidos.js';
 import { crearVisual } from '../visual.js';
 import { nombreNumero } from '../../core/numeros.js';
-import { cartonesBingo, siguienteBola, cartonLleno } from '../../core/mesa.js';
+import { cartonesBingo, siguienteBola, cartonLleno, lineaCompleta } from '../../core/mesa.js';
 import { crearMarcador, pantallaJuego, dibujoFicha } from './comun.js';
 import { confeti } from '../efectos.js';
 
@@ -25,7 +25,8 @@ export default {
     "Cada jugador tiene un cartón con casillas (6, 9 o 12, como se elija) y pueden jugar hasta 6.",
     "Por turnos sale una bola del bombo: un número o un dibujo.",
     "Si está en tu cartón, se marca. La tablet marca sola las suyas.",
-    "Gana quien llena antes el cartón: ¡bingo!",
+    "Quien completa primero una fila gana el premio de la línea y se sigue jugando.",
+    "Gana quien llena antes todo el cartón: ¡bingo!",
   ],
   nombre: 'Bingo',
   icono: '🎱',
@@ -58,6 +59,8 @@ export default {
     const marcador = crearMarcador(jugadores);
     const { zona, vivo } = pantallaJuego(raiz, { clase: `juego-bingo.cartones-${tam}${jugadores.length > 4 ? '.muchos' : ''}`, marcador, volver });
     let terminado = false;
+    let hayLinea = false;
+    const columnas = tam === 12 ? 4 : 3;
     let ayuda = null;
 
     const bola = el('span.bola-bingo', '?');
@@ -68,7 +71,7 @@ export default {
       b.style.setProperty('--color', jugadores[j].color);
       return b;
     }));
-    const zonaCartones = el('div.cartones-bingo', { style: { '--n': jugadores.length, '--cols-carton': tam === 12 ? 4 : 3 } }, ...cartones.map((_, j) => {
+    const zonaCartones = el('div.cartones-bingo', { style: { '--n': jugadores.length, '--cols-carton': columnas } }, ...cartones.map((_, j) => {
       const c = el('div.carton-bingo', { style: { '--color': jugadores[j].color } },
         el('div.dueno-carton', dibujoFicha(jugadores[j].ficha), jugadores[j].maquina ? el('span.insignia-maquina', '🤖') : null),
         el('div.casillas-carton', ...celdas[j]));
@@ -84,6 +87,20 @@ export default {
       b.classList.add('marcada');
       sonar('acierto');
       confeti(b, { cantidad: 6 });
+      if (!hayLinea && !cartonLleno(cartones[j], marcadas[j])) {
+        const fila = lineaCompleta(cartones[j], marcadas[j], columnas);
+        if (fila >= 0) {
+          // Premio de la línea (como en el bingo de verdad): la primera fila completa. Se sigue jugando.
+          hayLinea = true;
+          const carton = zonaCartones.children[j];
+          carton.classList.add('con-linea');
+          carton.querySelector('.dueno-carton').append(el('span.premio-linea', '🏅'));
+          for (let k = fila * columnas; k < (fila + 1) * columnas; k++) celdas[j][k].classList.add('en-linea');
+          sonar('fin');
+          confeti(carton, { cantidad: 14 });
+          decir(comun.bingoLinea);
+        }
+      }
       if (cartonLleno(cartones[j], marcadas[j])) {
         terminado = true;
         clearTimeout(ayuda);

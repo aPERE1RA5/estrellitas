@@ -281,7 +281,7 @@ La app recuerda la última elección.
 | 🔴 Cuatro en línea | 2 | Planificar: la ficha cae; filas, columnas y diagonales |
 | Dominó | 2-4 | Emparejar: de dibujos, de puntos (0 a 5) o con vuestras fotos; las que encajan brillan |
 | 🎱 Bingo | 1-4 | Reconocer números del 1 al 20 o dibujos; la casilla brilla si no la ve |
-| 🕵️ Adivina quién | 1-4 | Razonar por descarte: cada respuesta tumba a los que no encajan (y se explica) |
+| 🕵️ Adivina quién | 1-4 | Razonar por descarte: cada respuesta tumba a los que no encajan (y se explica). 12 personajes con 4 preguntas y 24 con 6 u 8 (`personajesAdivina`); pregunta «¿es una niña?» |
 | 🌀 Carrera de laberintos | 1-4 | Dado + buscar el camino al tesoro del centro; las casillas a las que llega brillan |
 | 🧩 Puzle en equipo | 1-4 | 4, 9 o 16 piezas de vuestras fotos, sus personajes, sus cuadros o dibujos |
 
@@ -730,13 +730,27 @@ licencia MIT; ver `LICENCIAS.md`, que también se muestra en Familia). Si falta 
 
 ## Pendiente
 
+- **Hundir la flota (20 dic.)**: 11.º juego de «Jugamos en familia» (`ui/mesa/flota.js`, lógica en `core/mesa.js`: `FLOTAS`, `flotaAlAzar`, `disparo`, `tiroDeLaTablet`). Mar de 4×4, 5×5 o 6×6 con barcos de 1-3 casillas; se esconden tocando un barco y un sitio (o 🎲 al azar), se busca tocando el mar («¡Agua!» / «¡Un barco!», y quien encuentra uno tira otra vez); gana quien encuentra antes todos. **Duelo** (2 jugadores, cada uno esconde los suyos; con dos personas hay pantalla de «pasa la tablet») y **Juntos contra la tablet** (el equipo esconde una flota y busca la de la tablet mientras ella busca la suya; siempre hay ganador). Barcos dibujados en SVG vistos desde arriba (giran bien); la familia puede cambiarlos (`flota-barco-1…3`, `flota-agua`, `flota-tocado`, `mesa-flota`, `mesa-op-equipo`: ORDEN K de `fotos-privadas/PROMPTS-GEMINI-DIBUJOS.md`). 12 frases nuevas `flota*` en `comun.json`: **faltan sus grabaciones** (se oyen con la voz del navegador hasta generarlas).
+- **Dibujos extra (20 dic.)**: `DIBUJOS_EXTRA` (`core/imagenes.js`): 53 emojis que la app dibuja sin ser ejemplo de ningún ítem (cupcake, vestido, círculos de colores, botones…) ya se reconocen por el nombre del archivo al subir imágenes (ORDEN J). **Esperando a la familia**: las imágenes de Gemini de las órdenes J y K.
+
+- **Notas del 20 dic.**: memoria de Formas y colores y de Números sin parejas de imágenes sueltas (`sinImagenes`, siempre relacionada con los colores); el texto de las cartas de memoria se encoge para caber (`--n` en `v-texto`, `cqw` en `.cara`); los dos montones de «calcular» (comparar) ya no se salen por la derecha. **Esperando a la familia**: fotos de los fallos de letras que no caben y lista de los iconos que dibuja la app (no Gemini).
+
 - [x] **Notas del modo prueba (versión c80674dd, 18 dic.)**: la oca exige el número justo y rebota (`OCA.exacta`); laberintos de la carrera más largos y **justos**
-      (`laberintoJusto`: todos salen a la misma distancia); memoria de la mesa con fotos, personajes o dibujos; bingo de hasta 6 con cartones de 6, 9 o 12 y bolas hasta 20/30/50
+      (`laberintoJusto`: todos salen a la misma distancia); memoria de la mesa con fotos, personajes o dibujos; bingo de hasta 6 con cartones de 6, 9 o 12 y bolas hasta 20/30/50 (cartones ordenados de menor a mayor, premio 🏅 a la primera línea —fila completa— y se sigue hasta el bingo; la casilla ya no se sale del cartón)
       o dibujos; dominó en serpiente; opciones de la mesa con texto; **un nivel por juego** (cada juego de una asignatura sube o repite por su cuenta; insignia en cada baldosa y
       nivel con barra de progreso arriba en cada sesión); memoria de **Palabras** de 4 maneras (letras, palabras, sílabas, abc) sin personajes; juego **unir** (letra/número con su dibujo);
       juego **busca** (nociones espaciales). **Decidido**: una asignatura está «completada» (medalla, candados, Familia) cuando TODOS sus juegos han ganado todos sus niveles; con más de 5 juegos las baldosas van en dos filas; minilecciones «lugar» en Nociones espaciales (encima/debajo, izquierda/derecha, dentro/cerca/lejos).
       Sin voz natural aún: `ocaRebote`, `unirIntro`, `unirCasi`.
 
+- [x] **Cuerpo, laberinto en pareja y iconos de la mesa** (pedido por la familia, 19 dic.): el cuerpo por dentro es `"suave": true` (todo un nivel más fácil: el 1 y el 2 piden lo mismo; el muñeco empieza con 2 piezas);
+      **Carrera de laberintos**: cada jugador sale de una esquina (con 2, esquinas opuestas) a la misma distancia del tesoro (`laberintoJusto`), con estrellas ⭐ por el camino (se cuentan en el marcador) y cohetes 🚀 (el próximo turno, 3 pasos más; `colocarObjetos`; opción «Solo el laberinto»);
+      **Jugamos en familia con dibujos de la familia**: `mesa-<juego>` (10), `mesa-op-<nombre>` (20 iconos de opciones) y `ficha-<id>` (13 fichas de la app), grupo «🎲 Jugamos en familia» de Mis imágenes. ORDEN H de `PROMPTS-GEMINI-DIBUJOS.md`.
+      Frases nuevas sin voz natural aún: `carreraCosas`, `carreraCohete`.
+- [x] **Notas del modo prueba del 19 dic.** (versión 60f66502): *restas* con un solo montón (lo que «se comen» desaparece y luego se pregunta «¿cuántos quedan?»; antes dos montones con ➖ parecían sumar);
+      *cuerpo* nivel 1 más fácil (el modo «¿qué sirve para…?» de `elegir` empieza en el nivel 2: campo `desde` de los modos); *modo prueba*: todos los niveles de cada juego abiertos sin ganar los anteriores;
+      *trazar* más estrecho desde el nivel 2 (`FACTOR` 0,85 / 0,6 / 0,45); *ruta* (ordenar camino) con 5 mapas largos nuevos y niveles altos sin los mapas de 2-3 pasos (`MIN_PASOS_POR_NIVEL`);
+      *voz y pantalla*: si una frase se corta porque llega otra, quien la esperaba espera a la última (`decir` en `core/audio.js`: ya no cambia la pantalla antes de que acabe la voz ni se mezclan);
+      *laberinto en pareja*: ideas propuestas, sin hacer hasta que la familia elija. Frases nuevas sin voz natural aún: «¿Cuántos quedan?», «Vamos a contar los que quedan.».
 - [x] **Cuerpo humano y emociones** (aprobado por la familia, 18 dic.): asignatura nueva **El cuerpo por dentro** (`cuerpo-humano`: músculos, huesos y órganos; 20 piezas)
       y **Cuerpo y emociones** activada (6 emociones con su carita). Juegos nuevos: **muñeco** (`games/muneco.js`: arrastrar cada pieza a su hueco; nivel 1 hueco de color,
       2-3 solo contorno, 4+ la voz pide una pieza por su nombre; 3 piezas/4/5/7 según el nivel; ayudas en 3 pasos) y **caras** (`games/cara.js`: montar cejas + ojos + boca de una
@@ -886,3 +900,7 @@ Siguiente paso posible (sin aprobar): escenario completo sin camino.
 - **Música de ambiente** (aprobada, opción 1): melodías propias por zona (inicio, mapa, taller y juegos en familia), nunca mientras aprende; se apaga o se elige por zona en Familia → 🔊 Sonido y voz.
 - **Tras la música (aprobado, 5 pasos)**: el mapa suena según el tema de temporada; la música descansa sola tras unos minutos; **cada juego se descarga al abrirlo**
   (arranque: de 416 KB de JS en 62 archivos a 227 KB en 34); **Familia en pestañas**; **canciones propias** subidas desde la tablet.
+- **Adivina quién proporcionado (19 dic., aprobado)**: 24 personajes (`PERSONAJES_ADIVINA`, rasgo `nina`; 12 niñas y 12 niños) y pregunta «¿Es una niña?». Con 4 preguntas salen los 12 de siempre; con 6 u 8, los 24 (rejilla 6×4). La prueba comprueba que la tablet «lista» siempre descubre al secreto en ≤4 (12) y ≤6 (24). Faltan las imágenes `adivina-p13…p24` (ORDEN I de `fotos-privadas/PROMPTS-GEMINI-DIBUJOS.md`); mientras, se dibujan con el avatar de siempre. Frases nuevas de voz (`¿Es una niña?`…) por generar con Piper.
+- **La primera vez de ella (19 dic.)**: Familia → Ajustes → «👧 La primera vez de ella» dice si en la partida REAL ya se vio la introducción (`estadoPartidaReal`, lee la base real aunque estés en modo prueba) y cuántos ejercicios lleva; con «🔁 Que la vea otra vez al empezar» se reactiva si se vio sin querer (`reactivarSaludoReal`). En modo prueba, «👀 Ver la introducción» la muestra tal cual, sin cambiar nada.
+- **Introducción como visita guiada (19 dic.)**: `ui/saludo.js` + `styles/saludo.css` (bajo demanda): hola → mapa → juegos → niveles → premios y pegatinas → tienda → ¡vamos! (escenas animadas, voz `saludo*` en `comun.json`, puntos de avance). La prueba comprueba que enseña las cinco escenas. Voz natural: 273 frases nuevas ya generadas; las 5 de la visita (`saludoMapa`, `saludoJuegos`, `saludoNiveles`, `saludoPremios`, `saludoVamos`) llegaron después: ya están las 2.544+5 frases, `--seco` dice 0.
+- **La voz no se corta sola (19 dic.)**: `decir()` ya no corta una frase que está sonando cuando llega otra (la nueva espera su turno); solo corta si ella toca la pantalla desde que empezó, o con `callar()` (salir de la pantalla). La portada ya no corta su «bienvenida» al pasar al mapa (`conservarVoz` en `app.js`). Prueba en navegador: «voz: una frase que suena no se corta sola…».

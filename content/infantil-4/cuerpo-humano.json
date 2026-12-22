@@ -2,6 +2,7 @@
   "id": "cuerpo-humano",
   "titulo": "El cuerpo por dentro",
   "estado": "activa",
+  "suave": true,
   "icono": {
     "tipo": "emoji",
     "valor": "🦴"
@@ -29,6 +30,7 @@
       },
       {
         "id": "sirve",
+        "desde": 3,
         "decir": "¿Qué sirve para {ejemplo.palabra}?",
         "opcion": "pieza",
         "mismo": "figura"

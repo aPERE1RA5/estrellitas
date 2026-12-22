@@ -44,6 +44,10 @@ Léela entera antes de cambiar nada. Está pensada para que cualquier sesión de
   - En esta máquina, los scripts largos de Python/JS con `${…}` dentro de un heredoc de bash pueden bloquearse: escríbelos a un archivo
     del directorio temporal y ejecútalo.
 
+- **Voz**: `decir()` (`core/audio.js`) no resuelve su promesa mientras otra frase más reciente siga sonando; así un juego que espera la voz antes de cambiar de pantalla no se adelanta. En modo prueba todos los niveles de cada juego están abiertos (`abiertoEnPrueba`, `core/dificultad.js`). Un modo de `elegir` puede llevar `desde` (opciones mínimas).
+
+- **Asignatura `"suave": true`** (cuerpo humano): `opcionesDeNivel(nivel, suave)` resta un escalón. **Mesa con dibujos de la familia**: `mesa-<juego>`, `mesa-op-<nombre>` (emoji → nombre en `ICONOS_OPCION_MESA`) y `ficha-<id>`; un juego, opción o ficha nuevos de la mesa deben añadirse a `IDS_MESA` / `ICONOS_OPCION_MESA` / `IDS_FICHAS` (hay prueba). Carrera de laberintos: salidas en esquinas a igual distancia, estrellas y cohetes.
+
 ## Qué es y para quién
 
 - PWA educativa para **una niña de 4 años (2º de Educación Infantil, España)** que crecerá con ella
@@ -381,7 +385,7 @@ devuelve siempre algo que dibujar (su imagen o un dibujo de reserva) y, con `rec
 Nombres de archivo: base `pie`, `celebra` (= `look-base-celebra`), `saluda`, `duerme` (+ reservadas `tobogan`, `mochila`, `canta`, `lado`, `espalda`); looks `look-<id>-pie` / `look-<id>-celebra`; `mascota-<id>`; `comp-<id>`.
 Usos: mapa, botón y barra de juegos y fichas de Jugamos en familia = `pie` en recorte `cabeza`; Mi avatar = `pie` (y `celebra` unos segundos al comprar); final de sesión = `celebra`; portada = `mochila`/`saluda`
 (solo si hay imagen); «a dormir» = `duerme` (si falta, su `pie`). Un look nuevo: una línea en `LOOKS` y sus dos imágenes; la prueba comprueba nombres únicos y reconocidos.
-Primer contacto: `ui/saludo.js` (saluda + explica la tienda con iconos y voz; `estado/saludoHecho`). Los 12 personajes de «Adivina quién» se dibujan con `ui/mesa/personajes.js` (el SVG antiguo, solo para ese juego).
+Primer contacto: `ui/saludo.js` (saluda + explica la tienda con iconos y voz; `estado/saludoHecho`). Los personajes de «Adivina quién» (12 con 4 preguntas, 24 con 6 u 8: `personajesAdivina`, `IDS_ADIVINA` = p1…p24, rasgo `nina`) se dibujan con `ui/mesa/personajes.js` (el SVG antiguo, solo para ese juego).
 Las imágenes se recortaron de las hojas con un script que quita el papel por relleno desde el borde; para trajes blancos (cocinera, conejita…) no se quitan los huecos encerrados, y los huecos que sí
 deben ser transparentes (entre las piernas, diadema de gato) se quitan aparte: **al recortar, comprueba huecos entre piernas, brazos y accesorios**.
 
@@ -393,7 +397,7 @@ deben ser transparentes (entre las piernas, diadema de gato) se quitan aparte: *
 
 **Fondos ilustrados**: `fondo-<nombre>` (grupo `fondos`; `IDS_FONDOS`: una por asignatura activa, `repaso`, `fin` y `reino`) sustituyen al degradado y sus dibujitos en `aplicarFondo` (`ui/fondos.js`, `background-size: cover`). Antes de aplicar uno: `await asegurarFondos([nombre])` (`yo/` es perezoso). 1280×853, ~30 KB cada uno. Zip: `fotos-privadas/fondos-asignaturas.zip`.
 
-**Pegatinas, trofeos, regalo y «Adivina quién» con sus imágenes**: `peg-<id>` (52, una por pegatina de `core/coleccion.js`), `trofeo-medalla`, `trofeo-copa`, `regalo-cerrado`, `regalo-abierto` y `adivina-p1…p12` (grupo `premios` de Mis imágenes; `IDS_PREMIOS`, `IDS_ADIVINA`, `asegurarPegatinas`, `urlPremio` en `core/imagenes.js`). El álbum (pegatinas y baldas de trofeos; las que faltan, silueta), el final de sesión (pegatinas nuevas, regalo 🎁 y celebración de trofeo) y las cartas de «Adivina quién» usan la imagen si existe y, si no, el emoji o el dibujo de siempre. Zips: `fotos-privadas/pegatinas-album.zip`, `trofeos-regalo.zip`, `adivina-quien.zip`. `regalo-abierto` aún no se usa.
+**Pegatinas, trofeos, regalo y «Adivina quién» con sus imágenes**: `peg-<id>` (88, una por pegatina de `core/coleccion.js`), `trofeo-medalla`, `trofeo-copa`, `regalo-cerrado`, `regalo-abierto` y `adivina-p1…p12` (grupo `premios` de Mis imágenes; `IDS_PREMIOS`, `IDS_ADIVINA`, `asegurarPegatinas`, `urlPremio` en `core/imagenes.js`). El álbum (pegatinas y baldas de trofeos; las que faltan, silueta), el final de sesión (pegatinas nuevas, regalo 🎁 y celebración de trofeo) y las cartas de «Adivina quién» usan la imagen si existe y, si no, el emoji o el dibujo de siempre. Zips: `fotos-privadas/pegatinas-album.zip`, `trofeos-regalo.zip`, `adivina-quien.zip`. `regalo-abierto` aún no se usa.
 
 **Iconos de los juegos**: `juego-<id>` (21, `IDS_JUEGOS`; grupo `juegos` de Mis imágenes) sustituyen al emoji de la baldosa de cada juego en «elegir juego» (`ui/inicio.js`). Los pide `docs`-aparte `fotos-privadas/PROMPTS-GEMINI-DIBUJOS.md` (orden A), junto con letras/números (B) y los 160 dibujos (C). Los errores de «versión mezclada» ya no se apuntan solos en el modo prueba (la app se recarga sola). La franja «Aprende» muestra los iconos de cantidad como número (antes desbordaban y se pisaban).
 
@@ -487,3 +491,9 @@ La familia pidió que la app tenga **animaciones dinámicas** al usarla, ganar e
 - [ ] Enviar **fotos del orden de trazado de las letras** que usan en su clase.
 - [x] Colección de animales y objetos: aprobada.
 - [x] Mapa de aventura: aprobado, sin limitar la elección libre.
+
+- **Hundir la flota** (`ui/mesa/flota.js`, 11.º juego de la mesa): duelo y «juntos contra la tablet» (`opciones.modo`), mar 4/5/6 (`opciones.tamano`). `juego.nivelSiempre(opciones)` hace que se pregunte el nivel de la tablet aunque no haya tablet entre los jugadores. Los barcos se dibujan vistos desde arriba para poder girarlos; los dibujos de la familia son `flota-*` (`IDS_FLOTA`). `DIBUJOS_EXTRA` (`core/imagenes.js`): emojis sueltos de la app (lógica, cálculo, botones) con nombre de archivo para sustituirlos; si la app empieza a dibujar un emoji nuevo que no es ejemplo de un ítem, añádelo ahí.
+- **Voz sin cortes**: `decir()` pone en cola la frase nueva si otra está sonando y ella no ha tocado la pantalla desde entonces; `callar()` descarta la cola. Un juego que cambia de pantalla no debería usar `callar()` salvo al salir.
+
+- **Bingo** (notas de la versión a430faef): el cartón sale ordenado (`cartonesBingo`), `lineaCompleta`/`lineasBingo` dan el premio de la línea (🏅, una vez por partida; la voz `bingoLinea` está sin grabar con Piper) y las casillas se reparten en el alto del cartón (`grid-auto-rows: minmax(0,1fr)`, sin `aspect-ratio`). Memoria: tras acertar una pareja ya se puede seguir sin esperar a la voz (antes la prueba de CI fallaba a veces por eso).
+- **Notas de 20 dic. (versión 48708487)**: los dibujos de barco de la familia ocupan todas las casillas del barco y se giran en vertical (`.barco-puesto` es `container-type: size`; en vertical la imagen intercambia ancho y alto con `100cqh`/`100cqw` y `rotate`; las imágenes de Gemini no son 1:1, 2:1 ni 3:1, se estiran con `object-fit: fill`). Álbum con **88 pegatinas** (36 nuevas: ids al final de cada página de `core/coleccion.js`; imágenes `peg-<id>`, orden M de `fotos-privadas/PROMPTS-GEMINI-DIBUJOS.md`). `DIBUJOS_EXTRA` +36 emojis del tablero, el taller y los botones (orden L; `lupa-zoom` y no `lupa`, que ya es 🔍).

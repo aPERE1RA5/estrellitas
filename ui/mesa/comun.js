@@ -5,7 +5,7 @@
 // (tipo Disney) y unas fichas de la app (unicornio, gatito…). Cualquier jugador puede ser «la tablet» (🤖).
 import { el, boton, esperar, animar } from '../dom.js';
 import { dibujarAvatar } from '../yo.js';
-import { clavesFamilia, clavesFavoritos, urlImagen, nombreImagen } from '../../core/imagenes.js';
+import { clavesFamilia, clavesFavoritos, urlImagen, nombreImagen, urlIcono, idIconoOpcionMesa } from '../../core/imagenes.js';
 import { rellenar } from '../../core/frases.js';
 import { leer, escribir } from '../../core/db.js';
 import { decir } from '../../core/audio.js';
@@ -34,7 +34,7 @@ export const COLORES_JUGADOR = ['#ff7eb6', '#42a5f5', '#66bb6a', '#ffa726', '#ab
 /** Título (texto para los mayores) de cada grupo de opciones al elegir jugadores. */
 const TITULOS_OPCION = {
   modo: 'Cómo se juega', secreto: 'Personaje secreto', preguntas: 'Preguntas', bolas: 'Bolas', carton: 'Cartón', tamano: 'Tamaño del laberinto',
-  caras: 'Fichas', cartas: 'Cartas', parejas: 'Parejas', piezas: 'Piezas',
+  cosas: 'Por el camino', caras: 'Fichas', cartas: 'Cartas', parejas: 'Parejas', piezas: 'Piezas',
 };
 
 /** Todas las fichas que se pueden elegir. */
@@ -52,7 +52,8 @@ export function fichasDisponibles(avatar) {
 export function dibujoFicha(ficha, clase = '') {
   const nodo = ficha.tipo === 'avatar' ? el('span.ficha-dibujo', { html: dibujarAvatar(ficha.avatar, { recorte: 'cabeza' }) })
     : ficha.tipo === 'imagen' ? el('span.ficha-dibujo', el('img', { src: ficha.url, alt: '', draggable: 'false' }))
-      : el('span.ficha-dibujo.ficha-emoji', ficha.emoji);
+      : urlIcono(`ficha-${ficha.id}`) ? el('span.ficha-dibujo', el('img', { src: urlIcono(`ficha-${ficha.id}`), alt: '', draggable: 'false' }))
+        : el('span.ficha-dibujo.ficha-emoji', ficha.emoji);
   if (clase) nodo.classList.add(...clase.split(' '));
   return nodo;
 }
@@ -68,7 +69,13 @@ export function fraseTurno(j, comun) {
 }
 
 /** Icono de un juego (emoji o dibujo propio en SVG). */
-export const iconoJuego = (j) => (j.iconoSvg ? el('span.icono-mesa.icono-svg', { html: j.iconoSvg }) : el('span.icono-mesa', j.icono));
+export const iconoJuego = (j) => (j.iconoSvg ? el('span.icono-mesa.icono-svg', { html: j.iconoSvg })
+  : urlIcono(`mesa-${j.id}`) ? el('span.icono-mesa.icono-imagen', el('img', { src: urlIcono(`mesa-${j.id}`), alt: '', draggable: 'false' })) : el('span.icono-mesa', j.icono));
+/** Icono de una opción: el dibujo de la familia si lo hay y, si no, su emoji o texto de siempre. */
+const iconoOpcion = (icono) => {
+  const id = idIconoOpcionMesa(icono);
+  return id && urlIcono(id) ? el('span.icono-opcion.icono-imagen', el('img', { src: urlIcono(id), alt: '', draggable: 'false' })) : el('span.icono-opcion', String(icono));
+};
 
 // ------------------------------------------------------------------------------------------------ ¿Quién juega?
 
@@ -140,7 +147,7 @@ export async function elegirJugadores(raiz, { juego, avatar, comun, volver, empe
       jugadores.push({ ficha: fichas.find((f) => !jugadores.some((j) => j.ficha === f)) || fichas[0], maquina: false });
       pintar();
     }, { clase: 'anadir-jugador', etiqueta: 'Añadir jugador' }) : null].filter(Boolean));
-    const hayMaquina = jugadores.some((j) => j.maquina);
+    const hayMaquina = jugadores.some((j) => j.maquina) || !!juego.nivelSiempre?.(opciones);
     zonaNivel.replaceChildren(...(hayMaquina ? [
       el('span.mesa-etiqueta', el('span.icono-etiqueta', '🤖'), el('small', 'La tablet juega')),
       ...[['facil', '🐣', 'Fácil'], ['lista', '🦉', 'Muy bien']].map(([v, icono, et]) => {
@@ -152,7 +159,7 @@ export async function elegirJugadores(raiz, { juego, avatar, comun, volver, empe
     zonaOpciones.replaceChildren(...(juego.opciones || []).map((o) => el('div.mesa-opcion',
       el('span.mesa-etiqueta', el('span.icono-etiqueta', o.icono || ''), el('small', o.titulo || TITULOS_OPCION[o.id] || '')),
       ...o.valores.map((v) => {
-        const b = boton([v.svg ? el('span.icono-svg', { html: v.svg }) : el('span.icono-opcion', String(v.icono)), el('span.texto-opcion', v.etiqueta)],
+        const b = boton([v.svg ? el('span.icono-svg', { html: v.svg }) : iconoOpcion(v.icono), el('span.texto-opcion', v.etiqueta)],
           () => { opciones[o.id] = v.valor; sonar('toque'); decir(v.ayuda || v.etiqueta); pintar(); },
           { clase: `opcion-mesa${opciones[o.id] === v.valor ? ' elegido' : ''}`, etiqueta: v.ayuda || v.etiqueta });
         b.dataset.opcion = `${o.id}=${v.valor}`;

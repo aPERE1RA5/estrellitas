@@ -106,6 +106,25 @@ export async function escribir(nombre, valor, clave) {
   await aPromesa(clave === undefined ? a.put(valor) : a.put(valor, clave));
 }
 
+/** Lee de la base REAL aunque estemos en modo prueba (solo para que un adulto compruebe el estado de la partida de ella). */
+export async function leerReal(nombre, clave) {
+  const bd = await abrir(NOMBRE_BD_REAL);
+  if (!bd) return undefined;
+  return aPromesa(bd.transaction(nombre, 'readonly').objectStore(nombre).get(clave));
+}
+
+/** Cuántos registros tiene un almacén de la base REAL. */
+export async function contarReal(nombre) {
+  const bd = await abrir(NOMBRE_BD_REAL);
+  return bd ? aPromesa(bd.transaction(nombre, 'readonly').objectStore(nombre).count()) : 0;
+}
+
+/** Escribe un valor de 'estado' en la base REAL (solo para volver a activar la introducción de ella). */
+export async function escribirEstadoReal(valor, clave) {
+  const bd = await abrir(NOMBRE_BD_REAL);
+  if (bd) await aPromesa(bd.transaction('estado', 'readwrite').objectStore('estado').put(valor, clave));
+}
+
 /** Cuántos registros tiene un almacén (sin leerlos). */
 export async function contar(nombre) {
   const a = await almacen(nombre, 'readonly');

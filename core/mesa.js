@@ -275,7 +275,8 @@ export const dominoCerrado = (manos, cadena, pozo) => !pozo.length && manos.ever
 export function cartonesBingo(jugadores, valores, tam = 6, azar = Math.random) {
   const res = [];
   while (res.length < jugadores) {
-    const carton = [...valores].sort(() => azar() - 0.5).slice(0, tam);
+    // Cada cartón sale ordenado como la lista de bolas (los números de menor a mayor, como en el bingo de verdad).
+    const carton = [...valores].sort(() => azar() - 0.5).slice(0, tam).sort((a, b) => valores.indexOf(a) - valores.indexOf(b));
     const clave = [...carton].sort().join();
     if (res.some((c) => [...c].sort().join() === clave) && valores.length > tam) continue;
     res.push(carton);
@@ -289,28 +290,56 @@ export function siguienteBola(valores, cantadas, azar = Math.random) {
   return quedan.length ? elegirUno(quedan, azar) : undefined;
 }
 
+/** Las líneas de un cartón: sus filas (de `columnas` casillas cada una). */
+export function lineasBingo(carton, columnas = 3) {
+  const filas = [];
+  for (let i = 0; i < carton.length; i += columnas) filas.push(carton.slice(i, i + columnas));
+  return filas;
+}
+
+/** La primera línea completa de un cartón (su número de fila), o -1 si todavía no hay ninguna. */
+export const lineaCompleta = (carton, marcadas, columnas = 3) =>
+  lineasBingo(carton, columnas).findIndex((fila) => fila.every((v) => marcadas.includes(v)));
+
 export const cartonLleno = (carton, marcadas) => carton.every((v) => marcadas.includes(v));
 
 // ------------------------------------------------------------------------------------------------ Adivina quién
 
-/** Los personajes del tablero (se dibujan con el avatar de la app). Rasgos: pelo, largo, complemento y piel. */
+/** Los personajes del tablero (se dibujan con el avatar de la app). Rasgos: pelo, largo, niña/niño, complemento y piel. */
 export const PERSONAJES_ADIVINA = [
-  { id: 'p1', pelo: 'rubio', largo: true, comp: 'corona', piel: 'piel-1', ropa: 'ropa-princesa' },
-  { id: 'p2', pelo: 'rubio', largo: false, comp: 'gafas', piel: 'piel-2', ropa: 'ropa-azul' },
-  { id: 'p3', pelo: 'castano', largo: true, comp: 'lazo', piel: 'piel-3', ropa: 'ropa-vestido' },
-  { id: 'p4', pelo: 'castano', largo: false, comp: 'sombrero', piel: 'piel-4', ropa: 'ropa-verde' },
-  { id: 'p5', pelo: 'negro', largo: true, comp: 'gafas', piel: 'piel-5', ropa: 'ropa-amarilla' },
-  { id: 'p6', pelo: 'negro', largo: false, comp: 'corona', piel: 'piel-2', ropa: 'ropa-capa' },
-  { id: 'p7', pelo: 'pelirrojo', largo: true, comp: 'sombrero', piel: 'piel-1', ropa: 'ropa-rayas' },
-  { id: 'p8', pelo: 'pelirrojo', largo: false, comp: 'ninguno', piel: 'piel-3', ropa: 'ropa-roja' },
-  { id: 'p9', pelo: 'rubio', largo: true, comp: 'ninguno', piel: 'piel-4', ropa: 'ropa-rosa' },
-  { id: 'p10', pelo: 'castano', largo: true, comp: 'gafas', piel: 'piel-5', ropa: 'ropa-estrella' },
-  { id: 'p11', pelo: 'negro', largo: false, comp: 'lazo', piel: 'piel-1', ropa: 'ropa-pintora' },
-  { id: 'p12', pelo: 'pelirrojo', largo: true, comp: 'corona', piel: 'piel-2', ropa: 'ropa-hada' },
+  { id: 'p1', pelo: 'rubio', largo: true, nina: true, comp: 'corona', piel: 'piel-1', ropa: 'ropa-princesa' },
+  { id: 'p2', pelo: 'rubio', largo: false, nina: false, comp: 'gafas', piel: 'piel-2', ropa: 'ropa-azul' },
+  { id: 'p3', pelo: 'castano', largo: true, nina: true, comp: 'lazo', piel: 'piel-3', ropa: 'ropa-vestido' },
+  { id: 'p4', pelo: 'castano', largo: false, nina: false, comp: 'sombrero', piel: 'piel-4', ropa: 'ropa-verde' },
+  { id: 'p5', pelo: 'negro', largo: true, nina: true, comp: 'gafas', piel: 'piel-5', ropa: 'ropa-amarilla' },
+  { id: 'p6', pelo: 'negro', largo: false, nina: false, comp: 'corona', piel: 'piel-2', ropa: 'ropa-capa' },
+  { id: 'p7', pelo: 'pelirrojo', largo: true, nina: true, comp: 'sombrero', piel: 'piel-1', ropa: 'ropa-rayas' },
+  { id: 'p8', pelo: 'pelirrojo', largo: false, nina: false, comp: 'ninguno', piel: 'piel-3', ropa: 'ropa-roja' },
+  { id: 'p9', pelo: 'rubio', largo: true, nina: true, comp: 'ninguno', piel: 'piel-4', ropa: 'ropa-rosa' },
+  { id: 'p10', pelo: 'castano', largo: true, nina: true, comp: 'gafas', piel: 'piel-5', ropa: 'ropa-estrella' },
+  { id: 'p11', pelo: 'negro', largo: false, nina: true, comp: 'lazo', piel: 'piel-1', ropa: 'ropa-pintora' },
+  { id: 'p12', pelo: 'pelirrojo', largo: true, nina: true, comp: 'corona', piel: 'piel-2', ropa: 'ropa-hada' },
+  // Del 13 al 24: solo salen en el tablero grande (6 o más preguntas).
+  { id: 'p13', pelo: 'rubio', largo: false, nina: false, comp: 'corona', piel: 'piel-3', ropa: 'ropa-capa' },
+  { id: 'p14', pelo: 'castano', largo: false, nina: false, comp: 'gafas', piel: 'piel-1', ropa: 'ropa-azul' },
+  { id: 'p15', pelo: 'negro', largo: false, nina: false, comp: 'sombrero', piel: 'piel-5', ropa: 'ropa-verde' },
+  { id: 'p16', pelo: 'pelirrojo', largo: false, nina: false, comp: 'gafas', piel: 'piel-4', ropa: 'ropa-rayas' },
+  { id: 'p17', pelo: 'rubio', largo: false, nina: false, comp: 'sombrero', piel: 'piel-2', ropa: 'ropa-roja' },
+  { id: 'p18', pelo: 'castano', largo: false, nina: false, comp: 'ninguno', piel: 'piel-3', ropa: 'ropa-estrella' },
+  { id: 'p19', pelo: 'negro', largo: false, nina: false, comp: 'ninguno', piel: 'piel-1', ropa: 'ropa-amarilla' },
+  { id: 'p20', pelo: 'pelirrojo', largo: false, nina: false, comp: 'corona', piel: 'piel-5', ropa: 'ropa-azul' },
+  { id: 'p21', pelo: 'rubio', largo: true, nina: true, comp: 'lazo', piel: 'piel-4', ropa: 'ropa-vestido' },
+  { id: 'p22', pelo: 'castano', largo: true, nina: true, comp: 'corona', piel: 'piel-2', ropa: 'ropa-princesa' },
+  { id: 'p23', pelo: 'negro', largo: true, nina: true, comp: 'ninguno', piel: 'piel-3', ropa: 'ropa-rosa' },
+  { id: 'p24', pelo: 'pelirrojo', largo: true, nina: true, comp: 'gafas', piel: 'piel-1', ropa: 'ropa-hada' },
 ];
+
+/** Los personajes que hay en el tablero: 12 con pocas preguntas (4) y 24 con más; así las preguntas bastan en proporción. */
+export const personajesAdivina = (preguntas) => PERSONAJES_ADIVINA.slice(0, preguntas <= 4 ? 12 : 24);
 
 /** Preguntas que se pueden hacer (se tocan como iconos y la app las dice en voz alta). */
 export const PREGUNTAS_ADIVINA = [
+  { id: 'nina', pregunta: '¿Es una niña?', si: 'Sí, es una niña.', no: 'No, es un niño.', cumple: (p) => p.nina },
   { id: 'gafas', pregunta: '¿Lleva gafas?', si: 'Sí, lleva gafas.', no: 'No, no lleva gafas.', cumple: (p) => p.comp === 'gafas' },
   { id: 'corona', pregunta: '¿Lleva corona?', si: 'Sí, lleva corona.', no: 'No, no lleva corona.', cumple: (p) => p.comp === 'corona' },
   { id: 'sombrero', pregunta: '¿Lleva sombrero?', si: 'Sí, lleva sombrero.', no: 'No, no lleva sombrero.', cumple: (p) => p.comp === 'sombrero' },
@@ -413,4 +442,68 @@ export function ganadoresPorPuntos(puntos) {
 export function ganadoresPorMenos(cuantas) {
   const min = Math.min(...cuantas);
   return cuantas.flatMap((p, i) => (p === min ? [i] : []));
+}
+
+// ------------------------------------------------------------------------------------------------ Hundir la flota
+
+/** Barcos de cada tamaño de mar (lado → largos): pocos y cortos, para que se entienda enseguida. 1 = patito, 2 = barquito, 3 = velero. */
+export const FLOTAS = { 4: [2, 2, 1], 5: [3, 2, 2, 1], 6: [3, 3, 2, 2, 1, 1] };
+
+/** Casillas (índices fila×lado+col) que ocuparía un barco de `largo` desde `inicio`, o null si se sale del mar o pisa otro barco. */
+export function casillasDeBarco(lado, ocupadas, inicio, largo, vertical) {
+  const f = Math.floor(inicio / lado);
+  const c = inicio % lado;
+  if (vertical ? f + largo > lado : c + largo > lado) return null;
+  const celdas = Array.from({ length: largo }, (_, k) => (vertical ? inicio + k * lado : inicio + k));
+  return celdas.some((x) => ocupadas.has(x)) ? null : celdas;
+}
+
+/** Una flota al azar: [{ largo, celdas }] sin que se pisen. */
+export function flotaAlAzar(lado, azar = Math.random, largos = FLOTAS[lado]) {
+  for (let intento = 0; intento < 200; intento++) {
+    const ocupadas = new Set();
+    const barcos = [];
+    let bien = true;
+    for (const largo of largos) {
+      let celdas = null;
+      for (let k = 0; k < 60 && !celdas; k++) {
+        celdas = casillasDeBarco(lado, ocupadas, Math.floor(azar() * lado * lado), largo, azar() < 0.5);
+      }
+      if (!celdas) { bien = false; break; }
+      celdas.forEach((x) => ocupadas.add(x));
+      barcos.push({ largo, celdas });
+    }
+    if (bien) return barcos;
+  }
+  throw new Error('no cabe la flota');
+}
+
+/** Lo que pasa al tirar a una casilla: { resultado: 'agua' | 'tocado' | 'hundido', barco } (los tiros ya hechos están en `tiros`, un Set). */
+export function disparo(barcos, tiros, casilla) {
+  const barco = barcos.find((b) => b.celdas.includes(casilla));
+  if (!barco) return { resultado: 'agua', barco: null };
+  const entero = barco.celdas.every((x) => x === casilla || tiros.has(x));
+  return { resultado: entero ? 'hundido' : 'tocado', barco };
+}
+
+/** ¿Están todos los barcos hundidos? */
+export const flotaHundida = (barcos, tiros) => barcos.every((b) => b.celdas.every((x) => tiros.has(x)));
+
+/**
+ * Dónde tira la tablet. `tiros`: casillas ya probadas; `tocadas`: casillas con barco encontrado cuyo barco aún no está hundido.
+ * «facil»: cualquier casilla nueva. «lista»: si hay un barco empezado, prueba al lado; si no, casillas en damero (así no se salta barcos).
+ */
+export function tiroDeLaTablet(lado, tiros, tocadas, nivel, azar = Math.random) {
+  const libres = Array.from({ length: lado * lado }, (_, i) => i).filter((i) => !tiros.has(i));
+  const elige = (lista) => lista[Math.floor(azar() * lista.length)];
+  if (nivel !== 'lista') return elige(libres);
+  const vecinos = (i) => {
+    const f = Math.floor(i / lado);
+    const c = i % lado;
+    return [f > 0 ? i - lado : -1, f < lado - 1 ? i + lado : -1, c > 0 ? i - 1 : -1, c < lado - 1 ? i + 1 : -1].filter((x) => x >= 0);
+  };
+  const alLado = libres.filter((i) => tocadas.some((t) => vecinos(t).includes(i)));
+  if (alLado.length) return elige(alLado);
+  const damero = libres.filter((i) => (Math.floor(i / lado) + (i % lado)) % 2 === 0);
+  return elige(damero.length ? damero : libres);
 }

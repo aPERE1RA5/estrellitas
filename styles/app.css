@@ -133,16 +133,6 @@ html, body {
 @keyframes flota-compania { 0%, 100% { translate: 0 0; } 50% { translate: 4% -8%; } }
 .sin-animaciones .av-compania { animation: none; }
 
-/* Primer saludo: ella saluda y explica la tienda con iconos y voz. */
-.saludo { align-items: center; justify-content: center; }
-.saludo-cuerpo { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--hueco); }
-.saludo-figura { width: clamp(200px, 56vmin, 480px); }
-.saludo-paso { min-height: 96px; display: flex; align-items: center; justify-content: center; }
-.saludo-tienda { display: flex; gap: 22px; font-size: 64px; font-family: var(--emoji); align-items: center; }
-.saludo-estrella { animation: latido 1.4s ease-in-out infinite; }
-.saludo-seguir { min-width: 96px; }
-.saludo-seguir.oculto { visibility: hidden; }
-
 /* ---------- Inicio: baldosas ---------- */
 /* Más de 5 juegos: dos filas iguales (cada baldosa más pequeña, nunca menos de 64 px de botón). */
 .baldosas.dos-filas { grid-template-columns: repeat(var(--columnas), minmax(0, 1fr)); }

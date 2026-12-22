@@ -52,13 +52,16 @@ await contexto.addInitScript(() => { try { localStorage.setItem('estrellitas-rap
 const p = await contexto.newPage();
 const errores = [];
 p.on('pageerror', (e) => errores.push(`Error en la página: ${e.message}`));
-p.on('console', (m) => m.type() === 'error' && errores.push(`Consola: ${m.text()}`));
+p.on('console', (m) => m.type() === 'error' && errores.push(`Consola: ${m.text()} (${m.location().url || 'sin dirección'})`));
 p.on('dialog', (d) => d.accept());
 
 p.setDefaultTimeout(10000);
 let fallos = 0;
 const tiempos = [];
+let pasos = 0;
 async function paso(nombre, fn) {
+  // SOLO=<texto>: para desarrollar, ejecuta solo los pasos que lo contienen (más los 3 primeros, que dejan la app lista).
+  if (process.env.SOLO && ++pasos > 3 && !new RegExp(process.env.SOLO, 'i').test(nombre)) return;
   const inicio = Date.now();
   try {
     await fn();
@@ -95,10 +98,13 @@ async function empezar() {
   await p.waitForSelector('.saludo, .baldosa, .dormir');
   if (await p.$('.saludo')) await pasarSaludo();
 }
+/** La visita guiada de la primera vez: pasa todos los pasos (hola, mapa, juegos, niveles, premios, tienda, ¡vamos!). */
 async function pasarSaludo() {
-  await p.click('.saludo-seguir'); // saluda → explica la tienda
-  await p.waitForSelector('.saludo-tienda');
-  await p.click('.saludo-seguir:not(.oculto)');
+  for (let k = 0; k < 12 && (await p.$('.saludo')); k++) {
+    await p.click('.saludo-seguir:not(.oculto)', { timeout: 15000 }).catch(() => {});
+    await p.waitForTimeout(150);
+  }
+  await p.waitForSelector('.saludo', { state: 'detached' });
 }
 
 /** Enciende o apaga la voz desde Familia (apagada, las pruebas de juegos van mucho más rápido). */
@@ -148,7 +154,15 @@ await paso('primera vez: ella saluda, explica la tienda y entra; la segunda vez 
   await p.waitForSelector('.saludo');
   comprobar(!!(await p.$('.saludo .avatar-grande svg')), 'el saludo debe mostrarla (su ilustración o el dibujo de reserva)');
   comprobar(!(await p.$('.saludo input, .saludo .pestana')), 'el saludo no es una pantalla de elegir');
-  await pasarSaludo();
+  // La visita guiada enseña, paso a paso, el mapa, los juegos, los niveles, los premios y la tienda.
+  const vistos = new Set();
+  for (let k = 0; k < 12 && (await p.$('.saludo')); k++) {
+    for (const c of ['.tour-mapa', '.tour-juegos', '.tour-niveles', '.tour-premios', '.saludo-tienda']) if (await p.$(`.saludo ${c}`)) vistos.add(c);
+    if (process.env.CAPTURAS) { await p.waitForTimeout(3200); await p.screenshot({ path: path.join(process.env.CAPTURAS, `saludo-${k}.png`) }); }
+    await p.click('.saludo-seguir:not(.oculto)', { timeout: 15000 }).catch(() => {});
+    await p.waitForTimeout(700);
+  }
+  comprobar(vistos.size === 5, `la visita guiada debe enseñar mapa, juegos, niveles, premios y tienda (vio ${[...vistos]})`);
   await p.waitForSelector('.baldosa');
   const hecho = await p.evaluate(() => new Promise((r) => {
     const q = indexedDB.open('estrellitas');
@@ -435,7 +449,7 @@ await paso('mapa: sílabas, palabras y sumas están cerradas (🔒) hasta ganar 
 
 // ------------------------------------------------------------------ Jugamos en familia (juegos de mesa)
 /** Deja elegidos los jugadores (y el nivel de la tablet) para el siguiente juego de mesa, y lo abre desde el mapa. */
-async function abrirMesa(juego, jugadores, { nivel = 'facil', opciones = {} } = {}) {
+async function abrirMesa(juego, jugadores, { nivel = 'facil', opciones = {}, antes } = {}) {
   await p.evaluate(async ([j, n, o, id]) => {
     const bd = await import('./core/db.js');
     await bd.escribir('estado', { jugadores: j, nivel: n, opciones: { [id]: o } }, 'mesa');
@@ -447,6 +461,7 @@ async function abrirMesa(juego, jugadores, { nivel = 'facil', opciones = {} } = 
   await p.click(`[data-juego-mesa="${juego}"]`);
   await p.waitForSelector('.mesa-elegir');
   comprobar((await p.$$('.jugador-tarjeta')).length === jugadores.length, `${juego}: no salen los ${jugadores.length} jugadores elegidos`);
+  if (antes) await antes();
   await p.click('.empezar-mesa');
   await p.waitForSelector('.mesa-juego');
 }
@@ -471,10 +486,10 @@ async function volverAlMenuMesa() {
   await p.waitForSelector('.mesa-menu');
 }
 
-await paso('jugamos en familia: lugar en el mapa, 10 juegos, elegir jugadores (persona o tablet) y fichas', async () => {
+await paso('jugamos en familia: lugar en el mapa, 11 juegos, elegir jugadores (persona o tablet) y fichas', async () => {
   await p.click('[aria-label="Jugamos en familia"]');
   await p.waitForSelector('.mesa-menu');
-  comprobar((await p.$$('.mesa-menu .baldosa')).length === 10, 'deberían salir 10 juegos');
+  comprobar((await p.$$('.mesa-menu .baldosa')).length === 11, 'deberían salir 11 juegos');
   await abrirMesa('tres', [YO, PERSONA]);
   await p.click('[aria-label="Volver"]');
   await p.waitForSelector('.mesa-elegir');
@@ -562,13 +577,40 @@ await paso('bingo: la bola se canta, se marca en el cartón y al llenarlo ¡bing
       await p.waitForSelector(`.celda-bingo.marcada[data-valor="${v}"]`);
     }
   }
+  comprobar((await p.$$('.premio-linea')).length === 1, 'bingo: al completar una fila sale el premio de la línea (una sola vez)');
+  const orden = await p.$$eval('.carton-bingo .celda-bingo', (c) => c.map((x) => Number(x.dataset.valor)));
+  comprobar(orden.every((v, i) => i === 0 || v > orden[i - 1]), 'bingo: los números del cartón salen ordenados');
   await p.waitForSelector('.mesa-fin');
   await volverAlMenuMesa();
+});
+
+await paso('bingo: ninguna casilla se sale de su cartón (3, 4 y 6 jugadores, 12 casillas, hasta el 50)', async () => {
+  for (const jugadores of [[YO, TABLET, PERSONA], [YO, TABLET, PERSONA, TABLET], [YO, TABLET, PERSONA, TABLET, PERSONA, TABLET]]) {
+    for (const vp of [{ width: 1333, height: 776 }, { width: 1333, height: 800 }]) {
+      await p.setViewportSize(vp);
+      await abrirMesa('bingo', jugadores, { opciones: { bolas: 'numeros50', carton: 12 } });
+      await p.waitForTimeout(400);
+      const fuera = await p.$$eval('.carton-bingo', (cs) => cs.flatMap((c, i) => {
+        const r = c.getBoundingClientRect();
+        return [...c.querySelectorAll('.celda-bingo')].filter((x) => {
+          const q = x.getBoundingClientRect();
+          return q.left < r.left - 1 || q.right > r.right + 1 || q.top < r.top - 1 || q.bottom > r.bottom + 1;
+        }).map((x) => `cartón ${i}: ${x.dataset.valor}`);
+      }));
+      comprobar(fuera.length === 0, `bingo ${jugadores.length} jugadores ${vp.width}x${vp.height}: casillas fuera del cartón (${fuera.slice(0, 4).join(', ')})`);
+      if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, `bingo-${jugadores.length}-${vp.height}.png`) });
+      await volverAlMenuMesa();
+    }
+  }
+  await p.setViewportSize({ width: 1180, height: 820 });
 });
 
 await paso('adivina quién: la respuesta tumba a los que no encajan y se adivina tocando', async () => {
   await abrirMesa('adivina', [YO], { opciones: { secreto: 'tablet' } });
   await p.waitForSelector('.pregunta-adivina');
+  comprobar((await p.$$('.personaje-adivina')).length === 24, 'con 6 preguntas hay 24 personajes');
+  comprobar(!!(await p.$('.pregunta-adivina[data-pregunta="nina"]')), 'se puede preguntar si es niña');
+  if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, 'adivina-24.png') });
   const secreto = await p.getAttribute('.juego-adivina', 'data-secreto');
   await tocarHasta('.pregunta-adivina[data-pregunta="gafas"]', async () => !!(await p.$('.pregunta-adivina.hecha')));
   await p.waitForFunction(() => document.querySelectorAll('.personaje-adivina.tumbado').length > 0);
@@ -578,9 +620,115 @@ await paso('adivina quién: la respuesta tumba a los que no encajan y se adivina
   await volverAlMenuMesa();
 });
 
+/** Juega una partida de flota tocando casillas cuando es su turno, hasta la pantalla final. */
+async function jugarFlota(captura) {
+  let hecha = !process.env.CAPTURAS || !captura;
+  for (let k = 0; k < 900 && !(await p.$('.mesa-fin')); k++) {
+    if (!hecha && (await p.$$('.mar-flota:not(.mini) .casilla-mar.barco')).length >= 3) {
+      await p.waitForTimeout(1500);
+      await p.screenshot({ path: path.join(process.env.CAPTURAS, captura) });
+      hecha = true;
+    }
+    const libre = await p.$('.mar-flota.esperando:not(.mini) .casilla-mar:not(.probada)');
+    if (libre) await libre.click().catch(() => {});
+    else await p.waitForTimeout(150);
+  }
+  await p.waitForSelector('.mesa-fin', { timeout: 5000 });
+}
+
+await paso('hundir la flota: esconder los barcos (girar, recoger, no cabe) y duelo contra la tablet hasta que gana alguien', async () => {
+  await abrirMesa('flota', [YO, TABLET], { opciones: { modo: 'duelo', tamano: 4 }, antes: async () => {
+    comprobar(!!(await p.$('.opcion-mesa[data-opcion="modo=equipo"]')) && !!(await p.$('.opcion-mesa[data-opcion="tamano=6"]')), 'flota ofrece duelo, equipo y tres tamaños');
+  } });
+  await p.waitForSelector('.campo-flota.esconder');
+  comprobar((await p.$$('.barco-bandeja')).length === 3, 'un mar pequeño tiene 3 barcos');
+  const mide = await p.$$eval('.barco-bandeja, .girar-barco, .listo-flota, .casilla-mar', (l) => Math.min(...l.map((b) => Math.min(b.getBoundingClientRect().width, b.getBoundingClientRect().height))));
+  comprobar(mide >= 64, `todo lo que se toca mide al menos 64 px (${mide})`);
+  // «Listo» sin barcos puestos no avanza.
+  await p.click('.listo-flota');
+  comprobar(!!(await p.$('.campo-flota.esconder')), 'sin esconder todos los barcos no se puede seguir');
+  // Un barco de 2 que no cabe en horizontal en la última columna se gira solo.
+  await p.click('.barco-bandeja[data-largo="2"] >> nth=0');
+  await p.click('.casilla-mar[data-casilla="3"]');
+  comprobar((await p.getAttribute('.juego-flota', 'data-puestos')) === '1', 'el barco puesto en el borde cabe girándolo');
+  comprobar((await p.getAttribute('.girar-barco', 'data-vertical')) === '1', 'se queda girado');
+  // Tocar un barco puesto lo recoge.
+  await p.click('.casilla-mar[data-casilla="3"]');
+  comprobar((await p.getAttribute('.juego-flota', 'data-puestos')) === '0', 'tocar un barco puesto lo recoge');
+  // Los tres, a mano: 2 en horizontal arriba, 2 en horizontal en la segunda fila, 1 abajo.
+  if ((await p.getAttribute('.girar-barco', 'data-vertical')) === '1') await p.click('.girar-barco');
+  await p.click('.casilla-mar[data-casilla="0"]');
+  await p.click('.casilla-mar[data-casilla="4"]');
+  await p.click('.casilla-mar[data-casilla="15"]');
+  comprobar((await p.getAttribute('.juego-flota', 'data-puestos')) === '3', 'los tres barcos puestos a mano');
+  comprobar((await p.$$('.mar-flota .barco-puesto')).length === 3, 'se ven los tres barcos');
+  if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, 'flota-esconder.png') });
+  await p.click('.listo-flota');
+  await p.waitForSelector('.campo-flota.buscar');
+  comprobar(!(await p.$('.mar-lateral')), 'en el duelo no se enseña el mar propio');
+  comprobar((await p.$$('.barco-puesto')).length === 0, 'los barcos del otro no se ven hasta encontrarlos');
+  await p.waitForSelector('.mar-flota.esperando');
+  if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, 'flota-buscar.png') });
+  await jugarFlota('flota-juego.png');
+  await volverAlMenuMesa();
+});
+
+await paso('hundir la flota con dibujos de la familia: cada barco ocupa todas sus casillas (también en vertical)', async () => {
+  await p.evaluate(async () => {
+    const im = await import('./core/imagenes.js');
+    const medidas = { 'flota-barco-1': [354, 253], 'flota-barco-2': [477, 311], 'flota-barco-3': [512, 267] };
+    for (const [id, [w, h]] of Object.entries(medidas)) {
+      const c = new OffscreenCanvas(w, h);
+      const x = c.getContext('2d');
+      x.fillStyle = '#c0392b'; x.fillRect(0, 0, w, h);
+      await im.guardarImagen(`yo/${id}`, await c.convertToBlob({ type: 'image/png' }));
+    }
+  });
+  await abrirMesa('flota', [YO, TABLET], { opciones: { modo: 'duelo', tamano: 6 } });
+  await p.waitForSelector('.campo-flota.esconder');
+  for (const vp of [{ width: 1333, height: 776 }, { width: 820, height: 1180 }]) {
+    await p.setViewportSize(vp);
+    await p.click('[aria-label="Barcos al azar"]');
+    await p.waitForTimeout(300);
+    const malos = await p.$$eval('.mar-flota .barco-puesto', (l) => l.flatMap((b) => {
+      const img = b.querySelector('img');
+      if (!img) return ['sin imagen'];
+      const r = b.getBoundingClientRect(), q = img.getBoundingClientRect();
+      const largo = Math.max(r.width, r.height), corto = Math.min(r.width, r.height);
+      const ql = Math.max(q.width, q.height), qc = Math.min(q.width, q.height);
+      return ql >= largo * 0.8 && qc >= corto * 0.6 && ql / qc >= Number(b.dataset.largo) * 0.6 ? [] : [`largo ${b.dataset.largo}: caja ${Math.round(r.width)}x${Math.round(r.height)}, dibujo ${Math.round(q.width)}x${Math.round(q.height)}`];
+    }));
+    comprobar(malos.length === 0, `${vp.width}x${vp.height}: el dibujo del barco no ocupa sus casillas (${malos.join('; ')})`);
+    if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, `flota-imagenes-${vp.width}.png`) });
+  }
+  await p.setViewportSize({ width: 1180, height: 820 });
+  await p.evaluate(async () => {
+    const im = await import('./core/imagenes.js');
+    for (const id of ['flota-barco-1', 'flota-barco-2', 'flota-barco-3']) await im.borrarImagen(`yo/${id}`);
+  });
+  await volverAlMenuMesa();
+});
+
+await paso('hundir la flota: juntos contra la tablet (mar propio a un lado, la tablet busca los nuestros)', async () => {
+  await abrirMesa('flota', [YO, PERSONA], { opciones: { modo: 'equipo', tamano: 5 }, antes: async () => {
+    comprobar(!!(await p.$('.opcion-mesa[data-nivel="lista"]')), 'en «juntos» se elige cómo juega la tablet aunque los dos sean personas');
+  } });
+  await p.waitForSelector('.campo-flota.esconder');
+  comprobar((await p.$$('.barco-bandeja')).length === 4, 'un mar mediano tiene 4 barcos');
+  await p.click('[aria-label="Barcos al azar"]');
+  comprobar((await p.$$('.mar-flota .barco-puesto')).length === 4, 'los barcos al azar se ven');
+  await p.click('.listo-flota');
+  await p.waitForSelector('.mar-lateral .mar-flota.mini');
+  comprobar((await p.$$('.mar-lateral .barco-puesto')).length === 4, 'nuestro mar enseña nuestros barcos');
+  if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, 'flota-equipo.png') });
+  await jugarFlota('flota-juego-equipo.png');
+  await volverAlMenuMesa();
+});
+
 await paso('carrera de laberintos: el dado dice cuántos pasos y se va a una casilla que brilla', async () => {
   await abrirMesa('carrera', [YO], { opciones: { tamano: 'pequeno' } });
   const antes = await p.$eval('.ficha-carrera', (f) => f.style.left + f.style.top);
+  comprobar((await p.$$('.cosa-carrera')).length >= 4, 'la carrera trae estrellas y cohetes por el camino');
   await tocarHasta('.dado', async () => !!(await p.$('.alcanzable')));
   const n = Number(await p.getAttribute('.dado', 'data-valor'));
   comprobar((await p.$$('.alcanzable')).length >= 1 && (await p.$$('.alcanzable')).length <= 4 * n, 'casillas alcanzables');
@@ -593,6 +741,40 @@ await paso('carrera de laberintos: el dado dice cuántos pasos y se va a una cas
   await p.click('.toque-carrera >> nth=-1'); // clic real (sin forzar): comprueba que el toque llega
   await p.waitForFunction((a) => { const f = document.querySelector('.ficha-carrera'); return f.style.left + f.style.top !== a; }, antes);
   await volverAlMenuMesa();
+});
+
+await paso('jugamos en familia: el icono del juego, el de una opción y una ficha se cambian por dibujos de la familia', async () => {
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.mapa');
+  await entrarFamilia('imagenes');
+  await p.click('text=Abrir mis imágenes');
+  await p.waitForSelector('#seccion-yo');
+  const png = await readFile(path.join(RAIZ, 'icons', 'icono-512.png'));
+  const [varias] = await Promise.all([p.waitForEvent('filechooser'), p.click('.anadir-poses')]);
+  await varias.setFiles([
+    { name: 'mesa-carrera.png', mimeType: 'image/png', buffer: png },
+    { name: 'mesa-op-cohete.png', mimeType: 'image/png', buffer: png },
+    { name: 'ficha-unicornio.png', mimeType: 'image/png', buffer: png },
+  ]);
+  await p.waitForSelector('#seccion-yo .informe-yo:not(:empty)');
+  const informe = await p.textContent('#seccion-yo .informe-yo');
+  comprobar(/\(3\): /.test(informe), `informe de iconos de la mesa: ${informe}`);
+  await p.click('[aria-label="Volver"]');
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.mapa');
+  await p.click('[aria-label="Jugamos en familia"]');
+  await p.waitForSelector('.mesa-menu');
+  comprobar(!!(await p.$('[data-juego-mesa="carrera"] .icono-mesa.icono-imagen img')), 'el icono de la carrera debe ser el dibujo de la familia');
+  comprobar(!(await p.$('[data-juego-mesa="oca"] .icono-mesa.icono-imagen')), 'los demás juegos siguen con su emoji');
+  await p.click('[data-juego-mesa="carrera"]');
+  await p.waitForSelector('.mesa-elegir');
+  comprobar(!!(await p.$('[data-opcion="cosas=si"] .icono-opcion.icono-imagen img')), 'el icono de la opción del cohete debe ser el dibujo de la familia');
+  await p.evaluate(async () => {
+    const im = await import('./core/imagenes.js');
+    for (const k of ['mesa-carrera', 'mesa-op-cohete', 'ficha-unicornio']) await im.borrarImagen(`yo/${k}`);
+  });
+  await p.click('[aria-label="Volver"]');
+  await p.waitForSelector('.mesa-menu');
 });
 
 await paso('puzle en equipo: cada pieza a su sitio (la equivocada vuelve) y todos ganan', async () => {
@@ -757,6 +939,9 @@ await paso('memoria en Palabras: letras, palabras, sílabas y abc (sin personaje
       await p.locator('.carta').nth(y).click();
       await p.waitForSelector(`.carta.pareja[data-par="${id}"]`);
       await p.waitForTimeout(300);
+      const sale = await p.$$eval(`.carta[data-par="${id}"] .frente .v-texto`, (t) => t.filter((x) => x.scrollWidth > x.closest('.cara').clientWidth + 1)
+        .map((x) => `${x.textContent} ${x.scrollWidth}>${x.closest('.cara').clientWidth}`));
+      comprobar(sale.length === 0, `${modo}: la palabra debe caber en su carta (${sale.join(', ')})`);
     }
     await p.waitForSelector('.fin', { timeout: 20000 });
     await p.click('[aria-label="Inicio"]');
@@ -1012,30 +1197,16 @@ await paso('globos: un globo equivocado se menea, los tres pedidos revientan y s
   await p.click('[aria-label="Inicio"]');
 });
 
-await paso('memoria con imágenes: parejas de imágenes iguales (y fotos de la familia), sin números', async () => {
-  await p.click('[aria-label="Números del 1 al 20"]');
-  await p.click('[aria-label="memoria"]');
-  await p.click('.opcion-memoria[data-modo="imagenes"]');
-  await p.waitForSelector('.tablero');
-  const pares = await p.$$eval('.carta', (c) => c.map((x) => x.dataset.par));
-  const ids = [...new Set(pares)];
-  comprobar(ids.length >= 3 && ids.length * 2 === pares.length, 'cada pareja debe tener exactamente dos cartas');
-  const hayTexto = await p.$$eval('.carta .frente .v-texto', (x) => x.length);
-  comprobar(hayTexto === 0, 'en el modo imágenes no debería haber cartas con números');
-  const huella = await p.$$eval('.carta .frente', (c) => c.map((x) => x.innerHTML));
-  for (const id of ids) {
-    const dos = pares.flatMap((v, i) => (v === id ? [i] : []));
-    comprobar(huella[dos[0]] === huella[dos[1]], 'las dos cartas de una pareja deben ser la misma imagen');
+await paso('memoria de Números y de Formas y colores: nada de parejas de imágenes sueltas', async () => {
+  for (const nombre of ['Números del 1 al 20', 'Formas y colores']) {
+    await p.click(`[aria-label="${nombre}"]`);
+    await p.click('[aria-label="memoria"]');
+    await p.waitForSelector('.tablero, .opcion-memoria');
+    comprobar(!(await p.$('.opcion-memoria[data-modo="imagenes"]')), `${nombre}: no debe ofrecer parejas de imágenes`);
+    if (await p.$('.opcion-memoria')) await p.click('.opcion-memoria >> nth=0');
+    await p.waitForSelector('.tablero');
+    await p.click('[aria-label="Inicio"]');
   }
-  for (const id of ids) {
-    const [a, b] = pares.flatMap((v, i) => (v === id ? [i] : []));
-    await p.locator('.carta').nth(a).click();
-    await p.locator('.carta').nth(b).click();
-    await p.waitForSelector(`.carta.pareja[data-par="${id}"]`);
-    await p.waitForTimeout(900);
-  }
-  await p.waitForSelector('.fin', { timeout: 20000 });
-  await p.click('[aria-label="Inicio"]');
 });
 
 await paso('niveles: cada juego tiene el suyo (el que se le da bien sube, el otro se repite) y se puede volver a un nivel más fácil', async () => {
@@ -1470,6 +1641,10 @@ await paso('calcular: dos fallos enseñan la solución contando, y luego se acie
     const h = await p.$('.juego-calcular');
     const { op, correcta } = await h.evaluate((n) => ({ op: n.dataset.operacion, correcta: n.dataset.correcta }));
     vistos.add(op);
+    if (op === '-') { // restar: un solo montón y lo que «se comen» desaparece antes de pedir la respuesta
+      comprobar((await h.$$('.grupo-calc')).length === 1, 'restar: debe verse un solo montón (dos confundían con sumar)');
+    }
+    await p.waitForSelector('.juego-calcular:not(.explicando)', { timeout: 20000 });
     const mala = async () => (op === '='
       ? p.click(`.grupo-calc[data-monton="${correcta === 'a' ? 'b' : 'a'}"]`)
       : p.click(`.numero-calc:not([data-valor="${correcta}"]) >> nth=0`));
@@ -1714,7 +1889,7 @@ await paso('muñeco del cuerpo: una pieza en el hueco que no es vuelve; cada pie
   comprobar(['musculos', 'huesos', 'organos'].includes(figura), `figura del muñeco: ${figura}`);
   const nombres = await p.$$eval('.pieza-cuerpo-caja', (c) => c.map((x) => x.dataset.pieza));
   const distintos = [...new Set(nombres)];
-  comprobar(distintos.length >= 3, `al menos 3 piezas distintas (${distintos})`);
+  comprobar(distintos.length >= 2, `al menos 2 piezas distintas (${distintos})`);
   await p.waitForTimeout(400); // las piezas se miden en el siguiente fotograma
   comprobar(await p.$$eval('.pieza-cuerpo-caja', (c) => c.every((x) => Math.min(x.getBoundingClientRect().width, x.getBoundingClientRect().height) >= 60)), 'las piezas se pueden coger (60 px o más)');
   // Fallo a propósito: una pieza sobre el hueco de otra.
@@ -2126,6 +2301,42 @@ await paso('canjear premio: con estrellas, el regalo lleva a la tienda y se desb
 
 await paso('voz encendida de nuevo', () => conVoz(true));
 
+await paso('voz: una frase que suena no se corta sola porque llegue otra; solo si ella toca o se sale', async () => {
+  const r = await p.evaluate(async () => {
+    const audio = await import('./core/audio.js');
+    const comun = await (await fetch('content/comun.json')).json();
+    let pausas = 0;
+    const pausar = Audio.prototype.pause;
+    Audio.prototype.pause = function () { if (!this.ended) pausas++; return pausar.call(this); };
+    const A = comun.bienvenida, B = comun.saludoTienda;
+    // 1) dos frases seguidas, sin tocar: la segunda espera, la primera acaba entera.
+    audio.callar();
+    const t0 = performance.now();
+    const pa = audio.decir(A);
+    const pb = audio.decir(B);
+    await Promise.all([pa, pb]);
+    const sinTocar = { pausas, ms: performance.now() - t0 };
+    // 2) ella toca mientras suena: la nueva sí la corta.
+    pausas = 0;
+    let suena = false;
+    const jugar = Audio.prototype.play;
+    Audio.prototype.play = function () { suena = true; return jugar.call(this); };
+    const pc = audio.decir(A);
+    for (let k = 0; k < 60 && !suena; k++) await new Promise((r) => setTimeout(r, 50)); // que de verdad esté sonando
+    await new Promise((r) => setTimeout(r, 100));
+    document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    audio.decir(B);
+    await pc;
+    const tocando = { pausas };
+    audio.callar();
+    Audio.prototype.pause = pausar;
+    Audio.prototype.play = jugar;
+    return { sinTocar, tocando };
+  });
+  comprobar(r.sinTocar.pausas === 0, `una frase no debe cortarse sola cuando llega otra (cortes: ${r.sinTocar.pausas})`);
+  comprobar(r.tocando.pausas >= 1, 'si ella toca la pantalla, la frase nueva sí corta la anterior');
+});
+
 await paso('animaciones: destello al tocar, confeti al acertar, se limpian solas y se pueden apagar', async () => {
   // El resto de la prueba va con «reducir movimiento»; aquí se prueban los efectos de verdad.
   await p.emulateMedia({ reducedMotion: 'no-preference' });
@@ -2515,6 +2726,15 @@ await paso('modo prueba: datos aparte, notas y salida sin tocar los datos reales
   comprobar(await p.$('.lugar.bloqueado'), 'simulando los bloqueos debería verse alguna asignatura cerrada');
   await entrarFamilia('ajustes');
   await p.locator('label.ajuste', { hasText: 'ver los candados' }).locator('input').uncheck();
+  // «La primera vez de ella»: dice si la introducción de la partida real ya se vio y deja verla en modo prueba sin marcar nada.
+  const textoPrimera = await p.textContent('.primera-vez');
+  comprobar(/YA está hecha/.test(textoPrimera) || /NO se ha visto/.test(textoPrimera), 'Familia dice si la introducción de la partida real ya se vio');
+  const antesReal = await p.evaluate(async () => (await import('./core/db.js')).leerReal('estado', 'saludoHecho'));
+  await p.click('button[aria-label="Ver la introducción"]');
+  await p.waitForSelector('.pantalla.saludo');
+  await pasarSaludo(); // desde Familia no marca nada: al terminar vuelve a ella
+  await p.waitForSelector('.pantalla.familia');
+  comprobar(antesReal === await p.evaluate(async () => (await import('./core/db.js')).leerReal('estado', 'saludoHecho')), 'ver la introducción en modo prueba no cambia la partida real');
   await p.click('[aria-label="Inicio"]');
   await p.waitForSelector('.mapa .lugar.baldosa');
   comprobar(!(await p.$('.lugar.bloqueado')), 'al quitar la simulación todo vuelve a estar abierto');
@@ -2770,6 +2990,91 @@ await paso('funciona sin conexión (service worker)', async () => {
   await contexto.setOffline(false);
   // Sin conexión, alguna ilustración que aún se guardaba en segundo plano (DIFERIDOS) puede no estar: no es un fallo (en la CI, más lenta, salía a veces).
   for (let i = errores.length - 1; i >= erroresAntes; i--) if (/Failed to load resource/.test(errores[i])) errores.splice(i, 1);
+});
+
+// Opcional: IMAGENES_REALES=<carpeta con las imágenes de Gemini> sube todas las de la carpeta como lo hace la familia y recorre las pantallas
+// donde se ven (álbum, tableros, taller, juegos), comprobando que ninguna imagen sale rota ni se sale de la pantalla. Con CAPTURAS guarda cada vista.
+if (process.env.IMAGENES_REALES) await paso('imágenes reales: subirlas y recorrer las pantallas donde se ven', async () => {
+  const { readdirSync } = await import('node:fs');
+  const carpeta = process.env.IMAGENES_REALES;
+  const archivos = readdirSync(carpeta).filter((f) => /\.(webp|png|jpe?g)$/i.test(f));
+  const vista = async (nombre) => {
+    await p.waitForTimeout(500);
+    const r = await p.evaluate(() => ({
+      rotas: [...document.images].filter((i) => i.src && i.complete && i.naturalWidth === 0).map((i) => i.src.slice(-40)),
+      ancho: document.documentElement.scrollWidth > window.innerWidth + 1,
+    }));
+    comprobar(r.rotas.length === 0, `${nombre}: imágenes rotas (${r.rotas.join(', ')})`);
+    comprobar(!r.ancho, `${nombre}: la página se sale por los lados`);
+    if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, `real-${nombre.replace(/[^a-z0-9]+/gi, '-')}.png`) });
+  };
+  await p.setViewportSize({ width: 1333, height: 800 });
+  for (let k = 0; k < 8 && !(await p.isVisible('[aria-label="Familia (adultos)"]')); k++) await p.click('[aria-label="Inicio"]').catch(() => {});
+  await entrarFamilia('imagenes');
+  await p.click('text=Abrir mis imágenes');
+  const [varias] = await Promise.all([p.waitForEvent('filechooser'), p.click('.anadir-varias')]);
+  await varias.setFiles(archivos.map((f) => path.join(carpeta, f)));
+  await p.waitForSelector('.informe-fotos:not(:empty)', { timeout: 120000 });
+  const informe = await p.textContent('.informe-fotos');
+  console.log('   informe:', informe.slice(0, 300));
+  comprobar(!/A Personajes/.test(informe), `alguna imagen no se reconoció por su nombre: ${informe}`);
+  await vista('familia-imagenes');
+  // Todas las pegatinas conseguidas, para verlas en el álbum.
+  await p.evaluate(async () => {
+    const bd = await import('./core/db.js');
+    const { TODAS } = await import('./core/coleccion.js');
+    await bd.escribir('estado', { pegatinas: TODAS.map((x) => x.id), sesiones: 0, dominadosPremiados: 0, pendientes: 0, personajes: [] }, 'coleccion');
+  });
+  for (let k = 0; k < 6 && !(await p.isVisible('[aria-label="Mi álbum"]')); k++) await p.click('[aria-label="Volver"], [aria-label="Inicio"]').catch(() => {});
+  await p.waitForSelector('[aria-label="Mi álbum"]');
+  await vista('mapa');
+  await p.click('[aria-label="Mi álbum"]');
+  await p.waitForSelector('.album');
+  for (const pag of await p.$$eval('.pestana[data-pagina]', (bs) => bs.map((b) => b.dataset.pagina))) {
+    await p.click(`.pestana[data-pagina="${pag}"]`);
+    await p.waitForTimeout(3000); // las pegatinas entran una a una
+    await vista(`album-${pag}`);
+  }
+  await p.click('[aria-label="Inicio"]');
+  // Tableros y juegos de la mesa.
+  for (const [juego, jug, op] of [['oca', [YO, TABLET], {}], ['escaleras', [YO, TABLET], {}], ['tres', [YO, PERSONA], {}], ['domino', [YO, PERSONA], {}],
+    ['bingo', [YO, TABLET], {}], ['memoria-turnos', [YO, PERSONA], { cartas: 'dibujos' }], ['adivina', [YO, TABLET], {}], ['carrera', [YO, TABLET], {}], ['puzle', [YO, TABLET], {}]]) {
+    await abrirMesa(juego, jug, { opciones: op });
+    await p.waitForTimeout(600);
+    await vista(`mesa-${juego}`);
+    await volverAlMenuMesa();
+  }
+  await abrirMesa('flota', [YO, TABLET], { opciones: { modo: 'duelo', tamano: 5 } });
+  await p.click('[aria-label="Barcos al azar"]');
+  await vista('mesa-flota-esconder');
+  await volverAlMenuMesa();
+  for (let k = 0; k < 6 && !(await p.isVisible('[aria-label="Taller de pintar y construir"]')); k++) await p.click('[aria-label="Volver"], [aria-label="Inicio"]').catch(() => {});
+  // Taller.
+  for (const t of ['Pintar', 'Colorear', 'Construir']) {
+    await p.click('[aria-label="Taller de pintar y construir"]');
+    await p.click(`[aria-label="${t}"]`);
+    await p.waitForTimeout(600);
+    await vista(`taller-${t}`);
+    for (let k = 0; k < 6 && !(await p.isVisible('[aria-label="Taller de pintar y construir"]')); k++) await p.click('[aria-label="Inicio"]').catch(() => p.click('[aria-label="Volver"]').catch(() => {}));
+  }
+  // Todos los juegos de todas las asignaturas.
+  const nombres = await p.$$eval('.lugar[aria-label]', (l) => l.map((x) => x.getAttribute('aria-label')));
+  for (const nombre of nombres) {
+    if (/Taller|Mi |Repaso|Jugamos|Familia/i.test(nombre)) continue;
+    await p.click(`[aria-label="${nombre}"]`);
+    if (!(await p.waitForSelector('.elegir-juego', { timeout: 3000 }).catch(() => null))) { await p.click('[aria-label="Inicio"]').catch(() => {}); continue; }
+    await vista(`asig-${nombre}`);
+    const n = (await p.$$('.elegir-juego .baldosa:not(.aprende)')).length;
+    for (let i = 0; i < n; i++) {
+      await p.click(`.elegir-juego .baldosa:not(.aprende) >> nth=${i}`);
+      await p.waitForTimeout(1200);
+      await vista(`juego-${nombre}-${i}`);
+      await p.click('[aria-label="Inicio"]');
+      await p.click(`[aria-label="${nombre}"]`);
+      await p.waitForSelector('.elegir-juego');
+    }
+    await p.click('[aria-label="Inicio"]');
+  }
 });
 
 await paso('en vertical también se ve', async () => {

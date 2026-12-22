@@ -23,6 +23,8 @@ export const PAGINAS = [
       ['corona', '👑', 'la corona'], ['unicornio', '🦄', 'el unicornio'], ['hada', '🧚', 'el hada'],
       ['varita', '🪄', 'la varita mágica'], ['diamante', '💎', 'el diamante'], ['dragon', '🐉', 'el dragón'],
       ['arcoiris', '🌈', 'el arcoíris'], ['sirena', '🧜‍♀️', 'la sirena'], ['tiovivo', '🎠', 'el tiovivo'],
+      ['estrella', '⭐', 'la estrella'], ['luna', '🌙', 'la luna'], ['escudo', '🛡️', 'el escudo'], ['osito', '🧸', 'el osito de peluche'],
+      ['globo', '🎈', 'el globo'], ['regalo', '🎁', 'el regalo'], ['campana', '🔔', 'la campana'], ['cohete', '🚀', 'el cohete'],
     ],
   },
   {
@@ -32,6 +34,9 @@ export const PAGINAS = [
       ['panda', '🐼', 'el panda'], ['koala', '🐨', 'el koala'], ['leon', '🦁', 'el león'], ['tigre', '🐯', 'el tigre'],
       ['rana', '🐸', 'la rana'], ['pinguino', '🐧', 'el pingüino'], ['mariposa', '🦋', 'la mariposa'], ['abeja', '🐝', 'la abeja'],
       ['delfin', '🐬', 'el delfín'], ['tortuga', '🐢', 'la tortuga'], ['pollito', '🐥', 'el pollito'], ['jirafa', '🦒', 'la jirafa'],
+      ['elefante', '🐘', 'el elefante'], ['cebra', '🦓', 'la cebra'], ['vaca', '🐮', 'la vaca'], ['cerdito', '🐷', 'el cerdito'],
+      ['oveja', '🐑', 'la oveja'], ['pato', '🦆', 'el pato'], ['pulpo', '🐙', 'el pulpo'], ['ballena', '🐳', 'la ballena'],
+      ['buho', '🦉', 'el búho'], ['mariquita', '🐞', 'la mariquita'], ['loro', '🦜', 'el loro'], ['erizo', '🦔', 'el erizo'],
     ],
   },
   {
@@ -40,6 +45,8 @@ export const PAGINAS = [
       ['magdalena', '🧁', 'la magdalena'], ['tarta', '🍰', 'la tarta'], ['galleta', '🍪', 'la galleta'], ['donut', '🍩', 'el dónut'],
       ['fresa', '🍓', 'la fresa'], ['pizza', '🍕', 'la pizza'], ['helado', '🍦', 'el helado'], ['tortitas', '🥞', 'las tortitas'],
       ['chocolate', '🍫', 'el chocolate'], ['sandia', '🍉', 'la sandía'], ['piruleta', '🍭', 'la piruleta'], ['cereza', '🍒', 'las cerezas'],
+      ['manzana', '🍎', 'la manzana'], ['platano', '🍌', 'el plátano'], ['uvas', '🍇', 'las uvas'], ['zanahoria', '🥕', 'la zanahoria'],
+      ['queso', '🧀', 'el queso'], ['pan', '🍞', 'el pan'], ['miel', '🍯', 'la miel'], ['leche', '🥛', 'la leche'],
     ],
   },
   {
@@ -48,6 +55,8 @@ export const PAGINAS = [
       ['pintalabios', '💄', 'el pintalabios'], ['unas', '💅', 'las uñas pintadas'], ['lazo', '🎀', 'el lazo'], ['vestido', '👗', 'el vestido'],
       ['zapato', '👠', 'el zapato'], ['anillo', '💍', 'el anillo'], ['espejo', '🪞', 'el espejo'], ['flor', '🌸', 'la flor'],
       ['sombrero', '👒', 'el sombrero'], ['bolso', '👜', 'el bolso'], ['peine', '🪮', 'el peine'], ['tulipan', '🌷', 'el tulipán'],
+      ['jabon', '🧼', 'el jabón'], ['bufanda', '🧣', 'la bufanda'], ['ballet', '🩰', 'las zapatillas de ballet'], ['reloj', '⌚', 'el reloj'],
+      ['gafas', '👓', 'las gafas'], ['guantes', '🧤', 'los guantes'], ['margarita', '🌼', 'la margarita'], ['rosa', '🌹', 'la rosa'],
     ],
   },
 ].map((p) => ({ ...p, pegatinas: p.pegatinas.map(([id, emoji, nombre]) => ({ id, emoji, nombre, pagina: p.id })) }));

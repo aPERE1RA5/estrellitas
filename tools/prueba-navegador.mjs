@@ -892,7 +892,8 @@ await paso('mini parchís: se sale con cualquier número, la ficha que puede mov
     await p.waitForTimeout(100);
   }
   await p.waitForSelector('.mesa-fin');
-  comprobar(tiradas >= 3 && (await p.$$('.podio-jugador.ganador')).length === 1, `alguien mete su ficha y gana (${tiradas} tiradas)`);
+  // Con dados, puentes y estrellas de verdad, la tablet puede ganar muy pronto: basta con que ella haya jugado.
+  comprobar(tiradas >= 1 && (await p.$$('.podio-jugador.ganador')).length === 1, `alguien mete su ficha y gana (${tiradas} tiradas)`);
   await volverAlMenuMesa();
 });
 

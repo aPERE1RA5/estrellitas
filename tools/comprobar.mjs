@@ -3,7 +3,7 @@
 // Sale con error (código 1) si encuentra problemas graves.
 import { readFile, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
-import { RAIZ, PUBLICOS, listar, existe, cargarContenido } from './comun.mjs';
+import { RAIZ, PUBLICOS, listar, existe, cargarContenido, frasesSueltas, grabaciones } from './comun.mjs';
 import { cargarJuegos, juegosDe, IDS_JUEGOS } from '../games/indice.js';
 const JUEGOS = await cargarJuegos();
 import { modoValido } from '../games/elegir.js';
@@ -195,7 +195,16 @@ for (const a of asignaturas) {
     }
   }
 }
-const frases = todasLasFrases(asignaturas, comun, JUEGOS, [frasesAprende]);
+const frases = todasLasFrases(asignaturas, comun, JUEGOS, [frasesAprende], await frasesSueltas(asignaturas, comun));
+
+{
+  const dichas = new Set(frases.map((f) => f.id));
+  const hay = new Set(await grabaciones());
+  const sobran = [...hay].filter((id) => !dichas.has(id));
+  if (sobran.length) aviso(`Grabaciones que ya no dice nadie (${sobran.length}): audio/${sobran.slice(0, 5).join('.mp3, audio/')}.mp3`);
+  const faltan = frases.filter((f) => (!f.idioma || f.idioma.startsWith('es')) && !hay.has(f.id));
+  if (faltan.length) aviso(`${faltan.length} frases sin grabar (sonarían con la voz del navegador): «${faltan.slice(0, 4).map((f) => f.texto).join('», «')}»… Ver docs/VOCES-PIPER.md.`);
+}
 
 // 2b. Huecos para dibujos propios: cada clave debe ser única (si no, un dibujo saldría en dos sitios).
 for (const a of asignaturas) {

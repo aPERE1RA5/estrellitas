@@ -17,7 +17,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdir, mkdtemp, rm, access } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { RAIZ, cargarContenido } from './comun.mjs';
+import { RAIZ, cargarContenido, frasesSueltas } from './comun.mjs';
 import { cargarJuegos } from '../games/indice.js';
 const JUEGOS = await cargarJuegos();
 import { frasesAprende } from '../core/lecciones.js';
@@ -41,7 +41,7 @@ const salida = path.join(RAIZ, 'audio');
 await mkdir(salida, { recursive: true });
 
 const pendientes = [];
-for (const f of todasLasFrases(asignaturas, comun, JUEGOS, [frasesAprende])) {
+for (const f of todasLasFrases(asignaturas, comun, JUEGOS, [frasesAprende], await frasesSueltas(asignaturas, comun))) {
   if (f.idioma && !f.idioma.startsWith('es')) continue;
   if (!todas && (await existe(path.join(salida, `${f.id}.mp3`)))) continue;
   pendientes.push(f);
@@ -66,7 +66,7 @@ const tmp = await mkdtemp(path.join(tmpdir(), 'piper-'));
 let hechas = 0;
 for (const f of lista) {
   const wav = path.join(tmp, `${f.id}.wav`);
-  const p = spawnSync(piper[0], [...piper.slice(1), '-m', voz, '--data-dir', datos, ...(hablante != null ? ['-s', String(hablante)] : []), '-f', wav, '--', f.texto], { encoding: 'utf8' });
+  const p = spawnSync(piper[0], [...piper.slice(1), '-m', voz, '--data-dir', datos, ...(hablante != null ? ['-s', String(hablante)] : []), '-f', wav, '--', f.texto.replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{20E3}]/gu, '').replace(/\s+/g, ' ').trim()], { encoding: 'utf8' });
   if (p.status !== 0) {
     console.error(`✖ Piper falló con «${f.texto}»:\n${p.stderr || p.error}`);
     process.exit(1);

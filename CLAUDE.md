@@ -513,6 +513,7 @@ La familia pidió que la app tenga **animaciones dinámicas** al usarla, ganar e
       (cada cambio nuevo llega a la tablet al fusionar su pull request a `main`).
 - [x] Tablet y lápiz: Galaxy Tab S6 Lite con S Pen.
 - [ ] Enviar **fotos del orden de trazado de las letras** que usan en su clase.
+- [ ] Hacer en Gemini la **orden T8** (`carta-dorso`: el dorso de las cartas de la memoria, 1 imagen cuadrada).
 - [x] Colección de animales y objetos: aprobada.
 - [x] Mapa de aventura: aprobado, sin limitar la elección libre.
 
@@ -525,7 +526,7 @@ La familia pidió que la app tenga **animaciones dinámicas** al usarla, ganar e
 - **El Reino de las Estrellas Perdidas** (22 dic., PR #38 ya fusionado): isla propia (`irReino` en `app.js`), `core/reino.js` (lógica, retos por nivel y todas sus `FRASES`), `ui/reino/` y `styles/reino.css`, bajo demanda.
   Diseño y reglas en `docs/disenos/reino-estrellas-perdidas.md`. `estado/reino` = `{ hechas, prueba, aventuras }` (no cambies el orden ni los ids de `PARADAS`). **Cada parada son 4 pruebas** (`PRUEBAS`), de dos tipos que se alternan, y se guarda en cada una (`ganarPrueba`); `retoDe(id, nivel, k)`, dificultad 1-7 = nivel + k. Pedido por la familia: exigente y largo. Un reto nuevo: su función en `RETOS` y en `JUGAR`, su caso en `resolverReino` (prueba en navegador) y en la prueba de lógica.
   Cada dibujo sale de `cosa(id)` / `princesa(n)`: imagen `reino-<id>` de la familia o SVG. Imágenes: `ORDEN-P-REINO.md` (`IDS_REINO`, `IDS_FONDOS_REINO`).
-- **Imágenes que faltan (22 dic.)**: la orden S llegó entera (`finales-15.zip`). Pedida la **orden T** (`fotos-privadas/ORDEN-T-PANTALLAS.md`, 18): `peg-aventura-1…12`, `fondo-mesa|taller|album|avatar|dormir` y `carta-dorso`. Próxima letra: U.
+- **Imágenes que faltan (22 dic.)**: la orden S llegó entera (`finales-15.zip`). De la **orden T** llegaron 17 (`pantallas-y-aventuras-17.zip`: `peg-aventura-1…12` y `fondo-mesa|taller|album|avatar|dormir`); **falta solo la T8, `carta-dorso`** (la familia se quedó sin límite en Gemini y pidió que se lo recordemos; está en `fotos-privadas/ORDEN-T-PANTALLAS.md`). Próxima letra: U.
 - **Fondos de pantallas sin asignatura**: `FONDOS_PANTALLA` (`core/imagenes.js`) y su entrada vacía en `TEMAS` (`ui/fondos.js`); si la pantalla tiene fondo propio en CSS, necesita su regla `body[data-fondo="…"] .pantalla.… { background: none; }`.
 - **Dibujo que se llama como una imagen de ella** (`pie`, `mochila`): el archivo lleva `dibujo-` delante.
 - **Dificultad del Reino**: ajuste `dificultadReino` (`MODOS_REINO`: suave, normal, dificil). **Pegatinas de aventura** (`PAGINA_AVENTURAS`): no se guardan, salen de `estado/reino.aventuras`; no cambies su orden.

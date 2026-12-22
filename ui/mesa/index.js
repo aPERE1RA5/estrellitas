@@ -17,9 +17,13 @@ import adivina from './adivina.js';
 import carrera from './carrera.js';
 import puzle from './puzle.js';
 import flota from './flota.js';
+import topo from './topo.js';
+import fruta from './fruta.js';
+import parchis from './parchis.js';
+import diferencias from './diferencias.js';
 
-export const JUEGOS_MESA = [escaleras, oca, memoria, tres, cuatro, domino, bingo, adivina, carrera, puzle, flota];
-const COLORES = ['#ffb74d', '#7e8bff', '#f48fb1', '#e57373', '#4db6ac', '#ba68c8', '#4fc3f7', '#aed581', '#9575cd', '#ffd54f'];
+export const JUEGOS_MESA = [escaleras, oca, memoria, tres, cuatro, domino, bingo, adivina, carrera, puzle, flota, topo, fruta, parchis, diferencias];
+const COLORES = ['#ffb74d', '#7e8bff', '#f48fb1', '#e57373', '#4db6ac', '#ba68c8', '#4fc3f7', '#aed581', '#9575cd', '#ffd54f', '#64b5f6', '#a1c181', '#ff8a80', '#ffb3c6', '#80cbc4'];
 
 /** Jugadores que admite cada juego, como texto corto para la baldosa (👤 2-4). */
 const quienes = (j) => (j.min === j.max ? `${j.min}` : `${j.min}-${j.max}`);

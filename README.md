@@ -284,6 +284,15 @@ La app recuerda la última elección.
 | 🕵️ Adivina quién | 1-4 | Razonar por descarte: cada respuesta tumba a los que no encajan (y se explica). 12 personajes con 4 preguntas y 24 con 6 u 8 (`personajesAdivina`); pregunta «¿es una niña?» |
 | 🌀 Carrera de laberintos | 1-4 | Dado + buscar el camino al tesoro del centro; las casillas a las que llega brillan |
 | 🧩 Puzle en equipo | 1-4 | 4, 9 o 16 piezas de vuestras fotos, sus personajes, sus cuadros o dibujos |
+| ⛵ Hundir la flota | 2 | Buscar por casillas y recordar dónde se ha mirado; duelo o juntos contra la tablet |
+| El topo | 2 | Atención y reflejos, con la pantalla partida (la mitad de enfrente, girada). Duelo con reloj (45 o 60 s) o «juntos» sin reloj; ventaja opcional para la pequeña; la nube dormida para su jardín un segundo |
+| 🍓 Atrapa la fruta | 2 | Contar hasta 10 o 20 en una rejilla de diez, con la pantalla partida. El arcoíris vale 2; la bota y el calcetín solo sacuden la cesta |
+| Mini parchís | 2-4 | Contar casillas y elegir ficha: anillo de 24, 1 o 2 fichas, se sale con cualquier número, estrellas (tira otra vez), puentes (salta tres) y casas seguras. La ficha comida rebota solo hasta su última casa segura |
+| 🔍 Las diferencias | 1-4 | Observar: 3, 4 o 5 cambios entre dos láminas (jardín, mar, juguetes, espacio), en equipo, tres láminas por partida; pista con 💡 |
+
+**Pantalla partida** (`ui/mesa/dividida.js`): se toca con `alTocar` (pointerdown), porque Chrome solo manda `click` del primer dedo y aquí hay varias manos a la vez.
+Lógica aparte, con pruebas: `core/reflejos.js`, `core/parchis.js` y `core/diferencias.js` (escenas en `ui/mesa/diferencias-escenas.js`).
+**Imágenes de la familia**: `topo-normal|fiesta|nube`, `fruta-bota|calcetin` y el fondo de cada escena, `escena-jardin|mar|juguetes|espacio` (400 × 340, se guarda entero; con él no hay cambios de color del fondo).
 
 La lógica de los juegos (tableros, turnos y cómo juega la tablet) está en `core/mesa.js`, con pruebas; las pantallas en `ui/mesa/`.
 
@@ -823,7 +832,8 @@ licencia MIT; ver `LICENCIAS.md`, que también se muestra en Familia). Si falta 
       laberinto con llaves y puertas, matrices «A es a B», sudoku de animales, balanza, vestir según la pista, ordenar el día
       (rutinas), emociones y cuentos con decisiones, componer escenas con pegatinas y misiones en casa con foto.
 - [ ] Fotos vuestras para los dibujos (Familia → Mis imágenes → Fotos para los dibujos de la app, o pasándomelas para el repositorio).
-- [ ] Juegos en familia: más tableros (parchís sencillo), escaleras y oca con temas (cocina, princesas).
+- [x] Juegos en familia (22 dic., pedido por la familia): el topo, atrapa la fruta, mini parchís y las diferencias.
+- [ ] Juegos en familia: escaleras y oca con temas (cocina, princesas).
 - [ ] Más láminas para colorear y páginas del álbum (princesas, cocina, maquillaje).
 - [ ] Más **laberintos** (con trampas de color, llaves y puertas) y dibujos para **unir puntos** (con princesas y animales).
 - [ ] Contenido de **nociones espaciales**: hacen falta imágenes de escenas (el visual `imagen` ya existe).

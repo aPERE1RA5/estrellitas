@@ -23,7 +23,8 @@ import { cargarEstilos } from './estilos.js';
 await cargarEstilos('adultos'); // sus estilos se descargan con la pantalla (no en el arranque)
 
 /** Las imágenes que se recortan por medidas (muñecos del cuerpo y caritas) se guardan enteras. */
-const imagenEntera = (archivo, id) => (id.startsWith('cara-') ? imagenMuneco(archivo, 480, 480, null) : imagenMuneco(archivo));
+const ENTERA = /^(cuerpo|cara|escena)-/; // se guardan tal cual (recortarlas movería lo que va encima)
+const imagenEntera = (archivo, id) => (id.startsWith('escena-') ? imagenMuneco(archivo, 1000, 850, null) : id.startsWith('cara-') ? imagenMuneco(archivo, 480, 480, null) : imagenMuneco(archivo));
 
 async function recortarYGuardar(archivo, guardar, entera = null) {
   try {
@@ -171,7 +172,7 @@ export function pantallaImagenes(raiz, { asignaturas, volver }) {
         const deFamilia = !letra && !pose && !hTema && /^familia(-|\s|\d|$)/.test(normalizar(archivo.name)); // familia-1.png, familia-papa.png…
         const d = letra || pose || hTema || deFamilia ? null : dibujoPorNombre(dibujos, archivo.name);
         // Lo que se ve pequeño se sube más pequeño (decodificar un 512 para dibujarlo a 60 px gasta tiempo y memoria en la tablet).
-        const blob = /^(cuerpo|cara)-/.test(pose || '') ? await imagenEntera(archivo, pose) : await recorteCentrado(archivo, hTema ? 256 : letra ? 320 : d ? 384 : 512);
+        const blob = ENTERA.test(pose || '') ? await imagenEntera(archivo, pose) : await recorteCentrado(archivo, hTema ? 256 : letra ? 320 : d ? 384 : 512);
         if (deFamilia) {
           await nuevaFotoFamilia(blob);
           famil.push(archivo.name.replace(/\.[^.]+$/, ''));
@@ -250,7 +251,7 @@ export function pantallaImagenes(raiz, { asignaturas, volver }) {
       const pose = poseDeArchivo(archivo.name);
       if (!pose) { fallidas.push(archivo.name); continue; }
       try {
-        await guardarImagen(claveYo(pose), /^(cuerpo|cara)-/.test(pose) ? await imagenEntera(archivo, pose) : await recorteCentrado(archivo));
+        await guardarImagen(claveYo(pose), ENTERA.test(pose) ? await imagenEntera(archivo, pose) : await recorteCentrado(archivo));
         hechas.push(pose);
       } catch { fallidas.push(archivo.name); }
     }

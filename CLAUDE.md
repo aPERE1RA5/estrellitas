@@ -516,6 +516,12 @@ La familia pidió que la app tenga **animaciones dinámicas** al usarla, ganar e
 - [x] Colección de animales y objetos: aprobada.
 - [x] Mapa de aventura: aprobado, sin limitar la elección libre.
 
+- **Cuatro juegos nuevos de la mesa (22 dic., son 15)**: `topo`, `fruta` (pantalla partida, `ui/mesa/dividida.js`), `parchis` y `diferencias`. Lógica con pruebas en `core/reflejos.js`, `core/parchis.js` y `core/diferencias.js`.
+  - En pantalla partida se toca con `alTocar` (pointerdown), **nunca con `click`**: Chrome no lo manda para el segundo dedo. Quien juega contra la tablet no tiene la mitad de enfrente girada. «Juntos» no lleva reloj.
+  - Una escena nueva de diferencias: en `ui/mesa/diferencias-escenas.js` y en `IDS_ESCENAS`; las cosas no se pueden pisar, tampoco donde se mueven ni agrandadas (hay prueba). Sus fondos `escena-*` se guardan enteros (`ENTERA` en `ui/imagenes.js`).
+  - En la prueba en navegador, `azarFijo(v)` decide el azar de estos juegos. El icono de un juego: primero `mesa-<id>` de la familia, luego su `iconoSvg` y luego su emoji.
+  - Imágenes pedidas a Gemini: orden N de `fotos-privadas/PROMPTS-GEMINI-DIBUJOS.md` (25). **Todo lo nuevo que se dibuje lleva su orden para Gemini con el mismo estilo** (lo pide la familia).
+
 - **Hundir la flota** (`ui/mesa/flota.js`, 11.º juego de la mesa): duelo y «juntos contra la tablet» (`opciones.modo`), mar 4/5/6 (`opciones.tamano`). `juego.nivelSiempre(opciones)` hace que se pregunte el nivel de la tablet aunque no haya tablet entre los jugadores. Los barcos se dibujan vistos desde arriba para poder girarlos; los dibujos de la familia son `flota-*` (`IDS_FLOTA`). `DIBUJOS_EXTRA` (`core/imagenes.js`): emojis sueltos de la app (lógica, cálculo, botones) con nombre de archivo para sustituirlos; si la app empieza a dibujar un emoji nuevo que no es ejemplo de un ítem, añádelo ahí.
 - **Voz sin cortes**: `decir()` pone en cola la frase nueva si otra está sonando y ella no ha tocado la pantalla desde entonces; `callar()` descarta la cola. Un juego que cambia de pantalla no debería usar `callar()` salvo al salir.
 

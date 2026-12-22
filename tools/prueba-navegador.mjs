@@ -545,10 +545,10 @@ async function volverAlMenuMesa() {
   await p.waitForSelector('.mesa-menu');
 }
 
-await paso('jugamos en familia: lugar en el mapa, 11 juegos, elegir jugadores (persona o tablet) y fichas', async () => {
+await paso('jugamos en familia: lugar en el mapa, 15 juegos, elegir jugadores (persona o tablet) y fichas', async () => {
   await p.click('[aria-label="Jugamos en familia"]');
   await p.waitForSelector('.mesa-menu');
-  comprobar((await p.$$('.mesa-menu .baldosa')).length === 11, 'deberían salir 11 juegos');
+  comprobar((await p.$$('.mesa-menu .baldosa')).length === 15, 'deberían salir 15 juegos');
   await abrirMesa('tres', [YO, PERSONA]);
   await p.click('[aria-label="Volver"]');
   await p.waitForSelector('.mesa-elegir');
@@ -575,7 +575,7 @@ await paso('jugamos en familia: lugar en el mapa, 11 juegos, elegir jugadores (p
   await volverAlMenuMesa();
 });
 
-await paso('jugamos en familia: ▶️ se ve sin desplazar en los 11 juegos (1333×776 y 1024×640) y las reglas están plegadas', async () => {
+await paso('jugamos en familia: ▶️ se ve sin desplazar en los 15 juegos (1333×776 y 1024×640) y las reglas están plegadas', async () => {
   const antes = p.viewportSize();
   await p.evaluate(async () => (await import('./core/db.js')).escribir('estado', { jugadores: [], nivel: 'facil', opciones: {} }, 'mesa'));
   if (!(await p.$('.mesa-menu'))) await p.click('[aria-label="Jugamos en familia"]');
@@ -809,6 +809,153 @@ await paso('hundir la flota: juntos contra la tablet (mar propio a un lado, la t
   if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, 'flota-equipo.png') });
   await jugarFlota('flota-juego-equipo.png');
   await volverAlMenuMesa();
+});
+
+// En los juegos de pantalla partida, el azar lo decide la prueba (`azarFijo(null)` = el de verdad).
+const azarFijo = (v) => p.evaluate((x) => {
+  window.azarDeVerdad ||= Math.random;
+  window.azarPrueba = x;
+  Math.random = () => window.azarPrueba ?? window.azarDeVerdad();
+}, v);
+
+await paso('el topo: mitades enfrentadas, la nube solo duerme un segundo, se toca a la vez en las dos, y juntos se llena la barra', async () => {
+  await azarFijo(0.05); // nubes en el primer agujero
+  await abrirMesa('topo', [YO, PERSONA], { opciones: { modo: 'juntos', ventaja: 'si', agujeros: 6 } });
+  comprobar((await p.$$('.mitad')).length === 2 && !!(await p.$('.mitad.girada[data-jugador="1"]')) && !(await p.$('.mitad.girada[data-jugador="0"]')), 'la mitad de enfrente está girada y la suya no');
+  const pequenos = await p.$$eval('.agujero', (l) => l.filter((a) => { const c = a.getBoundingClientRect(); return c.width < 64 || c.height < 64; }).length);
+  comprobar(pequenos === 0, `${pequenos} agujeros miden menos de 64 px`);
+  await p.click('.mitad[data-jugador="0"] .agujero[data-tipo="nube"]');
+  await p.waitForSelector('.mitad[data-jugador="0"].dormida');
+  comprobar((await p.textContent('.mitad[data-jugador="0"] .puntos-mitad')) === '0', 'la nube no da ni quita puntos');
+  await p.waitForSelector('.mitad[data-jugador="0"]:not(.dormida)');
+  await azarFijo(0.2); // topos con gorro de fiesta: valen 2
+  await p.waitForFunction(() => [0, 1].every((i) => document.querySelector(`.mitad[data-jugador="${i}"] [data-tipo="fiesta"]`)));
+  // Dos dedos a la vez, uno en cada mitad (el segundo no es el «principal»: Chrome no le manda click).
+  await p.evaluate(() => [0, 1].forEach((i) => document.querySelector(`.mitad[data-jugador="${i}"] [data-tipo="fiesta"]`)
+    .dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 10 + i, pointerType: 'touch', isPrimary: i === 0 }))));
+  comprobar((await p.$$eval('.puntos-mitad', (l) => l.map((x) => x.textContent))).join() === '2,2', 'cada uno suma 2 a la vez');
+  await azarFijo(null);
+  if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, 'topo.png') });
+  for (let k = 0; k < 200 && !(await p.$('.mesa-fin')); k++) {
+    await p.click('.agujero.fuera:not([data-tipo="nube"])', { timeout: 1500 }).catch(() => {});
+  }
+  await p.waitForSelector('.mesa-fin');
+  comprobar((await p.$$('.podio-jugador.ganador')).length === 2, 'juntos: ganan los dos');
+  await volverAlMenuMesa();
+  // Duelo contra la tablet: nadie toca, el reloj del centro se acaba y gana la tablet.
+  await abrirMesa('topo', [YO, TABLET], { nivel: 'lista', opciones: { modo: 'duelo', tiempo: 45 } });
+  comprobar(!(await p.$('.mitad.girada')), 'si enfrente juega la tablet, su mitad no se gira');
+  await p.waitForSelector('.mesa-fin', { timeout: 60000 });
+  comprobar(!!(await p.$('.podio-jugador:nth-child(2).ganador')) && (await p.$$('.podio-jugador.ganador')).length === 1, 'gana quien más puntos tiene');
+  await volverAlMenuMesa();
+});
+
+await paso('atrapa la fruta: el calcetín no quita nada, el arcoíris vale 2 y gana quien llena la cesta', async () => {
+  await azarFijo(0.1); // calcetines
+  await abrirMesa('fruta', [YO, PERSONA], { opciones: { modo: 'duelo', meta: 10 } });
+  const llenos = () => p.$$eval('.mitad', (l) => l.map((m) => m.querySelectorAll('.hueco-cesta.lleno').length));
+  await p.click('.mitad[data-jugador="0"] .fruta[data-tipo="calcetin"]');
+  comprobar((await llenos()).join() === '0,0' && !!(await p.$('.cesta-fruta.ladea-mitad')), 'el calcetín solo sacude la cesta');
+  await azarFijo(0.2);
+  await p.click('.mitad[data-jugador="0"] .fruta[data-tipo="arcoiris"]');
+  comprobar((await llenos()).includes(2), 'el arcoíris llena dos huecos');
+  await azarFijo(null);
+  if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, 'fruta.png') });
+  for (let k = 0; k < 120 && !(await p.$('.mesa-fin')); k++) {
+    await p.click('.mitad[data-jugador="0"] .fruta:is([data-tipo="fruta"], [data-tipo="arcoiris"])', { timeout: 1500 }).catch(() => {});
+  }
+  await p.waitForSelector('.mesa-fin');
+  comprobar((await p.$$('.podio-jugador.ganador')).length === 1, 'gana quien llena antes su cesta');
+  await volverAlMenuMesa();
+});
+
+await paso('mini parchís: se sale con cualquier número, la ficha que puede mover bota y se toca, y la partida acaba', async () => {
+  await abrirMesa('parchis', [YO, TABLET], { opciones: { fichas: 1 } });
+  comprobar((await p.$$('.casilla-parchis')).length === 24, 'el anillo tiene 24 casillas');
+  const pequenas = await p.$$eval('.ficha-parchis', (l) => l.filter((f) => f.getBoundingClientRect().width < 63.5).length);
+  comprobar(pequenas === 0, 'las fichas miden al menos 64 px');
+  let tiradas = 0;
+  for (let k = 0; k < 600 && !(await p.$('.mesa-fin')); k++) {
+    if (await p.$('.dado.esperando')) { await p.click('.dado.esperando', { timeout: 1000 }).catch(() => {}); continue; }
+    const puede = await p.$('.ficha-parchis.puede');
+    if (puede) {
+      const [antes, dado] = [Number(await puede.getAttribute('data-progreso')), Number(await p.getAttribute('.dado', 'data-valor'))];
+      await p.click('.ficha-parchis.puede');
+      await p.waitForFunction(([a, d]) => document.querySelector('.mesa-fin') || Number(document.querySelector('.ficha-parchis[data-jugador="0"]')?.dataset.progreso) >= Math.min(25, a + d), [antes, dado]);
+      tiradas++;
+      if (tiradas === 2 && process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, 'parchis.png') });
+      continue;
+    }
+    await p.waitForTimeout(100);
+  }
+  await p.waitForSelector('.mesa-fin');
+  comprobar(tiradas >= 3 && (await p.$$('.podio-jugador.ganador')).length === 1, `alguien mete su ficha y gana (${tiradas} tiradas)`);
+  await volverAlMenuMesa();
+});
+
+await paso('las diferencias: un toque en otro sitio no pasa nada, la bombilla señala, se rodea en las dos láminas y tras tres ganan todos', async () => {
+  await abrirMesa('diferencias', [YO, PERSONA], { opciones: { cuantas: 3 } });
+  const escenas = new Set();
+  const tocarEn = async (lamina, [x, y]) => {
+    const c = await (await p.$$('.lamina-diferencias'))[lamina].boundingBox();
+    // La lámina puede tener aire alrededor (se ajusta sin deformarse).
+    const esc = Math.min(c.width / 400, c.height / 340);
+    await p.mouse.click(c.x + (c.width - 400 * esc) / 2 + x * esc, c.y + (c.height - 340 * esc) / 2 + y * esc);
+  };
+  for (let n = 0; n < 3; n++) {
+    await p.waitForFunction((v) => { const z = document.querySelector('.juego-diferencias'); return z?.dataset.escena && !v.includes(z.dataset.escena); }, [...escenas]);
+    escenas.add(await p.getAttribute('.juego-diferencias', 'data-escena'));
+    const dif = JSON.parse(await p.getAttribute('.juego-diferencias', 'data-diferencias'));
+    comprobar(dif.length === 3 && (await p.$$('.estrella-diferencia')).length === 3, 'tres diferencias, tres estrellas');
+    if (n === 0) {
+      const lejos = [];
+      for (let x = 20; x < 400; x += 20) for (let y = 20; y < 340; y += 20) if (dif.every((d) => d.puntos.every(([a, b]) => Math.hypot(a - x, b - y) > d.radio + 15))) lejos.push([x, y]);
+      await tocarEn(0, lejos[0]);
+      comprobar(!(await p.$('.estrella-diferencia.lograda')) && !(await p.$('.aro-diferencia')), 'tocar donde no es no cambia nada');
+      await p.click('[aria-label="Pista"]');
+      comprobar((await p.$$('.pista-diferencia')).length === 2, 'la pista se ve en las dos láminas');
+    }
+    for (const [k, d] of dif.entries()) {
+      await tocarEn(k % 2, d.puntos[k % 2]);
+      comprobar((await p.$$('.aro-diferencia')).length === 2 * (k + 1), `la diferencia ${d.id} (${d.tipo}) se rodea en las dos`);
+    }
+    if (n === 0 && process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, 'diferencias.png') });
+  }
+  await p.waitForSelector('.mesa-fin');
+  comprobar((await p.$$('.podio-jugador.ganador')).length === 2, 'ganan todos');
+  await volverAlMenuMesa();
+});
+
+await paso('juegos nuevos con dibujos de la familia: el topo, la bota, el icono del juego y el fondo de una escena', async () => {
+  await p.evaluate(async () => {
+    const im = await import('./core/imagenes.js');
+    const c = Object.assign(document.createElement('canvas'), { width: 400, height: 340 });
+    c.getContext('2d').fillRect(0, 0, 400, 340);
+    const blob = await new Promise((r) => c.toBlob(r, 'image/webp'));
+    for (const id of ['topo-normal', 'fruta-bota', 'mesa-topo', 'escena-jardin', 'escena-mar', 'escena-juguetes', 'escena-espacio']) await im.guardarImagen(im.claveYo(id), blob);
+  });
+  try {
+    await azarFijo(0.5);
+    await abrirMesa('topo', [YO, PERSONA], { opciones: { modo: 'juntos' }, antes: async () => comprobar(!!(await p.$('.titulo-juego-mesa .icono-imagen img')), 'el icono del juego es el de la familia (aunque el juego tenga el suyo)') });
+    await p.waitForSelector('.agujero[data-tipo="topo"] .topo img');
+    await volverAlMenuMesa();
+    await azarFijo(0.05);
+    await abrirMesa('fruta', [YO, PERSONA]);
+    await p.waitForSelector('.fruta[data-tipo="bota"] > img');
+    await volverAlMenuMesa();
+    await azarFijo(null);
+    await abrirMesa('diferencias', [YO], { opciones: { cuantas: 5 } });
+    await p.waitForSelector('.lamina-diferencias image[href^="blob:"]', { state: 'attached' });
+    const dif = JSON.parse(await p.getAttribute('.juego-diferencias', 'data-diferencias'));
+    comprobar(dif.length === 5 && dif.every((d) => d.tipo !== 'color'), 'con el fondo de la familia no se piden cambios de color del fondo');
+    await volverAlMenuMesa();
+  } finally {
+    await azarFijo(null);
+    await p.evaluate(async () => {
+      const im = await import('./core/imagenes.js');
+      for (const id of ['topo-normal', 'fruta-bota', 'mesa-topo', 'escena-jardin', 'escena-mar', 'escena-juguetes', 'escena-espacio']) await im.borrarImagen(im.claveYo(id));
+    });
+  }
 });
 
 await paso('carrera de laberintos: el dado dice cuántos pasos y se va a una casilla que brilla', async () => {
@@ -3376,7 +3523,7 @@ if (process.env.IMAGENES_REALES) await paso('imágenes reales: subirlas y recorr
   await p.click('[aria-label="Inicio"]');
   // Tableros y juegos de la mesa.
   for (const [juego, jug, op] of [['oca', [YO, TABLET], {}], ['escaleras', [YO, TABLET], {}], ['tres', [YO, PERSONA], {}], ['domino', [YO, PERSONA], {}],
-    ['bingo', [YO, TABLET], {}], ['memoria-turnos', [YO, PERSONA], { cartas: 'dibujos' }], ['adivina', [YO, TABLET], {}], ['carrera', [YO, TABLET], {}], ['puzle', [YO, TABLET], {}]]) {
+    ['bingo', [YO, TABLET], {}], ['memoria-turnos', [YO, PERSONA], { cartas: 'dibujos' }], ['adivina', [YO, TABLET], {}], ['carrera', [YO, TABLET], {}], ['puzle', [YO, TABLET], {}], ['topo', [YO, PERSONA], {}], ['fruta', [YO, PERSONA], {}], ['parchis', [YO, TABLET], {}], ['diferencias', [YO, PERSONA], {}]]) {
     await abrirMesa(juego, jug, { opciones: op });
     await p.waitForTimeout(600);
     await vista(`mesa-${juego}`);

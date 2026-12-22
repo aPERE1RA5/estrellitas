@@ -192,7 +192,7 @@ export async function asegurarMiniaturas(ids) {
   }
 }
 /** Imágenes que se ven pequeñas (islas del mapa, pegatinas, iconos de juegos, «Adivina quién»): usan su miniatura de 256 px. */
-export const CON_MINIATURA = /^(isla|peg|juego|adivina|mesa|ficha|flota)-/;
+export const CON_MINIATURA = /^(isla|peg|juego|adivina|mesa|ficha|flota|topo|fruta)-/;
 /** La miniatura si ya está lista; si no, la imagen grande. */
 export const urlIcono = (id) => urlYoMini(id) || urlYo(id);
 async function olvidarMini(id) {
@@ -259,11 +259,11 @@ export const IDS_JUEGOS = ['elegir', 'globos', 'contar', 'memoria', 'unir', 'cla
  * Jugamos en familia con dibujos de la familia: el icono de cada juego (`mesa-<id>`), el de sus opciones (`mesa-op-<nombre>`, por el
  * emoji que llevan hoy) y las fichas de la app (`ficha-<id>`). Si no están subidas, se ven los emojis de siempre.
  */
-export const IDS_MESA = ['escaleras', 'oca', 'memoria-turnos', 'tres', 'cuatro', 'domino', 'bingo', 'adivina', 'carrera', 'puzle', 'flota'];
+export const IDS_MESA = ['escaleras', 'oca', 'memoria-turnos', 'tres', 'cuatro', 'domino', 'bingo', 'adivina', 'carrera', 'puzle', 'flota', 'topo', 'fruta', 'parchis', 'diferencias'];
 export const ICONOS_OPCION_MESA = {
   '🖼️': 'imagenes', '👪': 'familia', '📷': 'fotos', '👸': 'personajes', '🍓': 'dibujos', '🃏': 'cartas', '🎲': 'dado', '🎱': 'bola',
   '🔢': 'numeros', '🧩': 'puzle', '⚔️': 'duelo', '🤫': 'secreto', '🤖': 'tablet', '🙈': 'persona', '❓': 'pregunta', '🌀': 'laberinto',
-  '🐣': 'pequeno', '🐥': 'mediano', '🦉': 'grande', '🚀': 'cohete', '🤝': 'equipo',
+  '🐣': 'pequeno', '🐥': 'mediano', '🦉': 'grande', '🚀': 'cohete', '🤝': 'equipo', '🕳️': 'agujero', '⏳': 'tiempo', '🧺': 'cesta', '♟️': 'ficha', '🔍': 'lupa',
 };
 export const IDS_FICHAS = ['robot', 'unicornio', 'gato', 'perro', 'conejo', 'panda', 'zorro', 'rana', 'oso', 'princesa', 'hada', 'dragon', 'pollito'];
 export const IDS_ICONOS_MESA = [...IDS_MESA.map((i) => `mesa-${i}`), ...Object.values(ICONOS_OPCION_MESA).map((n) => `mesa-op-${n}`), ...IDS_FICHAS.map((i) => `ficha-${i}`)];
@@ -271,6 +271,10 @@ export const IDS_ICONOS_MESA = [...IDS_MESA.map((i) => `mesa-${i}`), ...Object.v
 export const idIconoOpcionMesa = (emoji) => (ICONOS_OPCION_MESA[emoji] ? `mesa-op-${ICONOS_OPCION_MESA[emoji]}` : null);
 /** Hundir la flota: los tres barcos (de 1, 2 y 3 casillas, de lado, proa a la derecha), el agua y el barco encontrado. */
 export const IDS_FLOTA = ['flota-barco-1', 'flota-barco-2', 'flota-barco-3', 'flota-agua', 'flota-tocado'];
+/** El topo y Atrapa la fruta: quien asoma por los agujeros y lo que cae sin ser fruta (las frutas son los dibujos de siempre). */
+export const IDS_REFLEJOS = ['topo-normal', 'topo-fiesta', 'topo-nube', 'fruta-bota', 'fruta-calcetin'];
+/** El fondo de cada escena de «Encuentra las diferencias» (400 × 340); encima van los dibujos de la app. */
+export const IDS_ESCENAS = ['jardin', 'mar', 'juguetes', 'espacio'].map((e) => `escena-${e}`);
 export const IDS_ADIVINA = Array.from({ length: 24 }, (_, k) => `adivina-p${k + 1}`);
 export const POSES_YO = [
   { id: 'pie', grupo: 'poses', icono: '🧍', nombre: 'De pie, sonriendo', uso: 'mapa, barra de los juegos, Mi avatar' },
@@ -298,6 +302,8 @@ export const POSES_YO = [
   ...Object.values(ICONOS_OPCION_MESA).map((n) => ({ id: `mesa-op-${n}`, grupo: 'mesa', icono: '🔘', nombre: `Opción · ${n}`, uso: 'botón de una opción al elegir cómo se juega en familia' })),
   ...IDS_FICHAS.map((id) => ({ id: `ficha-${id}`, grupo: 'mesa', icono: '♟️', nombre: `Ficha · ${id}`, uso: 'ficha de la app para jugar en familia (con su dibujo en el marcador y el tablero)' })),
   ...IDS_FLOTA.map((id) => ({ id, grupo: 'mesa', icono: '⚓', nombre: `Hundir la flota · ${id.slice(6)}`, uso: 'tablero de «Hundir la flota»' })),
+  ...IDS_REFLEJOS.map((id) => ({ id, grupo: 'mesa', icono: '🐹', nombre: id.replace('-', ' · '), uso: id.startsWith('topo') ? 'juego «El topo»' : 'juego «Atrapa la fruta»' })),
+  ...IDS_ESCENAS.map((id) => ({ id, grupo: 'mesa', icono: '🔍', nombre: `Diferencias · ${id.slice(7)}`, uso: 'fondo de «Las diferencias» (se guarda entero, sin recortar)' })),
   ...IDS_ADIVINA.map((id) => ({ id, grupo: 'premios', icono: '🧒', nombre: `Adivina quién · ${id.slice(8)}`, uso: 'personajes de «Adivina quién»' })),
   ...imagenesDelAvatar(),
 ];
@@ -455,6 +461,13 @@ export const DIBUJOS_EXTRA = [
   ['flechas-girar', '🔄'],
   ['comodin', '🃏'],
   ['pez-tropical', '🐠'],
+  ['margarita-suelta', '🌼'],
+  ['concha', '🐚'],
+  ['ancla', '⚓'],
+  ['pila-de-libros', '📚'],
+  ['despertador', '⏰'],
+  ['robot-de-juguete', '🤖'],
+  ['astronauta', '👩‍🚀'],
 ];
 
 /**

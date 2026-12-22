@@ -852,6 +852,92 @@ await prueba('juegos en familia: todos sus iconos, opciones y fichas se pueden c
   assert.ok(POSES_YO.filter((p) => p.grupo === 'mesa').length >= 40);
 });
 
+await prueba('mini parchís: casillas iguales para todos, rebote hasta la casa segura y partidas que acaban', async () => {
+  const P = await import('../core/parchis.js');
+  for (const lado of [0, 1, 2, 3]) assert.equal(new Set(Array.from({ length: 24 }, (_, i) => P.casillaAnillo(lado, i + 1))).size, 24);
+  // La misma casilla es del mismo tipo la mire quien la mire.
+  for (let i = 0; i < 24; i++) assert.equal(new Set([0, 1, 2, 3].map((l) => P.tipoParchis(Array.from({ length: 24 }, (_, k) => k + 1).find((p) => P.casillaAnillo(l, p) === i)))).size, 1);
+  assert.deepEqual([1, 4, 7, 8, 24].map(P.casaSegura), [1, 1, 7, 7, 19]);
+  const lados = P.ladosParchis(2);
+  let m = P.moverParchis([[0, 0], [0, 0]], lados, 0, 0, 3); // sale con cualquier número y cae en la estrella
+  assert.deepEqual([m.camino, m.efecto, m.otra, m.fichas[0]], [[1, 2, 3], 'estrella', true, [3, 0]]);
+  m = P.moverParchis([[0, 0], [0, 0]], lados, 0, 0, 5);
+  assert.deepEqual([m.efecto, m.final], ['puente', 8]);
+  m = P.moverParchis([[2, 0], [16, 0]], lados, 0, 0, 2); // 4 de uno = 16 del otro: la ficha comida vuelve a su última casa segura
+  assert.deepEqual([m.comidas, m.fichas[1]], [[{ j: 1, k: 0, a: 13 }], [13, 0]]);
+  assert.equal(P.moverParchis([[2, 0], [19, 0]], lados, 0, 0, 5).comidas.length, 0, 'en una casa segura no se come');
+  m = P.moverParchis([[22, 25], [0, 0]], lados, 0, 0, 6);
+  assert.deepEqual([m.camino, m.gana, m.otra], [[23, 24, 25], true, false]);
+  let semilla = 7;
+  const azar = () => ((semilla = (semilla * 16807) % 2147483647) / 2147483647);
+  const turnos = [];
+  const ganadas = [0, 0];
+  for (let partida = 0; partida < 400; partida++) {
+    let f = [[0, 0], [0, 0]];
+    let j = partida % 2;
+    let n = 0;
+    for (; n < 500; n++) {
+      const d = 1 + Math.floor(azar() * 6);
+      const r = P.moverParchis(f, lados, j, P.jugadaParchis(f, lados, j, d, j ? 'lista' : 'facil', azar), d);
+      f = r.fichas;
+      if (r.gana) { ganadas[j]++; break; }
+      if (!r.otra) j = 1 - j;
+    }
+    turnos.push(n);
+  }
+  assert.ok(Math.max(...turnos) < 150, 'todas las partidas acaban');
+  assert.ok(ganadas[1] > ganadas[0], `la tablet «lista» gana más que la «fácil» (${ganadas})`);
+});
+
+await prueba('el topo y la fruta: agujeros libres, columnas distintas, ventaja para la niña y la tablet no toca lo que no vale', async () => {
+  const R = await import('../core/reflejos.js');
+  const tipos = new Set();
+  let columna = -1;
+  for (let k = 0; k < 2000; k++) {
+    const t = R.siguienteTopo(6, [0, 3]);
+    assert.ok([1, 2, 4, 5].includes(t.agujero));
+    tipos.add(t.tipo);
+    const f = R.siguienteFruta(columna);
+    assert.notEqual(f.columna, columna);
+    columna = f.columna;
+    tipos.add(f.tipo);
+    assert.equal(R.reflejoTablet('lista', 0), null);
+  }
+  assert.deepEqual([...tipos].sort(), ['arcoiris', 'bota', 'calcetin', 'fiesta', 'fruta', 'nube', 'topo']);
+  assert.equal(R.siguienteTopo(4, [0, 1, 2, 3]).agujero, -1);
+  const [ella, papa, tablet] = [{ ficha: { tipo: 'avatar' } }, { ficha: { tipo: 'imagen' } }, { maquina: true, ficha: { tipo: 'avatar' } }];
+  assert.equal(R.jugadorConVentaja([papa, ella]), 1);
+  assert.equal(R.jugadorConVentaja([tablet, papa]), 1);
+  assert.deepEqual([0, 1].map((i) => R.tiempoDe(R.TIEMPO_TOPO, i, 1)), [1200, 2500]);
+  assert.equal(R.tiempoDe(R.TIEMPO_TOPO, 0, -1), R.tiempoDe(R.TIEMPO_TOPO, 1, -1));
+});
+
+await prueba('las diferencias: siempre hay las pedidas, se pueden tocar todas y nada se pisa en las escenas', async () => {
+  const D = await import('../core/diferencias.js');
+  const { ESCENAS } = await import('../ui/mesa/diferencias-escenas.js');
+  const { IDS_ESCENAS } = await import('../core/imagenes.js');
+  assert.deepEqual(ESCENAS.map((e) => `escena-${e.id}`), IDS_ESCENAS);
+  const [ancho, alto] = D.TAMANO_LAMINA;
+  for (const e of ESCENAS) {
+    const ids = [...e.cosas, ...e.partes].map((c) => c.id);
+    assert.equal(new Set(ids).size, ids.length);
+    const sitios = e.cosas.flatMap((c) => [{ id: c.id, x: c.x, y: c.y, r: c.t / 2 }, ...(c.a ? [{ id: c.id, x: c.a[0], y: c.a[1], r: c.t / 2 }] : [])]);
+    for (const s of sitios) assert.ok(s.x - s.r >= -4 && s.y - s.r >= -4 && s.x + s.r <= ancho + 4 && s.y + s.r <= alto + 4, `${e.id}/${s.id} se sale`);
+    for (const a of sitios) for (const b of sitios) if (a.id < b.id) assert.ok(Math.hypot(a.x - b.x, a.y - b.y) > (a.r + b.r) * 0.86, `${e.id}: ${a.id} pisa a ${b.id}`);
+    for (const c of e.cosas) for (const t of c.cambios) assert.ok({ falta: 1, grande: 1, otro: c.otro && c.otro !== c.e, mueve: c.a }[t], `${e.id}/${c.id}: ${t}`);
+    for (const sinPartes of [false, true]) for (const n of [3, 4, 5]) for (let k = 0; k < 200; k++) {
+      const dif = D.elegirDiferencias(sinPartes ? { ...e, partes: [] } : e, n);
+      assert.equal(new Set(dif.map((d) => d.id)).size, n);
+      const vistas = new Set();
+      for (const d of dif) { // tocando justo en cada sitio se encuentra esa y no otra
+        for (const [x, y] of d.puntos) assert.equal(D.diferenciaTocada(dif, vistas, x, y).id, d.id);
+        vistas.add(d.id);
+      }
+      assert.equal(D.diferenciaTocada(dif, vistas, ...dif[0].puntos[0]), null);
+    }
+  }
+});
+
 await prueba('hundir la flota: flotas válidas, disparos y tablet que encuentra todos los barcos', async () => {
   for (const lado of [4, 5, 6]) {
     for (let k = 0; k < 200; k++) {

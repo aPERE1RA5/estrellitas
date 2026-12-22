@@ -198,7 +198,7 @@ function precargarEnReposo(delCurso) {
       await prepararAsignatura(a);
       prepararDibujos(juegosDe(a).map((j) => urlIcono(`juego-${j.id}`) || j.icono));
     }),
-    () => cargar.avatar(), () => cargar.taller(), () => cargar.aprende(),
+    () => cargar.avatar(), () => cargar.taller(), () => cargar.aprende(), () => cargar.reino(),
   ];
   const cuandoPueda = (fn) => ('requestIdleCallback' in self ? requestIdleCallback(fn, { timeout: 3000 }) : setTimeout(fn, 300));
   const siguiente = () => {

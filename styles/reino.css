@@ -7,7 +7,7 @@
 .reino .elegida { box-shadow: 0 0 0 7px var(--oro), var(--sombra); scale: 1.06; }
 .reino .pista { box-shadow: 0 0 0 7px var(--oro), 0 0 26px 10px rgba(255, 200, 61, 0.75); }
 .reino .usada { visibility: hidden; }
-.rebota { animation: rebota-reino 0.42s ease-out; }
+.reino .rebota { animation: rebota-reino 0.42s ease-out; }
 @keyframes rebota-reino { 0%, 100% { translate: 0; } 25% { translate: -9px 0; } 55% { translate: 7px 0; } 80% { translate: -3px 0; } }
 .salta-reino { animation: salta-reino 0.45s ease-out; }
 @keyframes salta-reino { 0%, 100% { translate: 0; scale: 1; } 40% { translate: 0 -12px; scale: 1.08; } }
@@ -18,9 +18,9 @@
 .hueco-joya > * { filter: brightness(0) opacity(0.13); }
 .hueco-joya.ganada > * { filter: none; }
 .medallas { display: flex; gap: 8px; }
-.medalla { width: 64px; height: 64px; border-radius: 50%; overflow: hidden; background: #fff; opacity: 0.45; font-size: 38px; display: grid; place-items: center; transition: opacity 0.25s, scale 0.25s; }
-.medalla svg { width: 100%; height: 100%; }
-.medalla.toca { opacity: 1; scale: 1.1; box-shadow: 0 0 0 5px var(--oro); }
+.reino .medalla { width: 64px; height: 64px; border-radius: 50%; overflow: hidden; background: #fff; opacity: 0.45; font-size: 38px; display: grid; place-items: center; transition: opacity 0.25s, scale 0.25s; }
+.reino .medalla svg { width: 100%; height: 100%; }
+.reino .medalla.toca { opacity: 1; scale: 1.1; box-shadow: 0 0 0 5px var(--oro); }
 .sol-y-guardado { position: relative; }
 .sol-reino { background: rgba(255, 255, 255, 0.72); font-size: 46px; }
 .guardado-reino { position: absolute; right: 100%; top: 50%; translate: 0 -50%; font-size: 40px; opacity: 0; pointer-events: none; margin-right: 6px; }
@@ -94,11 +94,11 @@
 .reflejo.reves { scale: -1 1; }
 .puzle-reino { --p: min(88cqh, 88cqw); width: var(--p); height: var(--p); display: grid; grid-template-columns: repeat(var(--lado), 1fr); gap: 10px; transition: gap 0.4s; }
 .pieza-reino { padding: 0; min-width: 0; overflow: hidden; border-radius: 16px; background: #fff; }
-.trozo { width: 100%; height: 100%; transition: rotate 0.22s ease-out; pointer-events: none; }
-.trozo svg { display: block; width: 100%; height: 100%; }
+.reino .trozo { width: 100%; height: 100%; transition: rotate 0.22s ease-out; pointer-events: none; }
+.reino .trozo svg { display: block; width: 100%; height: 100%; }
 .pieza-reino.lista { box-shadow: 0 0 0 5px var(--oro); }
-.entera { gap: 0; }
-.entera .pieza-reino { border-radius: 0; box-shadow: none; }
+.reino .entera { gap: 0; }
+.reino .entera .pieza-reino { border-radius: 0; box-shadow: none; }
 .barra-risa { width: min(80cqw, 760px); height: 34px; border-radius: 999px; background: rgba(255, 255, 255, 0.75); overflow: hidden; flex: none; }
 .relleno-risa { height: 100%; background: linear-gradient(90deg, #ff9ec7, #ffc83d); transform-origin: 0 50%; scale: 0 1; transition: scale 0.15s; }
 .cosquillas-reino { display: flex; align-items: center; justify-content: center; gap: 2cqw; width: 100%; touch-action: none; }
@@ -156,4 +156,4 @@
   .ganado-reino { width: min(36cqw, 24cqh); height: min(36cqw, 24cqh); }
   .guardado-reino { right: auto; left: 100%; margin: 0 0 0 6px; }
 }
-@media (prefers-reduced-motion: reduce) { .trozo, .llenando .llenar-reino { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .reino .trozo, .llenando .llenar-reino { transition: none; } }

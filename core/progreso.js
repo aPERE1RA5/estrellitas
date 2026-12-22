@@ -8,13 +8,15 @@ export const idRegistro = (asignatura, item) => `${asignatura}/${item}`;
  * Guarda el resultado de un ítem.
  * resultado: { asignatura, item, acierto (a la primera), confusiones: [idItem] }
  */
-export async function registrar({ asignatura, item, acierto, confusiones = [] }) {
+export function registrar({ asignatura, item, acierto, confusiones = [] }) {
   const id = idRegistro(asignatura, item);
-  const reg = (await bd.leer('progreso', id)) || registroNuevo(asignatura, item);
-  actualizar(reg, acierto);
-  for (const c of confusiones) reg.confusiones[c] = (reg.confusiones[c] || 0) + 1;
-  await bd.escribir('progreso', reg);
-  return reg;
+  return bd.enSerie(`progreso/${id}`, async () => {
+    const reg = (await bd.leer('progreso', id)) || registroNuevo(asignatura, item);
+    actualizar(reg, acierto);
+    for (const c of confusiones) reg.confusiones[c] = (reg.confusiones[c] || 0) + 1;
+    await bd.escribir('progreso', reg);
+    return reg;
+  });
 }
 
 /** Mapa id -> registro con todo el progreso. */

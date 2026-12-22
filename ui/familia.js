@@ -4,7 +4,7 @@ import { el, boton } from './dom.js';
 import { mapa, resumenAsignatura, masDificiles } from '../core/progreso.js';
 import * as bd from '../core/db.js';
 import { ajustes, guardarAjustes } from '../core/ajustes.js';
-import { descargarCopia, compartirCopia, puedeCompartir, importar, borrarTodo, diasDesdeUltimaCopia, DIAS_AVISO_COPIA } from '../core/copia.js';
+import { descargarCopia, compartirCopia, puedeCompartir, copiasDisponibles, revisarCopia, importar, borrarTodo, diasDesdeUltimaCopia, DIAS_AVISO_COPIA } from '../core/copia.js';
 import { todasDificultades, NIVELES } from '../core/dificultad.js';
 import { minutosHoy, restante, darMasTiempo } from '../core/tiempo.js';
 import { frasesAprende, leccionesDe, leccionesVistas } from '../core/lecciones.js';
@@ -101,7 +101,7 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
   }
 
   // --- Aviso de copia de seguridad (si nunca se ha hecho o hace más de un mes)
-  const avisoCopia = (regs.size || hayImagenes) && (diasCopia == null || diasCopia > DIAS_AVISO_COPIA)
+  const avisoCopia = copiasDisponibles() && (regs.size || hayImagenes) && (diasCopia == null || diasCopia > DIAS_AVISO_COPIA)
     ? el('section.tarjeta.aviso',
         el('h2', {}, '💾 Haz una copia de seguridad'),
         el('p.ayuda', {}, diasCopia == null
@@ -297,7 +297,7 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
   const ajustesUI = el('section.tarjeta',
     el('h2', {}, 'Ajustes'),
     el('label.ajuste', {}, 'Curso ', selectorCurso),
-    casilla('bloqueos', 'Abrir Sílabas, Palabras y Sumas solo al ganar todos los niveles de Vocales, Letras y Números'),
+    casilla('bloqueos', 'Abrir Sílabas, Palabras y Sumas solo al ganar el nivel 2 de los juegos de Vocales, Letras y Números'),
     bd.MODO_PRUEBA ? casilla('simularBloqueos', 'Modo prueba: ver los candados como los ve ella (si no, todo abierto)') : null,
     // Abrir a mano una sola asignatura cerrada (por ejemplo, si ya sabe sumar).
     ...activas.filter((a) => (a.requiere || []).length).map((a) => el('label.ajuste', {},
@@ -358,21 +358,28 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
       const archivo = e.target.files[0];
       if (!archivo) return;
       try {
-        const r = await importar(JSON.parse(await archivo.text()));
+        const datos = JSON.parse(await archivo.text().catch(() => ''));
+        const c = revisarCopia(datos);
+        const dia = c.fecha ? new Date(c.fecha).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }) : 'fecha desconocida';
+        if (!confirm(`Esta copia es del ${dia}: ${c.progreso.length} ítems de progreso, ${c.estrellas} estrellas${c.imagenes == null ? '' : ` y ${c.imagenes} imágenes`}.\n\n`
+          + `Sustituirá TODO lo que hay ahora en la tablet (${regs.size} ítems de progreso). ¿Seguir?`)) { e.target.value = ''; return; }
+        const r = await importar(datos);
         alert(`Copia importada: ${r.progreso} ítems de progreso` + (r.imagenes != null ? ` y ${r.imagenes} imágenes.` : '.'));
         recargar();
       } catch (err) {
-        alert(`No se pudo importar: ${err.message}`);
+        alert(`No se ha importado nada (lo que había sigue igual): ${err instanceof SyntaxError ? 'el archivo no es una copia o está dañado.' : err.message}`);
+        e.target.value = '';
       }
     },
   });
   const copia = el('section.tarjeta',
     el('h2', {}, 'Copia de seguridad'),
     el('p.ayuda', {}, 'Los datos y las imágenes solo se guardan en esta tablet. Exporta una copia de vez en cuando (incluye las imágenes).'),
+    copiasDisponibles() ? null : el('p.ayuda.copias-en-prueba', {}, '🧪 En modo prueba no se pueden hacer ni importar copias: serían de la partida de prueba y se perderían las imágenes de verdad. Sal del modo prueba para usarlas.'),
     el('div.acciones-familia',
-      puedeCompartir() ? boton('📤 Enviar copia (correo, nube…)', async () => { if (!(await compartirCopia())) await descargarCopia(); }, { clase: 'normal verde' }) : null,
-      boton('Exportar copia', () => descargarCopia(), { clase: 'normal' }),
-      boton('Importar copia', () => entradaArchivo.click(), { clase: 'normal' }),
+      copiasDisponibles() && puedeCompartir() ? boton('📤 Enviar copia (correo, nube…)', async () => { if (!(await compartirCopia())) await descargarCopia(); }, { clase: 'normal verde' }) : null,
+      copiasDisponibles() ? boton('Exportar copia', () => descargarCopia(), { clase: 'normal' }) : null,
+      copiasDisponibles() ? boton('Importar copia', () => entradaArchivo.click(), { clase: 'normal' }) : null,
       boton('Borrar progreso', async () => {
         if (!confirm('¿Borrar todo el progreso, las estrellas y el avatar? Los ajustes y las imágenes se conservan.')) return;
         if (!confirm('Esta acción no se puede deshacer. ¿Seguro?')) return;

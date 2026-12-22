@@ -581,17 +581,21 @@ export async function exportarImagenes() {
   return lista;
 }
 
-/** Sustituye todas las imágenes por las de la copia. */
-export async function importarImagenes(lista) {
-  await bd.vaciar('imagenes');
+/** Las imágenes de una copia, listas para guardar (no toca la base). Una imagen ilegible se salta: no debe impedir recuperar lo demás. */
+export function imagenesDeCopia(lista) {
+  const registros = [];
+  for (const im of lista) {
+    if (typeof im?.clave !== 'string' || !im.datos || im.clave.startsWith(PREFIJO_MINI)) continue;
+    try {
+      registros.push({ clave: im.clave, blob: base64ABlob(im.datos, im.tipo || 'image/jpeg'), fecha: im.fecha || new Date().toISOString() });
+    } catch { /* ilegible */ }
+  }
+  return registros;
+}
+
+/** Olvida lo que había en memoria (tras sustituir todas las imágenes; la app se recarga después). */
+export function olvidarImagenes() {
   urls.clear();
   yoVistas.clear();
   miniVistas.clear();
-  let n = 0;
-  for (const im of lista || []) {
-    if (!im?.clave || !im.datos || im.clave.startsWith(PREFIJO_MINI)) continue;
-    await guardarImagen(im.clave, base64ABlob(im.datos, im.tipo || 'image/jpeg'));
-    n++;
-  }
-  return n;
 }

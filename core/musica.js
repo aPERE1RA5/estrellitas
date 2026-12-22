@@ -147,8 +147,6 @@ export function melodiaDeZona(zona, aj = ajustes(), { tema = temaActual(), hayCa
   return existe(id, hayCancion) ? id : resolver(MUSICA_POR_DEFECTO[zona]);
 }
 
-/** Nombre para mostrar de una melodía o canción. */
-export const nombreMusica = (id) => (MELODIAS[id] ? `${MELODIAS[id].icono} ${MELODIAS[id].nombre}` : `🎵 ${nombreImagen(id) || 'Canción'}`);
 
 /** Zona de una pantalla según sus clases (null = sin música: aprender, álbum, Familia, dormir…). */
 export function zonaDePantalla(clases) {

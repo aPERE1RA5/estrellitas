@@ -3,7 +3,9 @@
 import { el, boton } from './dom.js';
 import { decir } from '../core/audio.js';
 import { sonar } from '../core/sonidos.js';
-import { nuevoCuadro, favoritos } from '../core/imagenes.js';
+import { leer, escribir } from '../core/db.js';
+import { guardarCuadro } from './guardado.js';
+import { nuevoCuadro, favoritos, clavesFavoritos, urlImagen } from '../core/imagenes.js';
 import { coleccion, pegatinaPorId } from '../core/coleccion.js';
 import { pantallaPintar } from './pintar.js';
 import { pantallaElegirPersonaje } from './colorear-personaje.js';
@@ -12,13 +14,13 @@ import { LAMINAS_DIBUJOS } from './laminas-dibujos.js';
 import { crearZoom } from './zoom.js';
 import { crearLamina, crearPaleta, PALETA_LIBRE, svgAImagen } from './colorear.js';
 import { crearObra, crearPieza, columnaBajo, FORMAS_BLOQUE } from './bloques.js';
-import { confeti, hayEfectos } from './efectos.js';
 import { cargarEstilos } from './estilos.js';
 
 await cargarEstilos('juegos'); // sus estilos se descargan con la pantalla (no en el arranque)
 
-export function pantallaTaller(raiz, { comun, volver, alGuardar }) {
-  const menu = () => pantallaTaller(raiz, { comun, volver, alGuardar });
+/** agotado(): ¿se ha acabado el tiempo de hoy? No corta un dibujo a medias, pero al volver al menú ya no se empieza otro. */
+export function pantallaTaller(raiz, { comun, volver, alGuardar, agotado = () => false }) {
+  const menu = () => (agotado() ? volver() : pantallaTaller(raiz, { comun, volver, alGuardar, agotado }));
   const guardar = async (blob) => {
     await nuevoCuadro(blob);
   };
@@ -33,8 +35,11 @@ export function pantallaTaller(raiz, { comun, volver, alGuardar }) {
     el('header.barra', boton('🏠', volver, { clase: 'redondo', etiqueta: 'Inicio' })),
     el('main.baldosas',
       opcion('🖌️', 'Pintar', async () => {
+        const claves = new Map(clavesFavoritos().map((k) => [urlImagen(k), k])); // sellos de la familia: en el borrador se guarda su clave
+        const borrador = await leer('estado', 'borradorPintar').catch(() => null);
         const sellos = (await coleccion()).pegatinas.map((id) => pegatinaPorId(id)?.emoji).filter(Boolean);
-        pantallaPintar(raiz, { comun, decir, sonar, volver: menu, guardar, sellos: ['⭐', '💖', ...sellos.slice(-8), ...favoritos().slice(-8)] });
+        pantallaPintar(raiz, { comun, decir, sonar, volver: menu, guardar, sellos: ['⭐', '💖', ...sellos.slice(-8), ...favoritos().slice(-8)],
+          borrador: { trazos: borrador?.trazos, guardar: (trazos) => escribir('estado', { trazos }, 'borradorPintar'), claveDe: (url) => claves.get(url), urlDe: urlImagen } });
       }, 'taller-pintar'),
       opcion('🖍️', 'Colorear', () => elegirLamina(raiz, { comun, volver: menu, guardar }), 'taller-colorear'),
       opcion('🧱', 'Construir', () => construirLibre(raiz, { volver: menu }), 'taller-construir'),
@@ -108,10 +113,7 @@ function colorearLibre(raiz, { comun, lamina, volver, guardar }) {
   raiz.replaceChildren(el('div.pantalla.colorear-libre',
     el('header.barra', boton('⬅️', volver, { clase: 'redondo', etiqueta: 'Volver' }), barra,
       boton('💾', async () => {
-        sonar('acierto');
-        if (hayEfectos()) confeti(lienzo, { cantidad: 22 });
-        await guardar(await svgAImagen(lienzo));
-        decir(comun.pintarGuardado);
+        await guardarCuadro(async () => guardar(await svgAImagen(lienzo)), { comun, lienzo });
       }, { clase: 'redondo verde', etiqueta: 'Guardar en mi álbum' })),
     el('main.juego-colorear', el('div.zona-trazo', visor), paleta.nodo)));
 }

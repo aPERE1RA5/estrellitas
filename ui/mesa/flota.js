@@ -48,6 +48,7 @@ function barcoPuesto(lado, barco, clase = '') {
   const nodo = el(`div.barco-puesto${clase}${vertical ? '.vertical' : ''}`, { style: { gridRow: `${f} / span ${vertical ? largo : 1}`, gridColumn: `${c} / span ${vertical ? 1 : largo}` } },
     url ? el('img', { src: url, alt: '', draggable: 'false' }) : el('span.dibujo-barco', { html: barcoSvg(largo, vertical) }));
   nodo.dataset.largo = largo;
+  nodo.dataset.celdas = barco.celdas.join('-');
   return nodo;
 }
 
@@ -80,7 +81,7 @@ function crearMar(lado, { barcos = [], verBarcos = false, alTocar, mini = false,
       if (resultado === 'hundido' && barco) {
         barco.celdas.forEach((x) => casillas[x].classList.add('hundida'));
         if (!verBarcos) capa.append(barcoPuesto(lado, barco, '.hundido'));
-        else capa.querySelectorAll('.barco-puesto').forEach((n) => { if (n.dataset.largo === String(barco.celdas.length)) n.classList.add('hundido'); });
+        else capa.querySelectorAll('.barco-puesto').forEach((n) => { if (n.dataset.celdas === barco.celdas.join('-')) n.classList.add('hundido'); });
       }
     },
     quitarBarcos() { capa.replaceChildren(); },

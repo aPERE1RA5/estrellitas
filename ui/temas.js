@@ -179,7 +179,6 @@ export function aplicarTema(fecha = new Date()) {
   return id;
 }
 
-export const nombreDelTema = (id) => TEMAS[id]?.nombre || 'Ninguno';
 
 /** Ella andando con la mochila vestida de la temporada de ahora (SVG para la portada), o null si no hay imagen. */
 export function poseDeTemporada() {

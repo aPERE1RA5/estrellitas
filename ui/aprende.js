@@ -13,7 +13,7 @@ import { sonar } from '../core/sonidos.js';
 import { NUMEROS } from '../core/numeros.js';
 import { leccionesDe, objetosLeccion, escenasLeccion, frase, igualdad, marcarVista, leccionesVistas, serieDe, letrasDe, dichaLugar, pideLugar,
   fraseSirve, fraseTocaPieza, fraseEsePieza, fraseEstaCara, fraseTocaCara, fraseEsaCara, FRASE_PARTES_CARA } from '../core/lecciones.js';
-import { crearEntera, crearMini, crearCara, trozoCara, caraDe, trozosDe, EMOCIONES_CARA, SLOTS_CARA } from './cuerpo.js';
+import { crearEntera, crearMini, crearCara, trozoCara, caraDe, trozosDe, SLOTS_CARA } from './cuerpo.js';
 import { cargarEstilos } from './estilos.js';
 import { asegurarYo, urlYo, IDS_CARAS } from '../core/imagenes.js';
 import { dibujarEscena } from '../games/escenas.js';

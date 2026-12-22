@@ -6,9 +6,9 @@
 import { el, boton, esperar, animar } from '../dom.js';
 import { dibujarAvatar } from '../yo.js';
 import { clavesFamilia, clavesFavoritos, urlImagen, nombreImagen, urlIcono, idIconoOpcionMesa } from '../../core/imagenes.js';
-import { rellenar } from '../../core/frases.js';
+import { rellenar, contraer } from '../../core/frases.js';
 import { leer, escribir } from '../../core/db.js';
-import { decir } from '../../core/audio.js';
+import { decir, callar } from '../../core/audio.js';
 import { sonar } from '../../core/sonidos.js';
 import { confeti, lluvia, hayEfectos } from '../efectos.js';
 
@@ -65,7 +65,7 @@ export const nombreJugador = (j) => j.ficha.nombre || (j.maquina ? 'la tablet' :
 export function fraseTurno(j, comun) {
   if (j.ficha.tipo === 'avatar' && !j.maquina) return comun.mesaTuTurno;
   const nombre = nombreJugador(j);
-  return nombre ? rellenar(comun.mesaTurno, { nombre }) : comun.mesaSiguiente;
+  return nombre ? contraer(rellenar(comun.mesaTurno, { nombre })) : comun.mesaSiguiente;
 }
 
 /** Icono de un juego (emoji o dibujo propio en SVG). */
@@ -168,26 +168,27 @@ export async function elegirJugadores(raiz, { juego, avatar, comun, volver, empe
   }
 
   pintar();
+  // ▶️ va en la barra de arriba: siempre a la vista, tenga el juego las opciones que tenga.
+  const empezarBoton = boton('▶️', async () => {
+    sonar('estrella');
+    try {
+      await escribir('estado', {
+        ...guardado,
+        jugadores: jugadores.map((j) => ({ ficha: j.ficha.id, maquina: j.maquina })),
+        nivel,
+        opciones: { ...(guardado.opciones || {}), [juego.id]: opciones },
+      }, CLAVE_GUARDADO);
+    } catch { /* si no se puede guardar, se juega igual */ }
+    empezar({ jugadores: jugadores.map((j, i) => ({ ...j, color: COLORES_JUGADOR[i] })), nivel, opciones });
+  }, { clase: 'verde empezar-mesa', etiqueta: 'Empezar' });
   raiz.replaceChildren(el('div.pantalla.en-familia.mesa-elegir',
     el('header.barra', boton('⬅️', volver, { clase: 'redondo', etiqueta: 'Volver' }),
-      el('h1.titulo-juego-mesa', iconoJuego(juego), ' ', juego.nombre)),
+      el('h1.titulo-juego-mesa', iconoJuego(juego), ' ', juego.nombre), empezarBoton),
     el('main.mesa-preparar', lista, zonaNivel, zonaOpciones,
-      juego.reglas ? el('details.reglas-mesa', { open: true },
+      juego.reglas ? el('details.reglas-mesa', {},
         el('summary', '📖 Reglas del juego'),
         el('ol', ...juego.reglas.map((r) => el('li', r))),
-        boton('🔊 Escuchar las reglas', () => decir(juego.reglas.join(' ')), { clase: 'normal escuchar-reglas', etiqueta: 'Escuchar las reglas' })) : null,
-      boton('▶️', async () => {
-        sonar('estrella');
-        try {
-          await escribir('estado', {
-            ...guardado,
-            jugadores: jugadores.map((j) => ({ ficha: j.ficha.id, maquina: j.maquina })),
-            nivel,
-            opciones: { ...(guardado.opciones || {}), [juego.id]: opciones },
-          }, CLAVE_GUARDADO);
-        } catch { /* si no se puede guardar, se juega igual */ }
-        empezar({ jugadores: jugadores.map((j, i) => ({ ...j, color: COLORES_JUGADOR[i] })), nivel, opciones });
-      }, { clase: 'grande verde empezar-mesa', etiqueta: 'Empezar' }))));
+        boton('🔊 Escuchar las reglas', async () => { callar(); for (const r of juego.reglas) { if (!raiz.querySelector('.mesa-elegir')) break; await decir(r); } }, { clase: 'normal escuchar-reglas', etiqueta: 'Escuchar las reglas' })) : null)));
   decir(comun.mesaJugadores);
 }
 

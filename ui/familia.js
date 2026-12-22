@@ -6,7 +6,7 @@ import * as bd from '../core/db.js';
 import { ajustes, guardarAjustes } from '../core/ajustes.js';
 import { descargarCopia, compartirCopia, puedeCompartir, copiasDisponibles, revisarCopia, importar, borrarTodo, diasDesdeUltimaCopia, DIAS_AVISO_COPIA } from '../core/copia.js';
 import { todasDificultades, ganadoDeTodas, faltaParaMedalla, masCercaDeTrofeo, NIVELES } from '../core/dificultad.js';
-import { minutosHoy, restante, darMasTiempo } from '../core/tiempo.js';
+import { minutosHoy, segundosHoy, restante, darMasTiempo } from '../core/tiempo.js';
 import { frasesAprende, leccionesDe, leccionesVistas } from '../core/lecciones.js';
 import { crearVisual } from './visual.js';
 import { todasLasFrases } from '../core/frases.js';
@@ -25,6 +25,8 @@ import { ZONAS, MELODIAS, MUSICA_POR_DEFECTO, MINUTOS_MUSICA, probarMelodia, par
 import { clavesCanciones, nuevaCancion, borrarImagen, nombreImagen } from '../core/imagenes.js';
 import { cargarEstilos } from './estilos.js';
 import { seccionVersion } from './version.js';
+import { seccionSemana } from './semana.js';
+import { leerDiario } from '../core/diario.js';
 import { estadoPartidaReal, reactivarSaludoReal } from '../core/tienda.js';
 
 await cargarEstilos('adultos'); // sus estilos se descargan con la pantalla (no en el arranque)
@@ -62,7 +64,7 @@ export function retoAdulto(raiz, { superado, volver }) {
 export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, volver, recargar, irDormir, abrirImagenes, abrirMesa, verIntroduccion }) {
   const [regs, nivelesAsig, diasCopia, hayImagenes] = await Promise.all([mapa(), todasDificultades(asignaturas.filter(esActiva)), diasDesdeUltimaCopia(), bd.contar('imagenes').then((n) => n > 0)]);
   const activas = asignaturas.filter(esActiva);
-  const [misTrofeos, vistas, ganado] = await Promise.all([leerTrofeos(), leccionesVistas(), ganadoDeTodas(activas)]);
+  const [misTrofeos, vistas, ganado, diario] = await Promise.all([leerTrofeos(), leccionesVistas(), ganadoDeTodas(activas), leerDiario()]);
   const porId = new Map(asignaturas.map((a) => [a.id, a]));
 
   const textoItem = (asigId, itemId) => {
@@ -187,6 +189,9 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
               (confusiones.length ? ` · lo confunde con ${confusiones.join(', ')}` : '')));
         }))
       : el('p.ayuda', {}, 'Todavía no hay datos suficientes.'));
+
+  // A un lado, la semana y lo que más cuesta; al otro, el progreso de siempre.
+  const semana = el('div.columna-familia', {}, seccionSemana({ asignaturas: activas, diario, regs, segundosHoy: segundosHoy() }), cuesta);
 
   // --- Ajustes
   const aj = ajustes();
@@ -481,7 +486,7 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
   // --- Pestañas: así no hay que recorrer una pantalla larguísima. Lo urgente (modo prueba activo, aviso de copia y
   // Jugar en familia) queda siempre arriba. Se recuerda la última pestaña mientras la app esté abierta.
   const PESTANAS = [
-    ['progreso', '📊 Progreso', [progreso, cuesta]],
+    ['progreso', '📊 Progreso', [semana, progreso]],
     ['tiempo', '⏰ Tiempo', [tiempo]],
     ['sonido', '🔊 Sonido y voz', [musicaUI, vozUI, detalles]],
     ['imagenes', '🖼️ Imágenes y temas', [imagenes, temasUI]],

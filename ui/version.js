@@ -8,9 +8,9 @@ const ficha = (rotulo, v) => el('p.version-ficha', {}, `${rotulo}: `, el('b', {}
   el('small', {}, [cuando(v) && `Publicada el ${cuando(v)}`, `código ${v.version}`].filter(Boolean).join(' · ')));
 
 const FRASES = {
-  local: () => 'ℹ️ Esta copia de la app no está publicada: no tiene número de versión.',
+  local: () => '💡 Esta copia de la app no está publicada: no tiene número de versión.',
   reiniciar: () => '🔄 La versión nueva ya está descargada. Reinicia la app para usarla.',
-  'sin-conexion': () => '📶 No se ha podido mirar cuál es la última (¿hay internet?).',
+  'sin-conexion': () => '🚫 No se ha podido mirar cuál es la última (¿hay internet?).',
   'al-dia': (i) => `✅ Tienes la última versión publicada (${cual(i)}).`,
   nueva: (i, p) => `⬇️ Hay una versión más nueva (${cual(p)}) que esta tablet aún no tiene.`,
 };

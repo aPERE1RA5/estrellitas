@@ -2606,6 +2606,13 @@ await paso('la tienda del avatar se abre y cambia de pestaña', async () => {
 await paso('Familia: reto de adultos, progreso, tiempo de juego, voz y aviso de copia', async () => {
   await entrarFamilia('progreso');
   comprobar(await p.$('.fila-progreso'), 'no hay filas de progreso');
+  // Los últimos 7 días: lo jugado en esta prueba ya cuenta, y hay tres ideas para casa que se pueden cambiar.
+  comprobar(/Ha jugado \d+ días?, .*preguntas?, \d+ a la primera/.test(await p.textContent('.semana-frase')), `falta el resumen de la semana (${await p.textContent('.semana')})`);
+  comprobar(/Ha practicado/.test(await p.textContent('.semana-lista')), 'debe decir qué asignaturas ha practicado');
+  const ideas = await p.$$eval('[data-idea]', (l) => l.map((x) => x.textContent));
+  comprobar(ideas.length === 3, `debe haber 3 ideas para casa y hay ${ideas.length}`);
+  await p.click('[aria-label="Otras ideas"]');
+  comprobar((await p.$$eval('[data-idea]', (l) => l.map((x) => x.textContent))).join() !== ideas.join(), '«Otras ideas» debe cambiarlas');
   // Cada asignatura, plegada: al tocar su barra (de 64 px) se ve el detalle; arriba, lo que tiene más cerca abre la suya.
   comprobar(!(await p.isVisible('[data-falta="letras/copa"], [data-lecciones="letras"]')), 'el detalle de cada asignatura debe empezar plegado');
   const barra = p.locator('[data-asignatura="letras"] summary');
@@ -2639,6 +2646,23 @@ await paso('Familia: reto de adultos, progreso, tiempo de juego, voz y aviso de 
   const botones = await p.$$eval('[data-pestana]', (bs) => bs.map((b) => b.getBoundingClientRect().height));
   comprobar(botones.every((h) => h >= 64), `pestañas de menos de 64 px (${botones.join(', ')})`);
   await pestana('progreso');
+});
+
+await paso('diario: al cambiar de día, los minutos de ayer pasan al resumen semanal', async () => {
+  const r = await p.evaluate(async () => {
+    const bd = await import('./core/db.js');
+    const { diasHasta, hoy, leerDiario } = await import('./core/diario.js');
+    const tiempo = await import('./core/tiempo.js');
+    const deHoy = await bd.leer('estado', 'tiempo');
+    const [ayer] = diasHasta(hoy(), 2);
+    await bd.escribir('estado', { fecha: ayer, segundos: 660, extraMinutos: 0 }, 'tiempo');
+    await tiempo.cargarTiempo();
+    await bd.enSerie('estado/diario', async () => {}); // espera a que se apunte
+    const minutos = [(await leerDiario())[ayer]?.s, tiempo.minutosHoy()];
+    if (deHoy) { await bd.escribir('estado', deHoy, 'tiempo'); await tiempo.cargarTiempo(); }
+    return minutos;
+  });
+  comprobar(r[0] === 660 && r[1] === 0, `ayer debe quedar apuntado (660 s) y hoy empezar de cero: ${r}`);
 });
 
 await paso('Familia → Ajustes: dice si la tablet tiene ya la última versión publicada', async () => {

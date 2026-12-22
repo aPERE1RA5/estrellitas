@@ -1012,6 +1012,54 @@ await prueba('trofeos: cuánto falta para la medalla coincide con lo que la da',
   }
 });
 
+await prueba('diario: junta lo de cada día, olvida lo antiguo y no salta días', async () => {
+  const { anotar, diasHasta, DIAS_GUARDADOS } = await import('../core/diario.js');
+  let d = anotar({}, '2026-12-22', { tema: 'vocales/a', acierto: true, nuevo: true });
+  d = anotar(d, '2026-12-22', { tema: 'vocales/a', acierto: false });
+  d = anotar(d, '2026-12-22', { segundos: 300 });
+  d = anotar(d, '2026-12-22', { segundos: 200 });
+  assert.deepEqual(d, { '2026-12-22': { s: 300, t: { 'vocales/a': [1, 1] }, n: ['vocales/a'], d: [] } });
+  for (const f of diasHasta('2027-03-31', 60)) d = anotar(d, f, { segundos: 60 });
+  assert.equal(Object.keys(d).length, DIAS_GUARDADOS);
+  assert.ok(d['2027-03-31'] && !d['2026-12-22']);
+  assert.deepEqual(diasHasta('2027-03-01', 3), ['2027-02-27', '2027-02-28', '2027-03-01']);
+  assert.equal(new Set(diasHasta('2027-03-31', 60)).size, 60, 'el cambio de hora no repite ni salta días');
+});
+
+await prueba('resumen de la semana: solo 7 días, qué repasar y qué domina', async () => {
+  const { resumenSemana } = await import('../core/diario.js');
+  const reg = (id, caja, aciertos = 1, fallos = 0) => [id, { id, caja, aciertos, fallos }];
+  const regs = new Map([reg('vocales/a', 3), reg('letras/b', 0, 1, 3), reg('letras/c', 1), reg('numeros/6', 0, 0, 4)]);
+  const diario = {
+    '2026-12-10': { s: 900, t: { 'numeros/6': [0, 4] }, n: ['numeros/6'], d: [] },
+    '2026-12-20': { s: 600, t: { 'vocales/a': [2, 0], 'letras/b': [0, 2] }, n: ['letras/b'], d: ['vocales/a'] },
+    '2026-12-22': { s: 0, t: { 'letras/b': [1, 1], 'letras/c': [3, 1] }, n: [], d: [] },
+  };
+  const r = resumenSemana({ diario, regs, fecha: '2026-12-22', segundosHoy: 300 });
+  assert.deepEqual([r.minutos, r.diasJugados, r.preguntas, r.aLaPrimera], [15, 2, 10, 6]);
+  assert.deepEqual(r.asignaturas, [{ id: 'letras', preguntas: 8 }, { id: 'vocales', preguntas: 2 }]);
+  assert.deepEqual([r.nuevos, r.dominados, r.refuerzo], [['letras/b'], ['vocales/a'], ['letras/b']]);
+  assert.deepEqual(r.dias.map((d) => d.minutos), [0, 0, 0, 0, 10, 0, 5]);
+  // Sin nada esta semana, lo que más le cuesta de siempre.
+  assert.deepEqual(resumenSemana({ diario: {}, regs, fecha: '2026-12-22' }).refuerzo, ['numeros/6', 'letras/b']);
+});
+
+await prueba('ideas para casa: todas las asignaturas activas y todos sus temas tienen, y sin huecos en el texto', async () => {
+  const { IDEAS, ideasPara, nombreTema } = await import('../core/ideas.js');
+  const { asignaturas } = await cargarContenido();
+  const activas = asignaturas.filter((a) => a.estado === 'activa');
+  const bien = (lista, donde) => { assert.ok(lista.length, `sin ideas: ${donde}`); for (const [icono, t] of lista) assert.ok(icono && t && !/undefined|null|NaN|\bde el\b|\ba el\b/.test(t), `${donde}: ${t}`); };
+  for (const a of activas) {
+    assert.ok(IDEAS[a.id], `la asignatura ${a.id} no tiene ideas en core/ideas.js`);
+    bien(IDEAS[a.id].general, a.id);
+    for (const it of a.items) { bien(IDEAS[a.id].tema(it), `${a.id}/${it.id}`); assert.ok(nombreTema(a, it)); }
+  }
+  const r = { refuerzo: ['letras/m', 'letras/b', 'numeros/6', 'nada/x'], asignaturas: [{ id: 'letras' }, { id: 'vocales' }] };
+  assert.deepEqual(ideasPara(r, activas).map((i) => i.asignatura), ['letras', 'numeros', 'vocales']);
+  assert.notDeepEqual(ideasPara(r, activas, 0), ideasPara(r, activas, 1), '«Otras ideas» debe cambiarlas');
+  for (let v = 0; v < 12; v++) assert.equal(ideasPara({}, activas, v).length, 3);
+});
+
 await prueba('el trofeo más cercano: el más avanzado y, a igualdad, el que menos le falta; sin empezar, ninguno', async () => {
   const { masCercaDeTrofeo } = await import('../core/dificultad.js');
   const x = (id, hechos, total) => ({ id, tipo: 'copa', hechos, total });

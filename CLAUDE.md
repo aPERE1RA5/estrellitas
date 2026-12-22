@@ -52,6 +52,8 @@ Léela entera antes de cambiar nada. Está pensada para que cualquier sesión de
   (`datosDeCommit`); con `?red=…` el service worker no responde y se lee lo publicado. Al crear un PR, su título es lo que verá la familia: claro y en español. Tras fusionar, publicar tarda ~10 min (y puede fallar).
 - **Entrar en una asignatura**: `prepararEntrada` (`app.js`) lee juegos, niveles, lecciones y fondo a la vez al apoyar el dedo; solo vale para esa entrada (se olvida al volver al mapa). Nada de `await` nuevos en fila en `abrirAsignatura`.
 - **Familia → Progreso**: cada asignatura es un `details` plegado; arriba, `masCercaDeTrofeo` (`core/dificultad.js`).
+- **Resumen semanal** (Familia → Progreso): `core/diario.js` (`estado/diario`: por día, segundos, temas, nuevos y dominados; lo escriben `registrar` y, al cambiar de día, `core/tiempo.js`), `ui/semana.js` y
+  `core/ideas.js` (ideas para casa por asignatura: una asignatura activa nueva necesita las suyas, hay prueba; nada de piezas pequeñas de comida con riesgo de atragantarse).
 - **Medidas de referencia**: arranque hasta el mapa = 228 KB de JS en 35 archivos (los juegos se cargan al abrir su asignatura), el contenido en un solo
   `content/todo.json` (59 KB) y la lista de grabaciones `audio/lista.txt` (28 KB); instalación = 2 MB (la voz, 25 MB, llega después);
   `styles/app.css` 57 KB (juegos.css 36 KB, album.css 2 KB, adultos.css 4 KB y mesa.css 24 KB van aparte). `npm run todo` tarda unos 9 min: 62 pruebas de lógica, ~86 pasos en navegador y la prueba de actualización.

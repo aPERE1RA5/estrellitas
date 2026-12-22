@@ -6,18 +6,19 @@
 // tiempo desde Familia. El límite se elige en Familia (0 = sin límite).
 import * as bd from './db.js';
 import { ajustes } from './ajustes.js';
+import { hoy, apuntar } from './diario.js';
 
 const PASO = 5; // segundos entre cuentas
 
-/** Fecha local AAAA-MM-DD (el día cambia a medianoche de la tablet). */
-export const hoy = (fecha = new Date()) =>
-  `${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, '0')}-${String(fecha.getDate()).padStart(2, '0')}`;
+export { hoy };
 
 let registro = { fecha: hoy(), segundos: 0, extraMinutos: 0 };
 let temporizador = null;
 
 function alDia() {
-  if (registro.fecha !== hoy()) registro = { fecha: hoy(), segundos: 0, extraMinutos: 0 };
+  if (registro.fecha === hoy()) return;
+  if (registro.segundos) apuntar(registro.fecha, { segundos: registro.segundos }); // el día que acaba pasa al resumen semanal
+  registro = { fecha: hoy(), segundos: 0, extraMinutos: 0 };
 }
 
 export async function cargarTiempo() {
@@ -51,6 +52,11 @@ export function restante() {
 }
 
 export const agotado = () => restante() <= 0;
+
+export function segundosHoy() {
+  alDia();
+  return registro.segundos;
+}
 
 export function minutosHoy() {
   alDia();

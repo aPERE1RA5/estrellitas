@@ -21,6 +21,21 @@ details.tarjeta summary { cursor: pointer; min-height: 48px; }
 .fila-progreso[open] { padding-bottom: 12px; }
 .mas-cerca { display: flex; align-items: center; gap: 12px; margin: 12px 0; padding: 8px 14px; background: #fff6d6; border-radius: 16px; }
 .mas-cerca > span:nth-child(2) { flex: 1; }
+/* Los últimos 7 días */
+.columna-familia { display: grid; gap: var(--hueco); align-content: start; }
+.semana h2 { display: block; }
+.semana h3 { margin: 16px 0 4px; font-size: 18px; }
+.semana-dias { display: flex; gap: 8px; align-items: flex-end; height: 104px; margin: 4px 0 10px; }
+.semana-dia { flex: 1; display: grid; justify-items: center; gap: 2px; font-size: 14px; color: var(--suave); }
+.semana-dia i { width: 70%; max-width: 36px; background: var(--primario); border-radius: 6px 6px 0 0; opacity: 0.55; }
+.semana-dia.hoy i { opacity: 1; }
+.semana-dia.hoy { font-weight: 700; color: var(--primario); }
+.semana-frase { margin: 6px 0; font-weight: 700; }
+.semana-lista, .semana-ideas { list-style: none; padding: 0; margin: 0 0 12px; }
+.semana-lista li, .semana-ideas li { display: flex; gap: 10px; padding: 6px 0; }
+.semana-ideas li { padding: 10px 12px; margin-top: 8px; background: #f7f4ff; border-radius: 14px; }
+.semana-ideas small { display: block; color: var(--suave); }
+.semana-icono { flex: none; width: 30px; font-size: 22px; font-family: var(--emoji); }
 /* Versión de la app */
 .version-app h2 { display: block; }
 .version-frase { font-size: 19px; font-weight: 700; margin: 6px 0; }

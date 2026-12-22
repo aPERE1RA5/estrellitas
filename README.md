@@ -742,6 +742,12 @@ licencia MIT; ver `LICENCIAS.md`, que también se muestra en Familia). Si falta 
   (`estado/borradorPintar`). Sin tiempo, puede terminar el dibujo, pero no empezar otro.
 - **«Fuera»** ya se pregunta (solo comparado con «dentro»); Q y W tienen un dibujo más; voz natural en todas las frases en español que no llevan nombres de la familia.
 
+## Los últimos 7 días e ideas para casa (22 de diciembre)
+
+- Familia → Progreso → 🗓️ Los últimos 7 días: minutos de cada día, qué ha practicado, qué ha visto por primera vez, qué domina ya y qué conviene repasar.
+- Debajo, tres ideas para practicar sin pantalla (primero, para lo que conviene repasar); cambian cada semana y con «Otras ideas». Están en `core/ideas.js`.
+- Se apunta en la tablet (`estado/diario`, los últimos 35 días; va en la copia de seguridad). Empieza a contar al instalar esta versión.
+
 ## Entrar antes en las asignaturas, Progreso plegado y versión de la app (22 de diciembre)
 
 - Los datos de una asignatura se leen todos a la vez mientras dura el saltito del mapa (antes, uno detrás de otro y al acabar).
@@ -819,7 +825,8 @@ licencia MIT; ver `LICENCIAS.md`, que también se muestra en Familia). Si falta 
 - [ ] (Opcional; la familia ha decidido no grabar por ahora) Grabar las frases con voz propia (docs/GRABAR-AUDIO.md).
 - [ ] Opción de mayúsculas, minúsculas o letra ligada en las letras.
 - [ ] Más elementos para el avatar (temática de princesas, cocina y belleza).
-- [ ] Misiones en casa con foto y resumen semanal en Familia.
+- [ ] Misiones en casa con foto.
+- [x] Resumen semanal en Familia con ideas para practicar fuera de la pantalla.
 - [ ] Juegos sobre su nombre (el nombre se guardaría solo en la tablet).
 - [ ] Gráfica de evolución en el tiempo en la pantalla Familia.
 - [ ] Probar a fondo en la Galaxy Tab S6 Lite (voces disponibles, tamaño, instalación, S Pen).

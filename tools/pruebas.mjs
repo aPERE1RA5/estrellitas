@@ -39,7 +39,7 @@ import { huecosDeTema } from '../ui/imagenes-tema.js';
 import { bordes, engordar, rellenar as inundar, contar as contarMarcas } from '../core/relleno.js';
 import { claveTema } from '../core/imagenes.js';
 import { planAsignatura, planRepaso, planDeJuego } from '../core/planificador.js';
-import { segundosRestantes, hoy } from '../core/tiempo.js';
+import { segundosRestantes, hoy, pantallaLibre, limitada } from '../core/tiempo.js';
 import { leerJSON, cargarContenido } from './comun.mjs';
 import { cargarJuegos } from '../games/indice.js';
 
@@ -134,6 +134,19 @@ await prueba('tiempo: el límite diario y los minutos extra', () => {
   assert.equal(segundosRestantes({ segundos: 900 }, 15), 0);
   assert.equal(segundosRestantes({ segundos: 900, extraMinutos: 10 }, 15), 600);
   assert.equal(hoy(new Date(2026, 0, 5, 23, 59)), '2026-01-05');
+});
+
+await prueba('Jugamos en familia y el taller gastan tiempo o no según lo que elija la familia', () => {
+  const en = (...c) => ({ contains: (x) => c.includes(x) });
+  const libre = { limiteFamilia: false, limiteTaller: false }, con = { limiteFamilia: true, limiteTaller: true };
+  for (const c of ['en-familia', 'reino', 'cuento', 'cuento-inicio', 'cuento-juego', 'taller', 'pintar', 'colorear-libre', 'construir-libre', 'colorear-personaje']) {
+    assert.equal(pantallaLibre(en('pantalla', c), {}, libre), true, c);
+    assert.equal(pantallaLibre(en('pantalla', c), {}, con), false, c);
+  }
+  assert.equal(pantallaLibre(en('pantalla', 'sesion'), { adulto: true }, libre), false, 'aprender cuenta siempre');
+  assert.equal(pantallaLibre(en('cuento'), { adulto: true }, con), true, 'abierto por un adulto desde Familia');
+  assert.equal(pantallaLibre(en('pintar'), { adulto: true }, con), false);
+  assert.equal(limitada('taller', {}), true);
 });
 
 await prueba('la ñ no choca con la n en los nombres de audio', () => {

@@ -263,8 +263,8 @@ descargadas ni derechos de nadie y pesan unos pocos KB. Para un tema nuevo, aña
 Cada juego tiene su zona **📖 Reglas del juego** en la pantalla de «¿quién juega?» (campo `reglas` del módulo, con botón 🔊 para escucharlas).
 
 Al final del camino del mapa (🎲) y en Familia → «Jugar en familia». Son **juego libre**, como el taller: sin estrellas
-ni progreso, **sin límite de tiempo** (no cuentan en el tiempo diario porque se juegan con un adulto; desde Familia se
-pueden abrir aunque se haya acabado el tiempo de hoy) y **nadie pierde nada**: al final todos aplauden y quien gana lleva
+ni progreso, **sin límite de tiempo** salvo que la familia lo ponga (Familia → Tiempo: «Jugamos en familia» y «Taller», cada uno con o sin
+el límite del día; sin límite no gastan minutos y siguen abiertos desde «a dormir»; `ZONAS_TIEMPO` en `core/tiempo.js`) y **nadie pierde nada**: al final todos aplauden y quien gana lleva
 corona 👑 (en los juegos de equipo, todos).
 
 Antes de cada juego se eligen **los jugadores** (de 1-2 a 4, según el juego): cada uno con su **ficha** (su personaje,
@@ -794,7 +794,7 @@ Archivos: `core/cuentos.js`, `ui/cuentos/`, `styles/cuentos.css`, `cuentos/<id>/
 
 Aventura **cooperativa**, dentro de «Jugamos en familia» (pestaña 🏰 Aventuras; allí están también los cuentos): 6 paradas y el castillo para devolver las 5 joyas mágicas (repetir la melodía de las flores, cada cosa con su
 sombra, el picnic del unicornio, el espejo diferente, la llave rota en trozos y las cosquillas al dragón). **Se guarda al ganar cada parada**; al terminar se gana una corona y
-empieza otra aventura limpia, con retos nuevos y un poco más difíciles (4 niveles). Nadie pierde: al segundo fallo, pista. Cuenta en el tiempo del día y no da estrellas.
+empieza otra aventura limpia, con retos nuevos y un poco más difíciles (4 niveles). Nadie pierde: al segundo fallo, pista. Tiene el límite de «Jugamos en familia» y no da estrellas.
 Diseño en `docs/disenos/reino-estrellas-perdidas.md`; código en `core/reino.js`, `ui/reino/` y `styles/reino.css` (se cargan al abrirla). Imágenes de la familia: `reino-*` y
 `fondo-reino-*` (Mis imágenes → «El Reino…»; ORDEN P de Gemini); sin ellas, dibujos de la app.
 

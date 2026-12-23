@@ -3826,6 +3826,29 @@ await paso('límite diario: al acabarse el tiempo «se van a dormir» y un adult
   });
   comprobar(enPijama, 'con otro look puesto, a dormir va en pijama');
   comprobar(!(await p.$('.baldosa')), 'con el tiempo agotado no debería poder jugar');
+  // Sin límite (así viene) Jugamos en familia sigue abierta, también los cuentos; el taller, limitado, no.
+  const puertas = () => p.$$eval('.puertas-dormir button', (l) => l.map((b) => b.getAttribute('aria-label')).join());
+  comprobar((await puertas()) === 'Jugamos en familia', `puertas al dormir: ${await puertas()}`);
+  if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, 'dormir-puertas.png') });
+  await p.click('.puertas-dormir [aria-label="Jugamos en familia"]');
+  await tocarJuegoMesa('cuentos');
+  await p.waitForSelector('.cuento-inicio');
+  await p.click('[aria-label="Volver"]');
+  await p.click('.mesa-menu [aria-label="Inicio"]');
+  await p.waitForSelector('.dormir');
+  // Al revés: la familia con límite y el taller sin él.
+  await entrarFamilia('tiempo');
+  await p.selectOption('label:has-text("Jugamos en familia") select', 'si');
+  await p.selectOption('label:has-text("Taller") select', 'no');
+  if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, 'familia-tiempo.png') });
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.dormir');
+  comprobar((await puertas()) === 'Taller', `puertas al dormir: ${await puertas()}`);
+  await p.click('.puertas-dormir [aria-label="Taller"]');
+  await p.waitForSelector('.pantalla.taller');
+  await p.click('[aria-label="Inicio"], [aria-label="Volver"]');
+  await p.waitForSelector('.dormir');
+  await p.evaluate(async () => (await import('./core/ajustes.js')).guardarAjustes({ limiteFamilia: false, limiteTaller: true }));
   await entrarFamilia('tiempo');
   // Quitar el límite (más rápido que sumar minutos a un día entero) y volver.
   await p.selectOption('label:has-text("Límite al día") select', '0');

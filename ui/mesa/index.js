@@ -48,8 +48,9 @@ export function cargarEstilosMesa() {
   return Promise.all([cargarEstilos('mesa'), cargarEstilos('juegos')]);
 }
 
-export function pantallaMesa(raiz, { comun, avatar, volver, abrir = {} }) {
-  const menu = () => pantallaMesa(raiz, { comun, avatar, volver, abrir });
+/** agotado(): ¿se ha acabado el tiempo (si la familia lo limita)? La partida empezada se acaba siempre; otra, ya no. */
+export function pantallaMesa(raiz, { comun, avatar, volver, abrir = {}, agotado = () => false }) {
+  const menu = () => (agotado() ? volver() : pantallaMesa(raiz, { comun, avatar, volver, abrir, agotado }));
   const preparar = (juego) => elegirJugadores(raiz, {
     juego, avatar, comun, volver: menu,
     empezar: (eleccion) => partida(juego, eleccion),
@@ -62,7 +63,7 @@ export function pantallaMesa(raiz, { comun, avatar, volver, abrir = {} }) {
       volver: () => { callar(); preparar(juego); },
       terminar: ({ ganadores = [], equipo = false, frase } = {}) => finPartida(raiz, {
         jugadores: eleccion.jugadores, ganadores, equipo, comun, frase,
-        otraVez: () => partida(juego, eleccion),
+        otraVez: () => (agotado() ? volver() : partida(juego, eleccion)),
         menu,
         inicio: () => { callar(); volver(); },
       }),

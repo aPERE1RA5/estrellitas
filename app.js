@@ -30,7 +30,7 @@ import { cargarEstilos } from './ui/estilos.js';
 import { iniciarIlustraciones, prepararDibujos, pausarDibujos } from './ui/ilustraciones.js';
 import { aplicarFondo } from './ui/fondos.js';
 import { aplicarTema, visitaDelMapa, poseDeTemporada } from './ui/temas.js';
-import { cargarTiempo, iniciarContador, agotado } from './core/tiempo.js';
+import { cargarTiempo, iniciarContador, agotado, limitada, pantallaLibre } from './core/tiempo.js';
 
 const raiz = document.getElementById('app');
 let asignaturas = [];
@@ -48,8 +48,11 @@ async function arrancar() {
   await cargarTiempo();
   await iniciarModoPrueba(); // solo hace algo si un adulto lo activó en Familia
   // El tiempo de juego cuenta en todas las pantallas de la niña, no en las de adultos.
-  // Los juegos en familia tampoco cuentan: se juegan con un adulto.
-  iniciarContador(() => !raiz.querySelector('.familia, .reto, .bienvenida, .dormir, .en-familia'));
+  // Jugamos en familia y el taller cuentan o no según el ajuste de la familia (Familia → Tiempo).
+  iniciarContador(() => {
+    const pantalla = raiz.querySelector('.pantalla');
+    return !raiz.querySelector('.familia, .reto, .bienvenida, .dormir') && !(pantalla && pantallaLibre(pantalla.classList, { adulto: mesaConAdulto }));
+  });
   [asignaturas, cursos, comun] = await Promise.all([
     cargarTodas(), cargarCursos(), cargarComun(), cargarImagenes().catch((e) => console.warn('Imágenes', e)),
   ]);
@@ -238,34 +241,40 @@ const cargar = {
 };
 const retoAdulto = (...args) => cargar.familia().then((m) => m.retoAdulto(...args));
 
+// ¿Se ha acabado el tiempo en esta zona? Nunca si la familia la dejó sin límite, ni en Jugamos en familia abierta por un adulto desde Familia.
+let mesaConAdulto = false;
+const sinTiempoEn = (zona) => limitada(zona) && !(zona === 'familia' && mesaConAdulto) && agotado();
+
 async function irTaller() {
-  if (agotado()) return irInicio();
+  if (sinTiempoEn('taller')) return irInicio();
   callar();
   sonar('toque');
   const [taller] = await Promise.all([cargar.taller(), asegurarFondos(['taller'])]);
   aplicarFondo('taller');
-  taller.pantallaTaller(raiz, { comun, volver: irInicio, alGuardar: () => irAlbum('cuadros'), agotado });
+  taller.pantallaTaller(raiz, { comun, volver: irInicio, alGuardar: () => irAlbum('cuadros'), agotado: () => sinTiempoEn('taller') });
 }
 
-// Jugamos en familia: no comprueba el tiempo (se juega con un adulto y no cuenta en el límite diario).
 async function abrirAvatar(preseleccion) {
   const [{ pantallaAvatar }] = await Promise.all([cargar.avatar(), asegurarFondos(['avatar'])]);
   aplicarFondo('avatar');
   pantallaAvatar(raiz, { comun, volver: irInicio, ...(preseleccion ? { preseleccion } : {}) });
 }
+// Jugamos en familia: por defecto sin límite (se juega con un adulto); la familia puede hacer que cuente en el tiempo del día.
 async function irMesa(volver = irInicio) {
+  mesaConAdulto = volver === irFamilia;
+  if (sinTiempoEn('familia')) return irInicio();
   callar();
   sonar('toque');
   const [{ pantallaMesa, cargarEstilosMesa }, avatar] = await Promise.all([cargar.mesa(), avatarGuardado(), asegurarFondos(['mesa'])]);
   await cargarEstilosMesa(); // los estilos de los juegos de mesa (24 KB) solo se descargan al abrir «Jugamos en familia»
   aplicarFondo('mesa');
-  pantallaMesa(raiz, { comun, avatar, volver, abrir: { reino: () => irReino(volver), cuentos: () => irCuento(volver) } });
+  pantallaMesa(raiz, { comun, avatar, volver, agotado: () => sinTiempoEn('familia'), abrir: { reino: () => irReino(volver), cuentos: () => irCuento(volver) } });
 }
 
-// El Reino de las Estrellas Perdidas (se abre desde «Jugamos en familia»): cuenta en el tiempo del día, porque puede jugar sola; se guarda en
-// cada parada, así que parar no pierde nada. Abierto desde Familia lo ha decidido un adulto: entonces no mira el tiempo.
+// El Reino de las Estrellas Perdidas (se abre desde «Jugamos en familia», con su mismo límite): se guarda en cada prueba, así que
+// parar no pierde nada.
 async function irReino(volverDeMesa = irInicio) {
-  const sinTiempo = volverDeMesa === irInicio ? agotado : () => false;
+  const sinTiempo = () => sinTiempoEn('familia');
   if (sinTiempo()) return irInicio();
   callar();
   aplicarFondo('base');
@@ -274,9 +283,9 @@ async function irReino(volverDeMesa = irInicio) {
   await pantallaReino(raiz, { avatar, volver: () => (sinTiempo() ? irInicio() : irMesa(volverDeMesa)), agotado: sinTiempo });
 }
 
-// Los cuentos animados: como el Reino, cuentan en el tiempo del día salvo si los abre un adulto desde Familia. Uno empezado se acaba siempre.
+// Los cuentos animados, con el límite de «Jugamos en familia». Uno empezado se acaba siempre.
 async function irCuento(volverDeMesa = irInicio) {
-  const sinTiempo = volverDeMesa === irInicio ? agotado : () => false;
+  const sinTiempo = () => sinTiempoEn('familia');
   if (sinTiempo()) return irInicio();
   callar();
   aplicarFondo('base');
@@ -291,6 +300,11 @@ async function irDormir() {
   (await cargar.dormir()).pantallaDormir(raiz, {
     comun,
     avatar: await avatarGuardado(),
+    // Lo que la familia dejó sin límite sigue abierto.
+    puertas: [
+      limitada('familia') ? null : { icono: '🎲', etiqueta: 'Jugamos en familia', abrir: () => irMesa() },
+      limitada('taller') ? null : { icono: '🎨', etiqueta: 'Taller', abrir: irTaller },
+    ].filter(Boolean),
     abrirFamilia: () => retoAdulto(raiz, { superado: irFamilia, volver: irInicio }),
   });
 }

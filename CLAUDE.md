@@ -329,8 +329,8 @@ Descartado: canciones y rimas.
 
 ## Jugamos en familia (juegos de mesa, pedido por la familia)
 - **Cada juego lleva sus `reglas`** (lista de frases cortas en su módulo) y se muestran en «📖 Reglas del juego» al elegir jugadores, con botón 🔊 para escucharlas. Un juego nuevo debe traerlas (la prueba en navegador lo comprueba).
-- Zona del mapa (🎲, junto al taller) y botón en Familia. **Sin límite de tiempo** (la pantalla `.en-familia` no cuenta en el
-  tiempo diario; desde Familia se abre aunque se haya acabado), sin estrellas ni progreso, nadie pierde: al final todos aplauden.
+- Zona del mapa (🎲, junto al taller) y botón en Familia. **Con o sin límite de tiempo** según la familia (Familia → Tiempo; `limiteFamilia`, por defecto sin límite, y `limiteTaller`, por defecto con él;
+  `ZONAS_TIEMPO` en `core/tiempo.js`: una pantalla nueva del taller, del Reino o de los cuentos añade ahí su clase; sin límite, también se abre desde «a dormir»), sin estrellas ni progreso, nadie pierde: al final todos aplauden.
 - Cada juego es un módulo de `ui/mesa/` con `{ id, nombre, icono, min, max, maquina, opciones, jugar(raiz, ctx) }`; `ctx.terminar({ ganadores, equipo })`.
   La lógica (y cómo juega la tablet, `facil` o `lista`) va en `core/mesa.js` con pruebas. Jugadores: persona o tablet, con ficha
   (avatar, foto de la familia con nombre, personaje, ficha de la app). Un juego nuevo: añádelo a `JUEGOS_MESA` y a la prueba en navegador.
@@ -523,7 +523,7 @@ La familia pidió que la app tenga **animaciones dinámicas** al usarla, ganar e
   - En la prueba en navegador, `azarFijo(v)` decide el azar de estos juegos. El icono de un juego: primero `mesa-<id>` de la familia, luego su `iconoSvg` y luego su emoji.
   - Imágenes pedidas a Gemini: orden N de `fotos-privadas/PROMPTS-GEMINI-DIBUJOS.md` (25; recibidas y entregadas en `juegos-nuevos-25.zip`). Orden O (6): cuadro, superhéroe y otros iconos sueltos. **Todo lo nuevo que se dibuje lleva su orden para Gemini con el mismo estilo** (lo pide la familia).
 
-- **El Reino de las Estrellas Perdidas** (22 dic., PR #38 ya fusionado): se abre desde «Jugamos en familia», pestaña Aventuras (`AVENTURAS_MESA`, `irReino` en `app.js`; la familia no lo quiere en el mapa, y los cuentos irán también ahí); cuenta en el tiempo del día salvo si se abre desde Familia, `core/reino.js` (lógica, retos por nivel y todas sus `FRASES`), `ui/reino/` y `styles/reino.css`, bajo demanda.
+- **El Reino de las Estrellas Perdidas** (22 dic., PR #38 ya fusionado): se abre desde «Jugamos en familia», pestaña Aventuras (`AVENTURAS_MESA`, `irReino` en `app.js`; la familia no lo quiere en el mapa, y los cuentos irán también ahí); tiene el límite de «Jugamos en familia», `core/reino.js` (lógica, retos por nivel y todas sus `FRASES`), `ui/reino/` y `styles/reino.css`, bajo demanda.
   Diseño y reglas en `docs/disenos/reino-estrellas-perdidas.md`. `estado/reino` = `{ hechas, prueba, aventuras }` (no cambies el orden ni los ids de `PARADAS`). **Cada parada son 4 pruebas** (`PRUEBAS`), de dos tipos que se alternan, y se guarda en cada una (`ganarPrueba`); `retoDe(id, nivel, k)`, dificultad 1-7 = nivel + k. Pedido por la familia: exigente y largo. Un reto nuevo: su función en `RETOS` y en `JUGAR`, su caso en `resolverReino` (prueba en navegador) y en la prueba de lógica.
   Cada dibujo sale de `cosa(id)` / `princesa(n)`: imagen `reino-<id>` de la familia o SVG. Imágenes: `ORDEN-P-REINO.md` (`IDS_REINO`, `IDS_FONDOS_REINO`).
 - **Imágenes que faltan (22 dic.)**: la orden S llegó entera (`finales-15.zip`). La **orden T** también llegó entera: `pantallas-y-aventuras-17.zip` (`peg-aventura-1…12` y `fondo-mesa|taller|album|avatar|dormir`) y `carta-dorso.webp` suelto. La **orden U** (`mesa-op-tortuga` y `mesa-op-conejo`) también llegó: `velocidad-2.zip`. La **orden V** (personajes y escena 3 de Caperucita) también. La **orden W** (Caperucita, 29 imágenes) también llegó entera. Próxima letra: X.

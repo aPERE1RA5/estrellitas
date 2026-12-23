@@ -169,12 +169,18 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
   pintarHoy();
   const selectorMinutos = el('select', {
     onchange: async (e) => { await guardarAjustes({ minutosDiarios: Number(e.target.value) }); pintarHoy(); },
-  }, ...[10, 15, 20, 30, 45, 0].map((n) =>
+  }, ...[10, 15, 20, 30, 45, 60, 0].map((n) =>
     el('option', { value: n, selected: (ajustes().minutosDiarios ?? 15) === n }, n ? `${n} minutos` : 'Sin límite')));
+  const selectorLimite = (clave, texto) => el('label.ajuste', {}, `${texto} `, el('select', {
+    onchange: (e) => guardarAjustes({ [clave]: e.target.value === 'si' }),
+  }, el('option', { value: 'no', selected: ajustes()[clave] === false }, 'Sin límite'), el('option', { value: 'si', selected: ajustes()[clave] !== false }, 'Con el límite del día')));
   const tiempo = el('section.tarjeta',
     el('h2', {}, '⏰ Tiempo de juego'),
     el('p.ayuda', {}, 'Al llegar al límite, termina la sesión que esté haciendo y las estrellitas «se van a dormir» hasta mañana.'),
     el('label.ajuste', {}, 'Límite al día ', selectorMinutos),
+    selectorLimite('limiteFamilia', '🎲 Jugamos en familia (juegos, el Reino y los cuentos)'),
+    selectorLimite('limiteTaller', '🎨 Taller'),
+    el('p.ayuda', {}, 'Lo que esté sin límite no gasta minutos, y se puede seguir abriendo desde la pantalla de «a dormir» cuando se acabe el tiempo de lo demás. También si está sola.'),
     textoHoy,
     boton('Dar 10 minutos más hoy', async () => { await darMasTiempo(10); pintarHoy(); }, { clase: 'normal' }));
 

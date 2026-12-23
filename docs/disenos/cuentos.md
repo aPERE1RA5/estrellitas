@@ -2,7 +2,10 @@
 
 Pedido por la familia: cuentos famosos para escuchar o leer, con imágenes que se mueven y cosas que tocar. Primero **Caperucita Roja**, luego **Los tres cerditos** (comparten el lobo).
 
-- **Teatro de recortables**: fondo pintado y personajes recortados que la app mueve (`translate`/`rotate`/`scale`, nunca dentro de un SVG) y cambia de gesto. Sin vídeo.
+- **Láminas animadas** (la familia rechazó el 23 dic. el montaje de recortes sencillos: quiere escenas muy ilustradas, con detalle, luz y profundidad, como un álbum ilustrado). De cada escena, tres imágenes del mismo encuadre: **A** completa, **B** sin personajes y **C** el momento fuerte.
+  Los personajes se recortan de A y C y se ponen sobre B: conservan la luz y el sitio del dibujo y se pueden mover (caja HTML con `translate`/`rotate`/`scale`, nunca dentro de un SVG). Antes hay que cuadrar B y C con A (Gemini mueve un poco el encuadre). Más la «cámara» (acercarse y desplazarse), niebla, luz y hojas delante. Sin vídeo.
+- **En horizontal**, la lámina llena la pantalla y el texto va en una franja abajo; **en vertical**, la lámina entera arriba y el texto grande debajo, como un libro.
+- **Prueba antes de pedir todo**: hoja de personajes y la escena 3. Las láminas de internet que mandó la familia son solo de ejemplo: tienen autor, no se copian ni se suben.
 - **Isla «Cuentos»** en el mapa. **Escuchar** (las palabras se iluminan) o **Leer** (sin voz; tocar una palabra la dice). Pausa, repetir página, seguir otro día.
 - **Cada escena tiene algo que tocar** que hace avanzar la historia; si no lo toca, brilla y se la ayuda. No se puede fallar. Más sorpresas escondidas.
 - **Miedo**: la familia acepta imágenes impactantes. Tensión de verdad, sin sangre ni heridas y con final feliz.

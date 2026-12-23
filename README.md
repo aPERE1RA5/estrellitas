@@ -286,8 +286,8 @@ La app recuerda la última elección.
 | 🧩 Puzle en equipo | 1-4 | 4, 9 o 16 piezas de vuestras fotos, sus personajes, sus cuadros o dibujos |
 | ⛵ Hundir la flota | 2 | Buscar por casillas y recordar dónde se ha mirado; duelo o juntos contra la tablet |
 | El topo | 2 | Atención y reflejos, con la pantalla partida (la mitad de enfrente, girada). Duelo con reloj (45 o 60 s) o «juntos» sin reloj; ventaja opcional para la pequeña; la nube dormida para su jardín un segundo |
-| 🍓 Atrapa la fruta | 2 | Contar hasta 10 o 20 en una rejilla de diez, con la pantalla partida. El arcoíris vale 2; la bota y el calcetín solo sacuden la cesta |
-| Parchís | 2-4 | Contar casillas y elegir ficha: el tablero de siempre (68 casillas, 12 estrellas seguras, pasillo de 7 y casa por color), con 1, 2 o 4 fichas. Se sale con cualquier número, el seis tira otra vez y se llega sin número exacto. La ficha comida rebota solo hasta la última estrella por la que pasó |
+| 🍓 Atrapa la fruta | 2 | Contar hasta 20 o 30 en una rejilla, con la pantalla partida; las frutas van cada vez más rápido. El arcoíris vale 2; la bota y el calcetín paran 3 segundos a quien los toca, sin quitar frutas |
+| Parchís | 2-4 | Contar casillas y elegir ficha: el tablero de siempre (68 casillas, 12 estrellas seguras, pasillo de 7 y casa por color), con 1, 2 o 4 fichas. Se sale con cualquier número, el seis tira otra vez y para entrar en la meta hace falta el número exacto (si se pasa, rebota). La ficha comida rebota solo hasta la última estrella por la que pasó |
 | 🔍 Las diferencias | 1-4 | Observar: 3, 4 o 5 cambios entre dos láminas (jardín, mar, juguetes, espacio), en equipo, tres láminas por partida; pista con 💡 |
 
 **Tableros dibujados** (`ui/mesa/tableros.js`, SVG; medidas en `core/tableros.js`, con pruebas): escaleras, oca y parchís. Se dibujan una vez (la oca, distinta en vertical) y las fichas
@@ -851,6 +851,7 @@ Diseño en `docs/disenos/reino-estrellas-perdidas.md`; código en `core/reino.js
       (rutinas), emociones y cuentos con decisiones, componer escenas con pegatinas y misiones en casa con foto.
 - [ ] Fotos vuestras para los dibujos (Familia → Mis imágenes → Fotos para los dibujos de la app, o pasándomelas para el repositorio).
 - [x] Juegos en familia (22 dic., pedido por la familia): el topo, atrapa la fruta, mini parchís y las diferencias.
+- [x] Notas del modo prueba (versión 34d8480e, 23 dic.): la voz ya no se queda muda ni bloquea la oca (un solo reproductor y un tope de espera), meta con número exacto en escaleras y parchís, ayuda ❓ de casillas y Atrapa la fruta más rápida.
 - [x] Tableros de la oca (espiral), escaleras (damero y toboganes con curvas) y parchís (68 casillas) como los de toda la vida (22 dic.). Faltan sus imágenes (orden R).
 - [ ] Juegos en familia: escaleras y oca con temas (cocina, princesas).
 - [ ] Más láminas para colorear y páginas del álbum (princesas, cocina, maquillaje).

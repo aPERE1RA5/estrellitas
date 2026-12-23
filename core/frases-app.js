@@ -24,7 +24,7 @@ export function frasesApp(asignaturas, comun, { juegosMesa = [], gruposMesa = []
   anadir('El Reino de las Estrellas Perdidas', ...frasesReino());
   anadir('Jugamos en familia', ...gruposMesa, 'La tablet juega fácil.', 'La tablet juega muy bien.',
     ...['la tablet', ...fichas.map((x) => x.nombre)].map((nombre) => contraer(rellenar(comun.mesaTurno, { nombre }))),
-    ...juegosMesa.flatMap((j) => [...(j.opciones || []).flatMap((o) => o.valores.map((v) => v.ayuda || v.etiqueta)), ...(j.reglas || [])]),
+    ...juegosMesa.flatMap((j) => [...(j.opciones || []).flatMap((o) => o.valores.map((v) => v.ayuda || v.etiqueta)), ...(j.reglas || []), ...(j.casillas || []).map((c) => c.texto)]),
     ...PREGUNTAS_ADIVINA.flatMap((q) => [q.pregunta, q.si, q.no]));
   return f;
 }

@@ -1,9 +1,10 @@
 // Atrapa la fruta: del centro caen frutas hacia cada jugador, que las toca para llenar su cesta (una rejilla de diez: se ve cuántas
-// lleva y cuántas faltan). El arcoíris vale por dos; la bota y el calcetín solo sacuden la cesta. La que se escapa no pasa nada.
+// lleva y cuántas faltan). El arcoíris vale por dos; con la bota y el calcetín hay que esperar unos segundos sin tocar nada (no se pierde
+// ninguna fruta). La que se escapa no pasa nada. Las frutas van más rápido según se llena la cesta.
 import { el, esperar, animar } from '../dom.js';
 import { sonar } from '../../core/sonidos.js';
 import { confeti, hayEfectos } from '../efectos.js';
-import { siguienteFruta, jugadorConVentaja, tiempoDe, TIEMPO_FRUTA, VALOR_FRUTA, COLUMNAS_FRUTA, reflejoTablet } from '../../core/reflejos.js';
+import { siguienteFruta, jugadorConVentaja, tiempoDe, ritmoFruta, despisteTablet, PAUSA_FRUTA, VALOR_FRUTA, COLUMNAS_FRUTA, reflejoTablet } from '../../core/reflejos.js';
 import { pantallaDividida, preparados, alTocar, volar, sacudir } from './dividida.js';
 import { asegurarMiniaturas, urlIcono } from '../../core/imagenes.js';
 
@@ -16,7 +17,8 @@ export default {
   reglas: [
     'Poned la tablet tumbada entre los dos: las frutas caen del centro hacia cada uno.',
     'Toca las frutas de tu mitad para meterlas en tu cesta. El arcoíris vale por dos.',
-    'La bota y el calcetín sucio, ¡puaj!, solo sacuden la cesta: no se pierde ninguna fruta.',
+    'Cuidado con la bota y el calcetín sucio, ¡puaj!: si los tocas, te quedas unos segundos sin poder atrapar nada.',
+    'Las frutas caen cada vez más rápido.',
     'En duelo gana quien llena antes su cesta. Juntos, llenáis la barra del centro entre los dos.',
     'Con ventaja, las frutas de la más pequeña caen más despacio y las del otro jugador, más rápido.',
   ],
@@ -28,7 +30,7 @@ export default {
   opciones: [
     { id: 'modo', icono: '🎲', valores: [{ valor: 'duelo', icono: '⚔️', etiqueta: 'Duelo' }, { valor: 'juntos', icono: '🤝', etiqueta: 'Juntos' }] },
     { id: 'ventaja', icono: '🐣', titulo: 'Ventaja', valores: [{ valor: 'no', icono: '👪', etiqueta: 'Los dos igual' }, { valor: 'si', icono: '🐣', etiqueta: 'Más fácil para la pequeña' }] },
-    { id: 'meta', icono: '🧺', titulo: 'Cesta', valores: [{ valor: 10, icono: '10', etiqueta: '10 frutas' }, { valor: 20, icono: '20', etiqueta: '20 frutas' }] },
+    { id: 'meta', icono: '🧺', titulo: 'Cesta', valores: [{ valor: 20, icono: '20', etiqueta: '20 frutas' }, { valor: 30, icono: '30', etiqueta: '30 frutas' }] },
   ],
 
   async jugar(raiz, { jugadores, nivel, opciones, comun, volver, terminar, azar = Math.random }) {
@@ -38,6 +40,7 @@ export default {
     const { zona, lados, vivo, barra } = pantallaDividida(raiz, { clase: 'juego-fruta', jugadores, volver });
     const ventaja = opciones.ventaja === 'si' ? jugadorConVentaja(jugadores) : -1;
     const lleva = [0, 0];
+    const enPausa = [false, false];
     let jugando = false;
     const cestas = lados.map((lado) => {
       const huecos = Array.from({ length: meta }, () => el('span.hueco-cesta'));
@@ -48,13 +51,13 @@ export default {
     if (juntos) barra(0);
 
     function atrapar(i, pieza, cosa) {
-      if (!jugando || !pieza.isConnected || pieza.dataset.tocada) return;
+      if (!jugando || !pieza.isConnected || pieza.dataset.tocada || enPausa[i]) return;
       pieza.dataset.tocada = 'si';
       const valor = VALOR_FRUTA[cosa.tipo];
       if (!valor) {
         sonar('puaj');
         sacudir(cestas[i].nodo);
-        pieza.remove();
+        pausar(i, pieza);
         return;
       }
       sonar(cosa.tipo === 'arcoiris' ? 'estrella' : 'pop');
@@ -72,15 +75,32 @@ export default {
       if (juntos ? lleva[0] + lleva[1] >= meta * 2 : lleva[i] >= meta) acabar(i);
     }
 
+    /** Ha tocado una bota o un calcetín: su mitad se para unos segundos y la barra enseña cuánto falta. */
+    async function pausar(i, pieza) {
+      const ms = tiempoDe(PAUSA_FRUTA, i, ventaja);
+      const queda = el('div.queda-pausa');
+      const aviso = el('div.pausa-fruta', el('div.cosa-pausa', ...[...pieza.childNodes].map((n) => n.cloneNode(true))), el('div.barra-pausa', queda));
+      pieza.remove();
+      enPausa[i] = true;
+      lados[i].campo.append(aviso);
+      lados[i].nodo.classList.add('en-pausa');
+      queda.animate([{ scale: '1 1' }, { scale: '0 1' }], { duration: ms, fill: 'forwards' });
+      await esperar(ms);
+      enPausa[i] = false;
+      aviso.remove();
+      lados[i].nodo.classList.remove('en-pausa');
+      if (jugando && vivo()) sonar('campana');
+    }
+
     async function caer(i) {
       const { campo } = lados[i];
       // Cada columna es una caja de verdad: en la tablet la posición horizontal de cada fruta (`left` en %) no se aplicaba y caían todas por el borde.
       const calles = Array.from({ length: COLUMNAS_FRUTA }, () => el('div.calle-fruta'));
       campo.append(...calles);
-      const dura = tiempoDe(TIEMPO_FRUTA, i, ventaja);
       let columna = -1;
       while (jugando && vivo()) {
         const cosa = siguienteFruta(columna, azar);
+        const { cae: dura, cada } = ritmoFruta(i, ventaja, juntos ? (lleva[0] + lleva[1]) / (meta * 2) : lleva[i] / meta, azar);
         columna = cosa.columna;
         const pieza = el('button.fruta', { type: 'button', 'aria-label': cosa.tipo });
         const propia = !VALOR_FRUTA[cosa.tipo] && urlIcono(`fruta-${cosa.tipo}`);
@@ -96,10 +116,10 @@ export default {
         else pieza.style.marginTop = `${Math.round(azar() * recorrido)}px`;
         setTimeout(() => pieza.remove(), dura);
         if (jugadores[i].maquina) {
-          const ms = reflejoTablet(nivel, VALOR_FRUTA[cosa.tipo], azar);
+          const ms = reflejoTablet(nivel, VALOR_FRUTA[cosa.tipo] || (despisteTablet(nivel, azar) ? 1 : 0), azar);
           if (ms != null) setTimeout(() => atrapar(i, pieza, cosa), ms);
         }
-        await esperar(850 + azar() * 450);
+        await esperar(cada);
       }
     }
 

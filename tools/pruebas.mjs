@@ -701,8 +701,10 @@ await prueba('juegos en familia: escaleras y toboganes y la oca', () => {
   assert.ok(regalo.otra && regalo.final === 12, 'el regalo deja tirar otra vez');
   assert.equal(mesa.moverEscaleras(6, 4).final, 8, 'la lluvia retrocede dos');
   assert.equal(mesa.moverEscaleras(1, 6).pierde, 1, 'el sueño hace descansar un turno');
-  const fin = mesa.moverEscaleras(44, 6);
-  assert.ok(fin.gana && fin.final === casillas && fin.camino.at(-1) === casillas, 'no hace falta el número exacto');
+  const fin = mesa.moverEscaleras(44, 4);
+  assert.ok(fin.gana && fin.final === casillas && fin.camino.at(-1) === casillas, 'con el número exacto se llega al castillo');
+  const pasado = mesa.moverEscaleras(44, 5);
+  assert.ok(pasado.rebota && !pasado.gana && pasado.final === 47, 'si te pasas, rebotas');
   // La oca
   const o = mesa.OCA;
   assert.equal(o.casillas, 63);
@@ -723,7 +725,22 @@ await prueba('juegos en familia: escaleras y toboganes y la oca', () => {
   const malo = mesa.moverTablero(62, 6, o);
   assert.ok(malo.rebota && malo.efecto?.tipo === 'dragon' && malo.final === 40, 'si al rebotar caes en el dragón, te lleva atrás');
   assert.ok(mesa.moverTablero(61, 6, o).gana, 'rebotar a la última oca (59) lleva al jardín: gana');
-  assert.ok(mesa.moverEscaleras(44, 6).gana && !mesa.moverEscaleras(44, 6).rebota, 'en escaleras no hace falta el número exacto');
+  // Con la meta exacta, las partidas siguen acabando en un tiempo razonable (dos jugadores).
+  let semilla = 11;
+  const azar = () => ((semilla = (semilla * 16807) % 2147483647) / 2147483647);
+  for (const t of [mesa.ESCALERAS, o]) {
+    const tiradas = Array.from({ length: 1000 }, () => {
+      const pos = [0, 0];
+      for (let n = 1, j = 0; ; n++) {
+        const m = mesa.moverTablero(pos[j], 1 + Math.floor(azar() * 6), t);
+        pos[j] = m.final;
+        if (m.gana) return n;
+        if (!m.otra) j = 1 - j;
+      }
+    }).sort((a, b) => a - b);
+    assert.ok(tiradas[500] < 60 && tiradas[950] < 140, `tiradas de una partida: ${tiradas[500]} de media, ${tiradas[950]} las largas`);
+    if (process.env.MEDIR) console.log('tiradas', tiradas[500], tiradas[950]);
+  }
 });
 
 await prueba('juegos en familia: tres en raya y cuatro en línea (la tablet lista gana y tapa; la fácil a veces no)', () => {
@@ -872,7 +889,9 @@ await prueba('parchís: tablero de 68 iguales para todos, rebote hasta la últim
   assert.deepEqual([P.casillaParchis(2, 4), P.casillaParchis(0, 38), m.comidas, m.fichas[1]], [8, 8, [{ j: 1, k: 0, a: 35 }], [35, 0]]);
   assert.equal(P.moverParchis([[6, 0], [42, 0]], lados, 0, 0, 2).comidas.length, 0, 'en una estrella no se come');
   m = P.moverParchis([[70, 72], [0, 0]], lados, 0, 0, 6);
-  assert.deepEqual([m.camino, m.llega, m.gana, m.otra], [[71, 72], true, true, false]);
+  assert.deepEqual([m.camino, m.rebota, m.llega, m.gana, m.otra], [[71, 72, 71, 70, 69, 68], true, false, false, true], 'si se pasa de la meta, rebota por el pasillo');
+  m = P.moverParchis([[70, 72], [0, 0]], lados, 0, 0, 2);
+  assert.deepEqual([m.camino, m.rebota, m.llega, m.gana, m.otra], [[71, 72], false, true, true, false], 'con el número exacto, llega y gana');
   let semilla = 7;
   const azar = () => ((semilla = (semilla * 16807) % 2147483647) / 2147483647);
   const turnos = [];
@@ -924,6 +943,11 @@ await prueba('el topo y la fruta: agujeros libres, columnas distintas, ventaja p
   }
   assert.deepEqual([...tipos].sort(), ['arcoiris', 'bota', 'calcetin', 'fiesta', 'fruta', 'nube', 'topo']);
   assert.equal(R.siguienteTopo(4, [0, 1, 2, 3]).agujero, -1);
+  // Las frutas van más rápido según se llena la cesta, y la ventaja las frena para la pequeña.
+  const medio = () => 0.5;
+  assert.ok(R.ritmoFruta(0, -1, 1, medio).cae < R.ritmoFruta(0, -1, 0, medio).cae && R.ritmoFruta(0, -1, 0, medio).cae <= 2500);
+  assert.equal(R.ritmoFruta(0, 0, 0, medio).cada, R.ritmoFruta(1, 0, 0, medio).cada, 'con ventaja, al otro no le caen más frutas');
+  assert.ok(R.ritmoFruta(0, 0, 0, medio).cae > R.ritmoFruta(1, 0, 0, medio).cae && R.PAUSA_FRUTA.ayuda < R.PAUSA_FRUTA.igual);
   const [ella, papa, tablet] = [{ ficha: { tipo: 'avatar' } }, { ficha: { tipo: 'imagen' } }, { maquina: true, ficha: { tipo: 'avatar' } }];
   assert.equal(R.jugadorConVentaja([papa, ella]), 1);
   assert.equal(R.jugadorConVentaja([tablet, papa]), 1);

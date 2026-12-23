@@ -872,14 +872,20 @@ await paso('el topo: mitades enfrentadas, la nube solo duerme un segundo, se toc
   await volverAlMenuMesa();
 });
 
-await paso('atrapa la fruta: el calcetín no quita nada, el arcoíris vale 2 y gana quien llena la cesta', async () => {
-  await azarFijo(0.1); // calcetines
-  await abrirMesa('fruta', [YO, PERSONA], { opciones: { modo: 'duelo', meta: 10 } });
+await paso('atrapa la fruta: el calcetín para unos segundos sin quitar nada, el arcoíris vale 2 y gana quien llena la cesta', async () => {
+  await azarFijo(0.15); // calcetines
+  await abrirMesa('fruta', [YO, PERSONA], { opciones: { modo: 'duelo', meta: 20 } });
   const llenos = () => p.$$eval('.mitad', (l) => l.map((m) => m.querySelectorAll('.hueco-cesta.lleno').length));
   await p.click('.mitad[data-jugador="0"] .fruta[data-tipo="calcetin"]');
-  comprobar((await llenos()).join() === '0,0' && !!(await p.$('.cesta-fruta.ladea-mitad')), 'el calcetín solo sacude la cesta');
-  await azarFijo(0.2);
-  await p.click('.mitad[data-jugador="0"] .fruta[data-tipo="arcoiris"]');
+  comprobar((await llenos()).join() === '0,0' && !!(await p.$('.mitad.en-pausa[data-jugador="0"] .pausa-fruta')) && !(await p.$('.mitad.en-pausa[data-jugador="1"]')), 'el calcetín para solo a quien lo toca y no le quita nada');
+  if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, 'fruta-pausa.png') });
+  await azarFijo(0.25);
+  // En pausa no puede atrapar nada, aunque toque una fruta; al acabar, sí.
+  await p.waitForSelector('.mitad.en-pausa[data-jugador="0"] .fruta[data-tipo="arcoiris"]');
+  await p.evaluate(() => document.querySelector('.mitad[data-jugador="0"] .fruta[data-tipo="arcoiris"]').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })));
+  comprobar((await llenos()).join() === '0,0', 'en pausa no se atrapa nada');
+  await p.waitForSelector('.mitad[data-jugador="0"]:not(.en-pausa)');
+  await p.click('.mitad[data-jugador="0"] .fruta[data-tipo="arcoiris"] >> nth=-1'); // la última: ninguna otra la tapa
   comprobar((await llenos()).includes(2), 'el arcoíris llena dos huecos');
   await azarFijo(null);
   if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, 'fruta.png') });
@@ -894,7 +900,7 @@ await paso('atrapa la fruta: el calcetín no quita nada, el arcoíris vale 2 y g
   }
   comprobar(vistas.size >= 2, `las frutas caen por varias calles (${[...vistas]})`);
   for (let k = 0; k < 120 && !(await p.$('.mesa-fin')); k++) {
-    await p.click('.mitad[data-jugador="0"] .fruta:is([data-tipo="fruta"], [data-tipo="arcoiris"])', { timeout: 1500 }).catch(() => {});
+    await p.click('.mitad[data-jugador="0"] .fruta:is([data-tipo="fruta"], [data-tipo="arcoiris"]) >> nth=-1', { timeout: 1500 }).catch(() => {});
   }
   await p.waitForSelector('.mesa-fin');
   comprobar((await p.$$('.podio-jugador.ganador')).length === 1, 'gana quien llena antes su cesta');
@@ -911,7 +917,9 @@ await paso('parchís: el tablero de siempre; se sale con cualquier número, la f
   await azarFijo(0.7); // cincos: juegan los dos por turnos
   for (let k = 0; k < 3000 && !(await p.$('.mesa-fin')); k++) {
     if (await p.$('.dado.esperando')) {
-      if (tiradas >= 3) await azarFijo(0.95); // seises, pero solo en su turno: si le salieran a la tablet, tiraría sin parar hasta ganar
+      // Seises, pero solo en su turno (si le salieran a la tablet, tiraría sin parar hasta ganar); al final, el número exacto para entrar.
+      const falta = 72 - Number(await p.getAttribute('.ficha-parchis[data-jugador="0"]', 'data-progreso'));
+      if (tiradas >= 3) await azarFijo((Math.min(6, falta) - 0.5) / 6);
       await p.click('.dado.esperando', { timeout: 1000 }).catch(() => {});
       continue;
     }
@@ -1141,6 +1149,15 @@ await paso('la oca: tablero de 63 casillas con ocas, puentes, posada…, y la ta
   comprobar((await p.$$('.casilla-escaleras.tipo-oca')).length === 13, 'deberían verse 13 ocas');
   for (const t of ['puente', 'dados', 'posada', 'pozo', 'carcel', 'laberinto', 'dragon']) comprobar(!!(await p.$(`.casilla-escaleras.tipo-${t}`)), `falta la casilla ${t}`);
   await p.click('.casilla-escaleras.tipo-oca >> nth=0');
+  // ❓: qué hace cada casilla con consecuencias (las ocho y la meta), en letra y en voz; mientras está abierta, la partida espera.
+  await p.click('[aria-label="Qué hace cada casilla"]');
+  comprobar((await p.$$('.casilla-ayuda')).length === 9, 'la ayuda explica las ocho casillas especiales y la meta');
+  const ayudaMal = await p.$$eval('.casilla-ayuda', (l) => l.filter((b) => { const c = b.getBoundingClientRect(); return c.height < 64 || c.left < 0 || c.right > innerWidth || !b.querySelector('.icono-casilla').innerHTML; }).length);
+  comprobar(ayudaMal === 0, `${ayudaMal} casillas de la ayuda no caben o no tienen dibujo`);
+  await p.click('.casilla-ayuda >> nth=3');
+  if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, 'oca-ayuda.png') });
+  await p.click('[aria-label="Cerrar"]');
+  comprobar(!(await p.$('.ayuda-casillas')), 'la ayuda se cierra');
   // Si la persona cae en una oca, un puente o un dado, tira otra vez: se toca el dado hasta que le llega el turno a la tablet.
   await tocarHasta('.dado', () => p.evaluate(() => document.querySelector('.marcador-jugador[data-jugador="1"]').classList.contains('turno')), 80);
   await p.waitForFunction(() => document.querySelector('.marcador-jugador[data-jugador="0"]').classList.contains('turno') || document.querySelector('.mesa-fin'), null, { timeout: 30000 });
@@ -2677,6 +2694,7 @@ await paso('voz: una frase que suena no se corta sola porque llegue otra; solo s
     const A = comun.bienvenida, B = comun.saludoTienda;
     // 1) dos frases seguidas, sin tocar: la segunda espera, la primera acaba entera.
     audio.callar();
+    pausas = 0; // lo que sonara antes no cuenta
     const t0 = performance.now();
     const pa = audio.decir(A);
     const pb = audio.decir(B);
@@ -2701,6 +2719,31 @@ await paso('voz: una frase que suena no se corta sola porque llegue otra; solo s
   });
   comprobar(r.sinTocar.pausas === 0, `una frase no debe cortarse sola cuando llega otra (cortes: ${r.sinTocar.pausas})`);
   comprobar(r.tocando.pausas >= 1, 'si ella toca la pantalla, la frase nueva sí corta la anterior');
+});
+
+await paso('voz: un solo reproductor para todas las frases y, si una grabación se queda parada, el juego sigue', async () => {
+  const r = await p.evaluate(async () => {
+    const audio = await import('./core/audio.js');
+    const frase = (await (await fetch('content/comun.json')).json()).mesaTuTurno;
+    const jugar = Audio.prototype.play;
+    const usados = new Set();
+    Audio.prototype.play = function () { usados.add(this); return jugar.call(this); };
+    audio.callar();
+    for (let k = 0; k < 6; k++) { const d = audio.decir(frase); await new Promise((x) => setTimeout(x, 120)); audio.callar(); await d; }
+    const reproductores = usados.size;
+    // La tablet se queda sin sonido: la grabación ni avanza, ni acaba, ni da error.
+    Audio.prototype.play = function () { Object.defineProperty(this, 'paused', { value: false, configurable: true }); return new Promise(() => {}); };
+    const t0 = performance.now();
+    const sigue = await Promise.race([audio.decir(frase).then(() => true), new Promise((x) => setTimeout(() => x(false), 8000))]);
+    const ms = performance.now() - t0;
+    Audio.prototype.play = jugar;
+    audio.callar();
+    const despues = await Promise.race([audio.decir(frase).then(() => true), new Promise((x) => setTimeout(() => x(false), 8000))]);
+    return { reproductores, sigue, ms, despues };
+  });
+  comprobar(r.reproductores === 1, `todas las frases usan el mismo reproductor (${r.reproductores})`);
+  comprobar(r.sigue, 'una grabación parada no bloquea a quien la espera');
+  comprobar(r.despues, 'la frase siguiente vuelve a sonar');
 });
 
 await paso('animaciones: destello al tocar, confeti al acertar, se limpian solas y se pueden apagar', async () => {

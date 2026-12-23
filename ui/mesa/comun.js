@@ -223,6 +223,32 @@ export function pantallaJuego(raiz, { clase, marcador, volver, extra }) {
   return { pantalla, zona, vivo: () => pantalla.isConnected };
 }
 
+/**
+ * Ayuda ❓ de un tablero: qué hace cada casilla con consecuencias. Tocar una la dice en voz alta (quien no lee, la oye).
+ * `lista`: [{ icono, texto, imagen? (dibujo de la familia) }]. Devuelve { boton, cerrada() }: la partida espera a que se cierre.
+ */
+export function crearAyudaCasillas(lista, comun) {
+  let espera = Promise.resolve();
+  let soltar = null;
+  const cerrar = (capa) => { callar(); capa.remove(); soltar?.(); soltar = null; };
+  const abrir = () => {
+    if (soltar) return;
+    sonar('toque');
+    espera = new Promise((r) => { soltar = r; });
+    const capa = el('div.capa-fichas.ayuda-casillas',
+      el('div.panel-fichas',
+        el('div.cabecera-fichas', boton('✖️', () => cerrar(capa), { clase: 'redondo', etiqueta: 'Cerrar' })),
+        el('div.lista-casillas', ...lista.map((c) => boton([
+          c.imagen && urlIcono(c.imagen) ? el('span.icono-casilla.icono-imagen', el('img', { src: urlIcono(c.imagen), alt: '', draggable: 'false' })) : el('span.icono-casilla', c.icono),
+          el('span.texto-casilla', c.texto),
+        ], (ev) => { sonar('toque'); animar(ev.currentTarget, 'salta'); decir(c.texto); }, { clase: 'casilla-ayuda', etiqueta: c.texto })))));
+    b.closest('.pantalla').append(capa);
+    decir(comun.mesaCasillas);
+  };
+  const b = boton('❓', abrir, { clase: 'redondo ver-casillas', etiqueta: 'Qué hace cada casilla' });
+  return { boton: b, cerrada: () => espera };
+}
+
 /** Anuncia el turno (voz y marcador). Devuelve la promesa de la voz. */
 export function anunciarTurno(marcador, jugadores, i, comun) {
   marcador.turno(i);

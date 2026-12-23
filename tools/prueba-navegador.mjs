@@ -3632,6 +3632,12 @@ await paso('Caperucita animada: se escucha, se para, se sale y se sigue por dond
   const entrar = async () => { await p.goto(`${URL_APP}?sw`); await p.click('.empezar'); await p.click('[aria-label="Jugamos en familia"]'); await tocarJuegoMesa('cuentos'); await p.waitForSelector('.cuento-inicio'); };
   const texto = () => p.$eval('.texto-cuento', (t) => t.textContent);
   const motor = (f, ...a) => p.evaluate(([n, x]) => document.querySelector('.pantalla.cuento').motor[n](...x), [f, a]);
+  // La prueba completa llega aquí con el tiempo del día casi gastado (al acabar el cuento, la app se iría a dormir): día nuevo.
+  await p.evaluate(async () => {
+    const t = await import('./core/tiempo.js');
+    await (await import('./core/db.js')).escribir('estado', { fecha: t.hoy(), segundos: 0, extraMinutos: 0 }, 'tiempo');
+    await t.cargarTiempo();
+  });
   await escribirEstado('cuentos', {});
   await entrar();
   await captura('portada');

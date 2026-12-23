@@ -790,6 +790,8 @@ Se puede **escuchar** 👂 o **leer** 📖 (▶ pasa la frase; cada palabra se t
 La primera vez necesita internet (7 MB); después funciona sin conexión. En Familia → Sonido y voz se pueden subir **vuestras grabaciones**, una por frase y con su número en el nombre del archivo: se quedan en la tablet.
 El segundo, **Los tres cerditos**: otras 10 escenas (dar las bolsas, poner la paja, clavar la madera, contar 8 ladrillos, inflar al lobo, cerrar las ventanas, huir por el camino, echar la sopa y encender los farolillos), con el mismo lobo, los mismos juegos del final y sus propias grabaciones de la familia.
 
+Desde la portada se puede **ir a cualquier página** (🖼️), escuchando o leyendo; el cuento cuenta como acabado cuando se han visto todas. Cada cuento regala hasta **tres pegatinas** (al acabarlo una, dos y tres veces), en la página «Mis cuentos» del álbum.
+
 Archivos: `core/cuentos.js`, `ui/cuentos/`, `styles/cuentos.css`, `cuentos/<id>/` y, para prepararlos, `tools/cuentos/`.
 
 ## El Reino de las Estrellas Perdidas

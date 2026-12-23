@@ -79,7 +79,9 @@ const version = (process.env.GITHUB_SHA || '').slice(0, 8) || new Date().toISOSt
 // Lo imprescindible se guarda al instalar; las ilustraciones (3 MB) se guardan después, en segundo plano, para que la primera carga sea rápida.
 // Tampoco se instalan los iconos grandes de la app (los pide el navegador) ni las láminas del taller (solo se usan allí).
 const esDiferido = (f) => f.startsWith('imagenes/emoji/') || f.startsWith('imagenes/laminas/') || /^icons\/icono(-maskable)?-512\.png$/.test(f);
-const enCache = [...archivos.filter((f) => f !== 'sw.js' && !esDiferido(f) && !deContenido.includes(f)), 'content/todo.json', 'version.json'];
+// Los cuentos (7 MB cada uno) ni se instalan ni se adelantan: se guardan al abrirlos, en su propia caché (sw.js).
+const esCuento = (f) => f.startsWith('cuentos/');
+const enCache = [...archivos.filter((f) => f !== 'sw.js' && !esCuento(f) && !esDiferido(f) && !deContenido.includes(f)), 'content/todo.json', 'version.json'];
 const diferidos = archivos.filter(esDiferido);
 const rutaSW = path.join(destino, 'sw.js');
 let sw = await readFile(rutaSW, 'utf8');

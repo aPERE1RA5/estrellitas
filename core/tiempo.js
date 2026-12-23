@@ -53,6 +53,23 @@ export function restante() {
 
 export const agotado = () => restante() <= 0;
 
+/**
+ * Zonas que la familia puede dejar sin límite (Familia → Tiempo): con el ajuste en false no gastan el tiempo del día y se puede
+ * entrar aunque se haya acabado. `clases` = las de sus pantallas.
+ */
+export const ZONAS_TIEMPO = {
+  familia: { ajuste: 'limiteFamilia', clases: ['en-familia', 'reino', 'cuento', 'cuento-inicio', 'cuento-juego'] },
+  taller: { ajuste: 'limiteTaller', clases: ['taller', 'pintar', 'colorear-libre', 'construir-libre', 'colorear-personaje'] },
+};
+
+export const limitada = (zona, aj = ajustes()) => aj[ZONAS_TIEMPO[zona].ajuste] !== false;
+
+/** ¿Está en una pantalla que no gasta tiempo? `clases` = classList de la pantalla; `adulto` = la zona familia la abrió un adulto desde Familia. */
+export function pantallaLibre(clases, { adulto = false } = {}, aj = ajustes()) {
+  const zona = Object.keys(ZONAS_TIEMPO).find((z) => ZONAS_TIEMPO[z].clases.some((c) => clases.contains(c)));
+  return !!zona && (!limitada(zona, aj) || (zona === 'familia' && adulto));
+}
+
 export function segundosHoy() {
   alDia();
   return registro.segundos;

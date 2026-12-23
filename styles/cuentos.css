@@ -1,0 +1,73 @@
+/* Cuentos animados (ui/cuentos/). */
+.cuento-inicio { background: #17301f var(--portada, none) 50% 30% / cover; color: #4a3526; }
+.cuento-inicio .barra { justify-content: flex-start; gap: 14px; }
+.portada-cuento { flex: 1; min-height: 0; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.modos-cuento, .juegos-cuento { display: flex; gap: 20px; }
+.modo-cuento { width: clamp(96px, 23vmin, 190px); aspect-ratio: 1; border-radius: 50%; border: 7px solid #fff8e8; background: #ffd45e; font-size: clamp(50px, 12vmin, 104px); display: grid; place-items: center; line-height: 1; box-shadow: 0 8px 24px #0007; }
+.modo-cuento.leer { background: #9fd8ef; }
+.modo-cuento:active, .juego-cuento:active { scale: 0.95; }
+.juego-cuento { display: flex; align-items: center; height: clamp(80px, 17vmin, 140px); padding: 10px 16px; border-radius: 26px; background: #fff8e8; box-shadow: 0 8px 24px #0007; }
+.juego-cuento img { height: 74%; border-radius: 10px; border: 3px solid #fff; box-shadow: 0 2px 6px #0004; pointer-events: none; }
+.juego-cuento img + img { margin-left: -9%; }
+.juego-cuento.caras img { border-radius: 50%; background: #ffe6c8; }
+.sin-cuento .portada-cuento { place-content: center; }
+
+.cuento { position: relative; padding: 0; background: #07090c; overflow: hidden; }
+.lienzo-cuento { position: absolute; inset: 0; display: flex; flex-direction: column; }
+.lamina-cuento { position: relative; flex: 1; min-height: 0; overflow: hidden; touch-action: none; }
+.lamina-cuento canvas { width: 100%; height: 100%; display: block; }
+.texto-cuento { position: absolute; left: 50%; bottom: 14px; translate: -50% 0; box-sizing: border-box; width: max-content; max-width: 94%; padding: 10px 26px; border-radius: 22px; border: 3px solid #fff8e8; background: #fff8e8f2; color: #4a3526; font-size: clamp(18px, 2.4vw, 34px); font-weight: 700; line-height: 1.3; text-align: center; box-shadow: 0 4px 14px #0006; transition: opacity 0.3s; pointer-events: none; }
+.texto-cuento.arriba { bottom: auto; top: 14px; max-width: 70%; }
+.texto-cuento.no, .sigue-cuento.no { opacity: 0; pointer-events: none; }
+.texto-cuento span { border-radius: 8px; padding: 0 3px; }
+.texto-cuento span.ya { background: #ffd45e; }
+.texto-cuento[data-q=Lobo] { border-color: #6b6b78; }
+.texto-cuento[data-q=Caperucita] { border-color: #d8353b; }
+.texto-cuento[data-q="Mamá"] { border-color: #4a79b5; }
+.texto-cuento[data-q=Abuela] { border-color: #a988cf; }
+.texto-cuento[data-q=Cazador] { border-color: #4c8a4f; }
+/* Leer: letra más grande, palabras que se tocan y ▶ para la frase siguiente. */
+.texto-cuento.se-toca { font-size: clamp(24px, 3.3vw, 46px); max-width: calc(100% - 290px); line-height: 1.5; }
+.texto-cuento.se-toca:not(.no) { pointer-events: auto; }
+.texto-cuento.se-toca span { padding: 6px 4px; cursor: pointer; }
+.sigue-cuento { position: absolute; right: 18px; bottom: 18px; width: 104px; height: 104px; border-radius: 50%; border: 6px solid #fff8e8; background: #ffd45e; color: #4a3526; font-size: 48px; padding: 0 0 0 9px; box-shadow: 0 6px 18px #0007; transition: opacity 0.3s; }
+.mano-cuento { position: absolute; width: 84px; height: 84px; margin: -42px; border-radius: 50%; border: 6px solid #ffe27a; background: #ffe27a44; opacity: 0; pointer-events: none; transition: opacity 0.4s; }
+.mano-cuento.si { opacity: 1; }
+.pausar-cuento { position: absolute; right: 14px; top: 14px; z-index: 2; }
+.pausa-cuento { position: absolute; inset: 0; z-index: 3; display: flex; align-items: center; justify-content: center; gap: 5vmin; background: #0d1a1cb8; }
+.pausa-cuento .redondo { width: 96px; height: 96px; font-size: 50px; }
+.pausa-cuento .seguir { width: clamp(130px, 28vmin, 210px); height: clamp(130px, 28vmin, 210px); font-size: clamp(70px, 15vmin, 116px); background: #ffd45e; }
+.carga-cuento { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; font-size: 110px; pointer-events: none; }
+.carga-cuento span { animation: espera-cuento 1.6s ease-in-out infinite; }
+@keyframes espera-cuento { 50% { scale: 1.12; opacity: 0.6; } }
+.pausa-cuento[hidden], .carga-cuento[hidden] { display: none; }
+
+.cuento-juego { background: linear-gradient(#dff1d8, #fdf3dc); }
+.puntos-cuento { display: flex; gap: 10px; margin: 0 auto; }
+.punto-cuento { width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 4px #b9cfae; }
+.punto-cuento.hecho { background: #ffc83d; box-shadow: none; }
+.tablero-cuento { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-evenly; gap: 16px; }
+.sitios-cuento, .mesa-cuento { display: flex; justify-content: center; gap: 1.6vw; width: 100%; }
+.sitio-cuento, .mini-cuento { width: min(calc((100% - 1.6vw * var(--cuantas)) / var(--cuantas)), 46vh); aspect-ratio: 3 / 2; border-radius: 18px; }
+.sitio-cuento { position: relative; display: grid; place-items: center; background: #ffffff8c; border: 4px dashed #9dbb90; color: #7d9a71; font-size: clamp(40px, 9vmin, 84px); }
+.sitio-cuento img { position: absolute; inset: -4px; width: calc(100% + 8px); height: calc(100% + 8px); object-fit: cover; border-radius: 18px; }
+.mini-cuento { padding: 0; overflow: hidden; background: #fff; border: 5px solid #fff; box-shadow: var(--sombra); }
+.mini-cuento img, .cara-cuento img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.mini-cuento.puesta { visibility: hidden; }
+.pista-cuento { box-shadow: 0 0 0 8px #ffc83d, 0 0 26px 10px #ffc83dbf; }
+.caras-cuento { display: flex; justify-content: center; gap: 4vmin; }
+.cara-cuento { width: min(clamp(120px, 34vmin, 290px), 28vw); aspect-ratio: 1; border-radius: 50%; padding: 0; overflow: hidden; background: #ffe6c8; border: 7px solid #fff; box-shadow: var(--sombra); }
+.salta-cuento { animation: salta-cuento 0.6s ease-out; }
+@keyframes salta-cuento { 40% { translate: 0 -22px; scale: 1.08; } }
+
+/* En vertical: la lámina arriba, el texto grande debajo, como un libro. */
+@media (orientation: portrait) {
+  .cuento { background: #fff8e8; }
+  .lienzo-cuento { justify-content: center; gap: 4vh; }
+  .lamina-cuento { flex: none; height: 82vw; }
+  .texto-cuento, .texto-cuento.arriba, .texto-cuento.se-toca { position: static; translate: none; margin: 0 auto; box-shadow: none; max-width: 94%; font-size: 5.4vw; min-height: 24vw; }
+  .sigue-cuento { position: static; margin: 0 auto; flex: none; }
+  .portada-cuento { flex-direction: column; align-items: center; justify-content: flex-end; flex-wrap: nowrap; }
+  .sitios-cuento, .mesa-cuento { flex-wrap: wrap; }
+  .sitio-cuento, .mini-cuento { width: 30%; }
+}

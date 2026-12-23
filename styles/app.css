@@ -518,6 +518,7 @@ html, body {
 .luna { font-size: clamp(80px, 18vmin, 160px); font-family: var(--emoji); filter: drop-shadow(0 0 30px rgba(255, 246, 194, 0.6)); }
 .dormido { width: clamp(160px, 36vmin, 320px); background: rgba(255, 255, 255, 0.12); border-radius: 50%; overflow: hidden; animation: respirar 4s ease-in-out infinite; }
 .zzz { font-size: 40px; font-weight: 800; letter-spacing: 0.3em; opacity: 0.8; animation: flotar 3s ease-in-out infinite; }
+.puertas-dormir { position: absolute; bottom: max(16px, env(safe-area-inset-bottom)); display: flex; gap: 20px; } /* las zonas sin límite */
 @keyframes parpadeo { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
 @keyframes respirar { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.03); } }
 @keyframes flotar { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }

@@ -554,7 +554,7 @@ async function volverAlMenuMesa() {
 await paso('jugamos en familia: lugar en el mapa, 15 juegos, elegir jugadores (persona o tablet) y fichas', async () => {
   await p.click('[aria-label="Jugamos en familia"]');
   await p.waitForSelector('.mesa-menu');
-  // Los 15 juegos, en 4 grupos: todos caben sin desplazar, en horizontal y en vertical.
+  // Los 15 juegos, el Reino y el cuento, en 5 grupos: todos caben sin desplazar, en horizontal y en vertical.
   const tamano = p.viewportSize();
   for (const [width, height] of [[1333, 776], [820, 1180], [1024, 640], [640, 1024]]) {
     await p.setViewportSize({ width, height });
@@ -566,7 +566,7 @@ await paso('jugamos en familia: lugar en el mapa, 15 juegos, elegir jugadores (p
       comprobar(!fuera, `${g}: ${fuera} botones no caben a ${width}×${height}`);
       if (process.env.CAPTURAS) { await p.waitForTimeout(600); await p.screenshot({ path: path.join(process.env.CAPTURAS, `mesa-menu-${vistos.length}-${width}.png`) }); }
     }
-    comprobar(new Set(vistos).size === 15, `deberían salir 15 juegos: ${vistos}`);
+    comprobar(new Set(vistos).size === 17 && vistos.includes('reino') && vistos.includes('cuentos'), `deberían salir 15 juegos, el Reino y el cuento: ${vistos}`);
   }
   await p.setViewportSize(tamano);
   await abrirMesa('tres', [YO, PERSONA]);
@@ -600,7 +600,8 @@ await paso('jugamos en familia: ▶️ se ve sin desplazar en los 15 juegos (133
   await p.evaluate(async () => (await import('./core/db.js')).escribir('estado', { jugadores: [], nivel: 'facil', opciones: {} }, 'mesa'));
   if (!(await p.$('.mesa-menu'))) await p.click('[aria-label="Jugamos en familia"]');
   await p.waitForSelector('.mesa-menu');
-  const ids = await p.$$eval('.grupo-mesa', (l) => l.flatMap((b) => b.dataset.juegos.split(' ')));
+  const ids = await p.$$eval('.grupo-mesa', (l) => l.flatMap((b) => b.dataset.juegos.split(' ')).filter((id) => !['reino', 'cuentos'].includes(id))); // el Reino tiene su propia pantalla
+  comprobar(ids.length === 15, `juegos con jugadores: ${ids}`);
   for (const id of ids) {
     await tocarJuegoMesa(id);
     await p.waitForSelector('.mesa-elegir');
@@ -1164,6 +1165,7 @@ await paso('escaleras y toboganes: tocar el dado mueve la ficha (y la tablet tir
 
 await paso('la oca: tablero de 63 casillas con ocas, puentes, posada…, y la tablet juega', async () => {
   await abrirMesa('oca', [YO, TABLET]);
+  await p.waitForSelector('.casilla-escaleras[data-casilla="63"]', { state: 'attached' }); // el tablero se pinta un instante después de abrirse
   comprobar((await p.$$('.casilla-escaleras')).length === 63, 'el tablero de la oca debería tener 63 casillas');
   comprobar((await p.$$('.casilla-escaleras.tipo-oca')).length === 13, 'deberían verse 13 ocas');
   for (const t of ['puente', 'dados', 'posada', 'pozo', 'carcel', 'laberinto', 'dragon']) comprobar(!!(await p.$(`.casilla-escaleras.tipo-${t}`)), `falta la casilla ${t}`);
@@ -1609,7 +1611,7 @@ await paso('mapa de aventura: lugares con nubes que se abren al tocarlas, camino
       return r.left < -2 || r.top < -2 || r.right > innerWidth + 2 || r.bottom > innerHeight + 2;
     }).length,
   }));
-  comprobar(info.lugares === asignaturas.length + 4, `lugares en el mapa: ${info.lugares}`);
+  comprobar(info.lugares === asignaturas.length + 3, `lugares en el mapa: ${info.lugares}`);
   comprobar(info.camino > 20 && info.sugeridas === 1 && info.fuera === 0, `mapa: ${JSON.stringify(info)}`);
   // Un lugar con nube (sin visitar) se abre igual al primer toque: nada está bloqueado.
   const nublado = await p.$('.lugar.nublado');
@@ -3522,11 +3524,16 @@ async function resolverReino(id, k, { mal = false } = {}) {
   }
 }
 
+/** El Reino vive en «Jugamos en familia», pestaña Aventuras. */
+async function abrirReino() {
+  await p.click('[aria-label="Jugamos en familia"]');
+  await tocarJuegoMesa('reino');
+}
 await paso('El Reino de las Estrellas Perdidas: cuatro pruebas por parada que se guardan una a una, pistas al segundo fallo, y el castillo termina la aventura', async () => {
   await escribirEstado('reino', { hechas: 0, aventuras: 0 });
   await p.goto(`${URL_APP}?sw`);
   await p.click('.empezar');
-  await p.click('[aria-label="El Reino de las Estrellas Perdidas"]');
+  await abrirReino();
   await p.click('.jugar-reino');
   const guardado = () => p.evaluate(async () => (await import('./core/reino.js')).leerReino());
   const captura = async (nombre) => { if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, `reino-${nombre}.png`) }); };
@@ -3573,7 +3580,7 @@ await paso('El Reino de las Estrellas Perdidas: cuatro pruebas por parada que se
   // Cerrar la app a medias: al volver sigue donde estaba.
   await p.goto(`${URL_APP}?sw`);
   await p.click('.empezar');
-  await p.click('[aria-label="El Reino de las Estrellas Perdidas"]');
+  await abrirReino();
   await p.waitForSelector('.reino-inicio[data-hechas="3"] [data-joyas="2"]');
   await p.click('.nueva-reino'); // un toque suelto no borra nada
   await p.waitForTimeout(300);
@@ -3601,16 +3608,150 @@ await paso('El Reino de las Estrellas Perdidas: cuatro pruebas por parada que se
   await escribirEstado('reino', { hechas: 2, aventuras: 1 });
   await p.goto(`${URL_APP}?sw`);
   await p.click('.empezar');
-  await p.click('[aria-label="El Reino de las Estrellas Perdidas"]');
+  await abrirReino();
   await p.click('.nueva-reino', { delay: 1700 });
   await p.waitForSelector('.reino-inicio[data-hechas="0"]');
   comprobar((await guardado()).aventuras === 1, 'las coronas no se pierden');
   await p.click('[aria-label="Volver"]');
+  await p.waitForSelector('.mesa-menu [data-juego-mesa="reino"]'); // se vuelve al menú de donde salió, en su pestaña
+  await captura('menu');
+  await p.click('[aria-label="Inicio"]');
   await p.waitForSelector('.mapa');
+  comprobar(!(await p.$('.mapa [aria-label*="Reino"]')), 'el Reino ya no está en el mapa');
   await p.click('[aria-label="Mi álbum"]');
   await p.click('.pestanas-album [data-pagina="aventuras"]');
   comprobar((await p.$$('.pegatina[data-pegatina]')).length === 1 && (await p.$$('.pegatina.vacia')).length === 11, 'una pegatina de aventura conseguida y once por conseguir');
   await captura('album-aventuras');
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.mapa');
+});
+
+await paso('Caperucita animada: se escucha, se para, se sale y se sigue por donde iba; se lee entera tocando ▶; al final, los dos juegos', async () => {
+  const captura = async (nombre) => { if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, `cuento-${nombre}.png`) }); };
+  const guardado = () => p.evaluate(async () => { const { leerCuento, CUENTOS } = await import('./core/cuentos.js'); return leerCuento(CUENTOS[0]); });
+  const entrar = async () => { await p.goto(`${URL_APP}?sw`); await p.click('.empezar'); await p.click('[aria-label="Jugamos en familia"]'); await tocarJuegoMesa('cuentos'); await p.waitForSelector('.cuento-inicio'); };
+  const texto = () => p.$eval('.texto-cuento', (t) => t.textContent);
+  const motor = (f, ...a) => p.evaluate(([n, x]) => document.querySelector('.pantalla.cuento').motor[n](...x), [f, a]);
+  // La prueba completa llega aquí con el tiempo del día casi gastado (al acabar el cuento, la app se iría a dormir): día nuevo.
+  await p.evaluate(async () => {
+    const t = await import('./core/tiempo.js');
+    await (await import('./core/db.js')).escribir('estado', { fecha: t.hoy(), segundos: 0, extraMinutos: 0 }, 'tiempo');
+    await t.cargarTiempo();
+  });
+  await escribirEstado('cuentos', {});
+  await entrar();
+  await captura('portada');
+  comprobar(!(await p.$('.juego-cuento')), 'los juegos del final salen al haberlo oído entero');
+  // Escuchar: la voz va marcando las palabras y la pausa lo para de verdad.
+  await p.click('[aria-label="Escuchar el cuento"]');
+  await p.waitForSelector('.pantalla.cuento[data-escena="0"]', { timeout: 30000 });
+  await p.waitForFunction(() => /Había una vez/.test(document.querySelector('.texto-cuento').textContent) && document.querySelector('.texto-cuento .ya'), null, { timeout: 20000 });
+  await captura('escuchar');
+  await p.click('[aria-label="Pausa"]');
+  const A = () => p.evaluate(() => document.querySelector('.pantalla.cuento').motor.e.A);
+  const antes = await A();
+  await p.waitForTimeout(500);
+  comprobar((await A()) === antes, 'en pausa no avanza');
+  await captura('pausa');
+  await p.click('[aria-label="Seguir"]');
+  await p.waitForFunction((x) => document.querySelector('.pantalla.cuento').motor.e.A > x, antes);
+  await p.click('[aria-label="Pausa"]');
+  await p.click('[aria-label="Salir del cuento"]');
+  await p.waitForSelector('.cuento-inicio');
+  // Se quedó en la escena 7: se sigue por ella, y se puede volver al principio.
+  await escribirEstado('cuentos', { caperucita: { escena: 6, veces: 0 } });
+  await entrar();
+  await p.waitForSelector('[aria-label="Seguir escuchando"]');
+  await p.click('[aria-label="Seguir leyendo"]');
+  await p.waitForSelector('.pantalla.cuento[data-escena="6"]', { timeout: 30000 });
+  await p.click('[aria-label="Pausa"]');
+  await p.click('[aria-label="Salir del cuento"]');
+  await p.click('[aria-label="Desde el principio"]');
+  await p.waitForSelector('.cuento-inicio[data-escena="0"]');
+  // Leer: sin voz; cada frase espera a ▶ y cada palabra se puede tocar para oírla.
+  await p.click('[aria-label="Leer el cuento"]');
+  await p.waitForSelector('.sigue-cuento:not(.no)', { timeout: 30000 });
+  await captura('leer');
+  const primera = await texto();
+  await p.waitForTimeout(1200);
+  comprobar((await texto()) === primera, 'al leer, la frase no pasa sola');
+  const pedida = p.waitForResponse((r) => r.url().endsWith('/audio/nina.mp3') || r.url().endsWith('/audio/ninya.mp3'));
+  await p.click('.texto-cuento span:text-is("niña")');
+  comprobar((await pedida).ok(), 'la palabra tocada se oye con la voz de la app');
+  // El cuento entero, deprisa y sin tocar nada más que ▶: si ella no toca, el cuento la ayuda y sigue.
+  await motor('prisa', 14);
+  const vistas = new Set();
+  const fin = Date.now() + 150000;
+  while (Date.now() < fin) {
+    const escena = await p.evaluate(() => { const c = document.querySelector('.pantalla.cuento'); if (!c) return null; c.querySelector('.sigue-cuento:not(.no)')?.click(); return c.dataset.escena ?? ''; });
+    if (escena === null) break;
+    if (escena) vistas.add(escena);
+    await p.waitForTimeout(60);
+  }
+  comprobar(vistas.size === 10, `se ven las 10 escenas: ${[...vistas]}`);
+  await p.waitForSelector('.cuento-inicio .juego-cuento');
+  comprobar(JSON.stringify(await guardado()) === JSON.stringify({ escena: 0, veces: 1 }), 'cuenta como leído una vez');
+  await captura('final');
+  // Ordenar: fallar no quita nada y al segundo fallo brilla la que toca.
+  await p.click('[aria-label="Ordenar el cuento"]');
+  for (const cuantas of [3, 4, 5]) {
+    await p.waitForFunction((n) => document.querySelectorAll('.mini-cuento:not(.puesta)').length === n && document.querySelectorAll('.sitio-cuento').length === n, cuantas, { timeout: 15000 });
+    const orden = (await p.$$eval('.mini-cuento', (l) => l.map((b) => Number(b.dataset.mini)))).sort((a, b) => a - b);
+    if (cuantas === 3) {
+      for (let k = 0; k < 2; k++) await p.click(`[data-mini="${orden[2]}"]`);
+      await p.waitForSelector(`.pista-cuento[data-mini="${orden[0]}"]`);
+    }
+    if (cuantas === 5) await captura('ordenar');
+    for (const n of orden) { await p.click(`[data-mini="${n}"]`); await p.waitForSelector(`.puesta[data-mini="${n}"]`, { state: 'attached' }); await p.waitForTimeout(500); }
+  }
+  await p.waitForSelector('.cuento-inicio', { timeout: 30000 });
+  // ¿Quién lo dijo?
+  await p.click('[aria-label="¿Quién lo dijo?"]');
+  const quienes = await p.evaluate(async () => (await import('./core/cuentos.js')).CUENTOS[0].frases.map(([q]) => q));
+  let ultima = null;
+  for (let k = 0; k < 5; k++) {
+    await p.waitForFunction((u) => { const c = document.querySelector('.caras-cuento'); return c?.dataset.frase && c.dataset.frase !== u && c.querySelector('.cara-cuento:not([disabled])'); }, ultima, { timeout: 20000 });
+    ultima = await p.getAttribute('.caras-cuento', 'data-frase');
+    comprobar(await p.$$eval('.cara-cuento', (l) => l.every((b) => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; })), 'las tres caras caben');
+    if (k === 0) { await captura('quien'); const mal = await p.$$eval('.cara-cuento', (l, q) => l.map((b) => b.dataset.quien).find((x) => x !== q), quienes[ultima - 1]); await p.click(`[data-quien="${mal}"]`); }
+    await p.click(`[data-quien="${quienes[ultima - 1]}"]`);
+  }
+  await p.waitForSelector('.cuento-inicio', { timeout: 30000 });
+  await p.click('[aria-label="Volver"]');
+  await p.waitForSelector('.mesa-menu [data-juego-mesa="cuentos"]');
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.mapa');
+});
+
+await paso('la voz de la familia en los cuentos: se sube por su número, suena en el cuento y se puede quitar', async () => {
+  const wav = Buffer.alloc(44 + 16000);
+  wav.write('RIFF', 0); wav.writeUInt32LE(36 + 16000, 4); wav.write('WAVEfmt ', 8); wav.writeUInt32LE(16, 16); wav.writeUInt16LE(1, 20); wav.writeUInt16LE(1, 22); wav.writeUInt32LE(8000, 24); wav.writeUInt32LE(16000, 28);
+  wav.writeUInt16LE(2, 32); wav.writeUInt16LE(16, 34); wav.write('data', 36); wav.writeUInt32LE(16000, 40);
+  for (let k = 2000; k < 6000; k++) wav.writeInt16LE(Math.round(3000 * Math.sin(k / 4)), 44 + k * 2);
+  await entrarFamilia('sonido');
+  const [selector] = await Promise.all([p.waitForEvent('filechooser'), p.click('text=Añadir grabaciones')]);
+  await selector.setFiles([{ name: 'frase 01.wav', mimeType: 'audio/wav', buffer: wav }, { name: 'sin numero.wav', mimeType: 'audio/wav', buffer: wav }]);
+  await p.waitForSelector('[data-voz-cuento="1"][data-propia="1"]', { state: 'attached' });
+  comprobar(/Guardada 1 .*sin numero/.test(await p.textContent('.tarjeta:has([data-subir-voces]) [role="status"]')), 'dice cuál no ha podido usar');
+  if (process.env.CAPTURAS) { await p.click('text=Las frases y sus números'); await p.locator('[data-voz-cuento="1"]').scrollIntoViewIfNeeded(); await p.screenshot({ path: path.join(process.env.CAPTURAS, 'cuento-voces.png') }); await p.click('text=Las frases y sus números'); }
+  // En el cuento, la frase 1 dura lo que su grabación sin los silencios (medio segundo), no los ocho de la app.
+  await escribirEstado('cuentos', {});
+  await p.goto(`${URL_APP}?sw`);
+  await p.click('.empezar');
+  await p.click('[aria-label="Jugamos en familia"]');
+  await tocarJuegoMesa('cuentos');
+  await p.click('[aria-label="Escuchar el cuento"]');
+  await p.waitForFunction(() => /su mamá la llamó/.test(document.querySelector('.texto-cuento')?.textContent || ''), null, { timeout: 25000 });
+  const s = await p.evaluate(() => document.querySelector('.pantalla.cuento').motor.e.A);
+  comprobar(s < 6, `la segunda frase llega enseguida: ${s.toFixed(1)} s`);
+  await p.click('[aria-label="Pausa"]');
+  await p.click('[aria-label="Salir del cuento"]');
+  await p.click('[aria-label="Volver"]');
+  await p.click('[aria-label="Inicio"]');
+  await entrarFamilia('sonido');
+  await p.click('text=Las frases y sus números');
+  await p.click('[aria-label="Quitar vuestra frase 1"]');
+  await p.waitForSelector('[data-voz-cuento="1"][data-propia="0"]');
   await p.click('[aria-label="Inicio"]');
   await p.waitForSelector('.mapa');
 });
@@ -3685,6 +3826,29 @@ await paso('límite diario: al acabarse el tiempo «se van a dormir» y un adult
   });
   comprobar(enPijama, 'con otro look puesto, a dormir va en pijama');
   comprobar(!(await p.$('.baldosa')), 'con el tiempo agotado no debería poder jugar');
+  // Sin límite (así viene) Jugamos en familia sigue abierta, también los cuentos; el taller, limitado, no.
+  const puertas = () => p.$$eval('.puertas-dormir button', (l) => l.map((b) => b.getAttribute('aria-label')).join());
+  comprobar((await puertas()) === 'Jugamos en familia', `puertas al dormir: ${await puertas()}`);
+  if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, 'dormir-puertas.png') });
+  await p.click('.puertas-dormir [aria-label="Jugamos en familia"]');
+  await tocarJuegoMesa('cuentos');
+  await p.waitForSelector('.cuento-inicio');
+  await p.click('[aria-label="Volver"]');
+  await p.click('.mesa-menu [aria-label="Inicio"]');
+  await p.waitForSelector('.dormir');
+  // Al revés: la familia con límite y el taller sin él.
+  await entrarFamilia('tiempo');
+  await p.selectOption('label:has-text("Jugamos en familia") select', 'si');
+  await p.selectOption('label:has-text("Taller") select', 'no');
+  if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, 'familia-tiempo.png') });
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.dormir');
+  comprobar((await puertas()) === 'Taller', `puertas al dormir: ${await puertas()}`);
+  await p.click('.puertas-dormir [aria-label="Taller"]');
+  await p.waitForSelector('.pantalla.taller');
+  await p.click('[aria-label="Inicio"], [aria-label="Volver"]');
+  await p.waitForSelector('.dormir');
+  await p.evaluate(async () => (await import('./core/ajustes.js')).guardarAjustes({ limiteFamilia: false, limiteTaller: true }));
   await entrarFamilia('tiempo');
   // Quitar el límite (más rápido que sumar minutos a un día entero) y volver.
   await p.selectOption('label:has-text("Límite al día") select', '0');

@@ -9,7 +9,7 @@ function barajarCon(lista, azar) {
 }
 
 /** Semitonos que se le suben o bajan a la voz de quien graba, según quién habla (la narradora no se toca). */
-export const TONOS = { Narradora: 0, Caperucita: 1.5, Mamá: 0.5, Abuela: -1, Cazador: -1.8, Lobo: -2.5 };
+export const TONOS = { Narradora: 0, Caperucita: 1.5, Mamá: 0.5, Abuela: -1, Cazador: -1.8, Lobo: -2.5, Pequeño: 3, Mediano: 2, Mayor: 1 };
 
 // [quién lo dice, qué dice, segundos de pausa después]
 const CAPERUCITA = [
@@ -75,10 +75,76 @@ const CAPERUCITA = [
   ['Narradora', '¡Y seis!', 0.2],
 ];
 
+const CERDITOS = [
+  ['Narradora', 'Había una vez tres cerditos que vivían con su mamá: el pequeño, el mediano y el mayor.', 0.6],
+  ['Narradora', 'Un día, llegó la hora de hacer cada uno su propia casa.', 0.6],
+  ['Mamá', 'Haced una casa muy fuerte. ¡Y cuidado con el lobo!', 0.7],
+  ['Narradora', 'Dale a cada uno su bolsa: la pequeña, la mediana y la grande.', 0.8],
+  ['Mayor', '¡Adiós, mamá! ¡Tendremos cuidado!', 0.9],
+  ['Narradora', 'El cerdito pequeño solo pensaba en jugar. Hizo su casa de paja, porque era lo más rápido.', 0.6],
+  ['Narradora', 'Ayúdale tú. Pon la paja en la casa.', 0.8],
+  ['Pequeño', '¡Ya está! ¡Qué fácil! ¡Me voy a jugar!', 0.9],
+  ['Narradora', 'El mediano hizo su casa de madera. Tardó un poco más, pero no mucho.', 0.6],
+  ['Narradora', 'Toca los clavos con el martillo. Toc, toc, toc.', 0.8],
+  ['Mediano', '¡Terminada! ¡Espérame, hermanito, que voy a jugar!', 0.9],
+  ['Narradora', 'El mayor hizo su casa de ladrillos. Trabajó un día, y otro día, y otro más.', 0.6],
+  ['Mediano', '¡Ven a jugar! ¡Tardas mucho!', 0.6],
+  ['Mayor', 'Primero voy a terminar mi casa. ¡Quiero que sea muy fuerte!', 0.6],
+  ['Narradora', 'Ponle tú los ladrillos que faltan. Vamos a contar hasta ocho.', 0.8],
+  ['Narradora', 'Pero, entre los árboles, alguien los estaba mirando...', 1.2],
+  ['Narradora', '¡Era el lobo! Y tenía muchísima hambre.', 0.7],
+  ['Lobo', 'Cerdito, cerdito, ¡déjame entrar!', 0.8],
+  ['Pequeño', '¡No, no y no! ¡No te voy a abrir!', 0.7],
+  ['Lobo', 'Pues soplaré, y soplaré, ¡y tu casa tiraré!', 0.8],
+  ['Narradora', 'El lobo cogió aire. Tócale la barriga, y verás.', 0.6],
+  ['Narradora', '¡Fuuuuu! ¡La casa de paja salió volando!', 0.9],
+  ['Narradora', 'Y el cerdito pequeño corrió, y corrió, a casa de su hermano.', 1],
+  ['Narradora', '¡Que viene el lobo! Deprisa, cierra las ventanas.', 0.7],
+  ['Lobo', 'Cerditos, cerditos, ¡dejadme entrar!', 0.7],
+  ['Mediano', '¡No, no y no! ¡No te vamos a abrir!', 0.6],
+  ['Lobo', 'Pues soplaré, y soplaré, ¡y vuestra casa tiraré!', 0.6],
+  ['Narradora', 'Sopló una vez, y la casa tembló. Sopló otra vez, y...', 0.2],
+  ['Narradora', '¡Cataplum! ¡La casa de madera se cayó!', 1],
+  ['Narradora', '¡Corred, cerditos, corred! Llévalos por el camino, hasta la casa de ladrillos.', 0.6],
+  ['Pequeño', '¡Abre, hermano, abre! ¡Que nos come el lobo!', 0.6],
+  ['Mayor', '¡Entrad, deprisa! Aquí no os pasará nada.', 0.6],
+  ['Narradora', 'Y la puerta se cerró. ¡Pum!', 0.9],
+  ['Lobo', 'Pues soplaré, y soplaré, ¡y esta casa también la tiraré!', 0.7],
+  ['Narradora', 'Ayúdale a coger aire. ¡A ver qué pasa!', 0.6],
+  ['Narradora', 'Sopló, y sopló, y volvió a soplar. Pero la casa no se movió ni un poquito.', 0.8],
+  ['Narradora', 'El lobo se puso rojo, como un tomate. ¡Ya no le quedaba aire!', 0.9],
+  ['Lobo', 'Pues entraré... por la chimenea.', 1],
+  ['Mediano', '¡Está en el tejado! ¿Qué hacemos?', 0.6],
+  ['Mayor', 'Tengo una idea. ¡Vamos a hacer sopa!', 0.7],
+  ['Narradora', 'Echa tú las verduras en la olla: la zanahoria, la patata y la calabaza.', 0.8],
+  ['Narradora', 'El lobo bajaba, muy despacito, por la chimenea. Y entonces...', 0.5],
+  ['Narradora', '¡Chof! ¡Se cayó de culo en la sopa!', 0.9],
+  ['Lobo', '¡Ay, ay, ay! ¡Cómo quema mi cola!', 0.8],
+  ['Narradora', 'Salió corriendo, muy lejos, muy lejos, y nunca más volvió.', 1.1],
+  ['Pequeño', '¡Gracias, hermano! ¡Tu casa es la más fuerte del mundo!', 0.6],
+  ['Mayor', 'Ahora es la casa de los tres.', 0.6],
+  ['Narradora', '¡Vamos a hacer una fiesta! Enciende tú los farolillos.', 0.6],
+  ['Narradora', 'Mamá vino a verlos, y todos bailaron hasta muy tarde.', 0.9],
+  ['Narradora', 'Y colorín, colorado, este cuento se ha acabado.', 0.6],
+  ['Narradora', '¡Uno!', 0.2],
+  ['Narradora', '¡Dos!', 0.2],
+  ['Narradora', '¡Tres!', 0.2],
+  ['Narradora', '¡Cuatro!', 0.2],
+  ['Narradora', '¡Cinco!', 0.2],
+  ['Narradora', '¡Seis!', 0.2],
+  ['Narradora', '¡Siete!', 0.2],
+  ['Narradora', '¡Y ocho!', 0.2],
+];
+
 export const CUENTOS = [
   { id: 'caperucita', nombre: 'Caperucita Roja', frases: CAPERUCITA, escenas: 10, minis: 8, modulo: () => import('../ui/cuentos/caperucita.js'),
     solas: [55, 56, 57, 58, 59, 60], // las que siguen solas aunque lea ella: se dicen mientras juega (contar las piedras)
+    iconos: ['mini-1', 'mini-6', 'mini-8', 'cara-lobo', 'cara-abuela', 'cara-caperucita'], // los de los dos juegos del final
     caras: { Caperucita: 'caperucita', Mamá: 'mama', Abuela: 'abuela', Lobo: 'lobo', Cazador: 'cazador' } },
+  { id: 'cerditos', nombre: 'Los tres cerditos', frases: CERDITOS, escenas: 10, minis: 8, modulo: () => import('../ui/cuentos/cerditos.js'),
+    solas: [51, 52, 53, 54, 55, 56, 57, 58], // contar los ladrillos
+    iconos: ['mini-1', 'mini-4', 'mini-8', 'cara-lobo', 'cara-pequeno', 'cara-mayor'],
+    caras: { Pequeño: 'pequeno', Mediano: 'mediano', Mayor: 'mayor', Mamá: 'mama', Lobo: 'lobo' } },
 ];
 export const cuentoPorId = (id) => CUENTOS.find((c) => c.id === id);
 

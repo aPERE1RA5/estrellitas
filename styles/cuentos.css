@@ -42,7 +42,9 @@ body[data-fondo="cuentos"] .pantalla.cuentos-libreria { background: none; } /* s
 .texto-cuento[data-q=Caperucita] { border-color: #d8353b; }
 .texto-cuento[data-q="Mamá"] { border-color: #4a79b5; }
 .texto-cuento[data-q=Abuela] { border-color: #a988cf; }
-.texto-cuento[data-q=Cazador] { border-color: #4c8a4f; }
+.texto-cuento[data-q=Cazador], .texto-cuento[data-q=Mediano] { border-color: #4c8a4f; }
+.texto-cuento[data-q="Pequeño"] { border-color: #e8b93a; }
+.texto-cuento[data-q=Mayor] { border-color: #b8482f; }
 /* Leer: letra más grande, palabras que se tocan y ▶ para la frase siguiente. */
 .texto-cuento.se-toca { font-size: clamp(24px, 3.3vw, 46px); max-width: calc(100% - 290px); line-height: 1.5; }
 .texto-cuento.se-toca:not(.no) { pointer-events: auto; }

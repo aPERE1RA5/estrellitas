@@ -3737,6 +3737,40 @@ await paso('Caperucita animada: se escucha, se para, se sale y se sigue por dond
   await p.waitForSelector('.mapa');
 });
 
+await paso('Los tres cerditos: sale en la librería, se cuenta entero ayudando si no toca, y se puede tocar', async () => {
+  await escribirEstado('cuentos', {});
+  await p.goto(`${URL_APP}?sw`);
+  await p.click('.empezar');
+  await p.click('[aria-label="Jugamos en familia"]');
+  await tocarJuegoMesa('cuentos');
+  await p.click('[data-cuento="cerditos"]');
+  await p.waitForSelector('.cuento-inicio');
+  await p.click('[aria-label="Leer el cuento"]');
+  await p.waitForSelector('.sigue-cuento:not(.no)', { timeout: 30000 });
+  const motor = (f, ...a) => p.evaluate(([n, x]) => document.querySelector('.pantalla.cuento').motor[n](...x), [f, a]);
+  await motor('prisa', 14);
+  const vistas = new Set(), fin = Date.now() + 150000;
+  while (Date.now() < fin) {
+    // En cada vuelta pasa la frase y toca donde señala la mano (si está): así se prueban los toques de verdad y las ayudas.
+    const [escena, mano] = await p.evaluate(() => { const c = document.querySelector('.pantalla.cuento'); if (!c) return [null]; c.querySelector('.sigue-cuento:not(.no)')?.click(); const m = c.querySelector('.mano-cuento.si')?.getBoundingClientRect(); return [c.dataset.escena ?? '', m ? [m.x + m.width / 2, m.y + m.height / 2] : null]; });
+    if (escena === null) break;
+    if (escena) vistas.add(escena);
+    if (mano && mano[0] > 0 && mano[1] > 0) await p.mouse.click(...mano);
+    await p.waitForTimeout(60);
+  }
+  comprobar(vistas.size === 10, `se ven las 10 escenas: ${[...vistas]}`);
+  await p.waitForSelector('.cuento-inicio .juego-cuento');
+  const dibujos = await p.$$eval('.juego-cuento img', (l) => l.map((i) => [i.getAttribute('src'), i.naturalWidth > 0]));
+  comprobar(dibujos.length === 6 && dibujos.every(([s, bien]) => s.includes('cerditos') && bien), `los juegos llevan sus dibujos: ${JSON.stringify(dibujos)}`);
+  if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, 'cerditos-final.png') });
+  await p.click('.cuento-inicio [aria-label="Volver"]');
+  await p.waitForSelector('.cuentos-libreria [data-cuento="cerditos"] .leido-libro');
+  if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, 'cerditos-libreria.png') });
+  await p.click('.cuentos-libreria [aria-label="Volver"]');
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.mapa');
+});
+
 await paso('la voz de la familia en los cuentos: se sube por su número, suena en el cuento y se puede quitar', async () => {
   const wav = Buffer.alloc(44 + 16000);
   wav.write('RIFF', 0); wav.writeUInt32LE(36 + 16000, 4); wav.write('WAVEfmt ', 8); wav.writeUInt32LE(16, 16); wav.writeUInt16LE(1, 20); wav.writeUInt16LE(1, 22); wav.writeUInt32LE(8000, 24); wav.writeUInt32LE(16000, 28);
@@ -3748,6 +3782,10 @@ await paso('la voz de la familia en los cuentos: se sube por su número, suena e
   await p.waitForSelector('[data-voz-cuento="1"][data-propia="1"]', { state: 'attached' });
   comprobar(/Guardada 1 .*sin numero/.test(await p.textContent('.tarjeta:has([data-subir-voces]) [role="status"]')), 'dice cuál no ha podido usar');
   if (process.env.CAPTURAS) { await p.click('text=Las frases y sus números'); await p.locator('[data-voz-cuento="1"]').scrollIntoViewIfNeeded(); await p.screenshot({ path: path.join(process.env.CAPTURAS, 'cuento-voces.png') }); await p.click('text=Las frases y sus números'); }
+  // Cada cuento, con sus grabaciones: al cambiar de cuento, las suyas.
+  await p.click('[data-voces-de="cerditos"]');
+  await p.waitForFunction(() => /^0 de 58/.test([...document.querySelectorAll('.tarjeta:has([data-subir-voces]) p span')].at(-1).textContent) && document.querySelectorAll('[data-voz-cuento]').length === 58);
+  comprobar(!(await p.$('[data-voz-cuento="1"][data-propia="1"]')), 'la grabación de Caperucita no pasa a Los tres cerditos');
   // En el cuento, la frase 1 dura lo que su grabación sin los silencios (medio segundo), no los ocho de la app.
   await escribirEstado('cuentos', {});
   await p.goto(`${URL_APP}?sw`);

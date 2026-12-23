@@ -109,5 +109,6 @@ div.hueco { border-radius: var(--radio); box-shadow: var(--sombra); }
 .hueco-tema .hueco svg, .hueco-tema .hueco img { width: 100%; height: 100%; object-fit: contain; }
 .hueco-tema small { text-align: center; font-size: 14px; color: var(--suave); }
 .grupo-dibujos { grid-column: 1 / -1; flex-basis: 100%; margin: 8px 0 0; }
+.voces-de { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0; }
 .voz-cuento { display: grid; grid-template-columns: 2em 1fr auto auto; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid #0001; }
 .voz-cuento[data-propia="1"] { background: #e8f7e4; }

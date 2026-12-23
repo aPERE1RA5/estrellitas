@@ -1578,8 +1578,9 @@ await prueba('dibujos que se llaman como una imagen de ella: con «dibujo-» del
       }
     });
     await prueba(`cuento ${cuento.id}: la grabación de la familia se reconoce por su número`, () => {
-      assert.deepEqual(['7.m4a', 'frase 07.mp3', '60.wav', 'Lobo_36.ogg'].map((n) => c.fraseDeArchivo(cuento, n)), [7, 7, 60, 36]);
-      assert.deepEqual(['PTT-20261223-WA0004.opus', 'grabacion.m4a', '0.mp3', '61.mp3', '3 (1).m4a'].map((n) => c.fraseDeArchivo(cuento, n)), [null, null, null, null, null], 'si no está claro, no se adivina');
+      const n = cuento.frases.length;
+      assert.deepEqual(['7.m4a', 'frase 07.mp3', `${n}.wav`, 'Lobo_36.ogg'].map((a) => c.fraseDeArchivo(cuento, a)), [7, 7, n, 36]);
+      assert.deepEqual(['PTT-20261223-WA0004.opus', 'grabacion.m4a', '0.mp3', `${n + 1}.mp3`, '3 (1).m4a'].map((a) => c.fraseDeArchivo(cuento, a)), [null, null, null, null, null], 'si no está claro, no se adivina');
       assert.equal(c.palabraLimpia('¡Ñam!'), 'ñam');
     });
   }

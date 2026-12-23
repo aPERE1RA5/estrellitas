@@ -1165,6 +1165,7 @@ await paso('escaleras y toboganes: tocar el dado mueve la ficha (y la tablet tir
 
 await paso('la oca: tablero de 63 casillas con ocas, puentes, posada…, y la tablet juega', async () => {
   await abrirMesa('oca', [YO, TABLET]);
+  await p.waitForSelector('.casilla-escaleras[data-casilla="63"]', { state: 'attached' }); // el tablero se pinta un instante después de abrirse
   comprobar((await p.$$('.casilla-escaleras')).length === 63, 'el tablero de la oca debería tener 63 casillas');
   comprobar((await p.$$('.casilla-escaleras.tipo-oca')).length === 13, 'deberían verse 13 ocas');
   for (const t of ['puente', 'dados', 'posada', 'pozo', 'carcel', 'laberinto', 'dragon']) comprobar(!!(await p.$(`.casilla-escaleras.tipo-${t}`)), `falta la casilla ${t}`);

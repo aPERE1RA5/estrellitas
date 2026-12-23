@@ -1,0 +1,95 @@
+# Cuentos animados (diseño, en preparación)
+
+Pedido por la familia: cuentos famosos para escuchar o leer, con imágenes que se mueven y cosas que tocar. Primero **Caperucita Roja**, luego **Los tres cerditos** (comparten el lobo).
+
+- **Teatro de recortables**: fondo pintado y personajes recortados que la app mueve (`translate`/`rotate`/`scale`, nunca dentro de un SVG) y cambia de gesto. Sin vídeo.
+- **Isla «Cuentos»** en el mapa. **Escuchar** (las palabras se iluminan) o **Leer** (sin voz; tocar una palabra la dice). Pausa, repetir página, seguir otro día.
+- **Cada escena tiene algo que tocar** que hace avanzar la historia; si no lo toca, brilla y se la ayuda. No se puede fallar. Más sorpresas escondidas.
+- **Miedo**: la familia acepta imágenes impactantes. Tensión de verdad, sin sangre ni heridas y con final feliz.
+- **Voz (elegida por la familia el 23 dic.)**: la de siempre (`es_ES-sharvard-medium`, hablante 1), con ajustes de fábrica. La narradora no se cambia; los personajes, solo el tono en semitonos:
+  Caperucita +1,5; mamá +0,5; abuela −1; leñador −1,8; lobo −2,5. La entonación sale del ritmo, las pausas y el volumen. **No usar la voz de hombre ni otras voces**: la familia las descartó.
+- **Texto propio** a partir del cuento tradicional; dibujos originales, que no recuerden a ninguna película.
+- **Por decidir**: final del lobo (el guion lleva el clásico) y si las imágenes van en el repositorio.
+
+## Guion de Caperucita Roja
+
+Entre paréntesis, cómo se dice: velocidad (1 = normal, más = más lento), volumen y pausa después en segundos.
+
+### 1. La cesta
+Se ve: la cocina, mamá y Caperucita con su capa. Toca: arrastra el pan, la miel y las manzanas a la cesta.
+- Narradora (1.05, 1, 0.7): Había una vez una niña que siempre llevaba una capa roja con capucha. Por eso, todos la llamaban Caperucita Roja.
+- Narradora (1.05, 1, 0.6): Un día, su mamá la llamó.
+- Mamá (1, 1, 0.5): Caperucita, la abuelita está malita. ¿Le llevas esta cesta?
+- Narradora (1, 1, 0.9): ¿La ayudas? Mete en la cesta el pan, la miel y las manzanas.
+- Mamá (1.1, 1, 0.5): Y recuerda: ve siempre por el camino, y no te pares a hablar con desconocidos.
+- Caperucita (1, 1, 1): ¡Sí, mamá! ¡Te lo prometo!
+
+### 2. El camino del bosque
+Se ve: el bosque con sol. Toca: lleva a Caperucita con el dedo por el camino.
+- Narradora (1.05, 1, 0.6): La abuelita vivía al otro lado del bosque.
+- Narradora (1, 1, 0.8): Lleva a Caperucita por el camino, pasito a pasito.
+- Narradora (1.05, 1, 0.6): Los pájaros cantaban, y el sol brillaba entre las hojas.
+- Narradora (1.25, 0.8, 1.2): Pero, de pronto, los pájaros se callaron.
+
+### 3. Unos ojos en la sombra
+Se ve: el bosque se oscurece. Toca: los arbustos; en uno se encienden dos ojos y sale el lobo.
+- Narradora (1.25, 0.8, 0.9): Algo se movía entre los arbustos. ¿Qué será?
+- Narradora (1.1, 1.1, 0.6): ¡Era el lobo! Un lobo grande, con los dientes muy largos.
+- Lobo (1.15, 1, 0.6): Buenos días, Caperucita. ¿Adónde vas tan solita?
+- Narradora (1.1, 0.9, 0.5): Caperucita se olvidó de lo que le había dicho su mamá.
+- Caperucita (1, 1, 0.6): Voy a ver a mi abuelita, que vive al final del camino.
+- Lobo (1.2, 0.9, 0.7): Qué niña tan buena. ¿Y por qué no le llevas unas flores?
+- Narradora (1.25, 0.8, 1.1): Y el lobo sonrió, enseñando todos los dientes.
+
+### 4. Las flores
+Se ve: un claro lleno de flores; por detrás, el lobo pasa corriendo. Toca: coge cinco flores.
+- Narradora (1.05, 1, 0.7): Caperucita salió del camino, y empezó a coger flores.
+- Narradora (1, 1, 0.8): Coge tú también. Necesita cinco flores.
+- Caperucita (1, 1, 0.8): ¡Qué bonitas! ¡A la abuelita le van a encantar!
+- Narradora (1.15, 0.9, 1.1): Mientras tanto, el lobo corría y corría, por el camino más corto.
+
+### 5. Toc, toc, toc
+Se ve: la casita, y la sombra enorme del lobo en la puerta. Toca: la puerta, tres veces.
+- Narradora (1.15, 0.9, 0.7): El lobo llegó el primero a la casita. Llama a la puerta. Toc, toc, toc.
+- Abuela (1.15, 0.9, 0.7): ¿Quién es?
+- Lobo (1.05, 0.8, 0.7): Soy yo, abuelita. Soy Caperucita.
+- Abuela (1.1, 1, 0.9): Pasa, bonita. La puerta está abierta.
+- Narradora (1.2, 0.9, 0.5): El lobo entró, dio un salto muy grande, y...
+- Narradora (1, 1.25, 1): ¡Ñam! ¡Se tragó a la abuelita enterita!
+- Narradora (1.15, 0.85, 1.1): Después se puso su gorro y sus gafas, se metió en la cama, y esperó.
+
+### 6. Qué orejas tan grandes
+Se ve: el dormitorio a oscuras y el lobo tapado hasta la nariz. Toca: las orejas, los ojos y la boca, que crecen.
+- Narradora (1.05, 1, 0.6): Caperucita llegó a la casita, y empujó la puerta, muy despacio.
+- Narradora (1.2, 0.8, 1.1): Todo estaba oscuro. En la cama había alguien, tapado hasta la nariz.
+- Caperucita (1, 1, 0.6): Abuelita, ¡qué orejas tan grandes tienes!
+- Lobo (1.15, 0.9, 0.7): Son para oírte mejor, cariño.
+- Caperucita (1, 1, 0.6): ¡Y qué ojos tan grandes tienes!
+- Lobo (1.15, 0.9, 0.9): Son para verte mejor.
+- Caperucita (1.1, 0.9, 1.6): Abuelita, ¡qué boca tan grande tienes!
+
+### 7. El salto
+Se ve: el lobo salta y su boca llena la pantalla; todo queda negro un momento. No se toca nada.
+- Lobo (0.95, 1.3, 0.9): ¡Es para comerte mejor!
+- Narradora (1.05, 1.2, 1.4): ¡Ñam! De un solo bocado, el lobo se tragó también a Caperucita.
+- Narradora (1.25, 0.8, 1.2): Y con la barriga muy llena, se quedó dormido, y empezó a roncar.
+
+### 8. El leñador
+Se ve: el lobo dormido con la barriga enorme, que se mueve. Toca: la campana para avisar al leñador; luego, sacude al lobo.
+- Narradora (1, 1, 0.8): ¡Hay que pedir ayuda! Toca la campana, muy fuerte.
+- Leñador (1, 1.15, 0.6): ¡Ya voy! ¿Qué son esos ronquidos? ¡Pero si es el lobo!
+- Narradora (1.05, 1, 0.7): La barriga del lobo se movía. ¡Había alguien dentro!
+- Leñador (1, 1.1, 0.8): ¡Ayúdame! Lo ponemos boca abajo, y lo sacudimos.
+- Narradora (1, 1.15, 0.5): Uno, dos, y tres. ¡Plop!
+- Narradora (1, 1.1, 0.7): ¡Salió Caperucita! ¡Y salió la abuelita! ¡Enteritas las dos!
+- Narradora (1.05, 1, 1): El lobo se asustó tanto, que salió corriendo, y nunca más volvió.
+
+### 9. La merienda
+Se ve: la casita con luz cálida, todos a la mesa. Toca: reparte la merienda.
+- Abuela (1.1, 1, 0.6): ¡Qué susto, mi niña! Ven, dame un abrazo.
+- Caperucita (1.05, 1, 0.6): Abuelita, ya no me saldré del camino, ni hablaré con desconocidos.
+- Narradora (1.05, 1, 0.8): Reparte tú la merienda. Pan con miel para todos.
+- Narradora (1.15, 0.95, 1): Y juntos merendaron, y rieron, hasta que se hizo de noche.
+- Narradora (1.2, 0.95, 0.5): Y colorín, colorado, este cuento se ha acabado.
+
+**Juegos del final**: ordenar las escenas y «¿quién lo dijo?».

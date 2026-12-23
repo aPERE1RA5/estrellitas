@@ -10,10 +10,28 @@ def pule(X,m,fuera=(),dentro=()): # retoque a mano: trozos que sobran o faltan; 
             cv2.grabCut(X[z],g,None,np.zeros((1,65)),np.zeros((1,65)),4,cv2.GC_INIT_WITH_MASK); n=((g==1)|(g==3)).astype(np.uint8); m[z]=np.where(c|(b>0),n,a)
     m=cv2.morphologyEx(m,cv2.MORPH_OPEN,E(5)); l,k=nd.label(m); t=nd.sum(m,l,range(1,k+1)); return np.isin(l,1+np.flatnonzero(t>900)).astype(np.uint8)
 FUERA,DENTRO={},{}
+# Fondos que son otro con un trozo distinto (la casa): se guarda solo ese trozo, y el motor lo pone encima al cargarlos (en cajas.json: de = su base)
+IGUAL={'P-media-fondo':'P-fondo','P-prado-fondo':'P-fondo','M-media-fondo':'M-fondo','M-bosque-fondo':'M-fondo','L-media-fondo':'L-fondo'}; puros={}
+def fondo(n,B): puros[n]=np.clip(B,0,255).astype(np.uint8); n in IGUAL or r.fondo(n,B)
+def variantes(p):
+    for n,b in IGUAL.items():
+        if n[0]!=p: continue
+        d=cv2.GaussianBlur(cv2.absdiff(puros[n],puros[b]).astype(np.float32),(0,0),4).max(2)>14; m=cv2.morphologyEx(d.astype(np.uint8),cv2.MORPH_CLOSE,E(31)) # los matices que Gemini cambia por toda la lamina no se ven: fuera
+        l,k=nd.label(m); t=nd.sum(m,l,range(1,k+1)); m=nd.binary_fill_holes(np.isin(l,1+np.flatnonzero(t>900))).astype(np.uint8)
+        a=np.clip(cv2.GaussianBlur(cv2.dilate(m,E(31)).astype(np.float32),(0,0),6),0,1); print(n,'cambia',round(float((a>0).mean())*100),'%'); guarda(n,puros[n],a); cajas[n]=dict(de=b,caja=cajas[n])
 JUSTO={'P-loboD':[[(1240,502),(1257,502),(1270,500),(1292,488),(1297,483),(1298,474),(1305,466),(1300,450),(1250,480)],[(1324,574),(1336,566),(1348,561),(1358,559),(1362,562),(1340,590),(1322,585)]],
  'M-loboD':[[(1352,436),(1371,435),(1385,428),(1398,418),(1412,410),(1409,402),(1409,396),(1400,392),(1370,415)],[(1434,500),(1442,494),(1452,490),(1462,488),(1471,487),(1471,495),(1438,506)]]} # lo que sobra, tal cual
+# lo que falta, tal cual: verde sobre verde, ni la diferencia ni el color lo encuentran. COLITA: caja donde buscar una colita rosa
+JUSTO_SI={'F-medA':[[(585,851),(579,855),(570,860),(560,866),(552,872),(545,877),(538,878),(533,883),(528,889),(519,893),(513,898),(510,903),(514,907),(520,906),(523,907),(519,912),(521,915),(526,915),(536,911),(541,914),(560,913),(572,910),(579,907),(577,915),(574,930),(576,936),(575,943),(577,948),(582,952),(600,956),(610,900),(600,860)]]}
+COLITA={'F-medA':(553,949,586,984)}
 def corta(n,X,B,zona,**k):
-    m=pule(X,mascara(X,B,zona,**k),FUERA.get(n,()),DENTRO.get(n,())); Xb=borde(X,m); guarda(n,Xb,cv2.GaussianBlur(cv2.erode(m,E(3)).astype(np.float32),(0,0),1)); control(n,X,m); return m
+    m=pule(X,mascara(X,B,zona,**k),FUERA.get(n,()),DENTRO.get(n,()))
+    if n in COLITA:
+        x0,y0,x1,y1=COLITA[n]; z=np.s_[y0:y1,x0:x1]; S=X[z].astype(int); c=((S[...,2]>S[...,1]*1.22)&(S[...,2]>95)).astype(np.uint8); m[z]=np.where(np.arange(x0,x1)<580,0,m[z]); m[z]|=cv2.dilate(cv2.morphologyEx(c,cv2.MORPH_CLOSE,E(3)),E(3))
+    for p in JUSTO_SI.get(n,()): cv2.fillPoly(m,[np.array(p)],1)
+    if n=='1-medC': # restos del hatillo rojo del hermano
+        z=np.s_[600:900,690:800]; S=X[z].astype(int); c=((S[...,1]<98)&(S[...,2]-S[...,1]>48)).astype(np.uint8); c=cv2.morphologyEx(c,cv2.MORPH_OPEN,E(5)); m[z][cv2.dilate(c,E(5))>0]=0; m=cv2.morphologyEx(m,cv2.MORPH_OPEN,E(5))
+    Xb=borde(X,m); guarda(n,Xb,cv2.GaussianBlur(cv2.erode(m,E(3)).astype(np.float32),(0,0),1)); control(n,X,m); return m
 def borra(X,polis): # quita algo que va delante (una mano ajena) y rellena con lo de alrededor
     z=np.zeros((H,W),np.uint8)
     for p in polis: cv2.fillPoly(z,[np.array(p)],1)
@@ -172,4 +190,5 @@ DENTRO.update({
  'L-mayC':[[(396,1060),(434,1060),(429,1078),(401,1076)],[(502,1060),(558,1060),(560,1068),(520,1070)]],
  'L-loboB':[[(1712,855),(1762,848),(1762,885),(1722,892)],[(1680,780),(1689,780),(1689,803),(1682,803)]],'L-loboC':[[(845,156),(898,156),(898,176),(852,171)]],
 })
-if __name__=='__main__': una(sys.argv[4],dict(zip('1PMLHIFo',(uno,paja,madera,ladrillo,huida,sopa,fiesta,cosas))))
+def con(p,f): return lambda:(f(),variantes(p))
+if __name__=='__main__': una(sys.argv[4],dict(zip('1PMLHIFo',(uno,con('P',paja),con('M',madera),con('L',ladrillo),huida,sopa,fiesta,cosas))))

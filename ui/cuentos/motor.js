@@ -105,7 +105,17 @@ export function crearMotor({ raiz, url, cajas, frases, voz = async (n) => ({ dat
   const TX = {}, voces = {};
   const textura = (n, i) => { gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); const t = (TX[n] = gl.createTexture()); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, i); for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v); };
   { const s = document.createElement('canvas'); s.width = s.height = 64; const x = s.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 32); g.addColorStop(0, '#000a'); g.addColorStop(0.55, '#0006'); g.addColorStop(1, '#0000'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); textura('sombra', s); x.fillStyle = '#07090c'; x.fillRect(0, 0, 64, 64); textura('negro', s); x.clearRect(0, 0, 64, 64); x.font = '900 60px sans-serif'; x.textAlign = 'center'; x.lineWidth = 9; x.strokeStyle = '#22304a'; x.fillStyle = '#fff'; x.strokeText('Z', 32, 54); x.fillText('Z', 32, 54); textura('zeta', s); }
-  const cargaImagen = async (n) => { if (TX[n]) return; const i = new Image(); i.src = url(n); await i.decode(); textura(n, i); };
+  const bajando = {};
+  const foto = (n) => (bajando[n] ??= (async () => { const i = new Image(); i.src = url(n); await i.decode(); return i; })().finally(() => { delete bajando[n]; }));
+  const cargaImagen = async (n) => {
+    if (TX[n]) return;
+    const { de, caja } = cajas[n] || {};
+    if (!de) return textura(n, await foto(n));
+    // Un fondo que es otro (`de`) con un trozo distinto: se descarga solo el trozo.
+    const [base, trozo] = await Promise.all([foto(de), foto(n)]), c = document.createElement('canvas'), t = c.getContext('2d');
+    c.width = W; c.height = H; t.drawImage(base, 0, 0, W, H); t.drawImage(trozo, caja[0], caja[1]); textura(n, c);
+    c.width = 0; // suelta su memoria ya
+  };
 
   const ac = new AudioContext(), maestro = ac.createGain(); maestro.connect(ac.destination); maestro.gain.value = volumen;
   const ruidos = ac.createGain(); ruidos.connect(maestro); ruidos.gain.value = efectos ? 1 : 0;

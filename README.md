@@ -286,7 +286,7 @@ La app recuerda la última elección.
 | 🧩 Puzle en equipo | 1-4 | 4, 9 o 16 piezas de vuestras fotos, sus personajes, sus cuadros o dibujos |
 | ⛵ Hundir la flota | 2 | Buscar por casillas y recordar dónde se ha mirado; duelo o juntos contra la tablet |
 | El topo | 2 | Atención y reflejos, con la pantalla partida (la mitad de enfrente, girada). Duelo con reloj (45 o 60 s) o «juntos» sin reloj; ventaja opcional para la pequeña; la nube dormida para su jardín un segundo |
-| 🍓 Atrapa la fruta | 2 | Contar hasta 20 o 30 en una rejilla, con la pantalla partida; las frutas van cada vez más rápido. El arcoíris vale 2; la bota y el calcetín paran 3 segundos a quien los toca, sin quitar frutas |
+| 🍓 Atrapa la fruta | 2 | Contar hasta 20 o 30 en una rejilla, con la pantalla partida; tres velocidades a elegir, y las frutas van cada vez más rápido. El arcoíris vale 2; la bota y el calcetín paran 3 segundos a quien los toca, sin quitar frutas |
 | Parchís | 2-4 | Contar casillas y elegir ficha: el tablero de siempre (68 casillas, 12 estrellas seguras, pasillo de 7 y casa por color), con 1, 2 o 4 fichas. Se sale con cualquier número, el seis tira otra vez y para entrar en la meta hace falta el número exacto (si se pasa, rebota). La ficha comida rebota solo hasta la última estrella por la que pasó |
 | 🔍 Las diferencias | 1-4 | Observar: 3, 4 o 5 cambios entre dos láminas (jardín, mar, juguetes, espacio), en equipo, tres láminas por partida; pista con 💡 |
 

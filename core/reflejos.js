@@ -13,11 +13,14 @@ export const TIEMPO_TOPO = { igual: 1900, ayuda: 2500, rapido: 1200 };
 export const TIEMPO_FRUTA = { igual: 2400, ayuda: 3400, rapido: 1800 };
 /** Lo que se queda sin poder tocar nada quien toca una bota o un calcetín (pedido por la familia; no se pierde ninguna fruta). */
 export const PAUSA_FRUTA = { igual: 3000, ayuda: 2000, rapido: 3000 };
+/** Velocidad elegida al empezar: cuánto se alarga (o se acorta) la caída. */
+export const VELOCIDAD_FRUTA = { tranquila: 1.5, rapida: 1, veloz: 0.72 };
 /** Ritmo de las frutas: { cae: ms en caer, cada: ms hasta la siguiente }. Van más rápido según se llena la cesta (`parte`, de 0 a 1). */
-export function ritmoFruta(i, ventaja, parte = 0, azar = Math.random) {
-  const cae = tiempoDe(TIEMPO_FRUTA, i, ventaja);
+export function ritmoFruta(i, ventaja, parte = 0, azar = Math.random, velocidad = 'rapida') {
+  const v = VELOCIDAD_FRUTA[velocidad];
+  const cae = tiempoDe(TIEMPO_FRUTA, i, ventaja) * v;
   const prisa = 1 - 0.35 * Math.max(0, Math.min(1, parte));
-  return { cae: cae * prisa, cada: (480 + azar() * 300) * prisa }; // caen las mismas para los dos, también con ventaja
+  return { cae: cae * prisa, cada: (480 + azar() * 300) * prisa * ((1 + v) / 2) }; // caen las mismas para los dos, también con ventaja
 }
 export const tiempoDe = (tabla, i, ventaja) => (ventaja < 0 ? tabla.igual : i === ventaja ? tabla.ayuda : tabla.rapido);
 

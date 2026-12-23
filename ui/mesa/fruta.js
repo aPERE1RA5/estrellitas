@@ -4,7 +4,7 @@
 import { el, esperar, animar } from '../dom.js';
 import { sonar } from '../../core/sonidos.js';
 import { confeti, hayEfectos } from '../efectos.js';
-import { siguienteFruta, jugadorConVentaja, tiempoDe, ritmoFruta, despisteTablet, PAUSA_FRUTA, VALOR_FRUTA, COLUMNAS_FRUTA, reflejoTablet } from '../../core/reflejos.js';
+import { siguienteFruta, jugadorConVentaja, tiempoDe, ritmoFruta, VELOCIDAD_FRUTA, despisteTablet, PAUSA_FRUTA, VALOR_FRUTA, COLUMNAS_FRUTA, reflejoTablet } from '../../core/reflejos.js';
 import { pantallaDividida, preparados, alTocar, volar, sacudir } from './dividida.js';
 import { asegurarMiniaturas, urlIcono } from '../../core/imagenes.js';
 
@@ -18,7 +18,7 @@ export default {
     'Poned la tablet tumbada entre los dos: las frutas caen del centro hacia cada uno.',
     'Toca las frutas de tu mitad para meterlas en tu cesta. El arcoíris vale por dos.',
     'Cuidado con la bota y el calcetín sucio, ¡puaj!: si los tocas, te quedas unos segundos sin poder atrapar nada.',
-    'Las frutas caen cada vez más rápido.',
+    'Las frutas caen cada vez más rápido. Antes de empezar se elige la velocidad.',
     'En duelo gana quien llena antes su cesta. Juntos, llenáis la barra del centro entre los dos.',
     'Con ventaja, las frutas de la más pequeña caen más despacio y las del otro jugador, más rápido.',
   ],
@@ -28,6 +28,7 @@ export default {
   max: 2,
   maquina: true,
   opciones: [
+    { id: 'velocidad', icono: '⏳', titulo: 'Velocidad', defecto: 'rapida', valores: [{ valor: 'tranquila', icono: '🐢', etiqueta: 'Tranquila' }, { valor: 'rapida', icono: '🐰', etiqueta: 'Rápida' }, { valor: 'veloz', icono: '🚀', etiqueta: 'Muy rápida' }] },
     { id: 'modo', icono: '🎲', valores: [{ valor: 'duelo', icono: '⚔️', etiqueta: 'Duelo' }, { valor: 'juntos', icono: '🤝', etiqueta: 'Juntos' }] },
     { id: 'ventaja', icono: '🐣', titulo: 'Ventaja', valores: [{ valor: 'no', icono: '👪', etiqueta: 'Los dos igual' }, { valor: 'si', icono: '🐣', etiqueta: 'Más fácil para la pequeña' }] },
     { id: 'meta', icono: '🧺', titulo: 'Cesta', valores: [{ valor: 20, icono: '20', etiqueta: '20 frutas' }, { valor: 30, icono: '30', etiqueta: '30 frutas' }] },
@@ -100,7 +101,7 @@ export default {
       let columna = -1;
       while (jugando && vivo()) {
         const cosa = siguienteFruta(columna, azar);
-        const { cae: dura, cada } = ritmoFruta(i, ventaja, juntos ? (lleva[0] + lleva[1]) / (meta * 2) : lleva[i] / meta, azar);
+        const { cae: dura, cada } = ritmoFruta(i, ventaja, juntos ? (lleva[0] + lleva[1]) / (meta * 2) : lleva[i] / meta, azar, opciones.velocidad);
         columna = cosa.columna;
         const pieza = el('button.fruta', { type: 'button', 'aria-label': cosa.tipo });
         const propia = !VALOR_FRUTA[cosa.tipo] && urlIcono(`fruta-${cosa.tipo}`);
@@ -117,7 +118,7 @@ export default {
         setTimeout(() => pieza.remove(), dura);
         if (jugadores[i].maquina) {
           const ms = reflejoTablet(nivel, VALOR_FRUTA[cosa.tipo] || (despisteTablet(nivel, azar) ? 1 : 0), azar);
-          if (ms != null) setTimeout(() => atrapar(i, pieza, cosa), ms);
+          if (ms != null) setTimeout(() => atrapar(i, pieza, cosa), ms * Math.min(1, VELOCIDAD_FRUTA[opciones.velocidad])); // con prisa, la tablet también se da prisa
         }
         await esperar(cada);
       }

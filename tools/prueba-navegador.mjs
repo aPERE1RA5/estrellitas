@@ -892,7 +892,8 @@ await paso('atrapa la fruta: el calcetín para unos segundos sin quitar nada, el
   // Nota de la familia: en la tablet caían todas pegadas al borde. Cada una entera dentro de su mitad y repartidas por varias calles.
   const vistas = new Set();
   for (let k = 0; k < 14; k++) {
-    for (const { x, dentro } of await p.$$eval('.mitad[data-jugador="0"] .fruta', (l) => l.map((f) => {
+    // De una sola vez (evaluate y no $$eval): entre buscar y medir, una fruta puede llegar abajo y desaparecer.
+    for (const { x, dentro } of await p.evaluate(() => [...document.querySelectorAll('.mitad[data-jugador="0"] .fruta')].map((f) => {
       const [a, c] = [f.getBoundingClientRect(), f.closest('.campo-mitad').getBoundingClientRect()];
       return { x: Math.round(a.x), dentro: a.left >= c.left - 1 && a.right <= c.right + 1 };
     }))) { vistas.add(x); comprobar(dentro, 'una fruta se sale por el borde'); }
@@ -905,6 +906,24 @@ await paso('atrapa la fruta: el calcetín para unos segundos sin quitar nada, el
   await p.waitForSelector('.mesa-fin');
   comprobar((await p.$$('.podio-jugador.ganador')).length === 1, 'gana quien llena antes su cesta');
   await volverAlMenuMesa();
+  // La velocidad se elige al empezar: con «tranquila», cada fruta tarda bastante más que con «muy rápida».
+  const vive = async (velocidad) => {
+    await abrirMesa('fruta', [YO, PERSONA], { antes: async () => {
+      comprobar((await p.$$('[data-opcion^="velocidad="]')).length === 3 && !!(await p.$('[data-opcion="velocidad=rapida"].elegido')), 'tres velocidades, y de entrada la rápida');
+      if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, 'fruta-opciones.png') });
+      await p.click(`[data-opcion="velocidad=${velocidad}"]`);
+    } });
+    await p.waitForSelector('.fruta');
+    const ms = await p.evaluate(() => new Promise((r) => {
+      const [f, t] = [[...document.querySelectorAll('.fruta')].at(-1), performance.now()];
+      const mirar = () => (f.isConnected ? setTimeout(mirar, 30) : r(performance.now() - t));
+      mirar();
+    }));
+    await volverAlMenuMesa();
+    return ms;
+  };
+  const [lenta, veloz] = [await vive('tranquila'), await vive('veloz')];
+  comprobar(lenta > veloz * 1.5, `la velocidad se nota (${Math.round(lenta)} ms y ${Math.round(veloz)} ms)`);
 });
 
 await paso('parchís: el tablero de siempre; se sale con cualquier número, la ficha que puede mover bota y se toca, y la partida acaba', async () => {

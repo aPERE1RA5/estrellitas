@@ -946,6 +946,8 @@ await prueba('el topo y la fruta: agujeros libres, columnas distintas, ventaja p
   // Las frutas van más rápido según se llena la cesta, y la ventaja las frena para la pequeña.
   const medio = () => 0.5;
   assert.ok(R.ritmoFruta(0, -1, 1, medio).cae < R.ritmoFruta(0, -1, 0, medio).cae && R.ritmoFruta(0, -1, 0, medio).cae <= 2500);
+  const caida = (v) => R.ritmoFruta(0, -1, 0, medio, v);
+  assert.ok(caida('tranquila').cae > caida('rapida').cae && caida('rapida').cae > caida('veloz').cae && caida('tranquila').cada > caida('veloz').cada, 'tres velocidades');
   assert.equal(R.ritmoFruta(0, 0, 0, medio).cada, R.ritmoFruta(1, 0, 0, medio).cada, 'con ventaja, al otro no le caen más frutas');
   assert.ok(R.ritmoFruta(0, 0, 0, medio).cae > R.ritmoFruta(1, 0, 0, medio).cae && R.PAUSA_FRUTA.ayuda < R.PAUSA_FRUTA.igual);
   const [ella, papa, tablet] = [{ ficha: { tipo: 'avatar' } }, { ficha: { tipo: 'imagen' } }, { maquina: true, ficha: { tipo: 'avatar' } }];

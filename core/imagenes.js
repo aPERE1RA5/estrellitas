@@ -275,7 +275,7 @@ export const IDS_MESA = ['escaleras', 'oca', 'memoria-turnos', 'tres', 'cuatro',
 export const ICONOS_OPCION_MESA = {
   '🖼️': 'imagenes', '👪': 'familia', '📷': 'fotos', '👸': 'personajes', '🍓': 'dibujos', '🃏': 'cartas', '🎲': 'dado', '🎱': 'bola',
   '🔢': 'numeros', '🧩': 'puzle', '⚔️': 'duelo', '🤫': 'secreto', '🤖': 'tablet', '🙈': 'persona', '❓': 'pregunta', '🌀': 'laberinto',
-  '🐣': 'pequeno', '🐥': 'mediano', '🦉': 'grande', '🚀': 'cohete', '🤝': 'equipo', '🕳️': 'agujero', '⏳': 'tiempo', '🧺': 'cesta', '♟️': 'ficha', '🔍': 'lupa',
+  '🐣': 'pequeno', '🐥': 'mediano', '🦉': 'grande', '🚀': 'cohete', '🤝': 'equipo', '🕳️': 'agujero', '⏳': 'tiempo', '🧺': 'cesta', '♟️': 'ficha', '🔍': 'lupa', '🐢': 'tortuga', '🐰': 'conejo',
 };
 export const IDS_FICHAS = ['robot', 'unicornio', 'gato', 'perro', 'conejo', 'panda', 'zorro', 'rana', 'oso', 'princesa', 'hada', 'dragon', 'pollito'];
 export const IDS_ICONOS_MESA = [...IDS_MESA.map((i) => `mesa-${i}`), ...Object.values(ICONOS_OPCION_MESA).map((n) => `mesa-op-${n}`), ...IDS_FICHAS.map((i) => `ficha-${i}`), 'carta-dorso'];

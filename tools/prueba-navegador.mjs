@@ -554,7 +554,7 @@ async function volverAlMenuMesa() {
 await paso('jugamos en familia: lugar en el mapa, 15 juegos, elegir jugadores (persona o tablet) y fichas', async () => {
   await p.click('[aria-label="Jugamos en familia"]');
   await p.waitForSelector('.mesa-menu');
-  // Los 15 juegos, en 4 grupos: todos caben sin desplazar, en horizontal y en vertical.
+  // Los 15 juegos y el Reino, en 5 grupos: todos caben sin desplazar, en horizontal y en vertical.
   const tamano = p.viewportSize();
   for (const [width, height] of [[1333, 776], [820, 1180], [1024, 640], [640, 1024]]) {
     await p.setViewportSize({ width, height });
@@ -566,7 +566,7 @@ await paso('jugamos en familia: lugar en el mapa, 15 juegos, elegir jugadores (p
       comprobar(!fuera, `${g}: ${fuera} botones no caben a ${width}×${height}`);
       if (process.env.CAPTURAS) { await p.waitForTimeout(600); await p.screenshot({ path: path.join(process.env.CAPTURAS, `mesa-menu-${vistos.length}-${width}.png`) }); }
     }
-    comprobar(new Set(vistos).size === 15, `deberían salir 15 juegos: ${vistos}`);
+    comprobar(new Set(vistos).size === 16 && vistos.includes('reino'), `deberían salir 15 juegos y el Reino: ${vistos}`);
   }
   await p.setViewportSize(tamano);
   await abrirMesa('tres', [YO, PERSONA]);
@@ -600,7 +600,8 @@ await paso('jugamos en familia: ▶️ se ve sin desplazar en los 15 juegos (133
   await p.evaluate(async () => (await import('./core/db.js')).escribir('estado', { jugadores: [], nivel: 'facil', opciones: {} }, 'mesa'));
   if (!(await p.$('.mesa-menu'))) await p.click('[aria-label="Jugamos en familia"]');
   await p.waitForSelector('.mesa-menu');
-  const ids = await p.$$eval('.grupo-mesa', (l) => l.flatMap((b) => b.dataset.juegos.split(' ')));
+  const ids = await p.$$eval('.grupo-mesa', (l) => l.flatMap((b) => b.dataset.juegos.split(' ')).filter((id) => id !== 'reino')); // el Reino tiene su propia pantalla
+  comprobar(ids.length === 15, `juegos con jugadores: ${ids}`);
   for (const id of ids) {
     await tocarJuegoMesa(id);
     await p.waitForSelector('.mesa-elegir');
@@ -1609,7 +1610,7 @@ await paso('mapa de aventura: lugares con nubes que se abren al tocarlas, camino
       return r.left < -2 || r.top < -2 || r.right > innerWidth + 2 || r.bottom > innerHeight + 2;
     }).length,
   }));
-  comprobar(info.lugares === asignaturas.length + 4, `lugares en el mapa: ${info.lugares}`);
+  comprobar(info.lugares === asignaturas.length + 3, `lugares en el mapa: ${info.lugares}`);
   comprobar(info.camino > 20 && info.sugeridas === 1 && info.fuera === 0, `mapa: ${JSON.stringify(info)}`);
   // Un lugar con nube (sin visitar) se abre igual al primer toque: nada está bloqueado.
   const nublado = await p.$('.lugar.nublado');

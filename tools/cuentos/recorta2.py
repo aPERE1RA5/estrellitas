@@ -1,4 +1,4 @@
-# Recorta a los personajes de una lamina comparandola con su fondo vacio (B). Uso: recorta2.py <laminas> <salida> <control> <1|2|o>
+# Recorta a los personajes de una lamina comparandola con su fondo vacio (B). Uso: recorta2.py <laminas> <salida> <control> <1|2|4|5|o>
 import cv2,numpy as np,json,sys,os
 from scipy import ndimage as nd
 L,O=sys.argv[1:3]; W,H=2000,1333; os.makedirs(O,exist_ok=True); cajas={}; ver=[]
@@ -10,7 +10,7 @@ def guarda(n,X,a,pad=4):
     cv2.imwrite(f'{O}/{n}.webp',np.dstack([X,(a*255).astype(np.uint8)])[y0:y1,x0:x1],[cv2.IMWRITE_WEBP_QUALITY,86])
 def borde(X,m):  # el color del filo sale de dentro, para que no quede halo
     d=cv2.erode(m,E(5)); i=nd.distance_transform_edt(d==0,return_distances=False,return_indices=True); return X[i[0],i[1]]
-def mascara(X,B,zona,umbral=15,pie=None,tapa=None,huecos=(),banda=13,restos=None):
+def mascara(X,B,zona,umbral=15,pie=None,tapa=None,huecos=(),banda=13,restos=None,gris=None,cara=(),mas=()):
     z=np.zeros((H,W),np.uint8); cv2.fillPoly(z,[np.array(zona)],1)
     D=np.abs(cv2.GaussianBlur(X,(0,0),1).astype(int)-cv2.GaussianBlur(B,(0,0),1)).max(2)
     m=((D>umbral)&(z>0)).astype(np.uint8)
@@ -30,6 +30,12 @@ def mascara(X,B,zona,umbral=15,pie=None,tapa=None,huecos=(),banda=13,restos=None
         S=cv2.bilateralFilter(X,7,30,5).astype(int); b,g,q=S[...,0],S[...,1],S[...,2]; f=(D<restos)
         if restos>50: f=((g>q-10)&(S.max(2)>92))|((q>150)&(g>125)&(b<140)&(q-g<62)&(D<restos))
         f=f&(m>0); lab,_=nd.label(f|(m==0)); quita=(lab==lab[0,0])&f; l2,k2=nd.label(f&(D<30)); t=nd.sum(f&(D<30),l2,range(1,k2+1)); quita|=np.isin(l2,1+np.flatnonzero(t>60)) if restos<=50 else False; m[quita]=0
+    if gris:  # el lobo es gris: lo que tiene color, fuera de la cara, es fondo que se ha colado (entre las patas, bajo los brazos)
+        S=cv2.bilateralFilter(X,9,40,7).astype(int); f=((S.max(2)-S.min(2)>gris)|(S[...,1]-S[...,2]>5)|(S.max(2)>175)|(D<9)).astype(np.uint8); f=cv2.morphologyEx(f,cv2.MORPH_OPEN,E(5)); c=np.zeros_like(m)
+        for p in cara: cv2.fillPoly(c,[np.array(p)],1)
+        f[c>0]=0; l2,k2=nd.label(f&m); t=nd.sum(f&m,l2,range(1,k2+1)); m[cv2.dilate(np.isin(l2,1+np.flatnonzero(t>160)).astype(np.uint8),E(5))>0]=0
+        for p in mas: cv2.fillPoly(m,[np.array(p)],1)
+        h,k=nd.label(1-m); t=nd.sum(1-m,h,range(1,k+1)); m[np.isin(h,1+np.flatnonzero(t<260))]=1
     m=cv2.morphologyEx(m,cv2.MORPH_OPEN,E(5)); lab,k=nd.label(m); t=nd.sum(m,lab,range(1,k+1)); return (lab==1+np.argmax(t)).astype(np.uint8)
 def corta(n,X,B,zona,mete=None,**k):
     m=mascara(X,B,zona,**k); m2=cv2.erode(m,E(3)); Xb=borde(X,m)
@@ -71,6 +77,14 @@ def escena2():
     k=1.6; p=lambda l:[(int(x*k),int(y*k)) for x,y in l]
     trozo('2-baranda',B,[p([(805,533),(835,507),(918,484),(1000,479),(1022,483),(1022,494),(935,500),(846,526),(808,551)]),p([(826,508),(846,508),(846,638),(828,638)]),p([(918,471),(935,471),(935,597),(918,597)]),p([(996,469),(1010,469),(1009,581),(994,581)])],verde=True)
     fondo('2-fondo',B)
+def escena4():
+    A,B,C=[lee('4-'+k) for k in 'ABC']
+    corta('4-capeA',A,B,[(560,455),(790,455),(800,680),(920,700),(925,860),(1060,900),(1060,1160),(800,1240),(530,1240),(480,1170),(265,1160),(265,1060),(440,960),(470,740),(530,560)],pie=1120)
+    corta('4-capeC',C,B,caja(405,360,925,1245),pie=1120)
+    corta('4-lobo',A,B,caja(1040,515,1635,850),pie=780,gris=30,cara=[[(1480,530),(1625,530),(1625,700),(1530,700),(1480,640)]],mas=[[(1262,612),(1310,596),(1318,640),(1262,640)]]); trozo('4-tronco',B,[[(1612,400),(1625,430),(1655,530),(1668,650),(1668,790),(1645,870),(1600,930),(1600,1000),(1999,1000),(1999,400)]]); fondo('4-fondo',B)
+def escena5():
+    A,B,C=[lee('5-'+k) for k in 'ABC']
+    corta('5-loboA',A,B,caja(1040,645,1650,1185),pie=1100,gris=36,cara=[[(1470,725),(1530,730),(1530,757),(1470,757)],[(1465,752),(1515,765),(1548,790),(1545,817),(1510,814)]]); corta('5-loboC',C,B,caja(1040,645,1650,1185),pie=1100,gris=36,cara=[[(1450,722),(1520,722),(1520,752),(1450,752)],[(1436,745),(1475,760),(1510,778),(1510,814),(1480,814),(1440,775)]]); fondo('5-fondo',B)
 def objetos():
     def hoja(f,nombres,cols,filas,tam):
         X=cv2.imread(f'{L}/{f}.jpg'); h,w=X.shape[:2]; G=cv2.morphologyEx((X.min(2)<238).astype(np.uint8),cv2.MORPH_CLOSE,E(5)); lab,q=nd.label(G); cc=nd.center_of_mass(G,lab,range(1,q+1)); tt=nd.sum(G,lab,range(1,q+1))
@@ -85,7 +99,7 @@ def objetos():
             e=tam/max(r.shape[:2]); r=cv2.resize(r,None,fx=e,fy=e,interpolation=cv2.INTER_AREA); cv2.imwrite(f'{O}/o-{n}.webp',r,[cv2.IMWRITE_WEBP_QUALITY,88]); cajas['o-'+n]=[0,0,r.shape[1],r.shape[0]]
             v=np.full((420,420,3),(200,80,255),np.uint8); al=r[...,3:]/255; v[:r.shape[0],:r.shape[1]]=(r[...,:3]*al+v[:r.shape[0],:r.shape[1]]*(1-al)); objs.append(v)
     hoja('O-1','pan miel manzana cesta campana tijeras tostada aguja taza'.split(),3,3,400); hoja('O-2','margarita amapola campanilla tulipan rosa piedra1 piedra2 piedra3 piedra4 piedra5 piedra6 mariposa'.split(),4,3,320)
-objs=[]; quien=sys.argv[4]; {'1':escena1,'2':escena2,'o':objetos}[quien]()
+objs=[]; quien=sys.argv[4]; {'1':escena1,'2':escena2,'4':escena4,'5':escena5,'o':objetos}[quien]()
 json.dump(cajas,open(f'{O}/cajas-{quien}.json','w')); w=sys.argv[3]+quien+'.jpg'
 if ver: cv2.imwrite(w,cv2.hconcat(ver))
 else: cv2.imwrite(w,cv2.vconcat([cv2.hconcat(objs[i:i+7]) for i in(0,7,14)]))

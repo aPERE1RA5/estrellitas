@@ -13,7 +13,7 @@ p-=gp.xy;p*=vec2(g.w,g.w*gp.z);float s=sin(g.z),k=cos(g.z);p=vec2(k*p.x-s*p.y,s*
 gl_Position=vec4((p-cam.xy)/cam.zw*vec2(2.,-2.),0.,1.);}`;
 const F_MALLA = 'precision mediump float;varying vec2 uv;uniform sampler2D t;uniform float al,bri;void main(){vec4 c=texture2D(t,uv);gl_FragColor=vec4(c.rgb*(1.+bri),c.a)*al;}';
 const V_VELO = 'attribute vec2 q;uniform vec4 cam;varying vec2 p;void main(){vec2 s=q*2.-1.;p=cam.xy+s*vec2(.5,-.5)*cam.zw;gl_Position=vec4(s,0.,1.);}';
-const F_VELO = `precision highp float;varying vec2 p;uniform float T,osc,fin,niebla;uniform vec4 rayo,rayoc,luz[${NL}];uniform vec3 luzc[${NL}];
+const F_VELO = `precision highp float;varying vec2 p;uniform float T,osc,fin,niebla;uniform vec4 ojos,rayo,rayoc,luz[${NL}];uniform vec3 luzc[${NL}];
 float h(vec2 v){return fract(sin(dot(v,vec2(12.99,78.23)))*4375.5);}
 float n(vec2 v){vec2 i=floor(v),f=fract(v);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 void main(){vec3 c=vec3(0);float a=0.;
@@ -21,6 +21,7 @@ if(niebla>0.){float nb=n(p/vec2(420.,120.)+vec2(T*.09,0.))*.6+n(p/vec2(190.,70.)
 if(rayoc.w>0.){vec2 r=p-rayo.xy;float an=atan(r.x,r.y);float m=(rayo.w-rayo.z)*.35;float ra=smoothstep(rayo.z,rayo.z+m,an)*(1.-smoothstep(rayo.w-m,rayo.w,an));ra*=(.3+.7*n(vec2(an*22.+T*.13,T*.17)))*(1.-smoothstep(500.,1150.,length(r)));c+=rayoc.rgb*ra*rayoc.w;}
 vec2 v=(p-vec2(1000.,680.))/vec2(1150.,800.);float d=clamp(osc*(.45+.5*dot(v,v)),0.,1.);c=mix(c,vec3(.015,.04,.07),d);a=mix(a,1.,d);
 for(int i=0;i<${NL};i++){if(luz[i].w<=0.)continue;vec2 e=p-luz[i].xy;c+=luzc[i]*exp(-dot(e,e)/(luz[i].z*luz[i].z))*luz[i].w;}
+if(ojos.w>0.)for(int i=0;i<2;i++){vec2 e=(p-ojos.xy-vec2(float(i)*2.-1.,.1*float(i))*1.75*ojos.z)/ojos.z;float o=1.-smoothstep(.8,1.,length(e*vec2(1.,1.9))),pu=1.-smoothstep(.16,.29,abs(e.x));c+=ojos.w*(vec3(1.,.82,.12)*o*(1.-pu*.95)+vec3(1.,.7,.1)*exp(-dot(e,e)/4.2)*.4);}
 c=mix(c,vec3(.03,.05,.07),fin);a=mix(a,1.,fin);gl_FragColor=vec4(c,a);}`;
 const V_PUNTO = 'attribute vec4 q,c;uniform vec4 cam;uniform float esc;varying vec4 co;varying float k;void main(){co=c;k=q.w;gl_Position=vec4((q.xy-cam.xy)/cam.zw*vec2(2.,-2.),0.,1.);gl_PointSize=q.z*esc;}';
 const F_PUNTO = `precision mediump float;varying vec4 co;varying float k;void main(){vec2 v=gl_PointCoord*2.-1.;float a;
@@ -55,6 +56,12 @@ function crearSonidos(ac, salida) {
     paso: () => { soplo(300, 1, 0.09, 0.22); soplo(2400, 0.7, 0.06, 0.05, 0.02); },
     aleteo: () => { for (let i = 0; i < 9; i++) soplo(900, 0.8, 0.07, 0.13, i * 0.075); },
     golpe: () => tono(62, 34, 1.4, 0.55),
+    grunye: (vol = 1) => { tono(96, 44, 1.1, 0.16 * vol, { tipo: 'sawtooth' }); tono(71, 38, 1.2, 0.2 * vol, { tipo: 'sawtooth' }); for (let i = 0; i < 12; i++) soplo(230 + Math.random() * 120, 1.4, 0.09, 0.3 * vol, i * 0.08); },
+    hojas: () => { for (let i = 0; i < 7; i++) soplo(2600 + Math.random() * 2200, 0.8, 0.1, 0.13, i * 0.07 + Math.random() * 0.04); },
+    toc: () => { tono(190, 88, 0.13, 0.6); soplo(700, 1.1, 0.07, 0.4); },
+    chirria: () => { for (let i = 0; i < 9; i++) tono(330 + i * 24 + Math.random() * 40, 300 + i * 24, 0.09, 0.05, { tipo: 'sawtooth', en: i * 0.09 }); },
+    bocado: () => { tono(150, 40, 0.35, 0.7); soplo(900, 0.6, 0.12, 0.6, 0.02); soplo(400, 0.6, 0.2, 0.5, 0.2); tono(62, 30, 1.6, 0.6, { en: 0.05 }); },
+    latido: () => { tono(58, 40, 0.16, 0.5); tono(52, 36, 0.2, 0.4, { en: 0.26 }); },
     chasca: () => soplo(1500 + Math.random() * 2500, 3, 0.03, 0.1),
     cama: (n, vol, seg = 1.5) => {
       if (!camas[n]) { const o = ac.createBufferSource(), b = ac.createBiquadFilter(), g = nodo(0); o.buffer = ruido; o.loop = true; b.type = 'bandpass'; [b.frequency.value, b.Q.value] = CAMA[n]; o.connect(b).connect(g); o.start(); camas[n] = g; }
@@ -80,7 +87,7 @@ export function crearMotor({ raiz, url, cajas, frases }) {
   const MAX = 160, pun = new Float32Array(MAX * 8), PB = buf(gl.ARRAY_BUFFER, pun, gl.DYNAMIC_DRAW);
   const TX = {}, voces = {};
   const textura = (n, i) => { gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); const t = (TX[n] = gl.createTexture()); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, i); for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v); };
-  { const s = document.createElement('canvas'); s.width = s.height = 64; const x = s.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 32); g.addColorStop(0, '#000a'); g.addColorStop(0.55, '#0006'); g.addColorStop(1, '#0000'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); textura('sombra', s); }
+  { const s = document.createElement('canvas'); s.width = s.height = 64; const x = s.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 32); g.addColorStop(0, '#000a'); g.addColorStop(0.55, '#0006'); g.addColorStop(1, '#0000'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); textura('sombra', s); x.fillStyle = '#07090c'; x.fillRect(0, 0, 64, 64); textura('negro', s); }
   const cargaImagen = async (n) => { if (TX[n]) return; const i = new Image(); i.src = url(n); await i.decode(); textura(n, i); };
 
   const ac = new AudioContext(), maestro = ac.createGain(); maestro.connect(ac.destination);
@@ -107,7 +114,7 @@ export function crearMotor({ raiz, url, cajas, frases }) {
       s.start(); habla = { q: o.q, t: ac.currentTime, env: v.env, d: v.b.duration };
       await e.hasta(() => fin); habla = null; await e.espera(o.p * 0.6); texto.classList.add('no'); await e.espera(o.p * 0.4);
     },
-    chispas: (x, y, n = 14, { v = 260, color = [1, 0.85, 0.35], tam = 34, tipo = 1, vida = 0.9, g = 300 } = {}) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, r = v * (0.35 + Math.random() * 0.65); nace({ x, y, vx: S(a) * r, vy: Math.cos(a) * r - v * 0.3, g, vida: vida * (0.6 + Math.random() * 0.6), tam: tam * (0.6 + Math.random() * 0.7), color, tipo }); } },
+    chispas: (x, y, n = 14, { v = 260, color = [1, 0.85, 0.35], tam = 34, tipo = 1, vida = 0.9, g = 300, suma = tipo === 1 ? 1 : 0 } = {}) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, r = v * (0.35 + Math.random() * 0.65); nace({ x, y, vx: S(a) * r, vy: Math.cos(a) * r - v * 0.3, g, vida: vida * (0.6 + Math.random() * 0.6), tam: tam * (0.6 + Math.random() * 0.7), color, tipo, suma }); } },
     nace: (p) => nace(p), pinta, veladura,
     mundo: (ev) => { const r = c.getBoundingClientRect(); return [(ev.clientX - r.left) / r.width * cam[2] + cam[0] - cam[2] / 2, (ev.clientY - r.top) / r.height * cam[3] + cam[1] - cam[3] / 2]; },
     pantalla: (x, y) => [(x - cam[0] + cam[2] / 2) / cam[2] * c.clientWidth, (y - cam[1] + cam[3] / 2) / cam[3] * c.clientHeight],
@@ -120,8 +127,8 @@ export function crearMotor({ raiz, url, cajas, frases }) {
     gl.uniform4fv(P.u('a'), a); gl.uniform4fv(P.u('b'), b); gl.uniform1f(P.u('al'), al); gl.uniform1f(P.u('bri'), bri); gl.bindTexture(gl.TEXTURE_2D, TX[n]); malla();
   }
   function malla() { gl.bindBuffer(gl.ARRAY_BUFFER, VB); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, IB); gl.drawElements(gl.TRIANGLES, ix.length, gl.UNSIGNED_SHORT, 0); }
-  function veladura({ osc = 0, fin = 0, niebla = 0, rayo = [0, 0, 0, 1], rayoc = [0, 0, 0, 0], luces = [] } = {}) {
-    gl.useProgram(F.p); gl.uniform4fv(F.u('cam'), cam); for (const [n, v] of Object.entries({ T: e.A, osc, fin, niebla })) gl.uniform1f(F.u(n), v); gl.uniform4fv(F.u('rayo'), rayo); gl.uniform4fv(F.u('rayoc'), rayoc);
+  function veladura({ osc = 0, fin = 0, niebla = 0, rayo = [0, 0, 0, 1], rayoc = [0, 0, 0, 0], ojos = [0, 0, 1, 0], luces = [] } = {}) {
+    gl.useProgram(F.p); gl.uniform4fv(F.u('cam'), cam); for (const [n, v] of Object.entries({ T: e.A, osc, fin, niebla })) gl.uniform1f(F.u(n), v); gl.uniform4fv(F.u('rayo'), rayo); gl.uniform4fv(F.u('rayoc'), rayoc); gl.uniform4fv(F.u('ojos'), ojos);
     const l = new Float32Array(NL * 4), k = new Float32Array(NL * 3); luces.forEach(([x, y, r, i, co], q) => { l.set([x, y, r, i], q * 4); k.set(co, q * 3); }); gl.uniform4fv(F.u('luz'), l); gl.uniform3fv(F.u('luzc'), k); malla();
   }
   function puntos(esc) {

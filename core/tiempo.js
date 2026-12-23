@@ -58,7 +58,7 @@ export const agotado = () => restante() <= 0;
  * entrar aunque se haya acabado. `clases` = las de sus pantallas.
  */
 export const ZONAS_TIEMPO = {
-  familia: { ajuste: 'limiteFamilia', clases: ['en-familia', 'reino', 'cuento', 'cuento-inicio', 'cuento-juego'] },
+  familia: { ajuste: 'limiteFamilia', clases: ['en-familia', 'reino', 'cuento', 'cuento-inicio', 'cuento-juego', 'cuentos-libreria'] },
   taller: { ajuste: 'limiteTaller', clases: ['taller', 'pintar', 'colorear-libre', 'construir-libre', 'colorear-personaje'] },
 };
 

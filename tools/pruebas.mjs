@@ -139,7 +139,7 @@ await prueba('tiempo: el límite diario y los minutos extra', () => {
 await prueba('Jugamos en familia y el taller gastan tiempo o no según lo que elija la familia', () => {
   const en = (...c) => ({ contains: (x) => c.includes(x) });
   const libre = { limiteFamilia: false, limiteTaller: false }, con = { limiteFamilia: true, limiteTaller: true };
-  for (const c of ['en-familia', 'reino', 'cuento', 'cuento-inicio', 'cuento-juego', 'taller', 'pintar', 'colorear-libre', 'construir-libre', 'colorear-personaje']) {
+  for (const c of ['en-familia', 'reino', 'cuento', 'cuento-inicio', 'cuento-juego', 'cuentos-libreria', 'taller', 'pintar', 'colorear-libre', 'construir-libre', 'colorear-personaje']) {
     assert.equal(pantallaLibre(en('pantalla', c), {}, libre), true, c);
     assert.equal(pantallaLibre(en('pantalla', c), {}, con), false, c);
   }

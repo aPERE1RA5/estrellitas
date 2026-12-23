@@ -44,7 +44,7 @@ const TEMAS = {
   base: null,
   mapa: null,
   // Sin dibujitos de la app: solo cambian si la familia sube su fondo (`fondo-mesa`, `fondo-taller`…).
-  mesa: {}, taller: {}, album: {}, avatar: {},
+  mesa: {}, cuentos: {}, taller: {}, album: {}, avatar: {},
   vocales: { degradado: ['#fff4ec', '#ffe3d3'], tinta: ['#ff8a65', '#ffb74d', '#f06292'], cosas: ['A', 'E', 'I', 'O', 'U'].map(texto) },
   letras: { degradado: ['#eaf7ff', '#d6efff'], tinta: ['#4fc3f7', '#7986cb', '#4db6ac'], cosas: ['M', 'P', 'S', 'T', 'L', 'B'].map(texto) },
   numeros: { degradado: ['#effaf0', '#d9f2dc'], tinta: ['#66bb6a', '#26a69a', '#9ccc65'], cosas: ['1', '2', '3', '4', '5', '6', '7'].map(texto) },

@@ -5,7 +5,7 @@ import { PAGINAS, PAGINA_AVENTURAS } from './coleccion.js';
 import { TROFEOS } from './trofeos.js';
 import { PREGUNTAS_ADIVINA } from './mesa.js';
 import { frasesReino } from './reino.js';
-import { frasesCuentos } from './cuentos.js';
+import { frasesCuentos, PAGINA_CUENTOS } from './cuentos.js';
 import { fraseCerrado, rellenar, contraer } from './frases.js';
 
 /** Todos los grupos posibles (sin vacío) de una lista corta, en su orden. */
@@ -15,7 +15,7 @@ const grupos = (l) => l.reduce((r, x) => [...r, ...r.map((g) => [...g, x])], [[]
 export function frasesApp(asignaturas, comun, { juegosMesa = [], gruposMesa = [], fichas = [], colores = [] } = {}) {
   const f = [];
   const anadir = (origen, ...textos) => textos.filter(Boolean).forEach((texto) => f.push({ texto, origen }));
-  anadir('Álbum', 'Mis personajes', 'Mi familia', 'Mis cuadros', 'Mis misiones', 'Mis trofeos', ...[...PAGINAS, PAGINA_AVENTURAS].flatMap((p) => [p.titulo, ...p.pegatinas.map((x) => x.nombre)]));
+  anadir('Álbum', 'Mis personajes', 'Mi familia', 'Mis cuadros', 'Mis misiones', 'Mis trofeos', ...[...PAGINAS, PAGINA_AVENTURAS, PAGINA_CUENTOS].flatMap((p) => [p.titulo, ...p.pegatinas.map((x) => x.nombre)]));
   const activas = asignaturas.filter((a) => a.estado === 'activa');
   anadir('Trofeos', ...activas.flatMap((a) => [...Object.values(TROFEOS).map((t) => `${t.nombre} de ${a.titulo}`),
     ...['trofeoMedalla', 'trofeoCopa'].filter((k) => comun[k]).map((k) => rellenar(comun[k], { asignatura: a.titulo }))]));

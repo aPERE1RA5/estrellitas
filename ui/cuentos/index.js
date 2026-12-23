@@ -7,7 +7,7 @@ import { hayEfectos, confeti, lluvia, mover } from '../efectos.js';
 import { decir, callar } from '../../core/audio.js';
 import { sonar } from '../../core/sonidos.js';
 import { ajustes } from '../../core/ajustes.js';
-import { cuentoPorId, frasesDe, palabraLimpia, leerCuento, guardarCuento, avanzar, vocesDe, retoOrdenar, retoQuien, FRASES_CUENTOS as F, TONOS } from '../../core/cuentos.js';
+import { cuentoPorId, frasesDe, palabraLimpia, leerCuento, guardarCuento, avanzar, vocesDe, retoOrdenar, retoQuien, pegatinaDeCuento, FRASES_CUENTOS as F, TONOS } from '../../core/cuentos.js';
 import { crearMotor } from './motor.js';
 
 export { pantallaLibreria } from './libreria.js';
@@ -19,6 +19,7 @@ export async function pantallaCuento(raiz, { id, volver, agotado = () => false, 
   const cuento = cuentoPorId(id), base = `cuentos/${id}/`, frases = frasesDe(cuento);
   const [, , propias] = await Promise.all([cargarEstilos('cuentos'), cargarEstilos('juegos'), vocesDe(cuento).catch(() => new Map())]);
   let estado = await leerCuento(cuento);
+  let modoLeer = false; // cómo se abre la página que elija: como la última vez
   let cerrar = () => {}; // lo que haya que parar al dejar la pantalla actual
   const poner = (pantalla, alCerrar = () => {}) => { cerrar(); cerrar = alCerrar; raiz.replaceChildren(pantalla); return pantalla; };
   const irse = () => { cerrar(); callar(); volver(); };
@@ -30,7 +31,8 @@ export async function pantallaCuento(raiz, { id, volver, agotado = () => false, 
     const empezado = estado.escena > 0;
     const modo = (icono, clase, etiqueta, leer) => boton(icono, () => contar(leer), { clase: `modo-cuento ${clase}`, etiqueta });
     const p = poner(el('div.pantalla.cuento-inicio',
-      el('header.barra', atras(irse), empezado ? boton('🔁', async () => { await guarda((e) => ({ ...e, escena: 0 })); portada(); }, { clase: 'redondo', etiqueta: 'Desde el principio' }) : null),
+      el('header.barra', atras(irse), boton('🖼️', () => paginas(), { clase: 'redondo', etiqueta: 'Elegir página' }),
+        empezado ? boton('🔁', async () => { await guarda((e) => ({ ...e, escena: 0, vistas: [] })); portada(); }, { clase: 'redondo', etiqueta: 'Desde el principio' }) : null),
       el('main.portada-cuento',
         el('div.caja-tapa', el('div.tapa-cuento', dibujo('tapa', cuento.nombre))), // entera, sin estirarla ni recortarla
         el('div.modos-cuento', modo('👂', 'escuchar', empezado ? 'Seguir escuchando' : 'Escuchar el cuento', false), modo('📖', 'leer', empezado ? 'Seguir leyendo' : 'Leer el cuento', true)),
@@ -41,12 +43,38 @@ export async function pantallaCuento(raiz, { id, volver, agotado = () => false, 
     p.dataset.escena = estado.escena;
     decir(empezado && frase === F.hola ? F.seguir : frase);
   }
+
+  // --- Las páginas: todas a la vista y todas se pueden abrir. Arriba, si se escucha o se lee; las ya vistas, con su ✔.
+  function paginas({ faltan = false } = {}) {
+    sonar('toque');
+    const frase = faltan ? F.faltan : F.paginas;
+    const elige = (icono, clase, etiqueta, leer) => {
+      const b = boton(icono, () => { sonar('toque'); modoLeer = leer; marcar(); decir(etiqueta); }, { clase: `redondo elige-modo ${clase}`, etiqueta });
+      b.dataset.leer = leer;
+      return b;
+    };
+    const modos = [elige('👂', 'escuchar', F.escuchar, false), elige('📖', 'leer', F.leer, true)];
+    const marcar = () => modos.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.leer === String(modoLeer))));
+    marcar();
+    poner(el('div.pantalla.cuento-paginas',
+      el('header.barra', atras(() => portada()), el('div.modos-pagina', modos), boton('🔊', () => decir(frase), { clase: 'redondo', etiqueta: 'Escuchar otra vez' })),
+      el('main.rejilla-paginas', Array.from({ length: cuento.escenas }, (_, n) => {
+        const vista = estado.vistas.includes(n);
+        const b = boton([dibujo(`pag-${n + 1}`), el('b', String(n + 1)), vista ? el('span.vista-pagina', '✔') : null],
+          async () => { await guarda((e) => ({ ...e, escena: n })); contar(modoLeer); }, { clase: `pagina-cuento${faltan && !vista ? ' pista-cuento' : ''}`, etiqueta: `Página ${n + 1}` });
+        b.dataset.pagina = n;
+        return b;
+      }))));
+    decir(frase);
+  }
   const guarda = async (cambio) => { try { estado = await guardarCuento(cuento, cambio); } catch { avisarFalloGuardado(); } };
 
   // --- El cuento
   async function contar(leer) {
     callar();
     sonar('toque');
+    modoLeer = leer;
+    const antes = estado.veces;
     const lienzo = el('div.lienzo-cuento'), carga = el('div.carga-cuento', { 'aria-label': 'Cargando' }, el('span', '📖'));
     let motor = null, vivo = true, i = estado.escena;
     const pausa = el('div.pausa-cuento', { hidden: true },
@@ -89,7 +117,7 @@ export async function pantallaCuento(raiz, { id, volver, agotado = () => false, 
         motor.olvida(escena, ns, sigue?.[0]);
         await guarda((e) => avanzar(cuento, e, i));
       }
-      if (vivo) final();
+      if (vivo) final(estado.veces > antes ? pegatinaDeCuento(cuento, estado.veces) : null);
     } catch (e) {
       if (!vivo) return;
       console.warn('El cuento no se ha podido abrir:', e);
@@ -99,7 +127,7 @@ export async function pantallaCuento(raiz, { id, volver, agotado = () => false, 
   /** Con el cuento ya empezado, el resto se va guardando en la tablet: otro día se abre sin internet. */
   async function guardarElResto(escenas, leer, sigue) {
     if (!navigator.serviceWorker?.controller) return;
-    const todo = [...new Set(escenas.flatMap(([e]) => e.imgs))].map((n) => `${n}.webp`).concat(Object.keys(frases).map((n) => `voz/${n}.mp3`));
+    const todo = [...new Set(escenas.flatMap(([e]) => e.imgs))].concat(Array.from({ length: cuento.escenas }, (_, k) => `pag-${k + 1}`), cuento.pegatinas.map((_, k) => `peg-${k + 1}`)).map((n) => `${n}.webp`).concat(Object.keys(frases).map((n) => `voz/${n}.mp3`));
     for (const f of todo) {
       await esperar(120);
       await sinInstalar();
@@ -111,11 +139,24 @@ export async function pantallaCuento(raiz, { id, volver, agotado = () => false, 
     poner(el('div.pantalla.cuento-inicio.sin-cuento', el('header.barra', atras(irse)), el('main.portada-cuento', boton('🔄', () => contar(leer), { clase: 'modo-cuento', etiqueta: 'Probar otra vez' }))));
     decir(F.fallo);
   }
-  function final() {
+  async function final(pegatina) {
+    // Ha ido directa a las últimas páginas y nunca lo ha visto entero: se le enseñan las que faltan.
+    if (!estado.veces) return agotado() ? irse() : paginas({ faltan: true });
+    if (pegatina) await regalar(pegatina);
+    else { sonar('fin'); lluvia(); }
     if (agotado()) return irse(); // el cuento empezado se acaba siempre; los juegos, otro día
     portada(F.final);
+  }
+  /** La pegatina del cuento, en grande. Sigue sola al acabar la voz, o antes si la toca. */
+  async function regalar(p) {
+    let vivo = true, seguir;
+    const tocada = new Promise((ok) => { seguir = ok; });
+    const b = boton(el('img', { src: p.imagen, alt: '', draggable: 'false' }), () => { sonar('estrella'); seguir(); }, { clase: 'pegatina-cuento', etiqueta: p.nombre });
+    b.dataset.pegatina = p.id;
+    poner(el('div.pantalla.cuento-inicio.regalo-cuento', b), () => { vivo = false; seguir(); }).style.setProperty('--fondo-tapa', `url("${new URL(`${base}tapa-fondo.webp`, document.baseURI)}")`);
     sonar('fin');
     lluvia();
+    await Promise.race([tocada, Promise.all([esperar(5000), (async () => { await decir(F.pegatina); if (vivo) await decir(p.nombre); await esperar(1200); })()])]); // también con la voz apagada da tiempo a verla
   }
 
   // --- Los dos juegos: nada se pierde al fallar; al segundo fallo, brilla lo que toca

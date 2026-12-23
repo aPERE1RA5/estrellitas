@@ -140,12 +140,23 @@ export const CUENTOS = [
   { id: 'caperucita', nombre: 'Caperucita Roja', frases: CAPERUCITA, escenas: 10, minis: 8, modulo: () => import('../ui/cuentos/caperucita.js'),
     solas: [55, 56, 57, 58, 59, 60], // las que siguen solas aunque lea ella: se dicen mientras juega (contar las piedras)
     iconos: ['mini-1', 'mini-6', 'mini-8', 'cara-lobo', 'cara-abuela', 'cara-caperucita'], // los de los dos juegos del final
-    caras: { Caperucita: 'caperucita', Mamá: 'mama', Abuela: 'abuela', Lobo: 'lobo', Cazador: 'cazador' } },
+    caras: { Caperucita: 'caperucita', Mamá: 'mama', Abuela: 'abuela', Lobo: 'lobo', Cazador: 'cazador' },
+    pegatinas: ['Caperucita Roja', 'Caperucita y la abuelita', 'el cazador valiente'] },
   { id: 'cerditos', nombre: 'Los tres cerditos', frases: CERDITOS, escenas: 10, minis: 8, modulo: () => import('../ui/cuentos/cerditos.js'),
     solas: [51, 52, 53, 54, 55, 56, 57, 58], // contar los ladrillos
     iconos: ['mini-1', 'mini-4', 'mini-8', 'cara-lobo', 'cara-pequeno', 'cara-mayor'],
-    caras: { Pequeño: 'pequeno', Mediano: 'mediano', Mayor: 'mayor', Mamá: 'mama', Lobo: 'lobo' } },
+    caras: { Pequeño: 'pequeno', Mediano: 'mediano', Mayor: 'mayor', Mamá: 'mama', Lobo: 'lobo' },
+    pegatinas: ['el cerdito pequeño', 'el cerdito mediano', 'el cerdito mayor'] },
 ];
+/**
+ * Pegatinas de los cuentos: la primera, al contarlo entero; la segunda y la tercera, al contarlo otra vez. Son sus propios personajes (cuentos/<id>/peg-<n>.webp, tools/cuentos/pegatinas.py). No se
+ * guardan aparte: salen de las veces que lo ha acabado (`estado/cuentos`), así que cuentan también las de antes. No cambies su orden.
+ */
+export const PAGINA_CUENTOS = { id: 'cuentos', icono: '📚', titulo: 'Mis cuentos',
+  pegatinas: CUENTOS.flatMap((c) => c.pegatinas.map((nombre, i) => ({ id: `cuento-${c.id}-${i + 1}`, emoji: '📖', nombre, pagina: 'cuentos', imagen: `cuentos/${c.id}/peg-${i + 1}.webp` }))) };
+/** La que se gana al acabar el cuento por vez número `veces` (null si ya las tiene todas). */
+export const pegatinaDeCuento = (cuento, veces) => (veces >= 1 && PAGINA_CUENTOS.pegatinas.find((x) => x.id === `cuento-${cuento.id}-${veces}`)) || null;
+export const pegatinasDeCuentos = async () => (await Promise.all(CUENTOS.map(async (c) => { const { veces } = await leerCuento(c); return c.pegatinas.map((_, i) => pegatinaDeCuento(c, i + 1)).slice(0, veces); }))).flat();
 export const cuentoPorId = (id) => CUENTOS.find((c) => c.id === id);
 
 /** { 1: { q, t, p }, … }, como las usa el motor. */
@@ -161,6 +172,11 @@ export const FRASES_CUENTOS = {
   hola: 'Toca la oreja para escuchar el cuento, o el libro para leerlo.',
   seguir: 'Seguimos por donde lo dejamos.',
   final: '¡Qué bien contado! ¿Quieres jugar con el cuento?',
+  escuchar: 'Escuchar',
+  leer: 'Leer',
+  paginas: '¿Qué página quieres?',
+  faltan: 'Te quedan páginas por descubrir. ¡Toca una que brille!',
+  pegatina: '¡Una pegatina del cuento para tu álbum!',
   ordenar: '¿Qué pasó primero? Toca los dibujos en orden.',
   ordenarCasi: 'Casi. Eso pasó un poco después.',
   ordenarBien: '¡Muy bien! Así fue el cuento.',
@@ -171,11 +187,20 @@ export const FRASES_CUENTOS = {
 };
 export const frasesCuentos = () => [...CUENTOS.map((c) => c.nombre), ...Object.values(FRASES_CUENTOS), ...CUENTOS.flatMap((c) => Object.keys(c.caras)), ...CUENTOS.flatMap(palabrasDe)];
 
-// --- Dónde se quedó: { <id>: { escena (la que toca, desde 0), veces (entero) } }
-const limpio = (cuento, g) => ({ escena: Math.min(cuento.escenas - 1, Math.max(0, Math.floor(Number(g?.escena)) || 0)), veces: Math.max(0, Math.floor(Number(g?.veces)) || 0) });
+// --- Dónde se quedó: { <id>: { escena (la que toca, desde 0), veces (entero), vistas (las ya contadas de esta vez) } }
+// Se puede ir a cualquier página; el cuento cuenta como acabado cuando se han visto todas, en el orden que sea.
+function limpio(cuento, g) {
+  const escena = Math.min(cuento.escenas - 1, Math.max(0, Math.floor(Number(g?.escena)) || 0));
+  const vistas = Array.isArray(g?.vistas) ? [...new Set(g.vistas)].filter((n) => Number.isInteger(n) && n >= 0 && n < cuento.escenas).sort((a, b) => a - b)
+    : Array.from({ length: escena }, (_, n) => n); // guardado antes de poder ir a una página: vio las anteriores
+  return { escena, veces: Math.max(0, Math.floor(Number(g?.veces)) || 0), vistas };
+}
 export const leerCuento = async (cuento) => limpio(cuento, (await bd.leer('estado', 'cuentos'))?.[cuento.id]);
-/** Apunta que la escena `n` (desde 0) ha acabado: la siguiente, o el cuento entero. Devuelve cómo queda. */
-export const avanzar = (cuento, e, n) => (n + 1 >= cuento.escenas ? { escena: 0, veces: e.veces + 1 } : { ...e, escena: n + 1 });
+/** Apunta que la escena `n` (desde 0) ha acabado: toca la siguiente y, si ya las ha visto todas, un cuento entero más. Devuelve cómo queda. */
+export function avanzar(cuento, e, n) {
+  const vistas = [...new Set([...e.vistas, n])].sort((a, b) => a - b), escena = (n + 1) % cuento.escenas;
+  return vistas.length >= cuento.escenas ? { escena, veces: e.veces + 1, vistas: [] } : { ...e, escena, vistas };
+}
 export const guardarCuento = (cuento, cambio) => bd.enSerie('cuentos', async () => {
   const todos = (await bd.leer('estado', 'cuentos')) || {}, nuevo = limpio(cuento, cambio(limpio(cuento, todos[cuento.id])));
   await bd.escribir('estado', { ...todos, [cuento.id]: nuevo }, 'cuentos');

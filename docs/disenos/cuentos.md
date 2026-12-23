@@ -7,9 +7,10 @@ Pedido por la familia: cuentos famosos para escuchar o leer, con imágenes que s
 - **Cada escena tiene algo que tocar** que hace avanzar la historia; si no lo toca, brilla y se la ayuda. No se puede fallar. Más sorpresas escondidas.
 - **Miedo**: la familia acepta imágenes impactantes. Tensión de verdad, sin sangre ni heridas y con final feliz.
 - **Voz (elegida por la familia el 23 dic.)**: la de siempre (`es_ES-sharvard-medium`, hablante 1), con ajustes de fábrica. La narradora no se cambia; los personajes, solo el tono en semitonos:
-  Caperucita +1,5; mamá +0,5; abuela −1; leñador −1,8; lobo −2,5. La entonación sale del ritmo, las pausas y el volumen. **No usar la voz de hombre ni otras voces**: la familia las descartó.
+  Caperucita +1,5; mamá +0,5; abuela −1; cazador −1,8; lobo −2,5. La entonación sale del ritmo, las pausas y el volumen. **No usar la voz de hombre ni otras voces**: la familia las descartó.
 - **Texto propio** a partir del cuento tradicional; dibujos originales, que no recuerden a ninguna película.
-- **Por decidir**: final del lobo (el guion lleva el clásico) y si las imágenes van en el repositorio.
+- **Final elegido por la familia**: el cazador saca enteras a la abuela y a Caperucita y llenan de piedras la barriga del lobo.
+- **Imágenes dentro de la app** (`imagenes/cuentos/`; la familia lo deja a nuestro criterio): son personajes inventados, sin nadie de la familia, y así no hay que subirlas a la tablet. Se guardan al abrir el cuento, no al instalar. Pedido: orden V (`fotos-privadas/ORDEN-V-CAPERUCITA.md`).
 
 ## Guion de Caperucita Roja
 
@@ -74,15 +75,19 @@ Se ve: el lobo salta y su boca llena la pantalla; todo queda negro un momento. N
 - Narradora (1.05, 1.2, 1.4): ¡Ñam! De un solo bocado, el lobo se tragó también a Caperucita.
 - Narradora (1.25, 0.8, 1.2): Y con la barriga muy llena, se quedó dormido, y empezó a roncar.
 
-### 8. El leñador
-Se ve: el lobo dormido con la barriga enorme, que se mueve. Toca: la campana para avisar al leñador; luego, sacude al lobo.
+### 8. El cazador
+Se ve: el lobo dormido con la barriga enorme, que se mueve. Toca: la campana para avisar; las tijeras; y arrastra seis piedras a la barriga, contándolas. Sin sangre: la barriga se abre como un saco de tela y se cose.
 - Narradora (1, 1, 0.8): ¡Hay que pedir ayuda! Toca la campana, muy fuerte.
-- Leñador (1, 1.15, 0.6): ¡Ya voy! ¿Qué son esos ronquidos? ¡Pero si es el lobo!
+- Cazador (1, 1.15, 0.6): ¡Ya voy! ¿Qué son esos ronquidos? ¡Pero si es el lobo!
 - Narradora (1.05, 1, 0.7): La barriga del lobo se movía. ¡Había alguien dentro!
-- Leñador (1, 1.1, 0.8): ¡Ayúdame! Lo ponemos boca abajo, y lo sacudimos.
-- Narradora (1, 1.15, 0.5): Uno, dos, y tres. ¡Plop!
-- Narradora (1, 1.1, 0.7): ¡Salió Caperucita! ¡Y salió la abuelita! ¡Enteritas las dos!
-- Narradora (1.05, 1, 1): El lobo se asustó tanto, que salió corriendo, y nunca más volvió.
+- Narradora (1.15, 0.85, 0.8): El cazador cogió unas tijeras muy grandes. Y, con cuidado, ris, ras, ris, ras, abrió la barriga.
+- Narradora (1, 1.15, 0.7): ¡Salió Caperucita! ¡Y salió la abuelita! ¡Enteritas las dos!
+- Cazador (1.05, 0.9, 0.7): Chsss. Ahora, vamos a llenarle la barriga de piedras.
+- Narradora (1, 1, 0.8): Mete tú las piedras. Vamos a contar hasta seis.
+- Narradora (1.1, 1, 0.7): La abuelita cosió la barriga, y todos se escondieron.
+- Lobo (1.3, 1, 0.8): ¡Ay, cuánto me pesa la barriga!
+- Narradora (1.1, 1, 0.7): Clonc, clonc, clonc, sonaban las piedras. El lobo casi no podía andar.
+- Narradora (1.1, 1, 1.1): Se fue despacito, muy despacito, y nunca más volvió a comerse a nadie.
 
 ### 9. La merienda
 Se ve: la casita con luz cálida, todos a la mesa. Toca: reparte la merienda.

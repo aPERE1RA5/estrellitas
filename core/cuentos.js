@@ -9,7 +9,7 @@ function barajarCon(lista, azar) {
 }
 
 /** Semitonos que se le suben o bajan a la voz de quien graba, según quién habla (la narradora no se toca). */
-export const TONOS = { Narradora: 0, Caperucita: 1.5, Mamá: 0.5, Abuela: -1, Cazador: -1.8, Lobo: -2.5 };
+export const TONOS = { Narradora: 0, Caperucita: 1.5, Mamá: 0.5, Abuela: -1, Cazador: -1.8, Lobo: -2.5, Pequeño: 3, Mediano: 2, Mayor: 1 };
 
 // [quién lo dice, qué dice, segundos de pausa después]
 const CAPERUCITA = [
@@ -75,11 +75,88 @@ const CAPERUCITA = [
   ['Narradora', '¡Y seis!', 0.2],
 ];
 
+const CERDITOS = [
+  ['Narradora', 'Había una vez tres cerditos que vivían con su mamá: el pequeño, el mediano y el mayor.', 0.6],
+  ['Narradora', 'Un día, llegó la hora de hacer cada uno su propia casa.', 0.6],
+  ['Mamá', 'Haced una casa muy fuerte. ¡Y cuidado con el lobo!', 0.7],
+  ['Narradora', 'Dale a cada uno su bolsa: la pequeña, la mediana y la grande.', 0.8],
+  ['Mayor', '¡Adiós, mamá! ¡Tendremos cuidado!', 0.9],
+  ['Narradora', 'El cerdito pequeño solo pensaba en jugar. Hizo su casa de paja, porque era lo más rápido.', 0.6],
+  ['Narradora', 'Ayúdale tú. Pon la paja en la casa.', 0.8],
+  ['Pequeño', '¡Ya está! ¡Qué fácil! ¡Me voy a jugar!', 0.9],
+  ['Narradora', 'El mediano hizo su casa de madera. Tardó un poco más, pero no mucho.', 0.6],
+  ['Narradora', 'Toca los clavos con el martillo. Toc, toc, toc.', 0.8],
+  ['Mediano', '¡Terminada! ¡Espérame, hermanito, que voy a jugar!', 0.9],
+  ['Narradora', 'El mayor hizo su casa de ladrillos. Trabajó un día, y otro día, y otro más.', 0.6],
+  ['Mediano', '¡Ven a jugar! ¡Tardas mucho!', 0.6],
+  ['Mayor', 'Primero voy a terminar mi casa. ¡Quiero que sea muy fuerte!', 0.6],
+  ['Narradora', 'Ponle tú los ladrillos que faltan. Vamos a contar hasta ocho.', 0.8],
+  ['Narradora', 'Pero, entre los árboles, alguien los estaba mirando...', 1.2],
+  ['Narradora', '¡Era el lobo! Y tenía muchísima hambre.', 0.7],
+  ['Lobo', 'Cerdito, cerdito, ¡déjame entrar!', 0.8],
+  ['Pequeño', '¡No, no y no! ¡No te voy a abrir!', 0.7],
+  ['Lobo', 'Pues soplaré, y soplaré, ¡y tu casa tiraré!', 0.8],
+  ['Narradora', 'El lobo cogió aire. Tócale la barriga, y verás.', 0.6],
+  ['Narradora', '¡Fuuuuu! ¡La casa de paja salió volando!', 0.9],
+  ['Narradora', 'Y el cerdito pequeño corrió, y corrió, a casa de su hermano.', 1],
+  ['Narradora', '¡Que viene el lobo! Deprisa, cierra las ventanas.', 0.7],
+  ['Lobo', 'Cerditos, cerditos, ¡dejadme entrar!', 0.7],
+  ['Mediano', '¡No, no y no! ¡No te vamos a abrir!', 0.6],
+  ['Lobo', 'Pues soplaré, y soplaré, ¡y vuestra casa tiraré!', 0.6],
+  ['Narradora', 'Sopló una vez, y la casa tembló. Sopló otra vez, y...', 0.2],
+  ['Narradora', '¡Cataplum! ¡La casa de madera se cayó!', 1],
+  ['Narradora', '¡Corred, cerditos, corred! Llévalos por el camino, hasta la casa de ladrillos.', 0.6],
+  ['Pequeño', '¡Abre, hermano, abre! ¡Que nos come el lobo!', 0.6],
+  ['Mayor', '¡Entrad, deprisa! Aquí no os pasará nada.', 0.6],
+  ['Narradora', 'Y la puerta se cerró. ¡Pum!', 0.9],
+  ['Lobo', 'Pues soplaré, y soplaré, ¡y esta casa también la tiraré!', 0.7],
+  ['Narradora', 'Ayúdale a coger aire. ¡A ver qué pasa!', 0.6],
+  ['Narradora', 'Sopló, y sopló, y volvió a soplar. Pero la casa no se movió ni un poquito.', 0.8],
+  ['Narradora', 'El lobo se puso rojo, como un tomate. ¡Ya no le quedaba aire!', 0.9],
+  ['Lobo', 'Pues entraré... por la chimenea.', 1],
+  ['Mediano', '¡Está en el tejado! ¿Qué hacemos?', 0.6],
+  ['Mayor', 'Tengo una idea. ¡Vamos a hacer sopa!', 0.7],
+  ['Narradora', 'Echa tú las verduras en la olla: la zanahoria, la patata y la calabaza.', 0.8],
+  ['Narradora', 'El lobo bajaba, muy despacito, por la chimenea. Y entonces...', 0.5],
+  ['Narradora', '¡Chof! ¡Se cayó de culo en la sopa!', 0.9],
+  ['Lobo', '¡Ay, ay, ay! ¡Cómo quema mi cola!', 0.8],
+  ['Narradora', 'Salió corriendo, muy lejos, muy lejos, y nunca más volvió.', 1.1],
+  ['Pequeño', '¡Gracias, hermano! ¡Tu casa es la más fuerte del mundo!', 0.6],
+  ['Mayor', 'Ahora es la casa de los tres.', 0.6],
+  ['Narradora', '¡Vamos a hacer una fiesta! Enciende tú los farolillos.', 0.6],
+  ['Narradora', 'Mamá vino a verlos, y todos bailaron hasta muy tarde.', 0.9],
+  ['Narradora', 'Y colorín, colorado, este cuento se ha acabado.', 0.6],
+  ['Narradora', '¡Uno!', 0.2],
+  ['Narradora', '¡Dos!', 0.2],
+  ['Narradora', '¡Tres!', 0.2],
+  ['Narradora', '¡Cuatro!', 0.2],
+  ['Narradora', '¡Cinco!', 0.2],
+  ['Narradora', '¡Seis!', 0.2],
+  ['Narradora', '¡Siete!', 0.2],
+  ['Narradora', '¡Y ocho!', 0.2],
+];
+
 export const CUENTOS = [
   { id: 'caperucita', nombre: 'Caperucita Roja', frases: CAPERUCITA, escenas: 10, minis: 8, modulo: () => import('../ui/cuentos/caperucita.js'),
     solas: [55, 56, 57, 58, 59, 60], // las que siguen solas aunque lea ella: se dicen mientras juega (contar las piedras)
-    caras: { Caperucita: 'caperucita', Mamá: 'mama', Abuela: 'abuela', Lobo: 'lobo', Cazador: 'cazador' } },
+    iconos: ['mini-1', 'mini-6', 'mini-8', 'cara-lobo', 'cara-abuela', 'cara-caperucita'], // los de los dos juegos del final
+    caras: { Caperucita: 'caperucita', Mamá: 'mama', Abuela: 'abuela', Lobo: 'lobo', Cazador: 'cazador' },
+    pegatinas: ['Caperucita Roja', 'Caperucita y la abuelita', 'el cazador valiente'] },
+  { id: 'cerditos', nombre: 'Los tres cerditos', frases: CERDITOS, escenas: 10, minis: 8, modulo: () => import('../ui/cuentos/cerditos.js'),
+    solas: [51, 52, 53, 54, 55, 56, 57, 58], // contar los ladrillos
+    iconos: ['mini-1', 'mini-4', 'mini-8', 'cara-lobo', 'cara-pequeno', 'cara-mayor'],
+    caras: { Pequeño: 'pequeno', Mediano: 'mediano', Mayor: 'mayor', Mamá: 'mama', Lobo: 'lobo' },
+    pegatinas: ['el cerdito pequeño', 'el cerdito mediano', 'el cerdito mayor'] },
 ];
+/**
+ * Pegatinas de los cuentos: la primera, al contarlo entero; la segunda y la tercera, al contarlo otra vez. Son sus propios personajes (cuentos/<id>/peg-<n>.webp, tools/cuentos/pegatinas.py). No se
+ * guardan aparte: salen de las veces que lo ha acabado (`estado/cuentos`), así que cuentan también las de antes. No cambies su orden.
+ */
+export const PAGINA_CUENTOS = { id: 'cuentos', icono: '📚', titulo: 'Mis cuentos',
+  pegatinas: CUENTOS.flatMap((c) => c.pegatinas.map((nombre, i) => ({ id: `cuento-${c.id}-${i + 1}`, emoji: '📖', nombre, pagina: 'cuentos', imagen: `cuentos/${c.id}/peg-${i + 1}.webp` }))) };
+/** La que se gana al acabar el cuento por vez número `veces` (null si ya las tiene todas). */
+export const pegatinaDeCuento = (cuento, veces) => (veces >= 1 && PAGINA_CUENTOS.pegatinas.find((x) => x.id === `cuento-${cuento.id}-${veces}`)) || null;
+export const pegatinasDeCuentos = async () => (await Promise.all(CUENTOS.map(async (c) => { const { veces } = await leerCuento(c); return c.pegatinas.map((_, i) => pegatinaDeCuento(c, i + 1)).slice(0, veces); }))).flat();
 export const cuentoPorId = (id) => CUENTOS.find((c) => c.id === id);
 
 /** { 1: { q, t, p }, … }, como las usa el motor. */
@@ -95,6 +172,11 @@ export const FRASES_CUENTOS = {
   hola: 'Toca la oreja para escuchar el cuento, o el libro para leerlo.',
   seguir: 'Seguimos por donde lo dejamos.',
   final: '¡Qué bien contado! ¿Quieres jugar con el cuento?',
+  escuchar: 'Escuchar',
+  leer: 'Leer',
+  paginas: '¿Qué página quieres?',
+  faltan: 'Te quedan páginas por descubrir. ¡Toca una que brille!',
+  pegatina: '¡Una pegatina del cuento para tu álbum!',
   ordenar: '¿Qué pasó primero? Toca los dibujos en orden.',
   ordenarCasi: 'Casi. Eso pasó un poco después.',
   ordenarBien: '¡Muy bien! Así fue el cuento.',
@@ -105,11 +187,20 @@ export const FRASES_CUENTOS = {
 };
 export const frasesCuentos = () => [...CUENTOS.map((c) => c.nombre), ...Object.values(FRASES_CUENTOS), ...CUENTOS.flatMap((c) => Object.keys(c.caras)), ...CUENTOS.flatMap(palabrasDe)];
 
-// --- Dónde se quedó: { <id>: { escena (la que toca, desde 0), veces (entero) } }
-const limpio = (cuento, g) => ({ escena: Math.min(cuento.escenas - 1, Math.max(0, Math.floor(Number(g?.escena)) || 0)), veces: Math.max(0, Math.floor(Number(g?.veces)) || 0) });
+// --- Dónde se quedó: { <id>: { escena (la que toca, desde 0), veces (entero), vistas (las ya contadas de esta vez) } }
+// Se puede ir a cualquier página; el cuento cuenta como acabado cuando se han visto todas, en el orden que sea.
+function limpio(cuento, g) {
+  const escena = Math.min(cuento.escenas - 1, Math.max(0, Math.floor(Number(g?.escena)) || 0));
+  const vistas = Array.isArray(g?.vistas) ? [...new Set(g.vistas)].filter((n) => Number.isInteger(n) && n >= 0 && n < cuento.escenas).sort((a, b) => a - b)
+    : Array.from({ length: escena }, (_, n) => n); // guardado antes de poder ir a una página: vio las anteriores
+  return { escena, veces: Math.max(0, Math.floor(Number(g?.veces)) || 0), vistas };
+}
 export const leerCuento = async (cuento) => limpio(cuento, (await bd.leer('estado', 'cuentos'))?.[cuento.id]);
-/** Apunta que la escena `n` (desde 0) ha acabado: la siguiente, o el cuento entero. Devuelve cómo queda. */
-export const avanzar = (cuento, e, n) => (n + 1 >= cuento.escenas ? { escena: 0, veces: e.veces + 1 } : { ...e, escena: n + 1 });
+/** Apunta que la escena `n` (desde 0) ha acabado: toca la siguiente y, si ya las ha visto todas, un cuento entero más. Devuelve cómo queda. */
+export function avanzar(cuento, e, n) {
+  const vistas = [...new Set([...e.vistas, n])].sort((a, b) => a - b), escena = (n + 1) % cuento.escenas;
+  return vistas.length >= cuento.escenas ? { escena, veces: e.veces + 1, vistas: [] } : { ...e, escena, vistas };
+}
 export const guardarCuento = (cuento, cambio) => bd.enSerie('cuentos', async () => {
   const todos = (await bd.leer('estado', 'cuentos')) || {}, nuevo = limpio(cuento, cambio(limpio(cuento, todos[cuento.id])));
   await bd.escribir('estado', { ...todos, [cuento.id]: nuevo }, 'cuentos');

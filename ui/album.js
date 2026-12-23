@@ -7,6 +7,7 @@ import { prepararDibujos } from './ilustraciones.js';
 import { PAGINAS, PAGINA_AVENTURAS, pegatinasDeAventura, coleccion, personajesGanados } from '../core/coleccion.js';
 import { TROFEOS, trofeos as leerTrofeos, trofeosDe } from '../core/trofeos.js';
 import { clavesCuadros, clavesFavoritos, clavesFamilia, nombreImagen, urlImagen, urlPremio, urlIcono, asegurarYo } from '../core/imagenes.js';
+import { PAGINA_CUENTOS, pegatinasDeCuentos } from '../core/cuentos.js';
 import { leerReino } from '../core/reino.js';
 import { leerMisiones, asegurarFotos } from '../core/misiones.js';
 import { imagenMision } from './misiones.js';
@@ -15,16 +16,18 @@ import { decir } from '../core/audio.js';
 import { sonar } from '../core/sonidos.js';
 
 /** La ilustración de la familia para ese id (<img>) o, si no hay, el emoji de siempre. */
+const dibujoPegatina = (x) => (x.imagen ? el('img.prem-img', { src: x.imagen, alt: '', draggable: 'false' }) : imagenOEmoji(`peg-${x.id}`, x.emoji)); // las de los cuentos llevan su propio dibujo
 const imagenOEmoji = (id, emoji) => (urlIcono(id) ? el('img.prem-img', { src: urlIcono(id), alt: '', draggable: 'false' }) : emoji);
 
 /** Dibujos del álbum, los de la primera página delante, para dejarlos listos en los ratos libres. */
-export const dibujosDelAlbum = (paginas = PAGINAS) => [...PAGINAS.map((p) => p.icono), ...paginas.flatMap((p) => p.pegatinas.map((x) => urlIcono(`peg-${x.id}`) || x.emoji))];
+export const dibujosDelAlbum = (paginas = PAGINAS) => [...PAGINAS.map((p) => p.icono), ...paginas.flatMap((p) => p.pegatinas.map((x) => x.imagen || urlIcono(`peg-${x.id}`) || x.emoji))];
 
 export async function pantallaAlbum(raiz, { comun, volver, pagina: inicial, asignaturas = [] }) {
   const estadoColeccion = await coleccion();
   const misTrofeos = await leerTrofeos();
   const deAventura = pegatinasDeAventura((await leerReino()).aventuras);
-  const tengo = new Set([...estadoColeccion.pegatinas, ...deAventura.map((x) => x.id)]);
+  const deCuentos = await pegatinasDeCuentos();
+  const tengo = new Set([...estadoColeccion.pegatinas, ...deCuentos.map((x) => x.id), ...deAventura.map((x) => x.id)]);
   const favs = clavesFavoritos();
   const ganados = new Set(personajesGanados(estadoColeccion, favs));
   const cuadros = clavesCuadros();
@@ -33,6 +36,7 @@ export async function pantallaAlbum(raiz, { comun, volver, pagina: inicial, asig
   await asegurarFotos(misiones);
   const paginas = [...PAGINAS];
   if (deAventura.length) paginas.push(PAGINA_AVENTURAS); // aparece con la primera aventura terminada
+  if (deCuentos.length) paginas.push(PAGINA_CUENTOS); // y esta, con el primer cuento entero
   if (favs.length) paginas.push({ id: 'personajes', icono: '🦸', titulo: 'Mis personajes' });
   if (familia.length) paginas.push({ id: 'familia', icono: '👪', titulo: 'Mi familia' });
   if (cuadros.length) paginas.push({ id: 'cuadros', icono: '🖼️', titulo: 'Mis cuadros' });
@@ -123,17 +127,18 @@ export async function pantallaAlbum(raiz, { comun, volver, pagina: inicial, asig
     hoja.replaceChildren(el('div.rejilla-album',
       ...actual.pegatinas.map((x, i) => {
         if (!tengo.has(x.id)) {
-          const v = el('button.pegatina.vacia', { type: 'button', 'aria-label': 'Pegatina por conseguir' }, imagenOEmoji(`peg-${x.id}`, x.emoji));
+          const v = el('button.pegatina.vacia', { type: 'button', 'aria-label': 'Pegatina por conseguir' }, dibujoPegatina(x));
           v.addEventListener('click', () => {
             animar(v, 'ladea');
             decir(comun.albumFalta);
           });
           return v;
         }
-        const b = boton(imagenOEmoji(`peg-${x.id}`, x.emoji), async () => {
+        const b = boton(dibujoPegatina(x), async () => {
           sonar('estrella');
-          await asegurarYo([`peg-${x.id}`]); // en grande: la imagen completa (la rejilla usa su miniatura)
-          ampliar(urlPremio(`peg-${x.id}`) ? el('img.prem-img.grande', { src: urlPremio(`peg-${x.id}`), alt: '' }) : crearVisual({ tipo: 'emoji', valor: x.emoji }), x.nombre);
+          if (!x.imagen) await asegurarYo([`peg-${x.id}`]); // en grande: la imagen completa (la rejilla usa su miniatura)
+          const grande = x.imagen || urlPremio(`peg-${x.id}`);
+          ampliar(grande ? el('img.prem-img.grande', { src: grande, alt: '' }) : crearVisual({ tipo: 'emoji', valor: x.emoji }), x.nombre);
           decir(x.nombre);
         }, { clase: 'pegatina rebota', etiqueta: x.nombre });
         b.style.setProperty('--i', i);

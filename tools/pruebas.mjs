@@ -1559,14 +1559,22 @@ await prueba('dibujos que se llaman como una imagen de ella: con «dibujo-» del
       for (const [e] of ESCENAS) for (const n of e.imgs) { assert.ok(archivos.includes(`${n}.webp`), n); assert.ok(n.endsWith('-fondo') || cajas[n], `sin sitio: ${n}`); }
       for (let n = 1; n <= cuento.frases.length; n++) assert.ok(voces.includes(`${n}.mp3`), `voz ${n}`);
       for (let n = 1; n <= cuento.minis; n++) assert.ok(archivos.includes(`mini-${n}.webp`));
+      for (let n = 1; n <= cuento.escenas; n++) assert.ok(archivos.includes(`pag-${n}.webp`), `página ${n}`);
+      cuento.pegatinas.forEach((_, i) => assert.ok(archivos.includes(`peg-${i + 1}.webp`), `pegatina ${i + 1}`));
+      for (const [n, x] of Object.entries(cajas)) if (x.de) assert.ok(archivos.includes(`${x.de}.webp`) && x.caja.length === 4 && archivos.includes(`${n}.webp`), `${n}: es ${x.de} con un trozo`);
       for (const n of Object.values(cuento.caras)) assert.ok(archivos.includes(`cara-${n}.webp`));
       for (const [q, t, p] of cuento.frases) assert.ok(q in c.TONOS && t && p >= 0);
       assert.ok(!archivos.some((a) => /\.(m4a|wav|ogg)$/.test(a)));
     });
     await prueba(`cuento ${cuento.id}: dónde se quedó y juegos del final`, () => {
-      let e = { escena: 0, veces: 0 };
+      let e = { escena: 0, veces: 0, vistas: [] };
       for (let n = 0; n < cuento.escenas; n++) e = c.avanzar(cuento, e, n);
-      assert.deepEqual(e, { escena: 0, veces: 1 }, 'al acabar vuelve al principio y cuenta uno más');
+      assert.deepEqual(e, { escena: 0, veces: 1, vistas: [] }, 'al acabar vuelve al principio y cuenta uno más');
+      // Ir a cualquier página: solo cuenta al haberlas visto todas, en el orden que sea.
+      e = c.avanzar(cuento, e, cuento.escenas - 1);
+      assert.deepEqual(e, { escena: 0, veces: 1, vistas: [cuento.escenas - 1] }, 'saltar al final no es contarlo entero');
+      for (let n = cuento.escenas - 2; n >= 0; n--) e = c.avanzar(cuento, e, n);
+      assert.deepEqual(e, { escena: 1, veces: 2, vistas: [] });
       for (let k = 0; k < 200; k++) {
         const r = c.retoOrdenar(cuento, 3 + (k % 3));
         assert.deepEqual([...r.mesa].sort((a, b) => a - b), r.orden);
@@ -1578,11 +1586,22 @@ await prueba('dibujos que se llaman como una imagen de ella: con «dibujo-» del
       }
     });
     await prueba(`cuento ${cuento.id}: la grabación de la familia se reconoce por su número`, () => {
-      assert.deepEqual(['7.m4a', 'frase 07.mp3', '60.wav', 'Lobo_36.ogg'].map((n) => c.fraseDeArchivo(cuento, n)), [7, 7, 60, 36]);
-      assert.deepEqual(['PTT-20261223-WA0004.opus', 'grabacion.m4a', '0.mp3', '61.mp3', '3 (1).m4a'].map((n) => c.fraseDeArchivo(cuento, n)), [null, null, null, null, null], 'si no está claro, no se adivina');
+      const n = cuento.frases.length;
+      assert.deepEqual(['7.m4a', 'frase 07.mp3', `${n}.wav`, 'Lobo_36.ogg'].map((a) => c.fraseDeArchivo(cuento, a)), [7, 7, n, 36]);
+      assert.deepEqual(['PTT-20261223-WA0004.opus', 'grabacion.m4a', '0.mp3', `${n + 1}.mp3`, '3 (1).m4a'].map((a) => c.fraseDeArchivo(cuento, a)), [null, null, null, null, null], 'si no está claro, no se adivina');
       assert.equal(c.palabraLimpia('¡Ñam!'), 'ñam');
     });
   }
+  await prueba('cuentos: pegatinas según las veces que los ha acabado, y lo guardado antes de poder ir a una página sigue valiendo', async () => {
+    const bd = await import('../core/db.js'), [a, b] = c.CUENTOS, antes = await bd.leer('estado', 'cuentos');
+    await bd.escribir('estado', { [a.id]: { escena: 3, veces: 5 }, [b.id]: { escena: 0, veces: 1, vistas: [9, 9, -1, 'x', 99] } }, 'cuentos');
+    assert.deepEqual(await c.leerCuento(a), { escena: 3, veces: 5, vistas: [0, 1, 2] });
+    assert.deepEqual((await c.leerCuento(b)).vistas, [9]);
+    assert.deepEqual((await c.pegatinasDeCuentos()).map((x) => x.id), [1, 2, 3].map((n) => `cuento-${a.id}-${n}`).concat(`cuento-${b.id}-1`));
+    assert.deepEqual([c.pegatinaDeCuento(a, 0), c.pegatinaDeCuento(a, 4)], [null, null]);
+    assert.equal(new Set(c.PAGINA_CUENTOS.pegatinas.map((x) => x.id)).size, c.PAGINA_CUENTOS.pegatinas.length);
+    await bd.escribir('estado', antes || {}, 'cuentos');
+  });
 }
 
 console.log(`\n${ok} pruebas correctas.`);

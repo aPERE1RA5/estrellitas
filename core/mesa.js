@@ -20,6 +20,7 @@ const descansa = (tipo, turnos = 1) => ({ tipo, turnos });
 /** Escaleras y toboganes: 48 casillas (8 por fila, en zigzag) con premios 🎁🚀 y pequeños tropiezos 🌧️💤. */
 export const ESCALERAS = {
   casillas: 48,
+  exacta: true,
   cols: 8,
   especiales: {
     // Repartidos para que ninguna escalera se cruce con un tobogán y los dibujos de las demás casillas queden a la vista.
@@ -51,8 +52,8 @@ export function posCasilla(n, cols = ESCALERAS.cols) {
 }
 
 /**
- * Mover una ficha desde `pos` (0 = fuera, en la salida) tantas casillas como el dado. No hace falta sacar el número
- * exacto para llegar (si el tablero no es `exacta`): si se pasa, llega a la meta; si es `exacta`, rebota. Devuelve { camino: casillas que pisa, efecto: la casilla especial en
+ * Mover una ficha desde `pos` (0 = fuera, en la salida) tantas casillas como el dado. En un tablero `exacta` hay que
+ * llegar a la meta con el número justo: si se pasa, rebota y vuelve atrás lo que sobra. Devuelve { camino: casillas que pisa, efecto: la casilla especial en
  * la que cae (o null), salto: a dónde la lleva (o null), final, gana, otra: tira otra vez, pierde: turnos que descansa }.
  * El efecto se aplica una sola vez (donde se llega no se vuelve a aplicar nada).
  */

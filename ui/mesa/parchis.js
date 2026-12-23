@@ -1,5 +1,5 @@
 // El parchís de toda la vida (68 casillas, pasillo de color y casas en las esquinas) con reglas suaves: se sale de casa con cualquier
-// número, se llega sin número exacto y la ficha comida rebota solo hasta la última estrella por la que pasó. Un seis tira otra vez.
+// número, se llega con el número exacto (si te pasas, rebotas) y la ficha comida rebota solo hasta la última estrella por la que pasó. Un seis tira otra vez.
 import { el, esperar } from '../dom.js';
 import { decir } from '../../core/audio.js';
 import { sonar } from '../../core/sonidos.js';
@@ -9,7 +9,7 @@ import { PARCHIS, ladosParchis, casillaParchis, esSeguro, movibles, moverParchis
 import { CASAS_PARCHIS, METAS_PARCHIS, centroParchis, rectPasillo } from '../../core/tableros.js';
 import { asegurarMiniaturas, asegurarYo, IDS_TABLEROS } from '../../core/imagenes.js';
 import { tableroParchis } from './tableros.js';
-import { COLORES_JUGADOR, crearMarcador, pantallaJuego, anunciarTurno, crearDado, dibujoFicha } from './comun.js';
+import { COLORES_JUGADOR, crearAyudaCasillas, crearMarcador, pantallaJuego, anunciarTurno, crearDado, dibujoFicha } from './comun.js';
 import { confeti, mover } from '../efectos.js';
 
 const decirCorto = (texto, ms) => Promise.race([decir(texto), esperar(ms)]);
@@ -24,6 +24,13 @@ export default {
     'Para salir de casa vale cualquier número. Si sacas un seis, tiras otra vez.',
     'Si caes donde hay otra ficha, ¡boing!: rebota hasta la última estrella por la que pasó. En las estrellas nadie rebota.',
     'Da la vuelta entera y sube por el pasillo de tu color hasta el centro. Gana quien mete antes todas sus fichas.',
+    'Para entrar en el centro hace falta el número exacto: si te pasas, rebotas y vuelves atrás lo que te sobra.',
+  ],
+  casillas: [
+    { icono: '⭐', texto: 'La estrella: aquí nadie te hace rebotar.' },
+    { icono: '🐰', texto: 'Si caes donde hay otra ficha, esa ficha rebota hasta su última estrella.' },
+    { icono: '🎲', texto: 'Con un seis tiras otra vez.' },
+    { icono: '🏆', texto: 'La meta: hay que llegar con el número exacto. Si te pasas, rebotas.' },
   ],
   nombre: 'Parchís',
   icono: '🎲',
@@ -39,7 +46,8 @@ export default {
     const lados = ladosParchis(jugadores.length);
     const marcador = crearMarcador(jugadores);
     const dado = crearDado();
-    const { zona, vivo } = pantallaJuego(raiz, { clase: 'juego-parchis', marcador, volver });
+    const ayuda = crearAyudaCasillas(this.casillas, comun);
+    const { zona, vivo } = pantallaJuego(raiz, { clase: 'juego-parchis', marcador, volver, extra: ayuda.boton });
     const suyas = IDS_TABLEROS.filter((id) => id.startsWith('parchis-'));
     await Promise.all([asegurarMiniaturas(['parchis-centro']), asegurarYo(suyas)]).catch(() => {});
     if (!vivo()) return;
@@ -92,6 +100,8 @@ export default {
 
     let turno = 0;
     while (vivo()) {
+      await ayuda.cerrada();
+      if (!vivo()) return;
       await anunciarTurno(marcador, jugadores, turno, comun);
       if (!vivo()) return;
       const maquina = jugadores[turno].maquina;
@@ -122,6 +132,11 @@ export default {
         if (!vivo()) return;
       }
       nodo.classList.remove('se-mueve');
+      if (m.rebota) {
+        sonar('muelle');
+        await decir(comun.ocaRebote);
+        if (!vivo()) return;
+      }
       if (m.comidas.length) {
         sonar('muelle');
         fichas = m.fichas;

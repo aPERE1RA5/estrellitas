@@ -37,7 +37,7 @@ async function urlGrabacion(id) {
   try {
     // Se descarga con fetch (y no directamente con <audio>) para que funcione
     // bien con la caché del service worker también en Safari/iPad.
-    const r = await fetch(`audio/${id}.mp3`);
+    const r = await fetch(`audio/${id}.mp3`, { signal: AbortSignal.timeout(5000) }); // si no llega, no se espera para siempre
     const tipo = r.headers.get('content-type') || '';
     if (r.status === 404 || (r.ok && tipo.includes('text/html'))) ausentes.add(id); // no existe de verdad: no se vuelve a pedir
     if (!r.ok || tipo.includes('text/html')) return null;
@@ -57,6 +57,7 @@ export function callar() {
     reproductor.pause();
     reproductor = null;
   }
+  acabarFrase?.();
   if ('speechSynthesis' in self) speechSynthesis.cancel();
   atenuarMusica(false);
 }
@@ -135,13 +136,41 @@ async function decirTurno(texto, { audio, idioma = 'es-ES' }, miTurno, miFin, so
   }
 }
 
+// Un solo reproductor para todas las frases: Chrome tiene un tope de reproductores a la vez y, con uno nuevo por frase, en una partida
+// larga (la oca cuenta cada casilla) llegaba a él y la voz se callaba.
+let altavoz = null;
+const PARADA_MS = 3000; // una grabación que no avanza en este tiempo se da por terminada: quien la espera (un juego) nunca se queda bloqueado
+
+let acabarFrase = null; // da por terminada la frase que suena (y suelta a quien la espera)
+
 function reproducir(url) {
   return new Promise((resolver) => {
-    const a = new Audio(url);
-    a.volume = ajustes().volumen;
+    acabarFrase?.();
+    const a = (altavoz ||= new Audio());
+    const acabar = () => {
+      if (acabarFrase !== acabar) return;
+      acabarFrase = null;
+      clearInterval(vigia);
+      if (reproductor === a) reproductor = null;
+      resolver();
+    };
+    acabarFrase = acabar;
     reproductor = a;
-    a.onended = a.onerror = a.onpause = () => resolver();
-    a.play().catch(() => resolver());
+    a.src = url;
+    a.volume = ajustes().volumen;
+    // Los avisos llegan un poco después: el de la frase anterior (mismo reproductor) no cuenta para esta.
+    a.onended = () => { if (a.ended) acabar(); };
+    a.onpause = () => { if (a.paused) acabar(); };
+    a.onerror = () => { if (a.error) acabar(); };
+    let [punto, desde] = [-1, performance.now()];
+    const vigia = setInterval(() => {
+      if (a.currentTime !== punto) { punto = a.currentTime; desde = performance.now(); return; }
+      if (performance.now() - desde < PARADA_MS) return;
+      altavoz = null; // se ha quedado parado: la frase siguiente estrena reproductor
+      a.pause();
+      acabar();
+    }, 500);
+    a.play().catch(acabar);
   });
 }
 

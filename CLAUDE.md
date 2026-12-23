@@ -366,7 +366,7 @@ carga por la mezcla, en ese momento (una vez por minuto como mucho). `sw.js` ins
 cambio en `sw.js` o en cómo se cargan los módulos debe pasarla. Ojo en las pruebas: `waitForFunction` con una función `async` no espera (da por buena la promesa).
 
 ## Notas del modo prueba ya resueltas (versión c80674dd, 18 dic.)
-- **Mesa**: oca con tirada exacta y rebote (`OCA.exacta`, `moverTablero` devuelve `rebota`; escaleras sigue sin exactitud); carrera de laberintos con `laberintoJusto` (`ui/mesa/carrera.js`, BFS desde el tesoro: todos a la misma distancia; 9×7, 11×9, 13×11);
+- **Mesa**: oca con tirada exacta y rebote (`OCA.exacta`, `moverTablero` devuelve `rebota`; desde el 23 dic. también escaleras y el parchís); carrera de laberintos con `laberintoJusto` (`ui/mesa/carrera.js`, BFS desde el tesoro: todos a la misma distancia; 9×7, 11×9, 13×11);
   memoria con opción `cartas` (mezcla, fotos, personajes, dibujos); bingo hasta 6 jugadores (`cartones-N.muchos`: **las clases que se pasan a `pantallaJuego` van unidas por puntos**, con espacios rompen el selector); dominó en serpiente (`porFila`, filas impares `.vuelta`);
   las opciones de `elegirJugadores` enseñan icono + texto y lo dicen en voz (`etiqueta`, `ayuda`).
 - **Niveles por juego** (`core/dificultad.js`): clave `asignatura/juego` en el mismo registro `estado/dificultad`; el registro viejo de la asignatura es la semilla de un juego sin jugar. `resumenDeJuegos` (el MÍNIMO de todos los juegos de la asignatura: completada = todos han ganado todos sus niveles; hay que pasarle los juegos reales con `dificultadDe(id, null, await idsDeJuegos(a))` o `todasDificultades(asignaturas)`) alimenta `completada`, trofeos, `requiere` y Familia. Más de 5 juegos: `.baldosas.dos-filas`.
@@ -513,7 +513,7 @@ La familia pidió que la app tenga **animaciones dinámicas** al usarla, ganar e
       (cada cambio nuevo llega a la tablet al fusionar su pull request a `main`).
 - [x] Tablet y lápiz: Galaxy Tab S6 Lite con S Pen.
 - [ ] Enviar **fotos del orden de trazado de las letras** que usan en su clase.
-- [ ] Hacer en Gemini la **orden T8** (`carta-dorso`: el dorso de las cartas de la memoria, 1 imagen cuadrada).
+- [x] Orden T8 de Gemini (`carta-dorso`): recibida y entregada.
 - [x] Colección de animales y objetos: aprobada.
 - [x] Mapa de aventura: aprobado, sin limitar la elección libre.
 
@@ -526,7 +526,7 @@ La familia pidió que la app tenga **animaciones dinámicas** al usarla, ganar e
 - **El Reino de las Estrellas Perdidas** (22 dic., PR #38 ya fusionado): isla propia (`irReino` en `app.js`), `core/reino.js` (lógica, retos por nivel y todas sus `FRASES`), `ui/reino/` y `styles/reino.css`, bajo demanda.
   Diseño y reglas en `docs/disenos/reino-estrellas-perdidas.md`. `estado/reino` = `{ hechas, prueba, aventuras }` (no cambies el orden ni los ids de `PARADAS`). **Cada parada son 4 pruebas** (`PRUEBAS`), de dos tipos que se alternan, y se guarda en cada una (`ganarPrueba`); `retoDe(id, nivel, k)`, dificultad 1-7 = nivel + k. Pedido por la familia: exigente y largo. Un reto nuevo: su función en `RETOS` y en `JUGAR`, su caso en `resolverReino` (prueba en navegador) y en la prueba de lógica.
   Cada dibujo sale de `cosa(id)` / `princesa(n)`: imagen `reino-<id>` de la familia o SVG. Imágenes: `ORDEN-P-REINO.md` (`IDS_REINO`, `IDS_FONDOS_REINO`).
-- **Imágenes que faltan (22 dic.)**: la orden S llegó entera (`finales-15.zip`). De la **orden T** llegaron 17 (`pantallas-y-aventuras-17.zip`: `peg-aventura-1…12` y `fondo-mesa|taller|album|avatar|dormir`); **falta solo la T8, `carta-dorso`** (la familia se quedó sin límite en Gemini y pidió que se lo recordemos; está en `fotos-privadas/ORDEN-T-PANTALLAS.md`). Próxima letra: U.
+- **Imágenes que faltan (22 dic.)**: la orden S llegó entera (`finales-15.zip`). La **orden T** también llegó entera: `pantallas-y-aventuras-17.zip` (`peg-aventura-1…12` y `fondo-mesa|taller|album|avatar|dormir`) y `carta-dorso.webp` suelto. Pedida la **orden U** (`fotos-privadas/ORDEN-U-VELOCIDAD.md`, 2): `mesa-op-tortuga` y `mesa-op-conejo`. Próxima letra: V.
 - **Fondos de pantallas sin asignatura**: `FONDOS_PANTALLA` (`core/imagenes.js`) y su entrada vacía en `TEMAS` (`ui/fondos.js`); si la pantalla tiene fondo propio en CSS, necesita su regla `body[data-fondo="…"] .pantalla.… { background: none; }`.
 - **Dibujo que se llama como una imagen de ella** (`pie`, `mochila`): el archivo lleva `dibujo-` delante.
 - **Dificultad del Reino**: ajuste `dificultadReino` (`MODOS_REINO`: suave, normal, dificil). **Pegatinas de aventura** (`PAGINA_AVENTURAS`): no se guardan, salen de `estado/reino.aventuras`; no cambies su orden.
@@ -546,3 +546,9 @@ La familia pidió que la app tenga **animaciones dinámicas** al usarla, ganar e
   Parchís: 68 casillas, `progreso` 1…64 camino, 65…71 pasillo, 72 meta; estrellas = seguros; 1, 2 o 4 fichas (por defecto 1: con más, la partida es larga). Imágenes `IDS_TABLEROS`, orden R (`fotos-privadas/ORDEN-R-TABLEROS.md`): recibidas la oca y el parchís (`tableros-15.zip`); falta la hoja R3 (`escaleras-*`).
 - **Atrapa la fruta, frutas pegadas al borde (nota con foto)**: no se pudo reproducir en Chromium; la foto decía que la tablet no aplicaba `left` en %. Ahora cada columna es una caja `.calle-fruta` y la fruta solo se anima en vertical (`transform`).
   Regla: lo que se anima no lleva su posición horizontal en el mismo elemento.
+- **Notas del modo prueba ya resueltas (versión 34d8480e, 23 dic.)**:
+  - **La oca se quedó muda y bloqueada**: `core/audio.js` creaba un `Audio` por frase y Chrome tiene un tope de reproductores a la vez (al llegar, los nuevos dan error y no suenan); además, una grabación parada sin avisar dejaba
+    esperando para siempre a quien hacía `await decir()`. Ahora hay **un solo reproductor** (`altavoz`) y un vigía: si no avanza en 3 s, se da por acabada y la siguiente estrena reproductor. No crees `new Audio()` por cada sonido, y toda espera de un sonido o una descarga necesita un tope.
+  - **Meta con número exacto y rebote** en los tres tableros (oca, escaleras y parchís; en el parchís rebota dentro de su pasillo, `rebota` en `moverParchis`).
+  - **Ayuda ❓ de casillas** (`crearAyudaCasillas` en `ui/mesa/comun.js`): cada juego de tablero lleva `casillas: [{ tipo, icono, imagen, texto }]`; sus textos se graban como las reglas y la partida espera mientras está abierta (`await ayuda.cerrada()`). Si cambian los saltos de `OCA` o `ESCALERAS`, revisa estos textos (dicen números).
+  - **Atrapa la fruta, más difícil**: `ritmoFruta` (2,4 s en caer, antes 4,6; hasta un 35 % más rápido con la cesta llena), `VELOCIDAD_FRUTA` (tranquila, rápida, muy rápida: opción `velocidad`), cestas de 20 o 30, y la bota o el calcetín paran 3 s a quien los toca (`PAUSA_FRUTA`; 2 s con ventaja). Pedido por la familia: es la única pausa así; no quita frutas.

@@ -21,7 +21,16 @@ export default {
     "Si caes al pie de una escalera 🪜, ¡subes! Si caes en lo alto de un tobogán 🛝, ¡resbalas hacia abajo!",
     "Un regalo 🎁 te deja tirar otra vez, y un cohete 🚀 te empuja hacia delante.",
     "Si llueve 🌧️ retrocedes un poco, y si te da sueño 💤 descansas un turno.",
-    "Gana quien llega primero al castillo 🏰.",
+    "Gana quien llega primero al castillo 🏰, pero con el número exacto: si te pasas, rebotas y vuelves atrás lo que te sobra.",
+  ],
+  casillas: [
+    { tipo: 'escalera', icono: TIPOS.escalera.icono, texto: 'La escalera: subes hasta arriba.' },
+    { tipo: 'tobogan', icono: TIPOS.tobogan.icono, texto: 'El tobogán: resbalas hasta abajo.' },
+    { tipo: 'otra', icono: TIPOS.otra.icono, texto: 'El regalo: tiras otra vez.' },
+    { tipo: 'avanza', icono: TIPOS.avanza.icono, texto: 'El cohete: avanzas tres casillas.' },
+    { tipo: 'retrocede', icono: TIPOS.retrocede.icono, texto: 'La lluvia: retrocedes dos casillas.' },
+    { tipo: 'pierde', icono: TIPOS.pierde.icono, texto: 'El sueño: descansas un turno.' },
+    { tipo: 'castillo', icono: '🏰', imagen: 'escaleras-castillo', texto: 'El castillo es la meta: hay que llegar con el número exacto. Si te pasas, rebotas.' },
   ],
   nombre: 'Escaleras y toboganes',
   icono: '🪜',
@@ -31,7 +40,7 @@ export default {
 
   jugar(raiz, ctx) {
     return jugarRecorrido(raiz, ctx, {
-      clase: 'juego-escaleras', imagenes: 'escaleras-', tablero: ESCALERAS, fraseMeta: 'escalerasMeta', intro: 'escalerasIntro', tipos: TIPOS,
+      clase: 'juego-escaleras', imagenes: 'escaleras-', tablero: ESCALERAS, casillas: this.casillas, fraseMeta: 'escalerasMeta', intro: 'escalerasIntro', tipos: TIPOS,
       dibujar: () => tableroEscaleras(ESCALERAS, { ...TIPOS, castillo: '🏰' }),
     });
   },

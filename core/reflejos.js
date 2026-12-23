@@ -10,7 +10,18 @@ export function jugadorConVentaja(jugadores) {
 
 /** Milisegundos que se ve un topo y que tarda en caer una fruta: iguales para los dos o con ventaja para uno. */
 export const TIEMPO_TOPO = { igual: 1900, ayuda: 2500, rapido: 1200 };
-export const TIEMPO_FRUTA = { igual: 4600, ayuda: 6200, rapido: 3000 };
+export const TIEMPO_FRUTA = { igual: 2400, ayuda: 3400, rapido: 1800 };
+/** Lo que se queda sin poder tocar nada quien toca una bota o un calcetín (pedido por la familia; no se pierde ninguna fruta). */
+export const PAUSA_FRUTA = { igual: 3000, ayuda: 2000, rapido: 3000 };
+/** Velocidad elegida al empezar: cuánto se alarga (o se acorta) la caída. */
+export const VELOCIDAD_FRUTA = { tranquila: 1.5, rapida: 1, veloz: 0.72 };
+/** Ritmo de las frutas: { cae: ms en caer, cada: ms hasta la siguiente }. Van más rápido según se llena la cesta (`parte`, de 0 a 1). */
+export function ritmoFruta(i, ventaja, parte = 0, azar = Math.random, velocidad = 'rapida') {
+  const v = VELOCIDAD_FRUTA[velocidad];
+  const cae = tiempoDe(TIEMPO_FRUTA, i, ventaja) * v;
+  const prisa = 1 - 0.35 * Math.max(0, Math.min(1, parte));
+  return { cae: cae * prisa, cada: (480 + azar() * 300) * prisa * ((1 + v) / 2) }; // caen las mismas para los dos, también con ventaja
+}
 export const tiempoDe = (tabla, i, ventaja) => (ventaja < 0 ? tabla.igual : i === ventaja ? tabla.ayuda : tabla.rapido);
 
 export const PUNTOS_TOPO = { topo: 1, fiesta: 2, nube: 0 };
@@ -30,13 +41,16 @@ export const COLUMNAS_FRUTA = 5;
 /** Lo siguiente que cae: { tipo, emoji, columna }, nunca por la misma columna que lo anterior (no se tapan). */
 export function siguienteFruta(anterior = -1, azar = Math.random) {
   const r = azar();
-  const tipo = r < 0.08 ? 'bota' : r < 0.16 ? 'calcetin' : r < 0.24 ? 'arcoiris' : 'fruta';
+  const tipo = r < 0.11 ? 'bota' : r < 0.22 ? 'calcetin' : r < 0.3 ? 'arcoiris' : 'fruta';
   return {
     tipo,
     emoji: tipo === 'fruta' ? uno(FRUTAS, azar) : { bota: '👢', arcoiris: '🌈' }[tipo] || '',
     columna: uno(Array.from({ length: COLUMNAS_FRUTA }, (_, i) => i).filter((c) => c !== anterior), azar),
   };
 }
+
+/** De vez en cuando la tablet también se equivoca y toca una bota o un calcetín. */
+export const despisteTablet = (nivel, azar = Math.random) => azar() < (nivel === 'lista' ? 0.08 : 0.2);
 
 /** ¿La tablet toca esto? Y cuánto tarda (ms). Nunca toca nubes, botas ni calcetines. */
 export function reflejoTablet(nivel, valor, azar = Math.random) {

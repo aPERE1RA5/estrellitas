@@ -5,7 +5,7 @@ import { decir } from '../../core/audio.js';
 import { sonar } from '../../core/sonidos.js';
 import { NUMEROS } from '../../core/numeros.js';
 import { moverTablero, siguienteTurno } from '../../core/mesa.js';
-import { crearMarcador, pantallaJuego, anunciarTurno, crearDado, dibujoFicha } from './comun.js';
+import { crearAyudaCasillas, crearMarcador, pantallaJuego, anunciarTurno, crearDado, dibujoFicha } from './comun.js';
 import { asegurarMiniaturas, asegurarYo, IDS_TABLEROS } from '../../core/imagenes.js';
 import { confeti, hayEfectos } from '../efectos.js';
 
@@ -15,11 +15,13 @@ const decirCorto = (texto, ms = 650) => Promise.race([decir(texto), esperar(ms)]
 /**
  * `cfg`: { clase, tablero, intro (clave de frase), fraseMeta, tipos: { tipo: { icono, frase } }, dibujar(vertical): el tablero dibujado
  * (ver ui/mesa/tableros.js) }. Cada casilla especial se puede tocar para oír qué hace.
+ * `casillas`: la ayuda ❓ ({ tipo, icono, imagen, texto } de cada casilla con consecuencias).
  */
 export async function jugarRecorrido(raiz, { jugadores, comun, volver, terminar, azar = Math.random }, cfg) {
   const marcador = crearMarcador(jugadores);
   const dado = crearDado();
-  const { zona, vivo } = pantallaJuego(raiz, { clase: cfg.clase, marcador, volver, extra: null });
+  const ayuda = crearAyudaCasillas(cfg.casillas, comun);
+  const { zona, vivo } = pantallaJuego(raiz, { clase: cfg.clase, marcador, volver, extra: ayuda.boton });
   const suyas = IDS_TABLEROS.filter((id) => id.startsWith(cfg.imagenes));
   await Promise.all([asegurarMiniaturas(suyas), asegurarYo(suyas.filter((id) => id === 'oca-jardin'))]).catch(() => {});
   if (!vivo()) return;
@@ -32,7 +34,7 @@ export async function jugarRecorrido(raiz, { jugadores, comun, volver, terminar,
     const esMeta = n === cfg.tablero.casillas;
     sonar('toque');
     if (esMeta) confeti(casilla, { cantidad: 12 });
-    decir(comun[esMeta ? cfg.fraseMeta : cfg.tipos[cfg.tablero.especiales[n].tipo].frase]);
+    decir(esMeta ? comun[cfg.fraseMeta] : cfg.casillas.find((c) => c.tipo === cfg.tablero.especiales[n].tipo).texto);
   });
   // El dibujo depende de cómo esté la tablet: al girarla se vuelve a dibujar y las fichas siguen en su casilla.
   const enVertical = matchMedia('(orientation: portrait)');
@@ -77,6 +79,8 @@ export async function jugarRecorrido(raiz, { jugadores, comun, volver, terminar,
 
   let turno = 0;
   while (vivo()) {
+    await ayuda.cerrada(); // mientras lee qué hace cada casilla, la partida espera
+    if (!vivo()) return;
     await anunciarTurno(marcador, jugadores, turno, comun);
     if (!vivo()) return;
     if (descanso[turno] > 0) {

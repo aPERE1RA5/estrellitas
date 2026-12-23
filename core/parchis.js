@@ -1,5 +1,5 @@
 // El parchís («Jugamos en familia»): lógica pura. El tablero de toda la vida (68 casillas y un pasillo de 7 por color) con reglas suaves:
-// se sale con cualquier número, se llega sin número exacto y la ficha comida solo rebota hasta el último seguro por el que pasó.
+// se sale con cualquier número, se llega con el número exacto (si te pasas, rebotas) y la ficha comida solo rebota hasta el último seguro por el que pasó.
 //
 // El `progreso` de una ficha: 0 = en casa, 1…64 = casillas del camino (1 = su salida), 65…71 = su pasillo de color, 72 = la meta.
 // El camino se repite cada 17 casillas, así que todos los jugadores se encuentran lo mismo, salgan de donde salgan.
@@ -28,12 +28,14 @@ export const movibles = (suyas) => suyas.flatMap((p, k) => (p < PARCHIS.meta ? [
 
 /**
  * Mover la ficha k del jugador j. No muta nada. `fichas`: [[progreso, progreso], …]; `lados`: el lado de cada jugador.
- * Devuelve { camino (progresos que pisa contando), final, comidas: [{ j, k, a }], llega, gana, otra (un seis), fichas }.
+ * Devuelve { camino (progresos que pisa contando), rebota (se ha pasado de la meta), final, comidas: [{ j, k, a }], llega, gana, otra (un seis), fichas }.
  */
 export function moverParchis(fichas, lados, j, k, dado) {
   const desde = fichas[j][k];
   const camino = [];
-  for (let p = desde + 1; p <= Math.min(desde + dado, PARCHIS.meta); p++) camino.push(p); // para llegar no hace falta el número exacto
+  // A la meta se llega con el número exacto: lo que sobra se vuelve atrás por el pasillo.
+  const rebota = desde + dado > PARCHIS.meta;
+  for (let n = 1; n <= dado; n++) camino.push(desde + n <= PARCHIS.meta ? desde + n : 2 * PARCHIS.meta - desde - n);
   const final = camino.at(-1);
   const nuevas = fichas.map((l) => [...l]);
   nuevas[j][k] = final;
@@ -47,7 +49,7 @@ export function moverParchis(fichas, lados, j, k, dado) {
     }));
   }
   const gana = nuevas[j].every((p) => p === PARCHIS.meta);
-  return { camino, final, comidas, llega: final === PARCHIS.meta, gana, otra: dado === 6 && !gana, fichas: nuevas };
+  return { camino, final, comidas, rebota, llega: final === PARCHIS.meta, gana, otra: dado === 6 && !gana, fichas: nuevas };
 }
 
 /** Qué ficha mueve la tablet: «facil», cualquiera; «lista», la que más le conviene. */

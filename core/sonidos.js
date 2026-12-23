@@ -10,7 +10,7 @@ export function contexto() {
     if (!AC) return null;
     ctx = new AC();
   }
-  if (ctx.state === 'suspended') ctx.resume();
+  if (ctx.state !== 'running' && ctx.state !== 'closed') ctx.resume().catch(() => {}); // parado por el navegador o por la tablet (una llamada, otra app)
   return ctx;
 }
 

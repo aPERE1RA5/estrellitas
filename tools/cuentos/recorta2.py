@@ -124,10 +124,13 @@ def objetos():
             e=tam/max(r.shape[:2]); r=cv2.resize(r,None,fx=e,fy=e,interpolation=cv2.INTER_AREA); cv2.imwrite(f'{O}/o-{n}.webp',r,[cv2.IMWRITE_WEBP_QUALITY,88]); cajas['o-'+n]=[0,0,r.shape[1],r.shape[0]]
             v=np.full((420,420,3),(200,80,255),np.uint8); al=r[...,3:]/255; v[:r.shape[0],:r.shape[1]]=(r[...,:3]*al+v[:r.shape[0],:r.shape[1]]*(1-al)); objs.append(v)
     hoja('O-1','pan miel manzana cesta campana tijeras tostada aguja taza'.split(),3,3,400); hoja('O-2','margarita amapola campanilla tulipan rosa piedra1 piedra2 piedra3 piedra4 piedra5 piedra6 mariposa'.split(),4,3,320)
-objs=[]; quien=sys.argv[4]; {'1':escena1,'2':escena2,'4':escena4,'5':escena5,'6':escena6,'7':escena7,'8':escena8,'9':escena9,'o':objetos}[quien]()
-json.dump(cajas,open(f'{O}/cajas-{quien}.json','w')); w=sys.argv[3]+quien+'.jpg'
-if len(ver)>6:
-    f=[cv2.hconcat(ver[i:i+5]) for i in range(0,len(ver),5)]; m=max(i.shape[1] for i in f); ver=[cv2.vconcat([cv2.copyMakeBorder(i,0,0,0,m-i.shape[1],cv2.BORDER_CONSTANT) for i in f])]
-if ver: cv2.imwrite(w,cv2.hconcat(ver))
-elif quien=='7': pass
-else: cv2.imwrite(w,cv2.vconcat([cv2.hconcat(objs[i:i+7]) for i in(0,7,14)]))
+objs=[]
+def una(quien,escenas):
+    global ver
+    escenas[quien]()
+    json.dump(cajas,open(f'{O}/cajas-{quien}.json','w')); w=sys.argv[3]+quien+'.jpg'
+    if len(ver)>6:
+        f=[cv2.hconcat(ver[i:i+5]) for i in range(0,len(ver),5)]; m=max(i.shape[1] for i in f); ver=[cv2.vconcat([cv2.copyMakeBorder(i,0,0,0,m-i.shape[1],cv2.BORDER_CONSTANT) for i in f])]
+    if ver: cv2.imwrite(w,cv2.hconcat(ver))
+    elif objs: cv2.imwrite(w,cv2.vconcat([cv2.hconcat(objs[i:i+7]) for i in(0,7,14)]))
+if __name__=='__main__': una(sys.argv[4],{'1':escena1,'2':escena2,'4':escena4,'5':escena5,'6':escena6,'7':escena7,'8':escena8,'9':escena9,'o':objetos})

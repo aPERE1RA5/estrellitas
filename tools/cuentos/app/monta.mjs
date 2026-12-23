@@ -1,9 +1,10 @@
-// Junta motor, escenas, imagenes y voz en un solo HTML para verlo en el movil. Uso: node monta.mjs <imagenes> <voces> <salida.html>
+// Junta motor, escenas, imagenes y voz en un solo HTML para verlo en el movil. Uso: node monta.mjs <imagenes> <voces> <salida.html> [cuento] [propia]
+// propia = las voces las ha grabado la familia (01.mp3…, con frases.json al lado): se les cambia el tono como en la app. Ese HTML nunca va al repositorio.
 import { readFileSync as lee, writeFileSync } from 'node:fs'; import path from 'node:path';
-const [im, vo, sale] = process.argv.slice(2), aqui = import.meta.dirname, b = (f, m) => `data:${m};base64,${lee(f).toString('base64')}`;
-const js = ['motor', 'caperucita'].map((n) => lee(path.join(aqui, '../../../ui/cuentos', `${n}.js`), 'utf8').replace(/^import .*$/gm, '').replace(/^export /gm, '')).map((s, i) => (i ? s.replace(/^const S = Math\.sin;$/m, '') : s)).join('\n');
+const [im, vo, sale, id = 'caperucita', propia] = process.argv.slice(2), aqui = import.meta.dirname, b = (f, m) => `data:${m};base64,${lee(f).toString('base64')}`;
+const js = ['motor', id].map((n) => lee(path.join(aqui, '../../../ui/cuentos', `${n}.js`), 'utf8').replace(/^import .*$/gm, '').replace(/^export /gm, '')).map((s, i) => (i ? s.replace(/^const S = Math\.sin;$/m, '') : s)).join('\n');
 const todas = JSON.parse(lee(path.join(vo, 'frases.json'))), usa = Object.keys(todas);
-const cajas = JSON.parse(lee(path.join(im, 'cajas.json'))), f = {}; const nombres = [...Object.keys(cajas), ...[1, 2, 3, 4, 5, 6, 7, 9].map((n) => `${n}-fondo`)].filter((n) => !n.startsWith('o-') || js.includes(`'${n}'`) || js.includes(`['${n.slice(2)}',`));
-nombres.forEach((n) => { f[n] = b(path.join(im, `${n}.webp`), 'image/webp'); }); usa.forEach((n) => { f[`voz-${n}`] = b(path.join(vo, `${n}.mp3`), 'audio/mpeg'); });
-const D = JSON.stringify({ cajas, frases: Object.fromEntries(usa.map((n) => [n, todas[n]])), f });
+const cajas = JSON.parse(lee(path.join(im, 'cajas.json'))), f = {}; const { ESCENAS } = await import(`../../../ui/cuentos/${id}.js`), nombres = [...new Set(ESCENAS.flatMap(([e]) => e.imgs))];
+nombres.forEach((n) => { f[n] = b(path.join(im, `${n}.webp`), 'image/webp'); }); usa.forEach((n) => { f[`voz-${n}`] = b(path.join(vo, `${propia ? String(n).padStart(2, '0') : n}.mp3`), 'audio/mpeg'); });
+const D = JSON.stringify({ cajas, frases: Object.fromEntries(usa.map((n) => [n, todas[n]])), f, tonos: propia ? (await import('../../../core/cuentos.js')).TONOS : null });
 const h = lee(path.join(aqui, 'prueba.html'), 'utf8').replace('/*DATOS*/', () => D).replace('/*MODULOS*/', () => js); writeFileSync(sale, h); console.log(Math.round(h.length / 1024), 'KB');

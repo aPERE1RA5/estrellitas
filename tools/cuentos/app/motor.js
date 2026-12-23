@@ -6,9 +6,9 @@ export const su = (a, b, t) => { t = lim((t - a) / (b - a)); return t * t * (3 -
 export const mez = (a, b, k) => a + (b - a) * k;
 const S = Math.sin, NJ = 8, NL = 4, W = 2000, H = 1333;
 
-const V_MALLA = `attribute vec2 q;uniform vec4 caja,cam,g;uniform vec3 gp;uniform vec4 a[${NJ}],b[${NJ}];varying vec2 uv;
+const V_MALLA = `attribute vec2 q;uniform vec4 caja,cam,g;uniform vec3 gp;uniform vec4 a[${NJ}],b[${NJ}];uniform float z[${NJ}];varying vec2 uv;
 void main(){uv=q;vec2 p=mix(caja.xy,caja.zw,q),o=p;
-for(int i=0;i<${NJ};i++){if(a[i].z<1.)continue;float d=distance(o,a[i].xy)/a[i].z;float w=exp(-d*d);float s=sin(a[i].w),k=cos(a[i].w);vec2 r=o-b[i].xy;p+=w*(vec2(k*r.x-s*r.y,s*r.x+k*r.y)-r+b[i].zw);}
+for(int i=0;i<${NJ};i++){if(a[i].z<1.)continue;float d=distance(o,a[i].xy)/a[i].z;float w=exp(-d*d);float s=sin(a[i].w),k=cos(a[i].w);vec2 r=o-b[i].xy;p+=w*(z[i]*vec2(k*r.x-s*r.y,s*r.x+k*r.y)-r+b[i].zw);}
 p-=gp.xy;p*=vec2(g.w,g.w*gp.z);float s=sin(g.z),k=cos(g.z);p=vec2(k*p.x-s*p.y,s*p.x+k*p.y)+gp.xy+g.xy;
 gl_Position=vec4((p-cam.xy)/cam.zw*vec2(2.,-2.),0.,1.);}`;
 const F_MALLA = 'precision mediump float;varying vec2 uv;uniform sampler2D t;uniform float al,bri;void main(){vec4 c=texture2D(t,uv);gl_FragColor=vec4(c.rgb*(1.+bri),c.a)*al;}';
@@ -46,7 +46,16 @@ function crearSonidos(ac, salida) {
     o.connect(b).connect(g); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + dur * 0.2); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.start(t, Math.random() * 2); o.stop(t + dur + 0.02);
   };
-  const camas = {}, CAMA = { arroyo: [900, 0.6], viento: [260, 0.8], fuego: [420, 0.5] };
+  const rafaga = (vol, dur) => { // una rafaga: sube, cambia de tono y se apaga del todo
+    const o = ac.createBufferSource(), b = ac.createBiquadFilter(), g = nodo(0), t = ac.currentTime, f = 230 + Math.random() * 120; o.buffer = ruido; o.loop = true; b.type = 'bandpass'; b.Q.value = 3;
+    b.frequency.setValueAtTime(f, t); b.frequency.linearRampToValueAtTime(f * 1.7, t + dur * 0.45); b.frequency.linearRampToValueAtTime(f * 0.8, t + dur);
+    o.connect(b).connect(g); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + dur * 0.4); g.gain.linearRampToValueAtTime(0, t + dur); o.start(t, Math.random() * 2); o.stop(t + dur + 0.02);
+  };
+  const camas = {}, CAMA = { // cada uno suena una vez y dice cuantos segundos faltan para el siguiente
+    viento: (v) => { const dur = 2 + Math.random() * 1.2; rafaga(v * 1.6, dur); return dur + 5 + Math.random() * 5; },
+    arroyo: (v) => { const f = 420 + Math.random() * 520; tono(f, f * 1.5, 0.07, v * 0.9); if (Math.random() < 0.4) tono(f * 1.3, f * 1.8, 0.06, v * 0.6, { en: 0.09 }); return 0.35 + Math.random() * 1.1; },
+    fuego: (v) => { soplo(1500 + Math.random() * 2500, 3, 0.03, v * 1.6); return 0.25 + Math.random() * 1.3; },
+  };
   return {
     tono, soplo,
     pio: (alto = 1) => { const n = 2 + Math.floor(Math.random() * 3); for (let i = 0; i < n; i++) tono(2600 * alto + Math.random() * 500, 3500 * alto + Math.random() * 700, 0.09, 0.05, { en: i * 0.13 }); },
@@ -62,12 +71,16 @@ function crearSonidos(ac, salida) {
     chirria: () => { for (let i = 0; i < 9; i++) tono(330 + i * 24 + Math.random() * 40, 300 + i * 24, 0.09, 0.05, { tipo: 'sawtooth', en: i * 0.09 }); },
     bocado: () => { tono(150, 40, 0.35, 0.7); soplo(900, 0.6, 0.12, 0.6, 0.02); soplo(400, 0.6, 0.2, 0.5, 0.2); tono(62, 30, 1.6, 0.6, { en: 0.05 }); },
     latido: () => { tono(58, 40, 0.16, 0.5); tono(52, 36, 0.2, 0.4, { en: 0.26 }); },
+    campana: () => [1046, 2093, 2790, 4180].forEach((f, i) => tono(f, f * 0.998, 2.2 - i * 0.4, 0.2 / (i + 1))),
+    ronca: () => { for (let i = 0; i < 14; i++) soplo(170 + i * 6, 2.2, 0.08, 0.34, i * 0.075); soplo(1300, 2, 0.9, 0.045, 1.4); },
+    tijera: () => { soplo(5200, 2.5, 0.09, 0.3); tono(2400, 3300, 0.06, 0.05); soplo(3800, 2.5, 0.1, 0.3, 0.17); },
+    clonc: () => { tono(230 + Math.random() * 60, 120, 0.12, 0.5); soplo(620, 3, 0.08, 0.4); tono(300, 170, 0.09, 0.3, { en: 0.09 }); },
+    puntada: () => { soplo(3000, 1.5, 0.08, 0.1); tono(700, 950, 0.07, 0.07); },
     chasca: () => soplo(1500 + Math.random() * 2500, 3, 0.03, 0.1),
-    cama: (n, vol, seg = 1.5) => {
-      if (!camas[n]) { const o = ac.createBufferSource(), b = ac.createBiquadFilter(), g = nodo(0); o.buffer = ruido; o.loop = true; b.type = 'bandpass'; [b.frequency.value, b.Q.value] = CAMA[n]; o.connect(b).connect(g); o.start(); camas[n] = g; }
-      camas[n].gain.setTargetAtTime(vol, ac.currentTime, seg / 3);
-    },
-    callan: () => Object.keys(camas).forEach((n) => camas[n].gain.setTargetAtTime(0, ac.currentTime, 0.5)),
+    // El ambiente son sonidos sueltos con silencio entre ellos: un ruido seguido se oye como un «shhh» en los altavoces pequenos
+    cama: (n, vol) => { if (camas[n]) camas[n].vol = vol; else camas[n] = { vol, en: 0.4 }; },
+    ambiente: (dt) => Object.entries(camas).forEach(([n, c]) => { c.en -= dt; if (c.en > 0 || c.vol < 0.001) return; c.en = CAMA[n](c.vol); }),
+    callan: () => Object.keys(camas).forEach((n) => delete camas[n]),
   };
 }
 
@@ -87,7 +100,7 @@ export function crearMotor({ raiz, url, cajas, frases }) {
   const MAX = 160, pun = new Float32Array(MAX * 8), PB = buf(gl.ARRAY_BUFFER, pun, gl.DYNAMIC_DRAW);
   const TX = {}, voces = {};
   const textura = (n, i) => { gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); const t = (TX[n] = gl.createTexture()); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, i); for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v); };
-  { const s = document.createElement('canvas'); s.width = s.height = 64; const x = s.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 32); g.addColorStop(0, '#000a'); g.addColorStop(0.55, '#0006'); g.addColorStop(1, '#0000'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); textura('sombra', s); x.fillStyle = '#07090c'; x.fillRect(0, 0, 64, 64); textura('negro', s); }
+  { const s = document.createElement('canvas'); s.width = s.height = 64; const x = s.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 32); g.addColorStop(0, '#000a'); g.addColorStop(0.55, '#0006'); g.addColorStop(1, '#0000'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); textura('sombra', s); x.fillStyle = '#07090c'; x.fillRect(0, 0, 64, 64); textura('negro', s); x.clearRect(0, 0, 64, 64); x.font = '900 60px sans-serif'; x.textAlign = 'center'; x.lineWidth = 9; x.strokeStyle = '#22304a'; x.fillStyle = '#fff'; x.strokeText('Z', 32, 54); x.fillText('Z', 32, 54); textura('zeta', s); }
   const cargaImagen = async (n) => { if (TX[n]) return; const i = new Image(); i.src = url(n); await i.decode(); textura(n, i); };
 
   const ac = new AudioContext(), maestro = ac.createGain(); maestro.connect(ac.destination);
@@ -104,6 +117,7 @@ export function crearMotor({ raiz, url, cajas, frases }) {
     marca: (n) => { marcas[n] = e.A; }, de: (n) => (n in marcas ? e.A - marcas[n] : -1), k: (n, a, b) => (n in marcas ? su(a, b, e.A - marcas[n]) : 0),
     hasta: (f) => new Promise((ok) => { esperas.push([f, ok]); }),
     espera: (s) => { const f = e.A + s; return e.hasta(() => e.A >= f); },
+    arriba: (si) => texto.classList.toggle('arriba', si), // el letrero, arriba, cuando abajo hay algo que coger
     camara: (x, y, z, dur = 1.6) => { desde = { a: [...mira], b: [x, y, z], t: e.A, dur }; e.sigue = null; },
     tiembla: (f = 1) => { temblor = f; },
     boca: (q) => { let v = 0; if (habla?.q === q) { const k = (ac.currentTime - habla.t) * 25, i = Math.floor(k); v = mez(habla.env[i] || 0, habla.env[i + 1] || 0, k - i); } return (suave[q] = mez(v, suave[q] || 0, 0.45)); },
@@ -123,8 +137,8 @@ export function crearMotor({ raiz, url, cajas, frases }) {
 
   function pinta(n, { caja = cajas[n], j = [], x = 0, y = 0, rot = 0, esc = 1, alto = 1, px = 0, py = 0, al = 1, bri = 0 } = {}) {
     if (al < 0.004 || !TX[n]) return; gl.useProgram(P.p); gl.uniform4fv(P.u('cam'), cam); gl.uniform4fv(P.u('caja'), caja); gl.uniform4f(P.u('g'), x, y, rot, esc); gl.uniform3f(P.u('gp'), px, py, alto);
-    const a = new Float32Array(NJ * 4), b = new Float32Array(NJ * 4); j.forEach(([cx, cy, r, an = 0, qx = cx, qy = cy, tx = 0, ty = 0], i) => { a.set([cx, cy, r, an], i * 4); b.set([qx, qy, tx, ty], i * 4); });
-    gl.uniform4fv(P.u('a'), a); gl.uniform4fv(P.u('b'), b); gl.uniform1f(P.u('al'), al); gl.uniform1f(P.u('bri'), bri); gl.bindTexture(gl.TEXTURE_2D, TX[n]); malla();
+    const a = new Float32Array(NJ * 4), b = new Float32Array(NJ * 4), z = new Float32Array(NJ).fill(1); j.forEach(([cx, cy, r, an = 0, qx = cx, qy = cy, tx = 0, ty = 0, ez = 1], i) => { z[i] = ez; a.set([cx, cy, r, an], i * 4); b.set([qx, qy, tx, ty], i * 4); });
+    gl.uniform4fv(P.u('a'), a); gl.uniform4fv(P.u('b'), b); gl.uniform1fv(P.u('z'), z); gl.uniform1f(P.u('al'), al); gl.uniform1f(P.u('bri'), bri); gl.bindTexture(gl.TEXTURE_2D, TX[n]); malla();
   }
   function malla() { gl.bindBuffer(gl.ARRAY_BUFFER, VB); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, IB); gl.drawElements(gl.TRIANGLES, ix.length, gl.UNSIGNED_SHORT, 0); }
   function veladura({ osc = 0, fin = 0, niebla = 0, rayo = [0, 0, 0, 1], rayoc = [0, 0, 0, 0], ojos = [0, 0, 1, 0], luces = [] } = {}) {
@@ -144,7 +158,7 @@ export function crearMotor({ raiz, url, cajas, frases }) {
     return [Math.max(a / 2, Math.min(W - a / 2, x)), Math.max(b / 2, Math.min(H - b / 2, y + (r > 1.55 ? b * 0.05 : 0))), a, b];
   }
   function cuadro(ahora) {
-    if (!vivo) return; requestAnimationFrame(cuadro); const d = (ahora - ult) / 1000; ult = ahora; if (pausa) return;
+    if (!vivo) return; requestAnimationFrame(cuadro); const d = (ahora - ult) / 1000; ult = ahora; if (pausa) return; son.ambiente(Math.min(d, 0.1));
     e.dt = Math.min(0.1, Math.max(0, d)); e.A += e.dt; const listas = esperas.filter(([f]) => f()); esperas = esperas.filter((x) => !listas.includes(x)); listas.forEach(([, ok]) => ok());
     const w = c.clientWidth, h = c.clientHeight, m = Math.min(2, devicePixelRatio || 1), Q = Math.round(w * m), R = Math.round(h * m); if (c.width !== Q || c.height !== R) { c.width = Q; c.height = R; }
     gl.viewport(0, 0, Q, R); cam = encuadra(w, h); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.enableVertexAttribArray(0);

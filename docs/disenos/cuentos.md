@@ -105,4 +105,13 @@ Se ve: la casita con luz cálida, todos a la mesa. Toca: reparte la merienda.
 - Narradora (1.15, 0.95, 1): Y juntos merendaron, y rieron, hasta que se hizo de noche.
 - Narradora (1.2, 0.95, 0.5): Y colorín, colorado, este cuento se ha acabado.
 
+### 10. Los números
+Se oyen en la escena 8, al meter cada piedra.
+- Narradora (1, 1.1, 0.2): ¡Uno!
+- Narradora (1, 1.1, 0.2): ¡Dos!
+- Narradora (1, 1.1, 0.2): ¡Tres!
+- Narradora (1, 1.1, 0.2): ¡Cuatro!
+- Narradora (1, 1.1, 0.2): ¡Cinco!
+- Narradora (1, 1.1, 0.2): ¡Y seis!
+
 **Juegos del final**: ordenar las escenas y «¿quién lo dijo?».

@@ -1,4 +1,4 @@
-# Recorta a los personajes de una lamina comparandola con su fondo vacio (B). Uso: recorta2.py <laminas> <salida> <control> <1|2|4|5|o>
+# Recorta a los personajes de una lamina comparandola con su fondo vacio (B). Uso: recorta2.py <laminas> <salida> <control> <1|2|4|5|6|7|8|9|o>
 import cv2,numpy as np,json,sys,os
 from scipy import ndimage as nd
 L,O=sys.argv[1:3]; W,H=2000,1333; os.makedirs(O,exist_ok=True); cajas={}; ver=[]
@@ -85,6 +85,31 @@ def escena4():
 def escena5():
     A,B,C=[lee('5-'+k) for k in 'ABC']
     corta('5-loboA',A,B,caja(1040,645,1650,1185),pie=1100,gris=36,cara=[[(1470,725),(1530,730),(1530,757),(1470,757)],[(1465,752),(1515,765),(1548,790),(1545,817),(1510,814)]]); corta('5-loboC',C,B,caja(1040,645,1650,1185),pie=1100,gris=36,cara=[[(1450,722),(1520,722),(1520,752),(1450,752)],[(1436,745),(1475,760),(1510,778),(1510,814),(1480,814),(1440,775)]]); fondo('5-fondo',B)
+def escena6():
+    A,B,C,D,F=[lee('6-'+k) for k in 'ABCDE']
+    corta('6-capeA',A,B,caja(335,390,765,1255),pie=1130); corta('6-capeC',C,B,caja(315,390,835,1265),pie=1130)
+    corta('6-loboA',A,B,caja(1235,305,1765,725)); corta('6-loboC',C,B,caja(1125,215,1775,690))
+    corta('6-abuelaD',D,B,caja(1310,280,1740,720)); m=corta('6-abuelaE',F,B,caja(1310,280,1740,720))
+    r=cv2.GaussianBlur((F.astype(np.float32)+3)/(B.astype(np.float32)+3),(0,0),2.5).mean(2); a=np.clip(1-r,0,.8); z=np.zeros((H,W),np.uint8); cv2.fillPoly(z,[np.array([(660,30),(1560,30),(1560,330),(1420,330),(1300,420),(1240,500),(1240,760),(660,760)])],1)
+    a[(z==0)|(cv2.dilate(m,E(9))>0)|(a<.05)]=0; guarda('6-sombra',np.zeros_like(B)+np.uint8([14,10,8]),cv2.GaussianBlur(a,(0,0),2)); fondo('6-fondo',B)
+def escena7(): fondo('7-fondo',lee('7-A'))
+def escena8():
+    B=lee('5-B'); A,Q,C,D=[lee('8-'+k) for k in 'ABCD']; F=lee('8-E-sin-nino')
+    zl=[(475,1102),(556,1096),(560,1000),(610,880),(850,870),(880,950),(960,915),(1130,930),(1200,1000),(1400,990),(1420,1140),(1420,1260),(1100,1260),(900,1200),(480,1180)]
+    corta('8-loboA',A,B,zl,pie=1150); corta('8-loboD',D,B,[(475,1102),(556,1096),(560,1000),(610,880),(850,870),(880,950),(960,915),(1130,930),(1200,1000),(1320,990),(1320,1040),(1420,1140),(1420,1260),(1100,1260),(900,1200),(480,1180)],pie=1150)
+    corta('8-loboC',C,B,[(475,1102),(556,1096),(560,1000),(610,880),(850,870),(870,960),(890,1000),(1000,1035),(1110,1025),(1100,985),(1130,975),(1190,1030),(1240,1020),(1290,1060),(1400,990),(1420,1140),(1420,1260),(1100,1260),(900,1200),(480,1180)],pie=1150)
+    corta('8-capeC',C,B,[(815,770),(960,750),(1130,760),(1130,830),(1060,900),(1110,960),(1110,1035),(1000,1045),(890,1010),(870,950),(880,900),(815,840)])
+    corta('8-abuelaC',C,B,[(1005,610),(1390,610),(1390,700),(1330,800),(1330,1060),(1240,1060),(1110,960),(1120,800),(1005,680)])
+    corta('8-cazB',Q,B,caja(155,440,530,1105),pie=1040); corta('8-cazC',C,B,[(255,440),(500,440),(500,360),(660,360),(660,560),(560,660),(560,900),(590,1130),(255,1130)],pie=1060); corta('8-cazD',D,B,[(215,370),(600,370),(600,900),(552,1040),(552,1130),(215,1130)],pie=1060)
+    corta('8-dosD',D,B,[(1325,500),(1850,500),(1850,1175),(1400,1175),(1420,1070),(1402,1000),(1325,1000)],pie=1130)
+    corta('8-loboE',F,B,caja(845,405,1500,1250),pie=1180,gris=30,cara=[[(860,405),(1095,405),(1095,700),(870,700)],[(920,690),(1140,690),(1140,1000),(930,1000)]])
+    n=0
+    for q in ([(200,530),(385,530),(385,980),(200,980)],[(590,650),(690,650),(690,960),(590,960)]): n+=1; corta(f'8-ocultos{n}',F,B,q,pie=930)
+def escena9():
+    A,B,C=[lee('9-'+k) for k in 'ABC']
+    for l,X in (('A',A),('C',C)):
+        corta('9-mama'+l,X,B,caja(385,420,815,1000)); corta('9-dos'+l,X,B,caja(765,430,1405,880) if l=='A' else caja(770,430,1360,880)); corta('9-caz'+l,X,B,caja(1325,370,1890,1010))
+    z=np.zeros((H,W),np.float32); z[975:]=1; a=cv2.GaussianBlur(z,(0,0),6)[...,None]; fondo('9-fondo',B*(1-a)+A*a)
 def objetos():
     def hoja(f,nombres,cols,filas,tam):
         X=cv2.imread(f'{L}/{f}.jpg'); h,w=X.shape[:2]; G=cv2.morphologyEx((X.min(2)<238).astype(np.uint8),cv2.MORPH_CLOSE,E(5)); lab,q=nd.label(G); cc=nd.center_of_mass(G,lab,range(1,q+1)); tt=nd.sum(G,lab,range(1,q+1))
@@ -99,7 +124,10 @@ def objetos():
             e=tam/max(r.shape[:2]); r=cv2.resize(r,None,fx=e,fy=e,interpolation=cv2.INTER_AREA); cv2.imwrite(f'{O}/o-{n}.webp',r,[cv2.IMWRITE_WEBP_QUALITY,88]); cajas['o-'+n]=[0,0,r.shape[1],r.shape[0]]
             v=np.full((420,420,3),(200,80,255),np.uint8); al=r[...,3:]/255; v[:r.shape[0],:r.shape[1]]=(r[...,:3]*al+v[:r.shape[0],:r.shape[1]]*(1-al)); objs.append(v)
     hoja('O-1','pan miel manzana cesta campana tijeras tostada aguja taza'.split(),3,3,400); hoja('O-2','margarita amapola campanilla tulipan rosa piedra1 piedra2 piedra3 piedra4 piedra5 piedra6 mariposa'.split(),4,3,320)
-objs=[]; quien=sys.argv[4]; {'1':escena1,'2':escena2,'4':escena4,'5':escena5,'o':objetos}[quien]()
+objs=[]; quien=sys.argv[4]; {'1':escena1,'2':escena2,'4':escena4,'5':escena5,'6':escena6,'7':escena7,'8':escena8,'9':escena9,'o':objetos}[quien]()
 json.dump(cajas,open(f'{O}/cajas-{quien}.json','w')); w=sys.argv[3]+quien+'.jpg'
+if len(ver)>6:
+    f=[cv2.hconcat(ver[i:i+5]) for i in range(0,len(ver),5)]; m=max(i.shape[1] for i in f); ver=[cv2.vconcat([cv2.copyMakeBorder(i,0,0,0,m-i.shape[1],cv2.BORDER_CONSTANT) for i in f])]
 if ver: cv2.imwrite(w,cv2.hconcat(ver))
+elif quien=='7': pass
 else: cv2.imwrite(w,cv2.vconcat([cv2.hconcat(objs[i:i+7]) for i in(0,7,14)]))

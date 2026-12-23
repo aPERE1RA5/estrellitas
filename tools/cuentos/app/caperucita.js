@@ -231,16 +231,13 @@ export const puerta = {
     await e.hasta(() => { e.mano = e.A - quieta > 0.9 ? [1612, 850] : null; if (e.A - quieta > 9) llama(); return s.tocs >= 3 && e.A - s.toc > 0.9; });
     e.al = {}; e.mano = null; e.marca('abuela'); e.camara(1290, 770, 1.8, 1.4); await e.espera(0.5); await e.di(23);
     e.marca('chis'); e.camara(1430, 780, 2, 1.2); await e.di(24); e.camara(1290, 770, 1.8, 1.3); await e.di(25);
-    e.marca('abre'); e.son.chirria(); e.camara(1500, 850, 1.5, 1.8); const frase = e.di(26); await e.espera(1); e.marca('entra'); await frase; e.marca('cierra'); e.son.toc();
-    e.marca('nam'); e.son.bocado(); e.tiembla(1.6); e.camara(1300, 760, 1.35, 0.5); e.chispas(1195, 770, 26, { v: 620, tam: 46 }); e.chispas(1610, 860, 16, { tipo: 0, suma: 0, color: [0.5, 0.42, 0.33], v: 330, tam: 90, g: 30, vida: 1.2 }); e.chispas(1300, 560, 16, { tipo: 2, color: [0.5, 0.4, 0.15], v: 420, tam: 34, vida: 1.6 });
-    await e.di(27); e.marca('noche'); e.son.cama('viento', 0.12); e.camara(1195, 760, 2.5, 7); await e.di(28); await e.espera(0.6);
+    e.marca('abre'); e.son.chirria(); e.camara(1500, 850, 1.5, 1.8); await e.espera(1.1); e.marca('entra'); await e.espera(1.5); e.marca('cierra'); e.son.toc(); e.tiembla(0.3); await e.espera(0.7);
   },
   dibuja(e) {
-    const { A, dt } = e, s = e.est, hl = e.boca('Lobo'), ha = e.boca('Abuela'), noche = e.k('noche', 0, 3.2), chis = e.k('chis', 0, 0.35), ent = e.k('entra', 0, 1.3), ab = e.k('abre', 0, 0.9) * (1 - e.k('cierra', 0, 0.12)); s.lh = mez(s.lh, e.habla('Lobo') ? 1 : 0, 0.06);
+    const { A, dt } = e, s = e.est, hl = e.boca('Lobo'), ha = e.boca('Abuela'), chis = e.k('chis', 0, 0.35), ent = e.k('entra', 0, 1.3), ab = e.k('abre', 0, 0.9) * (1 - e.k('cierra', 0, 0.12)); s.lh = mez(s.lh, e.habla('Lobo') ? 1 : 0, 0.06);
     const v = S(A * 0.9) + 0.5 * S(A * 2.1 + 1);
-    e.pinta('5-fondo', { caja: [0, 0, 2000, 1333], j: [[150, 130, 170, 0.018 * v, 180, 300], [640, 180, 150, 0.018 * S(A * 1.1), 650, 330], [100, 1180, 170, 0.025 * S(A * 1.2), 100, 1333], [1850, 1220, 130, 0.022 * S(A * 1.3 + 2), 1850, 1333], [1040, 960, 90, 0.02 * S(A * 1.4), 1000, 1050], [1774, 720, 60, 0.05 * S(A * 1.2) + 0.25 * S(A * 14) * Math.exp(-3 * Math.max(0, e.de('nam'))) * (e.de('nam') >= 0 ? 1 : 0), 1774, 640]] });
-    if (Math.random() < dt * 3) e.nace({ x: 1222, y: 175, vx: 9, vy: -26, vida: 5, tam: 26, crece: 3, tipo: 0, suma: 0, color: [0.62, 0.55, 0.56], fuerza: 0.35 * (1 - 0.7 * noche), onda: 1 + Math.random() * 2 });
-    const apaga = e.k('nam', 0.7, 1); for (const x of [1147, 1206]) e.pinta('negro', { caja: [x, 680, x + 41, 832], al: 0.82 * apaga }); // se apaga la luz
+    e.pinta('5-fondo', { caja: [0, 0, 2000, 1333], j: [[150, 130, 170, 0.018 * v, 180, 300], [640, 180, 150, 0.018 * S(A * 1.1), 650, 330], [100, 1180, 170, 0.025 * S(A * 1.2), 100, 1333], [1850, 1220, 130, 0.022 * S(A * 1.3 + 2), 1850, 1333], [1040, 960, 90, 0.02 * S(A * 1.4), 1000, 1050], [1774, 720, 60, 0.05 * S(A * 1.2), 1774, 640]] });
+    if (Math.random() < dt * 3) e.nace({ x: 1222, y: 175, vx: 9, vy: -26, vida: 5, tam: 26, crece: 3, tipo: 0, suma: 0, color: [0.62, 0.55, 0.56], fuerza: 0.35, onda: 1 + Math.random() * 2 });
     // la puerta se abre: detras, oscuridad
     if (ab > 0) e.pinta('negro', { caja: [PUERTA[2] - (PUERTA[2] - PUERTA[0]) * ab, PUERTA[1], PUERTA[2], PUERTA[3]], al: 0.97 });
     // el lobo llega andando a dos patas
@@ -253,8 +250,209 @@ export const puerta = {
       e.pinta('5-loboA', { ...lo, j: jl(0), al: al * (1 - su(0.5, 1, chis)) }); e.pinta('5-loboC', { ...lo, j: jl(1), al: al * su(0, 0.5, chis) });
     }
     if (Math.random() < dt * 0.9) e.nace({ x: Math.random() * 1200, y: -20, vx: 12, vy: 48, vida: 14, tam: 26, tipo: 2, suma: 0, color: [0.55, 0.36, 0.1], onda: 1 + Math.random() * 6 });
-    const nm = e.de('nam'), vela = (0.9 + 0.1 * S(A * 9)) * (nm < 0 ? 1 : nm < 0.7 ? (S(nm * 40) > 0 ? 0.9 : 0.1) : 0), abu = e.k('abuela', 0, 0.6) * (nm < 0 ? 1 : 0), parpa = 1 - lim(S(A * 1.7) * 12 - 11);
-    e.velo = { osc: 1.3 * noche + 0.25 * e.k('nam', 0, 0.2) * (1 - noche), niebla: 0.5 * noche, luces: [[1195, 770, 105 + 60 * abu, (0.12 + 0.25 * abu + 0.35 * ha) * vela, [1, 0.7, 0.25]], [600, 520, 420, 0.13 * (1 - noche), [1, 0.6, 0.25]]], ojos: [1195, 765, 15, e.k('noche', 3.2, 4.2) * parpa] };
+    const abu = e.k('abuela', 0, 0.6);
+    e.velo = { luces: [[1195, 770, 105 + 60 * abu, (0.12 + 0.25 * abu + 0.35 * ha) * (0.9 + 0.1 * S(A * 9)), [1, 0.7, 0.25]], [600, 520, 420, 0.13, [1, 0.6, 0.25]]] };
   },
 };
-export const ESCENAS = [[cesta, [1, 2, 3, 4, 5, 6]], [camino, [7, 8, 9, 10]], [ojos, [11, 12, 13, 14, 15, 16, 17]], [flores, [18, 19, 20, 21]], [puerta, [22, 23, 24, 25, 26, 27, 28]]];
+
+// ---------------------------------------------------------------- 5 bis. La sombra en la pared
+const VELA = [1079, 446];
+const alcoba = (e, luz = 1) => { // el dormitorio: la vela, las cortinas y la luna
+  const { A } = e, f = 0.85 + 0.15 * S(A * 9) * S(A * 5.3);
+  e.pinta('6-fondo', { caja: [0, 0, 2000, 1333], j: [[1079, 440, 26, 0.06 * S(A * 7), 1079, 470], [260, 350, 120, 0.012 * S(A), 280, 30], [650, 350, 110, 0.012 * S(A * 1.1 + 1), 640, 30]] });
+  if (Math.random() < e.dt * 1.5) e.nace({ x: 330 + Math.random() * 330, y: 300 + Math.random() * 700, vx: 4, vy: 6, vida: 6, tam: 9, tipo: 0, color: [0.4, 0.5, 0.75], fuerza: 0.6, onda: 1 + Math.random() * 6 });
+  return [[...VELA, 60, 0.45 * f * luz, [1, 0.7, 0.25]], [...VELA, 420, 0.13 * f * luz, [1, 0.6, 0.25]], [470, 260, 420, 0.1, [0.35, 0.5, 1]]];
+};
+const lobaCama = (e, q, m = 0) => { const { A } = e; return q ? [[1420, 410, 190, 0.02 * S(A * 19) * Math.exp(-2 * Math.max(0, e.de('ruge'))) + 0.02 * S(A), 1450, 640], [1410, 560, 60, 0.12 * S(A * 15) * Math.exp(-2.4 * Math.max(0, e.de('ruge'))), 1450, 500], [1200, 450, 110, 0.07 * S(A * 3), 1290, 620], [1690, 440, 110, 0.07 * S(A * 3 + 1), 1690, 620]]
+  : [[1500, 420, 190, 0.018 * S(A * 0.9) + 0.02 * m * S(A * 3.3), 1520, 640], [1445, 600, 55, 0.05 * m, 1500, 560, 0, 5 * m], [1290, 612, 50, 0.05 * S(A * 1.3), 1330, 640], [1570, 645, 50, 0.04 * S(A * 1.1 + 2), 1600, 660]]; };
+export const abuela = {
+  imgs: ['6-fondo', '6-abuelaD', '6-abuelaE', '6-sombra', '6-loboA'],
+  camara: [1500, 560, 1.6],
+  prepara(e) { e.est = {}; e.son.cama('fuego', 0.02); },
+  async guion(e) {
+    e.camara(1330, 560, 1.3, 3); await e.espera(1.2); const f = e.di(26); await e.espera(0.7); e.marca('sombra'); e.son.golpe(); e.camara(1200, 520, 1.12, 2.4); await e.espera(1.3); e.marca('susto'); e.son.grunye(1.1); e.tiembla(0.5); await f;
+    e.marca('nam'); e.son.bocado(); e.tiembla(1.6); await e.espera(0.25); await e.di(27);
+    e.camara(1440, 540, 1.5, 0.01); e.marca('ojos'); e.son.latido(); const g = e.di(28); await e.espera(2.2); e.marca('vela'); e.camara(1440, 520, 1.95, 6); await g; await e.espera(0.4);
+  },
+  dibuja(e) {
+    const { A } = e, nam = e.k('nam', 0, 0.14), vela = 1 - nam + e.k('vela', 0, 1.6), l = alcoba(e, vela), so = e.k('sombra', 0, 2.2), su5 = e.k('susto', 0, 0.3), no = e.de('nam') > 0.2;
+    if (!no) {
+      e.pinta('6-sombra', { px: 1000, py: 760, esc: 0.62 + 0.42 * so, x: -70 * (1 - so), al: 0.95 * so, rot: 0.02 * S(A * 2), j: [[1330, 260, 130, 0.07 * S(A * 3.1), 1180, 330], [1220, 150, 150, 0.03 * S(A * 2.3), 1100, 330]] });
+      const j = [[1530, 420, 170, 0.02 * S(A * 1.1) + 0.02 * su5 * S(A * 26), 1520, 580], [1500, 620, 170, 0, 0, 0, 0, -3 * aire(A)]]; e.pinta('6-abuelaD', { j, al: 1 - su(0.5, 1, su5) }); e.pinta('6-abuelaE', { j, y: -10 * S(su5 * Math.PI), al: su(0, 0.5, su5) });
+    } else e.pinta('6-loboA', { j: lobaCama(e, 0), al: e.k('ojos', 0.2, 1.6), y: 14 * (1 - e.k('vela', 0, 1)) });
+    const ab = 1 - lim(S(A * 1.9) * 12 - 11);
+    e.velo = { luces: l, fin: no ? 1 - e.k('ojos', 0, 0.8) : nam, osc: no ? 1.55 - 0.95 * e.k('vela', 0, 1.6) : 0.2 + 0.25 * so, ojos: [1475, 498, 26, no ? e.k('ojos', 0.3, 1.2) * (1 - e.k('vela', 0.3, 1.4)) * ab : 0] };
+  },
+};
+
+// ---------------------------------------------------------------- 6. Que orejas tan grandes
+export const orejas = {
+  imgs: ['6-fondo', '6-capeA', '6-capeC', '6-loboA', '6-loboC'],
+  camara: [760, 640, 1.15],
+  prepara(e) { e.est = { x: -430, or: 0, oj: 0, bo: 0 }; e.son.cama('viento', 0.05); e.son.chirria(); },
+  async guion(e) {
+    const s = e.est; e.camara(720, 690, 1.25, 4); await e.di(29); e.camara(1180, 600, 1.2, 4); await e.di(30);
+    const toca = async (n, sitios, cam) => { // brilla lo que toca mirar; al tocarlo, crece
+      e.camara(...cam, 1.3); let ya = false; const t = e.A; e.al.baja = (x, y) => { if (sitios.some(([a, b, r]) => Math.hypot(a - x, b - y) < r)) ya = true; };
+      await e.hasta(() => { const q = sitios[Math.floor((e.A - t) / 1.8) % sitios.length]; e.mano = e.A - t > 1 ? [q[0], q[1]] : null; if (Math.floor(e.A / 1.2) !== s.l) { s.l = Math.floor(e.A / 1.2); e.son.latido(); } return ya || e.A - t > 11; });
+      e.al = {}; e.mano = null; e.marca(n); e.son.tono(180, 520, 0.5, 0.25, { tipo: 'triangle' }); sitios.forEach(([a, b]) => e.chispas(a, b, 8, { v: 220 })); await e.espera(0.6);
+    };
+    const cape = [760, 610, 1.42], lobo = [1450, 520, 1.75];
+    await toca('or', [[1392, 345, 95], [1650, 365, 95]], [1480, 480, 1.7]); e.camara(...cape, 1.1); await e.di(31); e.camara(...lobo, 1); await e.di(32);
+    await toca('oj', [[1429, 497, 75], [1522, 497, 75]], [1480, 500, 1.85]); e.camara(...cape, 1.1); await e.di(33); e.camara(...lobo, 1); await e.di(34);
+    await toca('bo', [[1440, 600, 110]], [1460, 540, 1.95]); e.camara(1080, 600, 1.2, 1.6); await e.di(35);
+    e.marca('ruge'); e.son.grunye(1.3); e.son.golpe(); e.tiembla(1.2); e.camara(1330, 520, 1.5, 0.5); await e.espera(0.9);
+  },
+  dibuja(e) {
+    const { A, dt } = e, s = e.est, l = alcoba(e), hc = e.boca('Caperucita'), hl = e.boca('Lobo'), ru = e.k('ruge', 0, 0.1), bota = (n) => { const t = e.de(n); return t < 0 ? 0 : 1 - Math.exp(-t * 5) * Math.cos(t * 13); }, or = bota('or'), oj = bota('oj'), bo = bota('bo');
+    const j = lobaCama(e, 0, hl); j[1][3] += 0.1 * bo; j[1][8] = 1 + 0.45 * bo;
+    j.push([1396, 340, 62, 0.05 * S(A * 2.3) * or, 1408, 392, 0, 0, 1 + 0.75 * or], [1648, 352, 62, -0.05 * S(A * 2.1) * or, 1632, 408, 0, 0, 1 + 0.75 * or], [1429, 497, 40, 0, 1429, 497, 0, 0, 1 + 0.6 * oj], [1522, 497, 40, 0, 1522, 497, 0, 0, 1 + 0.6 * oj]);
+    e.pinta('6-loboA', { j, al: 1 - ru }); e.pinta('6-loboC', { j: lobaCama(e, 1), al: ru, px: 1450, py: 690, esc: 1 + 0.06 * e.k('ruge', 0, 0.5) });
+    if (s.x < 0) s.x = Math.min(0, s.x + 125 * dt); const an = lim(-s.x / 40), g = A * 5.2, z = S(g); if (an > 0.2 && Math.floor(g / Math.PI) !== s.p) { s.p = Math.floor(g / Math.PI); e.son.paso(); }
+    const ca = { x: s.x - 20 * ru, y: -Math.abs(Math.cos(g)) * 9 * an - 14 * S(e.k('ruge', 0, 0.35) * Math.PI), px: 580, py: 1235, rot: 0.02 * z * an + 0.004 * S(A) + 0.004 * S(A * 23) * (0.4 + ru), alto: 1 + 0.004 * aire(A) };
+    const jc = (q) => [[580, 510, 150, 0.022 * S(A * 0.9) + 0.03 * hc * S(A * 4), 580, 620], [607, q ? 571 : 565, 22, 0, 0, 0, 0, 6 * hc], q ? [780, 620, 100, 0.09 * S(A * 7), 690, 700] : [700, 860, 100, 0.04 * S(A * 1.5) + 0.09 * z * an, 670, 740], [400, 1000, 110, 0.04 * S(A * 1.3) + 0.04 * z * an, 470, 800], [545, 1200, 70, 0.14 * z * an, 550, 1090, 0, -12 * Math.max(0, z) * an], [630, 1190, 70, -0.14 * z * an, 620, 1090, 0, -12 * Math.max(0, -z) * an], [560, 760, 150, 0, 0, 0, 0, -3 * aire(A)]];
+    e.pinta('sombra', { caja: [400 + s.x, 1190, 780 + s.x, 1268], al: 0.9 }); e.pinta('6-capeA', { ...ca, j: jc(0), al: 1 - ru }); e.pinta('6-capeC', { ...ca, j: jc(1), al: ru });
+    e.velo = { luces: [...l, [1476, 500, 150, 0.16 * e.k('oj', 0, 0.4) * (0.8 + 0.2 * S(A * 5)) * (1 - ru), [0.9, 0.55, 0.2]]], osc: 0.55 - 0.15 * ru };
+  },
+};
+
+// ---------------------------------------------------------------- 7. El salto
+const lobaDuerme = (e, k = 0) => { const { A } = e, r = S(A * 1.9); return [[720, 950, 130, 0.018 * r, 800, 1060], [815, 955, 45, 0.05 * r, 780, 990], [1030, 1010, 150, 0, 1030, 1130, 0, 0, 1.03 + 0.035 * r], [980, 960, 62, 0, 0, 0, 10 * S(A * 5) * k, -30 * k * Math.abs(S(A * 4.1))], [1100, 975, 62, 0, 0, 0, 12 * S(A * 4.4 + 1) * k, -28 * k * Math.abs(S(A * 5.3 + 1))], [1300, 1160, 110, 0.05 * S(A * 1.3), 1180, 1150]]; };
+const zetas = (e, al = 1) => { for (let i = 0; i < 3; i++) { const k = (e.A * 0.3 + i / 3) % 1; e.pinta('zeta', { caja: [830, 850, 890, 910], x: 130 * k + 16 * S(k * 9), y: -210 * k, px: 860, py: 880, esc: 0.5 + 0.9 * k, rot: 0.2 * S(k * 8), al: al * S(k * Math.PI) }); } };
+const ronca = (e) => { const n = Math.floor((e.A * 1.9 + 1.2) / 6.283); if (n !== e.est.ron) { e.est.ron = n; e.son.ronca(); } };
+export const salto = {
+  imgs: ['7-fondo', '5-fondo', '8-loboA'],
+  camara: [1003, 600, 1],
+  prepara(e) { e.est = {}; e.son.golpe(); e.son.grunye(1.3); e.tiembla(1.4); },
+  async guion(e) {
+    e.camara(1003, 640, 1.35, 2.2); for (let i = 0; i < 26; i++) e.nace({ x: 300 + Math.random() * 1400, y: 300 + Math.random() * 700, vx: Math.random() * 160 - 80, vy: -90 + Math.random() * 120, g: 40, vida: 3, tam: 15, tipo: 0, suma: 0, color: [0.8, 0.8, 0.78], onda: 1 + Math.random() * 6 });
+    await e.di(36); e.camara(1003, 655, 4.2, 0.55); e.tiembla(1.3); await e.espera(0.35); e.marca('negro'); e.son.bocado(); await e.espera(0.4); await e.di(37);
+    e.marca('fuera'); e.camara(1000, 700, 1.05, 0.01); await e.espera(0.1); e.camara(930, 950, 1.5, 7); e.son.cama('viento', 0.05); await e.di(38); await e.espera(1);
+  },
+  dibuja(e) {
+    const { A } = e, f = e.k('fuera', 0, 1.6), hl = e.boca('Lobo'), t = Math.exp(-A * 1.5);
+    if (e.de('fuera') < 0) {
+      e.pinta('7-fondo', { caja: [0, 0, 2000, 1333], j: [[1003, 380, 210, 0.03 * S(A * 21) * (0.4 + t) + 0.02 * S(A * 3), 1010, 700, 0, 0, 1.05], [1003, 655, 95, 0, 1003, 590, 0, 0, 1.06 + 0.14 * hl], [470, 540, 140, 0.09 * S(A * 6), 700, 620], [1560, 440, 140, -0.09 * S(A * 6 + 1), 1300, 600], [1270, 270, 60, 0.1 * S(A * 8), 1210, 260]] });
+      e.velo = { osc: 0.4, fin: e.k('negro', 0, 0.12) }; return;
+    }
+    ronca(e); e.pinta('5-fondo', { caja: [0, 0, 2000, 1333], j: [[150, 130, 170, 0.018 * S(A), 180, 300], [100, 1180, 170, 0.025 * S(A * 1.2), 100, 1333], [1850, 1220, 130, 0.022 * S(A * 1.3 + 2), 1850, 1333]] });
+    e.pinta('sombra', { caja: [560, 1130, 1400, 1250], al: 0.8 }); e.pinta('8-loboA', { j: lobaDuerme(e, 0.35) }); zetas(e);
+    e.velo = { osc: 0.95, niebla: 0.35, fin: 1 - f, luces: [[1000, 900, 520, 0.09, [0.35, 0.5, 0.9]]] };
+  },
+};
+
+// ---------------------------------------------------------------- 8. El cazador
+const DENTRO = [[985, 985], [1042, 1000], [1098, 1008], [1012, 962], [1068, 970], [1040, 940]]; // donde se queda cada una
+const PIEDRAS = [[230, 1120], [345, 1185], [462, 1238], [625, 1228], [775, 1240], [925, 1250]];
+export const cazador = {
+  imgs: ['5-fondo', '8-loboA', '8-loboC', '8-loboD', '8-loboE', '8-capeC', '8-abuelaC', '8-cazB', '8-cazC', '8-cazD', '8-dosD', '8-ocultos1', '8-ocultos2', 'o-tijeras', 'o-aguja', 'o-piedra1', 'o-piedra2', 'o-piedra3', 'o-piedra4', 'o-piedra5', 'o-piedra6'],
+  camara: [1100, 760, 1.1],
+  prepara(e) { e.est = { cx: -620, corte: 0, ct: -9, bulto: 0, bt: -9, lx: 0, camp: -9, pi: PIEDRAS.map(([x, y], i) => ({ id: `piedra${i + 1}`, x, y, px: x, py: y, en: 'suelo' })) }; e.son.cama('viento', 0.04); },
+  async guion(e) {
+    const s = e.est; e.camara(1560, 720, 1.6, 2.6); const f = e.di(39); let suena = 0, t = e.A; const toca = () => { if (e.A - s.camp < 0.35) return; s.camp = t = e.A; suena++; e.son.campana(); e.chispas(1774, 730, 9, { v: 260 }); };
+    e.al.baja = (x, y) => { if (x > 1660 && x < 1890 && y > 560 && y < 900) toca(); };
+    await e.hasta(() => { e.mano = e.A - t > 1.6 ? [1774, 790] : null; if (e.A - t > 9) toca(); return suena >= 3; }); e.al = {}; e.mano = null; await f; await e.espera(0.5);
+    e.marca('viene'); e.camara(560, 760, 1.35, 1.8); await e.hasta(() => s.cx > -160); await e.di(40); e.marca('mueve'); e.camara(960, 960, 1.75, 1.6); await e.di(41);
+    // las tijeras: un toque, un corte
+    e.marca('tijeras'); const g = e.di(42); t = e.A; const corta = () => { if (e.A - s.ct < 0.5 || s.corte >= 4) return; s.corte++; s.ct = t = e.A; e.son.tijera(); };
+    e.al.baja = (x, y) => { if (Math.hypot(x - 1030, y - 1000) < 260) corta(); };
+    await e.hasta(() => { e.mano = e.A - t > 1.5 && s.corte < 4 ? [930 + s.corte * 55, 990] : null; if (e.A - t > 7) corta(); return s.corte >= 4 && e.A - s.ct > 0.7; }); e.al = {}; e.mano = null; await g;
+    e.marca('salen'); e.son.plop(); e.son.brillo(); e.chispas(1020, 960, 40, { v: 620 }); e.camara(960, 800, 1.3, 1); await e.di(43); await e.espera(0.4);
+    e.camara(400, 690, 2.05, 1.1); await e.espera(0.8); e.marca('chis'); await e.di(44); e.marca('piedras'); e.arriba(true); e.camara(800, 1000, 1.36, 1.6);
+    // seis piedras, contadas
+    let cuenta = e.di(45), cogida = null; t = e.A; const quedan = () => s.pi.filter((p) => p.en === 'suelo'), mete = (p) => { p.en = 'vuela'; p.t = e.A; p.de = [p.px, p.py]; const n = 55 + s.pi.filter((q) => q.en !== 'suelo').length - 1; cuenta = cuenta.then(() => e.di(n)); };
+    e.al = {
+      baja: (x, y) => { t = e.A; cogida = quedan().map((p) => [Math.hypot(p.px - x, p.py - y), p]).filter(([d]) => d < 105).sort((a, b) => a[0] - b[0])[0]?.[1] || null; if (cogida) { cogida.d = [cogida.px - x, cogida.py - y]; e.son.coge(); } },
+      mueve: (x, y) => { if (cogida) { t = e.A; cogida.px = x + cogida.d[0]; cogida.py = y + cogida.d[1]; } },
+      sube: () => { const p = cogida; cogida = null; if (!p) return; if (Math.hypot(p.px - p.x, p.py - p.y) < 14 || Math.hypot(p.px - 1040, p.py - 1000) < 250) mete(p); else { p.px = p.x; p.py = p.y; e.son.coge(); } },
+    };
+    await e.hasta(() => { const p = quedan()[0]; e.mano = p && !cogida && e.A - t > 3 && !e.habla('Narradora') ? [p.px, p.py, 1040, 1000] : null; if (p && !cogida && e.A - t > 13) { t = e.A; mete(p); } return s.pi.every((q) => q.en === 'dentro'); });
+    e.al = {}; e.mano = null; await cuenta; e.arriba(false); e.son.brillo();
+    e.marca('cose'); e.camara(1000, 985, 2.55, 1.2); await e.di(46); e.marca('esconden'); await e.espera(0.5);
+    e.marca('despierta'); e.camara(900, 760, 1.12, 1); e.son.clonc(); e.son.golpe(); e.tiembla(0.6); await e.espera(0.9); e.camara(1020, 660, 1.5, 1.4); await e.di(47);
+    e.marca('anda'); e.camara(800, 720, 1.12, 3); e.al.baja = (x, y) => { if (Math.abs(x - 1100 - s.lx) < 270 && y > 420) { s.bt = e.A; e.son.clonc(); e.tiembla(0.25); } }; await e.di(48); await e.di(49); await e.hasta(() => s.lx < -1420); e.marca('rien'); e.son.brillo(); e.chispas(420, 640, 26, { v: 420 }); e.camara(450, 760, 1.7, 1.2); await e.espera(1.8);
+  },
+  dibuja(e) {
+    const { A, dt } = e, s = e.est, noche = 1 - e.k('salen', 0, 2.2), sal = e.de('salen'), chi = e.k('chis', 0, 0.3), cose = e.k('cose', 0.8, 2.6), esc = e.k('esconden', 0, 0.4), des = e.k('despierta', 0, 0.25), z7 = 0.25 * S(A * 11) * Math.exp(-1.6 * Math.max(0, A - s.camp)) * (s.camp > 0 ? 1 : 0);
+    e.pinta('5-fondo', { caja: [0, 0, 2000, 1333], j: [[1774, 740, 75, z7 + 0.02 * S(A), 1774, 640], [150, 130, 170, 0.018 * S(A), 180, 300], [640, 180, 150, 0.018 * S(A * 1.1), 650, 330], [100, 1180, 170, 0.025 * S(A * 1.2), 100, 1333], [1850, 1220, 130, 0.022 * S(A * 1.3 + 2), 1850, 1333]] });
+    const hz = e.boca('Cazador'), ha = e.habla('Narradora') ? 0.4 : 0;
+    if (esc > 0) { const b = e.k('rien', 0, 0.2), h = (f) => -Math.abs(S(A * 6 + f)) * 16 * b; for (const [n, f, cx] of [['8-ocultos1', 0, 300], ['8-ocultos2', 1.5, 640]]) e.pinta(n, { al: esc, y: h(f), px: cx, py: 970, rot: 0.012 * S(A * 1.4 + f), j: [[cx, 610, 90, 0.05 * S(A * 1.9 + f), cx, 720]] }); }
+    // el lobo tumbado: entero, con las dos dentro, abierto y otra vez cosido
+    const sale = sal >= 0 && chi < 1, abu = su(0.15, 0.75, sal), cap = su(0, 0.55, sal), pasa = 1 + 0.12 * S(cap * Math.PI);
+    if (sale) { const b = A * 7; e.pinta('8-abuelaC', { y: 270 * (1 - abu) - 14 * Math.abs(S(b)) * abu, al: su(0.1, 0.3, sal) * (1 - chi), j: [[1190, 660, 90, 0.05 * S(A * 3), 1190, 740], [1050, 670, 80, 0.16 * S(b), 1110, 760], [1345, 680, 80, -0.16 * S(b), 1280, 760]] }); }
+    if (des < 1) {
+      e.pinta('sombra', { caja: [520, 1130, 1400, 1255], al: 0.75 * (1 - des) }); const al = 1 - des, cerrado = sal < 0 ? 1 : cose, mov = e.k('mueve', 0, 0.5) * (sal < 0 ? 1 : 0), tb = A - s.bt, bot = Math.exp(-5 * tb) * S(tb * 20), lleno = 1 + 0.03 * s.bulto;
+      const jd = [...lobaDuerme(e, mov)]; jd[2] = [1030, 1010, 150, 0, 1030, 1130, 0, 0, (sal < 0 ? 1.03 : lleno) + 0.035 * S(A * 1.9) + 0.05 * bot];
+      if (sale) { e.pinta('8-capeC', { y: 250 * (1 - cap) - 12 * Math.abs(S(A * 7 + 1)) * cap, al: su(0, 0.12, sal) * (1 - chi), j: [[975, 830, 100, 0.06 * S(A * 3.4), 980, 930], [850, 800, 70, 0.16 * S(A * 7), 900, 900], [1100, 800, 70, -0.16 * S(A * 7), 1050, 900]] }); e.pinta('8-loboC', { j: [jd[0], jd[1]], al: al * (1 - chi) }); }
+      if (sal < 0 || cerrado > 0 || chi > 0) { if (sal >= 0) e.pinta('8-loboD', { j: jd, al: al * chi * (1 - su(0.6, 1, cerrado)) }); e.pinta('8-loboA', { j: jd, al: al * (sal < 0 ? 1 - su(0, 0.12, sal) : su(0, 0.6, cerrado)) }); }
+      zetas(e, al * (sale ? 0 : 1)); if (!sale && al > 0.9 && !e.habla('Cazador')) ronca(e);
+    }
+    // el cazador
+    if (e.de('viene') >= 0 && esc < 1) {
+      if (s.cx < 0) s.cx = Math.min(0, s.cx + 300 * dt); const an = lim(-s.cx / 60), g = A * 8, z = S(g); if (an > 0.2 && Math.floor(g / Math.PI) !== s.p) { s.p = Math.floor(g / Math.PI); e.son.paso(); }
+      const fe = sal >= 0 ? 1 : 0, al = 1 - esc, base = { x: s.cx, y: -Math.abs(z) * 12 * an - (fe && !chi ? Math.abs(S(A * 7)) * 10 : 0), px: 350, py: 1090, rot: 0.02 * z * an, alto: 1 + 0.004 * aire(A) };
+      e.pinta('sombra', { caja: [180 + s.cx, 1050, 560 + s.cx, 1125], al: 0.8 * al });
+      const jz = (x, y, m) => [[x, y, 120, 0.02 * S(A * 1.1) + 0.04 * hz * S(A * 4), x, y + 130], [m[0], m[1], 26, 0, 0, 0, 0, 6 * hz], [300, 1060, 90, 0.16 * z * an, 320, 900], [430, 1060, 90, -0.16 * z * an, 410, 900], [350, 760, 170, 0, 0, 0, 0, -4 * aire(A)]];
+      if (sal < 0.15) e.pinta('8-cazB', { ...base, j: jz(380, 540, [385, 590]), al }); if (sal >= 0 && chi < 1) e.pinta('8-cazC', { ...base, j: [...jz(430, 550, [440, 585]), [590, 430, 100, 0.12 * S(A * 7), 540, 600]], al: (1 - chi) * al }); if (chi > 0) e.pinta('8-cazD', { ...base, j: jz(480, 470, [485, 540]), al: chi * al });
+    }
+    if (chi > 0 && esc < 1) e.pinta('8-dosD', { al: chi * (1 - esc), px: 1590, py: 1160, alto: 1 + 0.004 * aire(A), j: [[1410, 640, 90, 0.03 * S(A * 1.3), 1410, 740], [1640, 590, 100, 0.025 * S(A * 1.1 + 1), 1640, 700]] });
+    // tijeras, piedras y aguja
+    const tj = e.k('tijeras', 0, 0.4) * (sal < 0 ? 1 : 1 - su(0, 0.2, sal)); if (tj > 0) { const c = A - s.ct, m = c < 0.4 ? S(c / 0.4 * 6.28) : 0; s.tx = mez(s.tx ?? 900, 915 + s.corte * 52, 0.12); e.pinta('o-tijeras', { caja: [s.tx - 80, 885, s.tx + 80, 1065], px: s.tx, py: 975, rot: 1.35 + 0.22 * m + 0.03 * S(A * 3), esc: tj * (1 + 0.1 * Math.abs(m)) }); if (c < 0.05) e.chispas(s.tx + 40, 985, 5, { v: 200, tam: 26 }); }
+    s.pi.forEach((p, i) => {
+      const n = su(0, 0.35, e.de('piedras') - i * 0.12); if (p.en === 'dentro') { const [x, y] = DENTRO[p.n], q = chi * (1 - su(0, 0.6, cose)); if (q > 0.02 && esc < 1) e.pinta(`o-${p.id}`, { caja: [x - 46, y - 33, x + 46, y + 33], px: x, py: y, y: 3 * S(A * 1.9), rot: p.n * 0.7, al: q, bri: -0.06 }); return; } if (n <= 0) return; let k = 0;
+      if (p.en === 'vuela') { k = lim((A - p.t) / 0.65); p.px = mez(p.de[0], 1045, k); p.py = mez(p.de[1], 1015, k) - 260 * S(k * Math.PI); if (k >= 1) { p.en = 'dentro'; p.n = s.bulto; s.bulto++; s.bt = A; e.son.clonc(); e.tiembla(0.2); e.chispas(1040, 990, 9, { v: 240 }); return; } }
+      const [, , w, h] = e.cajas[`o-${p.id}`], a = 128, b = a * h / w; if (p.en === 'suelo') e.pinta('sombra', { caja: [p.px - 74, p.py + 18, p.px + 74, p.py + 58], al: 0.8 * n });
+      e.pinta(`o-${p.id}`, { caja: [p.px - a / 2, p.py - b / 2, p.px + a / 2, p.py + b / 2], px: p.px, py: p.py, esc: n * (1 - 0.35 * su(0.6, 1, k)), rot: 3 * k, bri: 0.08 + 0.06 * S(A * 4 + i) });
+    });
+    const co = e.de('cose'); if (co > 0.5 && esc < 1) { const k = lim((co - 0.7) / 3), x = mez(910, 1150, k), y = 1000 + 34 * S(co * 9), n = Math.floor(co * 2.8); if (n !== s.pt && k < 1) { s.pt = n; e.son.puntada(); e.chispas(x - 30, 1010, 3, { v: 110, tam: 24 }); } e.pinta('o-aguja', { caja: [x - 85, y - 85, x + 85, y + 85], px: x, py: y, rot: 0.35 * S(co * 9), al: su(0.5, 0.8, co) * (1 - su(3.9, 4.4, co)) }); }
+    // y se va, con la barriga llena de piedras
+    if (des > 0) {
+      const va = e.de('anda') >= 0 && s.lx > -1500 ? 1 : 0, g = A * 3.1, z = S(g), hl = e.boca('Lobo'), tb = A - s.bt, bot = Math.exp(-5 * tb) * S(tb * 20); if (va) s.lx -= dt * 118 * (0.5 + 0.5 * Math.abs(z)); if (va && Math.floor(g / Math.PI) !== s.q) { s.q = Math.floor(g / Math.PI); e.son.clonc(); e.son.golpe(); s.bt = A; e.tiembla(0.16); }
+      e.pinta('sombra', { caja: [880 + s.lx, 1185, 1390 + s.lx, 1270], al: 0.85 * des });
+      e.pinta('8-loboE', { x: s.lx, y: 60 * (1 - des) - Math.abs(z) * 8 * va, px: 1130, py: 1230, al: des, rot: 0.03 * z * (0.35 + 0.65 * va), alto: 1 + 0.008 * aire(A), j: [[970, 540, 140, 0.03 * S(A * 1.3) + 0.04 * hl * S(A * 3), 1060, 660], [900, 640, 40, -0.12 * hl, 950, 610], [1010, 850, 150, 0, 1080, 850, 0, 10 * bot, 1 + 0.05 * bot + 0.012 * S(A * 2)], [1400, 940, 120, 0.09 * S(A * 1.7), 1250, 900], [980, 1200, 90, 0.14 * z * va, 1010, 1060, 0, -14 * Math.max(0, z) * va], [1300, 1190, 90, -0.14 * z * va, 1230, 1050, 0, -14 * Math.max(0, -z) * va]] });
+    }
+    if (Math.random() < dt * 0.9) e.nace({ x: Math.random() * 1400, y: -20, vx: 10, vy: 46, vida: 14, tam: 26, tipo: 2, suma: 0, color: [0.55, 0.36, 0.1], onda: 1 + Math.random() * 6 });
+    e.velo = { osc: 0.7 * noche, niebla: 0.25 * noche, luces: [[1000, 900, 520, 0.07 * noche, [0.35, 0.5, 0.9]], [600, 520, 460, 0.16 * (1 - noche), [1, 0.6, 0.25]], [1774, 730, 130, 0.35 * noche * (e.de('viene') < 0 ? 0.7 + 0.3 * S(A * 4) : 0), [1, 0.75, 0.3]]] };
+  },
+};
+
+// ---------------------------------------------------------------- 9. La merienda
+const PLATOS = [[740, 900], [944, 872], [1196, 872], [1440, 902]];
+export const merienda = {
+  imgs: ['9-fondo', '9-mamaA', '9-mamaC', '9-dosA', '9-dosC', '9-cazA', '9-cazC', 'o-tostada', 'o-miel'],
+  camara: [1060, 560, 1.7],
+  prepara(e) { e.est = { to: PLATOS.map((p, i) => ({ i, px: 0, py: 0, en: 'monton' })), sal: -9 }; e.son.cama('fuego', 0.06); },
+  async guion(e) {
+    const s = e.est; e.camara(1070, 610, 1.85, 5); await e.di(50); await e.di(51); e.camara(1080, 800, 1.4, 1.8); e.marca('mesa'); e.marca('rie'); let dicho = e.di(52), t = e.A, cogida = null;
+    const faltan = () => s.to.filter((q) => q.en === 'monton'), va = (q, k) => { q.en = 'vuela'; q.t = e.A; q.de = [q.px, q.py]; q.pl = k; }, libre = (k) => !s.to.some((q) => q.pl === k), primero = () => [0, 1, 2, 3].find(libre);
+    const plato = (x, y) => [0, 1, 2, 3].filter(libre).map((k) => [Math.hypot(PLATOS[k][0] - x, PLATOS[k][1] - y), k]).filter(([d]) => d < 125).sort((a, b) => a[0] - b[0])[0]?.[1];
+    e.al = {
+      baja: (x, y) => { t = e.A; const k = plato(x, y), q = faltan()[0]; if (!q) return; if (Math.hypot(x - 1070, y - 1010) < 130) { cogida = q; q.en = 'mano'; q.ini = [x, y]; q.px = x; q.py = y; e.son.coge(); } else if (k !== undefined) va(q, k); },
+      mueve: (x, y) => { if (cogida) { t = e.A; cogida.px = x; cogida.py = y; } },
+      sube: () => { const q = cogida; cogida = null; if (!q) return; const toque = Math.hypot(q.px - q.ini[0], q.py - q.ini[1]) < 18, k = toque ? primero() : plato(q.px, q.py); if (k !== undefined) va(q, k); else q.en = 'monton'; },
+    };
+    await e.hasta(() => { const q = faltan()[0], k = primero(); e.mano = q && !cogida && e.A - t > 3 && !e.habla('Narradora') ? [1070, 1010, ...PLATOS[k]] : null; if (q && !cogida && e.A - t > 12) { t = e.A; va(q, k); } return s.to.every((z) => z.en === 'plato'); });
+    e.al = {}; e.mano = null; await dicho; e.son.brillo(); PLATOS.forEach(([x, y]) => e.chispas(x, y - 40, 9, { v: 260 })); s.sal = e.A;
+    e.camara(1050, 640, 1.18, 4); e.al.baja = (x, y) => { e.chispas(x, y, 10, { v: 260 }); e.son.pio(0.6); }; await e.di(53); e.marca('noche'); e.camara(1000, 666, 1, 5); await e.di(54); e.son.brillo(); for (let i = 0; i < 5; i++) { e.chispas(300 + 350 * i, 420, 14, { v: 460, vida: 1.6 }); await e.espera(0.3); } await e.espera(1);
+  },
+  dibuja(e) {
+    const { A } = e, s = e.est, r = e.k('rie', 0, 0.35), nn = e.k('noche', 0, 3), f = 0.8 + 0.2 * S(A * 11) * S(A * 7.3), ale = 0.35 + Math.exp(-0.5 * Math.max(0, A - s.sal)) * (s.sal > 0 ? 1 : 0), ha = e.boca('Abuela'), hc = e.boca('Caperucita');
+    e.pinta('9-fondo', { caja: [0, 0, 2000, 1333], j: [[140, 780, 70, 0.05 * S(A * 6), 140, 860, 0, 0, 1 + 0.04 * S(A * 9)], [1022, 200, 90, 0.02 * S(A * 0.9), 1022, 20], [430, 310, 70, 0.02 * S(A * 0.8 + 1), 430, 130], [1585, 310, 70, 0.02 * S(A * 0.85 + 2), 1585, 130]] });
+    const ca = (x, y, ph, k = 1) => [x, y, 120, (0.02 * S(A * 1.1 + ph) + 0.035 * ale * r * S(A * 5 + ph)) * k, x, y + 130, 0, -5 * ale * r * Math.abs(S(A * 5 + ph))], pe = (x, y, ph) => [x, y, 150, 0, 0, 0, 0, -3 * aire(A, ph)];
+    for (const [q, al] of [['C', 1 - su(0.5, 1, r)], ['A', su(0, 0.5, r)]]) {
+      e.pinta(`9-dos${q}`, { al, j: q === 'A' ? [ca(925, 590, 0), ca(1205, 540, 1.4), pe(930, 760, 0), pe(1200, 740, 1), [935, 655, 24, 0, 0, 0, 0, 5 * hc], [1185, 625, 26, 0, 0, 0, 0, 5 * ha]] : [[1075, 600, 200, 0.022 * S(A * 1.3), 1080, 830], [1145, 622, 26, 0, 0, 0, 0, 6 * ha], [1030, 640, 22, 0, 0, 0, 0, 4 * hc], pe(1070, 740, 0)] });
+      e.pinta(`9-mama${q}`, { al, j: [ca(600, 510, 2), pe(580, 740, 2)] }); e.pinta(`9-caz${q}`, { al, j: [ca(1600, 500, 3, q === 'C' ? 0.4 : 1), pe(1640, 740, 3)] });
+    }
+    const me = e.k('mesa', 0.3, 0.8), tos = (x, y, k, rot = 0) => { const a = 132 * k, b = a * 279 / 400; e.pinta('o-tostada', { caja: [x - a / 2, y - b / 2, x + a / 2, y + b / 2], px: x, py: y, rot, al: me, bri: 0.05 }); };
+    if (me > 0) { e.pinta('sombra', { caja: [1185, 985, 1325, 1035], al: 0.7 * me }); e.pinta('o-miel', { caja: [1195, 885, 1325, 1020], px: 1260, py: 1020, esc: 0.6 + 0.4 * me, al: me }); if (s.to.some((q) => q.en === 'monton')) e.pinta('sombra', { caja: [985, 1010, 1155, 1070], al: 0.7 * me }); }
+    let m = 0; s.to.forEach((q) => {
+      if (q.en === 'monton') { q.px = 1070; q.py = 1022 - 20 * m; tos(q.px + 5 * S(m * 5), q.py, 1.1, 0.08 * S(m * 7)); m++; return; }
+      if (q.en === 'vuela') { const k = su(0, 0.5, A - q.t), p = PLATOS[q.pl]; q.px = mez(q.de[0], p[0], k); q.py = mez(q.de[1], p[1] - 14, k) - 120 * S(k * Math.PI); if (k >= 1) { q.en = 'plato'; e.son.plop(); e.chispas(p[0], p[1] - 20, 9, { v: 200 }); } }
+      tos(q.px, q.py, q.en === 'mano' ? 1.25 : 0.95);
+    });
+    if (Math.random() < e.dt * 1.6) e.son.chasca(); if (Math.random() < e.dt * 4) e.nace({ x: 100 + Math.random() * 90, y: 760, vx: 6, vy: -70, vida: 1.6, tam: 12, tipo: 0, color: [1, 0.55, 0.15], onda: 1 + Math.random() * 6 });
+    e.velo = { osc: 0.12 + 0.45 * nn, luces: [[140, 800, 300, 0.2 * f, [1, 0.5, 0.15]], [1022, 210, 300, 0.12 + 0.1 * nn, [1, 0.75, 0.35]], [430, 320, 190, 0.1 + 0.1 * nn, [1, 0.75, 0.35]], [1585, 320, 190, 0.1 + 0.1 * nn, [1, 0.75, 0.35]]] };
+  },
+};
+const n = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+export const ESCENAS = [[cesta, n(1, 6)], [camino, n(7, 10)], [ojos, n(11, 17)], [flores, n(18, 21)], [puerta, n(22, 25)], [abuela, n(26, 28)], [orejas, n(29, 35)], [salto, n(36, 38)], [cazador, [...n(39, 49), ...n(55, 60)]], [merienda, n(50, 54)]];

@@ -13,9 +13,10 @@ Pedido por la familia: cuentos famosos para escuchar o leer, con imágenes que s
 - **Miedo**: la familia acepta imágenes impactantes. Tensión de verdad, sin sangre ni heridas y con final feliz.
 - **Voz (elegida por la familia el 23 dic.)**: la de siempre (`es_ES-sharvard-medium`, hablante 1), con ajustes de fábrica. La narradora no se cambia; los personajes, solo el tono en semitonos:
   Caperucita +1,5; mamá +0,5; abuela −1; cazador −1,8; lobo −2,5. La entonación sale del ritmo, las pausas y el volumen. **No usar la voz de hombre ni otras voces**: la familia las descartó.
+- **Cambio (23 dic.)**: a la familia esa voz le suena artificial. **Las frases las graba una persona de la familia** (primero las 7 de la escena 3), con el cambio de tono por personaje. Es una voz personal: **nunca al repositorio**; se carga en la tablet, como las fotos, y sin ella suena la voz de la app. Probadas y descartadas: Supertonic 3 (acento americano). ElevenLabs y las voces de Google tienen condiciones dudosas para apps infantiles.
 - **Texto propio** a partir del cuento tradicional; dibujos originales, que no recuerden a ninguna película.
 - **Final elegido por la familia**: el cazador saca enteras a la abuela y a Caperucita y llenan de piedras la barriga del lobo.
-- **Imágenes dentro de la app** (`imagenes/cuentos/`; la familia lo deja a nuestro criterio): son personajes inventados, sin nadie de la familia, y así no hay que subirlas a la tablet. Se guardan al abrir el cuento, no al instalar. Pedido: orden V (`fotos-privadas/ORDEN-V-CAPERUCITA.md`).
+- **Imágenes dentro de la app** (`imagenes/cuentos/`; la familia lo deja a nuestro criterio): son personajes inventados, sin nadie de la familia, y así no hay que subirlas a la tablet. Se guardan al abrir el cuento, no al instalar. Pedidas: orden V (recibida: personajes y escena 3) y orden W (`fotos-privadas/ORDEN-W-CAPERUCITA-ESCENAS.md`, 29 imágenes en 5 tandas). El lobo disfrazado lleva solo el gorro y las gafas, sin camisón.
 
 ## Guion de Caperucita Roja
 
@@ -81,7 +82,7 @@ Se ve: el lobo salta y su boca llena la pantalla; todo queda negro un momento. N
 - Narradora (1.25, 0.8, 1.2): Y con la barriga muy llena, se quedó dormido, y empezó a roncar.
 
 ### 8. El cazador
-Se ve: el lobo dormido con la barriga enorme, que se mueve. Toca: la campana para avisar; las tijeras; y arrastra seis piedras a la barriga, contándolas. Sin sangre: la barriga se abre como un saco de tela y se cose.
+Se ve: delante de la casita (el mismo fondo de la escena 5), el lobo dormido con la barriga enorme, que se mueve. Toca: la campana para avisar; las tijeras; y arrastra seis piedras a la barriga, contándolas. Sin sangre: la barriga se abre como un saco de tela y se cose.
 - Narradora (1, 1, 0.8): ¡Hay que pedir ayuda! Toca la campana, muy fuerte.
 - Cazador (1, 1.15, 0.6): ¡Ya voy! ¿Qué son esos ronquidos? ¡Pero si es el lobo!
 - Narradora (1.05, 1, 0.7): La barriga del lobo se movía. ¡Había alguien dentro!

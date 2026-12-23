@@ -16,7 +16,7 @@ Pedido por la familia: cuentos famosos para escuchar o leer, con imágenes que s
 - **Cambio (23 dic.)**: a la familia esa voz le suena artificial. **Las frases las graba una persona de la familia** (primero las 7 de la escena 3), con el cambio de tono por personaje. Es una voz personal: **nunca al repositorio**; se carga en la tablet, como las fotos, y sin ella suena la voz de la app. Probadas y descartadas: Supertonic 3 (acento americano). ElevenLabs y las voces de Google tienen condiciones dudosas para apps infantiles.
 - **Texto propio** a partir del cuento tradicional; dibujos originales, que no recuerden a ninguna película.
 - **Final elegido por la familia**: el cazador saca enteras a la abuela y a Caperucita y llenan de piedras la barriga del lobo.
-- **Imágenes dentro de la app** (`imagenes/cuentos/`; la familia lo deja a nuestro criterio): son personajes inventados, sin nadie de la familia, y así no hay que subirlas a la tablet. Se guardan al abrir el cuento, no al instalar. Pedidas: orden V (recibida: personajes y escena 3) y orden W (`fotos-privadas/ORDEN-W-CAPERUCITA-ESCENAS.md`, 29 imágenes en 5 tandas). **Recibidas y comprobadas**: escenas 1, 2 (sin C), 4 y 5 (cuadran a menos de 1 px, con `tools/cuentos/cuadra.py <carpeta> <escena>`). En la 1 la mesa tapa parte de Caperucita: va en una capa delante de ella. En la 2, el puente tiene barandilla delante: Caperucita pasa por detrás de ella. La casita es blanca con vigas de madera y tejado de paja: la escena 5 debe repetirla. El lobo disfrazado lleva solo el gorro y las gafas, sin camisón.
+- **Imágenes dentro de la app** (`imagenes/cuentos/`; la familia lo deja a nuestro criterio): son personajes inventados, sin nadie de la familia, y así no hay que subirlas a la tablet. Se guardan al abrir el cuento, no al instalar. Pedidas: orden V (recibida: personajes y escena 3) y orden W (`fotos-privadas/ORDEN-W-CAPERUCITA-ESCENAS.md`, 29 imágenes en 5 tandas). **Recibidas y comprobadas**: escenas 1, 2 (sin C), 4, 5, 6 (A-E) y 7 (cuadran a menos de 1 px, con `tools/cuentos/cuadra.py <carpeta> <escena>`). En la 1 la mesa tapa parte de Caperucita: va en una capa delante de ella. En la 2, el puente tiene barandilla delante: Caperucita pasa por detrás de ella. Dentro de la casita es de noche y fuera, atardecer: la app oscurece la escena 5 al final y empieza la 8 con luz de luna, que se vuelve cálida al salir Caperucita y la abuela. La casita es blanca con vigas de madera y tejado de paja: la escena 5 debe repetirla. El lobo disfrazado lleva solo el gorro y las gafas, sin camisón.
 
 ## Guion de Caperucita Roja
 
@@ -79,7 +79,7 @@ Se ve: el dormitorio a oscuras y el lobo tapado hasta la nariz. Toca: las orejas
 Se ve: el lobo salta y su boca llena la pantalla; todo queda negro un momento. No se toca nada.
 - Lobo (0.95, 1.3, 0.9): ¡Es para comerte mejor!
 - Narradora (1.05, 1.2, 1.4): ¡Ñam! De un solo bocado, el lobo se tragó también a Caperucita.
-- Narradora (1.25, 0.8, 1.2): Y con la barriga muy llena, se quedó dormido, y empezó a roncar.
+- Narradora (1.25, 0.8, 1.2): Con la barriga muy llena, salió de la casa, se tumbó en la hierba, y se quedó dormido.
 
 ### 8. El cazador
 Se ve: delante de la casita (el mismo fondo de la escena 5), el lobo dormido con la barriga enorme, que se mueve. Toca: la campana para avisar; las tijeras; y arrastra seis piedras a la barriga, contándolas. Sin sangre: la barriga se abre como un saco de tela y se cose.

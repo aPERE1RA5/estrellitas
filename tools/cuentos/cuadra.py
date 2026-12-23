@@ -1,8 +1,8 @@
 import cv2,numpy as np,sys
-d,e=sys.argv[1:3]; I={k:cv2.imread(f'{d}/{e}-{k}.jpg') for k in 'ABC'}; B=I['B']; print({k:i.shape for k,i in I.items() if i is not None})
+d,e=sys.argv[1:3]; I={k:cv2.imread(f'{d}/{e}-{k}.jpg') for k in 'ABCDE'}; B=I['B']; print({k:i.shape for k,i in I.items() if i is not None})
 g=lambda i:cv2.cvtColor(i,cv2.COLOR_BGR2GRAY); o=cv2.SIFT_create(6000); S={k:o.detectAndCompute(g(i),None) for k,i in I.items() if i is not None}
 v=[]
-for a,b in (('A','B'),('C','B'),('C','A')):
+for a,b in (('A','B'),('C','B'),('D','B'),('E','B')):
     if I[a] is None: continue
     m=[x for x,y in cv2.BFMatcher().knnMatch(S[a][1],S[b][1],k=2) if x.distance<.7*y.distance]
     p=np.float32([S[a][0][x.queryIdx].pt for x in m]); q=np.float32([S[b][0][x.trainIdx].pt for x in m])

@@ -788,6 +788,8 @@ licencia MIT; ver `LICENCIAS.md`, que también se muestra en Familia). Si falta 
 En «Jugamos en familia» → 🏰 Aventuras → **Cuentos**: una estantería con todos los cuentos, que se eligen por su portada (marcapáginas = empezado, ⭐ = ya leído). El primero, **Caperucita Roja**: 10 escenas que se mueven, con cosas que tocar (llenar la cesta, llamar a la puerta, contar las piedras…).
 Se puede **escuchar** 👂 o **leer** 📖 (▶ pasa la frase; cada palabra se toca para oírla), parar, repetir la página y seguir otro día. Al acabarlo salen dos juegos: ordenar las escenas y «¿quién lo dijo?».
 La primera vez necesita internet (7 MB); después funciona sin conexión. En Familia → Sonido y voz se pueden subir **vuestras grabaciones**, una por frase y con su número en el nombre del archivo: se quedan en la tablet.
+El segundo, **Los tres cerditos**: otras 10 escenas (dar las bolsas, poner la paja, clavar la madera, contar 8 ladrillos, inflar al lobo, cerrar las ventanas, huir por el camino, echar la sopa y encender los farolillos), con el mismo lobo, los mismos juegos del final y sus propias grabaciones de la familia.
+
 Archivos: `core/cuentos.js`, `ui/cuentos/`, `styles/cuentos.css`, `cuentos/<id>/` y, para prepararlos, `tools/cuentos/`.
 
 ## El Reino de las Estrellas Perdidas

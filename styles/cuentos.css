@@ -1,5 +1,5 @@
 /* Cuentos animados (ui/cuentos/). */
-.cuentos-libreria { background: linear-gradient(#fbe9c9, #f3d3a0); }
+.cuentos-libreria { background: #f7ecd6 url(../cuentos/libreria/fondo.webp) center top / cover; }
 body[data-fondo="cuentos"] .pantalla.cuentos-libreria { background: none; } /* se ve el fondo que ha subido la familia */
 .estanteria { flex: 1; min-height: 0; width: 100%; overflow-y: auto; display: grid; grid-template-columns: repeat(var(--cols), 1fr); grid-auto-rows: calc(100% / var(--baldas)); }
 .hueco-estante { container-type: size; display: flex; align-items: flex-end; justify-content: center; padding-top: 14px; border-bottom: 26px solid #a9713f; background: linear-gradient(0deg, #5a341640, #0000 14px); } /* la balda */

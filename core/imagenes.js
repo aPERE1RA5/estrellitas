@@ -29,6 +29,7 @@ export const PREFIJO_FAMILIA = 'familia/';
 export const PREFIJO_LETRAS = 'letra/';
 export const PREFIJO_YO = 'yo/';
 export const PREFIJO_MISION = 'mision/'; // fotos de las misiones en casa (core/misiones.js)
+const PREFIJO_VOZ = 'voz/'; // la voz de la familia en los cuentos (core/cuentos.js): solo se lee al abrir uno
 export const PREFIJO_CANCION = 'cancion/'; // canciones propias de la familia para la música de ambiente (se guardan como las imágenes)
 
 const ESPERA_BAJA = 30000; // ms
@@ -84,7 +85,7 @@ export async function cargarImagenes() {
   await bd.migrarImagenesDePrueba().catch(() => {}); // modo prueba: las imágenes de la familia viven en la base real
   // Las fotos de las misiones solo se leen al abrir el álbum o Familia (pueden ser muchas).
   // Lo de «Mi personaje» (yo/…, unos 33 KB cada imagen) se carga bajo demanda: al arrancar solo lo que lleva puesto.
-  for (const r of await bd.todosSin('imagenes', PREFIJO_YO, PREFIJO_MISION)) if (r.blob) ponerUrl(r.clave, r.blob);
+  for (const r of await bd.todosSin('imagenes', PREFIJO_YO, PREFIJO_MISION, PREFIJO_VOZ)) if (r.blob) ponerUrl(r.clave, r.blob);
   nombres = (await bd.leer('estado', CLAVE_NOMBRES)) || {};
   if (!(await bd.leer('estado', 'subidasAjustadas'))) enReposo(() => ajustarSubidas()); // una sola vez, sin retrasar el arranque
   await asegurarYo([...imagenesDelAvatarPuesto(avatarValido(await bd.leer('estado', 'avatar'))), ...(temaActual() ? ['tema-' + temaActual()] : []), ...imagenesDeEstrellita()]);

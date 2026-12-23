@@ -28,6 +28,7 @@ import { cargarEstilos } from './estilos.js';
 import { seccionVersion } from './version.js';
 import { seccionSemana } from './semana.js';
 import { crearMisiones } from './misiones.js';
+import { seccionVocesCuento } from './cuentos/voces.js';
 import { leerDiario } from '../core/diario.js';
 import { estadoPartidaReal, reactivarSaludoReal } from '../core/tienda.js';
 
@@ -322,6 +323,7 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
       repintarZonas();
     },
   });
+  const vocesCuentoUI = seccionVocesCuento();
   const musicaUI = el('section.tarjeta.ajustes-musica',
     el('h2', {}, '🎵 Música'),
     el('p.ayuda', {}, 'Melodías suaves compuestas para la app (sin derechos de autor ni descargas), o vuestras canciones. Suenan solo en la pantalla '
@@ -492,7 +494,7 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
   const PESTANAS = [
     ['progreso', '📊 Progreso', [semana, progreso]],
     ['tiempo', '⏰ Tiempo', [tiempo]],
-    ['sonido', '🔊 Sonido y voz', [musicaUI, vozUI, detalles]],
+    ['sonido', '🔊 Sonido y voz', [musicaUI, vozUI, vocesCuentoUI, detalles]],
     ['imagenes', '🖼️ Imágenes y temas', [imagenes, temasUI]],
     ['copias', '💾 Copias', [copia]],
     ['ajustes', '⚙️ Ajustes', [seccionVersion(), primeraVez, ajustesUI, enPrueba() ? null : prueba, creditos, pendientes]],

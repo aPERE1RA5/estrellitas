@@ -231,6 +231,7 @@ const cargar = {
   taller: () => import('./ui/taller.js'),
   mesa: () => import('./ui/mesa/index.js'),
   reino: () => import('./ui/reino/index.js'),
+  cuentos: () => import('./ui/cuentos/index.js'),
   familia: () => import('./ui/familia.js'),
   imagenes: () => import('./ui/imagenes.js'),
   aprende: () => import('./ui/aprende.js'),
@@ -258,7 +259,7 @@ async function irMesa(volver = irInicio) {
   const [{ pantallaMesa, cargarEstilosMesa }, avatar] = await Promise.all([cargar.mesa(), avatarGuardado(), asegurarFondos(['mesa'])]);
   await cargarEstilosMesa(); // los estilos de los juegos de mesa (24 KB) solo se descargan al abrir «Jugamos en familia»
   aplicarFondo('mesa');
-  pantallaMesa(raiz, { comun, avatar, volver, abrir: { reino: () => irReino(volver) } });
+  pantallaMesa(raiz, { comun, avatar, volver, abrir: { reino: () => irReino(volver), cuentos: () => irCuento(volver) } });
 }
 
 // El Reino de las Estrellas Perdidas (se abre desde «Jugamos en familia»): cuenta en el tiempo del día, porque puede jugar sola; se guarda en
@@ -271,6 +272,17 @@ async function irReino(volverDeMesa = irInicio) {
   sonar('toque');
   const [{ pantallaReino }, avatar] = await Promise.all([cargar.reino(), avatarGuardado()]);
   await pantallaReino(raiz, { avatar, volver: () => (sinTiempo() ? irInicio() : irMesa(volverDeMesa)), agotado: sinTiempo });
+}
+
+// Los cuentos animados: como el Reino, cuentan en el tiempo del día salvo si los abre un adulto desde Familia. Uno empezado se acaba siempre.
+async function irCuento(volverDeMesa = irInicio) {
+  const sinTiempo = volverDeMesa === irInicio ? agotado : () => false;
+  if (sinTiempo()) return irInicio();
+  callar();
+  aplicarFondo('base');
+  sonar('toque');
+  const { pantallaCuento } = await cargar.cuentos();
+  await pantallaCuento(raiz, { id: 'caperucita', volver: () => (sinTiempo() ? irInicio() : irMesa(volverDeMesa)), agotado: sinTiempo, sinInstalar });
 }
 
 // Se acabó el tiempo de hoy: despedida amable. Solo un adulto puede dar más tiempo (Familia).

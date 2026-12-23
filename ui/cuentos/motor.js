@@ -84,11 +84,15 @@ function crearSonidos(ac, salida) {
   };
 }
 
+async function bajar(u) { const r = await fetch(u); if (!r.ok) throw new Error(`No llega ${u}`); return r.arrayBuffer(); }
+
 /** `url(nombre)` da la direccion de una imagen o de una frase (`voz-<n>`); `cajas`, donde va cada recorte; `frases`, { n: { q, t, p } }. */
-export function crearMotor({ raiz, url, cajas, frases }) {
+export function crearMotor({ raiz, url, cajas, frases, voz = async (n) => ({ datos: await bajar(url(`voz-${n}`)) }), tonos = {}, leer = false, calma = false, volumen = 1, efectos = true, alPalabra = () => {} }) {
+  // `leer`: sin voz; cada frase espera a que se toque ▶ y las palabras se pueden tocar. `calma`: sin temblores ni partículas.
   const nuevo = (e, c) => { const n = document.createElement(e); n.className = c; return n; };
   const lamina = nuevo('div', 'lamina-cuento'), c = nuevo('canvas', ''), mano = nuevo('div', 'mano-cuento'), texto = nuevo('div', 'texto-cuento no');
   lamina.append(c, mano); raiz.replaceChildren(lamina, texto);
+  let sigue = false; const sig = nuevo('button', 'sigue-cuento no'); sig.type = 'button'; sig.textContent = '▶'; sig.setAttribute('aria-label', 'Siguiente frase'); sig.onclick = () => { sigue = true; }; if (leer) { raiz.append(sig); texto.classList.add('se-toca'); }
   const gl = c.getContext('webgl', { alpha: false, antialias: true });
   const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(o)); return o; };
   const prog = (v, f, at) => { const p = gl.createProgram(); gl.attachShader(p, sh(gl.VERTEX_SHADER, v)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, f)); at.forEach((n, i) => gl.bindAttribLocation(p, i, n)); gl.linkProgram(p); const u = {}; return { p, u: (n) => (n in u ? u[n] : (u[n] = gl.getUniformLocation(p, n))) }; };
@@ -103,15 +107,21 @@ export function crearMotor({ raiz, url, cajas, frases }) {
   { const s = document.createElement('canvas'); s.width = s.height = 64; const x = s.getContext('2d'), g = x.createRadialGradient(32, 32, 2, 32, 32, 32); g.addColorStop(0, '#000a'); g.addColorStop(0.55, '#0006'); g.addColorStop(1, '#0000'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); textura('sombra', s); x.fillStyle = '#07090c'; x.fillRect(0, 0, 64, 64); textura('negro', s); x.clearRect(0, 0, 64, 64); x.font = '900 60px sans-serif'; x.textAlign = 'center'; x.lineWidth = 9; x.strokeStyle = '#22304a'; x.fillStyle = '#fff'; x.strokeText('Z', 32, 54); x.fillText('Z', 32, 54); textura('zeta', s); }
   const cargaImagen = async (n) => { if (TX[n]) return; const i = new Image(); i.src = url(n); await i.decode(); textura(n, i); };
 
-  const ac = new AudioContext(), maestro = ac.createGain(); maestro.connect(ac.destination);
-  const son = crearSonidos(ac, maestro);
+  const ac = new AudioContext(), maestro = ac.createGain(); maestro.connect(ac.destination); maestro.gain.value = volumen;
+  const ruidos = ac.createGain(); ruidos.connect(maestro); ruidos.gain.value = efectos ? 1 : 0;
+  const son = crearSonidos(ac, ruidos);
   const cargaVoz = (n) => (voces[n] ??= (async () => {
-    const b = await ac.decodeAudioData(await (await fetch(url(`voz-${n}`))).arrayBuffer()), d = b.getChannelData(0), k = Math.round(b.sampleRate / 25), env = [];
-    for (let i = 0; i < d.length; i += k) { let s = 0; const f = Math.min(i + k, d.length); for (let j = i; j < f; j++) s += d[j] * d[j]; env.push(Math.min(1, Math.sqrt(s / (f - i)) * 7)); }
-    return { b, env };
-  })());
+    const v = await voz(n); if (!v) return null;
+    const b = await ac.decodeAudioData(v.datos), d = b.getChannelData(0), k = Math.round(b.sampleRate / 25), env = [];
+    for (let i = 0; i < d.length; i += k) { let s = 0; const f = Math.min(i + k, d.length); for (let j = i; j < f; j++) s += d[j] * d[j]; env.push(Math.sqrt(s / (f - i))); }
+    let ini = 0, fin = env.length, gana = 1, vel = 1;
+    if (v.propia) { // grabada en casa: se quitan los silencios de los lados, se iguala el volumen y se le cambia un poco el tono a cada personaje
+      const alto = Math.max(...env, 0.001), hay = (x) => x > alto * 0.06, a = env.findIndex(hay), z = env.findLastIndex(hay); ini = Math.max(0, a - 3); fin = Math.min(env.length, z + 6); gana = Math.min(8, 0.33 / alto); vel = 2 ** ((tonos[frases[n].q] || 0) / 12);
+    }
+    return { b, env: env.slice(ini, fin).map((x) => Math.min(1, x * gana * 7)), ini: ini / 25, dur: Math.min(b.duration, fin / 25) - ini / 25, gana, vel };
+  })().catch((e) => { delete voces[n]; throw e; }));
 
-  let cam = [1000, 666, 2000, 1333], mira = [1000, 700, 1], desde = null, temblor = 0, esperas = [], marcas = {}, parts = [], escena = null, vivo = false, pausa = false, ult = 0, habla = null, suave = {}, palabras = [];
+  let muerto = false, cam = [1000, 666, 2000, 1333], mira = [1000, 700, 1], desde = null, temblor = 0, esperas = [], marcas = {}, parts = [], escena = null, vivo = false, pausa = false, ult = 0, habla = null, suave = {}, palabras = [];
   const e = {
     A: 0, dt: 0, son, cajas, velo: {}, al: {}, mano: null, sigue: null, est: {},
     marca: (n) => { marcas[n] = e.A; }, de: (n) => (n in marcas ? e.A - marcas[n] : -1), k: (n, a, b) => (n in marcas ? su(a, b, e.A - marcas[n]) : 0),
@@ -119,21 +129,25 @@ export function crearMotor({ raiz, url, cajas, frases }) {
     espera: (s) => { const f = e.A + s; return e.hasta(() => e.A >= f); },
     arriba: (si) => texto.classList.toggle('arriba', si), // el letrero, arriba, cuando abajo hay algo que coger
     camara: (x, y, z, dur = 1.6) => { desde = { a: [...mira], b: [x, y, z], t: e.A, dur }; e.sigue = null; },
-    tiembla: (f = 1) => { temblor = f; },
-    boca: (q) => { let v = 0; if (habla?.q === q) { const k = (ac.currentTime - habla.t) * 25, i = Math.floor(k); v = mez(habla.env[i] || 0, habla.env[i + 1] || 0, k - i); } return (suave[q] = mez(v, suave[q] || 0, 0.45)); },
+    tiembla: (f = 1) => { if (!calma) temblor = f; },
+    boca: (q) => { let v = 0; if (habla?.q === q) { const k = (ac.currentTime - habla.t) * 25 * habla.vel, i = Math.floor(k); v = mez(habla.env[i] || 0, habla.env[i + 1] || 0, k - i); } return (suave[q] = mez(v, suave[q] || 0, 0.45)); },
     habla: (q) => habla?.q === q,
     async di(n) {
-      const o = frases[n], v = await cargaVoz(n), s = ac.createBufferSource(); s.buffer = v.b; s.connect(maestro);
-      escribe(o, v.b.duration); let fin = false; s.onended = () => { fin = true; };
-      s.start(); habla = { q: o.q, t: ac.currentTime, env: v.env, d: v.b.duration };
-      await e.hasta(() => fin); habla = null; await e.espera(o.p * 0.6); texto.classList.add('no'); await e.espera(o.p * 0.4);
+      const o = frases[n], v = leer ? null : await cargaVoz(n);
+      if (!v) await callada(o);
+      else {
+        const s = ac.createBufferSource(), g = ac.createGain(), d = v.dur / v.vel; s.buffer = v.b; s.playbackRate.value = v.vel; g.gain.value = v.gana; s.connect(g).connect(maestro);
+        escribe(o); let fin = false; s.onended = () => { fin = true; }; s.start(0, v.ini, v.dur); habla = { q: o.q, t: ac.currentTime, env: v.env, vel: v.vel, d };
+        const tope = e.A + d + 2; await e.hasta(() => fin || e.A > tope); // si el sonido se para sin avisar, el cuento sigue
+      }
+      habla = null; await e.espera(o.p * 0.6); texto.classList.add('no'); await e.espera(o.p * 0.4);
     },
     chispas: (x, y, n = 14, { v = 260, color = [1, 0.85, 0.35], tam = 34, tipo = 1, vida = 0.9, g = 300, suma = tipo === 1 ? 1 : 0 } = {}) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, r = v * (0.35 + Math.random() * 0.65); nace({ x, y, vx: S(a) * r, vy: Math.cos(a) * r - v * 0.3, g, vida: vida * (0.6 + Math.random() * 0.6), tam: tam * (0.6 + Math.random() * 0.7), color, tipo, suma }); } },
     nace: (p) => nace(p), pinta, veladura,
     mundo: (ev) => { const r = c.getBoundingClientRect(); return [(ev.clientX - r.left) / r.width * cam[2] + cam[0] - cam[2] / 2, (ev.clientY - r.top) / r.height * cam[3] + cam[1] - cam[3] / 2]; },
     pantalla: (x, y) => [(x - cam[0] + cam[2] / 2) / cam[2] * c.clientWidth, (y - cam[1] + cam[3] / 2) / cam[3] * c.clientHeight],
   };
-  const nace = (p) => { if (parts.length < MAX - 2) parts.push({ t: 0, vx: 0, vy: 0, g: 0, suma: 1, ...p }); };
+  const nace = (p) => { if (!calma && parts.length < MAX - 2) parts.push({ t: 0, vx: 0, vy: 0, g: 0, suma: 1, ...p }); };
 
   function pinta(n, { caja = cajas[n], j = [], x = 0, y = 0, rot = 0, esc = 1, alto = 1, px = 0, py = 0, al = 1, bri = 0 } = {}) {
     if (al < 0.004 || !TX[n]) return; gl.useProgram(P.p); gl.uniform4fv(P.u('cam'), cam); gl.uniform4fv(P.u('caja'), caja); gl.uniform4f(P.u('g'), x, y, rot, esc); gl.uniform3f(P.u('gp'), px, py, alto);
@@ -157,19 +171,26 @@ export function crearMotor({ raiz, url, cajas, frases }) {
     const r = w / h; let a, b; if (r > 1.5) { a = W / z; b = a / r; } else { b = H / z; a = b * r; }
     return [Math.max(a / 2, Math.min(W - a / 2, x)), Math.max(b / 2, Math.min(H - b / 2, y + (r > 1.55 ? b * 0.05 : 0))), a, b];
   }
+  let prisa = 1, nitidez = 1, lento = 0.016; // si la tablet no llega a unos 30 dibujos por segundo, se pinta con menos puntos
   function cuadro(ahora) {
-    if (!vivo) return; requestAnimationFrame(cuadro); const d = (ahora - ult) / 1000; ult = ahora; if (pausa) return; son.ambiente(Math.min(d, 0.1));
-    e.dt = Math.min(0.1, Math.max(0, d)); e.A += e.dt; const listas = esperas.filter(([f]) => f()); esperas = esperas.filter((x) => !listas.includes(x)); listas.forEach(([, ok]) => ok());
-    const w = c.clientWidth, h = c.clientHeight, m = Math.min(2, devicePixelRatio || 1), Q = Math.round(w * m), R = Math.round(h * m); if (c.width !== Q || c.height !== R) { c.width = Q; c.height = R; }
+    if (!vivo) return; requestAnimationFrame(cuadro); const d = (ahora - ult) / 1000; ult = ahora; if (pausa) return; lento = mez(lento, Math.min(d, 0.2), 0.03); if (lento > 0.034 && nitidez > 0.5) { nitidez *= 0.8; lento = 0.016; } son.ambiente(Math.min(d, 0.1));
+    e.dt = Math.min(0.1, Math.max(0, d)) * prisa; e.A += e.dt; const listas = esperas.filter(([f]) => f()); esperas = esperas.filter((x) => !listas.includes(x)); listas.forEach(([, ok]) => ok());
+    const w = c.clientWidth, h = c.clientHeight, m = Math.min(2, devicePixelRatio || 1) * nitidez, Q = Math.round(w * m), R = Math.round(h * m); if (c.width !== Q || c.height !== R) { c.width = Q; c.height = R; }
     gl.viewport(0, 0, Q, R); cam = encuadra(w, h); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.enableVertexAttribArray(0);
     escena.dibuja(e); puntos(Q / cam[2]);
     const abre = 1 - su(0, 0.9, e.A), cierra = e.k('fin', 0, 0.9); veladura({ ...e.velo, fin: Math.max(abre, cierra, e.velo.fin || 0) });
     if (e.mano) { const [x, y, x2 = x, y2 = y] = e.mano, k = su(0.25, 0.8, (e.A * 0.55) % 1), q = e.pantalla(mez(x, x2, k), mez(y, y2, k)); mano.style.left = `${q[0]}px`; mano.style.top = `${q[1]}px`; } mano.classList.toggle('si', !!e.mano); mano.classList.toggle('quieta', e.mano?.length > 2);
     if (habla && palabras.length) { const k = (ac.currentTime - habla.t) / habla.d; let u = -1; palabras.forEach((p, i) => { if (k >= p[1]) u = i; }); palabras.forEach((p, i) => p[0].classList.toggle('ya', i === u)); }
   }
+  /** Una frase sin voz: al leer espera a ▶ (menos las que van solas mientras juega); si la voz está apagada, un rato según lo larga que es. */
+  async function callada(o) {
+    escribe(o); habla = { q: o.q, t: ac.currentTime, env: [], vel: 1, d: 1 }; palabras = [];
+    if (!leer || o.sola) return e.espera(1 + o.t.length * 0.06);
+    sigue = false; sig.classList.remove('no'); await e.hasta(() => sigue); sig.classList.add('no');
+  }
   function escribe(o) {
     texto.dataset.q = o.q; texto.textContent = ''; let n = 0; const ps = o.t.split(' ');
-    palabras = ps.map((p, k) => { const s = document.createElement('span'); s.textContent = p; texto.append(s, k < ps.length - 1 ? ' ' : ''); const a = n; n += p.length + 1 + (/[.,?!]$/.test(p) ? 4 : 0); return [s, a]; }); palabras.forEach((p) => { p[1] /= n; }); texto.classList.remove('no');
+    palabras = ps.map((p, k) => { const s = document.createElement('span'); s.textContent = p; if (leer) s.onclick = () => { s.classList.add('ya'); setTimeout(() => s.classList.remove('ya'), 900); alPalabra(p); }; texto.append(s, k < ps.length - 1 ? ' ' : ''); const a = n; n += p.length + 1 + (/[.,?!]$/.test(p) ? 4 : 0); return [s, a]; }); palabras.forEach((p) => { p[1] /= n; }); texto.classList.remove('no');
   }
   let dedo = null;
   lamina.addEventListener('pointerdown', (ev) => { if (dedo !== null) return; dedo = ev.pointerId; lamina.setPointerCapture?.(dedo); e.al.baja?.(...e.mundo(ev)); });
@@ -177,16 +198,18 @@ export function crearMotor({ raiz, url, cajas, frases }) {
   const suelta = (ev) => { if (ev.pointerId !== dedo) return; dedo = null; e.dedo = null; e.al.sube?.(...e.mundo(ev)); }; lamina.addEventListener('pointerup', suelta); lamina.addEventListener('pointercancel', suelta);
   return {
     e,
-    prepara: (es, ns) => Promise.all([...es.imgs.map(cargaImagen), ...ns.map(cargaVoz)]),
+    prepara: (es, ns) => Promise.all([...es.imgs.map(cargaImagen), ...(leer ? [] : ns.map(cargaVoz))]),
     /** Cuenta una escena entera; se cumple cuando acaba. */
     async cuenta(es, ns) {
-      await ac.resume(); await this.prepara(es, ns); escena = es; e.A = 0; marcas = {}; esperas = []; parts = []; e.est = {}; e.al = {}; e.mano = null; e.sigue = null; e.velo = {}; desde = null; temblor = 0; es.prepara?.(e); ult = performance.now();
+      await ac.resume(); await this.prepara(es, ns); if (muerto) return new Promise(() => {}); escena = es; e.arriba(false); e.A = 0; marcas = {}; esperas = []; parts = []; e.est = {}; e.al = {}; e.mano = null; e.sigue = null; e.velo = {}; desde = null; temblor = 0; es.prepara?.(e); ult = performance.now();
       if (!vivo) { vivo = true; requestAnimationFrame(cuadro); }
       await es.guion(e); e.al = {}; e.mano = null; e.marca('fin'); son.callan(); await e.espera(1);
     },
-    olvida: (es) => es.imgs.forEach((n) => { if (TX[n]) { gl.deleteTexture(TX[n]); delete TX[n]; } }),
+    /** Suelta los dibujos y las voces de una escena que la siguiente no usa. */
+    olvida: (es, ns = [], sigue = null) => { ns.forEach((n) => { delete voces[n]; }); es.imgs.filter((n) => !sigue?.imgs.includes(n)).forEach((n) => { if (TX[n]) { gl.deleteTexture(TX[n]); delete TX[n]; } }); },
     fijaCamara: (x, y, z) => { mira = [x, y, z]; desde = null; },
+    prisa: (n) => { prisa = n; }, // solo para las pruebas: el cuento, n veces más rápido
     pausa: (si) => { pausa = si; if (si) ac.suspend(); else ac.resume(); },
-    fin: () => { vivo = false; ac.close(); },
+    fin: () => { vivo = false; muerto = true; ac.close().catch(() => {}); gl.getExtension('WEBGL_lose_context')?.loseContext(); },
   };
 }

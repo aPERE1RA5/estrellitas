@@ -242,6 +242,10 @@ for (const f of ['icons/icono-192.png', 'icons/icono-512.png', 'icons/icono-mask
   if (!(await existe(f))) error(`Falta ${f} (node tools/generar-iconos.mjs).`);
 }
 
+// Los créditos que obligan las licencias (generar-ilustraciones.mjs rehace el archivo: ya se perdieron una vez).
+const licencias = await readFile(path.join(RAIZ, 'LICENCIAS.md'), 'utf8');
+for (const x of ['Fluent Emoji', 'Twemoji', 'Nunito', 'Sharvard Corpus']) if (!licencias.includes(x)) error(`LICENCIAS.md: falta el crédito de «${x}».`);
+
 // Resultado
 for (const a of avisos) console.log('⚠', a);
 for (const e of errores) console.log('✖', e);

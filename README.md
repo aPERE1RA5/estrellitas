@@ -784,9 +784,15 @@ licencia MIT; ver `LICENCIAS.md`, que también se muestra en Familia). Si falta 
   mapa → álbum de ~300 a ~215 ms (con los dibujos de la app, de ~750 a ~220); cambiar de página del álbum, de ~150 a ~40 ms (de ~580 a ~125).
 - **Familia → Progreso**: en cada asignatura, qué falta para la 🏅 (juegos sin ganar en el último nivel de su edad y por cuál van) y para la 🏆 (temas por dominar).
 
+## Cuentos animados
+En «Jugamos en familia» → 🏰 Aventuras. El primero, **Caperucita Roja**: 10 escenas que se mueven, con cosas que tocar (llenar la cesta, llamar a la puerta, contar las piedras…).
+Se puede **escuchar** 👂 o **leer** 📖 (▶ pasa la frase; cada palabra se toca para oírla), parar, repetir la página y seguir otro día. Al acabarlo salen dos juegos: ordenar las escenas y «¿quién lo dijo?».
+La primera vez necesita internet (7 MB); después funciona sin conexión. En Familia → Sonido y voz se pueden subir **vuestras grabaciones**, una por frase y con su número en el nombre del archivo: se quedan en la tablet.
+Archivos: `core/cuentos.js`, `ui/cuentos/`, `styles/cuentos.css`, `cuentos/<id>/` y, para prepararlos, `tools/cuentos/`.
+
 ## El Reino de las Estrellas Perdidas
 
-Aventura **cooperativa**, dentro de «Jugamos en familia» (pestaña 🏰 Aventuras; allí irán también los cuentos): 6 paradas y el castillo para devolver las 5 joyas mágicas (repetir la melodía de las flores, cada cosa con su
+Aventura **cooperativa**, dentro de «Jugamos en familia» (pestaña 🏰 Aventuras; allí están también los cuentos): 6 paradas y el castillo para devolver las 5 joyas mágicas (repetir la melodía de las flores, cada cosa con su
 sombra, el picnic del unicornio, el espejo diferente, la llave rota en trozos y las cosquillas al dragón). **Se guarda al ganar cada parada**; al terminar se gana una corona y
 empieza otra aventura limpia, con retos nuevos y un poco más difíciles (4 niveles). Nadie pierde: al segundo fallo, pista. Cuenta en el tiempo del día y no da estrellas.
 Diseño en `docs/disenos/reino-estrellas-perdidas.md`; código en `core/reino.js`, `ui/reino/` y `styles/reino.css` (se cargan al abrirla). Imágenes de la familia: `reino-*` y

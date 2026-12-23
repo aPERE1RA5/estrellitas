@@ -5,6 +5,7 @@ import { PAGINAS, PAGINA_AVENTURAS } from './coleccion.js';
 import { TROFEOS } from './trofeos.js';
 import { PREGUNTAS_ADIVINA } from './mesa.js';
 import { frasesReino } from './reino.js';
+import { frasesCuentos } from './cuentos.js';
 import { fraseCerrado, rellenar, contraer } from './frases.js';
 
 /** Todos los grupos posibles (sin vacío) de una lista corta, en su orden. */
@@ -22,6 +23,7 @@ export function frasesApp(asignaturas, comun, { juegosMesa = [], gruposMesa = []
   anadir('Mapa', ...activas.flatMap((a) => grupos((a.requiere || []).map((id) => titulo.get(id))).map(fraseCerrado)));
   anadir('Taller', ...colores);
   anadir('El Reino de las Estrellas Perdidas', ...frasesReino());
+  anadir('Cuentos', ...frasesCuentos());
   anadir('Jugamos en familia', ...gruposMesa, 'La tablet juega fácil.', 'La tablet juega muy bien.',
     ...['la tablet', ...fichas.map((x) => x.nombre)].map((nombre) => contraer(rellenar(comun.mesaTurno, { nombre }))),
     ...juegosMesa.flatMap((j) => [...(j.opciones || []).flatMap((o) => o.valores.map((v) => v.ayuda || v.etiqueta)), ...(j.reglas || []), ...(j.casillas || []).map((c) => c.texto)]),

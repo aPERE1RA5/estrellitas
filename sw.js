@@ -11,6 +11,9 @@ const CACHE = `estrellitas-${VERSION}`;
 // Las grabaciones de voz van en una caché propia que NO se borra al publicar otra versión (son 25 MB: la tablet
 // no tiene que volver a bajarlas cada vez). Si se regeneran con otra voz, sube el número para descartar las viejas.
 const VOZ = 'estrellitas-voz-1';
+// Los cuentos (láminas y voces) también van aparte y sobreviven a las versiones: se guardan al abrirlos. Si cambian los de uno ya publicado, sube el número.
+const CUENTOS = 'estrellitas-cuentos-1';
+const esCuento = (url) => /\/cuentos\/[^/]+\/(voz\/)?[^/]+\.(webp|mp3|json)$/.test(new URL(url).pathname);
 const esGrabacion = (url) => /\/audio\/[^/]+\.mp3$/.test(new URL(url).pathname);
 
 self.addEventListener('install', (evento) => {
@@ -44,7 +47,7 @@ self.addEventListener('activate', (evento) => {
   evento.waitUntil((async () => {
     const voz = await caches.open(VOZ);
     for (const nombre of await caches.keys()) {
-      if (!nombre.startsWith('estrellitas-') || nombre === CACHE || nombre === VOZ) continue;
+      if (!nombre.startsWith('estrellitas-') || nombre === CACHE || nombre === VOZ || nombre === CUENTOS) continue;
       // Versiones antiguas guardaban las grabaciones en su caché: se pasan a la de voz antes de borrarla.
       if (!nombre.startsWith('estrellitas-voz-')) {
         const vieja = await caches.open(nombre);
@@ -117,7 +120,7 @@ self.addEventListener('fetch', (evento) => {
 
   evento.respondWith((async () => {
     const url = new URL(peticion.url);
-    const cache = await abrir(esGrabacion(peticion.url) ? VOZ : CACHE);
+    const cache = await abrir(esGrabacion(peticion.url) ? VOZ : esCuento(peticion.url) ? CUENTOS : CACHE);
     const esNavegacion = peticion.mode === 'navigate';
     // ignoreSearch obliga a recorrer la caché: solo cuando la dirección lleva «?…».
     const enCache = await cache.match(esNavegacion ? './' : peticion, url.search ? { ignoreSearch: true } : undefined);

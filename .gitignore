@@ -11,3 +11,7 @@ fotos-privadas/
 
 # Voces de Piper descargadas (pesan mucho; no se suben).
 voces/
+
+# Restos de las herramientas y de la prueba en navegador
+__pycache__/
+fallo-*.png

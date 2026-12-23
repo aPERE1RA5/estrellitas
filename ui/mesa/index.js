@@ -35,7 +35,7 @@ export const GRUPOS_MESA = [
 ];
 /** Lo que se abre desde este menú y tiene su propia pantalla (sin elegir jugadores): `abrir[<id>]` lo da app.js. `isla`: su dibujo de la familia. */
 export const AVENTURAS_MESA = { reino: { nombre: 'El Reino', etiqueta: 'El Reino de las Estrellas Perdidas', icono: '🏰', isla: 'isla-reino', color: '#cdb9ff' },
-  cuentos: { nombre: 'Caperucita', etiqueta: 'El cuento de Caperucita Roja', icono: '📖', imagen: 'cuentos/caperucita/isla.webp', color: '#c5e8b7' } };
+  cuentos: { nombre: 'Cuentos', etiqueta: 'La librería de cuentos', icono: '📖', imagen: 'cuentos/caperucita/isla.webp', color: '#c5e8b7' } };
 let grupoActual = GRUPOS_MESA[0]; // al volver de un juego, el menú sigue en su grupo
 const COLORES = ['#ffb74d', '#7e8bff', '#f48fb1', '#e57373', '#4db6ac', '#ba68c8', '#4fc3f7', '#aed581', '#9575cd', '#ffd54f', '#64b5f6', '#a1c181', '#ff8a80', '#ffb3c6', '#80cbc4'];
 

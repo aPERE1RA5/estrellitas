@@ -785,7 +785,7 @@ licencia MIT; ver `LICENCIAS.md`, que también se muestra en Familia). Si falta 
 - **Familia → Progreso**: en cada asignatura, qué falta para la 🏅 (juegos sin ganar en el último nivel de su edad y por cuál van) y para la 🏆 (temas por dominar).
 
 ## Cuentos animados
-En «Jugamos en familia» → 🏰 Aventuras. El primero, **Caperucita Roja**: 10 escenas que se mueven, con cosas que tocar (llenar la cesta, llamar a la puerta, contar las piedras…).
+En «Jugamos en familia» → 🏰 Aventuras → **Cuentos**: una estantería con todos los cuentos, que se eligen por su portada (marcapáginas = empezado, ⭐ = ya leído). El primero, **Caperucita Roja**: 10 escenas que se mueven, con cosas que tocar (llenar la cesta, llamar a la puerta, contar las piedras…).
 Se puede **escuchar** 👂 o **leer** 📖 (▶ pasa la frase; cada palabra se toca para oírla), parar, repetir la página y seguir otro día. Al acabarlo salen dos juegos: ordenar las escenas y «¿quién lo dijo?».
 La primera vez necesita internet (7 MB); después funciona sin conexión. En Familia → Sonido y voz se pueden subir **vuestras grabaciones**, una por frase y con su número en el nombre del archivo: se quedan en la tablet.
 Archivos: `core/cuentos.js`, `ui/cuentos/`, `styles/cuentos.css`, `cuentos/<id>/` y, para prepararlos, `tools/cuentos/`.

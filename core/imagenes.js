@@ -255,7 +255,7 @@ export const IDS_REINO = [
 ].map((x) => `reino-${x}`);
 export const IDS_FONDOS_REINO = ['inicio', 'mapa', ...PARADAS_REINO, 'castillo'].map((x) => `fondo-reino-${x}`);
 /** Pantallas sin asignatura que también pueden llevar un fondo de la familia (sin él, siguen como siempre). */
-const FONDOS_PANTALLA = { mesa: 'Jugamos en familia', taller: 'el taller', album: 'el álbum', avatar: 'Mi avatar (la tienda)', dormir: 'la pantalla de «a dormir»' };
+const FONDOS_PANTALLA = { mesa: 'Jugamos en familia', cuentos: 'la librería de cuentos', taller: 'el taller', album: 'el álbum', avatar: 'Mi avatar (la tienda)', dormir: 'la pantalla de «a dormir»' };
 /** Fondos de pantalla ilustrados: uno por asignatura, el del repaso, el del final de sesión, el del reino y los de las pantallas de arriba. */
 export const IDS_FONDOS = ['vocales', 'letras', 'numeros', 'formas-colores', 'trazos', 'palabras', 'silabas-lectura', 'logica', 'calculo',
   'nociones-espaciales', 'cuerpo-humano', 'cuerpo-emociones', 'repaso', 'fin', 'reino', ...Object.keys(FONDOS_PANTALLA)];

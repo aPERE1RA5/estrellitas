@@ -1,7 +1,24 @@
 /* Cuentos animados (ui/cuentos/). */
-.cuento-inicio { background: #17301f var(--portada, none) 50% 30% / cover; color: #4a3526; }
-.cuento-inicio .barra { justify-content: flex-start; gap: 14px; }
-.portada-cuento { flex: 1; min-height: 0; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+.cuentos-libreria { background: #f7ecd6 url(../cuentos/libreria/fondo.webp) center top / cover; }
+body[data-fondo="cuentos"] .pantalla.cuentos-libreria { background: none; } /* se ve el fondo que ha subido la familia */
+.estanteria { flex: 1; min-height: 0; width: 100%; overflow-y: auto; display: grid; grid-template-columns: repeat(var(--cols), 1fr); grid-auto-rows: calc(100% / var(--baldas)); }
+.hueco-estante { container-type: size; display: flex; align-items: flex-end; justify-content: center; padding-top: 14px; border-bottom: 26px solid #a9713f; background: linear-gradient(0deg, #5a341640, #0000 14px); } /* la balda */
+.libro-cuento { position: relative; width: min(82cqw, 72cqh); aspect-ratio: 3 / 4; padding: 0; overflow: hidden; border-radius: 6px 18px 18px 6px; background: #7b3b2a; color: #fff8e8; font-size: 8cqw; display: grid; place-items: center; box-shadow: 0 0 0 3px #fff8e8, 10px 6px 18px #0006; }
+.libro-cuento > img, .tapa-cuento > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.libro-cuento::after, .tapa-cuento::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 7%; background: linear-gradient(90deg, #0006, #fff3 45%, #0004 70%, #0000); pointer-events: none; } /* el lomo */
+.libro-cuento:active { scale: 0.96; }
+.marca-libro { position: absolute; top: 0; right: 12%; width: 12%; height: 24%; background: #e2483d; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); }
+.leido-libro { position: absolute; top: 3%; right: 5%; font-size: 13cqh; line-height: 1; }
+.adorno-estante { font-size: min(46cqw, 40cqh); line-height: 1; opacity: 0.85; }
+
+.cuento-inicio { position: relative; background: linear-gradient(#0b1a1580, #0b1a1580), #17301f var(--fondo-tapa, none) center / cover; color: #4a3526; }
+.cuento-inicio .barra { position: absolute; z-index: 1; left: 14px; top: 14px; padding: 0; flex-direction: column; justify-content: flex-start; gap: 14px; }
+.portada-cuento { flex: 1; min-height: 0; display: grid; grid-template: 1fr auto auto 1fr / 1.1fr 1fr; gap: 4vmin; justify-items: center; }
+.portada-cuento .modos-cuento { grid-area: 2 / 2; }
+.portada-cuento .juegos-cuento { grid-area: 3 / 2; flex-wrap: wrap; justify-content: center; }
+.portada-cuento .modo-cuento { width: clamp(110px, 27vmin, 230px); }
+.caja-tapa { grid-area: 1 / 1 / -1; width: calc(100% - 84px); justify-self: end; /* a la izquierda, el botón de volver */ height: 100%; container-type: size; display: grid; place-items: center end; }
+.tapa-cuento { position: relative; width: min(96cqw, 73cqh); aspect-ratio: 3 / 4; overflow: hidden; border-radius: 8px 24px 24px 8px; box-shadow: 0 0 0 5px #fff8e8, 14px 10px 34px #000a; }
 .modos-cuento, .juegos-cuento { display: flex; gap: 20px; }
 .modo-cuento { width: clamp(96px, 23vmin, 190px); aspect-ratio: 1; border-radius: 50%; border: 7px solid #fff8e8; background: #ffd45e; font-size: clamp(50px, 12vmin, 104px); display: grid; place-items: center; line-height: 1; box-shadow: 0 8px 24px #0007; }
 .modo-cuento.leer { background: #9fd8ef; }
@@ -10,7 +27,7 @@
 .juego-cuento img { height: 74%; border-radius: 10px; border: 3px solid #fff; box-shadow: 0 2px 6px #0004; pointer-events: none; }
 .juego-cuento img + img { margin-left: -9%; }
 .juego-cuento.caras img { border-radius: 50%; background: #ffe6c8; }
-.sin-cuento .portada-cuento { place-content: center; }
+.sin-cuento .portada-cuento { display: grid; grid-template: none; place-content: center; }
 
 .cuento { position: relative; padding: 0; background: #07090c; overflow: hidden; }
 .lienzo-cuento { position: absolute; inset: 0; display: flex; flex-direction: column; }
@@ -67,7 +84,12 @@
   .lamina-cuento { flex: none; height: 82vw; }
   .texto-cuento, .texto-cuento.arriba, .texto-cuento.se-toca { position: static; translate: none; margin: 0 auto; box-shadow: none; max-width: 94%; font-size: 5.4vw; min-height: 24vw; }
   .sigue-cuento { position: static; margin: 0 auto; flex: none; }
-  .portada-cuento { flex-direction: column; align-items: center; justify-content: flex-end; flex-wrap: nowrap; }
+  .cuento-inicio .barra { position: static; flex-direction: row; }
+  .portada-cuento { grid-template: 1fr auto auto / 1fr; gap: 2.4vh; }
+  .portada-cuento .modos-cuento { grid-area: 2 / 1; }
+  .portada-cuento .juegos-cuento { grid-area: 3 / 1; }
+  .portada-cuento .juego-cuento { height: 15vw; }
+  .caja-tapa { grid-area: 1 / 1; width: 100%; place-items: center; }
   .sitios-cuento, .mesa-cuento { flex-wrap: wrap; }
   .sitio-cuento, .mini-cuento { width: 30%; }
 }

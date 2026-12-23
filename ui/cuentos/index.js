@@ -10,6 +10,8 @@ import { ajustes } from '../../core/ajustes.js';
 import { cuentoPorId, frasesDe, palabraLimpia, leerCuento, guardarCuento, avanzar, vocesDe, retoOrdenar, retoQuien, FRASES_CUENTOS as F, TONOS } from '../../core/cuentos.js';
 import { crearMotor } from './motor.js';
 
+export { pantallaLibreria } from './libreria.js';
+
 const RONDAS_ORDENAR = [3, 4, 5]; // láminas de cada ronda
 const PREGUNTAS_QUIEN = 5;
 
@@ -30,11 +32,12 @@ export async function pantallaCuento(raiz, { id, volver, agotado = () => false, 
     const p = poner(el('div.pantalla.cuento-inicio',
       el('header.barra', atras(irse), empezado ? boton('🔁', async () => { await guarda((e) => ({ ...e, escena: 0 })); portada(); }, { clase: 'redondo', etiqueta: 'Desde el principio' }) : null),
       el('main.portada-cuento',
+        el('div.caja-tapa', el('div.tapa-cuento', dibujo('tapa', cuento.nombre))), // entera, sin estirarla ni recortarla
         el('div.modos-cuento', modo('👂', 'escuchar', empezado ? 'Seguir escuchando' : 'Escuchar el cuento', false), modo('📖', 'leer', empezado ? 'Seguir leyendo' : 'Leer el cuento', true)),
         estado.veces ? el('div.juegos-cuento',
           boton([dibujo('mini-1'), dibujo('mini-6'), dibujo('mini-8')], ordenar, { clase: 'juego-cuento', etiqueta: 'Ordenar el cuento' }),
           boton([dibujo('cara-lobo'), dibujo('cara-abuela'), dibujo('cara-caperucita')], quien, { clase: 'juego-cuento caras', etiqueta: '¿Quién lo dijo?' })) : null)));
-    p.style.setProperty('--portada', `url("${new URL(`${base}portada.webp`, document.baseURI)}")`);
+    p.style.setProperty('--fondo-tapa', `url("${new URL(`${base}tapa-fondo.webp`, document.baseURI)}")`); // sus colores, borrosos
     p.dataset.escena = estado.escena;
     decir(empezado && frase === F.hola ? F.seguir : frase);
   }

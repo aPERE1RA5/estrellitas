@@ -268,7 +268,7 @@ async function irMesa(volver = irInicio) {
   const [{ pantallaMesa, cargarEstilosMesa }, avatar] = await Promise.all([cargar.mesa(), avatarGuardado(), asegurarFondos(['mesa'])]);
   await cargarEstilosMesa(); // los estilos de los juegos de mesa (24 KB) solo se descargan al abrir «Jugamos en familia»
   aplicarFondo('mesa');
-  pantallaMesa(raiz, { comun, avatar, volver, agotado: () => sinTiempoEn('familia'), abrir: { reino: () => irReino(volver), cuentos: () => irCuento(volver) } });
+  pantallaMesa(raiz, { comun, avatar, volver, agotado: () => sinTiempoEn('familia'), abrir: { reino: () => irReino(volver), cuentos: () => irCuentos(volver) } });
 }
 
 // El Reino de las Estrellas Perdidas (se abre desde «Jugamos en familia», con su mismo límite): se guarda en cada prueba, así que
@@ -283,15 +283,23 @@ async function irReino(volverDeMesa = irInicio) {
   await pantallaReino(raiz, { avatar, volver: () => (sinTiempo() ? irInicio() : irMesa(volverDeMesa)), agotado: sinTiempo });
 }
 
+// La librería: se elige el cuento por su portada.
+async function irCuentos(volverDeMesa = irInicio) {
+  if (sinTiempoEn('familia')) return irInicio();
+  callar();
+  sonar('toque');
+  const [{ pantallaLibreria }] = await Promise.all([cargar.cuentos(), asegurarFondos(['cuentos'])]);
+  aplicarFondo('cuentos');
+  await pantallaLibreria(raiz, { volver: () => irMesa(volverDeMesa), abrir: (id) => irCuento(id, volverDeMesa) });
+}
+
 // Los cuentos animados, con el límite de «Jugamos en familia». Uno empezado se acaba siempre.
-async function irCuento(volverDeMesa = irInicio) {
+async function irCuento(id, volverDeMesa) {
   const sinTiempo = () => sinTiempoEn('familia');
   if (sinTiempo()) return irInicio();
-  callar();
   aplicarFondo('base');
-  sonar('toque');
   const { pantallaCuento } = await cargar.cuentos();
-  await pantallaCuento(raiz, { id: 'caperucita', volver: () => (sinTiempo() ? irInicio() : irMesa(volverDeMesa)), agotado: sinTiempo, sinInstalar });
+  await pantallaCuento(raiz, { id, volver: () => (sinTiempo() ? irInicio() : irCuentos(volverDeMesa)), agotado: sinTiempo, sinInstalar });
 }
 
 // Se acabó el tiempo de hoy: despedida amable. Solo un adulto puede dar más tiempo (Familia).

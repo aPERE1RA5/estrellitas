@@ -91,6 +91,7 @@ export const palabraLimpia = (p) => p.toLowerCase().replace(/[^\p{L}\d]+/gu, '')
 export const palabrasDe = (cuento) => [...new Set(cuento.frases.flatMap(([, t]) => t.split(/[^\p{L}\d]+/u).map(palabraLimpia)).filter(Boolean))].sort();
 
 export const FRASES_CUENTOS = {
+  libreria: '¿Qué cuento quieres?',
   hola: 'Toca la oreja para escuchar el cuento, o el libro para leerlo.',
   seguir: 'Seguimos por donde lo dejamos.',
   final: '¡Qué bien contado! ¿Quieres jugar con el cuento?',

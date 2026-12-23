@@ -3522,11 +3522,16 @@ async function resolverReino(id, k, { mal = false } = {}) {
   }
 }
 
+/** El Reino vive en «Jugamos en familia», pestaña Aventuras. */
+async function abrirReino() {
+  await p.click('[aria-label="Jugamos en familia"]');
+  await tocarJuegoMesa('reino');
+}
 await paso('El Reino de las Estrellas Perdidas: cuatro pruebas por parada que se guardan una a una, pistas al segundo fallo, y el castillo termina la aventura', async () => {
   await escribirEstado('reino', { hechas: 0, aventuras: 0 });
   await p.goto(`${URL_APP}?sw`);
   await p.click('.empezar');
-  await p.click('[aria-label="El Reino de las Estrellas Perdidas"]');
+  await abrirReino();
   await p.click('.jugar-reino');
   const guardado = () => p.evaluate(async () => (await import('./core/reino.js')).leerReino());
   const captura = async (nombre) => { if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, `reino-${nombre}.png`) }); };
@@ -3573,7 +3578,7 @@ await paso('El Reino de las Estrellas Perdidas: cuatro pruebas por parada que se
   // Cerrar la app a medias: al volver sigue donde estaba.
   await p.goto(`${URL_APP}?sw`);
   await p.click('.empezar');
-  await p.click('[aria-label="El Reino de las Estrellas Perdidas"]');
+  await abrirReino();
   await p.waitForSelector('.reino-inicio[data-hechas="3"] [data-joyas="2"]');
   await p.click('.nueva-reino'); // un toque suelto no borra nada
   await p.waitForTimeout(300);
@@ -3601,12 +3606,16 @@ await paso('El Reino de las Estrellas Perdidas: cuatro pruebas por parada que se
   await escribirEstado('reino', { hechas: 2, aventuras: 1 });
   await p.goto(`${URL_APP}?sw`);
   await p.click('.empezar');
-  await p.click('[aria-label="El Reino de las Estrellas Perdidas"]');
+  await abrirReino();
   await p.click('.nueva-reino', { delay: 1700 });
   await p.waitForSelector('.reino-inicio[data-hechas="0"]');
   comprobar((await guardado()).aventuras === 1, 'las coronas no se pierden');
   await p.click('[aria-label="Volver"]');
+  await p.waitForSelector('.mesa-menu [data-juego-mesa="reino"]'); // se vuelve al menú de donde salió, en su pestaña
+  await captura('menu');
+  await p.click('[aria-label="Inicio"]');
   await p.waitForSelector('.mapa');
+  comprobar(!(await p.$('.mapa [aria-label*="Reino"]')), 'el Reino ya no está en el mapa');
   await p.click('[aria-label="Mi álbum"]');
   await p.click('.pestanas-album [data-pagina="aventuras"]');
   comprobar((await p.$$('.pegatina[data-pegatina]')).length === 1 && (await p.$$('.pegatina.vacia')).length === 11, 'una pegatina de aventura conseguida y once por conseguir');

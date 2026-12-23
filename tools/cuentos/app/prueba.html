@@ -1,0 +1,25 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Caperucita: escenas 1 y 2</title>
+<style>
+html,body{margin:0;height:100%;background:#0d1a1c;overflow:hidden;font-family:Nunito,"Trebuchet MS",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+#caja{position:fixed;inset:0;display:flex;flex-direction:column}
+.lamina-cuento{flex:1;min-height:0;position:relative;touch-action:none;overflow:hidden}.lamina-cuento canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.texto-cuento{position:absolute;left:50%;bottom:14px;translate:-50% 0;box-sizing:border-box;width:max-content;max-width:94%;padding:10px 26px;border-radius:22px;background:#fff8e8f2;color:#4a3526;font-size:clamp(18px,2.4vw,34px);font-weight:700;text-align:center;line-height:1.3;transition:opacity .3s;box-shadow:0 4px 14px #0006;border:3px solid #fff8e8;pointer-events:none}
+.texto-cuento.no{opacity:0}.texto-cuento span{border-radius:8px;padding:0 3px}.texto-cuento span.ya{background:#ffd45e}
+.texto-cuento[data-q=Lobo]{border-color:#6b6b78}.texto-cuento[data-q=Caperucita]{border-color:#d8353b}.texto-cuento[data-q="Mamá"]{border-color:#4a79b5}
+.mano-cuento{position:absolute;width:84px;height:84px;margin:-42px;border-radius:50%;border:6px solid #ffe27a;background:#ffe27a44;opacity:0;pointer-events:none;transition:opacity .4s}
+.mano-cuento.si{opacity:1}
+button{position:fixed;border:0;cursor:pointer;font-family:inherit}
+#ini{inset:0;width:100%;display:grid;place-items:center;background:#0d1a1c88}#ini b{width:150px;height:150px;border-radius:50%;background:#ffd45e;display:grid;place-items:center;font-size:76px;color:#4a3526;padding-left:14px;box-sizing:border-box;box-shadow:0 8px 24px #0008}
+#pau{right:14px;top:14px;width:68px;height:68px;border-radius:50%;background:#fff8e8dd;font-size:30px;color:#4a3526;display:none}
+@media(orientation:portrait){.lamina-cuento{flex:none;height:82vw}#caja{background:#fff8e8;justify-content:center;gap:4vh}.texto-cuento{position:static;translate:none;margin:0 auto;box-shadow:none;font-size:5.4vw;min-height:24vw}#pau{background:#ffd45e}}
+</style>
+<div id="caja"></div><button id="pau" aria-label="Pausa">❚❚</button><button id="ini" aria-label="Empezar"><b>▶</b></button>
+<script>
+const DATOS=/*DATOS*/;
+/*MODULOS*/
+const $=(i)=>document.getElementById(i);let m=null,parada=false;
+$('ini').onclick=async()=>{ if(parada){parada=false;m.pausa(false);$('ini').style.display='none';return}
+$('ini').style.display='none';$('pau').style.display='block';m??=crearMotor({raiz:$('caja'),url:(n)=>DATOS.f[n],cajas:DATOS.cajas,frases:DATOS.frases});window.motor=m;
+for(const[i,[es,ns]]of ESCENAS.entries()){m.prepara(...ESCENAS[(i+1)%ESCENAS.length]);m.fijaCamara(...es.camara);window.escena=i+1;await m.cuenta(es,ns)}window.escena=0;$('ini').style.display='';$('pau').style.display='none'};
+$('pau').onclick=()=>{parada=true;m.pausa(true);$('ini').style.display=''};
+</script></html>

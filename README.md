@@ -786,7 +786,7 @@ licencia MIT; ver `LICENCIAS.md`, que también se muestra en Familia). Si falta 
 
 ## El Reino de las Estrellas Perdidas
 
-Aventura **cooperativa** en su propia isla del mapa (🏰): 6 paradas y el castillo para devolver las 5 joyas mágicas (repetir la melodía de las flores, cada cosa con su
+Aventura **cooperativa**, dentro de «Jugamos en familia» (pestaña 🏰 Aventuras; allí irán también los cuentos): 6 paradas y el castillo para devolver las 5 joyas mágicas (repetir la melodía de las flores, cada cosa con su
 sombra, el picnic del unicornio, el espejo diferente, la llave rota en trozos y las cosquillas al dragón). **Se guarda al ganar cada parada**; al terminar se gana una corona y
 empieza otra aventura limpia, con retos nuevos y un poco más difíciles (4 niveles). Nadie pierde: al segundo fallo, pista. Cuenta en el tiempo del día y no da estrellas.
 Diseño en `docs/disenos/reino-estrellas-perdidas.md`; código en `core/reino.js`, `ui/reino/` y `styles/reino.css` (se cargan al abrirla). Imágenes de la familia: `reino-*` y

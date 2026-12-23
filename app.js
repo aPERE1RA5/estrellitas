@@ -138,7 +138,6 @@ async function irInicio() {
     abrirAlbum: () => irAlbum(),
     abrirTaller: () => irTaller(),
     abrirMesa: () => irMesa(),
-    abrirReino: () => irReino(),
     abrirRepaso,
     abrirAvatar: () => abrirAvatar(),
     abrirFamilia: () => retoAdulto(raiz, { superado: irFamilia, volver: irInicio }),
@@ -259,17 +258,19 @@ async function irMesa(volver = irInicio) {
   const [{ pantallaMesa, cargarEstilosMesa }, avatar] = await Promise.all([cargar.mesa(), avatarGuardado(), asegurarFondos(['mesa'])]);
   await cargarEstilosMesa(); // los estilos de los juegos de mesa (24 KB) solo se descargan al abrir «Jugamos en familia»
   aplicarFondo('mesa');
-  pantallaMesa(raiz, { comun, avatar, volver });
+  pantallaMesa(raiz, { comun, avatar, volver, abrir: { reino: () => irReino(volver) } });
 }
 
-// El Reino de las Estrellas Perdidas: cuenta en el tiempo del día; se guarda en cada parada, así que parar no pierde nada.
-async function irReino() {
-  if (agotado()) return irInicio();
+// El Reino de las Estrellas Perdidas (se abre desde «Jugamos en familia»): cuenta en el tiempo del día, porque puede jugar sola; se guarda en
+// cada parada, así que parar no pierde nada. Abierto desde Familia lo ha decidido un adulto: entonces no mira el tiempo.
+async function irReino(volverDeMesa = irInicio) {
+  const sinTiempo = volverDeMesa === irInicio ? agotado : () => false;
+  if (sinTiempo()) return irInicio();
   callar();
   aplicarFondo('base');
   sonar('toque');
   const [{ pantallaReino }, avatar] = await Promise.all([cargar.reino(), avatarGuardado()]);
-  await pantallaReino(raiz, { avatar, volver: irInicio, agotado });
+  await pantallaReino(raiz, { avatar, volver: () => (sinTiempo() ? irInicio() : irMesa(volverDeMesa)), agotado: sinTiempo });
 }
 
 // Se acabó el tiempo de hoy: despedida amable. Solo un adulto puede dar más tiempo (Familia).

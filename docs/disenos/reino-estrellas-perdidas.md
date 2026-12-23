@@ -2,7 +2,7 @@
 
 Aventura **cooperativa** (la niña y quien la acompaña) con guardado en cada parada. Idea de la familia, aprobada con estos cambios.
 
-- **Dentro de la app**, en su propia isla del mapa (`isla-reino`), no en un HTML aparte: usa la voz, las imágenes de la familia, la copia de seguridad y el modo prueba.
+- **Dentro de la app**, en «Jugamos en familia», pestaña Aventuras (pedido por la familia el 23 dic.; antes tenía isla en el mapa; su botón usa la imagen `isla-reino`), no en un HTML aparte: usa la voz, las imágenes de la familia, la copia de seguridad y el modo prueba.
 - **Historia**: 6 paradas en orden y el castillo. Ganar una da su joya (5) y/o su objeto de la Mochila Real; cada objeto se lo pone la princesa al momento y **abre el camino** siguiente.
 - **Cuatro pruebas por parada** (la familia pidió, tras probarlo, que fuera más exigente y más largo: antes eran 1-2 rondas): 24 pruebas por aventura, de dos tipos por parada que se
   alternan. La dificultad (1-7) es el nivel de la aventura + el número de la prueba. Estrellitas arriba (y en el mapa) dicen cuántas van.

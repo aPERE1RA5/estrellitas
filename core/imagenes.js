@@ -306,7 +306,7 @@ export const POSES_YO = [
   // Ella andando con la mochila vestida de la temporada (una por tema de temporada, ver core/temporadas.js): portada y mapa.
   ...IDS_TEMAS.map((t) => ({ id: `tema-${t}`, grupo: 'temporada', icono: ICONO_TEMA[t] || '🗓️', nombre: `De temporada · ${t}`, uso: 'portada y mapa durante esa época' })),
   // Islas del mapa (medallones circulares): sustituyen al círculo de color y su icono en cada lugar.
-  ...IDS_ISLAS.map((id) => ({ id: `isla-${id}`, grupo: 'islas', icono: '🏝️', nombre: `Isla · ${id}`, uso: 'el lugar en el mapa' })),
+  ...IDS_ISLAS.map((id) => ({ id: `isla-${id}`, grupo: 'islas', icono: '🏝️', nombre: `Isla · ${id}`, uso: id === 'reino' ? 'su botón en «Jugamos en familia»' : 'el lugar en el mapa' })),
   ...IDS_FONDOS.map((id) => ({ id: `fondo-${id}`, grupo: 'fondos', icono: '🖼️', nombre: `Fondo · ${id}`, uso: FONDOS_PANTALLA[id] || 'detrás de las preguntas de esa asignatura' })),
   ...PEGATINAS.map((x) => ({ id: `peg-${x.id}`, grupo: 'premios', icono: x.emoji, nombre: `Pegatina · ${x.nombre}`, uso: 'álbum y final de sesión' })),
   ...IDS_PREMIOS.map((id) => ({ id, grupo: 'premios', icono: id.startsWith('trofeo') ? '🏆' : '🎁', nombre: id.replace('-', ' · '), uso: 'trofeos y premio al terminar' })),

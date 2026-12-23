@@ -1,3 +1,5 @@
+Lo actual está en `app/` (ver `docs/disenos/cuentos.md`): `recorta2.py`, `retoca.py`, `voz.py`, `app/monta.mjs`. Lo demás es la primera prueba.
+
 # Prueba de la escena 3 de Caperucita (prototipo, no es parte de la app)
 
 Orden: `recorta.py` y `limpia.py` (recortan a los personajes comparando A y C con B), `voz3.py` (frases, tiempos y volumen de la voz), `imgs3.py` (WebP) y `monta3.py` (junta todo en un HTML).

@@ -111,7 +111,7 @@ def ladrillo():
     corta('L-loboB',V[5],B,caja(1540,660,1905,975),pie=930,gris=40,cara=[[(1650,670),(1800,670),(1800,840),(1650,840)]]); corta('L-loboC',V[6],B,[(832,140),(910,140),(960,90),(1070,90),(1260,250),(1320,470),(1220,570),(1190,480),(1085,480),(1085,440),(1130,360),(920,400),(920,335),(1060,300),(925,290),(905,225),(832,185)])
     parche('L-ventA',np.roll(V[4],255,1),[[(1163+int(84*np.cos(t)),750+int(90*np.sin(t))) for t in np.linspace(0,6.28,40)]]); parche('L-ventB',V[5],[caja(1068,655,1253,840)])
     fondo('L-media-fondo',quita(V[2],B,[a,b,c,bola])); fondo('L-fondo',B)
-    guarda('o-ladrillo',V[2],suave([[(701,1012),(716,1003),(773,1010),(774,1026),(757,1038),(702,1029)]],1.2)); guarda('o-calabaza',B,suave([[(1325,1205),(1340,1178),(1370,1170),(1378,1150),(1396,1150),(1392,1170),(1425,1178),(1438,1205),(1428,1238),(1385,1256),(1340,1240)]],1.5))
+    guarda('o-tocho',V[2],suave([[(701,1012),(716,1003),(773,1010),(774,1026),(757,1038),(702,1029)]],1.2))
 def huida():
     A,B,C,N=[lee(f'H-{k}') for k in (1,2,3,4)]
     corta('H-may',A,B,caja(1470,515,1562,655),umbral=18,banda=6); corta('H-peq',A,B,caja(265,840,560,1225),pie=1180); corta('H-med',A,B,caja(596,770,905,1175),pie=1140)
@@ -124,21 +124,27 @@ def sopa():
     corta('I-patas',V[3],B,[(1370,0),(1560,0),(1600,390),(1315,390),(1320,310),(1370,200)],gris=40); corta('I-loboC',V[4],B,[(1160,640),(1230,640),(1390,560),(1420,500),(1560,500),(1700,520),(1700,640),(1660,760),(1700,790),(1640,900),(1640,1010),(1280,1010),(1280,880),(1160,820)],umbral=14)
     corta('I-loboD',V[5],B,[(560,900),(640,740),(640,600),(830,580),(1060,700),(1140,790),(1250,800),(1250,880),(1130,950),(1160,1125),(1080,1130),(900,1100),(880,1240),(715,1245),(715,1180),(800,1100),(780,960),(620,1000),(560,980)],pie=1180,gris=44,cara=[[(630,690),(760,660),(780,780),(680,810)]])
     fondo('I-fondo',B); parche('I-olla',B,[[(1282,820),(1300,770),(1600,770),(1625,830),(1625,960),(1570,1060),(1330,1060),(1280,960)]],3)
-def cosas(): # objetos sueltos sacados de las laminas, mientras no lleguen los de Gemini
-    C,M2,I4=lee('1-C'),lee('M-2'),lee('I-4'); C2=borra(C,[[(480,800),(462,800),(450,820),(410,850),(410,925),(455,915),(482,860)]]); C2=borra(C2,[[(700,752),(752,745),(760,800),(745,860),(690,860)]])
-    guarda('o-bolsa1',C2,suave([[(152,822),(165,832),(180,818),(202,818),(196,842),(188,858),(196,880),(206,905),(205,945),(190,968),(160,978),(135,970),(120,945),(122,910),(140,885),(158,862),(152,845)]],1.5))
-    i=cv2.imread(f'{O}/o-bolsa1.webp',-1); hs=cv2.cvtColor(i[...,:3],cv2.COLOR_BGR2HSV).astype(int)
-    for n,t,sa,v in (('o-bolsa2',38,.95,.82),('o-bolsa3',-20,1.15,.86)): h=hs.copy(); q=(h[...,0]>12)&(h[...,2]>70); h[...,0]=np.where(q,(h[...,0]+t)%180,h[...,0]); h[...,1]=np.where(q,np.minimum(255,h[...,1]*sa),h[...,1]); h[...,2]=np.where(q,h[...,2]*v,h[...,2]); cv2.imwrite(f'{O}/{n}.webp',np.dstack([cv2.cvtColor(h.astype(np.uint8),cv2.COLOR_HSV2BGR),i[...,3]]),[cv2.IMWRITE_WEBP_QUALITY,88]); r.cajas[n]=list(r.cajas['o-bolsa1'])
-    k=np.zeros((H,W),np.uint8); cv2.fillPoly(k,[np.array([(474,872),(514,868),(518,902),(488,924),(470,900)])],1); X=M2.copy()
-    for y in range(860,930): f=np.flatnonzero(cv2.dilate(k,E(7))[y]); X[y,f]=X[y-20,f+20] # el mango, donde estaba la mano
-   
-    z=suave([[(502,812),(528,808),(552,814),(568,834),(582,842),(580,858),(568,866),(556,858),(546,848),(470,944),(452,932),(528,840),(520,824)]],1); hs=cv2.cvtColor(X.astype(np.uint8),cv2.COLOR_BGR2HSV).astype(int)
-    v=((hs[...,0]>28)&(hs[...,0]<75)&(hs[...,1]>45)).astype(np.uint8); v=cv2.morphologyEx(v,cv2.MORPH_CLOSE,E(3)); q=cv2.erode((z*(1-v)>.6).astype(np.uint8),E(3)); l,k=nd.label(q); q=(l==1+np.argmax(nd.sum(q,l,range(1,k+1)))).astype(np.float32); guarda('o-martillo',X,cv2.GaussianBlur(cv2.dilate(q,E(2)),(0,0),.8)); guarda('o-zanahoria',I4,suave([[(1462,534),(1500,532),(1560,540),(1575,556),(1600,545),(1630,548),(1655,585),(1650,600),(1630,630),(1600,610),(1575,585),(1560,588),(1518,574),(1512,550)]],1.5))
-    d=np.zeros((400,400,4),np.uint8); cv2.fillPoly(d,[np.array([(170,90),(230,90),(222,330),(200,385),(178,330)])],(168,160,155,255),cv2.LINE_AA); cv2.fillPoly(d,[np.array([(205,90),(230,90),(222,330),(200,385)])],(125,118,115,255),cv2.LINE_AA); cv2.polylines(d,[np.array([(170,90),(230,90),(222,330),(200,385),(178,330)])],True,(45,40,42,255),9,cv2.LINE_AA); cv2.ellipse(d,(200,70),(95,36),0,0,360,(190,184,180,255),-1,cv2.LINE_AA); cv2.ellipse(d,(200,62),(70,20),0,0,360,(222,218,214,255),-1,cv2.LINE_AA); cv2.ellipse(d,(200,70),(95,36),0,0,360,(45,40,42,255),9,cv2.LINE_AA)
-    q=np.zeros((400,400,4),np.uint8); t=np.linspace(0,6.283,60); pt=np.stack([200+170*np.cos(t)*(1+.06*np.sin(2*t)),200+118*np.sin(t)*(1+.09*np.cos(3*t))],1).astype(int); cv2.fillPoly(q,[pt],(88,140,186,255),cv2.LINE_AA); sh=np.clip((np.mgrid[0:400,0:400][0]-150)/260,0,1)[...,None]*.38; q[...,:3]=(q[...,:3]*(1-sh)).astype(np.uint8); cv2.ellipse(q,(150,140),(60,24),-18,0,360,(130,180,220,255),-1,cv2.LINE_AA)
-    for x,y in ((110,220),(180,250),(250,170),(290,230),(220,120),(320,190)): cv2.ellipse(q,(x,y),(10,5),-15,0,360,(48,82,118,255),-1,cv2.LINE_AA)
-    cv2.polylines(q,[pt],True,(28,48,78,255),8,cv2.LINE_AA)
-    for n,i in (('o-clavo',d),('o-patata',q)): ys,xs=np.where(i[...,3]>5); i=i[ys.min():ys.max()+1,xs.min():xs.max()+1]; r.cajas[n]=[0,0,i.shape[1],i.shape[0]]; cv2.imwrite(f'{O}/{n}.webp',i,[cv2.IMWRITE_WEBP_QUALITY,88])
+def cosas(): # objetos sueltos (hojas O-1 y O-2 de Gemini, sobre blanco). Los farolillos de O-2 no se usan: los de la fiesta salen de su lámina, ya en su sitio
+    def hoja(f,nombres):
+        X=cv2.imread(f'{L}/{f}.jpg'); h,w=X.shape[:2]; G=(X.min(2)<200).astype(np.uint8); l,q=nd.label(cv2.morphologyEx(G,cv2.MORPH_CLOSE,E(9)))
+        cc=nd.center_of_mass(l>0,l,range(1,q+1)); t=nd.sum(l>0,l,range(1,q+1)); vale=[(j+1,int(c[0]*2/h)*4+int(c[1]*4/w)) for j,c in enumerate(cc) if t[j]>60]
+        for i,(n,ancho,gira) in enumerate(nombres):
+            if not n: continue
+            g=np.isin(l,[j for j,c in vale if c==i]); m=(g&(G>0)).astype(np.uint8); blanco,k=nd.label(1-m); fuera=set(np.unique(np.r_[blanco[0],blanco[-1]]))
+            for j,z in enumerate(nd.find_objects(blanco),1): # lo claro de dentro es un brillo, salvo que sea papel (entre las hojas, las pajas o los palos)
+                c=blanco[z]==j
+                if j not in fuera and not (c.sum()>25 and np.median(X[z][c].min(1))>=240): m[z][c]=1
+            if n in('o-zanahoria','o-paja'): m[X.min(2)>222]=0 # nada blanco de verdad: todo lo claro es papel entre las hojas
+            ys,xs=np.where(m); z=(slice(ys.min()-8,ys.max()+9),slice(xs.min()-8,xs.max()+9)); m=m[z]; s=X[z].astype(np.float32)
+            d=cv2.erode(m,E(5)); _,(iy,ix)=nd.distance_transform_edt(d==0,return_indices=True); cerca=np.hypot(iy-np.arange(m.shape[0])[:,None],ix-np.arange(m.shape[1])[None])<8
+            s=np.where(((d==0)&cerca)[...,None],s[iy,ix],s); al=cv2.GaussianBlur(m.astype(np.float32),(0,0),.9)[...,None]*255 # el filo toma el color de dentro: sin borde blanco
+            if gira: # el clavo, de pie
+                k=int(np.hypot(*m.shape))+4; M=cv2.getRotationMatrix2D((m.shape[1]/2,m.shape[0]/2),gira,1); M[:,2]+=(k-m.shape[1])/2,(k-m.shape[0])/2
+                s,al=[cv2.warpAffine(v,M,(k,k),flags=cv2.INTER_CUBIC,borderMode=o) for v,o in ((s,cv2.BORDER_REPLICATE),(al,cv2.BORDER_CONSTANT))]; al=al[...,None]; ys,xs=np.where(al[...,0]>8); z=(slice(ys.min(),ys.max()+1),slice(xs.min(),xs.max()+1)); s,al=s[z],al[z]
+            e=ancho/s.shape[1]; i4=cv2.resize(np.clip(np.dstack([s*al/255,al]),0,255),None,fx=e,fy=e,interpolation=cv2.INTER_AREA); i4[...,:3]/=np.maximum(i4[...,3:]/255,1e-3)
+            cv2.imwrite(f'{O}/{n}.webp',np.clip(i4,0,255).astype(np.uint8),[cv2.IMWRITE_WEBP_QUALITY,88]); r.cajas[n]=[0,0,i4.shape[1],i4.shape[0]]
+    hoja('O-1',[('o-bolsa1',330,0),('o-bolsa2',400,0),('o-bolsa3',460,0),('o-paja',400,0),('o-martillo',330,0),('o-clavo',110,44),('o-ladrillo',260,0),(None,0,0)])
+    hoja('O-2',[('o-zanahoria',400,0),('o-patata',280,0),('o-calabaza',360,0)]+[(None,0,0)]*5)
 def fiesta():
     A,B,C,L1=[lee(k) for k in ('F-1','F-2','F-3','L-1')]
     corta('F-peqA',A,B,caja(305,750,512,1070),pie=1040); corta('F-medA',A,B,caja(508,735,728,1070),pie=1030); corta('F-mayA',A,B,caja(735,660,980,1060),pie=1030); corta('F-mamaA',A,B,caja(965,635,1250,1065),pie=1040)

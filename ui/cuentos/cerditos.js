@@ -106,7 +106,7 @@ const pisa = (e, k, g) => { const q = Math.floor(g / Math.PI); if (e.est[k] !== 
 const VIENTO_ARBOLES = (A, k = 1) => [[150, 130, 170, 0.018 * S(A) * k, 180, 300], [480, 90, 150, 0.018 * S(A * 1.1 + 1) * k, 420, 260], [1850, 130, 170, 0.018 * S(A * 1.05 + 2) * k, 1850, 320]];
 
 // ---------------------------------------------------------------- 1. Adiós, mamá
-const BOLSAS = [{ id: 'o-bolsa3', de: 2, x: 700, y: 1205, w: 176 }, { id: 'o-bolsa1', de: 0, x: 960, y: 1238, w: 104 }, { id: 'o-bolsa2', de: 1, x: 1190, y: 1220, w: 138 }], MANOS = [[455, 940], [650, 930], [1080, 830]];
+const BOLSAS = [{ id: 'o-bolsa3', de: 2, x: 670, y: 1190, w: 330 }, { id: 'o-bolsa1', de: 0, x: 965, y: 1235, w: 215 }, { id: 'o-bolsa2', de: 1, x: 1235, y: 1210, w: 270 }], MANOS = [[455, 940], [650, 930], [1080, 830]];
 export const adios = {
   imgs: ['1-fondo', '1-peqA', '1-medA', '1-mayA', '1-mamaA', '1-peqC', '1-medC', '1-mayC', '1-mamaC', 'o-bolsa1', 'o-bolsa2', 'o-bolsa3'],
   camara: [1000, 666, 1],
@@ -170,8 +170,8 @@ export const madera = {
     s.cl.forEach((q, i) => { if (i < s.i) e.pinta(`M-t${i + 1}`); }); // las que ya están clavadas
     if (c) { const q = su(0, 0.35, A - c.en), g = 1 - Math.min(3, c.g) / 3, b = Math.exp(-7 * (A - c.t)) * S((A - c.t) * 34); e.pinta(`M-t${s.i + 1}`, { al: q, px: CLAVOS[s.i][0], py: CLAVOS[s.i][1], rot: g * (0.03 + 0.012 * S(A * 3)) + 0.012 * b, y: -30 * (1 - q) + 8 * g }); }
     if (k.every((q) => q)) e.pinta('M-fondo', { caja: TODO, al: e.k('listo', 0, 0.5) });
-    if (li < 1) s.cl.forEach((q, i) => { if (i > s.i) return; const [x, y] = CLAVOS[i], a = su(0.1, 0.35, A - q.en), al = [1, 0.7, 0.42, 0.18][Math.min(3, q.g)]; cosa(e, 'o-clavo', x, y - 34, 42, { py: y + 4, alto: al, al: a * (1 - li), bri: i === s.i ? 0.12 + 0.12 * S(A * 5) : 0 }); });
-    if (c) { const [x, y] = CLAVOS[s.i], z = A - c.t, g = z < 0.09 ? 1 - z / 0.09 : su(0.09, 0.4, z), sube = c.t < 0 ? 1 : g; s.mx = mez(s.mx ?? x, x, 0.18); s.my = mez(s.my ?? y, y, 0.18); const al = [1, 0.7, 0.42, 0.18][Math.min(3, c.g)] * 74; cosa(e, 'o-martillo', s.mx - 74, s.my - al + 62, 220, { px: s.mx - 180, py: s.my + 170, rot: -0.42 * sube - 0.04 * S(A * 3) * sube, al: su(0, 0.3, A - s.cl[0].en) }); }
+    if (li < 1) s.cl.forEach((q, i) => { if (i > s.i) return; const [x, y] = CLAVOS[i], a = su(0.1, 0.35, A - q.en), al = [1, 0.7, 0.42, 0.18][Math.min(3, q.g)]; cosa(e, 'o-clavo', x, y - 49, 26, { py: y + 4, alto: al, al: a * (1 - li), bri: i === s.i ? 0.12 + 0.12 * S(A * 5) : 0 }); });
+    if (c) { const [x, y] = CLAVOS[s.i], z = A - c.t, g = z < 0.09 ? 1 - z / 0.09 : su(0.09, 0.4, z), sube = c.t < 0 ? 1 : g; s.mx = mez(s.mx ?? x, x, 0.18); s.my = mez(s.my ?? y, y, 0.18); const al = [1, 0.7, 0.42, 0.18][Math.min(3, c.g)] * 102; cosa(e, 'o-martillo', s.mx - 74, s.my - al + 62, 220, { px: s.mx - 180, py: s.my + 170, rot: -0.42 * sube - 0.04 * S(A * 3) * sube, al: su(0, 0.3, A - s.cl[0].en) }); }
     const y = -Math.abs(S(A * 5.5)) * 26 * li; fig(e, 'M-medA', 'Mediano', { al: 1 - su(0.5, 1, li) }); fig(e, 'M-medC', 'Mediano', { al: su(0, 0.5, li), y });
     if (A > s.pio) { s.pio = A + 3 + Math.random() * 5; e.son.pio(1.1); } hojas(e, 1.6); polvo(e);
     if (Math.random() < e.dt * 2) e.nace({ x: 984, y: 236, vx: 5, vy: -24, vida: 4, tam: 26, crece: 2.4, tipo: 0, suma: 0, color: [0.86, 0.88, 0.86], fuerza: 0.3, onda: 1 + Math.random() * 2 });
@@ -182,7 +182,7 @@ export const madera = {
 // ---------------------------------------------------------------- 4. La casa de ladrillos
 const LADRILLOS = n(0, 7).map((i) => ({ id: 'o-ladrillo', x: 590 + (i % 4) * 158 + (i > 3 ? 50 : 0), y: i > 3 ? 1250 : 1160, w: 132 })), muro = (i) => [1072 + (i % 4) * 66 + (i > 3 ? 22 : 0), 582 - Math.floor(i / 4) * 31];
 export const ladrillos = {
-  imgs: ['L-media-fondo', 'L-fondo', 'L-mayA', 'L-mayC', 'L-peqA', 'L-medA', 'L-pelota', 'o-ladrillo'],
+  imgs: ['L-media-fondo', 'L-fondo', 'L-mayA', 'L-mayC', 'L-peqA', 'L-medA', 'L-pelota', 'o-ladrillo', 'o-tocho'],
   camara: [900, 720, 1.05],
   prepara(e) { e.est = { la: enSuelo(LADRILLOS), pio: 1 }; e.son.cama('viento', 0.03); },
   async guion(e) {
@@ -194,7 +194,7 @@ export const ladrillos = {
   },
   dibuja(e) {
     const { A } = e, s = e.est, li = e.k('listo', 0, 0.6), o = e.k('ojos', 0, 2.2), hay = s.la.filter((c) => c.en === 'dentro');
-    e.pinta('L-media-fondo', { caja: TODO, j: VIENTO_ARBOLES(A, 1 + o) }); hay.forEach((c) => { const [x, y] = muro(c.n), k = su(0, 0.2, A - c.t); cosa(e, 'o-ladrillo', x, y, 74, { alto: 1 - 0.2 * S(k * Math.PI) }); });
+    e.pinta('L-media-fondo', { caja: TODO, j: VIENTO_ARBOLES(A, 1 + o) }); hay.forEach((c) => { const [x, y] = muro(c.n), k = su(0, 0.2, A - c.t); cosa(e, 'o-tocho', x, y, 74, { alto: 1 - 0.2 * S(k * Math.PI) }); });
     if (li > 0) e.pinta('L-fondo', { caja: TODO, al: li, j: VIENTO_ARBOLES(A, 1 + o) });
     // los hermanos se pasan la pelota, hasta que se apaga el sol
     const b = (A * 0.55) % 2, v = b < 1 ? b : 2 - b, al = 1 - o; sombra(e, 1730, 915, 62, 0.6 * al); sombra(e, 1870, 918, 62, 0.6 * al); fig(e, 'L-peqA', 'Pequeño', { al, y: -10 * Math.abs(S(A * 3)) }); fig(e, 'L-medA', 'Mediano', { al, y: -10 * Math.abs(S(A * 3 + 1)) }); e.pinta('L-pelota', { px: 1799, py: 900, x: mez(-24, 24, v), y: -150 * S(v * Math.PI) - 20, rot: A * 3, al });

@@ -5,7 +5,7 @@ L,R,O=sys.argv[1:4]; Q=sys.argv[4] if len(sys.argv)>4 else 'caperucita'
 CUENTO=dict(
  caperucita=dict(tapa=('P-1',None),minis=[('1-A',330,120,1500),('2-A',0,150,1500),('A',380,130,1400),('4-A',150,300,1300),('5-C',850,430,1100),('6-A',330,250,1500),('8-C',240,320,1300),('9-A',380,350,1500)],
   caras=dict(caperucita=('1-capeA',.16,0,.68),mama=('1-mamaA',.24,0,.58),abuela=('6-abuelaD',.2,0,.6),lobo=('3-loboA',0,0,.55),cazador=('8-cazB',.12,0,.72))),
- cerditos=dict(tapa=('F-3',(430,0,1000)),minis=[('1-A',100,250,1500),('P-3',280,180,1450),('M-3',330,190,1450),('L-3',290,60,1500),('P-6',380,320,1500),('M-6',140,240,1700),('L-6',540,0,1150),('F-3',420,220,1300)],
+ cerditos=dict(tapa=('T-1',None),minis=[('1-A',100,250,1500),('P-3',280,180,1450),('M-3',330,190,1450),('L-3',290,60,1500),('P-6',380,320,1500),('M-6',140,240,1700),('L-6',540,0,1150),('F-3',420,220,1300)],
   caras=dict(pequeno=('1-peqA',0,0,.92),mediano=('1-medA',.02,0,.86),mayor=('1-mayA',.04,0,.68),mama=('1-mamaA',0,0,.62),lobo=('P-loboA',.05,0,.62))))[Q]
 def web(n,i,q): cv2.imwrite(f'{O}/{n}.webp',i,[cv2.IMWRITE_WEBP_QUALITY,q])
 def lee(n): return cv2.imread(f'{L}/{n}.jpg')

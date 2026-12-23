@@ -1,6 +1,6 @@
 # Los tres cerditos (diseño y guion)
 
-**Estado (23 dic.)**: guion **aprobado por la familia** y ya grabado por la familia (no cambiar el orden ni el texto de las frases). **Montado entero**. De la orden Y (`fotos-privadas/ORDEN-Y-TRES-CERDITOS.md`) faltan O-1 y O-2 (objetos sueltos) y T-1 (portada): los de ahora son provisionales.
+**Estado (23 dic.)**: guion **aprobado por la familia** y ya grabado por la familia (no cambiar el orden ni el texto de las frases). **Montado entero**. La orden Y llegó entera: objetos (O-1, O-2) y portada (T-1) puestos.
 Mismo sistema que Caperucita (`docs/disenos/cuentos.md`): láminas que cuadran, motor WebGL, escuchar o leer, algo que tocar en cada escena y sin poder fallar, juegos del final.
 
 - **Un decorado sirve para dos escenas**: P (paja) = 2 y 5; M (madera) = 3 y 6; L (ladrillos) = 4 y 8. H = la huida (7), I = interior (9), F = fiesta (10). La hora del día la cambia la app con la luz.

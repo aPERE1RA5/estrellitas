@@ -810,7 +810,7 @@ Diseño en `docs/disenos/reino-estrellas-perdidas.md`; código en `core/reino.js
 ## Pendiente
 
 - [x] Cuentos: librería por páginas de 6, borrar los cuentos descargados (Familia → Copias), paseo en carroza más corto y pegatina de la abuelita limpia.
-- [ ] **El Reino completo en profundidad**, zona a zona (diseño aprobado: `docs/disenos/reino-viaje.md`): el Jardín se juega en una prueba suelta (`tools/reino/`) y falta pasarlo a la app; sigue el Palacio de las Sombras (`docs/disenos/reino-palacio.md`).
+- [ ] **El Reino completo en profundidad**, zona a zona (diseño aprobado: `docs/disenos/reino-viaje.md`): el Jardín y el Palacio de las Sombras se juegan enteros en pruebas sueltas (`tools/reino/`); pasarán a la app con las demás zonas.
 - [x] **El Reino más exigente y largo** (pedido tras probarlo): 4 pruebas por parada, 12 maneras de jugar, se guarda en cada prueba.
 - [ ] **El Reino**: que la familia diga si la dificultad nueva es la justa (se elige en Familia → Ajustes: suave, normal o difícil; `dificultadReino`, `core/reino.js`).
 - [x] **Pegatinas de aventura**: página «Mis aventuras» del álbum, 12, una por aventura terminada (`PAGINA_AVENTURAS`, `core/coleccion.js`; imágenes `peg-aventura-1…12`).

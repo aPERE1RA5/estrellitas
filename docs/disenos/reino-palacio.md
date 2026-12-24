@@ -79,3 +79,10 @@ Al empezar cada tramo y cada prueba, una frase dice **qué se busca y qué hay q
 
 ## Modo de miedo suave
 La luz de la Varita es más grande, los ojos no salen, la armadura es más baja y la bola va más lejos.
+
+## Cómo quedó montado (24 dic.)
+Todo el Palacio se juega seguido, de la puerta al bosque, con tres niveles y modo de miedo suave (`tools/reino/`). Cambios respecto al guion:
+- **¿Qué se han llevado?** lo robaba Tizón: al final se estampa contra la cortina y se le cae la llave de la puerta.
+- **La letra**: nueve cosas (arpa, estrella, tetera, paraguas, violín, copa, farol, regadera y sombrero); la frase es «Busca lo que empieza por la pe», y al acertar se dice «¡El paraguas empieza por la pe!».
+- **La bola**: 3,5, 4,3 o 4,9 metros por segundo según el nivel. Si la alcanza queda plana, se sacude y sigue: no se pierde nada y siempre se llega al final.
+- Falta la habitación secreta (orden AC) y las voces de la familia (`fotos-privadas/VOCES-PALACIO.md`).

@@ -36,7 +36,7 @@ function pintaCuarto(f, e) {
   const { A } = s, o = f.o, L = (x, y, r, fu, c) => { const [a, b] = aPx(x, y); alumbra(a, b, r * e, fu, c); }, lam = f.luz, t = (k) => A - o[k].toca, caja = o.caja, gira = caja.n >= 3 && t('caja') < 9 ? 1 : 0;
   noche = [0.13, 0.15, 0.27].map((q, i) => q * (suave ? 1.6 : 1) + lam * [0.42, 0.36, 0.3][i]);
   L(f.sx, f.sy, 108 * (1 + 0.02 * sin(A * 5)), 0.85 * (1 - 0.6 * lam), [1, 0.95, 0.82]); L(o.mesilla.x, 395, 430, 0.55 * lam * (1 + 0.02 * sin(A * 9)), [1, 0.8, 0.5]); L(210, 520, 190, 0.32, [0.6, 0.78, 1]); L(f.ex, f.ey - 70, 110, 0.4, [1, 0.92, 0.78]); if (o.casita.n) L(o.casita.x, 430, 130, 0.07 * o.casita.n * (1 - 0.8 * lam), [1, 0.8, 0.45]);
-  gl.useProgram(CINE.p); usa(CUAD); ponLuces(CINE); gl.uniform4f(CINE.u('enc'), ...enc.slice(0, 4)); trozo('c-cuarto', 500, 667, 667, { w: 1000 });
+  gl.useProgram(CINE.p); usa(CUAD); ponLuces(CINE); gl.uniform4f(CINE.u('enc'), ...enc.slice(0, 4)); fondoEntero('c-cuarto', true);
   // la sombra del conejo, enorme, en la pared
   const tc = t('conejo'), sc = tc < 4.6 ? su(0, 0.7, tc) * su(4.6, 4, tc) : 0; if (sc > 0) trozo('punto', 715, 250, 430, { py: 0.5, emis: 1, al: 0.42 * sc * (1 - 0.6 * lam), tin: [0.75, 0.72, 0.6] }); if (sc > 0) trozo('c-conejo', 750 - 40 * sc, 470, 270 + 90 * sc, { tin: [0.01, 0.01, 0.06], al: 0.78 * sc, rot: 0.13 * sin(A * 3.4) });
   const som = (x, y, w, al = 0.42) => trozo('punto', x, y - 1, w * 0.2, { w, py: 0.5, tin: [0, 0, 0.02], al });

@@ -6,6 +6,7 @@
 #salta{position:fixed;right:26px;bottom:30px;width:118px;height:118px;border-radius:50%;border:6px solid #cbb8f2;background:#7b5fb5;box-shadow:0 8px 0 #4c3780,0 12px 24px #0008;display:grid;place-items:center;touch-action:none}#salta:active{translate:0 5px;box-shadow:0 3px 0 #4c3780}#salta svg{width:64px}
 #salta.late{animation:late .5s ease-in-out infinite alternate}@keyframes late{to{scale:1.16;background:#f0b429}}
 .banda{position:fixed;left:0;right:0;height:11vh;background:#05060f;pointer-events:none;transition:translate 1.1s ease}#arriba{top:0;translate:0 -101%}#abajo{bottom:0;translate:0 101%}.cine #arriba,.cine #abajo{translate:0 0}
+@media (min-aspect-ratio:7/5){.banda{height:5vh}#pasa{bottom:calc(5vh + 16px)!important}}
 #pasa{position:fixed;right:22px;bottom:calc(11vh + 16px);width:76px;height:76px;border-radius:50%;border:4px solid #cbb8f2;background:#1d2145cc;font-size:32px;color:#fff;padding:0}
 #sale{position:fixed;left:18px;bottom:22px;width:92px;height:92px;border-radius:50%;border:5px solid #cbb8f2;background:#3b2d5ecc;font-size:40px;padding:0;touch-action:none}
 #velo{position:fixed;inset:0;background:#05060f;opacity:0;pointer-events:none;transition:opacity .9s}#velo.va{opacity:1}#velo.blanco{background:radial-gradient(circle at 50% 60%,#fffdf0,#ffe9a8)}

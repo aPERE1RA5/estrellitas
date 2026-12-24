@@ -29,6 +29,7 @@ import { seccionVersion } from './version.js';
 import { seccionSemana } from './semana.js';
 import { crearMisiones } from './misiones.js';
 import { seccionVocesCuento } from './cuentos/voces.js';
+import { seccionDescargas } from './cuentos/descargas.js';
 import { leerDiario } from '../core/diario.js';
 import { estadoPartidaReal, reactivarSaludoReal } from '../core/tienda.js';
 
@@ -502,7 +503,7 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
     ['tiempo', '⏰ Tiempo', [tiempo]],
     ['sonido', '🔊 Sonido y voz', [musicaUI, vozUI, vocesCuentoUI, detalles]],
     ['imagenes', '🖼️ Imágenes y temas', [imagenes, temasUI]],
-    ['copias', '💾 Copias', [copia]],
+    ['copias', '💾 Copias', [copia, seccionDescargas()]],
     ['ajustes', '⚙️ Ajustes', [seccionVersion(), primeraVez, ajustesUI, enPrueba() ? null : prueba, creditos, pendientes]],
   ];
   let elegida = PESTANAS[0][0];

@@ -3916,6 +3916,56 @@ await paso('la voz de la familia en los cuentos: se sube por su número, suena e
   await p.waitForSelector('.mapa');
 });
 
+await paso('cuentos descargados: Familia dice lo que ocupan y borra uno sin tocar por dónde iba ni sus pegatinas', async () => {
+  await escribirEstado('cuentos', { cerditos: { escena: 4, veces: 1, vistas: [0, 1, 2, 3] } });
+  await p.goto(`${URL_APP}?sw`);
+  await p.evaluate(async () => { for (const f of ['caperucita/cajas.json', 'caperucita/tapa.webp', 'cerditos/cajas.json', 'cerditos/1-fondo.webp', 'cerditos/peg-1.webp']) await (await fetch(`cuentos/${f}`)).arrayBuffer(); });
+  await p.click('.empezar');
+  await entrarFamilia('copias');
+  await p.waitForSelector('[data-descarga="cerditos"]');
+  await p.locator('[data-descarga="cerditos"]').scrollIntoViewIfNeeded();
+  if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, 'cuentos-descargados.png') });
+  comprobar(await p.$eval('[data-descarga="cerditos"] button', (b) => b.getBoundingClientRect().height >= 44), 'botón cómodo');
+  await p.click('[aria-label="Borrar la descarga de Los tres cerditos"]');
+  await p.waitForSelector('[data-descarga="cerditos"]', { state: 'detached' });
+  comprobar(await p.$('[data-descarga="caperucita"]'), 'el otro cuento sigue descargado');
+  const queda = await p.evaluate(async () => { const c = await caches.open((await caches.keys()).find((n) => n.startsWith('estrellitas-cuentos'))); return (await c.keys()).map((r) => r.url).filter((u) => u.includes('/cerditos/')).map((u) => u.split('/').pop()); });
+  comprobar(queda.includes('peg-1.webp') && queda.every((f) => /^(tapa|peg-)/.test(f)), `solo quedan la portada y las pegatinas: ${queda}`);
+  comprobar((await p.evaluate(async () => (await import('./core/db.js')).leer('estado', 'cuentos'))).cerditos.escena === 4, 'sigue por donde iba');
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.mapa');
+});
+
+await paso('librería con muchos cuentos: seis por página, el que está a medias va primero y se pasa con las flechas', async () => {
+  const pinta = () => p.evaluate(async () => {
+    const { pantallaLibreria } = await import('./ui/cuentos/libreria.js'), { CUENTOS } = await import('./core/cuentos.js');
+    const muchos = Array.from({ length: 8 }, (_, i) => ({ ...CUENTOS[i % CUENTOS.length], nombre: `Cuento ${i + 1}`, id: CUENTOS[i % CUENTOS.length].id }));
+    await pantallaLibreria(document.querySelector('.pantalla').parentNode, { volver() {}, abrir() {}, cuentos: muchos });
+    await Promise.all([...document.querySelectorAll('.libro-cuento img')].map((i) => i.decode().catch(() => {})));
+  });
+  await escribirEstado('cuentos', { gato: { escena: 3, veces: 0 } });
+  const antes = p.viewportSize();
+  for (const [ancho, alto] of [[1333, 776], [800, 1280]]) {
+    await p.setViewportSize({ width: ancho, height: alto });
+    await pinta();
+    const dentro = () => p.$$eval('.libro-cuento', (l) => l.filter((b) => { const r = b.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight && r.width >= 130; }).length);
+    comprobar(await dentro() === 6, `se ven seis enteros a ${ancho}×${alto}: ${await dentro()}`);
+    comprobar(await p.$eval('.libro-cuento', (b) => b.dataset.cuento === 'gato' && !!b.querySelector('.marca-libro')), 'el que está a medias, primero');
+    if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, `libreria-muchos-${ancho}.png`) });
+    comprobar(!(await p.isVisible('[aria-label="Cuentos anteriores"]')), 'al principio no hay nada antes');
+    await p.click('[aria-label="Más cuentos"]');
+    await p.waitForSelector('[aria-label="Más cuentos"]', { state: 'hidden' });
+    comprobar(await p.$$eval('.libro-cuento', (l) => { const r = l.at(-1).getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth; }), 'se llega al último');
+    await p.click('[aria-label="Cuentos anteriores"]');
+    await p.waitForSelector('[aria-label="Cuentos anteriores"]', { state: 'hidden' });
+  }
+  await p.setViewportSize(antes);
+  await escribirEstado('cuentos', {});
+  await p.goto(URL_APP);
+  await p.click('.empezar');
+  await p.waitForSelector('.mapa');
+});
+
 await paso('si un archivo no llega al arrancar, la app se vuelve a abrir sola (una vez) en lugar de quedarse en blanco', async () => {
   const otro = await navegador.newContext({ serviceWorkers: 'block' });
   try {

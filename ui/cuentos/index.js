@@ -7,7 +7,7 @@ import { hayEfectos, confeti, lluvia, mover } from '../efectos.js';
 import { decir, callar } from '../../core/audio.js';
 import { sonar } from '../../core/sonidos.js';
 import { ajustes } from '../../core/ajustes.js';
-import { cuentoPorId, frasesDe, palabraLimpia, leerCuento, guardarCuento, avanzar, vocesDe, retoOrdenar, retoQuien, pegatinaDeCuento, FRASES_CUENTOS as F, TONOS } from '../../core/cuentos.js';
+import { cuentoPorId, frasesDe, palabraLimpia, leerCuento, guardarCuento, avanzar, vocesDe, retoOrdenar, retoQuien, pegatinaDeCuento, archivoPeg, FRASES_CUENTOS as F, TONOS } from '../../core/cuentos.js';
 import { crearMotor } from './motor.js';
 
 export { pantallaLibreria } from './libreria.js';
@@ -127,7 +127,7 @@ export async function pantallaCuento(raiz, { id, volver, agotado = () => false, 
   /** Con el cuento ya empezado, el resto se va guardando en la tablet: otro día se abre sin internet. */
   async function guardarElResto(escenas, leer, sigue) {
     if (!navigator.serviceWorker?.controller) return;
-    const todo = [...new Set(escenas.flatMap(([e]) => e.imgs))].concat(Array.from({ length: cuento.escenas }, (_, k) => `pag-${k + 1}`), cuento.pegatinas.map((_, k) => `peg-${k + 1}`)).map((n) => `${n}.webp`).concat(Object.keys(frases).map((n) => `voz/${n}.mp3`));
+    const todo = [...new Set(escenas.flatMap(([e]) => e.imgs))].concat(Array.from({ length: cuento.escenas }, (_, k) => `pag-${k + 1}`), cuento.pegatinas.map((_, k) => archivoPeg(cuento, k))).map((n) => `${n}.webp`).concat(Object.keys(frases).map((n) => `voz/${n}.mp3`));
     for (const f of todo) {
       await esperar(120);
       await sinInstalar();

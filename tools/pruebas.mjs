@@ -1560,7 +1560,7 @@ await prueba('dibujos que se llaman como una imagen de ella: con «dibujo-» del
       for (let n = 1; n <= cuento.frases.length; n++) assert.ok(voces.includes(`${n}.mp3`), `voz ${n}`);
       for (let n = 1; n <= cuento.minis; n++) assert.ok(archivos.includes(`mini-${n}.webp`));
       for (let n = 1; n <= cuento.escenas; n++) assert.ok(archivos.includes(`pag-${n}.webp`), `página ${n}`);
-      cuento.pegatinas.forEach((_, i) => assert.ok(archivos.includes(`peg-${i + 1}.webp`), `pegatina ${i + 1}`));
+      cuento.pegatinas.forEach((_, i) => assert.ok(archivos.includes(`${c.archivoPeg(cuento, i)}.webp`), `pegatina ${i + 1}`));
       for (const [n, x] of Object.entries(cajas)) if (x.de) assert.ok(archivos.includes(`${x.de}.webp`) && x.caja.length === 4 && archivos.includes(`${n}.webp`), `${n}: es ${x.de} con un trozo`);
       for (const n of Object.values(cuento.caras)) assert.ok(archivos.includes(`cara-${n}.webp`));
       for (const [q, t, p] of cuento.frases) assert.ok(q in c.TONOS && t && p >= 0);

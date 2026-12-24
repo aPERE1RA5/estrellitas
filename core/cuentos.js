@@ -206,7 +206,7 @@ export const CUENTOS = [
     solas: [55, 56, 57, 58, 59, 60], // las que siguen solas aunque lea ella: se dicen mientras juega (contar las piedras)
     iconos: ['mini-1', 'mini-6', 'mini-8', 'cara-lobo', 'cara-abuela', 'cara-caperucita'], // los de los dos juegos del final
     caras: { Caperucita: 'caperucita', Mamá: 'mama', Abuela: 'abuela', Lobo: 'lobo', Cazador: 'cazador' },
-    pegatinas: ['Caperucita Roja', 'Caperucita y la abuelita', 'el cazador valiente'] },
+    pegatinas: ['Caperucita Roja', 'Caperucita y la abuelita', 'el cazador valiente'], dibujosPeg: ['peg-1', 'peg-2b', 'peg-3'] },
   { id: 'cerditos', nombre: 'Los tres cerditos', frases: CERDITOS, escenas: 10, minis: 8, modulo: () => import('../ui/cuentos/cerditos.js'),
     solas: [51, 52, 53, 54, 55, 56, 57, 58], // contar los ladrillos
     iconos: ['mini-1', 'mini-4', 'mini-8', 'cara-lobo', 'cara-pequeno', 'cara-mayor'],
@@ -218,12 +218,14 @@ export const CUENTOS = [
     caras: { Gato: 'gato', Juan: 'juan', Princesa: 'princesa', Campesina: 'campesina', Ogro: 'ogro' },
     pegatinas: ['el gato con botas', 'Juan y la princesa', 'el ratoncito'] },
 ];
+/** Archivo de la pegatina `i` (desde 0). Si se corrige una ya publicada, cambia de nombre: la vieja sigue guardada en la tablet. */
+export const archivoPeg = (cuento, i) => cuento.dibujosPeg?.[i] ?? `peg-${i + 1}`;
 /**
  * Pegatinas de los cuentos: la primera, al contarlo entero; la segunda y la tercera, al contarlo otra vez. Son sus propios personajes (cuentos/<id>/peg-<n>.webp, tools/cuentos/pegatinas.py). No se
  * guardan aparte: salen de las veces que lo ha acabado (`estado/cuentos`), así que cuentan también las de antes. No cambies su orden.
  */
 export const PAGINA_CUENTOS = { id: 'cuentos', icono: '📚', titulo: 'Mis cuentos',
-  pegatinas: CUENTOS.flatMap((c) => c.pegatinas.map((nombre, i) => ({ id: `cuento-${c.id}-${i + 1}`, emoji: '📖', nombre, pagina: 'cuentos', imagen: `cuentos/${c.id}/peg-${i + 1}.webp` }))) };
+  pegatinas: CUENTOS.flatMap((c) => c.pegatinas.map((nombre, i) => ({ id: `cuento-${c.id}-${i + 1}`, emoji: '📖', nombre, pagina: 'cuentos', imagen: `cuentos/${c.id}/${archivoPeg(c, i)}.webp` }))) };
 /** La que se gana al acabar el cuento por vez número `veces` (null si ya las tiene todas). */
 export const pegatinaDeCuento = (cuento, veces) => (veces >= 1 && PAGINA_CUENTOS.pegatinas.find((x) => x.id === `cuento-${cuento.id}-${veces}`)) || null;
 export const pegatinasDeCuentos = async () => (await Promise.all(CUENTOS.map(async (c) => { const { veces } = await leerCuento(c); return c.pegatinas.map((_, i) => pegatinaDeCuento(c, i + 1)).slice(0, veces); }))).flat();
@@ -299,6 +301,26 @@ export function retoQuien(cuento, cuantas, azar = Math.random) {
     }
   }
   return preguntas;
+}
+
+// --- Lo descargado: láminas y voz de la app (caché `CUENTOS` de sw.js). Se puede borrar para liberar sitio; al abrir el cuento se vuelve a descargar.
+const CACHE_CUENTOS = /^estrellitas-cuentos-\d+$/;
+const delCuento = (cuento, url) => { const m = new URL(url).pathname.match(/\/cuentos\/([^/]+)\/(.+)$/); return m?.[1] === cuento.id && !/^(tapa|peg-)/.test(m[2]); }; // la portada y las pegatinas se quedan: pesan poco y se ven fuera del cuento
+const cachesCuentos = async () => (globalThis.caches ? Promise.all((await caches.keys()).filter((n) => CACHE_CUENTOS.test(n)).map((n) => caches.open(n))) : []);
+/** Bytes que ocupa cada cuento descargado: [{ cuento, bytes }], solo los que ocupan algo. */
+export async function cuentosDescargados() {
+  const cs = await cachesCuentos(), pesos = new Map();
+  for (const c of cs) for (const r of await c.keys()) {
+    const cuento = CUENTOS.find((x) => delCuento(x, r.url));
+    if (!cuento) continue;
+    const res = await c.match(r), bytes = Number(res?.headers.get('content-length')) || (await res?.blob())?.size || 0;
+    pesos.set(cuento, (pesos.get(cuento) || 0) + bytes);
+  }
+  return CUENTOS.filter((c) => pesos.has(c)).map((cuento) => ({ cuento, bytes: pesos.get(cuento) }));
+}
+/** Borra lo descargado de un cuento. No toca por dónde iba, sus pegatinas ni la voz de la familia. */
+export async function borrarDescarga(cuento) {
+  for (const c of await cachesCuentos()) await Promise.all((await c.keys()).filter((r) => delCuento(cuento, r.url)).map((r) => c.delete(r)));
 }
 
 // --- La voz de la familia (se queda en la tablet, como las fotos)

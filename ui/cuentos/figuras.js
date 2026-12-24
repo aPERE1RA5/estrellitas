@@ -55,12 +55,28 @@ export function crearCamino(C) {
   const apunta = (x, y, u) => { let mejor = u, d = 1e9; for (let q = u; q <= Math.min(total, u + 1300); q += 12) { const [a, b] = donde(q), z = Math.hypot(a - x, (b - y) * 0.8); if (z < d) { d = z; mejor = q; } } return mejor; };
   return { pasos, total, donde, apunta };
 }
-/** Tocar un sitio `veces` veces. Si no lo toca, el cuento la ayuda. */
-export async function pulsa(e, veces, [x, y], alTocar, { radio = 200, pausa = 0.45, ayuda = 8, listo = () => true } = {}) {
+/** Tocar un sitio `veces` veces. Si no lo toca, el cuento la ayuda. `ya`: enseña la mano aunque aún hable la narradora. */
+export async function pulsa(e, veces, [x, y], alTocar, { radio = 200, pausa = 0.45, ayuda = 8, listo = () => true, ya = false } = {}) {
   let van = 0, t = e.A, ult = -9; const uno = () => { if (van >= veces || e.A - ult < pausa || !listo()) return false; ult = t = e.A; alTocar(++van); return true; };
   e.al = { baja: (a, b) => Math.hypot(a - x, b - y) < radio && uno() };
-  await e.hasta(() => { e.mano = van < veces && e.A - t > 2 && !e.habla('Narradora') ? [x, y] : null; if (e.A - t > ayuda) uno(); return van >= veces && e.A - ult > pausa; }); e.al = {}; e.mano = null;
+  await e.hasta(() => { e.mano = van < veces && e.A - t > (ya ? 0.8 : 2) && (ya || !e.habla('Narradora')) ? [x, y] : null; if (e.A - t > ayuda) uno(); return van >= veces && e.A - ult > pausa; }); e.al = {}; e.mano = null;
 }
 /** Sorpresas: no cambian el cuento. Al tocar a alguien hace una gracia; `salto` es el brinco que da. */
 export const gracia = (e, x, y, r, quien, suena = () => {}) => [x, y, r, () => { e.marca(`g-${quien}`); suena(); }];
 export const salto = (e, quien, alto = 34) => { const t = e.de(`g-${quien}`); return t < 0 || t > 0.7 ? 0 : -Math.abs(S(t * 8.98)) * alto * (1 - t * 0.7); };
+/** Estirón de quien está pintado con los pies en el fondo: no puede saltar, pero sí encogerse y estirarse. */
+export const estiron = (e, quien) => { const t = e.de(`g-${quien}`); return t < 0 || t > 0.9 ? 0 : 0.055 * S(t * 14) * (1 - t / 0.9); };
+/** Una seta que hace «plop», un búho que se queja, una rana que salpica. */
+export const seta = (e, x, y, r) => [x, y, r, () => { e.son.plop(); e.chispas(x, y - 20, 12, { tipo: 0, suma: 0, color: [0.95, 0.4, 0.3], v: 200, tam: 16 }); }];
+export const buho = (e, x, y, r) => [x, y, r, () => { e.son.ulula(); e.son.hojas(); e.chispas(x, y, 10, { tipo: 2, suma: 0, color: [0.2, 0.32, 0.2], v: 180 }); }];
+export const rana = (e, x, y, r) => [x, y, r, () => { e.son.croa(); setTimeout(() => e.son.plop(), 650); e.chispas(x, y, 14, { tipo: 0, suma: 0, color: [0.72, 0.88, 1], v: 260, tam: 15, g: 900 }); }];
+/** Una bandada que sale volando de un árbol. */
+export const vuelaPajaro = (e, x, y) => { e.son.pio(1.1); e.son.aleteo(); for (let i = 0; i < 3; i++) e.nace({ x: x + i * 26, y: y + Math.random() * 40, vx: 170 + i * 40, vy: -190 - Math.random() * 60, vida: 2.4, tam: 30, tipo: 2, suma: 0, color: [0.36, 0.4, 0.5], onda: 1 + i }); };
+/** Sorpresas de paisaje: un árbol con pájaros, flores o paja que sueltan pétalos, humo de una chimenea, luciérnagas, un tilín de cacharros. */
+export const conPajaros = (e, x, y, r) => [x, y, r, () => vuelaPajaro(e, x, y)];
+export const petalos = (e, x, y, r, color = [1, 0.85, 0.25], cuantos = 14) => [x, y, r, () => { e.son.brillo(); e.chispas(x, y, cuantos, { tipo: 2, suma: 0, color }); }];
+export const hojarasca = (e, x, y, r, color = [0.4, 0.55, 0.16]) => [x, y, r, () => { e.son.hojas(); e.chispas(x, y, 16, { tipo: 2, suma: 0, color, v: 260, tam: 30 }); }];
+export const humo = (e, x, y, r) => [x, y, r, () => { e.son.soplo(420, 0.8, 0.5, 0.18); e.son.plop(); for (let i = 0; i < 9; i++) e.nace({ x: x + Math.random() * 24 - 12, y: y - i * 6, vx: 6 + Math.random() * 14, vy: -40 - i * 9, vida: 3.2, tam: 34, crece: 2.6, tipo: 0, suma: 0, color: [0.86, 0.86, 0.88], fuerza: 0.4, onda: 1 + i }); }];
+export const luciernagas = (e, x, y, r) => [x, y, r, () => { e.son.brillo(); for (let i = 0; i < 12; i++) e.nace({ x: x + Math.random() * 160 - 80, y: y + Math.random() * 90 - 45, vx: Math.random() * 60 - 30, vy: -50 - Math.random() * 60, vida: 3, tam: 22, tipo: 0, color: [1, 0.9, 0.35], onda: 1 + Math.random() * 6 }); }];
+export const tilin = (e, x, y, r, notas = [880, 1175, 1568]) => [x, y, r, () => { notas.forEach((f, i) => e.son.tono(f, f * 1.002, 0.5, 0.09, { tipo: 'triangle', en: i * 0.09 })); e.chispas(x, y, 9, { v: 190 }); }];
+export const fogata = (e, x, y, r) => [x, y, r, () => { e.son.crepita(); e.chispas(x, y - 30, 26, { v: 330, color: [1, 0.6, 0.15], tam: 22, tipo: 0, suma: 1, g: -260 }); }];

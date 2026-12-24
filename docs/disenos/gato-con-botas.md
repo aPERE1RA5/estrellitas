@@ -161,9 +161,11 @@ Pedidas por la familia: cosas que hacen una gracia al tocarlas y **no cambian el
 - **La verdad:** cruje el baúl y relinchan los caballos.
 - **Valle:** el trigo se mueve, vuelan pájaros y suena un trueno flojito en el castillo.
 - **Castillo:** las antorchas chisporrotean y salen murciélagos de la hiedra.
+- **Magia:** el ogro, el león, el elefante y el ratón hacen cada uno su sonido; cruje el armario, vuela el trigo de los sacos y se asoman unos ojos en el agujero.
+- **Fiesta:** todos se ríen, brillan los farolillos, el banderín y las estrellas, y al bailar los conejos saltan más alto.
 
 ## Cómo va
-Montadas las escenas 1 a 8 (`ui/cuentos/gato.js`; recortes con `tools/cuentos/gato.py`). En la 8, el ogro son por ahora dos ojos en la oscuridad: **falta la imagen H-4**. Faltan también las tandas 10 y 11 (escenas 9 y 10, objetos y portada) y la voz. El cuento no sale en la librería hasta que esté entero.
+Montadas las 10 escenas (`ui/cuentos/gato.js`; recortes con `tools/cuentos/gato.py`) y los objetos de la hoja O-1. El ogro es **azul con las cejas moradas**, como en la Z-2 (la primera H-4 salió verde y se rehízo). Faltan **la portada** (la primera T-1 no valió; la orden nueva está en `fotos-privadas/ORDEN-Z-GATO-CON-BOTAS.md`) y **la voz** (62 frases). El cuento no sale en la librería hasta que esté entero.
 
 ## También aprende
 Mitades (el pan), vestirse por orden, contar hasta seis, y grande y pequeño (del elefante al ratón).

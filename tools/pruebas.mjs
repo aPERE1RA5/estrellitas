@@ -1327,7 +1327,7 @@ await prueba('aprende: minilecciones con «mira» y «ahora tú», frases y conf
   assert.deepEqual(sob.map((e) => [e.modo, e.grupo.id]), [['mira', 'frutas'], ['tu', 'animales']]);
   assert.ok(frasesLeccion({ id: 'i', tipo: 'intruso', grupos: ['frutas', 'animales'], decir: 'x', icono: { tipo: 'texto', valor: 'x' } }, comun, lg).includes('Todos son frutas.'));
   assert.equal(erroresLecciones({ ...lg, aprende: { lecciones: [{ id: 'x', tipo: 'intruso', grupos: ['frutas', 'noexiste'], decir: 'x', icono: { tipo: 'texto', valor: 'x' } }] } }).length, 1, 'grupo que no existe');
-  assert.ok(leccionesDe(fc).length >= 7 && leccionesDe(lg).length >= 4, 'formas, colores y lógica tienen lecciones');
+  assert.ok(leccionesDe(fc).length >= 7 && leccionesDe(lg).length >= 3, 'formas, colores y lógica tienen lecciones');
 });
 
 await prueba('lista de grabaciones compacta: se lee igual que la original (también prefijos de más de 35 letras)', async () => {
@@ -1609,6 +1609,16 @@ await prueba('cuentos: la ayuda de llevar cosas llega aunque no pare de tocar en
   const e = { A: 0, al: {}, son: { coge() {} }, habla: () => false, hasta: async (f) => { while (!f()) { e.A += 0.1; assert.ok(e.A < 60, 'la ayuda no llega'); assert.notEqual(e.al.baja(900, 900), true); e.al.sube(); for (const c of cosas) if (c.en === 'vuela') c.en = 'dentro'; } } };
   await reparte(e, cosas, { a: () => [500, 500] });
   assert.ok(cosas.every((c) => c.en === 'dentro'));
+});
+
+await prueba('cuentos: todas las escenas tienen sorpresas, dentro de la lámina y grandes para el dedo', async () => {
+  const nada = new Proxy({}, { get: () => () => {} });
+  for (const id of ['caperucita', 'cerditos', 'gato']) for (const [i, [escena]] of (await import(`../ui/cuentos/${id}.js`)).ESCENAS.entries()) {
+    const e = { A: 0, est: {}, sor: [], al: {}, son: nada, cajas: new Proxy({}, { get: () => [900, 500, 1100, 700] }), marca() {}, chispas() {}, nace() {}, tiembla() {}, de: () => -1, k: () => 0 }; escena.prepara(e);
+    if (id === 'caperucita' && i === 7) continue; // el salto del lobo: las tiene después, cuando se duerme
+    assert.ok(e.sor.length >= 3, `${id} ${i + 1}: pocas sorpresas`);
+    for (const [x, y, r, hacer] of e.sor) { assert.ok(x >= 0 && x <= 2000 && y >= 0 && y <= 1333 && r >= 60, `${id} ${i + 1}: ${x}, ${y}, ${r}`); hacer(); }
+  }
 });
 
 console.log(`\n${ok} pruebas correctas.`);

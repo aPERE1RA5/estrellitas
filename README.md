@@ -850,6 +850,8 @@ Diseño en `docs/disenos/reino-estrellas-perdidas.md`; código en `core/reino.js
       `ui/avatar.js`); el avatar de dibujos y `ui/crear-avatar.js` se han retirado (los 12 personajes de «Adivina quién» se dibujan ahora con `ui/mesa/personajes.js`).
       La primera vez ella saluda y explica la tienda (`ui/saludo.js`, guardado `estado/saludoHecho`). Los guardados viejos se aceptan (`avatarValido`).
       Pendiente de la familia: subir las imágenes (zips) y probar en la tablet; pendiente de hacer: voz natural (Piper) de las frases nuevas `saludoAvatar` y `saludoTienda`.
+- [ ] **Zona de escritura en el taller** (idea de la familia, 24 dic.; empieza cuando lleguen los trazos de las letras de su clase): elige libremente una letra, en mayúscula o minúscula, y la escribe;
+      o elige una palabra por su imagen (papá, mamá, abuelito…) y salen los trazos de sus letras, una tras otra, para escribirla entera. Fin: aprender a escribir y reconocer cómo son las palabras.
 - [ ] **Trazar las letras y los números** con el orden de su clase: el juego ya existe, solo faltan los `trazos` de cada letra
       (esperando las fotos de cómo las trazan en clase).
 - [x] **Minilecciones «Aprende»** de números (1-5, 6-10, 11-20) y de sumas y restas (juntar, quitar, ¿dónde hay más?).

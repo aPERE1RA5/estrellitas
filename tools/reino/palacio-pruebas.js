@@ -15,18 +15,27 @@ function reparteSombras([n, sobran, torcidas], quedan) {
 }
 /** Hace la prueba entera. `v`: la partida. */
 async function pruebaSombras(v, nivel = 'normal') {
-  const rondas = RONDAS[nivel], quedan = baraja(COSAS), q = s.som = { sombras: [], cosas: [], hechas: 0, total: rondas.reduce((a, r) => a + r[0], 0), velas: [], tengo: null, sel: null, ayuda: null, quieta: 0, entra: 0, abre: 0 };
-  s.tope = PARED - 1.05; s.sola = true; s.focoA = 1; await di('pm3'); await hasta(() => s.z > s.tope - 0.15, v); if (!sigue(v)) return; s.sola = false; s.meta = 0;
+  const rondas = RONDAS[nivel], quedan = baraja(COSAS), q = s.pt = s.som = { sombras: [], cosas: [], hechas: 0, total: rondas.reduce((a, r) => a + r[0], 0), velas: [], tengo: null, sel: null, ayuda: null, quieta: 0, entra: 0, abre: 0 };
+  s.tope = PARED - 1.05; s.sola = true; s.marco = { ancho: 3.5, alto: 2.78, y: 2.6 }; await di('pm3'); await hasta(() => s.z > s.tope - 0.15, v); if (!sigue(v)) return; s.sola = false; s.meta = 0;
   for (const [i, r] of rondas.entries()) {
     if (i) { for (const o of q.cosas) { o.adios = s.A; chispas(o.x, o.y, PARED - 0.2, 8); } await espera(0.7); if (!sigue(v)) return; }
     Object.assign(q, reparteSombras(r, quedan)); q.quieta = 0; q.ayuda = null; son.uuh(); s.fase = 'sombras'; if (i) { await di(r[2] ? 'sm2' : 'bien'); mision = 'sm1'; } else manda('sm1');
     await hasta(() => q.cosas.every((o) => o.puesta), v); if (!sigue(v)) return; await espera(0.7); await hasta(() => !hablando, v); if (!sigue(v)) return;
   }
-  // todas encendidas: la puerta se abre y entran por ella
-  s.fase = 'abre'; mision = null; for (const o of q.sombras) if (!q.cosas.some((c) => c.id === o.id)) o.huye = s.A;
-  s.celebra = s.A; son.fanfarria(); suma(5); q.cosas.forEach((o) => chispas(o.x, o.y, PARED - 0.2, 10)); await di('sm-fin'); await espera(0.4); if (!sigue(v)) return;
-  q.abre = s.A; son.chirrido(); await espera(1.1); if (!sigue(v)) return; son.sube(); chispas(0, 2, PARED - 0.3, 26, { tam: 0.22 }); await espera(0.8); if (!sigue(v)) return;
-  s.tope = PARED + 0.4; s.sola = true; q.entra = s.A; await espera(1.5); if (!sigue(v)) return; $('velo').className = 'va blanco'; await espera(1.1); s.sola = false;
+  for (const o of q.sombras) if (!q.cosas.some((c) => c.id === o.id)) o.huye = s.A;
+  q.cosas.forEach((o) => chispas(o.x, o.y, PARED - 0.2, 10)); await cruzaPuerta(v, 'sm-fin');
+}
+/** Lo ha conseguido: la puerta del fondo se abre y la cámara la cruza con ella. Deja la pantalla tapada. */
+async function cruzaPuerta(v, frase, x = 0) {
+  const q = s.pt; s.fase = 'abre'; mision = null; s.celebra = s.A; son.fanfarria(); suma(5); if (frase) await di(frase); await espera(0.4); if (!sigue(v)) return;
+  q.abre = s.A; son.chirrido(); await espera(1.1); if (!sigue(v)) return; son.sube(); chispas(x, 2, PARED - 0.3, 26, { tam: 0.22 }); s.celebra = -9; s.meta = x; await espera(0.8); if (!sigue(v)) return;
+  s.tope = PARED + 0.4; s.sola = true; s.marco = { d: 2.2, y: 1.9, x, v: 1.6 }; await espera(1.5); if (!sigue(v)) return; await tapa(true); s.sola = false;
+}
+/** La cámara de las pruebas y las escenas: encuadra `ancho` × `alto` metros (a cada lado del centro) en el plano `z`, o se pone a `d` metros. */
+function mueveMarco(dt) {
+  const m = s.marco; if (!m) return; const q = { d: m.d ?? max((m.ancho ?? 3.5) * fx, (m.alto ?? 2.78) * fy), y: m.y ?? 2.6, x: m.x ?? 0, p: m.p ?? 0, z: m.z ?? PARED }, k = 1 - exp(-dt * (m.v ?? 2.2));
+  if (!s.mv || s.foco < 0.03) s.mv = { ...q }; for (const c in q) s.mv[c] = mez(s.mv[c], q[c], k); const { d, y, x, p, z } = s.mv, t = s.A - s.tiembla, b = QUIETO ? 0 : max(0, 1 - t / 0.9) ** 2 * 0.14;
+  s.focoA = 1; s.focoZ = z - d; s.focoY = y + b * sin(t * 39); s.focoP = p; s.focoX = C(z) - C(z - d) - dC(z - d) * d + x + b * sin(t * 47);
 }
 const acaba = (q, o, h) => { o.puesta = s.A; o.en = h; h.ok = s.A; q.sel = q.ayuda = null; q.quieta = 0; q.velas.push(s.A + 0.55); q.hechas++; son.brillo(); setTimeout(() => { son.llama(); suma(1); }, 550 / PRISA); chispas(h.x, h.y, PARED - 0.2, 16); di(`o-${o.id}`); };
 /** Prueba a poner `o` en la sombra `h`. Al fallar no pasa nada malo: la sombra dice que no y la cosa vuelve; a la segunda, se le enseña cuál es. */
@@ -48,7 +57,7 @@ for (const t of ['pointerup', 'pointercancel']) lienzo.addEventListener(t, (e) =
   const h = sombraEn(q, g.x, g.y) || sombraEn(q, ...pantalla(g.o.x, g.o.y, g.o.z)); q.sel = null; if (h) prueba(g.o, h[1]);
 });
 function mueveSombras(dt) {
-  const q = s.som; if (!q) return; const { A } = s, d = max(3.5 * fx, 2.78 * fy), e = q.entra ? su(0, 2.4, A - q.entra) : 0; s.focoZ = PARED - mez(d, 2.2, e); s.focoY = mez(2.6, 1.9, e); s.focoP = 0; s.focoX = C(PARED) - C(s.focoZ) - dC(s.focoZ) * (PARED - s.focoZ);
+  const q = s.som; if (!q) return; const { A } = s;
   if (s.fase === 'sombras') { q.quieta = q.tengo ? 0 : q.quieta + dt; if (q.quieta > 14 && !hablando) { q.quieta = 0; const o = q.cosas.find((c) => !c.puesta); if (o) q.ayuda = { o, t: A }; } } else q.tengo = q.sel = null;
   if (q.ayuda && !q.ayuda.fija && A - q.ayuda.t > 5.4) q.ayuda = null;
   const g = q.tengo, h0 = g && g.mov >= 18 ? sombraEn(q, g.x, g.y) : null;
@@ -60,17 +69,18 @@ function mueveSombras(dt) {
   }
 }
 const NEGRO = [0.015, 0.015, 0.045];
-/** La puerta del final: luz detrás, las dos hojas y, por delante, el marco de piedra. Mientras juega se oscurece, para que las cosas resalten. */
-function pintaPuerta() {
-  const q = s.som, { A } = s, z = PARED - 0.05, k = q?.abre ? su(0, 1.5, A - q.abre) : 0, u = 4.3 / 900, y = -0.02 + 33 * u, n = q ? 1 - 0.6 * s.foco * (1 - k) : 1, tin = [n, n, min(1, n * 1.12)];
-  if (k > 0) { pinta('hueco', 0, y, z, 685 * u, { emis: 1, tin: [1, 0.9, 0.62] }); pinta('punto', 0, 1.7, z, 3.2, { py: 0.5, w: 1.7, emis: 1, al: 0.8 * k, tin: [1, 0.98, 0.88] }); }
-  for (const [h, l] of [['hoja-i', -1], ['hoja-d', 1]]) pinta(h, l * 172.5 * u, y, z, 685 * u, { w: 173 * u * max(0.1, cos(k * 1.47)), px: l < 0 ? 0 : 1, bri: -0.4 * k, tin });
-  pinta('puerta', 0, -0.02, z, 4.3, { tin });
+/** Una puerta: luz detrás, las dos hojas y, por delante, el marco de piedra. Sola, la del final del pasillo: mientras juega se oscurece, para que las cosas resalten. */
+function pintaPuerta(x = 0, alto = 4.3, k = s.pt?.abre ? su(0, 1.5, s.A - s.pt.abre) : 0, n = s.pt ? 1 - 0.6 * s.foco * (1 - k) : 1) {
+  const z = PARED - 0.05, u = alto / 900, y = -0.02 + 33 * u, tin = [n, n, min(1.2, n * 1.12)];
+  if (k > 0) { pinta('hueco', x, y, z, 685 * u, { emis: 1, tin: [1, 0.9, 0.62] }); pinta('punto', x, alto * 0.4, z, alto * 0.75, { py: 0.5, w: alto * 0.4, emis: 1, al: 0.8 * k, tin: [1, 0.98, 0.88] }); }
+  for (const [h, l] of [['hoja-i', -1], ['hoja-d', 1]]) pinta(h, x + l * 172.5 * u, y, z, 685 * u, { w: 173 * u * max(0.1, cos(k * 1.47)), px: l < 0 ? 0 : 1, bri: -0.4 * k, tin });
+  pinta('puerta', x, -0.02, z, alto, { tin });
 }
-/** Lo que está en la pared: las velas que cuentan y las sombras. */
+/** Las velas de encima de la puerta: cuentan lo que lleva hecho. */
+function pintaVelas(y = 4.24) { const q = s.pt; if (q.total) for (let i = 0; i < q.total; i++) { const x = (i - (q.total - 1) / 2) * 0.38, t = s.A - (q.velas[i] ?? 1e9); pinta('velita', x, y, PARED - 0.07, 0.42, { emis: 0.12 }); if (t > 0) flama(x, y, PARED - 0.08, 0, 0.3, su(0, 0.3, t) * 0.95, i * 2); } }
+/** Lo que está en la pared: las sombras y las cosas ya puestas. */
 function pintaPared() {
   const q = s.som, { A } = s, z = PARED - 0.05;
-  for (let i = 0; i < q.total; i++) { const x = (i - (q.total - 1) / 2) * 0.38, t = A - (q.velas[i] ?? 1e9); pinta('velita', x, 4.24, z - 0.02, 0.42, { emis: 0.12 }); if (t > 0) flama(x, 4.24, z - 0.03, 0, 0.3, su(0, 0.3, t) * 0.95, i * 2); }
   for (const h of q.sombras) {
     const t = A - h.no, no = t < 0.7 ? sin(t * 26) * 0.12 * (1 - t / 0.7) : 0, al = su(0, 0.7, A - h.sale) * (h.ok ? su(0.45, 0.15, A - h.ok) : 1) * (h.huye ? su(0.8, 0, A - h.huye) : 1), ay = q.ayuda?.o.id === h.id && !h.ok, e = 1 + 0.08 * h.cerca + (ay ? 0.05 * sin(A * 5) : 0);
     if (ay || h.cerca > 0.02) pinta('punto', h.x, h.y, z, 2.1, { w: 2.1, py: 0.5, emis: 1, al: ay ? 0.5 + 0.15 * sin(A * 5) : 0.28 * h.cerca, tin: [1, 0.86, 0.5] });

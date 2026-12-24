@@ -33,4 +33,4 @@ if __name__ == '__main__':
     efecto, sale, *entran = sys.argv[1:]; partes = []
     for f in entran: a = lee(f); a = a/(abs(a).max()+1e-9)*.7; partes += [EFECTOS[efecto](a) if efecto != 'normal' else a, np.zeros(int(.35*R))]
     y = np.concatenate(partes); y = y/abs(y).max()*.9
-    subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(R),'-ac','1','-i','-','-af','loudnorm=I=-17:TP=-1.5','-ar','44100','-b:a','96k',sale],input=y.astype('<f4').tobytes(),check=True)
+    subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(R),'-ac','1','-i','-','-af','loudnorm=I=-17:TP=-1.5','-ar','44100','-b:a','64k',sale],input=y.astype('<f4').tobytes(),check=True)

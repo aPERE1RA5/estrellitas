@@ -61,8 +61,8 @@ PINTA.opciones = (o) => { const q = s.pt; q.ops.forEach((c, i) => {
   if (s.fase === 'toca') tocables.push([x, y, o.z, 0.62, () => q.elige(c)]);
 }); };
 async function actoFalta(v, nivel) {
-  const rondas = FALTA[nivel]; if (!await monta(v, /^(mesa|jarron|arpa|cortina|tizon)/, { z: 101, acto: 'falta', tinta: [0.02, 0.015, 0.03] })) return;
-  const q = s.pt = { total: rondas.length, velas: [], abre: 0, mesa: [], ops: [], hueco: null, hx: 0, era: '', pista: false, elige: () => {} }; s.cosas = [{ t: 'mesa', z: MESA_Z }, { t: 'opciones', z: PARED - 1.9 }, { t: 'adorno', id: 'cortina', x: 2.95, y: 0, z: PARED - 0.35, h: 3.5, cortina: 1, onda: 0.03 }];
+  const rondas = FALTA[nivel]; if (!await monta(v, /^(mesa|jarron|arpa|cortina|tizon|c-puerta)/, { z: 101, acto: 'falta', tinta: [0.02, 0.015, 0.03] })) return;
+  const q = s.pt = { total: rondas.length, velas: [], abre: 0, mesa: [], ops: [], hueco: null, hx: 0, era: '', pista: false, elige: () => {} }; s.cosas = [{ t: 'mesa', z: MESA_Z }, { t: 'opciones', z: PARED - 1.9 }, { t: 'puertecita', x: 2.6, z: PARED - 0.2, h: 1.6 }, { t: 'adorno', id: 'cortina', x: 2.95, y: 0, z: PARED - 0.35, h: 3.5, cortina: 1, onda: 0.03 }];
   destapa(); s.marco = { ancho: 3.7, alto: 2.78, y: 2.6 }; s.clara = 1; s.tope = PARED - 1.2; s.sola = true; s.meta = -2.55; di('fl1'); await hasta(() => s.z > s.tope - 0.15, v); if (!sigue(v)) return; s.sola = false;
   let todas = baraja(MESA_COSAS), ojos = null;
   for (const [i, [n, ops, mueve]] of rondas.entries()) {
@@ -84,7 +84,7 @@ async function actoFalta(v, nivel) {
     son.plof(); s.tiembla = s.A; di('ti-uf'); chispas(2.6, 2.8, PARED - 2.7, 14, { tex: 'punto', c: [0.2, 0.18, 0.25], tam: 0.2 }); cu.id = 'tizon'; e.va(cu, { y: 0.02, rot: 0.9 }, 0.7).catch(() => {}); e.va(co, { alto: 0.12, anchoK: 1.5 }, 0.8).catch(() => {}); await e.va(ll, { y: 0.55, x: 1.2, rot: 5.4 }, 0.7); son.brillo(); await e.espera(0.5); await e.di('tz1');
     son.aleteo(); cu.id = 'tizon-sube'; e.va(cu, { x: 4.6, y: 4.6, rot: 0 }, 1.3).catch(() => {}); s.marco = { ancho: 3.5, alto: 2.78, y: 2.6 }; await e.va(ll, { x: s.x + 0.3, y: 1.4, h: 0.6, rot: 6.28 }, 1); son.sube(); await e.espera(0.5);
   }); if (!sigue(v)) return; s.cosas = s.cosas.filter((o) => o !== cu && o !== ll && o.t !== 'opciones'); chispas(s.x + 0.3, 1.4, s.z, 14); s.marco = { ancho: 3.5, alto: 2.78, y: 2.6 };
-  const me = s.cosas.find((o) => o.t === 'mesa'); if (me) { son.crujido(); s.cosas = s.cosas.filter((o) => o !== me); chispas(0.4, 1, MESA_Z, 24, { tam: 0.25 }); } await cruzaPuerta(v, null);
+  const me = s.cosas.find((o) => o.t === 'mesa'); if (me) { son.crujido(); s.cosas = s.cosas.filter((o) => o !== me); chispas(0.4, 1, MESA_Z, 24, { tam: 0.25 }); } await secreta(v); if (!sigue(v)) return; await cruzaPuerta(v, null);
 }
 PINTA.ojos2 = (o) => ojitos((l) => { const y = o.y + 0.2 * sin(s.A * 9); pinta('punto', o.x + l, y, o.z, 0.5, { py: 0.5, emis: 1, tin: [1, 0.9, 0.35] }); pinta('punto', o.x + l, y, o.z - 0.01, 0.16, { py: 0.5, tin: [0, 0, 0.02] }); }, 1, 0.24);
 

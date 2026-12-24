@@ -610,4 +610,6 @@ La familia pidió que la app tenga **animaciones dinámicas** al usarla, ganar e
   Recortes: `recortes.py` (lo común), `palacio.py` y `palacio2.py`. Una zona nueva sigue el mismo reparto en actos.
   Aprendido: un dibujo que se confunde con otra cosa no sirve para memoria ni letras (el espejo parecía un reloj: ahora es una estrella); lo claro sobre un fantasma blanco necesita un halo detrás; en la persecución, nada de obstáculos ni estrellas cerca de ella cuando la pilla la bola.
   En los shaders, nada de leer un dibujo dentro de un `if`/`?:`: deja una raya fina en el borde.
+  **Habitación secreta montada (24 dic., esperando la prueba de la familia)**: orden AC recibida entera; `palacio-cuarto.js` (entre `-tramos` y `-final`) y `cuarto.py`. Se entra por la puertecita que queda tras la cortina de «¿qué falta?» (`secreta`): si no la toca en 11 s o toca la grande, la historia sigue.
+  No es un acto: `cuarto(v)` guarda el estado del pasillo y lo devuelve al salir. Es una lámina entera (`f.cuarto`) con las cosas en `CUARTO` (sitio, dónde se pone ella, centro y radio de lo que se toca). La nana (`NANA`) es la canción del final del viaje.
   Con ella parada responden al tocarlos el reloj, el jarrón, la mesita, el arpa, los libros, la cortina y el sillón; los retratos reaccionan a la luz.

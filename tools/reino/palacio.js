@@ -132,8 +132,9 @@ let enc = [500, 333, 1, 1, 1];
 const aPx = (x, y) => [(x - enc[0]) * enc[4] + W / 2, (y - enc[1]) * enc[4] + HH / 2];
 function trozo(n, x, y, h, { w = h * T[n].a, px = 0.5, py = 0, rot = 0, esp = 1, al = 1, emis = 0, tin = [1, 1, 1] } = {}) { if (al < 0.01) return; const u = CINE.u; gl.uniform2f(u('pos'), x, y); gl.uniform4f(u('dim'), w, h, px, py); gl.uniform4f(u('giro'), rot, 0, 0, esp); gl.uniform4f(u('tin'), ...tin, al); gl.uniform1f(u('emis'), emis); gl.bindTexture(gl.TEXTURE_2D, T[n].t); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
 function pelicula() {
-  const f = s.cine, { A } = s, t = A - s.tiembla, k = QUIETO ? 0 : max(0, 1 - t / 0.9) ** 2 * 7, e = max(W / 1000, HH * 0.78 / 667) * f.z, mx = W / 2 / e, my = HH * 0.39 / e; // las bandas negras tapan un 11 % arriba y otro abajo
+  const f = s.cine, { A } = s, t = A - s.tiembla, k = QUIETO ? 0 : max(0, 1 - t / 0.9) ** 2 * 7, alto = f.cuarto ? HH : HH * 0.78, e = max(W / 1000, alto / 667) * f.z, mx = W / 2 / e, my = alto / 2 / e; // las bandas negras tapan un 11 % arriba y otro abajo
   const cx = lim(f.x, mx, 1000 - mx) + k * sin(t * 47) / f.z, cy = lim(f.y, my, 667 - my) + k * sin(t * 39 + 1) / f.z; enc = [cx, cy, 2 * e / W, 2 * e / HH, e];
+  if (f.cuarto) { f.vx = cx; f.vy = cy; f.cuarto(f, e); return; }
   if (f.lamina) { noche = [1, 1, 1]; f.vx = cx; f.vy = cy; gl.useProgram(CINE.p); usa(CUAD); ponLuces(CINE); gl.uniform4f(CINE.u('enc'), ...enc.slice(0, 4)); trozo(f.lamina, 500, 667, 667, { w: 1000, emis: 1, al: f.al, tin: [f.al, f.al, f.al] }); f.dibuja(f); return; }
   const rayo = su(0, 0.14, A - s.rayo) * su(1.7, 0.14, A - s.rayo), vivas = f.velas.reduce((a, b) => a + b, 0) / f.velas.length, L = (x, y, r, fu, c) => { const [a, b] = aPx(x, y); alumbra(a, b, r * e, fu, c); };
   noche = [0, 1, 2].map((i) => [0.1, 0.12, 0.23][i] * (suave ? 1.7 : 1) + 0.34 * f.claro * [1, 0.95, 0.95][i] + rayo * [0.62, 0.66, 0.85][i]);
@@ -250,7 +251,7 @@ let nivelAhora = 'normal';
 /** Juega desde el acto `desde` hasta el final (o solo `cuantos` actos, en las pruebas). */
 async function empieza(desde = 0, miedo = false, nivel = nivelAhora, cuantos = 99) {
   abreAudio(); eco(); suave = miedo; const v = ++vivo; hablando?.(); muestra = []; lentos = 0; s = nuevo(); s.vacio = true; $('cuenta').textContent = '0'; $('portada').hidden = true; $('mandos').hidden = true; await tapa(!desde); if (!sigue(v)) return;
-  for (const acto of ACTOS.slice(desde, desde + cuantos)) { window.ACTO = acto.name; await acto(v, nivel); if (!sigue(v)) return; }
+  for (const acto of desde === 10 ? [actoCuarto] : ACTOS.slice(desde, desde + cuantos)) { window.ACTO = acto.name; await acto(v, nivel); if (!sigue(v)) return; }
   s.fase = 'fin'; $('fluidez').textContent = fluidez(); $('mandos').hidden = true; $('portada').hidden = false; $('velo').className = '';
 }
 for (const b of document.querySelectorAll('[data-desde]')) b.addEventListener('click', () => empieza(+b.dataset.desde, !!b.dataset.suave));
@@ -259,4 +260,4 @@ for (const b of document.querySelectorAll('[data-nivel]')) b.addEventListener('c
   await Promise.all([...Object.entries({ ...PIEZAS, ...DIBUJOS }).map(([n, [w, h, d]]) => deSvg(n, w, h, d)), prepara(/^vestibulo|^silla|^lampara|^pen/)]);
   s.vacio = true; medidas(); document.body.dataset.listo = '1'; requestAnimationFrame(bucle);
 })().catch((e) => { $('fluidez').textContent = `No se ha podido abrir: ${e.message}`; });
-window.paseo = { get s() { return s; }, prisa: (n) => { PRISA = n; }, empieza, di, pantalla, salta, toca: () => tocables, luces: () => luces, memoria: () => Object.values(T).reduce((a, t) => a + t.w * t.h * 4 * 4 / 3, 0) / 1048576 };
+window.paseo = { get s() { return s; }, prisa: (n) => { PRISA = n; }, empieza, di, pantalla, salta, toca: () => tocables, enc: () => enc, luces: () => luces, memoria: () => Object.values(T).reduce((a, t) => a + t.w * t.h * 4 * 4 / 3, 0) / 1048576 };

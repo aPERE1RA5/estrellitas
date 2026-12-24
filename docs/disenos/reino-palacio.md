@@ -30,6 +30,7 @@ Tizón cruza volando muy cerca de la cámara con lo que faltaba en el pico, trop
 Al caerse la cortina se ve, abajo del todo, **una puertecita torcida** con una línea de luz por debajo.
 
 ## La habitación secreta: el cuarto de jugar de una niña (opcional, sin prueba)
+**Montada (24 dic.)** en `tools/reino/palacio-cuarto.js`, con las cuatro láminas de la orden AC. En vertical, la cámara la sigue por el cuarto; en la portada hay un botón para ir directo.
 Aprobada por la familia (24 dic.). Se entra tocando la puertecita; si no la toca, no pasa nada: la historia sigue y la puerta se puede encontrar otro día. **No hay prisa, ni fallos, ni nada que ganar para poder seguir**; la cámara está quieta y ella anda por el cuarto tocando lo que quiere. Para salir, la misma puertecita (siempre a la vista) o ⬅️.
 Es una lámina entera, a oscuras, con los objetos puestos encima: su varita alumbra donde toca. Lo que se puede tocar:
 1. **La lamparita de la mesilla**: se enciende y se ve el cuarto. Es igual que la que lleva Penumbra en el cinturón.

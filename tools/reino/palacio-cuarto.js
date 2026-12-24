@@ -14,12 +14,16 @@ let vistoCuarto = false; // en la app se guardará en estado/reino (solo se aña
 
 /** La puertecita del corredor: torcida, con una línea de luz por debajo. */
 PINTA.puertecita = (o) => {
-  const { A } = s; pinta('c-puerta', o.x, 0, o.z, o.h, { emis: 0.12 }); if (!o.ve) return; const k = su(0, 1, A - o.ve) * (0.8 + 0.2 * sin(A * 3)); pinta('punto', o.x + 0.02, 0.05, o.z - 0.02, 0.3, { w: 1.5, py: 0.5, emis: 1, al: 0.9 * k, tin: [1, 0.85, 0.5] }); pinta('punto', o.x, o.h * 0.5, o.z - 0.03, 2.6, { py: 0.5, emis: 1, al: 0.22 * k, tin: [1, 0.85, 0.5] });
+  const { A } = s; const g = A - (o.golpe ?? -9); pinta('c-puerta', o.x, 0, o.z, o.h, { emis: 0.12, rot: g < 0.9 ? 0.02 * sin(g * 38) * (1 - g / 0.9) : 0 }); if (!o.ve) return; const k = su(0, 1, A - o.ve) * (0.8 + 0.2 * sin(A * 3)); pinta('punto', o.x + 0.02, 0.05, o.z - 0.02, 0.3, { w: 1.5, py: 0.5, emis: 1, al: 0.9 * k, tin: [1, 0.85, 0.5] }); pinta('punto', o.x, o.h * 0.5, o.z - 0.03, 2.6, { py: 0.5, emis: 1, al: 0.22 * k, tin: [1, 0.85, 0.5] });
   if (s.fase === 'toca') tocables.push([o.x, o.h * 0.5, o.z, 0.95, () => { o.va = 1; }]);
 };
-/** Tras el cuervo, se ve la puertecita: si la toca, entra; si toca la grande o espera, sigue la historia. */
+/** Tras el cuervo, la cámara va a la puertecita: llaman desde dentro y se oye la nana muy bajito. Si la toca, entra; si toca la grande o espera, sigue la historia. */
+const toctoc = () => { for (const t of [0, 0.22, 0.6]) { tono(190, 90, 0.09, 0.22, 'triangle', t); soplo(420, 1.5, 0.05, 0.14, t); } };
 async function secreta(v) {
-  const p = s.cosas.find((o) => o.t === 'puertecita'); let grande = false; p.ve = s.A; s.marco = { ancho: 3.6, alto: 2.78, y: 2.5 }; son.brillo(); s.cosas.push({ t: 'tocaGrande', z: PARED, f: () => { grande = true; } }); s.fase = 'toca'; mision = 'se1'; await di('se1'); const t0 = s.A; await hasta(() => p.va || grande || s.A > t0 + 11, v); mision = null; if (!sigue(v)) return; s.fase = 'escucha'; if (!p.va) { p.ve = 0; return; }
+  const p = s.cosas.find((o) => o.t === 'puertecita'); let grande = false; s.fase = 'escucha'; await espera(0.6); if (!sigue(v)) return;
+  s.marco = { ancho: 1.5, alto: 1.25, y: 1.15, x: 2.1, v: 2.4 }; await espera(1); if (!sigue(v)) return; toctoc(); p.golpe = s.A; await espera(0.9); if (!sigue(v)) return; p.ve = s.A; son.brillo(); tocaNana(0, 8, 0.3); s.fase = 'toca'; mision = 'se1'; await espera(1.6); if (!sigue(v)) return;
+  if (!p.va) await di('se1'); if (!sigue(v)) return; s.marco = { ancho: 3.6, alto: 2.78, y: 2.5 }; s.cosas.push({ t: 'tocaGrande', z: PARED, f: () => { grande = true; } });
+  const t0 = s.A; let otra = false; await hasta(() => { if (!otra && s.A > t0 + 9) { otra = true; toctoc(); p.golpe = s.A; di('se1'); } return p.va || grande || s.A > t0 + 20; }, v); mision = null; if (!sigue(v)) return; s.fase = 'escucha'; if (!p.va) { p.ve = 0; return; }
   son.chirrido(); chispas(p.x, 0.8, p.z - 0.2, 14); s.sola = true; s.meta = 1.6; await espera(0.8); await tapa(); if (!sigue(v)) return; const antes = s; await cuarto(v); if (!sigue(v)) return; await prepara(/^(cortina|c-puerta)/); if (!sigue(v)) return; const { n } = s; s = Object.assign(antes, { n, sola: false }); p.ve = 0; destapa(); await espera(0.7); if (vistoCuarto && sigue(v)) { await di('pen-ay'); s.susto = s.A; await espera(1.1); }
 }
 PINTA.tocaGrande = (o) => { if (s.fase === 'toca') tocables.push([0, 1.6, PARED, 1.4, o.f]); };

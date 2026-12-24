@@ -54,7 +54,7 @@ Nuevos: eco de sala grande, sonidos a izquierda y derecha, y música de tensión
 Si alguno no convence hecho así (la risa de Penumbra y el trueno son los más difíciles), uno grabado de licencia CC0, apuntado en `LICENCIAS.md`. Ruido de fondo seguido, nunca: en la tablet suena como un «shhh».
 
 ## Eficiencia (pedido por la familia el 24 dic. 2026; una zona no entra en la app si no lo cumple)
-Referencia, el Jardín de la prueba suelta: 4 MB de descarga (62 dibujos, voz y princesa), 64 MB de dibujos en la gráfica (unos 85 con sus versiones reducidas), 58 KB de código. En la tablet, su versión anterior iba a 60 imágenes por segundo con nitidez 1,5.
+Referencia, el Jardín de la prueba suelta: 4 MB de descarga (62 dibujos, voz y princesa), 64 MB de dibujos en la gráfica (unos 85 con sus versiones reducidas), 58 KB de código. En la tablet, el Jardín entero va a 60 imágenes por segundo con nitidez 1,5 (medido por la familia).
 
 | Tope | Por zona |
 |---|---|

@@ -27,3 +27,21 @@ Al final se descubre que las robó porque **le da miedo la oscuridad** (pistas d
 - **Siempre**: un túnel o paso cubierto; algo que pasa muy cerca de la cámara; sorpresas escondidas; un amigo secreto; un momento para dos; el suelo se ve siempre.
 - **Dibujos**: lo inventado va en la app; la princesa (es ella), solo en la tablet. Una orden de Gemini por zona (AB = palacio).
 - **Orden de trabajo**, zona a zona: guion → orden de Gemini → prueba suelta en la tablet → a la app.
+
+## Eficiencia (pedido por la familia el 24 dic. 2026; una zona no entra en la app si no lo cumple)
+Referencia, el Jardín de la prueba suelta: 4 MB de descarga (62 dibujos, voz y princesa), 64 MB de dibujos en la gráfica (unos 85 con sus versiones reducidas), 58 KB de código. En la tablet, su versión anterior iba a 60 imágenes por segundo con nitidez 1,5.
+
+| Tope | Por zona |
+|---|---|
+| Descarga (dibujos y voz) | 6 MB |
+| Dibujos en la gráfica a la vez, con sus versiones reducidas | 120 MB |
+| Fluidez en la tablet | 50 imágenes por segundo o más y menos de un 2 % de tirones |
+| Peso añadido a la instalación y al arranque de la app | 0 |
+
+- **Descarga**: cada zona se baja al entrar en ella por primera vez y queda guardada en su propia caché, que sobrevive a las versiones (como los cuentos). Ni se instala ni se adelanta sola. Se puede borrar en Familia → Copias sin perder progreso.
+- **Memoria**: solo la zona que se juega. Al pasar a la siguiente se sueltan sus dibujos (`deleteTexture`) y sus voces; al salir del Reino, el contexto WebGL entero. Las láminas grandes de una escena de película se cargan justo antes y se sueltan al acabar.
+- **La película tapa la carga**: mientras se ve el final de una zona se prepara la siguiente, así no hay pantalla de espera. Si no llega a tiempo, la escena aguanta su último plano; nunca se queda en negro.
+- **Un solo motor** para las siete zonas; cada zona es un archivo con sus datos y lo suyo, con `import()`. Penumbra, Tizón y la princesa se comparten: se bajan una vez.
+- **Pintar**: la oscuridad y la luz de la Varita, en el shader del suelo y de los dibujos, no con capas transparentes a pantalla completa. Tope de partículas y de cosas a la vista. La nitidez baja sola si la tablet no llega.
+- **Batería**: parado del todo en segundo plano; en pausa no se pinta.
+- **Medir** cada zona antes de entregarla: peso, memoria, entrar y salir diez veces sin que crezca, y «Fluidez» en la tablet. Tras pasarla a la app, el arranque hasta el mapa y la instalación deben quedar igual.

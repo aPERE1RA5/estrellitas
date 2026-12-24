@@ -28,6 +28,31 @@ Al final se descubre que las robó porque **le da miedo la oscuridad** (pistas d
 - **Dibujos**: lo inventado va en la app; la princesa (es ella), solo en la tablet. Una orden de Gemini por zona (AB = palacio).
 - **Orden de trabajo**, zona a zona: guion → orden de Gemini → prueba suelta en la tablet → a la app.
 
+## Las pruebas salen de lo que ya sabe hacer (pedido por la familia el 24 dic. 2026)
+Cada prueba es un juego didáctico que ella **ya ha hecho en la app**, contado con lo que pasa en esa zona. La dificultad la lleva el Reino, como ahora. Donde esta tabla y la del viaje no coincidan, manda esta.
+
+| Zona | Prueba 1 | Prueba 2 | Prueba 3 | Jefe |
+|---|---|---|---|---|
+| Palacio | cosas con su sombra · *Sombras (Lógica)* | qué se han llevado de la mesa · *¿Qué falta? (Reino actual)* | la puerta cuya cosa empieza por la letra · *Vocales y Letras* | Armadura: darle en la parte que se dice, en orden · *Cuerpo humano* |
+| Bosque | merienda del unicornio, contando · *Contar (Números)* | el pedido va con cifras y se esconde · *Números* | huellas: encima, debajo, dentro, cerca · *Nociones espaciales* | Araña: unir los nudos de su tela por orden · *Unir puntos* |
+| Bahía | el pirata que no es como los demás · *Intruso (Lógica)* | las dos banderas iguales · *Memoria* | mapa del tesoro con flechas · *Ruta (Lógica)* | Pulpo: tentáculos del menor al mayor · *Números y Ordenar* |
+| Torre | girar la vidriera · *Torre (Reino actual)* | cambiar sus trozos · *Puzle* | el Espejo ilumina sílabas: juntarlas abre la cerradura · *Fábrica de sílabas* | Guardián del Reloj: qué viene después · *Series (Lógica)* |
+| Volcán | la vía con el resultado, con piedras para contar · *Sumas y restas* | laberinto de cristales · *Laberinto* | el bebé dragón, por pistas · *Adivina quién* | Mamá Dragón: ¿cómo se siente?, y cosquillas a dos manos · *Emociones* |
+| Nubes | sala de las letras · *Palabras* | sala de los números · *Cálculo* | sala de las formas · *Formas y colores* | Penumbra: cada joya en su hueco por color y forma; al final, reconocer que tiene miedo · *Emociones* |
+
+Una prueba no pregunta nada que la app no le haya enseñado: si aún no ha abierto esa asignatura, sale en su nivel más fácil y con una muestra antes.
+Jugar aquí no cambia su progreso ni sus estrellas de las asignaturas.
+
+## Final cerrado y abierto (pedido por la familia el 24 dic. 2026)
+- **Cerrado**: las cinco joyas vuelven, el Reino se ilumina, Penumbra ya no tiene miedo ni está sola, y hay baile con todos. Nada queda sin resolver.
+- **Abierto**: con la fiesta acabada, última escena corta: Tizón trae en el pico un sobre con un sello de estrella desconocido; al abrirlo, el mapa del Reino se despliega y **aparecen tierras que no estaban**, tapadas por nubes. La princesa y Penumbra se miran: «¿Vamos?». Fundido. No se dice qué hay: así vale cualquier aventura.
+- **Por dentro**: cada aventura futura es un viaje más, con sus zonas y su propio guardado, sin tocar el de este. El motor, la princesa, Penumbra y los amigos se reutilizan.
+
+## Sonidos
+Hechos por la app al momento con Web Audio, como en los cuentos: no se descargan, no pesan y no tienen derechos de autor. Ya hay unos 40 en `ui/cuentos/motor.js` (pasos, golpes, viento, campanas, latidos, rugidos, aleteos…).
+Nuevos: eco de sala grande, sonidos a izquierda y derecha, y música de tensión que sube al acercarse el peligro. Las voces, con la voz de la app o grabadas por la familia.
+Si alguno no convence hecho así (la risa de Penumbra y el trueno son los más difíciles), uno grabado de licencia CC0, apuntado en `LICENCIAS.md`. Ruido de fondo seguido, nunca: en la tablet suena como un «shhh».
+
 ## Eficiencia (pedido por la familia el 24 dic. 2026; una zona no entra en la app si no lo cumple)
 Referencia, el Jardín de la prueba suelta: 4 MB de descarga (62 dibujos, voz y princesa), 64 MB de dibujos en la gráfica (unos 85 con sus versiones reducidas), 58 KB de código. En la tablet, su versión anterior iba a 60 imágenes por segundo con nitidez 1,5.
 

@@ -1,6 +1,6 @@
 # Zona 2: el Palacio de las Sombras (guion)
 
-Unos 10 minutos. 🎬 = escena de película (no se juega). 💾 = se guarda. Las frases son provisionales hasta que la familia las apruebe.
+Unos 10 minutos. 🎬 = escena de película (no se juega). 💾 = se guarda. Guion y escenas aprobados por la familia (24 dic. 2026); las pruebas 3 y 4 cambiaron después para salir de juegos que ella ya conoce.
 
 ## 🎬 1. La puerta (25 s)
 Pantalla blanca de la luz del Jardín; se apaga poco a poco y aparece el vestíbulo, enorme, desde arriba. La cámara baja hasta la princesa, muy pequeña, de espaldas. Detrás, la puerta se cierra: ¡POM! Tiembla la lámpara.
@@ -25,14 +25,14 @@ Tizón cruza volando muy cerca de la cámara con lo que faltaba en el pico, trop
 
 ## Tramo 3. La sala de los fantasmas
 Atraviesan las paredes y se tapan la cara si los alumbra. **Amigo secreto**: un fantasmita con pajarita, detrás de una cortina que se mueve; si lo encuentra, la acompaña y brilla un poco.
-**Prueba 3: la puerta buena, por su ruido.** Tres puertas iguales; al tocarlas se oye qué hay detrás. «Busca la puerta donde se oye llover» → «donde se oye primero un perro y luego una campana». Las otras se abren y dan una sorpresa graciosa. 💾
+**Prueba 3: la puerta de la letra** (Vocales y Letras). Tres o cuatro puertas iguales; al tocar una, se entreabre y un fantasma enseña una cosa (tetera, paraguas, violín, copa, farol, regadera, sombrero) y la dice. «Busca la que empieza por P.» De vocales y letras fáciles a letras que se confunden; tres rondas. Detrás de las otras, un ruido (lluvia, un perro, una campana) y una sorpresa graciosa. 💾
 
 ## 🎬 3. Despierta la armadura (15 s)
 El salón de baile. La armadura del fondo es tres veces más alta que las demás. La cámara sube desde sus pies hasta el casco: se encienden dos luces dentro. Da un paso; saltan las baldosas.
 - Penumbra (solo la voz): «¡Que no pase!»
 
 ## Prueba 4. Jefe: la Armadura Gigante
-Da golpes en un orden (escudo, espada, pie, casco) y ella los repite tocando: 3 → 5 golpes. Cada ronda se le cae una pieza. Al segundo fallo brilla la siguiente. 💾
+La Varita lanza luz y hay que darle donde dice la voz (Cuerpo humano): solo partes que ya ha visto (hombro, mano, antebrazo, costillas, muslo, pie): «¡En el pie!» → «¡En el hombro, y luego en el muslo!». Una parte al principio, tres en orden al final. Antes de cada ronda, la armadura se señala esas partes con un golpe: ¡clonc! Cada ronda se le cae una pieza. Al segundo fallo brilla la que toca. 💾
 Al final se le abre el peto: dentro van **tres ratones** con palancas, muertos de risa. Le regalan los **Zapatitos**.
 - Ratón: «¡Uy! Nos has pillado. Toma, con estos zapatos se salta muchísimo.»
 

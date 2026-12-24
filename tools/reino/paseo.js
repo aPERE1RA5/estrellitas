@@ -8,8 +8,8 @@ let PRISA = 1; // las pruebas lo suben
 // --- WebGL: el suelo (una malla) y los dibujos (rectángulos de pie, siempre de frente)
 const lienzo = $('lienzo'), gl = lienzo.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' });
 const CURVA = `uniform vec4 cam;uniform vec4 vis;uniform vec2 cur;
-float C(float z){return 6.5*sin(z*.045)+2.6*sin(z*.083+1.);} float H(float z){return .32*sin(z*.09+.6);}
-vec4 mira(vec3 p,vec2 o){float d=p.z-cam.z;vec3 v=vec3(p.x+C(p.z)-C(cam.z)-cur.x*d-cam.x+o.x,p.y+H(p.z)-H(cam.z)-cam.y-.0017*d*d+o.y,d);
+float C(float z){return 6.5*sin(z*.045)+2.6*sin(z*.083+1.);} float H(float z){return .12*sin(z*.09+.6);}
+vec4 mira(vec3 p,vec2 o){float d=p.z-cam.z;vec3 v=vec3(p.x+C(p.z)-C(cam.z)-cur.x*d-cam.x+o.x,p.y+H(p.z)-H(cam.z)-cam.y-.0001*d*d+o.y,d);
 float s=sin(cam.w),c=cos(cam.w);float z=v.z*c-v.y*s;return vec4(v.x*vis.x,(v.y*c+v.z*s)*vis.y,z*.01-.1,z);}`;
 const prog = (v, f) => {
   const p = gl.createProgram();
@@ -19,7 +19,7 @@ const prog = (v, f) => {
 };
 const NIEBLA = 'vec3(.915,.93,.835)';
 const SUELO = prog(`precision highp float;attribute vec2 q;varying vec2 uv;varying float d,lx;${CURVA}void main(){d=q.y;lx=q.x;vec3 p=vec3(q.x,0.,cam.z+q.y);uv=vec2(p.x/12.+.5,-p.z/12.);gl_Position=mira(p,vec2(0.));}`,
-  `precision highp float;varying vec2 uv;varying float d,lx;uniform sampler2D t;void main(){float a=abs(lx);vec2 w=uv;if(a>5.)w.x=.02+.14*abs(fract(a/7.)*2.-1.);vec3 c=texture2D(t,w).rgb;c*=.93+.07*smoothstep(3.,16.,d);gl_FragColor=vec4(mix(c,vec3(.80,.86,.66),smoothstep(22.,92.,d)*.72),1.);}`);
+  `precision highp float;varying vec2 uv;varying float d,lx;uniform sampler2D t;void main(){float a=abs(lx);vec2 w=uv;if(a>5.)w.x=.02+.14*abs(fract(a/7.)*2.-1.);vec3 c=texture2D(t,w).rgb;c=mix(c,mix(vec3(.87,.79,.63),vec3(.60,.72,.36),smoothstep(2.1,2.7,a)),smoothstep(12.,34.,d)*.85);c*=.93+.07*smoothstep(3.,16.,d);gl_FragColor=vec4(mix(c,vec3(.80,.86,.66),smoothstep(22.,92.,d)*.72),1.);}`);
 const DIBUJO = prog(`precision highp float;attribute vec2 q;varying vec2 uv;uniform vec3 pos;uniform vec4 dim;uniform vec4 giro;uniform float plano;${CURVA}
 void main(){uv=vec2(giro.w<0.?1.-q.x:q.x,1.-q.y);vec2 o=(q-dim.zw)*dim.xy;float s=sin(giro.x),c=cos(giro.x);o=vec2(o.x*c-o.y*s,o.x*s+o.y*c)+giro.yz;gl_Position=plano>.5?mira(pos+vec3(o.x,.02,o.y),vec2(0.)):mira(pos,o);}`,
 `precision highp float;varying vec2 uv;uniform sampler2D t;uniform vec4 tin;uniform vec2 luz;uniform float onda;void main(){vec4 c=texture2D(t,vec2(uv.x+onda*uv.y*uv.y,uv.y));c.rgb*=tin.rgb*(1.+luz.x);c.rgb=mix(c.rgb,${NIEBLA}*c.a,luz.y);gl_FragColor=c*tin.a;}`);
@@ -29,7 +29,7 @@ const buf = (d) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,
 const usa = (b) => { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); };
 gl.enableVertexAttribArray(0);
 const CUAD = buf([0, 0, 1, 0, 0, 1, 1, 1]), XS = [-42, -24, -12, -6, 0, 6, 12, 24, 42], DS = Array.from({ length: 49 }, (_, i) => -1.5 + 98 * (i / 48) ** 1.8), tri = [];
-for (let i = 0; i < DS.length - 1; i++) for (let j = 0; j < XS.length - 1; j++) { const [a, b, c, d] = [XS[j], XS[j + 1], DS[i], DS[i + 1]]; tri.push(a, c, b, c, a, d, b, c, b, d, a, d); }
+for (let i = DS.length - 2; i >= 0; i--) for (let j = 0; j < XS.length - 1; j++) { const [a, b, c, d] = [XS[j], XS[j + 1], DS[i], DS[i + 1]]; tri.push(a, c, b, c, a, d, b, c, b, d, a, d); }
 const MALLA = buf(tri), T = {};
 gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
 function textura(n, im, rep = false) {
@@ -77,7 +77,7 @@ const di = (n) => new Promise((ok) => { hablando?.(); altavoz.src = DATOS.voz[n]
 
 // --- El mundo
 const FLORES_Z = 56, UNI_Z = 116, JOYA_Z = 158, FIN = 200;
-const C = (z) => 6.5 * sin(z * 0.045) + 2.6 * sin(z * 0.083 + 1), dC = (z) => 6.5 * 0.045 * cos(z * 0.045) + 2.6 * 0.083 * cos(z * 0.083 + 1), H = (z) => 0.32 * sin(z * 0.09 + 0.6);
+const C = (z) => 6.5 * sin(z * 0.045) + 2.6 * sin(z * 0.083 + 1), dC = (z) => 6.5 * 0.045 * cos(z * 0.045) + 2.6 * 0.083 * cos(z * 0.083 + 1), H = (z) => 0.12 * sin(z * 0.09 + 0.6);
 let azar = 7; const rnd = () => { azar = (azar * 16807) % 2147483647; return azar / 2147483647; };
 const DECO = [];
 for (let z = -4; z < FIN + 70; z += 2.3) for (const l of [-1, 1]) {
@@ -106,7 +106,7 @@ const chispas = (x, y, z, n, o = {}) => { for (let i = 0; i < n; i++) { const a 
 function medidas() { W = innerWidth; HH = innerHeight; lienzo.width = W * res; lienzo.height = HH * res; const a = W / HH; fy = min(1 / Math.tan(0.43), a / Math.tan(0.47)); fx = fy / a; }
 addEventListener('resize', medidas);
 /** Dónde se ve en pantalla (px) un punto del mundo, y cuántos px mide allí un metro. */
-function pantalla(x, y, z, ox = 0, oy = 0) { const c = s.camara, d = z - c.z, vx = x + C(z) - C(c.z) - dC(c.z) * d - c.x + ox, vy = y + H(z) - H(c.z) - c.y - 0.0017 * d * d + oy, sp = sin(c.p), cp = cos(c.p), zz = d * cp - vy * sp; return [(vx * fx / zz + 1) * W / 2, (1 - (vy * cp + d * sp) * fy / zz) * HH / 2, fy * HH / 2 / zz, zz]; }
+function pantalla(x, y, z, ox = 0, oy = 0) { const c = s.camara, d = z - c.z, vx = x + C(z) - C(c.z) - dC(c.z) * d - c.x + ox, vy = y + H(z) - H(c.z) - c.y - 0.0001 * d * d + oy, sp = sin(c.p), cp = cos(c.p), zz = d * cp - vy * sp; return [(vx * fx / zz + 1) * W / 2, (1 - (vy * cp + d * sp) * fy / zz) * HH / 2, fy * HH / 2 / zz, zz]; }
 
 // --- Pintar
 const pon = (P) => { gl.useProgram(P.p); const c = s.camara; gl.uniform4f(P.u('cam'), c.x, c.y, c.z, c.p); gl.uniform4f(P.u('vis'), fx, fy, 0, 0); gl.uniform2f(P.u('cur'), dC(c.z), 0); };

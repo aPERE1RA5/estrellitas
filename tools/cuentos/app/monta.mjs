@@ -2,7 +2,8 @@
 // propia = las voces las ha grabado la familia (01.mp3…, con frases.json al lado): se les cambia el tono como en la app. Ese HTML nunca va al repositorio.
 import { readFileSync as lee, writeFileSync } from 'node:fs'; import path from 'node:path';
 const [im, vo, sale, id = 'caperucita', propia] = process.argv.slice(2), aqui = import.meta.dirname, b = (f, m) => `data:${m};base64,${lee(f).toString('base64')}`;
-const js = ['motor', id].map((n) => lee(path.join(aqui, '../../../ui/cuentos', `${n}.js`), 'utf8').replace(/^import .*$/gm, '').replace(/^export /gm, '')).map((s, i) => (i ? s.replace(/^const S = Math\.sin;$/m, '') : s)).join('\n');
+const usaFiguras = lee(path.join(aqui, '../../../ui/cuentos', `${id}.js`), 'utf8').includes("from './figuras.js'");
+const js = ['motor', ...(usaFiguras ? ['figuras'] : []), id].map((n) => lee(path.join(aqui, '../../../ui/cuentos', `${n}.js`), 'utf8').replace(/^import .*$/gm, '').replace(/^export /gm, '')).map((s, i) => (i ? s.replace(/^const S = Math\.sin;$/m, '') : s)).join('\n');
 const todas = JSON.parse(lee(path.join(vo, 'frases.json'))), usa = Object.keys(todas);
 const cajas = JSON.parse(lee(path.join(im, 'cajas.json'))), f = {}; const { ESCENAS } = await import(`../../../ui/cuentos/${id}.js`), nombres = [...new Set(ESCENAS.flatMap(([e]) => e.imgs))];
 nombres.forEach((n) => { f[n] = b(path.join(im, `${n}.webp`), 'image/webp'); }); usa.forEach((n) => { f[`voz-${n}`] = b(path.join(vo, `${propia ? String(n).padStart(2, '0') : n}.mp3`), 'audio/mpeg'); });

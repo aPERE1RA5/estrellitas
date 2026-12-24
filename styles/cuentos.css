@@ -1,7 +1,15 @@
 /* Cuentos animados (ui/cuentos/). */
-.cuentos-libreria { background: #f7ecd6 url(../cuentos/libreria/fondo.webp) center top / cover; }
+.cuentos-libreria { position: relative; background: #f7ecd6 url(../cuentos/libreria/fondo.webp) center top / cover; }
 body[data-fondo="cuentos"] .pantalla.cuentos-libreria { background: none; } /* se ve el fondo que ha subido la familia */
-.estanteria { flex: 1; min-height: 0; width: 100%; overflow-y: auto; display: grid; grid-template-columns: repeat(var(--cols), 1fr); grid-auto-rows: calc(100% / var(--baldas)); }
+.estanteria { flex: 1; min-height: 0; width: 100%; display: flex; }
+.pagina-estante { flex: 0 0 100%; min-width: 0; display: grid; grid-template-columns: repeat(var(--cols), 1fr); grid-template-rows: repeat(var(--baldas), minmax(0, 1fr)); }
+.estanteria.varias { overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.estanteria.varias .pagina-estante { flex-basis: 94%; scroll-snap-align: start; }
+.estanteria.varias .pagina-estante:last-child { scroll-snap-align: end; }
+.pasa-balda { position: absolute; top: 50%; translate: 0 -50%; z-index: 2; }
+.pasa-balda.atras { left: 10px; }
+.pasa-balda.alante { right: 10px; }
+.pasa-balda[hidden] { display: none; }
 .hueco-estante { container-type: size; display: flex; align-items: flex-end; justify-content: center; padding-top: 14px; border-bottom: 26px solid #a9713f; background: linear-gradient(0deg, #5a341640, #0000 14px); } /* la balda */
 .libro-cuento { position: relative; width: min(82cqw, 72cqh); aspect-ratio: 3 / 4; padding: 0; overflow: hidden; border-radius: 6px 18px 18px 6px; background: #7b3b2a; color: #fff8e8; font-size: 8cqw; display: grid; place-items: center; box-shadow: 0 0 0 3px #fff8e8, 10px 6px 18px #0006; }
 .libro-cuento > img, .tapa-cuento > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
@@ -45,6 +53,12 @@ body[data-fondo="cuentos"] .pantalla.cuentos-libreria { background: none; } /* s
 .texto-cuento[data-q=Cazador], .texto-cuento[data-q=Mediano] { border-color: #4c8a4f; }
 .texto-cuento[data-q="Pequeño"] { border-color: #e8b93a; }
 .texto-cuento[data-q=Mayor] { border-color: #b8482f; }
+.texto-cuento[data-q=Gato] { border-color: #3f8a4a; }
+.texto-cuento[data-q=Juan] { border-color: #c0923f; }
+.texto-cuento[data-q=Princesa] { border-color: #a988cf; }
+.texto-cuento[data-q=Rey] { border-color: #c23a3a; }
+.texto-cuento[data-q=Campesina] { border-color: #d97b35; }
+.texto-cuento[data-q=Ogro] { border-color: #6d86ab; }
 /* Leer: letra más grande, palabras que se tocan y ▶ para la frase siguiente. */
 .texto-cuento.se-toca { font-size: clamp(24px, 3.3vw, 46px); max-width: calc(100% - 290px); line-height: 1.5; }
 .texto-cuento.se-toca:not(.no) { pointer-events: auto; }

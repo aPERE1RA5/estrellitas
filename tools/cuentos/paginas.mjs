@@ -1,5 +1,5 @@
 // Miniaturas de «elegir página» (pag-<n>.webp): cada escena ya montada, en el segundo que se diga (que se reconozca y no asuste).
-// Uso: node paginas.mjs <html de monta.mjs> <salida> <escena:segundo> ...   Caperucita: 1:4 2:12 3:14 4:16 5:14 6:2 7:18 8:13 9:30 10:20; Los tres cerditos: 1:6 2:50 3:34 4:60 5:44 6:8 7:10 8:45 9:56 10:72
+// Uso: node paginas.mjs <html de monta.mjs> <salida> <escena:segundo> ...   Caperucita: 1:4 2:12 3:14 4:16 5:14 6:2 7:18 8:13 9:30 10:20; Los tres cerditos: 1:6 2:50 3:34 4:60 5:44 6:8 7:10 8:45 9:56 10:72; El gato con botas: 1:9 2:45 3:35 4:14 5:22 6:12 7:12 8:12 9:5 10:44
 import { writeFileSync } from 'node:fs'; import path from 'node:path'; import { chromium } from 'playwright';
 const [html, sale, ...es] = process.argv.slice(2), b = await chromium.launch();
 await Promise.all(es.map(async (x) => {

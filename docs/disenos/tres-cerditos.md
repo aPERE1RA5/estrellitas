@@ -121,3 +121,6 @@ Mismo sistema que Caperucita (`docs/disenos/cuentos.md`): láminas que cuadran, 
 56. **Narradora:** ¡Seis!
 57. **Narradora:** ¡Siete!
 58. **Narradora:** ¡Y ocho!
+
+## Las sorpresas
+Pedidas por la familia (24 dic.): en cada escena hay cosas que hacen una gracia al tocarlas (los cerditos gruñen y brincan, vuelan pájaros, caen hojas, brilla el fuego…). No cambian el cuento ni hacen falta para seguir.

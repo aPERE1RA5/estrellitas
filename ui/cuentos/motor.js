@@ -77,6 +77,24 @@ function crearSonidos(ac, salida) {
     clonc: () => { tono(230 + Math.random() * 60, 120, 0.12, 0.5); soplo(620, 3, 0.08, 0.4); tono(300, 170, 0.09, 0.3, { en: 0.09 }); },
     puntada: () => { soplo(3000, 1.5, 0.08, 0.1); tono(700, 950, 0.07, 0.07); },
     chasca: () => soplo(1500 + Math.random() * 2500, 3, 0.03, 0.1),
+    maulla: (alto = 1) => { tono(560 * alto, 980 * alto, 0.16, 0.16, { tipo: 'triangle' }); tono(980 * alto, 470 * alto, 0.42, 0.18, { tipo: 'triangle', en: 0.15 }); tono(1960 * alto, 940 * alto, 0.36, 0.04, { en: 0.16 }); },
+    ronronea: () => { for (let i = 0; i < 26; i++) { tono(82 + (i % 2) * 14, 58, 0.05, 0.2, { tipo: 'triangle', en: i * 0.055 }); soplo(240, 1.5, 0.045, 0.12, i * 0.055); } },
+    relincha: () => { for (let i = 0; i < 15; i++) { const f = 1500 - i * 62 + (i % 2) * 190; tono(f, f * 0.9, 0.06, 0.07 * (1 - i / 22), { tipo: 'sawtooth', en: i * 0.052 }); } soplo(700, 1.2, 0.3, 0.16, 0.85); },
+    chof: () => { soplo(520, 0.6, 0.5, 0.8); soplo(1700, 0.6, 0.45, 0.35, 0.04); tono(300, 80, 0.26, 0.35); for (let i = 0; i < 5; i++) tono(620 + Math.random() * 500, 1200, 0.06, 0.08, { en: 0.4 + i * 0.09 }); },
+    achis: () => { soplo(2400, 0.8, 0.3, 0.12); soplo(3400, 0.6, 0.28, 0.55, 0.36); tono(620, 230, 0.2, 0.2, { tipo: 'triangle', en: 0.36 }); },
+    tiron: () => { soplo(420, 2, 0.24, 0.35); tono(130, 200, 0.24, 0.16, { tipo: 'triangle' }); },
+    oink: (alto = 1) => { tono(190 * alto, 340 * alto, 0.09, 0.09, { tipo: 'sawtooth' }); soplo(620 * alto, 2.4, 0.09, 0.26); tono(250 * alto, 150 * alto, 0.17, 0.1, { tipo: 'sawtooth', en: 0.15 }); soplo(520 * alto, 2.4, 0.16, 0.3, 0.15); },
+    rie: (alto = 1) => { for (let i = 0; i < 5; i++) tono((620 - i * 34) * alto, (470 - i * 26) * alto, 0.09, 0.13, { tipo: 'triangle', en: i * 0.12 }); },
+    ulula: () => { tono(392, 370, 0.22, 0.2); tono(392, 330, 0.5, 0.2, { en: 0.34 }); },
+    croa: () => { for (let k = 0; k < 2; k++) for (let i = 0; i < 6; i++) tono(210 - i * 8, 150, 0.03, 0.11, { tipo: 'sawtooth', en: k * 0.32 + i * 0.03 }); },
+    cuco: () => { for (let k = 0; k < 2; k++) { tono(784, 780, 0.2, 0.16, { tipo: 'triangle', en: k * 0.75 }); tono(622, 618, 0.3, 0.16, { tipo: 'triangle', en: k * 0.75 + 0.27 }); } },
+    brinca: () => tono(300, 660, 0.13, 0.13),
+    ruge: () => { tono(150, 96, 0.3, 0.12, { tipo: 'sawtooth' }); tono(112, 52, 1, 0.14, { tipo: 'sawtooth', en: 0.2 }); for (let i = 0; i < 10; i++) soplo(320 - i * 14, 1.2, 0.1, 0.22, 0.1 + i * 0.09); },
+    barrita: () => { for (let i = 0; i < 9; i++) tono(430 + i * 34 + (i % 2) * 46, 470 + i * 34, 0.07, 0.07, { tipo: 'sawtooth', en: i * 0.05 }); tono(760, 520, 0.55, 0.08, { tipo: 'sawtooth', en: 0.45 }); tono(1140, 780, 0.5, 0.05, { tipo: 'triangle', en: 0.45 }); },
+    chilla: () => { for (let i = 0; i < 3; i++) tono(2300 + Math.random() * 300, 3000, 0.07, 0.07, { tipo: 'triangle', en: i * 0.12 }); },
+    cohete: () => { tono(500, 1500, 0.55, 0.05, { tipo: 'triangle' }); soplo(1700, 1, 0.5, 0.06); },
+    estalla: () => { tono(150, 50, 0.4, 0.28); for (let i = 0; i < 9; i++) soplo(1800 + Math.random() * 2600, 2, 0.04, 0.13, 0.1 + i * 0.06 + Math.random() * 0.04); },
+    crepita: () => { for (let i = 0; i < 9; i++) soplo(1500 + Math.random() * 2600, 3, 0.03, 0.24, i * 0.06 + Math.random() * 0.05); soplo(500, 0.7, 0.5, 0.12); },
     // El ambiente son sonidos sueltos con silencio entre ellos: un ruido seguido se oye como un «shhh» en los altavoces pequenos
     cama: (n, vol) => { if (camas[n]) camas[n].vol = vol; else camas[n] = { vol, en: 0.4 }; },
     ambiente: (dt) => Object.entries(camas).forEach(([n, c]) => { c.en -= dt; if (c.en > 0 || c.vol < 0.001) return; c.en = CAMA[n](c.vol); }),
@@ -133,7 +151,7 @@ export function crearMotor({ raiz, url, cajas, frases, voz = async (n) => ({ dat
 
   let muerto = false, cam = [1000, 666, 2000, 1333], mira = [1000, 700, 1], desde = null, temblor = 0, esperas = [], marcas = {}, parts = [], escena = null, vivo = false, pausa = false, ult = 0, habla = null, suave = {}, palabras = [];
   const e = {
-    A: 0, dt: 0, son, cajas, velo: {}, al: {}, mano: null, sigue: null, est: {},
+    A: 0, dt: 0, son, cajas, velo: {}, al: {}, sor: [], mano: null, sigue: null, est: {},
     marca: (n) => { marcas[n] = e.A; }, de: (n) => (n in marcas ? e.A - marcas[n] : -1), k: (n, a, b) => (n in marcas ? su(a, b, e.A - marcas[n]) : 0),
     hasta: (f) => new Promise((ok) => { esperas.push([f, ok]); }),
     espera: (s) => { const f = e.A + s; return e.hasta(() => e.A >= f); },
@@ -203,7 +221,9 @@ export function crearMotor({ raiz, url, cajas, frases, voz = async (n) => ({ dat
     palabras = ps.map((p, k) => { const s = document.createElement('span'); s.textContent = p; if (leer) s.onclick = () => { s.classList.add('ya'); setTimeout(() => s.classList.remove('ya'), 900); alPalabra(p); }; texto.append(s, k < ps.length - 1 ? ' ' : ''); const a = n; n += p.length + 1 + (/[.,?!]$/.test(p) ? 4 : 0); return [s, a]; }); palabras.forEach((p) => { p[1] /= n; }); texto.classList.remove('no');
   }
   let dedo = null;
-  lamina.addEventListener('pointerdown', (ev) => { if (dedo !== null) return; dedo = ev.pointerId; lamina.setPointerCapture?.(dedo); e.al.baja?.(...e.mundo(ev)); });
+  lamina.addEventListener('pointerdown', (ev) => { if (dedo !== null) return; dedo = ev.pointerId; lamina.setPointerCapture?.(dedo); const p = e.mundo(ev); if (e.al.baja?.(...p) !== true) sorpresa(...p); });
+  /** Lo que hace gracia al tocarlo sin cambiar el cuento: `e.sor` = [[x, y, radio, hacer]…]. */
+  function sorpresa(x, y) { if (pausa || !vivo) return; const s = e.sor.filter(([a, b, r]) => Math.hypot(a - x, b - y) < r).sort((p, q) => p[2] - q[2])[0]; if (s && !(e.A - s.ult < 0.9)) { s.ult = e.A; s[3](); } }
   lamina.addEventListener('pointermove', (ev) => { if (ev.pointerId === dedo) { e.dedo = ev; e.al.mueve?.(...e.mundo(ev)); } });
   const suelta = (ev) => { if (ev.pointerId !== dedo) return; dedo = null; e.dedo = null; e.al.sube?.(...e.mundo(ev)); }; lamina.addEventListener('pointerup', suelta); lamina.addEventListener('pointercancel', suelta);
   return {
@@ -211,7 +231,7 @@ export function crearMotor({ raiz, url, cajas, frases, voz = async (n) => ({ dat
     prepara: (es, ns) => Promise.all([...es.imgs.map(cargaImagen), ...(leer ? [] : ns.map(cargaVoz))]),
     /** Cuenta una escena entera; se cumple cuando acaba. */
     async cuenta(es, ns) {
-      await ac.resume(); await this.prepara(es, ns); if (muerto) return new Promise(() => {}); escena = es; e.arriba(false); e.A = 0; marcas = {}; esperas = []; parts = []; e.est = {}; e.al = {}; e.mano = null; e.sigue = null; e.velo = {}; desde = null; temblor = 0; es.prepara?.(e); ult = performance.now();
+      await ac.resume(); await this.prepara(es, ns); if (muerto) return new Promise(() => {}); escena = es; e.arriba(false); e.A = 0; marcas = {}; esperas = []; parts = []; e.est = {}; e.al = {}; e.sor = []; e.mano = null; e.sigue = null; e.velo = {}; desde = null; temblor = 0; es.prepara?.(e); ult = performance.now();
       if (!vivo) { vivo = true; requestAnimationFrame(cuadro); }
       await es.guion(e); e.al = {}; e.mano = null; e.marca('fin'); son.callan(); await e.espera(1);
     },

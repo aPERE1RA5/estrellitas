@@ -11,7 +11,7 @@ Pedido por la familia: cuentos famosos para escuchar o leer, con imágenes que s
   Las hojas siguientes deben adjuntar también la escena A: en ella Caperucita lleva enagua granate, que no está en la hoja de personajes.
 - **Prueba antes de pedir todo**: hoja de personajes y la escena 3. Las láminas de internet que mandó la familia son solo de ejemplo: tienen autor, no se copian ni se suben.
 - **Sitio (decidido por la familia el 23 dic.)**: dentro de «Jugamos en familia», pestaña Aventuras (`AVENTURAS_MESA` en `ui/mesa/index.js`), no en el mapa. La isla `P-2` es el dibujo de su botón. **Escuchar** (las palabras se iluminan) o **Leer** (sin voz; tocar una palabra la dice). Pausa, repetir página, seguir otro día.
-- **Cada escena tiene algo que tocar** que hace avanzar la historia; si no lo toca, brilla y se la ayuda. No se puede fallar. Más sorpresas escondidas.
+- **Cada escena tiene algo que tocar** que hace avanzar la historia; si no lo toca, brilla y se la ayuda. No se puede fallar. Más sorpresas escondidas (24 dic., en todas las escenas de los tres cuentos: animales que saltan y suenan, luces, hojas, agua; `e.sor`): no cambian el cuento ni hacen falta para seguir.
 - **Miedo**: la familia acepta imágenes impactantes. Tensión de verdad, sin sangre ni heridas y con final feliz.
 - **Voz (elegida por la familia el 23 dic.)**: la de siempre (`es_ES-sharvard-medium`, hablante 1), con ajustes de fábrica. La narradora no se cambia; los personajes, solo el tono en semitonos:
   Caperucita +1,5; mamá +0,5; abuela −1; cazador −1,8; lobo −2,5. La entonación sale del ritmo, las pausas y el volumen. **No usar la voz de hombre ni otras voces**: la familia las descartó.

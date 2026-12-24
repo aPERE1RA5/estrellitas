@@ -790,6 +790,11 @@ Se puede **escuchar** 👂 o **leer** 📖 (▶ pasa la frase; cada palabra se t
 La primera vez necesita internet (7 MB); después funciona sin conexión. En Familia → Sonido y voz se pueden subir **vuestras grabaciones**, una por frase y con su número en el nombre del archivo: se quedan en la tablet.
 El segundo, **Los tres cerditos**: otras 10 escenas (dar las bolsas, poner la paja, clavar la madera, contar 8 ladrillos, inflar al lobo, cerrar las ventanas, huir por el camino, echar la sopa y encender los farolillos), con el mismo lobo, los mismos juegos del final y sus propias grabaciones de la familia.
 
+El tercero, **El gato con botas**: 10 escenas (partir el pan por la mitad, vestir al gato por orden, atraer a los conejos con zanahorias, contarlos hasta seis, sacar a Juan del río, vestirlo, llevar la carroza, llamar al castillo, las transformaciones del ogro y repartir el pan en la fiesta). Habla de compartir, decir la verdad y perdonar.
+
+Los tres tienen **sorpresas**: animales, flores y objetos que hacen una gracia al tocarlos y no cambian el cuento.
+
+En cada escena hay además **sorpresas**: animales, luces, hojas o agua que hacen una gracia al tocarlas, sin cambiar el cuento.
 Desde la portada se puede **ir a cualquier página** (🖼️), escuchando o leyendo; el cuento cuenta como acabado cuando se han visto todas. Cada cuento regala hasta **tres pegatinas** (al acabarlo una, dos y tres veces), en la página «Mis cuentos» del álbum.
 
 Archivos: `core/cuentos.js`, `ui/cuentos/`, `styles/cuentos.css`, `cuentos/<id>/` y, para prepararlos, `tools/cuentos/`.
@@ -804,6 +809,8 @@ Diseño en `docs/disenos/reino-estrellas-perdidas.md`; código en `core/reino.js
 
 ## Pendiente
 
+- [x] Cuentos: librería por páginas de 6, borrar los cuentos descargados (Familia → Copias), paseo en carroza más corto y pegatina de la abuelita limpia.
+- [ ] Reino en profundidad (camino hacia delante): hay una prueba suelta en `tools/reino/`; falta que la familia la pruebe y decida.
 - [x] **El Reino más exigente y largo** (pedido tras probarlo): 4 pruebas por parada, 12 maneras de jugar, se guarda en cada prueba.
 - [ ] **El Reino**: que la familia diga si la dificultad nueva es la justa (se elige en Familia → Ajustes: suave, normal o difícil; `dificultadReino`, `core/reino.js`).
 - [x] **Pegatinas de aventura**: página «Mis aventuras» del álbum, 12, una por aventura terminada (`PAGINA_AVENTURAS`, `core/coleccion.js`; imágenes `peg-aventura-1…12`).
@@ -850,7 +857,7 @@ Diseño en `docs/disenos/reino-estrellas-perdidas.md`; código en `core/reino.js
 - [x] Minilecciones de **formas y colores** y de **lógica** (series y «¿cuál sobra?»).
 - [ ] Minilecciones de **nociones espaciales**, **cuerpo y emociones** y el resto de letras (las letras, en el orden de su clase).
 - [x] Contraste: sobre los colores claros de asignatura (amarillo, naranja, azul claro…) el texto de las baldosas es oscuro (`esClaro` en `ui/dom.js`).
-- [x] **Voz natural en español con Piper**: las 2856 frases en español están grabadas (`audio/`, voz `es_ES-sharvard-medium`, hablante 1 = mujer,
+- [x] **Voz natural en español con Piper**: las 3507 frases en español están grabadas (`audio/`, voz `es_ES-sharvard-medium`, hablante 1 = mujer,
       CC BY 3.0 con crédito en `LICENCIAS.md`). La app las usa sola (si falta una, voz del navegador). **Tras cada cambio de contenido o de frases hay que
       generar las nuevas**: `node tools/generar-voces.mjs --voz es_ES-sharvard-medium --hablante 1 --piper "py -3.12 -m piper"` (solo crea las que faltan;
       `--seco` dice cuántas son). Pasos en `docs/VOCES-PIPER.md`. Las frases en inglés siguen con la voz del navegador.
@@ -921,7 +928,7 @@ selector de voz y aviso de copia de seguridad.
   (en CI se instalan solos; en local: `npm i --prefix <carpeta> csso terser` y `MODULOS_TOOLS=<carpeta>/node_modules`). El repositorio sigue con código legible.
 - **Primera carga rápida**: el service worker guarda al instalar solo lo imprescindible; las 288 ilustraciones (3 MB) se guardan en segundo plano
   cuando la app está en reposo (mensaje `precalentar`, `DIFERIDOS` en `sw.js`) y, mientras, se guardan al usarse.
-- **Voz sin frenar la instalación**: las 2856 grabaciones (25 MB) no se bajan al instalar (la app queda instalada con 2 MB): se guardan
+- **Voz sin frenar la instalación**: las 3507 grabaciones (33 MB) no se bajan al instalar (la app queda instalada con 2 MB): se guardan
   después, de 6 en 6, en su propia caché `estrellitas-voz-1`, que **no se borra al publicar otra versión** (antes la tablet volvía a bajar los
   25 MB con cada PR). Las que se usan antes se guardan al pedirlas. Si se regeneran todas con otra voz, sube `VOZ` en `sw.js`.
 - **Contenido en una sola descarga**: al publicar, los JSON se guardan sin espacios (118 KB → 67 KB) y todo el contenido va junto en

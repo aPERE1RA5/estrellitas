@@ -1,8 +1,7 @@
 // Escenas de Los tres cerditos. Las posiciones son las de la lámina (2000 x 1333). Un doblez es [x, y, radio, giro, ejeX, ejeY, dx, dy, escala].
 import { su, mez, lim } from './motor.js';
+import { TODO, n, crearFig, sombra, cosa, reparte, enSuelo, vuelan, sueltos, hojas, polvo, pisa, crearCamino, gracia, salto, estiron, conPajaros, petalos, hojarasca, humo, luciernagas, tilin, fogata, seta, buho } from './figuras.js';
 const S = Math.sin;
-const TODO = [0, 0, 2000, 1333];
-const n = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
 // Cada recorte: p = pies, c = cabeza [x, y, radio, ejeX, ejeY], b = boca, t = pecho, m = lo que se mueve [x, y, radio, ejeX, ejeY, cuánto, velocidad]
 const F = {
@@ -48,50 +47,17 @@ const F = {
   'F-tresC': { p: [820, 1085], c: [930, 760, 90, 930, 840], b: [915, 815, 10], t: [820, 920, 150], m: [[700, 850, 70, 710, 930, 0.03, 1.4]] },
   'F-mamaC': { p: [1130, 1070], c: [1120, 720, 90, 1125, 785], b: [1110, 768, 14], t: [1120, 850, 80], m: [] },
 };
-/** Un personaje vivo: respira, mueve la cabeza y las manos, y abre la boca si habla `quien`. `o` es lo de siempre de `pinta`, más dobleces en `j`. */
-function fig(e, id, quien, o = {}) {
-  const { A } = e, d = F[id], f = d.p[0] * 0.01, h = quien ? e.boca(quien) : 0, ha = quien && e.habla(quien) ? 1 : 0, [cx, cy, cr, ex, ey] = d.c, ai = o.aire || 0;
-  const j = [[cx, cy, cr, 0.02 * S(A * 0.9 + f) + 0.03 * ha * S(A * 4) + (o.cabeza || 0), ex, ey], [d.b[0], d.b[1], d.b[2], 0, 0, 0, 0, d.b[2] * 0.26 * h], [...d.t, 0, 0, 0, 0, -3 * S(A * 1.7 + f)], ...(d.v ? [[...d.v, 0, d.v[0] + 30, d.v[1] + 10, 0, 0, 1 + 0.36 * ai + 0.012 * S(A * 2.4)]] : []), ...d.m.map(([x, y, r, a, b, k, v], i) => [x, y, r, k * S(A * v + f + i * 1.7) * (1 + ha * 0.5), a, b]), ...(o.j || [])].slice(0, 8);
-  let caja = e.cajas[id], jj = j; const X = d.p[0];
-  if (o.espejo) { caja = [2 * X - caja[0], caja[1], 2 * X - caja[2], caja[3]]; jj = j.map(([x, y, r, g = 0, a = x, b = y, dx = 0, ...z]) => [2 * X - x, y, r, -g, a ? 2 * X - a : 0, b, -dx, ...z]); }
-  e.pinta(id, { px: d.p[0], py: d.p[1], alto: 1 + 0.004 * S(A * 1.7 + f), ...o, caja, j: jj });
-}
-const sombra = (e, x, y, w, al = 0.7) => e.pinta('sombra', { caja: [x - w, y - w * 0.16, x + w, y + w * 0.16], al });
-/** Un objeto suelto de ancho `w`, centrado en su sitio. */
-const cosa = (e, id, x, y, w, o = {}) => { const [, , a, b] = medida(e, id), h = w * b / a; e.pinta(id, { caja: [x - w / 2, y - h / 2, x + w / 2, y + h / 2], px: x, py: y, ...o }); return h; };
-const medida = (e, id) => { const c = e.cajas[id]; return [0, 0, c[2] - c[0], c[3] - c[1]]; };
-/** Los objetos que se cogen: con un toque van solos a su sitio, o se llevan con el dedo. Si no los toca, el cuento la ayuda. */
-async function reparte(e, cosas, { a, cerca = 230, radio = 115, ayuda = 13 }) {
-  let cogida = null, t = e.A; const quedan = () => cosas.filter((c) => c.en === 'suelo'), mete = (c) => { c.en = 'vuela'; c.t = e.A; c.ini = [c.px, c.py]; c.n = cosas.filter((q) => q.n !== undefined).length; c.a = a(c); };
-  e.al = {
-    baja: (x, y) => { t = e.A; cogida = quedan().map((c) => [Math.hypot(c.px - x, c.py - y), c]).filter(([d]) => d < radio).sort((p, q) => p[0] - q[0])[0]?.[1] || null; if (cogida) { cogida.d = [cogida.px - x, cogida.py - y]; cogida.en = 'mano'; e.son.coge(); } },
-    mueve: (x, y) => { if (cogida) { t = e.A; cogida.px = x + cogida.d[0]; cogida.py = y + cogida.d[1]; } },
-    sube: () => { const c = cogida; cogida = null; if (!c) return; const [x, y] = a(c); if (Math.hypot(c.px - c.x, c.py - c.y) < 16 || Math.hypot(c.px - x, c.py - y) < cerca) mete(c); else { c.en = 'vuelve'; c.t = e.A; c.ini = [c.px, c.py]; } },
-  };
-  await e.hasta(() => { const c = quedan()[0]; e.mano = c && !cogida && e.A - t > 3 && !e.habla('Narradora') ? [c.px, c.py, ...a(c)] : null; if (c && !cogida && e.A - t > ayuda) { t = e.A; mete(c); } return cosas.every((q) => q.en === 'dentro'); });
-  e.al = {}; e.mano = null;
-}
-const enSuelo = (l) => l.map((c) => ({ ...c, px: c.x, py: c.y, en: 'suelo' }));
-/** Mueve los que vuelan; `llega(c)` cuando uno entra en su sitio. */
-function vuelan(e, cosas, llega, alto = 170) {
-  for (const c of cosas) {
-    if (c.en === 'vuela') { const k = lim((e.A - c.t) / 0.6), q = su(0, 1, k); c.k = k; c.px = mez(c.ini[0], c.a[0], q); c.py = mez(c.ini[1], c.a[1], q) - alto * S(k * Math.PI); if (k >= 1) { c.en = 'dentro'; c.t = e.A; llega(c); } }
-    if (c.en === 'vuelve') { const k = su(0, 0.45, e.A - c.t); c.px = mez(c.ini[0], c.x, k); c.py = mez(c.ini[1], c.y, k); if (k >= 1) c.en = 'suelo'; }
-  }
-}
-/** Dibuja los que aún no están en su sitio: con su sombra y un brillo que dice «tócame». */
-function sueltos(e, cosas, desde, fin = () => 1) {
-  cosas.forEach((c, i) => {
-    const q = su(0, 0.35, e.de(desde) - i * 0.12); if (q <= 0 || c.en === 'dentro') return; const [, , a, b] = medida(e, c.id), h = c.w * b / a;
-    if (c.en === 'suelo') sombra(e, c.px, c.py + h * 0.42, c.w * 0.56, 0.75 * q);
-    cosa(e, c.id, c.px, c.py, c.w, { esc: (q + 0.25 * S(q * Math.PI)) * (c.en === 'mano' ? 1.15 : 1) * (c.en === 'vuela' ? mez(1, fin(c), c.k || 0) : 1), rot: (c.rot || 0) + (c.en === 'suelo' ? 0.03 * S(e.A * 2.4 + i) : 0), bri: 0.05 + 0.06 * S(e.A * 4 + i) });
-  });
-}
+const dibujaFig = crearFig(F);
+/** Los personajes brincan si los tocan; en la primera escena, con los pies pintados en el fondo, se estiran sin levantarlos. */
+const fig = (e, id, quien, o = {}) => dibujaFig(e, id, quien, !quien ? o : id.startsWith('1-') ? { ...o, alto: 1 + estiron(e, quien) } : { ...o, y: (o.y || 0) + salto(e, quien) });
+const TONO_CERDITO = { Pequeño: 1.45, Mediano: 1.2, Mayor: 1, Mamá: 0.85 }, ROJO = [0.9, 0.25, 0.15], PAJA = [0.92, 0.74, 0.28], BLANCO = [1, 0.98, 0.9], NARANJA = [1, 0.55, 0.15];
+const cerdito = (e, quien, x, y, r) => gracia(e, x, y, r, quien, () => e.son.oink(TONO_CERDITO[quien]));
+const lobo = (e, x, y, r) => gracia(e, x, y, r, 'Lobo', () => { e.son.grunye(0.35); e.tiembla(0.2); });
 /** Tocar la barriga del lobo: con cada toque coge más aire. */
 async function infla(e, veces, [x, y], alInflar = () => {}) {
   const s = e.est; let t = e.A - 1; s.aire = 0;
   const mas = () => { if (e.A - s.ta < 0.4 || s.aire >= veces) return; s.aire++; s.ta = t = e.A; e.son.soplo(420 + 160 * s.aire, 1.1, 0.6, 0.4); e.son.tono(130 + 40 * s.aire, 190 + 70 * s.aire, 0.4, 0.16); alInflar(s.aire); };
-  s.ta = -9; e.al = { baja: (a, b) => { if (Math.hypot(a - x, b - y) < 270) mas(); } };
+  s.ta = -9; e.al = { baja: (a, b) => { if (Math.hypot(a - x, b - y) < 270) { mas(); return true; } } };
   await e.hasta(() => { e.mano = s.aire < veces && e.A - t > 2 ? [x, y] : null; if (e.A - t > 8) mas(); return s.aire >= veces && e.A - s.ta > 0.8; }); e.al = {}; e.mano = null;
 }
 /** El aire del soplido, de derecha a izquierda, con lo que se lleve por delante. */
@@ -100,9 +66,6 @@ function rafaga(e, x, y, { fuerza = 1, lleva = null } = {}) {
   if (lleva && Math.random() < e.dt * 42 * fuerza) e.nace({ x: x - 60 - Math.random() * 700, y: y - 200 + Math.random() * 560, vx: -600 - Math.random() * 800, vy: -160 - Math.random() * 300, g: 260, vida: 1.7, tam: 24 + Math.random() * 26, tipo: 2, suma: 0, color: lleva });
 }
 const soplido = (e, dur = 2.2) => { for (let i = 0; i < 5; i++) e.son.soplo(300 + i * 160, 0.8, dur, 0.34, i * 0.06); };
-const hojas = (e, vel = 1.2) => { if (Math.random() < e.dt * vel) e.nace({ x: Math.random() * 2000, y: -20, vx: -14, vy: 46, vida: 14, tam: 24, tipo: 2, suma: 0, color: [0.45, 0.6, 0.18], onda: 1 + Math.random() * 6 }); };
-const polvo = (e, color = [0.8, 0.75, 0.35], vel = 2.4) => { if (Math.random() < e.dt * vel) e.nace({ x: 200 + Math.random() * 1600, y: 200 + Math.random() * 800, vx: 6, vy: 9, vida: 5, tam: 11, tipo: 0, color, fuerza: 0.6, onda: 1 + Math.random() * 6 }); };
-const pisa = (e, k, g) => { const q = Math.floor(g / Math.PI); if (e.est[k] !== q) { e.est[k] = q; if (e.A > 0.4) e.son.paso(); } };
 const VIENTO_ARBOLES = (A, k = 1) => [[150, 130, 170, 0.018 * S(A) * k, 180, 300], [480, 90, 150, 0.018 * S(A * 1.1 + 1) * k, 420, 260], [1850, 130, 170, 0.018 * S(A * 1.05 + 2) * k, 1850, 320]];
 
 // ---------------------------------------------------------------- 1. Adiós, mamá
@@ -110,7 +73,9 @@ const BOLSAS = [{ id: 'o-bolsa3', de: 2, x: 670, y: 1190, w: 330 }, { id: 'o-bol
 export const adios = {
   imgs: ['1-fondo', '1-peqA', '1-medA', '1-mayA', '1-mamaA', '1-peqC', '1-medC', '1-mayC', '1-mamaC', 'o-bolsa1', 'o-bolsa2', 'o-bolsa3'],
   camara: [1000, 666, 1],
-  prepara(e) { e.est = { bo: enSuelo(BOLSAS), pio: 1 }; e.son.cama('viento', 0.03); },
+  prepara(e) { e.est = { bo: enSuelo(BOLSAS), pio: 1 }; e.son.cama('viento', 0.03);
+    e.sor = [cerdito(e, 'Pequeño', 300, 930, 170), cerdito(e, 'Mediano', 600, 870, 170), cerdito(e, 'Mayor', 910, 780, 180), cerdito(e, 'Mamá', 1330, 700, 230), conPajaros(e, 160, 260, 260), humo(e, 1880, 110, 150), petalos(e, 1860, 690, 120), petalos(e, 1810, 1130, 170, BLANCO)];
+  },
   async guion(e) {
     const s = e.est; e.camara(740, 790, 1.35, 7); await e.di(1); e.camara(1000, 740, 1.15, 3); await e.di(2); e.camara(1240, 680, 1.4, 1.6); await e.di(3);
     e.arriba(true); e.marca('bolsas'); e.camara(860, 800, 1.2, 1.5); const f = e.di(4); await reparte(e, s.bo, { a: (c) => MANOS[c.de], cerca: 170 }); await f; e.arriba(false); e.son.brillo();
@@ -134,7 +99,9 @@ const aTrozos = (e, l, k, fondo) => { const todo = k.every((q) => q >= 1); k.for
 export const paja = {
   imgs: ['P-media-fondo', 'P-fondo', 'P-t1', 'P-t2', 'P-t3', 'P-t4', 'P-t5', 'P-peqA', 'P-peqC', 'o-paja'],
   camara: [900, 720, 1.1],
-  prepara(e) { e.est = { pa: enSuelo(PACAS), pio: 1.4 }; e.son.cama('viento', 0.03); },
+  prepara(e) { e.est = { pa: enSuelo(PACAS), pio: 1.4 }; e.son.cama('viento', 0.03);
+    e.sor = [cerdito(e, 'Pequeño', 520, 860, 180), hojarasca(e, 270, 650, 200, PAJA), petalos(e, 260, 1090, 150, ROJO), petalos(e, 1740, 1130, 150, ROJO), conPajaros(e, 1870, 380, 230)];
+  },
   async guion(e) {
     const s = e.est; e.camara(760, 780, 1.45, 6); await e.di(6); e.arriba(true); e.marca('pacas'); e.camara(1000, 760, 1.06, 1.6); const f = e.di(7);
     await reparte(e, s.pa, { a: (c) => SITIO_PAJA[c.n ?? s.pa.filter((q) => q.n !== undefined).length] || SITIO_PAJA[4], cerca: 420 }); await f; e.arriba(false); await e.espera(0.4);
@@ -155,12 +122,14 @@ const CLAVOS = [[870, 700], [1240, 700], [1560, 690], [860, 470], [1300, 430]];
 export const madera = {
   imgs: ['M-media-fondo', 'M-fondo', 'M-t1', 'M-t2', 'M-t3', 'M-t4', 'M-t5', 'M-medA', 'M-medC', 'o-martillo', 'o-clavo'],
   camara: [900, 720, 1.1],
-  prepara(e) { e.est = { i: -1, cl: CLAVOS.map(() => ({ g: 0, t: -9, en: -9 })), pio: 1 }; e.son.cama('viento', 0.03); },
+  prepara(e) { e.est = { i: -1, cl: CLAVOS.map(() => ({ g: 0, t: -9, en: -9 })), pio: 1 }; e.son.cama('viento', 0.03);
+    e.sor = [cerdito(e, 'Mediano', 540, 830, 190), conPajaros(e, 210, 260, 260), seta(e, 1680, 900, 100), seta(e, 1580, 1170, 140), seta(e, 290, 1200, 130), humo(e, 984, 240, 120)];
+  },
   async guion(e) {
     const s = e.est; e.camara(780, 800, 1.4, 6); await e.di(9); e.arriba(true); e.camara(1080, 640, 1.22, 1.6); const f = e.di(10); let t = e.A;
     s.i = 0; s.cl[0].en = e.A;
     const da = () => { const c = s.cl[s.i]; if (!c || c.g >= 3 || e.A - c.t < 0.32 || e.A - c.en < 0.35) return; c.g++; c.t = t = e.A; e.son.toc(); e.chispas(...CLAVOS[s.i], 7, { v: 220, tam: 24 }); e.tiembla(0.18); };
-    e.al = { baja: (x, y) => { const c = CLAVOS[s.i]; if (c && Math.hypot(x - c[0], y - c[1]) < 210) da(); } };
+    e.al = { baja: (x, y) => { const c = CLAVOS[s.i]; if (c && Math.hypot(x - c[0], y - c[1]) < 210) { da(); return true; } } };
     await e.hasta(() => { const q = s.cl[s.i]; if (q?.g >= 3 && e.A - q.t > 0.42) { s.i++; if (s.cl[s.i]) s.cl[s.i].en = e.A; } const c = CLAVOS[s.i]; e.mano = c && e.A - t > 2.4 && !e.habla('Narradora') ? c : null; if (c && e.A - t > 8) da(); return s.i >= CLAVOS.length; }); e.al = {}; e.mano = null; await f; e.arriba(false);
     e.marca('listo'); e.son.brillo(); e.chispas(1200, 520, 34, { v: 560 }); e.camara(700, 830, 1.5, 1.4); await e.di(11); e.camara(1000, 700, 1.05, 2); await e.espera(1.2);
   },
@@ -184,13 +153,15 @@ const LADRILLOS = n(0, 7).map((i) => ({ id: 'o-ladrillo', x: 590 + (i % 4) * 158
 export const ladrillos = {
   imgs: ['L-media-fondo', 'L-fondo', 'L-mayA', 'L-mayC', 'L-peqA', 'L-medA', 'L-pelota', 'o-ladrillo', 'o-tocho'],
   camara: [900, 720, 1.05],
-  prepara(e) { e.est = { la: enSuelo(LADRILLOS), pio: 1 }; e.son.cama('viento', 0.03); },
+  prepara(e) { e.est = { la: enSuelo(LADRILLOS), pio: 1 }; e.son.cama('viento', 0.03);
+    e.sor = [cerdito(e, 'Mayor', 470, 860, 190), cerdito(e, 'Pequeño', 1730, 830, 78), cerdito(e, 'Mediano', 1870, 830, 78), conPajaros(e, 180, 240, 250), petalos(e, 130, 1050, 140, BLANCO), petalos(e, 1450, 1180, 170, NARANJA)];
+  },
   async guion(e) {
     const s = e.est; e.camara(620, 850, 1.45, 7); await e.di(12); e.camara(1640, 800, 1.9, 1.6); await e.di(13); e.camara(560, 860, 1.7, 1.6); await e.di(14);
     e.arriba(true); e.marca('coge'); e.camara(1000, 800, 1.14, 1.6); let cuenta = e.di(15), van = 0; s.uno = () => { const q = 51 + van++; cuenta = cuenta.then(() => e.di(q)); };
     await reparte(e, s.la, { a: (c) => muro(c.n ?? s.la.filter((q) => q.n !== undefined).length), cerca: 420, radio: 95 }); await cuenta; await cuenta; e.arriba(false);
-    e.marca('listo'); e.son.brillo(); e.chispas(1120, 520, 40, { v: 620 }); e.camara(1000, 666, 1, 1.6); await e.espera(2.4);
-    e.marca('ojos'); e.son.callan(); e.son.cama('viento', 0.1); setTimeout(() => e.son.golpe(), 400); e.camara(420, 620, 1.7, 5); await e.di(16); await e.espera(0.4);
+    e.marca('listo'); e.son.brillo(); e.chispas(1120, 520, 40, { v: 620 }); e.sor.push(humo(e, 850, 170, 140)); e.camara(1000, 666, 1, 1.6); await e.espera(2.4);
+    e.marca('ojos'); e.sor = [cerdito(e, 'Mayor', 470, 860, 190)]; e.son.callan(); e.son.cama('viento', 0.1); setTimeout(() => e.son.golpe(), 400); e.camara(420, 620, 1.7, 5); await e.di(16); await e.espera(0.4);
   },
   dibuja(e) {
     const { A } = e, s = e.est, li = e.k('listo', 0, 0.6), o = e.k('ojos', 0, 2.2), hay = s.la.filter((c) => c.en === 'dentro');
@@ -213,12 +184,14 @@ const llega = (e, id, vel, { x = 0, y = 0, al = 1 } = {}) => { const s = e.est; 
 export const soplo = {
   imgs: ['P-fondo', 'P-prado-fondo', 'P-t1', 'P-t2', 'P-t3', 'P-t4', 'P-t5', 'P-ventana', 'P-loboA', 'P-loboC', 'P-loboD', 'P-peqD'],
   camara: [1000, 666, 1],
-  prepara(e) { e.est = { lx: 760, px: 480, ai: 0, aire: 0 }; e.son.cama('viento', 0.1); },
+  prepara(e) { e.est = { lx: 760, px: 480, ai: 0, aire: 0 }; e.son.cama('viento', 0.1);
+    e.sor = [hojarasca(e, 270, 650, 200, PAJA), petalos(e, 260, 1090, 150, ROJO), petalos(e, 1740, 1190, 110, ROJO), buho(e, 1880, 330, 200)];
+  },
   async guion(e) {
-    const s = e.est; e.son.golpe(); e.camara(1480, 720, 1.45, 3.4); await e.di(17); await e.hasta(() => s.lx <= 0); for (let i = 0; i < 3; i++) { s.toc = e.A; e.son.toc(); await e.espera(0.32); } await e.di(18);
-    e.marca('asoma'); e.son.coge(); e.camara(960, 760, 2, 1.2); await e.di(19); e.camara(1440, 640, 1.7, 1.2); await e.di(20);
+    const s = e.est; e.son.golpe(); e.camara(1480, 720, 1.45, 3.4); await e.di(17); await e.hasta(() => s.lx <= 0); e.sor.push(lobo(e, 1540, 700, 230)); for (let i = 0; i < 3; i++) { s.toc = e.A; e.son.toc(); await e.espera(0.32); } await e.di(18);
+    e.marca('asoma'); e.sor.push(cerdito(e, 'Pequeño', 915, 750, 120)); e.son.coge(); e.camara(960, 760, 2, 1.2); await e.di(19); e.camara(1440, 640, 1.7, 1.2); await e.di(20);
     e.marca('coge'); e.camara(1520, 740, 1.5, 1.2); const f = e.di(21); await infla(e, 4, [1540, 750]); await f;
-    e.marca('sopla'); s.aire = 0; soplido(e, 3); e.tiembla(0.7); e.camara(1050, 640, 1.02, 0.8); setTimeout(() => { e.tiembla(1); e.son.hojas(); }, 900); await e.di(22);
+    e.marca('sopla'); e.sor.length = 4; s.aire = 0; soplido(e, 3); e.tiembla(0.7); e.camara(1050, 640, 1.02, 0.8); setTimeout(() => { e.tiembla(1); e.son.hojas(); }, 900); await e.di(22);
     e.marca('huye'); e.son.golpe(); e.camara(560, 800, 1.35, 1.2); await e.di(23); await e.hasta(() => s.px < -760);
   },
   dibuja(e) {
@@ -243,14 +216,16 @@ const VENTANAS = [[862, 742], [1255, 748]], CAE = [[-60, 210, -0.5], [20, 230, 0
 export const cataplum = {
   imgs: ['M-fondo', 'M-bosque-fondo', 'M-t1', 'M-t2', 'M-t3', 'M-t4', 'M-t5', 'M-cierraIzq', 'M-cierraDer', 'M-ventIzq', 'M-ventDer', 'M-tronco', 'P-loboA', 'M-loboC', 'M-loboD', 'M-peqD', 'M-medD'],
   camara: [1060, 720, 1.5],
-  prepara(e) { e.est = { ve: [0, 0], lx: 700, px: 560, ai: 0, aire: 0 }; e.son.cama('viento', 0.08); },
+  prepara(e) { e.est = { ve: [0, 0], lx: 700, px: 560, ai: 0, aire: 0 }; e.son.cama('viento', 0.08);
+    e.sor = [buho(e, 210, 280, 230), seta(e, 1580, 1170, 140), seta(e, 290, 1200, 130), petalos(e, 1310, 960, 90, BLANCO, 9)];
+  },
   async guion(e) {
     const s = e.est; e.camara(1060, 740, 1.75, 2); const f = e.di(24); let t = e.A; const cierra = (i) => { if (s.ve[i]) return; s.ve[i] = t = e.A; e.son.chirria(); setTimeout(() => { e.son.toc(); e.tiembla(0.2); }, 260); };
     e.al = { baja: (x, y) => VENTANAS.forEach(([a, b], i) => { if (Math.hypot(a - x, b - y) < 165) cierra(i); }) };
     await e.hasta(() => { const i = s.ve.findIndex((q) => !q); e.mano = i >= 0 && e.A - t > 2.2 ? VENTANAS[i] : null; if (i >= 0 && e.A - t > 8) cierra(i); return i < 0 && e.A - Math.max(...s.ve) > 0.7; }); e.al = {}; e.mano = null; await f;
-    e.marca('viene'); e.son.golpe(); e.camara(1440, 720, 1.4, 1.6); await e.hasta(() => s.lx <= 0); for (let i = 0; i < 3; i++) { s.toc = e.A; e.son.toc(); await e.espera(0.32); } await e.di(25);
+    e.marca('viene'); e.son.golpe(); e.camara(1440, 720, 1.4, 1.6); await e.hasta(() => s.lx <= 0); e.sor.push(lobo(e, 1640, 700, 230)); for (let i = 0; i < 3; i++) { s.toc = e.A; e.son.toc(); await e.espera(0.32); } await e.di(25);
     e.camara(1080, 740, 1.9, 1); await e.di(26); e.camara(1500, 640, 1.6, 1.1); await e.di(27); e.marca('coge'); e.camara(1560, 720, 1.45, 1); await infla(e, 4, [1570, 730]);
-    e.marca('sopla'); s.aire = 0; soplido(e, 1.8); e.tiembla(0.6); e.camara(1150, 660, 1.05, 0.8); const g = e.di(28); await e.espera(2.3); s.otra = e.A; soplido(e, 2.6); e.tiembla(0.9); await g;
+    e.marca('sopla'); e.sor.length = 4; s.aire = 0; soplido(e, 1.8); e.tiembla(0.6); e.camara(1150, 660, 1.05, 0.8); const g = e.di(28); await e.espera(2.3); s.otra = e.A; soplido(e, 2.6); e.tiembla(0.9); await g;
     e.marca('cae'); e.son.golpe(); e.son.bocado(); for (let i = 0; i < 7; i++) setTimeout(() => e.son.clonc(), 120 + i * 130); e.tiembla(1.3); await e.di(29); e.marca('huyen'); e.camara(620, 800, 1.3, 1.2); await e.hasta(() => s.px < -820);
   },
   dibuja(e) {
@@ -275,17 +250,16 @@ export const cataplum = {
 
 // ---------------------------------------------------------------- 7. ¡Corred, cerditos!
 const CAMINO = [[-260, 1262, 1.05], [440, 1215, 1], [860, 1150, 0.84], [1180, 1055, 0.68], [1380, 970, 0.57], [1405, 895, 0.48], [1260, 832, 0.41], [1062, 790, 0.35], [1080, 748, 0.3], [1210, 706, 0.26], [1400, 660, 0.22], [1580, 626, 0.19], [1678, 610, 0.17]];
-const PASOS = [0]; for (let i = 1; i < CAMINO.length; i++) PASOS.push(PASOS[i - 1] + Math.hypot(CAMINO[i][0] - CAMINO[i - 1][0], CAMINO[i][1] - CAMINO[i - 1][1]) / ((CAMINO[i][2] + CAMINO[i - 1][2]) / 2));
-const TOTAL = PASOS.at(-1), donde = (u) => { let i = 0; while (i < PASOS.length - 2 && u > PASOS[i + 1]) i++; const k = lim((u - PASOS[i]) / (PASOS[i + 1] - PASOS[i])); return CAMINO[i].map((v, j) => mez(v, CAMINO[i + 1][j], k)); };
-/** Hasta dónde del camino apunta el dedo: el sitio más cercano, sin volver atrás. */
-const apunta = (x, y, u) => { let mejor = u, d = 1e9; for (let q = u; q <= Math.min(TOTAL, u + 1300); q += 12) { const [a, b] = donde(q), z = Math.hypot(a - x, (b - y) * 0.8); if (z < d) { d = z; mejor = q; } } return mejor; };
+const { pasos: PASOS, total: TOTAL, donde, apunta } = crearCamino(CAMINO);
 export const huida = {
   imgs: ['H-fondo', 'H-peq', 'H-med', 'H-lobo', 'H-may', 'H-puerta'],
   camara: [560, 860, 1.4],
-  prepara(e) { e.est = { u: 60, meta: 0, vel: 0, paso: 0, lu: -900 }; e.son.cama('viento', 0.08); },
+  prepara(e) { e.est = { u: 60, meta: 0, vel: 0, paso: 0, lu: -900 }; e.son.cama('viento', 0.08);
+    e.sor = [luciernagas(e, 260, 880, 170), luciernagas(e, 620, 880, 150), luciernagas(e, 1120, 890, 130), luciernagas(e, 1560, 1080, 180), luciernagas(e, 1500, 770, 110), buho(e, 230, 300, 260), buho(e, 1880, 480, 170), tilin(e, 1275, 215, 130)];
+  },
   async guion(e) {
     const s = e.est; s.meta = PASOS[1]; const f = e.di(30); e.sigue = () => { const [x, y, k] = donde(s.u - 60), z = Math.min(3.4, 1.35 * k ** -0.52); return [x + 60 * k, y - 250 * k, z]; };
-    let quieta = e.A, dentro = false; const lleva = (x, y) => { quieta = e.A; const [a, b, k] = donde(s.u); s.meta = Math.max(s.meta, Math.abs(x - a) < 210 * k && Math.abs(y - b + 200 * k) < 260 * k ? Math.min(TOTAL, s.u + 110) : apunta(x, y, s.u)); };
+    let quieta = e.A, dentro = false; const lleva = (x, y) => { const [a, b, k] = donde(s.u), antes = s.meta; s.meta = Math.max(s.meta, Math.abs(x - a) < 210 * k && Math.abs(y - b + 200 * k) < 260 * k ? Math.min(TOTAL, s.u + 110) : apunta(x, y, s.u)); if (s.meta > antes) quieta = e.A; }; // señalar a otro sitio no retrasa la ayuda
     e.al = { baja: (x, y) => { dentro = true; lleva(x, y); }, mueve: (x, y) => { if (dentro) lleva(x, y); }, sube: () => { dentro = false; s.meta = Math.min(s.meta, s.u + 260); } };
     const frases = (async () => { await f; await e.hasta(() => s.u > PASOS[4]); s.asusta = e.A; await e.di(31); })();
     await e.hasta(() => { if (e.dedo && dentro) lleva(...e.mundo(e.dedo)); const solo = e.A - quieta, [x, y, k] = donde(s.u), [x2, y2] = donde(Math.min(TOTAL, s.u + 420)); e.mano = solo > 2 && s.vel < 30 && !e.habla('Narradora') ? [x, y - 60 * k, x2, y2 - 30 * k] : null; if (solo > 11) { s.meta = Math.min(TOTAL, s.u + 420); quieta = e.A - 5; } return s.u >= TOTAL - 4; });
@@ -312,11 +286,13 @@ export const huida = {
 export const fuerte = {
   imgs: ['L-fondo', 'L-loboA', 'P-loboD', 'L-loboB', 'L-loboC', 'L-ventA', 'L-ventB'],
   camara: [1300, 700, 1.25],
-  prepara(e) { e.est = { ai: 0, aire: 0, rojo: 0 }; e.son.cama('viento', 0.09); },
+  prepara(e) { e.est = { ai: 0, aire: 0, rojo: 0 }; e.son.cama('viento', 0.09);
+    e.sor = [e.est.lo = lobo(e, 1650, 560, 200), petalos(e, 1440, 1170, 190, NARANJA), petalos(e, 130, 1050, 150, BLANCO), buho(e, 180, 240, 250), humo(e, 850, 170, 110), [1163, 750, 100, () => { e.son.oink(1.4); e.son.oink(1.1); }]];
+  },
   async guion(e) {
     const s = e.est; e.son.golpe(); e.camara(1500, 640, 1.55, 3); await e.di(34); e.camara(1500, 700, 1.4, 1.2); const f = e.di(35); await infla(e, 5, [1580, 730], (k) => { s.rojo = k / 5; }); await f;
     e.marca('sopla'); s.aire = 0; e.camara(1250, 660, 1.15, 0.9); s.gol = [e.A, e.A + 1.9, e.A + 3.8]; s.gol.forEach((_, i) => setTimeout(() => { if (e.est === s) { soplido(e, 1.5); e.tiembla(0.35); } }, i * 1900)); await e.di(36); await e.hasta(() => e.de('sopla') > 5.6);
-    e.marca('cansado'); e.son.plop(); e.son.brillo(); e.camara(1420, 780, 1.6, 1.2); await e.di(37); e.marca('sube'); for (let i = 0; i < 4; i++) setTimeout(() => e.son.clonc(), i * 170); e.camara(1060, 330, 1.7, 1.6); await e.espera(0.9); await e.di(38); await e.espera(0.3);
+    e.marca('cansado'); s.lo[0] = 1740; s.lo[1] = 800; e.son.plop(); e.son.brillo(); e.camara(1420, 780, 1.6, 1.2); await e.di(37); e.marca('sube'); s.lo[0] = 1080; s.lo[1] = 320; for (let i = 0; i < 4; i++) setTimeout(() => e.son.clonc(), i * 170); e.camara(1060, 330, 1.7, 1.6); await e.espera(0.9); await e.di(38); await e.espera(0.3);
   },
   dibuja(e) {
     const { A, dt } = e, s = e.est, ks = e.k('sopla', 0, 0.2), kc = e.k('cansado', 0, 0.3), ku = e.k('sube', 0, 0.35), r = (s.gol || []).reduce((m, t) => Math.max(m, su(0, 0.25, A - t) * (1 - su(1.2, 1.6, A - t))), 0) * (1 - kc), v = 1.2 + 3 * r;
@@ -336,11 +312,13 @@ const VERDURAS = [{ id: 'o-zanahoria', x: 1180, y: 1165, w: 210 }, { id: 'o-pata
 export const sopa = {
   imgs: ['I-fondo', 'I-peqA', 'I-medA', 'I-mayA', 'I-mesaB', 'I-mesaC', 'I-patas', 'I-loboC', 'I-loboD', 'I-olla', 'o-zanahoria', 'o-patata', 'o-calabaza'],
   camara: [900, 700, 1.15],
-  prepara(e) { e.est = { ve: enSuelo(VERDURAS), rx: 520 }; e.son.cama('fuego', 0.06); },
+  prepara(e) { e.est = { ve: enSuelo(VERDURAS), rx: 520 }; e.son.cama('fuego', 0.06);
+    e.sor = [cerdito(e, 'Pequeño', 360, 930, 150), cerdito(e, 'Mediano', 600, 880, 150), cerdito(e, 'Mayor', 900, 790, 170), fogata(e, 1450, 1070, 130), tilin(e, 200, 400, 200), tilin(e, 230, 700, 110, [523, 440, 659]), tilin(e, 800, 530, 170, [1047, 1319, 1568, 2093]), [1452, 860, 130, () => { for (let i = 0; i < 4; i++) setTimeout(() => e.son.plop(), i * 170); e.chispas(1452, 805, 14, { v: 260, tipo: 0, color: [0.92, 0.7, 0.3], suma: 0, tam: 22, g: 900 }); }]];
+  },
   async guion(e) {
     const s = e.est; for (let i = 0; i < 3; i++) setTimeout(() => e.son.paso(), 300 + i * 260); e.camara(580, 780, 1.6, 2.4); await e.di(39); e.camara(860, 740, 1.55, 1.4); await e.di(40);
     e.arriba(true); e.marca('coge'); e.camara(1330, 860, 1.45, 1.5); const f = e.di(41); await reparte(e, s.ve, { a: () => OLLA, cerca: 260, radio: 130 }); await f; e.arriba(false); e.son.brillo();
-    e.marca('baja'); e.camara(1360, 420, 1.5, 1.8); const g = setInterval(() => { if (e.de('cae') < 0) e.son.chasca(); }, 300); await e.di(42); await e.espera(0.3); clearInterval(g);
+    e.marca('baja'); e.sor.splice(0, 3, cerdito(e, 'Pequeño', 180, 720, 100), cerdito(e, 'Mediano', 350, 710, 100), cerdito(e, 'Mayor', 540, 680, 110)); e.camara(1360, 420, 1.5, 1.8); const g = setInterval(() => { if (e.de('cae') < 0) e.son.chasca(); }, 300); await e.di(42); await e.espera(0.3); clearInterval(g);
     e.marca('cae'); e.camara(1380, 760, 1.5, 0.45); await e.espera(0.3); e.marca('chof'); e.son.plop(); e.son.bocado(); e.tiembla(1); e.chispas(...OLLA, 46, { v: 760, tipo: 0, color: [0.92, 0.7, 0.3], suma: 0, tam: 40, g: 1100 }); await e.di(43); await e.di(44);
     e.marca('sale'); e.son.aleteo(); e.camara(800, 760, 1.12, 1.2); await e.di(45); await e.hasta(() => s.rx < -1500); e.camara(420, 760, 1.6, 1.2); await e.espera(1.6);
   },
@@ -366,13 +344,15 @@ const NOTAS = [523, 587, 659, 784, 1046];
 export const fiesta = {
   imgs: ['F-fondo', 'F-peqA', 'F-medA', 'F-mayA', 'F-mamaA', 'F-tresC', 'F-mamaC', ...FAROLES.map((f) => `F-${f[0]}`)],
   camara: [700, 800, 1.5],
-  prepara(e) { e.est = { fa: FAROLES.map(() => 0), mx: 900 }; e.son.cama('viento', 0.03); },
+  prepara(e) { e.est = { fa: FAROLES.map(() => 0), mx: 900 }; e.son.cama('viento', 0.03);
+    e.sor = [cerdito(e, 'Pequeño', 400, 920, 120), cerdito(e, 'Mediano', 612, 900, 120), cerdito(e, 'Mayor', 865, 850, 140), petalos(e, 130, 1050, 150, BLANCO), petalos(e, 1440, 1180, 180, NARANJA), humo(e, 850, 170, 120), luciernagas(e, 1850, 900, 170), tilin(e, 1200, 160, 180, [1047, 1319, 1568, 2093])];
+  },
   async guion(e) {
     const s = e.est; e.camara(620, 820, 1.75, 2.4); await e.di(46); await e.di(47); e.camara(1030, 540, 1.12, 1.6); const f = e.di(48); let t = e.A;
     const enciende = (i) => { if (s.fa[i]) return; const q = s.fa.filter(Boolean).length; s.fa[i] = t = e.A; e.son.tono(NOTAS[q], NOTAS[q] * 1.003, 0.6, 0.2, { tipo: 'triangle' }); e.son.coge(); e.chispas(FAROLES[i][1], FAROLES[i][2], 18, { v: 340, color: FAROLES[i][3] }); };
-    e.al = { baja: (x, y) => { const c = FAROLES.map(([, a, b], i) => [Math.hypot(a - x, b - y), i]).sort((p, q) => p[0] - q[0])[0]; if (c[0] < 135) enciende(c[1]); } };
+    e.al = { baja: (x, y) => { const c = FAROLES.map(([, a, b], i) => [Math.hypot(a - x, b - y), i]).sort((p, q) => p[0] - q[0])[0]; if (c[0] < 135 && !s.fa[c[1]]) { enciende(c[1]); return true; } } };
     await e.hasta(() => { const i = s.fa.findIndex((q) => !q); e.mano = i >= 0 && e.A - t > 2.6 && !e.habla('Narradora') ? FAROLES[i].slice(1, 3) : null; if (i >= 0 && e.A - t > 9) enciende(i); return i < 0 && e.A - Math.max(...s.fa) > 0.6; }); e.al = {}; e.mano = null; await f;
-    e.son.brillo(); e.marca('baile'); s.son = 0; e.camara(850, 780, 1.35, 2); e.al.baja = (x, y) => { e.chispas(x, y, 12, { v: 300 }); e.son.brillo(); }; await e.di(49); await e.hasta(() => s.mx <= 0); await e.espera(3); e.marca('abrazo'); e.camara(900, 800, 1.7, 2.4); await e.espera(0.6); await e.di(50); e.camara(1000, 666, 1, 4);
+    e.son.brillo(); e.marca('baile'); s.son = 0; e.camara(850, 780, 1.35, 2); e.al.baja = (x, y) => { e.chispas(x, y, 12, { v: 300 }); e.son.brillo(); }; await e.di(49); await e.hasta(() => s.mx <= 0); e.sor.push(cerdito(e, 'Mamá', 1105, 830, 140)); await e.espera(3); e.marca('abrazo'); e.camara(900, 800, 1.7, 2.4); await e.espera(0.6); await e.di(50); e.camara(1000, 666, 1, 4);
     for (let i = 0; i < 6; i++) { const c = FAROLES[i % 5]; e.chispas(250 + 300 * i, 200 + 60 * (i % 2), 22, { v: 520, vida: 1.7, color: c[3] }); e.son.brillo(); await e.espera(0.45); } await e.espera(1);
   },
   dibuja(e) {

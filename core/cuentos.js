@@ -9,7 +9,7 @@ function barajarCon(lista, azar) {
 }
 
 /** Semitonos que se le suben o bajan a la voz de quien graba, según quién habla (la narradora no se toca). */
-export const TONOS = { Narradora: 0, Caperucita: 1.5, Mamá: 0.5, Abuela: -1, Cazador: -1.8, Lobo: -2.5, Pequeño: 3, Mediano: 2, Mayor: 1 };
+export const TONOS = { Narradora: 0, Caperucita: 1.5, Mamá: 0.5, Abuela: -1, Cazador: -1.8, Lobo: -2.5, Pequeño: 3, Mediano: 2, Mayor: 1, Gato: 1, Juan: 2, Princesa: 2.6, Rey: -1.6, Campesina: -0.4, Ogro: -3.4 };
 
 // [quién lo dice, qué dice, segundos de pausa después]
 const CAPERUCITA = [
@@ -136,24 +136,96 @@ const CERDITOS = [
   ['Narradora', '¡Y ocho!', 0.2],
 ];
 
+const GATO = [
+  ['Narradora', 'Había una vez un chico que se llamaba Juan. Era muy pobre, y solo tenía un gato.', 0.7],
+  ['Juan', 'Solo nos queda un pan, gatito. Pero lo vamos a compartir.', 0.7],
+  ['Narradora', 'Parte tú el pan. La mitad para Juan, y la otra mitad para el gato.', 0.7],
+  ['Gato', 'Miau. Tú me has cuidado a mí. ¡Ahora te ayudaré yo!', 0.7],
+  ['Juan', '¡Pero si sabes hablar!', 0.7],
+  ['Gato', 'Solo necesito un saco y unas botas.', 0.7],
+  ['Narradora', 'Viste tú al gato: primero las botas, luego la capa, y después el sombrero.', 0.7],
+  ['Gato', '¡Qué guapo estoy! ¡Miau!', 0.7],
+  ['Narradora', 'Y desde aquel día, todos lo llamaron el gato con botas.', 0.7],
+  ['Narradora', 'El gato quería hacer un regalo a la princesa. Y se fue al bosque.', 0.7],
+  ['Narradora', 'Los conejos tenían un poco de miedo. Ponles zanahorias, muy despacito.', 0.7],
+  ['Narradora', 'Se asomó un conejo. Y otro. Y otro más...', 0.7],
+  ['Gato', 'Tranquilos, amigos. Nadie os hará daño. ¿Queréis vivir en un jardín muy grande?', 0.7],
+  ['Narradora', 'Y los conejos entraron en el saco, tan contentos.', 0.7],
+  ['Gato', 'Majestad, traigo un regalo de mi amo, el marqués de Carabás.', 0.7],
+  ['Narradora', 'Pero eso no era verdad. ¡Su amo era Juan, y no era ningún marqués!', 0.7],
+  ['Narradora', 'Toca el saco, y verás. Vamos a contar hasta seis.', 0.7],
+  ['Princesa', '¡Conejitos! ¡Los cuidaré muy bien! ¡Muchas gracias!', 0.7],
+  ['Rey', 'Dile a tu amo que quiero conocerlo.', 0.7],
+  ['Narradora', 'Otro día, Juan estaba pescando en el río. Se resbaló, y... ¡chof!', 0.7],
+  ['Gato', '¡Socorro! ¡Ayuda! ¡El marqués de Carabás se ha caído al río!', 0.7],
+  ['Princesa', '¡Parad la carroza! ¡Hay que ayudarlo!', 0.7],
+  ['Narradora', 'Tira tú de la cuerda. ¡Un poco más! ¡Todos juntos!', 0.7],
+  ['Juan', '¡Achís! ¡Gracias a todos! Yo solo no podía salir.', 0.7],
+  ['Rey', 'Traed ropa seca para el señor marqués.', 0.7],
+  ['Narradora', 'Vístelo tú: la chaqueta, los zapatos y el sombrero.', 0.7],
+  ['Narradora', 'Juan estaba muy elegante. Pero también estaba muy callado.', 0.7],
+  ['Juan', 'Tengo que decir la verdad. Yo no soy un marqués. Soy Juan, y vivo en un molino.', 0.7],
+  ['Gato', 'La culpa es mía. Me lo inventé yo. Lo siento mucho.', 0.7],
+  ['Princesa', 'Gracias por decir la verdad. ¡A mí me gusta Juan! ¿Vienes a pasear?', 0.7],
+  ['Narradora', 'Lleva la carroza por el camino. ¡Arre, caballitos!', 0.7],
+  ['Narradora', 'Una mujer estaba llorando. Sécale las lágrimas con el pañuelo.', 0.7],
+  ['Princesa', '¿Qué te pasa? Cuéntanoslo.', 0.7],
+  ['Campesina', 'El ogro se lleva todo nuestro trigo. ¡Y no nos deja nada!', 0.7],
+  ['Gato', 'Eso no es justo. ¡Voy a hablar con él!', 0.7],
+  ['Gato', 'Uy, qué puerta tan grande. Tengo un poco de miedo.', 0.7],
+  ['Narradora', 'Pero respiró hondo, muy hondo, y fue valiente. Llama tú con él. Pom, pom, pom.', 0.7],
+  ['Ogro', '¿Quién se atreve a despertarme?', 0.7],
+  ['Gato', 'Buenos días, señor ogro. El trigo es de todos. ¿Lo quieres compartir?', 0.7],
+  ['Ogro', '¡No, no y no! ¡Todo es mío! ¡Soy el más grande, y sé hacer magia!', 0.7],
+  ['Narradora', 'El gato no quería pelear. ¡Tenía una idea! Toca al ogro, y verás.', 0.7],
+  ['Narradora', '¡Se convirtió en un león! El gato dio un salto, pero no se marchó.', 0.7],
+  ['Narradora', 'Tócalo otra vez. ¡Un elefante! ¡Casi no cabe en el salón!', 0.7],
+  ['Gato', 'Muy bien. Pero seguro que no sabes convertirte en algo pequeñito, como un ratón.', 0.7],
+  ['Ogro', '¡Claro que sé! ¡Mira!', 0.7],
+  ['Narradora', 'Y el ogro grandísimo se convirtió en un ratón chiquitín.', 0.7],
+  ['Narradora', 'Quiso volver a ser grande, y no pudo. Así que se escondió en un agujero.', 0.7],
+  ['Princesa', '¡Abrid las puertas! ¡Este castillo es de todos!', 0.7],
+  ['Narradora', 'Con el trigo hicieron pan, y lo compartieron. Pero alguien estaba solo, en un rincón.', 0.7],
+  ['Ogro', 'Perdón. Lo quería todo para mí, y no tenía ningún amigo.', 0.7],
+  ['Narradora', '¿Le damos un poquito de pan? Llévaselo tú.', 0.7],
+  ['Gato', 'Ven con nosotros. ¡Aquí hay sitio para todos!', 0.7],
+  ['Narradora', '¡Y empezó la fiesta! Toca el cielo, y verás.', 0.7],
+  ['Juan', 'Gracias, gatito. ¡Eres el mejor amigo del mundo!', 0.7],
+  ['Gato', 'Todo empezó con medio pan. ¿Te acuerdas?', 0.7],
+  ['Narradora', 'Y colorín, colorado, este cuento se ha acabado.', 0.7],
+  ['Narradora', '¡Uno!', 0.2],
+  ['Narradora', '¡Dos!', 0.2],
+  ['Narradora', '¡Tres!', 0.2],
+  ['Narradora', '¡Cuatro!', 0.2],
+  ['Narradora', '¡Cinco!', 0.2],
+  ['Narradora', '¡Y seis!', 0.2],
+];
+
 export const CUENTOS = [
   { id: 'caperucita', nombre: 'Caperucita Roja', frases: CAPERUCITA, escenas: 10, minis: 8, modulo: () => import('../ui/cuentos/caperucita.js'),
     solas: [55, 56, 57, 58, 59, 60], // las que siguen solas aunque lea ella: se dicen mientras juega (contar las piedras)
     iconos: ['mini-1', 'mini-6', 'mini-8', 'cara-lobo', 'cara-abuela', 'cara-caperucita'], // los de los dos juegos del final
     caras: { Caperucita: 'caperucita', Mamá: 'mama', Abuela: 'abuela', Lobo: 'lobo', Cazador: 'cazador' },
-    pegatinas: ['Caperucita Roja', 'Caperucita y la abuelita', 'el cazador valiente'] },
+    pegatinas: ['Caperucita Roja', 'Caperucita y la abuelita', 'el cazador valiente'], dibujosPeg: ['peg-1', 'peg-2b', 'peg-3'] },
   { id: 'cerditos', nombre: 'Los tres cerditos', frases: CERDITOS, escenas: 10, minis: 8, modulo: () => import('../ui/cuentos/cerditos.js'),
     solas: [51, 52, 53, 54, 55, 56, 57, 58], // contar los ladrillos
     iconos: ['mini-1', 'mini-4', 'mini-8', 'cara-lobo', 'cara-pequeno', 'cara-mayor'],
     caras: { Pequeño: 'pequeno', Mediano: 'mediano', Mayor: 'mayor', Mamá: 'mama', Lobo: 'lobo' },
     pegatinas: ['el cerdito pequeño', 'el cerdito mediano', 'el cerdito mayor'] },
+  { id: 'gato', nombre: 'El gato con botas', frases: GATO, escenas: 10, minis: 8, modulo: () => import('../ui/cuentos/gato.js'),
+    solas: [57, 58, 59, 60, 61, 62], // contar los conejos
+    iconos: ['mini-1', 'mini-3', 'mini-8', 'cara-ogro', 'cara-gato', 'cara-juan'],
+    caras: { Gato: 'gato', Juan: 'juan', Princesa: 'princesa', Campesina: 'campesina', Ogro: 'ogro' },
+    pegatinas: ['el gato con botas', 'Juan y la princesa', 'el ratoncito'] },
 ];
+/** Archivo de la pegatina `i` (desde 0). Si se corrige una ya publicada, cambia de nombre: la vieja sigue guardada en la tablet. */
+export const archivoPeg = (cuento, i) => cuento.dibujosPeg?.[i] ?? `peg-${i + 1}`;
 /**
  * Pegatinas de los cuentos: la primera, al contarlo entero; la segunda y la tercera, al contarlo otra vez. Son sus propios personajes (cuentos/<id>/peg-<n>.webp, tools/cuentos/pegatinas.py). No se
  * guardan aparte: salen de las veces que lo ha acabado (`estado/cuentos`), así que cuentan también las de antes. No cambies su orden.
  */
 export const PAGINA_CUENTOS = { id: 'cuentos', icono: '📚', titulo: 'Mis cuentos',
-  pegatinas: CUENTOS.flatMap((c) => c.pegatinas.map((nombre, i) => ({ id: `cuento-${c.id}-${i + 1}`, emoji: '📖', nombre, pagina: 'cuentos', imagen: `cuentos/${c.id}/peg-${i + 1}.webp` }))) };
+  pegatinas: CUENTOS.flatMap((c) => c.pegatinas.map((nombre, i) => ({ id: `cuento-${c.id}-${i + 1}`, emoji: '📖', nombre, pagina: 'cuentos', imagen: `cuentos/${c.id}/${archivoPeg(c, i)}.webp` }))) };
 /** La que se gana al acabar el cuento por vez número `veces` (null si ya las tiene todas). */
 export const pegatinaDeCuento = (cuento, veces) => (veces >= 1 && PAGINA_CUENTOS.pegatinas.find((x) => x.id === `cuento-${cuento.id}-${veces}`)) || null;
 export const pegatinasDeCuentos = async () => (await Promise.all(CUENTOS.map(async (c) => { const { veces } = await leerCuento(c); return c.pegatinas.map((_, i) => pegatinaDeCuento(c, i + 1)).slice(0, veces); }))).flat();
@@ -229,6 +301,26 @@ export function retoQuien(cuento, cuantas, azar = Math.random) {
     }
   }
   return preguntas;
+}
+
+// --- Lo descargado: láminas y voz de la app (caché `CUENTOS` de sw.js). Se puede borrar para liberar sitio; al abrir el cuento se vuelve a descargar.
+const CACHE_CUENTOS = /^estrellitas-cuentos-\d+$/;
+const delCuento = (cuento, url) => { const m = new URL(url).pathname.match(/\/cuentos\/([^/]+)\/(.+)$/); return m?.[1] === cuento.id && !/^(tapa|peg-)/.test(m[2]); }; // la portada y las pegatinas se quedan: pesan poco y se ven fuera del cuento
+const cachesCuentos = async () => (globalThis.caches ? Promise.all((await caches.keys()).filter((n) => CACHE_CUENTOS.test(n)).map((n) => caches.open(n))) : []);
+/** Bytes que ocupa cada cuento descargado: [{ cuento, bytes }], solo los que ocupan algo. */
+export async function cuentosDescargados() {
+  const cs = await cachesCuentos(), pesos = new Map();
+  for (const c of cs) for (const r of await c.keys()) {
+    const cuento = CUENTOS.find((x) => delCuento(x, r.url));
+    if (!cuento) continue;
+    const res = await c.match(r), bytes = Number(res?.headers.get('content-length')) || (await res?.blob())?.size || 0;
+    pesos.set(cuento, (pesos.get(cuento) || 0) + bytes);
+  }
+  return CUENTOS.filter((c) => pesos.has(c)).map((cuento) => ({ cuento, bytes: pesos.get(cuento) }));
+}
+/** Borra lo descargado de un cuento. No toca por dónde iba, sus pegatinas ni la voz de la familia. */
+export async function borrarDescarga(cuento) {
+  for (const c of await cachesCuentos()) await Promise.all((await c.keys()).filter((r) => delCuento(cuento, r.url)).map((r) => c.delete(r)));
 }
 
 // --- La voz de la familia (se queda en la tablet, como las fotos)

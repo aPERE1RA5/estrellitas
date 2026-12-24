@@ -1,6 +1,6 @@
 # El Reino de las Estrellas Perdidas: el viaje completo (aprobado por la familia el 24 dic. 2026)
 
-Sustituye, zona a zona, a las paradas de `reino-estrellas-perdidas.md`. Mientras una zona nueva no esté lista, se juega la de siempre.
+Sustituye a las paradas de `reino-estrellas-perdidas.md` cuando estén todas las zonas. Hasta entonces se juega el Reino de siempre.
 
 **Historia.** La bruja **Penumbra** ha robado las cinco joyas que daban luz al Reino y todo se queda a oscuras. Sale en cada zona con su cuervo **Tizón**, se ríe y pone una trampa.
 Al final se descubre que las robó porque **le da miedo la oscuridad** (pistas desde el principio: siempre lleva una lamparita encendida en el cinturón).
@@ -26,7 +26,7 @@ Al final se descubre que las robó porque **le da miedo la oscuridad** (pistas d
 - **Se sigue aprendiendo**: 4 pruebas de pensar por zona, explicación al segundo fallo, nunca contra reloj. La prisa, solo en las persecuciones.
 - **Siempre**: un túnel o paso cubierto; algo que pasa muy cerca de la cámara; sorpresas escondidas; un amigo secreto; un momento para dos; el suelo se ve siempre.
 - **Dibujos**: lo inventado va en la app; la princesa (es ella), solo en la tablet. Una orden de Gemini por zona (AB = palacio).
-- **Orden de trabajo**, zona a zona: guion → orden de Gemini → prueba suelta en la tablet → a la app.
+- **Orden de trabajo**, zona a zona: guion → orden de Gemini → prueba suelta en la tablet. **A la app, todas juntas al final** (decidido por la familia); las pruebas sueltas de las zonas acabadas se guardan y se pueden retocar.
 
 ## Las pruebas salen de lo que ya sabe hacer (pedido por la familia el 24 dic. 2026)
 Cada prueba es un juego didáctico que ella **ya ha hecho en la app**, contado con lo que pasa en esa zona. La dificultad la lleva el Reino, como ahora. Donde esta tabla y la del viaje no coincidan, manda esta.

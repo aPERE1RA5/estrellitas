@@ -256,7 +256,7 @@ function avanza(dt) {
   // hasta dónde puede ir a los lados: en un cruce, por la rama que ha elegido
   if (s.fase === 'paseo') { const b = s.rama * B(s.z), a = dentro() ? 0.8 : mez(1.65, 1.1, B(s.z) / ANCHO); s.meta = lim(s.quiso + (s.rama && abs(s.quiso - b) > 2.2 ? b - s.quiso : 0), b - a, b + a); if (s.rama && s.z > CRUCES[s.cual] + 24) { s.rama = 0; s.quiso = s.x; } } else s.quiso = s.meta;
   const ladoA = s.x - s.rama * B(s.z) > 0.3 ? -1 : s.x - s.rama * B(s.z) < -0.3 ? 1 : s.ladoA || 1; s.ladoA = ladoA; if (s.amigo > 0) s.ax += (s.x + ladoA * 0.95 - s.ax) * (1 - exp(-dt * 3));
-  for (const m of s.mac) for (const f of m.flores) f.x += (f.va - f.x) * (1 - exp(-dt * 5)); for (const e of s.esconde) e.p += (e.sube - e.p) * (1 - exp(-dt * 6));
+  for (const m of s.mac) for (const f of m.flores) f.x += (f.va - f.x) * (1 - exp(-dt * 3)); for (const e of s.esconde) e.p += (e.sube - e.p) * (1 - exp(-dt * 6));
   if (dentro()) { if (random() < dt * 9) parte({ tex: 'punto', x: (random() - 0.5) * 3, y: 3.6, z: s.z + random() * 6 - 1, vx: (random() - 0.5) * 0.5, vy: -0.7, vida: 3, tam: 0.1, c: [1, 0.68, 0.8] }); } // pétalos del túnel
   let pista = false;
   for (const o of s.cosas) {
@@ -290,8 +290,8 @@ async function pruebaFlores(v, n, largos, cambian) {
   for (const largo of largos) {
     let i = 0, ult = 0, otra = true, seguidos = 0; const mel = s.melodia; s.largo = largo;
     const canta = async () => {
-      s.fase = 'escucha'; await espera(0.4); for (const q of mel.slice(0, largo)) { if (!sigue(v)) return; luce(q, 6); await espera(0.74); }
-      if (cambian) { if (!dicho) { dicho = true; await di('cambian'); } const veces = largo > 4 ? 2 : 1; for (let k = 0; k < veces; k++) { const [a, b] = baraja(F); [a.va, b.va] = [b.va, a.va]; a.cambia = b.cambia = s.A; son.brinco(); await espera(0.95); if (!sigue(v)) return; } }
+      s.fase = 'escucha'; await espera(0.4); for (const q of mel.slice(0, largo)) { if (!sigue(v)) return; luce(q, 6); await espera(cambian ? 0.95 : 0.74); }
+      if (cambian && !seguidos) { if (!dicho) { dicho = true; await di('cambian'); if (!sigue(v)) return; } const [a, b] = baraja(F); [a.va, b.va] = [b.va, a.va]; a.cambia = b.cambia = s.A; son.brinco(); await espera(1.4); if (!sigue(v)) return; } // tras un fallo ya no se mueven
       s.fase = 'canta'; ult = s.A; i = 0; s.van = 0;
     };
     s.tocaFlor = (q) => { ult = s.A; F.forEach((f) => { f.pista = false; }); if (q === mel[i]) { luce(q, 9); i++; s.van = i; if (i < largo && seguidos >= 2) F[mel[i]].pista = true; } else { F[q].no = s.A; son.no(); fallos++; seguidos++; s.susto = s.A; otra = true; s.fase = 'escucha'; } };
@@ -339,7 +339,7 @@ async function empieza(como, desde = 0) {
     async () => { await llega(FLORES[0] - 1.5, v); if (sigue(v)) await pruebaFlores(v, 0, [3, 4], false); },
     async () => { for (let i = 0; i < 3 && sigue(v); i++) { await llega(CRUCES[i] + 2.5, v); if (sigue(v)) await pruebaCruce(v, i); } },
     async () => { await llega(ESCONDITE - 4.4, v); if (sigue(v)) await pruebaEscondite(v); },
-    async () => { await llega(FLORES[1] - 1.5, v); if (sigue(v)) await pruebaFlores(v, 1, [4, 5], true); },
+    async () => { await llega(FLORES[1] - 1.5, v); if (sigue(v)) await pruebaFlores(v, 1, [3, 4], true); },
   ];
   for (const f of pasos.slice(desde)) { if (!sigue(v)) return; await f(); }
   if (!sigue(v)) return; await llega(JOYA_Z - 1.7, v); if (!sigue(v)) return;

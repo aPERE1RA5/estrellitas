@@ -55,6 +55,16 @@ let blanco = null; function soplo(f, q, dur, vol, en = 0) { if (!ac) return; if 
 const altavoz = new Audio(); let hablando = null;
 const di = (n) => new Promise((ok) => { hablando?.(); altavoz.src = DATOS.voz[n]; const fin = () => { clearTimeout(tope); if (hablando === fin) hablando = null; ok(); }; hablando = fin; altavoz.onended = altavoz.onerror = fin; const tope = setTimeout(fin, 14000 / PRISA); if (PRISA > 1) { fin(); return; } altavoz.play().catch(fin); });
 
+// --- La misión: las cinco joyas (las que ya tiene, encendidas) y qué toca ahora. Al tocarlas se repite en voz; si se queda parada, se repite sola
+const COLORES = ['#ff8fbe', '#8fd0ff', '#8ff0a4', '#ffd45e', '#c79bff'];
+let mision = null, quieta = 0, repes = 0, tengo = 0;
+const manda = (n) => { mision = n; quieta = repes = 0; return di(n); };
+const joyasQue = (n) => { tengo = n; $('que').innerHTML = COLORES.map((c, i) => `<svg viewBox="0 0 40 34"><path d="M8 2H32L39 12L20 33L1 12Z" fill="${i < n ? c : '#ffffff40'}" stroke="${i < n ? '#5a3b66' : '#ffffffb0'}" stroke-width="2.5" stroke-linejoin="round"/>${i < n ? '<path d="M1 12H39M8 2L14 12L20 33L26 12L32 2" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.6"/>' : ''}</svg>`).join('') + '<svg viewBox="0 0 40 34" class="voz"><path d="M4 12H11L20 4V30L11 22H4Z" fill="#fff"/><path d="M26 11Q30 17 26 23M31 7Q38 17 31 27" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>'; };
+$('mandos').insertAdjacentHTML('afterbegin', '<button id="que" aria-label="¿Qué hay que hacer?"></button>'); joyasQue(0);
+document.head.insertAdjacentHTML('beforeend', '<style>#que{position:fixed;left:16px;top:12px;height:68px;padding:0 14px;border:3px solid #ffffffb0;border-radius:34px;background:#3b2d5ecc;display:flex;align-items:center;gap:5px;touch-action:none}#que svg{width:24px}#que .voz{width:34px;margin-left:5px}#que:active{scale:.94}@media (max-width:760px){#que{padding:0 9px;gap:2px}#que svg{width:19px}#que .voz{width:28px}}</style>');
+$('que').addEventListener('click', () => { if (mision && !hablando && s.fase !== 'escucha') di(mision); quieta = 0; });
+const recuerda = (dt, parada) => { quieta = parada && !hablando ? quieta + dt : 0; if (mision && quieta > (repes ? 30 : 12)) { quieta = 0; repes++; di(mision); } };
+
 // --- La princesa (la dibuja `pinta`, que cada zona hace a su manera; `s` es el estado de la zona)
 const M = 1.45 / 270; // metros por unidad del dibujo de la princesa
 // La princesa de la familia, si vienen sus piezas (tools/reino/princesa.py): medidas en la lámina; pies en y = 1275, centro en x = 1432.

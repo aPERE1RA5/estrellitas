@@ -9,18 +9,20 @@ float s=sin(cam.w),c=cos(cam.w);float z=v.z*c-v.y*s;return vec4(v.x*vis.x,(v.y*c
 const NIEBLA = 'vec3(.915,.93,.835)';
 const SUELO = prog(`precision highp float;attribute vec2 q;varying vec2 uv;varying float d,lx,b;${CURVA}void main(){d=q.y;lx=q.x;b=B(cam.z+q.y);vec3 p=vec3(q.x,0.,cam.z+q.y);uv=vec2(p.x/12.+.5,-p.z/12.);gl_Position=mira(p,vec2(0.));}`,
   `precision highp float;varying vec2 uv;varying float d,lx,b;uniform sampler2D t;vec3 pisa(float x){float a=abs(x);vec2 w=vec2(x/12.+.5,uv.y);if(a>5.)w.x=.02+.14*abs(fract(a/7.)*2.-1.);return mix(texture2D(t,w).rgb,mix(vec3(.87,.79,.63),vec3(.60,.72,.36),smoothstep(2.1,2.7,a)),smoothstep(12.,34.,d)*.85);}
-void main(){vec3 c=b<.01?pisa(lx):mix(pisa(lx+b),pisa(lx-b),smoothstep(-.45,.45,lx));c*=.93+.07*smoothstep(3.,16.,d);gl_FragColor=vec4(mix(c,vec3(.80,.86,.66),smoothstep(22.,92.,d)*.72),1.);}`);
+void main(){vec3 c=mix(pisa(lx+b),pisa(lx-b),smoothstep(-.45,.45,lx));c*=.93+.07*smoothstep(3.,16.,d);gl_FragColor=vec4(mix(c,vec3(.80,.86,.66),smoothstep(22.,92.,d)*.72),1.);}`);
 const DIBUJO = prog(`precision highp float;attribute vec2 q;varying vec2 uv;uniform vec3 pos;uniform vec4 dim;uniform vec4 giro;uniform float plano;${CURVA}
 void main(){uv=vec2(giro.w<0.?1.-q.x:q.x,1.-q.y);vec2 o=(q-dim.zw)*dim.xy;float s=sin(giro.x),c=cos(giro.x);o=vec2(o.x*c-o.y*s,o.x*s+o.y*c)+giro.yz;gl_Position=plano>.5?mira(pos+vec3(o.x,.02,o.y),vec2(0.)):mira(pos,o);}`,
 `precision highp float;varying vec2 uv;uniform sampler2D t;uniform vec4 tin;uniform vec2 luz;uniform float onda;void main(){vec4 c=texture2D(t,vec2(uv.x+onda*uv.y*uv.y,uv.y));c.rgb*=tin.rgb*(1.+luz.x);c.rgb=mix(c.rgb,${NIEBLA}*c.a,luz.y);gl_FragColor=c*tin.a;}`);
 const PLANO = prog('precision highp float;attribute vec2 q;varying vec2 uv;uniform vec4 r;uniform vec4 z;void main(){uv=vec2(mix(z.x,z.z,q.x),mix(z.w,z.y,q.y));gl_Position=vec4(mix(r.x,r.z,q.x),mix(r.y,r.w,q.y),0.,1.);}',
-  'precision highp float;varying vec2 uv;uniform sampler2D t;uniform float al;void main(){gl_FragColor=texture2D(t,uv)*al;}');
-const XS = [-42, -24, -12, -6, 0, 6, 12, 24, 42], DS = Array.from({ length: 49 }, (_, i) => -1.5 + 98 * (i / 48) ** 1.8), tri = [];
+  'precision highp float;varying vec2 uv;uniform sampler2D t;uniform float al;uniform vec3 tin;void main(){vec4 c=texture2D(t,uv);gl_FragColor=vec4(c.rgb*tin,c.a)*al;}');
+const XS = [-150, -42, -24, -12, -6, 0, 6, 12, 24, 42, 150], DS = Array.from({ length: 49 }, (_, i) => -1.5 + 98 * (i / 48) ** 1.8), tri = [];
 for (let i = DS.length - 2; i >= 0; i--) for (let j = 0; j < XS.length - 1; j++) { const [a, b, c, d] = [XS[j], XS[j + 1], DS[i], DS[i + 1]]; tri.push(a, c, b, c, a, d, b, c, b, d, a, d); }
 const MALLA = buf(tri);
 
+PIEZAS.liso = [4, 4, '<rect width="4" height="4" fill="#fff"/>'];
+const QUIETO = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const NOTAS = [523, 659, 784, 1047, 880];
-const son = { paso: () => soplo(420 + random() * 160, 1.2, 0.07, 0.1), salta: () => tono(320, 760, 0.22, 0.1), cae: () => soplo(260, 0.9, 0.12, 0.2), estrella: (n) => { tono(880 * 2 ** ((n % 5) / 12 * 2), 1320 * 2 ** ((n % 5) / 12 * 2), 0.16, 0.09, 'triangle'); }, nota: (i) => { tono(NOTAS[i], NOTAS[i] * 1.002, 0.6, 0.2, 'triangle'); tono(NOTAS[i] * 2, NOTAS[i] * 2, 0.3, 0.05); }, no: () => tono(300, 220, 0.25, 0.09), chof: () => { soplo(700, 0.7, 0.35, 0.4); tono(500, 140, 0.2, 0.12); }, tropiezo: () => { [420, 340, 270].forEach((f, i) => tono(f, f * 0.8, 0.12, 0.1, 'triangle', i * 0.09)); }, brillo: () => [1047, 1319, 1568, 2093].forEach((f, i) => tono(f, f, 0.4, 0.07, 'triangle', i * 0.07)), fanfarria: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tono(f, f, i === 5 ? 0.9 : 0.24, 0.14, 'triangle', i * 0.15)), mordisco: () => { soplo(1800, 1, 0.08, 0.3); soplo(1500, 1, 0.08, 0.25, 0.13); }, brinco: () => { tono(500, 900, 0.12, 0.08); tono(600, 1000, 0.12, 0.08, 'sine', 0.15); } };
+const son = { craa: () => [0, 0.36].forEach((en) => { tono(640, 390, 0.26, 0.05, 'sawtooth', en); tono(655, 370, 0.26, 0.04, 'square', en); soplo(1500, 2, 0.24, 0.22, en); }), aletea: () => { for (let i = 0; i < 5; i++) soplo(420, 0.8, 0.1, 0.2, i * 0.17); }, trueno: () => { soplo(95, 0.5, 2.2, 1.1, 0.1); soplo(60, 0.6, 2.8, 1.1, 0.4); tono(60, 30, 1.6, 0.25, 'sine', 0.1); }, apaga: (i) => { soplo(1100, 0.8, 0.18, 0.13); tono(1047 - i * 110, 420 - i * 40, 0.4, 0.09, 'triangle'); }, paso: () => soplo(420 + random() * 160, 1.2, 0.07, 0.1), salta: () => tono(320, 760, 0.22, 0.1), cae: () => soplo(260, 0.9, 0.12, 0.2), estrella: (n) => { tono(880 * 2 ** ((n % 5) / 12 * 2), 1320 * 2 ** ((n % 5) / 12 * 2), 0.16, 0.09, 'triangle'); }, nota: (i) => { tono(NOTAS[i], NOTAS[i] * 1.002, 0.6, 0.2, 'triangle'); tono(NOTAS[i] * 2, NOTAS[i] * 2, 0.3, 0.05); }, no: () => tono(300, 220, 0.25, 0.09), chof: () => { soplo(700, 0.7, 0.35, 0.4); tono(500, 140, 0.2, 0.12); }, tropiezo: () => { [420, 340, 270].forEach((f, i) => tono(f, f * 0.8, 0.12, 0.1, 'triangle', i * 0.09)); }, brillo: () => [1047, 1319, 1568, 2093].forEach((f, i) => tono(f, f, 0.4, 0.07, 'triangle', i * 0.07)), fanfarria: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tono(f, f, i === 5 ? 0.9 : 0.24, 0.14, 'triangle', i * 0.15)), mordisco: () => { soplo(1800, 1, 0.08, 0.3); soplo(1500, 1, 0.08, 0.25, 0.13); }, brinco: () => { tono(500, 900, 0.12, 0.08); tono(600, 1000, 0.12, 0.08, 'sine', 0.15); } };
 
 // --- El mundo
 const FLORES = [86, 336], ESCONDITE = 272, JOYA_Z = 358, PUERTA_Z = 392, FIN = 393, TUNEL = [100, 114], DESDE = [0, 117, 250, 314]; // el tunel de flores: arcos seguidos
@@ -77,11 +79,12 @@ const nuevo = () => ({
     ...CHARCOS.map(([z, x]) => ({ t: 'charco', x, z })),
     ...[[21, 2.75, 'ardilla'], [43, -2.8, 'erizo'], [92, 2.8, 'rana'], [131, -2.8, 'ardilla'], [231, 2.8, 'erizo'], [248, -2.8, 'rana'], [300, 2.8, 'ardilla'], [329, 2.8, 'erizo'], [369, -2.8, 'rana']].map(([z, x, id]) => ({ t: 'bicho', id, x, z, toca: -9 })),
     ...[[60, -2.9], [225, -2.9], [290, 2.9]].map(([z, x]) => ({ t: 'topo', x, z, sale: -9, toca: -9, veces: 0 })),
+    { t: 'tizon', x: 4.22, y: 1.86, z: 227.9, toca: -9, huye: -9 },
     ...[[37, -3.1], [126, 3.1], [238, -3.1], [310, -3.1]].map(([z, x]) => ({ t: 'secreto', x, z })),
     ...[[14, -2.4], [36, 2.2], [52, 2.4], [78, -2.3], [118, 2.4], [152, -5.8], [180, 5.8], [210, -5.8], [236, 2.4], [262, 2.3], [285, -2.4], [314, 2.4], [348, -2.4], [368, 2.3], [380, -2.4]].map(([z, x], i) => ({ t: 'mariposa', id: i % 2 ? 'mariposa2' : 'mariposa', x, z, f: i * 2, toca: -9 })),
   ],
   mac: [macizo(FLORES[0], ['f0', 'f1', 'f2', 'f4'], 1.25), macizo(FLORES[1], ['f0', 'f1', 'f2', 'f3', 'f4'], 1.1)], cartel: [], pop: null,
-  esconde: SITIOS.map(([x, id, h]) => ({ x, id, h, quien: null, p: 0, sube: 0, toca: -9, fuera: 0 })), libre: -9, amigo: -9, ax: 0, puerta: -9, cogida: false, joya: { t: -9 }, parts: [], fase: 'inicio', cam: { x: 0, y: 2.55, d: 5.3, p: 0.17 },
+  esconde: SITIOS.map(([x, id, h]) => ({ x, id, h, quien: null, p: 0, sube: 0, toca: -9, fuera: 0 })), libre: -9, amigo: -9, ax: 0, puerta: -9, cogida: false, joya: { t: -9 }, cine: null, tw: [], cerca: 0, alto: 1, osc: 0, sombrota: 0, joyas: 0, roba: {}, asoma: 0, pose: 'pen-susto', cruza: -9, asustados: -9, aguarda: null, parts: [], fase: 'inicio', cam: { x: 0, y: 2.55, d: 5.3, p: 0.17 },
 });
 let s = nuevo();
 
@@ -109,6 +112,12 @@ const PINTA = {
     if (s.fase === 'paseo') tocables.push([o.x, 0.4, o.z, 0.65, () => { if (s.A - o.toca < 0.8) return; o.toca = s.A; son.brinco(); if (!o.veces++) { chispas(o.x, 0.8, o.z, 20); suma(3); son.brillo(); if (!s.topo) { s.topo = 1; di('topo'); } } }]); },
   // el conejito secreto: asoma por encima de una mata; si lo toca, se va con ella
   secreto: (o) => { if (s.amigo > 0 && s.amigoDe !== o) { pinta('hortensias', o.x, -0.04, o.z, 1.2); return; } if (!(s.amigo > 0)) { const v = 0.5 + 0.5 * sin(s.A * 1.5); pinta('con-asoma', o.x, 0.42 + 0.42 * su(0.2, 0.75, v), o.z, 0.78, { rot: 0.04 * sin(s.A * 5), esp: o.x > 0 ? -1 : 1 }); if (s.fase === 'paseo' && o.z - s.camara.z < 26) tocables.push([o.x, 0.95, o.z, 0.75, () => { s.amigo = s.A; s.amigoDe = o; s.ax = o.x; s.az = o.z; son.fanfarria(); chispas(o.x, 1.1, o.z, 24, { c: [0.55, 0.75, 1] }); suma(5); di('conejito'); }]); } pinta('hortensias', o.x, -0.04, o.z - 0.05, 1.2); },
+  // Tizón, el cuervo de Penumbra: espía desde una farola; si lo toca, se cae del susto y suelta una estrella
+  tizon: (o) => { const { A } = s, t = A - o.toca, h = A - o.huye, ala = floor(A * 6) % 2; if (o.huye > 0 && h > 2.6) return;
+    if (o.huye > 0) { const k = h / 2.6, y0 = o.toca > 0 ? 0.1 : o.y; pinta(ala ? 'tizon-sube' : 'tizon-baja', o.x + (o.toca > 0 ? -0.9 : 0) + k * k * 4, y0 + k * 6, o.z + k * 9, 1.05, { py: 0.5, esp: ala ? 1 : -1, rot: 0.25 }); return; }
+    if (t < 9) { const k = su(0, 0.75, t) ** 1.5, x = o.x - 0.9 * k, y = mez(o.y, 0, k) + (t > 0.75 ? abs(sin((t - 0.75) * 8)) * 0.25 * max(0, 1.6 - t) : 0); sombra(x, o.z, 0.35 * k); pinta(t < 0.75 ? 'tizon-sube' : 'tizon', x, y, o.z, 0.8, { py: t < 0.75 ? 0.5 : 0, rot: t < 0.75 ? -t * 9 : 0.16 * sin(A * 6) }); if (t > 0.9) for (let i = 0; i < 3; i++) pinta('chispa', x - 0.2 + 0.32 * cos(A * 4 + i * 2.1), y + 0.85 + 0.07 * sin(A * 4 + i * 2.1), o.z - 0.05, 0.2, { py: 0.5, tin: [1, 0.85, 0.3] }); return; }
+    const b = (A * 0.45) % 1; pinta('tizon', o.x, o.y + (b < 0.12 ? sin(b / 0.12 * PI) * 0.1 : 0), o.z, 0.8, { rot: 0.07 * sin(A * 1.3) });
+    if (s.fase === 'paseo' && o.z - s.camara.z < 26) tocables.push([o.x, o.y + 0.4, o.z, 0.75, () => { o.toca = A; son.craa(); chispas(o.x, o.y + 0.4, o.z, 14, { c: [0.35, 0.3, 0.5] }); parte({ tex: 'estrella', x: o.x - 0.3, y: o.y, z: o.z - 0.1, vx: -0.6, vy: 2.4, g: 5, vida: 1.3, tam: 0.6, c: [1, 1, 1], rot: 0 }); setTimeout(() => { if (s.cosas.includes(o)) { suma(3); son.brillo(); } }, 700 / PRISA); di('tizon'); }]); },
   mariposa: (o) => { const t = s.A - o.toca, x = o.x + 0.35 * sin(s.A * 0.9 + o.f), y = 1.5 + 0.25 * sin(s.A * 1.7 + o.f) + (t < 1.4 ? sin(t / 1.4 * PI) * 0.8 : 0); pinta(o.id, x, y, o.z, 0.34, { w: 0.42 * (0.35 + 0.65 * abs(sin(s.A * 9 + o.f))), py: 0.5, rot: 0.25 * sin(s.A + o.f) }); tocables.push([x, y, o.z, 0.5, () => { o.toca = s.A; son.brillo(); chispas(x, y, o.z, 12, { c: [0.5, 0.75, 1] }); }]); },
   arco: ({ m }) => pinta('arco', 0, -0.1, m.z + 0.35, 5.5, { w: 5.5, bri: m.abre > 0 && s.A > m.abre ? 0.12 * sin(min(1, s.A - m.abre) * PI) : 0 }),
   macizo: ({ m }) => { const ab = m.abre > 0 ? su(0, 1.1, s.A - m.abre) : 0, activo = m === s.activo; m.flores.forEach((f, i) => {
@@ -120,25 +129,41 @@ const PINTA = {
       const pocos = i === 2, col = pocos ? 3 : Math.ceil(f.que.length / 2); f.que.forEach((id, j) => { const fila = j < col ? 0 : 1, enFila = fila ? f.que.length - col : col, x = (j - fila * col - (enFila - 1) / 2) * (pocos ? 0.6 : 0.5), u = s.pop && s.pop.l === l && s.pop.i === j ? sin(min(1, (s.A - s.pop.t) / 0.7) * PI) : 0; pinta(id, 0, y, z - 0.05, (pocos ? 0.6 : 0.42) * (1 + 0.7 * u), { ox: l * 0.98 + x, oy: (!pocos ? (fila ? -0.25 : 0.21) : 0) + l * x * 0.05, py: 0.5, rot: r, bri: 0.15 * u }); });
       if (s.fase === 'elige' && s.cual === i) tocables.push([l * 1.05, y, z, 1.05, () => s.tocaFlecha?.(l)]); } },
   // el escondite: el animal sube por detrás de su mata y se vuelve a esconder
-  sitio: ({ e, z }) => { const t = s.A - e.toca, r = t < 0.7 ? 0.07 * sin(t * 22) * (1 - t / 0.7) : e.pista ? 0.03 * sin(s.A * 9) : 0, aparta = e.x ? 0 : su(0, 2, s.A - s.libre) * (s.libre > 0) * 5.4, x = e.x - aparta; if (e.quien && e.p > 0.02) pinta(e.quien, x, mez(0.1, e.h * 0.66, e.p) + (e.visto ? abs(sin(s.A * 5)) * 0.12 : 0), z + 0.12, 0.95, { al: su(0.02, 0.25, e.p) }); sombra(x, z, 0.8); pinta(e.id, x, -0.04, z, e.h, { rot: r, bri: e.pista ? 0.08 + 0.08 * sin(s.A * 5) : 0 }); if (s.fase === 'busca') tocables.push([x, e.h * 0.55, z, 0.85, () => s.tocaSitio?.(e)]); },
+  sitio: ({ e, z }) => { const t = s.A - e.toca, r = t < 0.7 ? 0.07 * sin(t * 22) * (1 - t / 0.7) : e.pista ? 0.03 * sin(s.A * 9) : 0, miedo = s.asustados > 0 && e.quien ? 0.025 * sin(s.A * 42 + e.h * 9) : 0, aparta = e.x ? 0 : su(0, 2, s.A - s.libre) * (s.libre > 0) * 5.4, x = e.x - aparta; if (e.quien && e.p > 0.02) pinta(e.quien, x + miedo, mez(0.1, e.h * 0.66, e.p) + (e.visto && !miedo ? abs(sin(s.A * 5)) * 0.12 : 0), z + 0.12, 0.95, { al: su(0.02, 0.25, e.p) }); sombra(x, z, 0.8); pinta(e.id, x + miedo * 0.6, -0.04, z, e.h, { rot: r, bri: e.pista ? 0.08 + 0.08 * sin(s.A * 5) : 0 }); if (s.fase === 'busca') tocables.push([x, e.h * 0.55, z, 0.85, () => s.tocaSitio?.(e)]); },
   // el conejito amigo: va a su lado, de espaldas como ella
-  amigo: () => { const t = s.A - s.amigo, k = su(0, 1.1, t), ce = s.A - s.celebra, m = lim(s.vel / 3.2), x = mez(s.amigoDe.x, s.ax, k), z = s.z + 0.2, y = k < 1 ? sin(k * PI) * 1 : ce >= 0 && ce < 2.8 ? abs(sin(ce * 6)) * 0.35 : abs(sin(s.paso * 0.8)) * 0.22 * m + s.y * 0.8, n = k < 1 || (ce >= 0 && ce < 2.8) ? 'con-salta' : m > 0.3 ? 'con-corre' : 'con-espalda'; sombra(x, z, 0.3, 0.8 - 0.4 * lim(y)); pinta(n, x, y, z, 0.86, { esp: n === 'con-corre' && floor(s.paso * 0.8 / PI) % 2 ? -1 : 1, rot: 0.03 * sin(s.A * 2), lejos: 0 }); },
+  amigo: () => { if (s.aguarda) { const { x, z } = s.aguarda, m = 0.012 * sin(s.A * 40); sombra(x, z, 0.4); pinta('con-asoma', x + m, 0, z, 0.86, { rot: 0.03 * sin(s.A * 2), lejos: 0 }); return; } const t = s.A - s.amigo, k = su(0, 1.1, t), ce = s.A - s.celebra, m = lim(s.vel / 3.2), x = mez(s.amigoDe.x, s.ax, k), z = s.z + 0.2, y = k < 1 ? sin(k * PI) * 1 : ce >= 0 && ce < 2.8 ? abs(sin(ce * 6)) * 0.35 : abs(sin(s.paso * 0.8)) * 0.22 * m + s.y * 0.8, n = k < 1 || (ce >= 0 && ce < 2.8) ? 'con-salta' : m > 0.3 ? 'con-corre' : 'con-espalda'; sombra(x, z, 0.3, 0.8 - 0.4 * lim(y)); pinta(n, x, y, z, 0.86, { esp: n === 'con-corre' && floor(s.paso * 0.8 / PI) % 2 ? -1 : 1, rot: 0.03 * sin(s.A * 2), lejos: 0 }); },
   joya: () => { if (s.cogida) return; const t = s.A - s.joya.t, k = s.joya.t > 0 ? su(0, 0.9, t) : 0, y = mez(1.1, 2.55, k) + 0.08 * sin(s.A * 2.2), h = mez(0.8, 1.15, k); sombra(0, JOYA_Z, 0.4, 0.7); for (let i = 0; i < 2; i++) pinta('chispa', 0, y, JOYA_Z + 0.02, 2.4 + 0.3 * sin(s.A * 3 + i), { py: 0.5, rot: s.A * (i ? -0.5 : 0.4) + i, al: 0.3 + 0.35 * k, tin: [1, 0.93, 0.6] }); pinta('joya-1', 0, y, JOYA_Z, h, { py: 0.5, w: h * T['joya-1'].a * (0.9 + 0.1 * cos(s.A * 1.6)), bri: 0.08 + 0.08 * sin(s.A * 4) }); },
 };
 // El castillo: de lejos va pegado al horizonte y crece poco a poco; al llegar a la joya ya está en su sitio, al final del camino. k = altura en metros.
+const BALCON = [452 / 1080, 1 - 846 / 1100, 624 / 1080, 1 - 704 / 1100];
 const CAS = { k: 15.8, w: 1627 / 1655, base: 30 / 1655, puerta: [(847 - 155) / 1627, (1782 - 1754) / 1655, (1088 - 155) / 1627, (1782 - 1470) / 1655] };
+// Las cinco joyas que lucen en el castillo (dónde y de qué color) y el orden en que se las lleva; la última se le cae
+const JOYAS = [[0.283, 0.38, [0.5, 0.75, 1]], [0.176, 0.185, [0.5, 1, 0.6]], [0.499, 0.532, [1, 0.45, 0.7]], [0.824, 0.185, [1, 0.8, 0.3]], [0.716, 0.38, [0.78, 0.5, 1]]], ORDEN = [1, 3, 0, 4, 2];
+let brillos = []; // luces que se pintan al final, por encima de lo oscuro: [dibujo, x, y, tamaño, color, opacidad]
+/** Un dibujo pegado a la pantalla, de -1 a 1. */
+function tapa(n, x0, y0, x1, y1, al = 1, tin = [1, 1, 1]) { gl.uniform1f(PLANO.u('al'), al); gl.uniform3f(PLANO.u('tin'), ...tin); gl.bindTexture(gl.TEXTURE_2D, T[n].t); gl.uniform4f(PLANO.u('r'), x0, y0, x1, y1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
 function castillo(ny, giro, a) {
-  const [px, py, m] = pantalla(0, 0, PUERTA_Z), v = su(JOYA_Z - 46, JOYA_Z - 2, s.z), lh = mez(0.36, 0.72, su(0, JOYA_Z, s.z)) * min(1, a * 1.1), h = mez(lh, CAS.k * m / HH * 2, v), w = h * CAS.w / a, x = mez(-giro * fx * 0.9, px / W * 2 - 1, v), y = mez(ny - 0.03, 1 - 2 * py / HH - CAS.base * h, v);
-  const plano = (n, x0, y0, x1, y1, al) => { gl.uniform1f(PLANO.u('al'), al); gl.bindTexture(gl.TEXTURE_2D, T[n].t); gl.uniform4f(PLANO.u('r'), x - w / 2 + w * x0, y + h * y0, x - w / 2 + w * x1, y + h * y1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
-  gl.useProgram(PLANO.p); gl.uniform4f(PLANO.u('z'), 0, 0, 1, 1); plano('castillo', 0, 0, 1, 1, mez(0.92, 1, v));
-  if (s.puerta > 0) { const [x0, y0, x1, y1] = CAS.puerta, k = su(0, 1.7, s.A - s.puerta), ancho = cos(k * 1.28); plano('puerta-luz', x0, y0, x1, y1, 1); plano('puerta', x0, y0, x0 + (x1 - x0) * ancho, y1, 1); }
+  const [px, py, m] = pantalla(0, 0, PUERTA_Z), v = su(JOYA_Z - 46, JOYA_Z - 2, s.z), lh = mez(0.36, 0.72, su(0, JOYA_Z, s.z)) * min(1, a * 1.1), h = mez(mez(lh, CAS.k * m / HH * 2, v), min(s.alto, s.alto * 1.3 * a / CAS.w), s.cerca), w = h * CAS.w / a, x = mez(mez(-giro * fx * 0.9, px / W * 2 - 1, v), 0, min(1, s.cerca)), y = mez(ny - 0.03, 1 - 2 * py / HH - CAS.base * h, v);
+  const { A } = s, X = (q) => x - w / 2 + w * q, Y = (q) => y + h * q, plano = (n, x0, y0, x1, y1, al, tin) => tapa(n, X(x0), Y(y0), X(x1), Y(y1), al, tin); brillos = [];
+  gl.useProgram(PLANO.p); gl.uniform4f(PLANO.u('z'), 0, 0, 1, 1);
+  // la sombra de Penumbra crece por detrás del castillo; solo se le ven los ojos y la lamparita
+  const g = h * 1.42 * (0.35 + 0.65 * s.sombrota), gw = g * T['pen-rie'].a / a, gx = 0.02 * sin(A * 1.2), gy = y + abs(sin(A * 6)) * 0.012, lx = gx - gw / 2 + gw * 0.42, ly = gy + g * 0.4;
+  if (s.sombrota > 0) { tapa('pen-rie', gx - gw / 2, gy, gx + gw / 2, gy + g, 0.86 * lim(s.sombrota * 3), [0.1, 0.07, 0.2]); }
+  plano('castillo', 0, 0, 1, 1, mez(0.92, 1, max(v, s.cerca)));
+  if (s.sombrota > 0) brillos.push(['punto', lx, ly, h * (0.3 + 0.02 * sin(A * 7)), [1, 0.75, 0.3], 0.75 * s.sombrota]);
+  if (s.joyas > 0) ORDEN.forEach((i, orden) => { const [jx, jy, c] = JOYAS[i], t = A - (s.roba[i] ?? 1e9), cae = orden === 4, k = su(0, cae ? 0.7 : 0.9, t); let qx = X(jx), qy = Y(jy), al = 1; // cada joya vuela hasta la lamparita
+    if (t > 0) { const meta = cae ? 0.45 : 1; qx = mez(qx, lx, k * meta) + 0.05 * sin(k * PI); qy = mez(qy, ly, k * meta) + 0.22 * sin(k * PI * meta); if (cae && t > 0.7) { const q = t - 0.7; qx += q * 0.16; qy -= q * q * 0.75; al = su(-0.72, -0.45, qy); } else if (!cae) al = 1 - su(0.8, 1, k); }
+    const z = h * (0.13 + 0.015 * sin(A * 4 + i)); if (al > 0.01) brillos.push(['punto', qx, qy, z * 1.5, c, 0.7 * al * s.joyas], [cae ? 'joya-1' : 'chispa', qx, qy, z * (cae ? 1.1 : 1.7), cae ? [1, 1, 1] : [1, 1, 0.92], al * s.joyas]); });
+  // Penumbra se asoma al balcón, detrás de la hoja
+  if (s.asoma > 0) { const p = h * 0.165, pw = p * T[s.pose].a / a, bx = X(0.5) + 0.002 * sin(A * 9), by = Y(0.272) - (1 - s.asoma) * p * 0.75, luz = 0.85 + 0.1 * sin(A * 8); plano('puerta-luz', 0.4585, 0.325, 0.5405, 0.4175, s.asoma, [luz, luz, luz]); tapa(s.pose, bx - pw / 2, by, bx + pw / 2, by + p, su(0.1, 0.5, s.asoma)); plano('balcon', ...BALCON, 1); }
+  if (s.puerta > 0) { const [x0, y0, x1, y1] = CAS.puerta, k = su(0, 1.7, s.A - s.puerta), ancho = cos(k * 1.28); plano('puerta-luz', x0, y0, x1, y1, 1, [0.5, 0.42, 0.78]); plano('puerta', x0, y0, x0 + (x1 - x0) * ancho, y1, 1); }
 }
 function cuadro() {
   const { A } = s; gl.viewport(0, 0, lienzo.width, lienzo.height); tocables = [];
   usa(CUAD);
   // cielo y castillo, pegados al horizonte
   const c = s.camara, [, hy] = pantalla(0, 0, c.z + 88), ny = 1 - 2 * hy / HH, giro = dC(c.z) * 0.55, a = W / HH, alto = max(1.02 - ny, 0.5, 1.64 * a / T.cielo.a) + 0.08, ancho = alto * HH / 2 * T.cielo.a / W;
-  gl.useProgram(PLANO.p); gl.uniform1f(PLANO.u('al'), 1); gl.bindTexture(gl.TEXTURE_2D, T.cielo.t); gl.uniform4f(PLANO.u('r'), -1, ny - 0.08, 1, ny - 0.08 + alto); gl.uniform4f(PLANO.u('z'), 0.5 - 0.5 / ancho + giro * 0.25, 0, 0.5 + 0.5 / ancho + giro * 0.25, 1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  gl.useProgram(PLANO.p); gl.uniform1f(PLANO.u('al'), 1); gl.uniform3f(PLANO.u('tin'), 1, 1, 1); gl.bindTexture(gl.TEXTURE_2D, T.cielo.t); gl.uniform4f(PLANO.u('r'), -1, ny - 0.08, 1, ny - 0.08 + alto); gl.uniform4f(PLANO.u('z'), 0.5 - 0.5 / ancho + giro * 0.25, 0, 0.5 + 0.5 / ancho + giro * 0.25, 1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   pon(SUELO); gl.bindTexture(gl.TEXTURE_2D, T.suelo.t); usa(MALLA); gl.drawArrays(gl.TRIANGLES, 0, tri.length / 2);
   usa(CUAD); pon(DIBUJO); for (const o of DECO.filter((q) => q.z > PUERTA_Z - 1 && q.z < c.z + 97).sort((p, q) => q.z - p.z)) deco(o); // lo de detrás del castillo, antes que él
   castillo(ny, giro, a);
@@ -146,9 +171,13 @@ function cuadro() {
   const ve = (o) => o.z > c.z + 0.7 && o.z < c.z + 97, lista = DECO.filter((o) => ve(o) && o.z <= PUERTA_Z - 1);
   for (const o of s.cosas) if (ve(o)) lista.push(o);
   for (const o of [{ t: 'joya', z: JOYA_Z }, ...TUNELES, ...s.mac.map((m) => ({ t: 'macizo', z: m.z, m })), ...s.mac.map((m) => ({ t: 'arco', z: m.z + 0.35, m })), ...CRUCES.map((q, i) => ({ t: 'cartel', z: q + 6, i })), ...s.esconde.map((e) => ({ t: 'sitio', z: ESCONDITE + (e.x ? 0 : su(0, 2, s.A - s.libre) * (s.libre > 0) * 2.5), e }))]) if (ve(o)) lista.push(o);
-  lista.push({ t: 'ella', z: s.z }); if (s.amigo > 0) lista.push({ t: 'amigo', z: s.z + 0.2 }); lista.sort((p, q) => (q.t === 'charco') - (p.t === 'charco') || q.z - p.z);
+  lista.push({ t: 'ella', z: s.z }); if (s.amigo > 0) lista.push({ t: 'amigo', z: s.aguarda?.z ?? s.z + 0.2 }); lista.sort((p, q) => (q.t === 'charco') - (p.t === 'charco') || q.z - p.z);
   for (const o of lista) { if (o.t === 'ella') princesa(); else if (o.t) PINTA[o.t](o); else deco(o); }
   for (const p of s.parts) { const k = p.t / p.vida; pinta(p.tex, p.x, p.y, p.z, p.tam * (1 - 0.5 * k), { py: 0.5, al: 1 - k * k, tin: p.c, rot: p.rot, lejos: 0 }); }
+  if (!s.cine && s.osc < 0.01) return; // lo que sigue, solo en las escenas de película
+  gl.useProgram(PLANO.p); gl.uniform4f(PLANO.u('z'), 0, 0, 1, 1); if (s.osc > 0.01) tapa('liso', -1, -1, 1, 1, s.osc, [0.05, 0.05, 0.17]);
+  for (const [n, x, y, t, col, al] of brillos) tapa(n, x - t / 2 / a, y - t / 2, x + t / 2 / a, y + t / 2, al, col);
+  const q = (A - s.cruza) / 1.7; if (q > 0 && q < 1) { const ala = floor(A * 7) % 2, n = ala ? 'tizon-sube' : 'tizon-baja', al = 0.75, an = al * T[n].a / a, x = mez(-1.6, 1.6, q), y = 0.05 + 0.25 * sin(q * 3); if (!ala) gl.uniform4f(PLANO.u('z'), 1, 0, 0, 1); tapa(n, x - an / 2, y - al / 2, x + an / 2, y + al / 2, 1, [0.55, 0.52, 0.75]); } // Tizón cruza muy cerca de la cámara
 }
 
 // --- Cada fotograma
@@ -156,7 +185,8 @@ function cuadro() {
 const suma = (n) => { s.n += n; $('cuenta').textContent = s.n; $('estrellas').animate?.([{ scale: 1.25 }, { scale: 1 }], 220); };
 const dentro = () => s.z > TUNEL[0] - 2 && s.z < TUNEL[1] + 0.5;
 function avanza(dt) {
-  s.A += dt; const { A } = s;
+  s.A += dt; const { A } = s; recuerda(dt, s.fase === 'paseo' && s.vel < 0.1);
+  if (s.tw.length) { for (const p of s.tw) { p.t += dt; const k = lim(p.t / p.dura), e = k * k * (3 - 2 * k); for (const q in p.d) s[q] = mez(p.de[q], p.d[q], e); } s.tw = s.tw.filter((p) => p.t < p.dura); }
   const tope = s.fase === 'paseo' || s.fase === 'entra' ? s.tope : s.z, quiere = s.fase === 'entra' || s.fase === 'paseo' && (modo === 'sola' || dedo || s.guia) && A - s.giro > 0.8;
   s.vel = mez(s.vel, quiere ? 4.3 * lim((tope - s.z) / 1.6, 0.12) : 0, 1 - exp(-dt * (quiere ? 5 : 9)));
   if (A - s.giro < 0.75) s.vel = max(s.vel, 2.2);
@@ -177,6 +207,7 @@ function avanza(dt) {
     if (o.t === 'seta' && abs(d) < 0.45 && abs(o.x - s.x) < 0.8 && s.y < 0.7 && s.vy <= 0 && A - o.toca > 0.6) { o.toca = A; s.y = 0.55; s.vy = 6.6; son.salta(); son.brillo(); chispas(o.x, 0.8, o.z, 16, { c: [1, 0.6, 0.75] }); }
     if (o.t === 'charco' && !o.ya && abs(d) < 0.45) { if (abs(o.x - s.x) < 0.85 && s.y < 0.1) { o.ya = 1; s.moja = 1; son.chof(); chispas(s.x, 0.1, s.z, 22, { tex: 'punto', c: [0.62, 0.83, 0.97], tam: 0.17, g: 7, vy: 3 + random() }); s.vy = 1.6; } }
     if (o.t === 'bicho' && !o.huye && d < 1.2 && d > -2) { o.huye = A; son.brinco(); }
+    if (o.t === 'tizon' && !(o.huye > 0)) { if (!o.avisa && d < 15) { o.avisa = 1; son.craa(); } if (o.toca > 0 ? A - o.toca > 2.8 : d < 1.6) { o.huye = A; son.aletea(); son.craa(); } }
     if (o.t === 'topo' && o.sale < 0 && d < 11 && d > 0) { o.sale = A; chispas(o.x, 0.2, o.z, 14, { tex: 'punto', c: [0.6, 0.45, 0.3], tam: 0.16, g: 5 }); soplo(300, 0.8, 0.25, 0.25); }
   }
   $('salta').classList.toggle('late', pista && s.y === 0); $('salta').hidden = s.fase !== 'paseo';
@@ -187,12 +218,37 @@ function avanza(dt) {
   s.camara = { x: mez(k.x, s.focoX || 0, f), y: mez(k.y + s.y * 0.15, s.focoY ?? 1.9, f), z: mez(s.z - k.d, s.focoZ, f), p: mez(k.p, s.focoP ?? 0.06, f) };
 }
 
+// --- Escenas de película: bandas negras, cámara que se mueve y ⏭ para pasarlas
+const FUERA = {}, mueve = (d, t) => { s.tw = s.tw.filter((p) => !Object.keys(d).some((k) => k in p.d)); s.tw.push({ d, de: Object.fromEntries(Object.keys(d).map((k) => [k, s[k]])), t: 0, dura: QUIETO ? 0.01 : t }); };
+async function pelicula(v, guion) {
+  const f = s.cine = {}, sigo = () => sigue(v) && s.cine === f, ok = () => { if (!sigo()) throw FUERA; }; s.fase = 'cine'; document.body.classList.add('cine'); $('pasa').hidden = false; $('mandos').hidden = true;
+  $('pasa').onclick = () => { if (s.cine === f) { s.cine = null; hablando?.(); altavoz.pause(); } };
+  try { await guion(async (t) => { const fin = s.A + t; await hasta(() => s.A >= fin || !sigo(), v); ok(); }, async (n) => { await di(n); ok(); }); } catch (e) { if (e !== FUERA) throw e; }
+  if (!sigue(v)) return; s.cine = null; s.tw = []; Object.assign(s, { cerca: 0, osc: 0, sombrota: 0, joyas: 0, asoma: 0, cruza: -9, focoA: 0 }); document.body.classList.remove('cine'); $('pasa').hidden = true; $('mandos').hidden = false;
+}
+const desdeLoAlto = (z) => { s.focoZ = z; s.focoY = 9; s.focoP = -0.1; s.focoA = 1; }; // por encima de los árboles, con el castillo al fondo
+/** 1. Penumbra roba las joyas del castillo y una se le cae en el jardín. */
+const elRobo = async (e, habla) => {
+  await e(1.1); son.brillo(); await e(1.2); son.trueno(); mueve({ osc: 0.6 }, 1.1); mueve({ sombrota: 1 }, 1.5); await e(1.1); const risa = habla('pen-risa'); risa.catch(() => {});
+  for (const [n, i] of ORDEN.entries()) { await e(0.42); s.roba[i] = s.A; son.apaga(n); } await risa; await e(0.6);
+  mueve({ sombrota: 0 }, 0.9); s.cruza = s.A; son.craa(); son.aletea(); const dice = habla('robo'); dice.catch(() => {}); await e(2); mueve({ cerca: 0 }, 1.8); s.focoA = 0; s.susto = s.A + 0.7; await dice; mueve({ osc: 0 }, 1.8); await e(0.2); await habla('cayo'); await e(0.2);
+};
+/** 3. Tras el escondite, los animales tiemblan: hay alguien en el castillo. */
+const elMiedo = async (e, habla) => {
+  s.asustados = s.A; s.celebra = -9; s.susto = s.A + 0.4; for (const q of s.esconde) if (q.quien) q.sube = 0.8; son.trueno(); mueve({ osc: 0.25 }, 1); await habla('miedo'); for (const q of s.esconde) if (q.quien) q.sube = 0.45;
+  s.pose = 'pen'; desdeLoAlto(ESCONDITE - 2); s.alto = 1.7; mueve({ cerca: 1 }, 2); await e(1.5); mueve({ osc: 0.42, asoma: 1 }, 0.9); await habla('pen-ji'); await e(0.5); mueve({ asoma: 0 }, 0.5); await e(0.6); mueve({ osc: 0, cerca: 0 }, 1.4); s.focoA = 0; await e(1.3);
+};
+/** 4. Ha cogido la joya: desde el balcón, Penumbra ve la luz. */
+const elBalcon = async (e, habla) => {
+  await e(0.3); s.pose = 'pen-susto'; mira(PUERTA_Z - 9, 6, 0, 0); mueve({ osc: 0.32 }, 1.2); await e(1.5); son.craa(); mueve({ asoma: 1 }, 0.35); await e(0.8); const dice = habla('pen-luz'); dice.catch(() => {}); await e(1.1); s.pose = 'pen-senala'; son.trueno(); await dice; await e(0.6);
+  s.cruza = s.A; son.aletea(); mueve({ asoma: 0 }, 0.4); await e(0.9); mueve({ osc: 0 }, 1); s.focoA = 0; await e(1.1);
+};
 // --- La historia
 async function llega(z, v) { s.tope = z; s.fase = 'paseo'; await hasta(() => s.z >= z - 0.15, v); s.guia = false; }
 const mira = (z, y, x = 0, p = 0.06) => { s.meta = x; s.focoZ = z; s.focoY = y; s.focoP = p; s.focoA = 1; }; // x: dónde se pone ella, para no tapar nada
 /** La melodía: repite lo que cantan las flores. Si cambian de sitio, tras cantar se mueven y hay que seguirlas con la vista. */
 async function pruebaFlores(v, n, largos, cambian) {
-  const m = s.mac[n]; s.activo = m; s.fase = 'flores'; mira(m.z - 6, 2.5, n ? -0.42 : 0, 0.13); await di(cambian ? 'arco2' : 'arco'); if (!sigue(v)) return;
+  const m = s.mac[n]; s.activo = m; s.fase = 'flores'; mira(m.z - 6, 2.5, n ? -0.42 : 0, 0.13); await manda(cambian ? 'arco2' : 'arco'); if (!sigue(v)) return;
   let fallos = 0, dicho = false; const F = m.flores, luce = (q, c) => { F[q].canta = s.A; son.nota(q); chispas(F[q].x, 1.75, m.z - 0.1, c); };
   s.melodia = []; while (s.melodia.length < max(...largos)) { const q = floor(random() * F.length); if (q !== s.melodia.at(-1) && s.melodia.filter((x) => x === q).length < 2) s.melodia.push(q); }
   for (const largo of largos) {
@@ -212,7 +268,7 @@ async function pruebaFlores(v, n, largos, cambian) {
 const DIBUJOS = [() => [Array(4).fill('c-mariquita'), Array(random() < 0.5 ? 3 : 5).fill('c-mariquita')], () => [Array(6).fill('c-seta'), Array(random() < 0.5 ? 4 : 5).fill('c-seta')], () => [['c-tulipan', 'c-mariquita', 'c-margarita'], baraja(['c-tulipan', 'c-pina', 'c-margarita'])]];
 async function pruebaCruce(v, i) {
   const l = random() < 0.5 ? -1 : 1, [si, no] = DIBUJOS[i](), lado = (que) => ({ que, no: -9, si: -9, pista: false }); s.cual = i; s.cartel[i] = { [l]: lado(si), [-l]: lado(no) }; s.bueno = l; let fallos = 0, ult = 0, elegido = 0, ayuda = false;
-  s.fase = 'cartel'; mira(CRUCES[i] - 1, 2.15); await di(`cruce${i + 1}`); if (!sigue(v)) return; s.fase = 'elige'; ult = s.A;
+  s.fase = 'cartel'; mira(CRUCES[i] - 1, 2.15); await manda(`cruce${i + 1}`); if (!sigue(v)) return; s.fase = 'elige'; ult = s.A;
   s.tocaFlecha = (q) => { const f = s.cartel[i][q]; ult = s.A; if (q === l) { f.si = s.A; f.pista = false; elegido = 1; s.fase = 'cartel'; } else { f.no = s.susto = s.A; son.no(); fallos++; ayuda = true; s.fase = 'cartel'; } };
   while (!elegido && sigue(v)) {
     if (ayuda || s.A - ult > 14) { // al primer fallo, la pregunta otra vez; al segundo, se explica contando
@@ -225,38 +281,40 @@ async function pruebaCruce(v, i) {
 }
 /** El escondite: se asoman, se esconden, y hay que acordarse de dónde está cada uno. Luego se cambian de sitio. */
 async function pruebaEscondite(v) {
-  s.fase = 'esconde'; mira(ESCONDITE - 9.3, 2.6, -0.66, 0.11); const E4 = baraja(['erizo', 'ardilla', 'rana', 'pajaro']); await di('esconde'); if (!sigue(v)) return;
+  s.fase = 'esconde'; mira(ESCONDITE - 9.3, 2.6, -0.66, 0.11); const E4 = baraja(['erizo', 'ardilla', 'rana', 'pajaro']); await manda('esconde'); if (!sigue(v)) return;
   for (const ronda of [0, 1]) {
     if (ronda) { await di('otravez'); if (!sigue(v)) return; }
     for (const e of s.esconde) { e.sube = 0; e.visto = false; } await espera(0.6); const donde = baraja(s.esconde); s.esconde.forEach((e) => { e.quien = null; }); E4.forEach((q, i) => { donde[i].quien = q; });
     for (const e of donde) if (e.quien) { e.sube = 1; son.brinco(); await espera(ronda ? 0.35 : 0.6); if (!sigue(v)) return; } await espera(ronda ? 1.8 : 2.4); for (const e of s.esconde) e.sube = 0; await espera(0.8); if (!sigue(v)) return;
     for (const quien of E4.slice(ronda * 2, ronda * 2 + 2)) {
-      let fallos = 0, ya = false, ult = 0; const e0 = s.esconde.find((e) => e.quien === quien); s.busco = quien; s.fase = 'esconde'; await di(quien); if (!sigue(v)) return; s.fase = 'busca'; ult = s.A;
+      let fallos = 0, ya = false, ult = 0; const e0 = s.esconde.find((e) => e.quien === quien); s.busco = quien; s.fase = 'esconde'; await manda(quien); if (!sigue(v)) return; s.fase = 'busca'; ult = s.A;
       s.tocaSitio = (e) => { ult = s.A; e.toca = s.A; if (e === e0) { ya = true; e.pista = false; e.sube = 1; e.visto = true; s.fase = 'esconde'; son.brillo(); chispas(e.x, e.h, ESCONDITE - 0.1, 18); } else if (!e.visto) { son.no(); fallos++; s.susto = s.A; if (fallos >= 2) e0.pista = true; const v2 = v; if (e.quien) { e.sube = 0.75; setTimeout(() => { if (sigue(v2) && !e.visto) e.sube = 0; }, 700 / PRISA); } di('ahino'); } };
       while (!ya && sigue(v)) { if (s.A - ult > 9) { e0.pista = true; ult = s.A; di(quien); } if (e0.pista) e0.sube = 0.3 + 0.2 * sin(s.A * 3); await espera(0.05); }
       s.tocaSitio = null; if (!sigue(v)) return; e0.sube = 1; await di('visto'); await espera(0.5);
     }
   }
-  for (const e of s.esconde) if (e.quien) { e.sube = 1; e.visto = true; } son.fanfarria(); s.celebra = s.A; s.libre = s.A; for (const e of s.esconde) chispas(e.x, 1.4, ESCONDITE, 10); await di('todos'); await espera(1.6); s.focoA = 0;
+  for (const e of s.esconde) if (e.quien) { e.sube = 1; e.visto = true; } son.fanfarria(); s.celebra = s.A; s.libre = s.A; for (const e of s.esconde) chispas(e.x, 1.4, ESCONDITE, 10); await di('todos'); await espera(1.2);
 }
 async function empieza(como, desde = 0) {
   abreAudio(); modo = como; const v = ++vivo; s = nuevo(); s.z = DESDE[desde]; if (desde) s.mac[0].abre = 1e-3; s.camara = { x: 0, y: 2.55, z: s.z - 5.3, p: 0.17 }; muestra = [];
   $('cuenta').textContent = '0'; $('luz').classList.remove('va'); $('portada').hidden = true; $('mandos').hidden = false; document.body.dataset.modo = como;
-  s.fase = 'saluda'; di('dedo'); await espera(0.6);
+  if (!desde) { Object.assign(s, { foco: 1, cerca: 1, joyas: 1 }); desdeLoAlto(3); await pelicula(v, elRobo); if (!sigue(v)) return; }
+  s.fase = 'saluda'; joyasQue(0); manda(['mision', 'm1', 'm2', 'm3'][desde]); await espera(0.6);
   const pasos = [
-    async () => { await llega(FLORES[0] - 1.5, v); if (sigue(v)) await pruebaFlores(v, 0, [3, 4], false); },
-    async () => { for (let i = 0; i < 3 && sigue(v); i++) { await llega(CRUCES[i] + 2.5, v); if (sigue(v)) await pruebaCruce(v, i); } },
-    async () => { await llega(ESCONDITE - 4.4, v); if (sigue(v)) await pruebaEscondite(v); },
-    async () => { await llega(FLORES[1] - 1.5, v); if (sigue(v)) await pruebaFlores(v, 1, [3, 4], true); },
+    async () => { await llega(FLORES[0] - 1.5, v); if (sigue(v)) await pruebaFlores(v, 0, [3, 4], false); if (sigue(v)) manda('m1'); },
+    async () => { for (let i = 0; i < 3 && sigue(v); i++) { await llega(CRUCES[i] + 2.5, v); if (sigue(v)) await pruebaCruce(v, i); } if (sigue(v)) manda('m2'); },
+    async () => { await llega(ESCONDITE - 4.4, v); if (sigue(v)) await pruebaEscondite(v); if (sigue(v)) { await pelicula(v, elMiedo); if (sigue(v)) manda('m3'); } for (const e of s.esconde) if (e.quien && sigue(v)) e.sube = 0.45; },
+    async () => { await llega(FLORES[1] - 1.5, v); if (sigue(v)) await pruebaFlores(v, 1, [3, 4], true); if (sigue(v)) manda('m4'); },
   ];
   for (const f of pasos.slice(desde)) { if (!sigue(v)) return; await f(); }
   if (!sigue(v)) return; await llega(JOYA_Z - 1.7, v); if (!sigue(v)) return;
   s.fase = 'joya'; mira(JOYA_Z - 6, 2.2); s.joya.t = s.celebra = s.A; son.fanfarria(); for (let i = 0; i < 4; i++) setTimeout(() => sigue(v) && chispas((random() - 0.5) * 2, 1.8, JOYA_Z, 16), i * 350);
   await di('joya'); await espera(0.8); if (!sigue(v)) return;
-  s.cogida = true; s.focoA = 0; di('castillo'); await llega(PUERTA_Z - 6, v); if (!sigue(v)) return;
+  s.cogida = true; joyasQue(1); await pelicula(v, elBalcon); if (!sigue(v)) return; manda('m5'); await llega(PUERTA_Z - 6, v); if (!sigue(v)) return;
   // la puerta se abre, la cámara baja y entra detrás de ella
   s.fase = 'puerta'; mira(PUERTA_Z - 12.5, 2); await espera(0.9); if (!sigue(v)) return; s.puerta = s.A; son.fanfarria(); s.celebra = s.A; for (let i = 0; i < 3; i++) setTimeout(() => sigue(v) && chispas((random() - 0.5) * 2, 1.6, PUERTA_Z - 0.5, 16), i * 300);
-  await espera(2.8); if (!sigue(v)) return; s.fase = 'entra'; s.tope = PUERTA_Z - 0.6; await espera(0.9); s.focoZ = PUERTA_Z - 5; s.focoY = 1.7; await espera(0.9); if (!sigue(v)) return; $('luz').classList.add('va'); await espera(1.5); if (!sigue(v)) return;
+  if (s.amigo > 0) { await espera(1); s.aguarda = { x: s.ax, z: s.z + 0.2 }; await di('fuera'); await espera(0.3); } else await espera(2.8);
+  if (!sigue(v)) return; s.fase = 'entra'; s.tope = PUERTA_Z - 0.6; await espera(0.9); s.focoZ = PUERTA_Z - 5; s.focoY = 1.7; await espera(0.9); if (!sigue(v)) return; $('luz').classList.add('va'); await espera(1.5); if (!sigue(v)) return;
   $('fluidez').textContent = fluidez(); $('mandos').hidden = true; $('portada').hidden = false; s.fase = 'fin';
 }
 

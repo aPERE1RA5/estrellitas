@@ -167,7 +167,7 @@ async function escenaPuerta(v) {
   // el relámpago: es Penumbra
   s.rayo = s.A; son.trueno(); f.ojos = 0; f.penumbra = 1; f.sombra = 1; f.pose = 'pen-rie'; lleva2({ y: 350, z: 2.3 }, 3.5); await di('p1'); await espera(0.35); if (!sigo()) return;
   f.pose = 'pen-senala'; s.rayo = s.A; son.trueno(); lleva2({ z: 2.75, y: 372 }, 4); await di('p2'); await espera(0.3); if (!sigo()) return;
-  son.fuu(); for (let i = 0; i < 60; i++) { const g = random(); f.humo.push({ x: 498 + (random() - 0.5) * 44, y: 447 - random() * 105, vx: (random() - 0.5) * 60, vy: -6 - random() * 46, t: 0, vida: 0.7 + random() * 1.2, tam: 8 + random() * random() * 44, c: [0.34 + g * 0.3, 0.26 + g * 0.24, 0.48 + g * 0.3] }); }; lleva2({ penumbra: 0, sombra: 0 }, 0.45); await espera(1.5); if (!sigo()) return;
+  son.fuu(); for (let i = 0; i < 60; i++) { const g = random(); f.humo.push({ x: 498 + (random() - 0.5) * 44, y: 447 - random() * 105, vx: (random() - 0.5) * 60, vy: -6 - random() * 46, t: 0, vida: 0.7 + random() * 1.2, tam: 8 + random() * random() * 44, c: [0.34 + g * 0.3, 0.26 + g * 0.24, 0.48 + g * 0.3] }); }; lleva2({ penumbra: 0, sombra: 0 }, 0.45); await espera(1.5); if (!sigo()) return; lleva2({ x: 500, y: 540, z: 1.9 }, 2.4); await di('pm0'); if (!sigo()) return;
   // la Varita se enciende sola
   lleva2({ x: 520, y: 585, z: 3 }, 1.7); await espera(1.6); if (!sigo()) return; Object.assign(f, { sx: 535, sy: 545, sr: 10 }); son.sube(); lleva2({ vara: 1 }, 0.5); lleva2({ sr: 95 }, 1.3); await espera(1.4); if (!sigo()) return;
   const an = min(1, W / HH / 1.3); lleva2({ x: 500, y: 470, z: 1.25, sr: mez(90, 125, an) }, 2.2); di('luz'); await lleva2({ sx: 500 + 300 * an, sy: 540 }, 1.7); if (!sigo()) return; await lleva2({ sx: 420, sy: 400 }, 1.5); if (!sigo()) return; lleva2({ x: mez(300, 500, an) }, 1.3); await lleva2({ sx: 95, sy: 505 }, 1.3); await espera(0.4); if (!sigo()) return;
@@ -204,6 +204,8 @@ function avanza(dt) {
     if (o.id === 'reloj' && abs(d) < 9 && A > s.prox) { s.prox = A + 1; son.tictac(s.tic++); }
   }
   if (s.fase === 'paseo' && !s.bruja.v && s.z > CRUZA_Z - 21) { s.bruja.v = A; di('p3'); }
+  recuerda(dt, s.fase === 'paseo' && s.vel < 0.1);
+  if (s.fase === 'paseo' && s.z > 62 && mision === 'pm1') manda('pm2');
   if (s.fase === 'paseo' && s.z > 36 && !s.alguien) { s.alguien = 1; s.rayo = A; son.trueno(); di('alguien'); }
   $('salta').classList.toggle('late', pista && s.y === 0); $('salta').hidden = s.fase !== 'paseo';
   for (const p of s.parts) { p.t += dt; p.vy -= p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; } s.parts = s.parts.filter((p) => p.t < p.vida);
@@ -216,9 +218,9 @@ async function llega(z, v) { s.tope = z; s.fase = 'paseo'; await hasta(() => s.z
 async function empieza(desde = 0, miedo = false) {
   abreAudio(); eco(); suave = miedo; const v = ++vivo; s = nuevo(); muestra = []; lentos = 0; $('cuenta').textContent = '0'; $('portada').hidden = true; $('velo').className = desde ? 'va' : 'va blanco'; await espera(0.95); if (!sigue(v)) return;
   if (!desde) { await escenaPuerta(v); if (!sigue(v)) return; $('velo').className = 'va'; await espera(0.6); if (!sigue(v)) return; }
-  s.cine = null; s.fase = 'saluda'; document.body.classList.remove('cine'); $('pasa').hidden = true; $('mandos').hidden = false; $('velo').classList.remove('va'); s.vara = 1; di('dedo'); await espera(0.5); if (!sigue(v)) return;
+  s.cine = null; s.fase = 'saluda'; document.body.classList.remove('cine'); $('pasa').hidden = true; $('mandos').hidden = false; $('velo').classList.remove('va'); s.vara = 1; joyasQue(1); manda('pm1'); await espera(0.5); if (!sigue(v)) return;
   await llega(LARGO, v); if (!sigue(v)) return;
-  s.fase = 'final'; s.meta = -0.9; s.focoZ = PUERTA_Z - 11.5; s.focoA = 1; await espera(0.8); if (!sigue(v)) return; const [x, y] = pantalla(0, 2, PUERTA_Z); s.apuntaA = { x, y }; son.crujido(); await espera(1); if (!sigue(v)) return; s.final.t = s.A; son.uuh(); await di('puerta'); if (!sigue(v)) return;
+  s.fase = 'final'; s.meta = -0.9; s.focoZ = PUERTA_Z - 11.5; s.focoA = 1; await espera(0.8); if (!sigue(v)) return; const [x, y] = pantalla(0, 2, PUERTA_Z); s.apuntaA = { x, y }; son.crujido(); await espera(1); if (!sigue(v)) return; s.final.t = s.A; son.uuh(); await di('puerta'); if (!sigue(v)) return; await manda('pm3'); if (!sigue(v)) return;
   for (const q of [-2.5, 2.6]) { const [a, b] = pantalla(q, 2.6, PUERTA_Z); s.apuntaA = { x: a, y: b }; await espera(1.6); if (!sigue(v)) return; }
   s.fase = 'fin'; $('fluidez').textContent = fluidez(); $('mandos').hidden = true; $('portada').hidden = false;
 }

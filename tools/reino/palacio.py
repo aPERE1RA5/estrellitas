@@ -43,6 +43,7 @@ k=cv2.GaussianBlur(m,(0,0),2)[...,None]/255.; i=(i*(1-k)+r*k).astype(np.uint8); 
 m=np.zeros(i.shape[:2],np.uint8); cv2.fillPoly(m,[(np.array([(0,533),(8,526),(20,523),(38,522),(50,526),(60,527),(67,532),(73,543),(77,560),(81,570),(91,577),(105,579),(116,581),(125,586),(129,605),(136,636),(144,646),(166,655),(150,667),(0,667)])*f).astype(np.int32)],255,cv2.LINE_AA); guarda('silla',np.dstack([i,cv2.GaussianBlur(m,(0,0),.8)])[int(500*f):,:int(180*f)],88)
 # --- personajes
 for c,n,cara in (((330,20,680,650),'pen-rie',(440,130,535,220)),((655,20,975,650),'pen-senala',(775,165,855,255)),((85,20,302,650),'pen',(160,160,238,238))): saca(1,c,n,760,150,umbral=222,salvo=cara) # sin el resplandor de la lamparita: la luz la pone el juego
+saca(2,(585,30,785,470),'pen-susto',760,150,umbral=222,salvo=(650,110,705,170)); saca(2,(790,175,965,355),'tizon',300); saca(2,(250,428,465,640),'tizon-sube',340); saca(2,(525,485,765,650),'tizon-baja',300)
 saca(14,(660,350,980,640),'gato',330)
 # --- cosas
 saca(9,(40,60,275,320),'sillon',420); saca(9,(315,40,452,320),'candelabro',520,200); saca(9,(560,25,680,322),'reloj',620); saca(9,(750,40,955,322),'jarron',480,150); saca(9,(55,345,240,640),'cortina',620)

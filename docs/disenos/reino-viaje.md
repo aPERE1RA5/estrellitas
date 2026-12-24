@@ -9,7 +9,7 @@ Al final se descubre que las robó porque **le da miedo la oscuridad** (pistas d
 
 | # | id | Zona | Camino | Pruebas (la 4.ª es el jefe) | Persecución | Gana | Paso a la siguiente |
 |---|---|---|---|---|---|---|---|
-| 1 | `jardin` | Jardín de las Flores (tutorial; se queda como está) | setas trampolín, topos, conejito secreto | melodía · tres cruces · escondite · melodía que cambia de sitio | — | joya 1, Varita | entra por la puerta del castillo |
+| 1 | `jardin` | Jardín de las Flores (tutorial; sus pruebas no cambian; con cuatro momentos de Penumbra y Tizón: el robo de las joyas, el cuervo espía en la farola, el susto de los animales y Penumbra en el balcón; el conejito se queda fuera por miedo a la oscuridad) | setas trampolín, topos, conejito secreto | melodía · tres cruces · escondite · melodía que cambia de sitio | — | joya 1, Varita | entra por la puerta del castillo |
 | 2 | `baile` | Palacio de las Sombras (miedo) | a oscuras, la Varita alumbra; retratos, armaduras, fantasmas | sombras · ¿qué falta? · la puerta por su ruido · **Armadura Gigante** (repetir golpes) | bola de piedra | Zapatitos | trampilla y tobogán al bosque |
 | 3 | `picnic` | Bosque del Unicornio, de noche | de puntillas junto a un ogro dormido; troncos sobre el pantano | merienda contando · con números y escondida · huellas · **Araña Gigante** (completar su tela) | lobos de sombra, montada en el unicornio | joya 2, Arcoíris | el río llega al mar; el Arcoíris hace de puente al barco |
 | 4 | `lago` | Bahía Pirata | barriles, tablones y rocas; esconderse; cañones de calamares | el pirata diferente · las dos banderas iguales · mapa del tesoro · **Pulpo Gigante** (tentáculos en orden) | el capitán por la cubierta; huye en una cuerda | joya 3, Espejo | el pulpo, ya amigo, empuja el barco a la isla del volcán |
@@ -24,7 +24,8 @@ Al final se descubre que las robó porque **le da miedo la oscuridad** (pistas d
 - **Si la pillan**: susto divertido y repite ese tramo. No pierde nada; a la tercera, el perseguidor va más lento.
 - **Miedo**: de ambiente y sorpresa, sin sangre ni heridas; casi todo acaba teniendo gracia. Ajuste en Familia: fuerte (por defecto) o suave.
 - **Se sigue aprendiendo**: 4 pruebas de pensar por zona, explicación al segundo fallo, nunca contra reloj. La prisa, solo en las persecuciones.
-- **Siempre**: un túnel o paso cubierto; algo que pasa muy cerca de la cámara; sorpresas escondidas; un amigo secreto; un momento para dos; el suelo se ve siempre.
+- **Siempre**: un túnel o paso cubierto; algo que pasa muy cerca de la cámara; sorpresas escondidas; un amigo secreto; un momento para dos; el suelo se ve siempre; **una habitación secreta** opcional, quieta y sin prueba, llena de cosas que tocar y que cuenta algo de Penumbra (aprobada el 24 dic.).
+- **Siempre se sabe qué hacer**: una frase al empezar cada tramo y cada prueba (qué se busca y cómo), que se repite al tocar las joyas de arriba a la izquierda o si se queda parada.
 - **Dibujos**: lo inventado va en la app; la princesa (es ella), solo en la tablet. Una orden de Gemini por zona (AB = palacio).
 - **Orden de trabajo**, zona a zona: guion → orden de Gemini → prueba suelta en la tablet. **A la app, todas juntas al final** (decidido por la familia); las pruebas sueltas de las zonas acabadas se guardan y se pueden retocar.
 

@@ -8,7 +8,10 @@ Las velas se apagan de una en una, de lejos a cerca. Oscuridad y dos ojos morado
 - Narradora: «El palacio estaba vacío. O eso parecía.»
 - Penumbra: «¡Ja, ja, ja! ¿Quién ha encendido una luz en mi palacio?»
 - Penumbra: «Las joyas son mías. ¡Y de aquí no sale nadie!»
-Desaparece en humo. Primer plano de la Varita, que se enciende sola: vuelve a verse un círculo de luz.
+Desaparece en humo.
+- Narradora: «Penumbra se ha ido con las otras joyas. ¡Hay que cruzar el palacio para alcanzarla!»
+
+Primer plano de la Varita, que se enciende sola: vuelve a verse un círculo de luz.
 - Narradora: «Tu varita da luz. Mueve el dedo para alumbrar.»
 
 ## Tramo 1. La galería de los retratos
@@ -22,6 +25,23 @@ Un pasillo de armaduras con lanzas cruzadas (es el paso cubierto). Cuando ella n
 
 ## 🎬 2. El cuervo (8 s)
 Tizón cruza volando muy cerca de la cámara con lo que faltaba en el pico, tropieza con una cortina y se le cae.
+Al caerse la cortina se ve, abajo del todo, **una puertecita torcida** con una línea de luz por debajo.
+
+## La habitación secreta: el cuarto de jugar de una niña (opcional, sin prueba)
+Aprobada por la familia (24 dic.). Se entra tocando la puertecita; si no la toca, no pasa nada: la historia sigue y la puerta se puede encontrar otro día. **No hay prisa, ni fallos, ni nada que ganar para poder seguir**; la cámara está quieta y ella anda por el cuarto tocando lo que quiere. Para salir, la misma puertecita (siempre a la vista) o ⬅️.
+Es una lámina entera, a oscuras, con los objetos puestos encima: su varita alumbra donde toca. Lo que se puede tocar:
+1. **La lamparita de la mesilla**: se enciende y se ve el cuarto. Es igual que la que lleva Penumbra en el cinturón.
+2. **La caja de música**: hay que darle a la manivela tres veces; suena la nana y gira una estrella. (Es la canción del final del viaje: en las Nubes, al oírla, Penumbra se calma.)
+3. **El cajón de la cómoda**: dentro, seis cabos de vela muy gastados. «Cuántas velas… Alguien dormía siempre con luz.»
+4. **El baúl**: salen un trompo, una pelota y un sombrerito de tela. El trompo baila.
+5. **El caballito balancín**: se mueve y cruje.
+6. **La casita de muñecas**: al tocar cada ventana se enciende; las seis encendidas hacen una melodía.
+7. **El dibujo de la pared**: una niña de pelo revuelto con su pajarito negro, y todo alrededor pintado de negro menos su lamparita. «La niña del dibujo tiene miedo de la oscuridad.»
+8. **La marioneta de sombras**: con la varita detrás, un conejo de sombra saluda en la pared. «¡Era una sombra! No pasa nada.»
+9. **Debajo de la cama**: dos ojos. Es Tizón, abrazado a una manta vieja; «craaa» bajito y se tapa.
+
+Cuando ha encendido la lamparita y visto el dibujo, una estrella grande cae en su mano (**la estrella de la nana**, recuerdo de esta habitación) y, al salir, se oye muy lejos el «¡ay!» de Penumbra. Nadie dice de quién era el cuarto: lo adivinará ella, y en el final se entiende.
+Se guarda que la ha encontrado (`estado/reino`, solo se añade). En miedo suave, la lamparita ya está encendida al entrar.
 
 ## Tramo 3. La sala de los fantasmas
 Atraviesan las paredes y se tapan la cara si los alumbra. **Amigo secreto**: un fantasmita con pajarita, detrás de una cortina que se mueve; si lo encuentra, la acompaña y brilla un poco.
@@ -48,6 +68,12 @@ La pared está cerrada. La bola llega. Un ratón baja una palanca: trampilla. Ca
 Silencio. Dos ojos amarillos se abren entre los árboles. Luego cuatro. Luego muchos.
 - Narradora: «El bosque. De noche.»
 Fundido: empieza la zona 3.
+
+## Que siempre sepa qué hay que hacer (pedido por la familia el 24 dic., tras probar el pasillo)
+Al empezar cada tramo y cada prueba, una frase dice **qué se busca y qué hay que hacer**; arriba a la izquierda, las cinco joyas (encendidas las que ya tiene): al tocarlas se repite la frase, y si se queda parada 12 segundos se repite sola (`manda`, `joyasQue` y `recuerda` en `tools/reino/comun.js`).
+- Al salir al pasillo: «Cruza el pasillo hasta la puerta grande. Pon el dedo donde quieras ir, y tu varita lo alumbrará.»
+- A medio pasillo: «¡Muy bien! La puerta grande está al fondo. Sigue la alfombra.»
+- Ante la puerta: «Para abrirla, habrá que juntar cada cosa con su sombra.»
 
 ## Modo de miedo suave
 La luz de la Varita es más grande, los ojos no salen, la armadura es más baja y la bola va más lejos.

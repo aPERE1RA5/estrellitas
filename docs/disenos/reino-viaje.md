@@ -50,7 +50,7 @@ Jugar aquí no cambia su progreso ni sus estrellas de las asignaturas.
 
 ## Sonidos
 Hechos por la app al momento con Web Audio, como en los cuentos: no se descargan, no pesan y no tienen derechos de autor. Ya hay unos 40 en `ui/cuentos/motor.js` (pasos, golpes, viento, campanas, latidos, rugidos, aleteos…).
-Nuevos: eco de sala grande, sonidos a izquierda y derecha, y música de tensión que sube al acercarse el peligro. Las voces, con la voz de la app o grabadas por la familia.
+Nuevos: eco de sala grande, sonidos a izquierda y derecha, y música de tensión que sube al acercarse el peligro. Las voces las graba la familia y se disfrazan al prepararlas (`tools/reino/voces.py`), así la tablet no calcula nada; sin ellas, la voz de la app con el mismo disfraz.
 Si alguno no convence hecho así (la risa de Penumbra y el trueno son los más difíciles), uno grabado de licencia CC0, apuntado en `LICENCIAS.md`. Ruido de fondo seguido, nunca: en la tablet suena como un «shhh».
 
 ## Eficiencia (pedido por la familia el 24 dic. 2026; una zona no entra en la app si no lo cumple)

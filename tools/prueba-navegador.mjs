@@ -6,6 +6,7 @@
 //   node tools/prueba-navegador.mjs _site
 //
 // Necesita Playwright:  npm install --no-save playwright  y  npx playwright install chromium
+import { PAGINA_CUENTOS } from '../core/cuentos.js';
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -3866,7 +3867,7 @@ await paso('elegir página de un cuento: todas a la vista, se abre la que toca, 
   await p.waitForSelector('.mapa');
   await p.click('[aria-label="Mi álbum"]');
   await p.click('.pestanas-album [data-pagina="cuentos"]');
-  comprobar(await p.$$eval('.hoja-album .pegatina', (l) => [l.length, l.filter((b) => b.dataset.pegatina).length].join()) === '6,2', 'dos pegatinas de seis');
+  comprobar(await p.$$eval('.hoja-album .pegatina', (l) => [l.length, l.filter((b) => b.dataset.pegatina).length].join()) === `${PAGINA_CUENTOS.pegatinas.length},2`, 'dos pegatinas ganadas de todas las de los cuentos');
   await p.click('.pegatina[data-pegatina="cuento-caperucita-2"]');
   await p.waitForSelector('.ampliado-marco img');
   await p.waitForTimeout(400);

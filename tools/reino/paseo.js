@@ -8,7 +8,7 @@ let PRISA = 1; // las pruebas lo suben
 // --- WebGL: el suelo (una malla) y los dibujos (rectángulos de pie, siempre de frente)
 const lienzo = $('lienzo'), gl = lienzo.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' });
 const CURVA = `uniform vec4 cam;uniform vec4 vis;uniform vec2 cur;
-float C(float z){return 6.5*sin(z*.045)+2.6*sin(z*.083+1.);} float H(float z){return .55*sin(z*.09+.6);}
+float C(float z){return 6.5*sin(z*.045)+2.6*sin(z*.083+1.);} float H(float z){return .32*sin(z*.09+.6);}
 vec4 mira(vec3 p,vec2 o){float d=p.z-cam.z;vec3 v=vec3(p.x+C(p.z)-C(cam.z)-cur.x*d-cam.x+o.x,p.y+H(p.z)-H(cam.z)-cam.y-.0017*d*d+o.y,d);
 float s=sin(cam.w),c=cos(cam.w);float z=v.z*c-v.y*s;return vec4(v.x*vis.x,(v.y*c+v.z*s)*vis.y,z*.01-.1,z);}`;
 const prog = (v, f) => {
@@ -19,10 +19,10 @@ const prog = (v, f) => {
 };
 const NIEBLA = 'vec3(.915,.93,.835)';
 const SUELO = prog(`precision highp float;attribute vec2 q;varying vec2 uv;varying float d,lx;${CURVA}void main(){d=q.y;lx=q.x;vec3 p=vec3(q.x,0.,cam.z+q.y);uv=vec2(p.x/12.+.5,-p.z/12.);gl_Position=mira(p,vec2(0.));}`,
-  `precision highp float;varying vec2 uv;varying float d,lx;uniform sampler2D t;void main(){float a=abs(lx);vec2 w=uv;if(a>5.)w.x=.02+.14*abs(fract(a/7.)*2.-1.);vec3 c=texture2D(t,w).rgb;c*=.93+.07*smoothstep(3.,16.,d);gl_FragColor=vec4(mix(c,${NIEBLA},smoothstep(28.,92.,d)*.85),1.);}`);
+  `precision highp float;varying vec2 uv;varying float d,lx;uniform sampler2D t;void main(){float a=abs(lx);vec2 w=uv;if(a>5.)w.x=.02+.14*abs(fract(a/7.)*2.-1.);vec3 c=texture2D(t,w).rgb;c*=.93+.07*smoothstep(3.,16.,d);gl_FragColor=vec4(mix(c,vec3(.80,.86,.66),smoothstep(22.,92.,d)*.72),1.);}`);
 const DIBUJO = prog(`precision highp float;attribute vec2 q;varying vec2 uv;uniform vec3 pos;uniform vec4 dim;uniform vec4 giro;uniform float plano;${CURVA}
 void main(){uv=vec2(giro.w<0.?1.-q.x:q.x,1.-q.y);vec2 o=(q-dim.zw)*dim.xy;float s=sin(giro.x),c=cos(giro.x);o=vec2(o.x*c-o.y*s,o.x*s+o.y*c)+giro.yz;gl_Position=plano>.5?mira(pos+vec3(o.x,.02,o.y),vec2(0.)):mira(pos,o);}`,
-`precision highp float;varying vec2 uv;uniform sampler2D t;uniform vec4 tin;uniform vec2 luz;void main(){vec4 c=texture2D(t,uv);c.rgb*=tin.rgb*(1.+luz.x);c.rgb=mix(c.rgb,${NIEBLA}*c.a,luz.y);gl_FragColor=c*tin.a;}`);
+`precision highp float;varying vec2 uv;uniform sampler2D t;uniform vec4 tin;uniform vec2 luz;uniform float onda;void main(){vec4 c=texture2D(t,vec2(uv.x+onda*uv.y*uv.y,uv.y));c.rgb*=tin.rgb*(1.+luz.x);c.rgb=mix(c.rgb,${NIEBLA}*c.a,luz.y);gl_FragColor=c*tin.a;}`);
 const PLANO = prog('precision highp float;attribute vec2 q;varying vec2 uv;uniform vec4 r;uniform vec4 z;void main(){uv=vec2(mix(z.x,z.z,q.x),mix(z.w,z.y,q.y));gl_Position=vec4(mix(r.x,r.z,q.x),mix(r.y,r.w,q.y),0.,1.);}',
   'precision highp float;varying vec2 uv;uniform sampler2D t;uniform float al;void main(){gl_FragColor=texture2D(t,uv)*al;}');
 const buf = (d) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d), gl.STATIC_DRAW); return b; };
@@ -77,7 +77,7 @@ const di = (n) => new Promise((ok) => { hablando?.(); altavoz.src = DATOS.voz[n]
 
 // --- El mundo
 const FLORES_Z = 56, UNI_Z = 116, JOYA_Z = 158, FIN = 200;
-const C = (z) => 6.5 * sin(z * 0.045) + 2.6 * sin(z * 0.083 + 1), dC = (z) => 6.5 * 0.045 * cos(z * 0.045) + 2.6 * 0.083 * cos(z * 0.083 + 1), H = (z) => 0.55 * sin(z * 0.09 + 0.6);
+const C = (z) => 6.5 * sin(z * 0.045) + 2.6 * sin(z * 0.083 + 1), dC = (z) => 6.5 * 0.045 * cos(z * 0.045) + 2.6 * 0.083 * cos(z * 0.083 + 1), H = (z) => 0.32 * sin(z * 0.09 + 0.6);
 let azar = 7; const rnd = () => { azar = (azar * 16807) % 2147483647; return azar / 2147483647; };
 const DECO = [];
 for (let z = -4; z < FIN + 70; z += 2.3) for (const l of [-1, 1]) {
@@ -88,7 +88,7 @@ for (let z = -4; z < FIN + 70; z += 2.3) for (const l of [-1, 1]) {
   if (rnd() < 0.4) DECO.push({ id: ['arbol2', 'arbol3', 'seto'][Math.floor(rnd() * 3)], x: l * (11 + rnd() * 9), z: z + rnd(), h: 4 + rnd() * 2.5, vaiven: 0.01 });
 }
 const nuevo = () => ({
-  A: 0, z: 0, x: 0, meta: 0, y: 0, vy: 0, vel: 0, paso: 0, anda: false, quieta: true, giro: -9, chapoteo: -9, celebra: -9, n: 0, foco: 0, focoZ: 0, focoA: 0, focoD: 5, avisada: false, moja: 0,
+  A: 0, z: 0, x: 0, meta: 0, y: 0, vy: 0, vel: 0, paso: 0, anda: false, quieta: true, giro: -9, chapoteo: -9, celebra: -9, susto: -9, ultimo: 0, vuelta: 1, n: 0, foco: 0, focoZ: 0, focoA: 0, focoD: 5, avisada: false, moja: 0,
   cosas: [ // lo que se encuentra por el camino
     ...[[8, 0], [10, 0], [12, 0], [15, -1.3], [17, -1.3], [19, -1.3], [23, 1.3], [25, 1.3], [38, 0], [40, -1.2], [42, 0], [44, 1.2], [46, 0], [64, -1.3], [66, -1.3], [68, 0], [70, 1.3], [72, 1.3], [84, 0], [86, 1.2], [88, 0], [90, -1.2], [104, 0], [106, 0], [126, -1.3], [128, 0], [130, 1.3], [132, 0], [145, 1.2], [147, 0], [149, -1.2]].map(([z, x]) => ({ t: 'estrella', x, z, y: 0.55 })),
     ...[31, 77, 138].flatMap((z) => [{ t: 'tronco', z, x: 0 }, ...[[-1.1, 1], [0, 1.45], [1.1, 1]].map(([d, y]) => ({ t: 'estrella', x: 0, z: z + d, y }))]),
@@ -110,14 +110,33 @@ function pantalla(x, y, z, ox = 0, oy = 0) { const c = s.camara, d = z - c.z, vx
 
 // --- Pintar
 const pon = (P) => { gl.useProgram(P.p); const c = s.camara; gl.uniform4f(P.u('cam'), c.x, c.y, c.z, c.p); gl.uniform4f(P.u('vis'), fx, fy, 0, 0); gl.uniform2f(P.u('cur'), dC(c.z), 0); };
-function pinta(n, x, y, z, h, { w = h * T[n].a, px = 0.5, py = 0, rot = 0, ox = 0, oy = 0, al = 1, bri = 0, tin = [1, 1, 1], esp = 1, plano = false, lejos = null } = {}) {
+function pinta(n, x, y, z, h, { w = h * T[n].a, px = 0.5, py = 0, rot = 0, ox = 0, oy = 0, al = 1, bri = 0, tin = [1, 1, 1], esp = 1, plano = false, lejos = null, onda = 0 } = {}) {
   if (al < 0.01) return; const u = DIBUJO.u, d = z - s.camara.z; al *= su(97, 84, d) * su(0.7, 1.7, d); if (al < 0.01) return;
-  gl.uniform3f(u('pos'), x, y, z); gl.uniform4f(u('dim'), w, h, px, py); gl.uniform4f(u('giro'), rot, ox, oy, esp); gl.uniform1f(u('plano'), plano ? 1 : 0); gl.uniform4f(u('tin'), ...tin, al); gl.uniform2f(u('luz'), bri, lejos ?? su(24, 92, d) * 0.75);
+  gl.uniform3f(u('pos'), x, y, z); gl.uniform4f(u('dim'), w, h, px, py); gl.uniform4f(u('giro'), rot, ox, oy, esp); gl.uniform1f(u('plano'), plano ? 1 : 0); gl.uniform1f(u('onda'), onda); gl.uniform4f(u('tin'), ...tin, al); gl.uniform2f(u('luz'), bri, lejos ?? su(24, 92, d) * 0.75);
   gl.bindTexture(gl.TEXTURE_2D, T[n].t); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 }
 const sombra = (x, z, r, al = 1) => pinta('sombra', x, 0, z, r * 1.1, { w: r * 2, px: 0.5, py: 0.5, plano: true, al });
 const M = 1.45 / 270; // metros por unidad del dibujo de la princesa
+// La princesa de la familia, si vienen sus piezas (tools/reino/princesa.py): medidas en la lámina; pies en y = 1275, centro en x = 1432.
+const E = DATOS.ella, ALTA = 1.62, U = ALTA / 1217;
+function ellaEntera(n, y, rot, ancho = 1) { const [x0, y0, x1, y1] = E[n], k = ALTA / (n === 'salta' || n === 'arriba' ? 848 : 955); pinta(`ella-${n}`, s.x, y + 0.7, s.z, (y1 - y0) * k, { w: (x1 - x0) * k * max(0.04, abs(ancho)), py: 0.7 / ((y1 - y0) * k), rot, lejos: 0 }); }
+function ella() {
+  const { A } = s, m = lim(s.vel / 3.2), f = s.paso, tg = A - s.giro, ce = A - s.celebra, su2 = A - s.susto, so = A - s.ultimo;
+  if (tg < 0.75) { sombra(s.x, s.z, 0.34, 0.6); ellaEntera('salta', sin(tg / 0.75 * PI) * 0.55, -su(0, 1, tg / 0.75) * 2 * PI); return; }
+  if (s.y > 0.12) { sombra(s.x, s.z, 0.42 * (1 - lim(s.y) * 0.4), 0.55); ellaEntera('salta', s.y - 0.1, 0.05 * sin(A * 6)); return; }
+  // de frente: se da la vuelta (se estrecha y se ensancha), lo celebra y vuelve a girarse
+  const frente = ce >= 0 && ce < 2.8 ? ['alegre', ce, 2.8] : su2 < 1.3 ? ['sorpresa', su2, 1.3] : s.fase === 'paseo' && s.vel < 0.05 && so > 5 && so < 8 ? ['piensa', so - 5, 3] : null;
+  if (frente) { const [n, t, d] = frente, v = min(su(0, 0.22, t), su(d, d - 0.22, t)); if (v > 0.5) { const b = n === 'alegre' ? abs(sin(t * 5.5)) * 0.3 : 0.01 * sin(A * 3); sombra(s.x, s.z, 0.42, 0.9 - b); ellaEntera(n, b, n === 'alegre' ? 0.06 * sin(t * 5.5) : 0, v * 2 - 1); return; } s.vuelta = 1 - v * 2; } else s.vuelta = 1;
+  const lado = lim((s.meta - s.x) * 0.5, -0.5, 0.5) * m, bote = abs(sin(f)) * 0.075 * m + 0.006 * sin(A * 2.2), rot = -lado * 0.16 + 0.03 * sin(f) * m, eje = 0.72, c = cos(rot), q = sin(rot), an = max(0.04, s.vuelta); sombra(s.x, s.z, 0.44, 0.95);
+  // (px, py): por dónde gira la pieza, en la lámina; el lado derecho es el reflejo del izquierdo
+  const pon1 = (n, px, py, o = {}) => { const { l = -1, sube = 0, alto = 1, esc = 1, cx = px, cy = py, r = 0, onda = 0 } = o, [x0, y0, x1, y1] = E[n], w = (x1 - x0) * U * esc, h = (y1 - y0) * U * esc * alto, a = (l > 0 ? 1432 - cx : cx - 1432) * U * an, b = (1275 - cy + sube) * U + bote - eje, fx1 = (px - x0) / (x1 - x0); pinta(`ella-${n}`, s.x, eje, s.z, h, { w: w * an, px: l > 0 ? 1 - fx1 : fx1, py: (y1 - py) / (y1 - y0), ox: a * c - b * q, oy: a * q + b * c, rot: rot + r, esp: l > 0 ? -1 : 1, onda, lejos: 0 }); };
+  for (const l of [-1, 1]) { const g = sin(f + (l > 0 ? PI : 0)), k = max(0, g) * m; if (k > 0.3) pon1('suela', 1187, 905, { l, cx: 1338, cy: 1112 - 16 * k, esc: 1.437, alto: 0.8 + 0.12 * k, r: -l * 0.03 }); else pon1('pierna', 1343, 1277, { l, sube: 60 * k + min(0, g) * 4 * m - bote / U * (1 - k), r: 0 }); }
+  for (const l of [-1, 1]) { const g = sin(f + (l > 0 ? 0 : PI)) * m; pon1('brazo', 1275, 668, { l, alto: 1 - 0.3 * max(0, g), r: -l * (-0.05 * m - 0.13 * g + 0.02 * sin(A * 2.2)) }); }
+  pon1('cuerpo', 1432, 735, { onda: 0.022 * sin(f + 0.5) * m + 0.004 * sin(A * 1.7) + lado * 0.05 });
+  pon1('pelo', 1432, 330, { sube: 5 * sin(f * 2 - 0.9) * m, r: 0.02 * sin(f - 0.4) * m + 0.01 * sin(A * 1.3), onda: 0.04 * sin(f - 0.9) * m + 0.007 * sin(A * 1.9) + lado * 0.12 });
+}
 function princesa() {
+  if (E) { ella(); return; }
   const { A } = s, m = lim(s.vel / 3.2), f = s.paso, aire = s.y > 0.02 ? 1 : 0, tg = A - s.giro, vuelta = tg < 0.75 ? su(0, 1, tg / 0.75) * 2 * PI : 0, alto = tg < 0.75 ? sin(tg / 0.75 * PI) * 0.55 : 0;
   const ce = A - s.celebra, fiesta = ce >= 0 && ce < 2.6 ? 1 : 0, bote = abs(sin(f)) * 0.07 * m * (1 - aire) + 0.008 * sin(A * 2.4) + fiesta * abs(sin(ce * 6)) * 0.28, y = s.y + bote + alto, lado = lim((s.meta - s.x) * 0.5, -0.5, 0.5) * m, rot = -lado * 0.16 + 0.035 * sin(f) * m - vuelta;
   sombra(s.x, s.z, 0.42 * (1 - lim(y, 0, 1) * 0.4), 0.95 - lim(y) * 0.4);
@@ -146,7 +165,7 @@ function cuadro() {
   const { A } = s; gl.viewport(0, 0, lienzo.width, lienzo.height); tocables = [];
   usa(CUAD);
   // cielo y castillo, pegados al horizonte
-  const c = s.camara, [, hy] = pantalla(0, 0, c.z + 88), ny = 1 - 2 * hy / HH, giro = dC(c.z) * 0.55, a = W / HH, alto = max(1.02 - ny, 0.5) + 0.08, ancho = alto * HH / 2 * T.cielo.a / W;
+  const c = s.camara, [, hy] = pantalla(0, 0, c.z + 88), ny = 1 - 2 * hy / HH, giro = dC(c.z) * 0.55, a = W / HH, alto = max(1.02 - ny, 0.5, 1.64 * a / T.cielo.a) + 0.08, ancho = alto * HH / 2 * T.cielo.a / W;
   gl.useProgram(PLANO.p); gl.uniform1f(PLANO.u('al'), 1); gl.bindTexture(gl.TEXTURE_2D, T.cielo.t); gl.uniform4f(PLANO.u('r'), -1, ny - 0.08, 1, ny - 0.08 + alto); gl.uniform4f(PLANO.u('z'), 0.5 - 0.5 / ancho + giro * 0.25, 0, 0.5 + 0.5 / ancho + giro * 0.25, 1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   const ch = mez(0.36, 0.72, su(0, JOYA_Z, s.z)) * min(1, a * 1.1), cw = ch * T.castillo.a / a, cx = -giro * fx * 0.9; gl.uniform1f(PLANO.u('al'), 0.92); gl.bindTexture(gl.TEXTURE_2D, T.castillo.t); gl.uniform4f(PLANO.u('r'), cx - cw / 2, ny - 0.03, cx + cw / 2, ny - 0.03 + ch); gl.uniform4f(PLANO.u('z'), 0, 0, 1, 1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   pon(SUELO); gl.bindTexture(gl.TEXTURE_2D, T.suelo.t); usa(MALLA); gl.drawArrays(gl.TRIANGLES, 0, tri.length / 2);
@@ -169,7 +188,7 @@ function avanza(dt) {
   const antes = s.paso; s.z = min(tope, s.z + s.vel * dt); s.paso += dt * s.vel * 2.55; if (s.y <= 0.02 && s.vel > 0.6 && Math.floor(antes / PI) !== Math.floor(s.paso / PI)) { son.paso(); if (random() < 0.7) parte({ tex: 'punto', x: s.x + (random() - 0.5) * 0.3, y: 0.05, z: s.z - 0.2, vy: 0.35, vida: 0.5, tam: 0.28, c: [0.88, 0.8, 0.64] }); }
   s.x += (s.meta - s.x) * (1 - exp(-dt * (s.fase === 'paseo' ? 5 * lim(s.vel / 2) : 4)));
   if (s.y > 0 || s.vy > 0) { s.vy -= 11.5 * dt; s.y = max(0, s.y + s.vy * dt); if (s.y === 0) { s.vy = 0; son.cae(); chispas(s.x, 0.05, s.z, 5, { tex: 'punto', c: [0.88, 0.8, 0.64], g: 1, tam: 0.2 }); } }
-  s.moja = max(0, s.moja - dt);
+  s.moja = max(0, s.moja - dt); if (s.vel > 0.1 || s.fase !== 'paseo' || A - s.ultimo > 14) s.ultimo = A;
   let pista = false;
   for (const o of s.cosas) {
     const d = o.z - s.z;
@@ -197,7 +216,7 @@ async function pruebaFlores(v) {
   for (const largo of [3, 4]) {
     let i = 0, ult = 0, otra = true;
     const canta = async () => { s.fase = 'escucha'; await espera(0.4); for (const q of m.slice(0, largo)) { if (!sigue(v)) return; s.flores[q].canta = s.A; son.nota(q); chispas(s.flores[q].x, s.flores[q].y, FLORES_Z - 0.1, 6); await espera(0.72); } s.fase = 'canta'; ult = s.A; i = 0; };
-    s.tocaFlor = (q) => { ult = s.A; s.flores.forEach((f) => { f.pista = false; }); if (q === m[i]) { s.flores[q].canta = s.A; son.nota(q); chispas(s.flores[q].x, s.flores[q].y, FLORES_Z - 0.1, 9); i++; if (i < largo && fallos >= 2) s.flores[m[i]].pista = true; } else { s.flores[q].no = s.A; son.no(); fallos++; otra = true; s.fase = 'escucha'; } };
+    s.tocaFlor = (q) => { ult = s.A; s.flores.forEach((f) => { f.pista = false; }); if (q === m[i]) { s.flores[q].canta = s.A; son.nota(q); chispas(s.flores[q].x, s.flores[q].y, FLORES_Z - 0.1, 9); i++; if (i < largo && fallos >= 2) s.flores[m[i]].pista = true; } else { s.flores[q].no = s.A; son.no(); fallos++; s.susto = s.A; otra = true; s.fase = 'escucha'; } };
     while (i < largo && sigue(v)) { if (otra) { if (fallos) { await espera(0.5); await di('casi'); } otra = false; await canta(); if (fallos >= 2) s.flores[m[0]].pista = true; } if (s.fase === 'canta' && s.A - ult > 8) { s.flores[m[i]].pista = true; ult = s.A; } await espera(0.05); }
     s.fase = 'escucha'; s.tocaFlor = null; if (!sigue(v)) return; await espera(0.7);
   }
@@ -206,7 +225,7 @@ async function pruebaFlores(v) {
 async function pruebaUnicornio(v) {
   s.fase = 'uni'; s.meta = -1.15; s.focoZ = UNI_Z - 7.9; s.focoY = 1.95; s.focoA = 1; s.pide = 3; s.frutas = ['platano', 'fresa', 'uvas', 'fresa', 'platano', 'fresa'].map((id, i) => ({ id, x: -1.75 + i * 0.7, z: UNI_Z - 3.7, no: -9 }));
   const habla = di('unicornio'); await espera(0.6); s.fase = 'come'; let ult = s.A; const pista = () => { const f = s.frutas.find((q) => q.id === 'fresa' && !q.va); if (f) f.pista = true; };
-  s.tocaFruta = (f) => { ult = s.A; if (f.id === 'fresa' && s.pide) { f.va = s.A; s.pide--; son.brinco(); setTimeout(() => { s.uni.come = s.A; son.mordisco(); chispas(0, 1.5, UNI_Z - 0.2, 8, { c: [1, 0.5, 0.5] }); }, 480 / PRISA); } else { f.no = s.uni.no = s.A; son.no(); } };
+  s.tocaFruta = (f) => { ult = s.A; if (f.id === 'fresa' && s.pide) { f.va = s.A; s.pide--; son.brinco(); setTimeout(() => { s.uni.come = s.A; son.mordisco(); chispas(0, 1.5, UNI_Z - 0.2, 8, { c: [1, 0.5, 0.5] }); }, 480 / PRISA); } else { f.no = s.uni.no = s.susto = s.A; son.no(); } };
   await hasta(() => { if (s.A - ult > 8) { pista(); ult = s.A; } return s.pide === 0; }, v); await habla; await espera(0.8); if (!sigue(v)) return;
   s.fase = 'uni'; s.tocaFruta = null; s.uni.feliz = s.A; s.celebra = s.A; son.fanfarria(); chispas(0.5, 1.6, UNI_Z, 26, { c: [1, 0.7, 0.9] }); await di('rico'); await espera(0.7); s.focoA = 0; s.frutas = [];
 }

@@ -809,6 +809,8 @@ Diseño en `docs/disenos/reino-estrellas-perdidas.md`; código en `core/reino.js
 
 ## Pendiente
 
+- [x] Cuentos: librería por páginas de 6, borrar los cuentos descargados (Familia → Copias), paseo en carroza más corto y pegatina de la abuelita limpia.
+- [ ] Reino en profundidad (camino hacia delante): hay una prueba suelta en `tools/reino/`; falta que la familia la pruebe y decida.
 - [x] **El Reino más exigente y largo** (pedido tras probarlo): 4 pruebas por parada, 12 maneras de jugar, se guarda en cada prueba.
 - [ ] **El Reino**: que la familia diga si la dificultad nueva es la justa (se elige en Familia → Ajustes: suave, normal o difícil; `dificultadReino`, `core/reino.js`).
 - [x] **Pegatinas de aventura**: página «Mis aventuras» del álbum, 12, una por aventura terminada (`PAGINA_AVENTURAS`, `core/coleccion.js`; imágenes `peg-aventura-1…12`).

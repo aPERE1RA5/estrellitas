@@ -1,0 +1,14 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Paseo por el Reino (prueba)</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}html,body{margin:0;height:100%;overflow:hidden;background:#dfe8d2;font-family:system-ui,sans-serif;touch-action:none}
+#lienzo{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#estrellas{position:fixed;top:16px;left:50%;translate:-50% 0;display:flex;gap:10px;align-items:center;padding:6px 22px;border-radius:40px;background:#fffdf4d9;font-size:32px;font-weight:800;color:#7a5a1e;pointer-events:none}#estrellas img{width:44px}
+#salta{position:fixed;right:26px;bottom:30px;width:118px;height:118px;border-radius:50%;border:6px solid #fff;background:#f7a8c6;box-shadow:0 8px 0 #cf7299,0 12px 24px #0004;display:grid;place-items:center;touch-action:none}#salta:active{translate:0 5px;box-shadow:0 3px 0 #cf7299}#salta svg{width:64px}
+#salta.late{animation:late .5s ease-in-out infinite alternate}@keyframes late{to{scale:1.16;background:#ffd25e}}
+#portada{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#fdf8e8a8;text-align:center;padding:20px}#portada div{display:flex;gap:26px;flex-wrap:wrap;justify-content:center}
+#portada button{width:230px;min-height:170px;border:0;border-radius:34px;background:#fffdf6;box-shadow:0 8px 0 #cdbf9f,0 14px 30px #0003;font:800 21px system-ui;color:#5a4630;padding:16px}#portada button:active{translate:0 5px;box-shadow:0 3px 0 #cdbf9f}#portada b{display:block;font-size:52px;line-height:1.25}
+#fluidez{margin:0;font-size:17px;color:#5a4630;min-height:22px}[hidden]{display:none!important}
+</style></head><body><canvas id="lienzo"></canvas>
+<div id="mandos" hidden><div id="estrellas"><img alt="" src="%ESTRELLA%"><span id="cuenta">0</span></div><button id="salta" aria-label="Saltar"><svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 36L32 14L52 36M32 16V54"/></svg></button></div>
+<div id="portada"><div><button data-como="dedo"><b>👆</b>Anda mientras tiene el dedo puesto</button><button data-como="sola"><b>👣</b>Anda sola</button></div><p id="fluidez"></p></div>
+<script>const DATOS=%DATOS%;</script><script type="module">%CODIGO%</script></body></html>

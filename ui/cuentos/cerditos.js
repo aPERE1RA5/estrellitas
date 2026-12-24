@@ -1,8 +1,7 @@
 // Escenas de Los tres cerditos. Las posiciones son las de la lámina (2000 x 1333). Un doblez es [x, y, radio, giro, ejeX, ejeY, dx, dy, escala].
 import { su, mez, lim } from './motor.js';
+import { TODO, n, crearFig, sombra, cosa, reparte, enSuelo, vuelan, sueltos, hojas, polvo, pisa, crearCamino } from './figuras.js';
 const S = Math.sin;
-const TODO = [0, 0, 2000, 1333];
-const n = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
 // Cada recorte: p = pies, c = cabeza [x, y, radio, ejeX, ejeY], b = boca, t = pecho, m = lo que se mueve [x, y, radio, ejeX, ejeY, cuánto, velocidad]
 const F = {
@@ -48,45 +47,7 @@ const F = {
   'F-tresC': { p: [820, 1085], c: [930, 760, 90, 930, 840], b: [915, 815, 10], t: [820, 920, 150], m: [[700, 850, 70, 710, 930, 0.03, 1.4]] },
   'F-mamaC': { p: [1130, 1070], c: [1120, 720, 90, 1125, 785], b: [1110, 768, 14], t: [1120, 850, 80], m: [] },
 };
-/** Un personaje vivo: respira, mueve la cabeza y las manos, y abre la boca si habla `quien`. `o` es lo de siempre de `pinta`, más dobleces en `j`. */
-function fig(e, id, quien, o = {}) {
-  const { A } = e, d = F[id], f = d.p[0] * 0.01, h = quien ? e.boca(quien) : 0, ha = quien && e.habla(quien) ? 1 : 0, [cx, cy, cr, ex, ey] = d.c, ai = o.aire || 0;
-  const j = [[cx, cy, cr, 0.02 * S(A * 0.9 + f) + 0.03 * ha * S(A * 4) + (o.cabeza || 0), ex, ey], [d.b[0], d.b[1], d.b[2], 0, 0, 0, 0, d.b[2] * 0.26 * h], [...d.t, 0, 0, 0, 0, -3 * S(A * 1.7 + f)], ...(d.v ? [[...d.v, 0, d.v[0] + 30, d.v[1] + 10, 0, 0, 1 + 0.36 * ai + 0.012 * S(A * 2.4)]] : []), ...d.m.map(([x, y, r, a, b, k, v], i) => [x, y, r, k * S(A * v + f + i * 1.7) * (1 + ha * 0.5), a, b]), ...(o.j || [])].slice(0, 8);
-  let caja = e.cajas[id], jj = j; const X = d.p[0];
-  if (o.espejo) { caja = [2 * X - caja[0], caja[1], 2 * X - caja[2], caja[3]]; jj = j.map(([x, y, r, g = 0, a = x, b = y, dx = 0, ...z]) => [2 * X - x, y, r, -g, a ? 2 * X - a : 0, b, -dx, ...z]); }
-  e.pinta(id, { px: d.p[0], py: d.p[1], alto: 1 + 0.004 * S(A * 1.7 + f), ...o, caja, j: jj });
-}
-const sombra = (e, x, y, w, al = 0.7) => e.pinta('sombra', { caja: [x - w, y - w * 0.16, x + w, y + w * 0.16], al });
-/** Un objeto suelto de ancho `w`, centrado en su sitio. */
-const cosa = (e, id, x, y, w, o = {}) => { const [, , a, b] = medida(e, id), h = w * b / a; e.pinta(id, { caja: [x - w / 2, y - h / 2, x + w / 2, y + h / 2], px: x, py: y, ...o }); return h; };
-const medida = (e, id) => { const c = e.cajas[id]; return [0, 0, c[2] - c[0], c[3] - c[1]]; };
-/** Los objetos que se cogen: con un toque van solos a su sitio, o se llevan con el dedo. Si no los toca, el cuento la ayuda. */
-async function reparte(e, cosas, { a, cerca = 230, radio = 115, ayuda = 13 }) {
-  let cogida = null, t = e.A; const quedan = () => cosas.filter((c) => c.en === 'suelo'), mete = (c) => { c.en = 'vuela'; c.t = e.A; c.ini = [c.px, c.py]; c.n = cosas.filter((q) => q.n !== undefined).length; c.a = a(c); };
-  e.al = {
-    baja: (x, y) => { t = e.A; cogida = quedan().map((c) => [Math.hypot(c.px - x, c.py - y), c]).filter(([d]) => d < radio).sort((p, q) => p[0] - q[0])[0]?.[1] || null; if (cogida) { cogida.d = [cogida.px - x, cogida.py - y]; cogida.en = 'mano'; e.son.coge(); } },
-    mueve: (x, y) => { if (cogida) { t = e.A; cogida.px = x + cogida.d[0]; cogida.py = y + cogida.d[1]; } },
-    sube: () => { const c = cogida; cogida = null; if (!c) return; const [x, y] = a(c); if (Math.hypot(c.px - c.x, c.py - c.y) < 16 || Math.hypot(c.px - x, c.py - y) < cerca) mete(c); else { c.en = 'vuelve'; c.t = e.A; c.ini = [c.px, c.py]; } },
-  };
-  await e.hasta(() => { const c = quedan()[0]; e.mano = c && !cogida && e.A - t > 3 && !e.habla('Narradora') ? [c.px, c.py, ...a(c)] : null; if (c && !cogida && e.A - t > ayuda) { t = e.A; mete(c); } return cosas.every((q) => q.en === 'dentro'); });
-  e.al = {}; e.mano = null;
-}
-const enSuelo = (l) => l.map((c) => ({ ...c, px: c.x, py: c.y, en: 'suelo' }));
-/** Mueve los que vuelan; `llega(c)` cuando uno entra en su sitio. */
-function vuelan(e, cosas, llega, alto = 170) {
-  for (const c of cosas) {
-    if (c.en === 'vuela') { const k = lim((e.A - c.t) / 0.6), q = su(0, 1, k); c.k = k; c.px = mez(c.ini[0], c.a[0], q); c.py = mez(c.ini[1], c.a[1], q) - alto * S(k * Math.PI); if (k >= 1) { c.en = 'dentro'; c.t = e.A; llega(c); } }
-    if (c.en === 'vuelve') { const k = su(0, 0.45, e.A - c.t); c.px = mez(c.ini[0], c.x, k); c.py = mez(c.ini[1], c.y, k); if (k >= 1) c.en = 'suelo'; }
-  }
-}
-/** Dibuja los que aún no están en su sitio: con su sombra y un brillo que dice «tócame». */
-function sueltos(e, cosas, desde, fin = () => 1) {
-  cosas.forEach((c, i) => {
-    const q = su(0, 0.35, e.de(desde) - i * 0.12); if (q <= 0 || c.en === 'dentro') return; const [, , a, b] = medida(e, c.id), h = c.w * b / a;
-    if (c.en === 'suelo') sombra(e, c.px, c.py + h * 0.42, c.w * 0.56, 0.75 * q);
-    cosa(e, c.id, c.px, c.py, c.w, { esc: (q + 0.25 * S(q * Math.PI)) * (c.en === 'mano' ? 1.15 : 1) * (c.en === 'vuela' ? mez(1, fin(c), c.k || 0) : 1), rot: (c.rot || 0) + (c.en === 'suelo' ? 0.03 * S(e.A * 2.4 + i) : 0), bri: 0.05 + 0.06 * S(e.A * 4 + i) });
-  });
-}
+const fig = crearFig(F);
 /** Tocar la barriga del lobo: con cada toque coge más aire. */
 async function infla(e, veces, [x, y], alInflar = () => {}) {
   const s = e.est; let t = e.A - 1; s.aire = 0;
@@ -100,9 +61,6 @@ function rafaga(e, x, y, { fuerza = 1, lleva = null } = {}) {
   if (lleva && Math.random() < e.dt * 42 * fuerza) e.nace({ x: x - 60 - Math.random() * 700, y: y - 200 + Math.random() * 560, vx: -600 - Math.random() * 800, vy: -160 - Math.random() * 300, g: 260, vida: 1.7, tam: 24 + Math.random() * 26, tipo: 2, suma: 0, color: lleva });
 }
 const soplido = (e, dur = 2.2) => { for (let i = 0; i < 5; i++) e.son.soplo(300 + i * 160, 0.8, dur, 0.34, i * 0.06); };
-const hojas = (e, vel = 1.2) => { if (Math.random() < e.dt * vel) e.nace({ x: Math.random() * 2000, y: -20, vx: -14, vy: 46, vida: 14, tam: 24, tipo: 2, suma: 0, color: [0.45, 0.6, 0.18], onda: 1 + Math.random() * 6 }); };
-const polvo = (e, color = [0.8, 0.75, 0.35], vel = 2.4) => { if (Math.random() < e.dt * vel) e.nace({ x: 200 + Math.random() * 1600, y: 200 + Math.random() * 800, vx: 6, vy: 9, vida: 5, tam: 11, tipo: 0, color, fuerza: 0.6, onda: 1 + Math.random() * 6 }); };
-const pisa = (e, k, g) => { const q = Math.floor(g / Math.PI); if (e.est[k] !== q) { e.est[k] = q; if (e.A > 0.4) e.son.paso(); } };
 const VIENTO_ARBOLES = (A, k = 1) => [[150, 130, 170, 0.018 * S(A) * k, 180, 300], [480, 90, 150, 0.018 * S(A * 1.1 + 1) * k, 420, 260], [1850, 130, 170, 0.018 * S(A * 1.05 + 2) * k, 1850, 320]];
 
 // ---------------------------------------------------------------- 1. Adiós, mamá
@@ -275,10 +233,7 @@ export const cataplum = {
 
 // ---------------------------------------------------------------- 7. ¡Corred, cerditos!
 const CAMINO = [[-260, 1262, 1.05], [440, 1215, 1], [860, 1150, 0.84], [1180, 1055, 0.68], [1380, 970, 0.57], [1405, 895, 0.48], [1260, 832, 0.41], [1062, 790, 0.35], [1080, 748, 0.3], [1210, 706, 0.26], [1400, 660, 0.22], [1580, 626, 0.19], [1678, 610, 0.17]];
-const PASOS = [0]; for (let i = 1; i < CAMINO.length; i++) PASOS.push(PASOS[i - 1] + Math.hypot(CAMINO[i][0] - CAMINO[i - 1][0], CAMINO[i][1] - CAMINO[i - 1][1]) / ((CAMINO[i][2] + CAMINO[i - 1][2]) / 2));
-const TOTAL = PASOS.at(-1), donde = (u) => { let i = 0; while (i < PASOS.length - 2 && u > PASOS[i + 1]) i++; const k = lim((u - PASOS[i]) / (PASOS[i + 1] - PASOS[i])); return CAMINO[i].map((v, j) => mez(v, CAMINO[i + 1][j], k)); };
-/** Hasta dónde del camino apunta el dedo: el sitio más cercano, sin volver atrás. */
-const apunta = (x, y, u) => { let mejor = u, d = 1e9; for (let q = u; q <= Math.min(TOTAL, u + 1300); q += 12) { const [a, b] = donde(q), z = Math.hypot(a - x, (b - y) * 0.8); if (z < d) { d = z; mejor = q; } } return mejor; };
+const { pasos: PASOS, total: TOTAL, donde, apunta } = crearCamino(CAMINO);
 export const huida = {
   imgs: ['H-fondo', 'H-peq', 'H-med', 'H-lobo', 'H-may', 'H-puerta'],
   camara: [560, 860, 1.4],

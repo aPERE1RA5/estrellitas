@@ -1604,4 +1604,11 @@ await prueba('dibujos que se llaman como una imagen de ella: con «dibujo-» del
   });
 }
 
+await prueba('cuentos: la ayuda de llevar cosas llega aunque no pare de tocar en otro sitio', async () => {
+  const { reparte, enSuelo } = await import('../ui/cuentos/figuras.js'), cosas = enSuelo([{ id: 'a', x: 0, y: 0, w: 10 }, { id: 'b', x: 50, y: 0, w: 10 }]);
+  const e = { A: 0, al: {}, son: { coge() {} }, habla: () => false, hasta: async (f) => { while (!f()) { e.A += 0.1; assert.ok(e.A < 60, 'la ayuda no llega'); assert.notEqual(e.al.baja(900, 900), true); e.al.sube(); for (const c of cosas) if (c.en === 'vuela') c.en = 'dentro'; } } };
+  await reparte(e, cosas, { a: () => [500, 500] });
+  assert.ok(cosas.every((c) => c.en === 'dentro'));
+});
+
 console.log(`\n${ok} pruebas correctas.`);

@@ -150,6 +150,21 @@ Nadie los explica: los hace con el dedo y ve qué pasa después.
 
 ---
 
+## Las sorpresas
+Pedidas por la familia: cosas que hacen una gracia al tocarlas y **no cambian el cuento** ni hacen falta para seguir. El gato maúlla y da un brinco en todas las escenas; Juan, la princesa y el rey también responden.
+
+- **Molino:** las aspas giran más deprisa, salen pájaros y brillan las flores.
+- **Botas:** salta harina de la muela y del saco, y el espejo brilla.
+- **Conejos:** se asoman unos ojos en las madrigueras y cada conejo da un salto.
+- **Regalo:** los conejos saltan otra vez y vuelan pájaros tras las ventanas.
+- **Río:** relinchan los caballos y se hacen ondas en el agua.
+- **La verdad:** cruje el baúl y relinchan los caballos.
+- **Valle:** el trigo se mueve, vuelan pájaros y suena un trueno flojito en el castillo.
+- **Castillo:** las antorchas chisporrotean y salen murciélagos de la hiedra.
+
+## Cómo va
+Montadas las escenas 1 a 8 (`ui/cuentos/gato.js`; recortes con `tools/cuentos/gato.py`). En la 8, el ogro son por ahora dos ojos en la oscuridad: **falta la imagen H-4**. Faltan también las tandas 10 y 11 (escenas 9 y 10, objetos y portada) y la voz. El cuento no sale en la librería hasta que esté entero.
+
 ## También aprende
 Mitades (el pan), vestirse por orden, contar hasta seis, y grande y pequeño (del elefante al ratón).
 

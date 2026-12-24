@@ -9,7 +9,7 @@ function barajarCon(lista, azar) {
 }
 
 /** Semitonos que se le suben o bajan a la voz de quien graba, según quién habla (la narradora no se toca). */
-export const TONOS = { Narradora: 0, Caperucita: 1.5, Mamá: 0.5, Abuela: -1, Cazador: -1.8, Lobo: -2.5, Pequeño: 3, Mediano: 2, Mayor: 1 };
+export const TONOS = { Narradora: 0, Caperucita: 1.5, Mamá: 0.5, Abuela: -1, Cazador: -1.8, Lobo: -2.5, Pequeño: 3, Mediano: 2, Mayor: 1, Gato: 1, Juan: 2, Princesa: 2.6, Rey: -1.6, Campesina: -0.4, Ogro: -3.4 };
 
 // [quién lo dice, qué dice, segundos de pausa después]
 const CAPERUCITA = [
@@ -136,6 +136,71 @@ const CERDITOS = [
   ['Narradora', '¡Y ocho!', 0.2],
 ];
 
+const GATO = [
+  ['Narradora', 'Había una vez un chico que se llamaba Juan. Era muy pobre, y solo tenía un gato.', 0.7],
+  ['Juan', 'Solo nos queda un pan, gatito. Pero lo vamos a compartir.', 0.7],
+  ['Narradora', 'Parte tú el pan. La mitad para Juan, y la otra mitad para el gato.', 0.7],
+  ['Gato', 'Miau. Tú me has cuidado a mí. ¡Ahora te ayudaré yo!', 0.7],
+  ['Juan', '¡Pero si sabes hablar!', 0.7],
+  ['Gato', 'Solo necesito un saco y unas botas.', 0.7],
+  ['Narradora', 'Viste tú al gato: primero las botas, luego la capa, y después el sombrero.', 0.7],
+  ['Gato', '¡Qué guapo estoy! ¡Miau!', 0.7],
+  ['Narradora', 'Y desde aquel día, todos lo llamaron el gato con botas.', 0.7],
+  ['Narradora', 'El gato quería hacer un regalo a la princesa. Y se fue al bosque.', 0.7],
+  ['Narradora', 'Los conejos tenían un poco de miedo. Ponles zanahorias, muy despacito.', 0.7],
+  ['Narradora', 'Se asomó un conejo. Y otro. Y otro más...', 0.7],
+  ['Gato', 'Tranquilos, amigos. Nadie os hará daño. ¿Queréis vivir en un jardín muy grande?', 0.7],
+  ['Narradora', 'Y los conejos entraron en el saco, tan contentos.', 0.7],
+  ['Gato', 'Majestad, traigo un regalo de mi amo, el marqués de Carabás.', 0.7],
+  ['Narradora', 'Pero eso no era verdad. ¡Su amo era Juan, y no era ningún marqués!', 0.7],
+  ['Narradora', 'Toca el saco, y verás. Vamos a contar hasta seis.', 0.7],
+  ['Princesa', '¡Conejitos! ¡Los cuidaré muy bien! ¡Muchas gracias!', 0.7],
+  ['Rey', 'Dile a tu amo que quiero conocerlo.', 0.7],
+  ['Narradora', 'Otro día, Juan estaba pescando en el río. Se resbaló, y... ¡chof!', 0.7],
+  ['Gato', '¡Socorro! ¡Ayuda! ¡El marqués de Carabás se ha caído al río!', 0.7],
+  ['Princesa', '¡Parad la carroza! ¡Hay que ayudarlo!', 0.7],
+  ['Narradora', 'Tira tú de la cuerda. ¡Un poco más! ¡Todos juntos!', 0.7],
+  ['Juan', '¡Achís! ¡Gracias a todos! Yo solo no podía salir.', 0.7],
+  ['Rey', 'Traed ropa seca para el señor marqués.', 0.7],
+  ['Narradora', 'Vístelo tú: la chaqueta, los zapatos y el sombrero.', 0.7],
+  ['Narradora', 'Juan estaba muy elegante. Pero también estaba muy callado.', 0.7],
+  ['Juan', 'Tengo que decir la verdad. Yo no soy un marqués. Soy Juan, y vivo en un molino.', 0.7],
+  ['Gato', 'La culpa es mía. Me lo inventé yo. Lo siento mucho.', 0.7],
+  ['Princesa', 'Gracias por decir la verdad. ¡A mí me gusta Juan! ¿Vienes a pasear?', 0.7],
+  ['Narradora', 'Lleva la carroza por el camino. ¡Arre, caballitos!', 0.7],
+  ['Narradora', 'Una mujer estaba llorando. Sécale las lágrimas con el pañuelo.', 0.7],
+  ['Princesa', '¿Qué te pasa? Cuéntanoslo.', 0.7],
+  ['Campesina', 'El ogro se lleva todo nuestro trigo. ¡Y no nos deja nada!', 0.7],
+  ['Gato', 'Eso no es justo. ¡Voy a hablar con él!', 0.7],
+  ['Gato', 'Uy, qué puerta tan grande. Tengo un poco de miedo.', 0.7],
+  ['Narradora', 'Pero respiró hondo, muy hondo, y fue valiente. Llama tú con él. Pom, pom, pom.', 0.7],
+  ['Ogro', '¿Quién se atreve a despertarme?', 0.7],
+  ['Gato', 'Buenos días, señor ogro. El trigo es de todos. ¿Lo quieres compartir?', 0.7],
+  ['Ogro', '¡No, no y no! ¡Todo es mío! ¡Soy el más grande, y sé hacer magia!', 0.7],
+  ['Narradora', 'El gato no quería pelear. ¡Tenía una idea! Toca al ogro, y verás.', 0.7],
+  ['Narradora', '¡Se convirtió en un león! El gato dio un salto, pero no se marchó.', 0.7],
+  ['Narradora', 'Tócalo otra vez. ¡Un elefante! ¡Casi no cabe en el salón!', 0.7],
+  ['Gato', 'Muy bien. Pero seguro que no sabes convertirte en algo pequeñito, como un ratón.', 0.7],
+  ['Ogro', '¡Claro que sé! ¡Mira!', 0.7],
+  ['Narradora', 'Y el ogro grandísimo se convirtió en un ratón chiquitín.', 0.7],
+  ['Narradora', 'Quiso volver a ser grande, y no pudo. Así que se escondió en un agujero.', 0.7],
+  ['Princesa', '¡Abrid las puertas! ¡Este castillo es de todos!', 0.7],
+  ['Narradora', 'Con el trigo hicieron pan, y lo compartieron. Pero alguien estaba solo, en un rincón.', 0.7],
+  ['Ogro', 'Perdón. Lo quería todo para mí, y no tenía ningún amigo.', 0.7],
+  ['Narradora', '¿Le damos un poquito de pan? Llévaselo tú.', 0.7],
+  ['Gato', 'Ven con nosotros. ¡Aquí hay sitio para todos!', 0.7],
+  ['Narradora', '¡Y empezó la fiesta! Toca el cielo, y verás.', 0.7],
+  ['Juan', 'Gracias, gatito. ¡Eres el mejor amigo del mundo!', 0.7],
+  ['Gato', 'Todo empezó con medio pan. ¿Te acuerdas?', 0.7],
+  ['Narradora', 'Y colorín, colorado, este cuento se ha acabado.', 0.7],
+  ['Narradora', '¡Uno!', 0.2],
+  ['Narradora', '¡Dos!', 0.2],
+  ['Narradora', '¡Tres!', 0.2],
+  ['Narradora', '¡Cuatro!', 0.2],
+  ['Narradora', '¡Cinco!', 0.2],
+  ['Narradora', '¡Y seis!', 0.2],
+];
+
 export const CUENTOS = [
   { id: 'caperucita', nombre: 'Caperucita Roja', frases: CAPERUCITA, escenas: 10, minis: 8, modulo: () => import('../ui/cuentos/caperucita.js'),
     solas: [55, 56, 57, 58, 59, 60], // las que siguen solas aunque lea ella: se dicen mientras juega (contar las piedras)
@@ -147,6 +212,11 @@ export const CUENTOS = [
     iconos: ['mini-1', 'mini-4', 'mini-8', 'cara-lobo', 'cara-pequeno', 'cara-mayor'],
     caras: { Pequeño: 'pequeno', Mediano: 'mediano', Mayor: 'mayor', Mamá: 'mama', Lobo: 'lobo' },
     pegatinas: ['el cerdito pequeño', 'el cerdito mediano', 'el cerdito mayor'] },
+  { id: 'gato', nombre: 'El gato con botas', frases: GATO, escenas: 10, minis: 8, modulo: () => import('../ui/cuentos/gato.js'),
+    solas: [57, 58, 59, 60, 61, 62], // contar los conejos
+    iconos: ['mini-1', 'mini-3', 'mini-8', 'cara-ogro', 'cara-gato', 'cara-juan'],
+    caras: { Gato: 'gato', Juan: 'juan', Princesa: 'princesa', Campesina: 'campesina', Ogro: 'ogro' },
+    pegatinas: ['el gato con botas', 'Juan y la princesa', 'el ratoncito'] },
 ];
 /**
  * Pegatinas de los cuentos: la primera, al contarlo entero; la segunda y la tercera, al contarlo otra vez. Son sus propios personajes (cuentos/<id>/peg-<n>.webp, tools/cuentos/pegatinas.py). No se

@@ -165,7 +165,7 @@ Pedidas por la familia: cosas que hacen una gracia al tocarlas y **no cambian el
 - **Fiesta:** todos se ríen, brillan los farolillos, el banderín y las estrellas, y al bailar los conejos saltan más alto.
 
 ## Cómo va
-Montadas las 10 escenas (`ui/cuentos/gato.js`; recortes con `tools/cuentos/gato.py`) y los objetos de la hoja O-1. El ogro es **azul con las cejas moradas**, como en la Z-2 (la primera H-4 salió verde y se rehízo). La portada (`T-1.jpg`) está montada con los dibujos del propio cuento (`tools/cuentos/portada-gato.py`): el gato con el saco de conejos, el ogro a su tamaño y el castillo al fondo. Falta **la voz** (62 frases). El cuento no sale en la librería hasta que esté entero.
+Montadas las 10 escenas (`ui/cuentos/gato.js`; recortes con `tools/cuentos/gato.py`) y los objetos de la hoja O-1. El ogro es **azul con las cejas moradas**, como en la Z-2 (la primera H-4 salió verde y se rehízo). La portada (`T-1.jpg`) está montada con los dibujos del propio cuento (`tools/cuentos/portada-gato.py`): el gato con el saco de conejos, el ogro a su tamaño y el castillo al fondo. Ya **sale en la librería** (24 dic.) con la voz de la app; falta la voz de la familia (62 frases, 11 audios), que se sube en la tablet y nunca va al repositorio. La página 9 enseña al gato y al ogro, no al león.
 
 ## También aprende
 Mitades (el pan), vestirse por orden, contar hasta seis, y grande y pequeño (del elefante al ratón).

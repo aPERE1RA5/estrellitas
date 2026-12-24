@@ -45,6 +45,12 @@ body[data-fondo="cuentos"] .pantalla.cuentos-libreria { background: none; } /* s
 .texto-cuento[data-q=Cazador], .texto-cuento[data-q=Mediano] { border-color: #4c8a4f; }
 .texto-cuento[data-q="Pequeño"] { border-color: #e8b93a; }
 .texto-cuento[data-q=Mayor] { border-color: #b8482f; }
+.texto-cuento[data-q=Gato] { border-color: #3f8a4a; }
+.texto-cuento[data-q=Juan] { border-color: #c0923f; }
+.texto-cuento[data-q=Princesa] { border-color: #a988cf; }
+.texto-cuento[data-q=Rey] { border-color: #c23a3a; }
+.texto-cuento[data-q=Campesina] { border-color: #d97b35; }
+.texto-cuento[data-q=Ogro] { border-color: #6d86ab; }
 /* Leer: letra más grande, palabras que se tocan y ▶ para la frase siguiente. */
 .texto-cuento.se-toca { font-size: clamp(24px, 3.3vw, 46px); max-width: calc(100% - 290px); line-height: 1.5; }
 .texto-cuento.se-toca:not(.no) { pointer-events: auto; }

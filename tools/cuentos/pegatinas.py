@@ -1,7 +1,7 @@
 # Pegatinas de cada cuento (peg-1…3.webp, 512 px con transparencia), sacadas de sus personajes. Uso: pegatinas.py <carpeta de cuentos/>
 import cv2,sys,numpy as np
 D=sys.argv[1]
-PEG=dict(caperucita=['4-capeA','8-dosD','8-cazB'],cerditos=['P-peqC','M-medC','L-mayC'])
+PEG=dict(caperucita=['4-capeA','8-dosD','8-cazB'],cerditos=['P-peqC','M-medC','L-mayC'],gato=['7-gatoF','10-novios','10-raton'])
 HUECO={'8-cazB':[(166,428),(176,442),(188,458),(197,470),(198,490),(196,505),(196,525),(194,540),(202,550),(202,565),(206,585),(203,600),(203,630),(86,630),(82,612),(76,590),(80,575),(92,560),(104,548),(110,535),(113,515),(122,500),(134,485),(145,460),(156,442)]} # se veia el campo entre las piernas
 for c,l in PEG.items():
     for k,n in enumerate(l,1):

@@ -267,4 +267,5 @@ def patio():
     for n,z,p in (('campA',(180,485,505,1225),1170),('reyA',(484,475,875,1215),1150),('prinA',(855,485,1110,1200),1150),('juanA',(1090,475,1335,1215),1160),('gatoA',(1330,715,1635,1235),1180),('raton',(1745,1045,1935,1290),1240)): corta('10-'+n,A,B,caja(*z),pie=p)
     for n,z,p in (('reyes',(140,485,915,1215),1160),('novios',(865,485,1375,1200),1150),('gatoC',(1350,655,1685,1230),1180),('marron',(680,1135,915,1300),1280),('blanco',(1185,1135,1415,1300),1280),('manchas',(1705,1045,1915,1240),1220)): corta('10-'+n,C,B,caja(*z),pie=p)
 MAS=dict(zip('ABCDEFGHIJO',(molino,botas,conejos,palacio,rio,verdad,valle,puerta,salon,patio,cosas)))
+c.r.cajas.update({'7-valle':[0,0,W,H],'7-campo':[0,0,W,H],'8-abierta':[0,0,W,H]} if sys.argv[4] in 'GH' else {}) # láminas enteras que no se llaman «-fondo»
 if __name__=='__main__': una(sys.argv[4],MAS)

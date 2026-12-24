@@ -1,0 +1,53 @@
+# Zona 2: el Palacio de las Sombras (guion)
+
+Unos 10 minutos. 🎬 = escena de película (no se juega). 💾 = se guarda. Las frases son provisionales hasta que la familia las apruebe.
+
+## 🎬 1. La puerta (25 s)
+Pantalla blanca de la luz del Jardín; se apaga poco a poco y aparece el vestíbulo, enorme, desde arriba. La cámara baja hasta la princesa, muy pequeña, de espaldas. Detrás, la puerta se cierra: ¡POM! Tiembla la lámpara.
+Las velas se apagan de una en una, de lejos a cerca. Oscuridad y dos ojos morados. Un relámpago: Penumbra, en lo alto de la escalera. Su sombra es mucho más grande que ella.
+- Narradora: «El palacio estaba vacío. O eso parecía.»
+- Penumbra: «¡Ja, ja, ja! ¿Quién ha encendido una luz en mi palacio?»
+- Penumbra: «Las joyas son mías. ¡Y de aquí no sale nadie!»
+Desaparece en humo. Primer plano de la Varita, que se enciende sola: vuelve a verse un círculo de luz.
+- Narradora: «Tu varita da luz. Mueve el dedo para alumbrar.»
+
+## Tramo 1. La galería de los retratos
+A oscuras: su luz sigue al dedo. Los retratos la miran; al alumbrarlos, ponen cara de disimulo. Una sábana se levanta (era un gato). Saltar una maleta y una alfombra arrugada. Telarañas que pasan rozando la cámara.
+**Prueba 1: cada cosa con su sombra.** En la pared hay sombras sin dueño; las cosas flotan delante. 5 → 8 según la dificultad, alguna girada. Al acertar, su vela se enciende. 💾
+
+## Tramo 2. El túnel de las armaduras
+Un pasillo de armaduras con lanzas cruzadas (es el paso cubierto). Cuando ella no las alumbra, se oyen pasos; cuando las mira, están quietas, pero más cerca. La última estornuda.
+**Para dos**: dos candelabros, uno a cada lado, que hay que tocar a la vez (si juega sola, el primero espera encendido).
+**Prueba 2: ¿qué falta?** Una mesa puesta; se va la luz, risa de Penumbra, y al volver falta una cosa (5 → 8, tres veces). 💾
+
+## 🎬 2. El cuervo (8 s)
+Tizón cruza volando muy cerca de la cámara con lo que faltaba en el pico, tropieza con una cortina y se le cae.
+
+## Tramo 3. La sala de los fantasmas
+Atraviesan las paredes y se tapan la cara si los alumbra. **Amigo secreto**: un fantasmita con pajarita, detrás de una cortina que se mueve; si lo encuentra, la acompaña y brilla un poco.
+**Prueba 3: la puerta buena, por su ruido.** Tres puertas iguales; al tocarlas se oye qué hay detrás. «Busca la puerta donde se oye llover» → «donde se oye primero un perro y luego una campana». Las otras se abren y dan una sorpresa graciosa. 💾
+
+## 🎬 3. Despierta la armadura (15 s)
+El salón de baile. La armadura del fondo es tres veces más alta que las demás. La cámara sube desde sus pies hasta el casco: se encienden dos luces dentro. Da un paso; saltan las baldosas.
+- Penumbra (solo la voz): «¡Que no pase!»
+
+## Prueba 4. Jefe: la Armadura Gigante
+Da golpes en un orden (escudo, espada, pie, casco) y ella los repite tocando: 3 → 5 golpes. Cada ronda se le cae una pieza. Al segundo fallo brilla la siguiente. 💾
+Al final se le abre el peto: dentro van **tres ratones** con palancas, muertos de risa. Le regalan los **Zapatitos**.
+- Ratón: «¡Uy! Nos has pillado. Toma, con estos zapatos se salta muchísimo.»
+
+## 🎬 4. La bola (12 s)
+Penumbra, en el balcón, empuja una bola de piedra enorme. La cámara va a ras de suelo: polvo, temblor, la bola tapa la luz. La princesa mira atrás, abre mucho los ojos y echa a correr.
+- Penumbra: «¡A ver si corres tanto como brillas!»
+
+## Persecución: la bola de piedra (45 s)
+Vista **de frente**: ella corre hacia la cámara y la bola va detrás. El dedo la lleva a los lados y el botón salta (más alto, con los Zapatitos). Mesas, huecos en el suelo y cortinas. Si la alcanza, queda plana como una alfombra, se sacude, y otra vez. 💾
+
+## 🎬 5. El tobogán (20 s)
+La pared está cerrada. La bola llega. Un ratón baja una palanca: trampilla. Cae por un tobogán en espiral, con luces que pasan muy deprisa. Sale volando a la noche, a cámara lenta delante de una luna enorme, y cae en un montón de hojas.
+Silencio. Dos ojos amarillos se abren entre los árboles. Luego cuatro. Luego muchos.
+- Narradora: «El bosque. De noche.»
+Fundido: empieza la zona 3.
+
+## Modo de miedo suave
+La luz de la Varita es más grande, los ojos no salen, la armadura es más baja y la bola va más lejos.

@@ -1,5 +1,7 @@
 # El Reino de las Estrellas Perdidas (diseño)
 
+> Las zonas nuevas y el viaje completo: `reino-viaje.md` (aprobado el 24 dic. 2026). Este documento describe el Reino publicado.
+
 Aventura **cooperativa** (la niña y quien la acompaña) con guardado en cada parada. Idea de la familia, aprobada con estos cambios.
 
 - **Dentro de la app**, en «Jugamos en familia», pestaña Aventuras (pedido por la familia el 23 dic.; antes tenía isla en el mapa; su botón usa la imagen `isla-reino`), no en un HTML aparte: usa la voz, las imágenes de la familia, la copia de seguridad y el modo prueba.

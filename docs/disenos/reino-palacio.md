@@ -87,3 +87,11 @@ Todo el Palacio se juega seguido, de la puerta al bosque, con tres niveles y mod
 - **La letra**: nueve cosas (arpa, estrella, tetera, paraguas, violín, copa, farol, regadera y sombrero); la frase es «Busca lo que empieza por la pe», y al acertar se dice «¡El paraguas empieza por la pe!».
 - **La bola**: 3,5, 4,3 o 4,9 metros por segundo según el nivel. Si la alcanza queda plana, se sacude y sigue: no se pierde nada y siempre se llega al final.
 - Falta la habitación secreta (orden AC) y las voces de la familia (`fotos-privadas/VOCES-PALACIO.md`).
+
+## Para qué valen las estrellas (en prueba, 24 dic.)
+La familia pidió que conseguir muchas tenga sentido. Montado en el Palacio para probarlo; si gusta, irá en todas las zonas:
+- **Cargan la Varita**: con 25 se enciende un botón; al tocarlo, una ola de luz recorre el pasillo, enciende las velas, hace reír a los retratos y atrae las estrellas cercanas. En la persecución, aleja la bola.
+- **Vuelven al cielo**: al final de la zona ella las suelta tocando el cielo, y cada puñado enciende una estrella grande con una nota de la nana. Con todas sale una constelación: en el Palacio, el gato del sillón.
+- **El gato baja** y desde entonces la acompaña y caza las estrellas que se le escapan.
+- Las que sobran quedan brillando. En el final del viaje, ese cielo es lo que cura a Penumbra.
+Nunca se pierden, nunca cierran el paso y no se mezclan con las estrellas de la app.

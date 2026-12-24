@@ -17,6 +17,8 @@ Primer plano de la Varita, que se enciende sola: vuelve a verse un círculo de l
 ## Tramo 1. La galería de los retratos
 A oscuras: su luz sigue al dedo. Los retratos la miran; al alumbrarlos, ponen cara de disimulo. Una sábana se levanta (era un gato). Saltar una maleta y una alfombra arrugada. Telarañas que pasan rozando la cámara.
 **Prueba 1: cada cosa con su sombra.** En la pared hay sombras sin dueño; las cosas flotan delante. 5 → 8 según la dificultad, alguna girada. Al acertar, su vela se enciende. 💾
+**Montada (24 dic.)** en `tools/reino/palacio-pruebas.js`: dos rondas (`RONDAS`: fácil 2+3, normal 3+4 con dos torcidas y una sombra de nadie, difícil 4+4 con más torcidas y dos de nadie). Se arrastra la cosa, o se toca y luego se toca su sombra; soltar donde no hay sombra no es fallo.
+Al segundo fallo (o a los 14 s sin tocar) brilla su sombra y la cosa hace el camino sola, en transparente, para que lo vea. Las velas de encima de la puerta cuentan las que lleva; con todas, la puerta se abre y la cámara la cruza.
 
 ## Tramo 2. El túnel de las armaduras
 Un pasillo de armaduras con lanzas cruzadas (es el paso cubierto). Cuando ella no las alumbra, se oyen pasos; cuando las mira, están quietas, pero más cerca. La última estornuda.

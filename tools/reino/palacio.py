@@ -51,8 +51,15 @@ saca(9,(285,360,485,630),'espejo',520); saca(9,(535,345,700,640),'arpa',560,40,u
 saca(16,(380,325,620,625),'lampara',760,60)
 saca(11,(50,130,310,280),'maleta',340); saca(11,(355,115,650,280),'libros',360,60); saca(11,(690,130,960,280),'alfombra',380,60,giro=-15.5)
 i=lee(12); saca(12,(20,130,335,540),'puerta',900,q=88)
-# las sombras de la puerta del final (siluetas: no hace falta más tamaño)
-saca(19,(35,80,290,310),'o-tetera',300,2500); saca(19,(470,50,755,335),'o-paraguas',300,300); saca(19,(730,45,935,345),'o-violin',300,300)
+# las dos hojas de madera, sueltas, y su hueco: para abrirla al acabar la prueba
+j=cv2.imread(f'{O}/puerta.webp',-1); m=np.zeros(j.shape[:2],np.uint8); I=[(181,867),(181,790),(174,768),(174,395),(181,385),(181,352),(173,340),(179,306),(190,275),(205,247),(225,223),(250,203),(280,189),(312,182),(342.5,183)]
+cv2.fillPoly(m,[np.array(I+[(685-x,y) for x,y in I[::-1]]).round().astype(np.int32)],255,cv2.LINE_AA); h=np.dstack([j[...,:3],m])[182:867]; guarda('hoja-i',h[:,170:343],86); guarda('hoja-d',h[:,343:516],86); guarda('hueco',cv2.resize(np.dstack([np.full((*m.shape,3),255,np.uint8),m])[182:867,170:516],(173,342),interpolation=cv2.INTER_AREA),80)
+# la puerta se queda en marco, con el hueco abierto: va por delante de las hojas
+j[...,3]=np.minimum(j[...,3],255-cv2.erode(m,np.ones((3,3),np.uint8))); guarda('puerta',j,88)
+guarda('velita',cv2.imread(f'{O}/candelabro.webp',-1)[18:142,88:145],90)
+# las ocho cosas de la prueba de las sombras: sin el blanco de asas y huecos, para que su silueta se reconozca
+saca(19,(35,80,290,310),'o-tetera',300,2500); saca(19,(470,50,755,335),'o-paraguas',300,300); saca(19,(730,45,935,345),'o-violin',360,300)
+saca(19,(315,50,440,335),'o-llave',360,300); saca(19,(85,375,235,615),'o-copa',340); saca(19,(310,360,445,625),'o-farol',360,[(376,385)]); saca(19,(475,385,735,610),'o-regadera',300,[(633,430),(705,480),(570,505)]); saca(19,(750,405,955,595),'o-sombrero',280)
 # telaraña: solo los hilos, claros
 i=lee(11); f=i.shape[1]/1000; j=i[int(355*f):int(620*f),int(362*f):int(635*f)].astype(np.float32); al=np.clip((250-j.min(2))/95,0,1); al[al<.06]=0; j=np.dstack([np.full(al.shape,250.),np.full(al.shape,240.),np.full(al.shape,235.),al*235]).astype(np.uint8); guarda('telarana',cv2.resize(j,(640,int(640*j.shape[0]/j.shape[1])),interpolation=cv2.INTER_AREA),80)
 # --- retratos: el iris se separa (se mueve aparte) y en su sitio queda el blanco del ojo

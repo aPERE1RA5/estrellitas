@@ -7,8 +7,8 @@
 #salta.late{animation:late .5s ease-in-out infinite alternate}@keyframes late{to{scale:1.16;background:#ffd25e}}
 #portada{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:#fdf8e8a8;text-align:center;padding:20px}#portada div{display:flex;gap:26px;flex-wrap:wrap;justify-content:center}
 #portada button{width:230px;min-height:170px;border:0;border-radius:34px;background:#fffdf6;box-shadow:0 8px 0 #cdbf9f,0 14px 30px #0003;font:800 21px system-ui;color:#5a4630;padding:16px}#portada button:active{translate:0 5px;box-shadow:0 3px 0 #cdbf9f}#portada b{display:block;font-size:52px;line-height:1.25}
-#fluidez{margin:0;font-size:17px;color:#5a4630;min-height:22px}[hidden]{display:none!important}
+#luz{position:fixed;inset:0;background:radial-gradient(circle at 50% 60%,#fffdf0,#ffe9a8);opacity:0;pointer-events:none;transition:opacity 1.3s}#luz.va{opacity:1}#fluidez{margin:0;font-size:17px;color:#5a4630;min-height:22px}[hidden]{display:none!important}
 </style></head><body><canvas id="lienzo"></canvas>
 <div id="mandos" hidden><div id="estrellas"><img alt="" src="%ESTRELLA%"><span id="cuenta">0</span></div><button id="salta" aria-label="Saltar"><svg viewBox="0 0 64 64" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 36L32 14L52 36M32 16V54"/></svg></button></div>
-<div id="portada"><div><button data-como="dedo" aria-label="Empezar"><b>▶️</b></button></div><p id="fluidez"></p></div>
+<div id="luz"></div><div id="portada"><div><button data-como="dedo" aria-label="Empezar"><b>▶️</b></button></div><p id="fluidez"></p></div>
 <script>const DATOS=%DATOS%;</script><script type="module">%CODIGO%</script></body></html>

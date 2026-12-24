@@ -12,7 +12,11 @@ base=cv2.GaussianBlur(r,(0,0),160,borderType=cv2.BORDER_REFLECT).mean((1,),keepd
 guarda('suelo',cv2.resize(np.clip(r,0,255).astype(np.uint8),(1024,1024),interpolation=cv2.INTER_AREA),88)
 # castillo: sin el papel que lo rodea
 i=lee('AA-6'); bl=(i.min(2)>238).astype(np.uint8); n,et=cv2.connectedComponents(bl,connectivity=4); a=(et==et[2,2]).astype(np.uint8); n,et,st,_=cv2.connectedComponentsWithStats(1-a); a=(et==1+st[1:,4].argmax()).astype(np.uint8)
-a=cv2.GaussianBlur(cv2.erode(a,np.ones((3,3),np.uint8))*255,(0,0),.9); y,x=np.where(a>20); r=np.dstack([i,a])[y.min():y.max()+1,x.min():x.max()+1]; e=900/max(r.shape[:2]); guarda('castillo',cv2.resize(r,None,fx=e,fy=e,interpolation=cv2.INTER_AREA),88)
+a=cv2.GaussianBlur(cv2.erode(a,np.ones((3,3),np.uint8))*255,(0,0),.9); y,x=np.where(a>20); r=np.dstack([i,a])[y.min():y.max()+1,x.min():x.max()+1]; e=1400/max(r.shape[:2]); guarda('castillo',cv2.resize(r,None,fx=e,fy=e,interpolation=cv2.INTER_AREA),84)
+# su puerta, aparte (medidas en una lámina de 1932 de ancho): se abre y detrás hay luz. La luz lleva la misma forma.
+f=i.shape[1]/1932; m=np.zeros(i.shape[:2],np.uint8); cv2.rectangle(m,(int(849*f),int(1589*f)),(int(1086*f),int(1752*f)),255,-1); cv2.ellipse(m,(int(967.5*f),int(1590*f)),(int(118.5*f),int(118*f)),0,180,360,255,-1); m=cv2.GaussianBlur(m,(0,0),1)
+Y,X=slice(int(1470*f),int(1754*f)),slice(int(847*f),int(1088*f)); guarda('puerta',np.dstack([i,m])[Y,X],90); h,w=m[Y,X].shape; yy,xx=np.mgrid[0:h,0:w]; d=np.clip(np.hypot((xx-w/2)/w*1.5,(yy-h*.62)/h*1.1),0,1)[...,None]
+guarda('puerta-luz',np.dstack([(np.array([205,246,255])*(1-d)+np.array([90,178,246])*d).astype(np.uint8),m[Y,X]]),90)
 # hojas con varios dibujos: fuera el papel de alrededor y el que se ve entre ramas, listones o radios (huecos grandes y del todo blancos)
 def hoja(n,filas,lado):
     """filas: [(y0,y1,[x0,x1,...],[nombres])] en una lamina de 2000 de ancho. Un hueco es claro, grande y sin color."""

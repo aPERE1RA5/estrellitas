@@ -74,7 +74,7 @@ const altavoz = new Audio(); let hablando = null;
 const di = (n) => new Promise((ok) => { hablando?.(); altavoz.src = DATOS.voz[n]; const fin = () => { clearTimeout(tope); if (hablando === fin) hablando = null; ok(); }; hablando = fin; altavoz.onended = altavoz.onerror = fin; const tope = setTimeout(fin, 9000 / PRISA); if (PRISA > 1) { fin(); return; } altavoz.play().catch(fin); });
 
 // --- El mundo
-const FLORES_Z = 56, UNI_Z = 116, JOYA_Z = 158, FIN = 200;
+const FLORES_Z = 56, UNI_Z = 116, JOYA_Z = 158, PUERTA_Z = 199, FIN = 200, TUNEL = [120, 134]; // el tunel de flores: arcos seguidos
 const C = (z) => 6.5 * sin(z * 0.045) + 2.6 * sin(z * 0.083 + 1), dC = (z) => 6.5 * 0.045 * cos(z * 0.045) + 2.6 * 0.083 * cos(z * 0.083 + 1), H = (z) => 0.12 * sin(z * 0.09 + 0.6);
 let azar = 7; const rnd = () => { azar = (azar * 16807) % 2147483647; return azar / 2147483647; };
 const DECO = [];
@@ -82,6 +82,9 @@ const DECO = [];
 const uno = (l) => l[Math.floor(rnd() * l.length)], ALTO = { rosal: 1.25, tulipanes: 0.85, lavanda: 1.15, girasoles: 1.75, hortensias: 1.2, 'seto-conejo': 1.8, cerezo: 5.2, columpio: 5.8, manzano: 4.8, cipres: 4.8 };
 const planta = (id, x, z, k = 0.88 + rnd() * 0.28) => DECO.push({ id, x, z, h: ALTO[id] * k, vaiven: ALTO[id] > 4 ? 0.01 : 0.02, sombra: ALTO[id] > 4, toca: -9 });
 const COSAS = [[13, 5, 'casita', 1.9], [24, -4.7, 'banco', 1.25], [33, 5.2, 'seto-conejo', 1.8], [46, -4.6, 'farola', 2.9], [52, 5, 'carretilla', 1.3], [63, -4.6, 'farola', 2.9], [63, 4.6, 'farola', 2.9], [70, 5.3, 'fuente', 2.5], [82, -4.9, 'casita', 1.9], [91, 4.8, 'banco', 1.25], [99, -5.2, 'seto-conejo', 1.8], [112, -4.9, 'carretilla', 1.3], [122, 4.6, 'farola', 2.9], [131, -5.4, 'fuente', 2.5], [142, 5, 'casita', 1.9], [150, -4.6, 'farola', 2.9], [150, 4.6, 'farola', 2.9], [163, 5.3, 'seto-conejo', 1.8]];
+// Árboles pegados al camino: sus ramas pasan por encima, muy cerca de la cámara, y dan profundidad
+for (const [z, x, id] of [[19, -4.7, 'cerezo'], [38, 4.8, 'columpio'], [69, -4.7, 'cerezo'], [86, 4.7, 'cerezo'], [104, -4.8, 'manzano'], [147, 4.7, 'cerezo'], [168, -4.8, 'columpio'], [180, 4.7, 'cerezo']]) DECO.push({ id, x, z, h: 7.4, vaiven: 0.008, sombra: 1, toca: -9 });
+for (let z = 172; z < 194; z += 7) for (const l of [-1, 1]) DECO.push({ id: 'farola', x: l * 3.1, z, h: 2.9, vaiven: 0, sombra: 1, toca: -9 });
 for (const [z, x, id, h] of COSAS) DECO.push({ id, x, z, h, vaiven: 0, sombra: 1, toca: -9 });
 let ult = '';
 for (let z = -4; z < FIN + 70; z += 2.3) for (const l of [-1, 1]) {
@@ -92,6 +95,8 @@ for (let z = -4; z < FIN + 70; z += 2.3) for (const l of [-1, 1]) {
   if (rnd() < 0.55) planta(uno(['cerezo', 'columpio', 'manzano', 'cipres']), l * (11.5 + rnd() * 10), z + rnd());
 }
 for (let z = 1; z < FIN + 60; z += 17) for (const l of [-1, 1]) for (const k of [0, 1]) DECO.push({ id: 'valla', x: l * (8.4 + k * 2.3), z: z + (l > 0 ? 8 : 0), h: 1.35, vaiven: 0, toca: -9 });
+// Delante del castillo y tras él no crece nada que lo tape
+for (let i = DECO.length - 1; i >= 0; i--) if (DECO[i].z > PUERTA_Z - 5 && abs(DECO[i].x) < 13 || DECO[i].z > PUERTA_Z - 13 && abs(DECO[i].x) > 5 && abs(DECO[i].x) < 11 && ALTO[DECO[i].id] > 4) DECO.splice(i, 1);
 // Cada cosa hace su gracia al tocarla: [color de las chispas, a qué altura salen]. Nada de esto hace falta para seguir.
 const GRACIA = { cerezo: [[1, 0.62, 0.75], 0.6], columpio: [[0.55, 0.8, 0.35], 0.65], manzano: [[0.95, 0.35, 0.3], 0.6], cipres: [[1, 0.5, 0.6], 0.5], rosal: [[1, 0.5, 0.6], 0.6], tulipanes: [[1, 0.6, 0.3], 0.7], lavanda: [[0.65, 0.5, 1], 0.7], girasoles: [[1, 0.8, 0.2], 0.75], hortensias: [[0.55, 0.7, 1], 0.6], 'seto-conejo': [[0.45, 0.8, 0.3], 0.6], fuente: [[0.55, 0.85, 1], 0.8], farola: [[1, 0.9, 0.45], 0.82], banco: [[1, 0.75, 0.6], 0.6], carretilla: [[1, 0.6, 0.8], 0.7], casita: [[1, 0.8, 0.45], 0.7], valla: [[1, 0.55, 0.65], 0.6] };
 function deco(o) {
@@ -100,19 +105,19 @@ function deco(o) {
   pinta(id, o.x, -0.04 + bota, z, h, { rot: o.vaiven * sin(A * 1.1 + z) + k * (h > 4 ? 0.025 : 0.07), esp: l, bri: id === 'farola' && t < 3 ? 0.35 * (1 - t / 3) : 0 });
   if (id === 'columpio') pinta('asiento', o.x + l * 0.174 * w, h * 0.33, z - 0.02, h * 0.232, { py: 1, esp: l, rot: 0.05 * sin(A * 1.3 + z) + (t < 6 ? 0.55 * sin(t * 2.6) * (1 - t / 6) : 0) }); // el asiento cuelga de la rama
   if (id === 'manzano' && t < 2.2) for (const i of [0, 1, 2]) { const q = t - i * 0.18, y0 = h * (0.45 + i * 0.1); if (q > 0) pinta('manzana', o.x + (i - 1) * w * 0.25, max(0.16, q < 0.6 ? y0 * (1 - (q / 0.6) ** 2) : 0.16 + 0.35 * abs(sin((q - 0.6) * 6)) * max(0, 1 - (q - 0.6) / 0.9)), z - 0.1, 0.34, { py: 0.5, rot: q * 3, al: su(2.2, 1.8, t) }); }
-  if (z - s.camara.z < 26) tocables.push([o.x, h * 0.5, z, min(w * 0.42, h * 0.4), () => { const [c, a] = GRACIA[id]; o.toca = A; (h > 4 ? son.brinco : son.brillo)(); chispas(o.x, h * a, z, h > 4 ? 22 : 12, { c }); }]);
+  if (z - s.camara.z < 26 && s.fase === 'paseo') tocables.push([o.x, h * 0.5, z, min(w * 0.42, h * 0.4), () => { const [c, a] = GRACIA[id]; o.toca = A; (h > 4 ? son.brinco : son.brillo)(); chispas(o.x, h * a, z, h > 4 ? 22 : 12, { c }); }]);
 }
 const nuevo = () => ({
   A: 0, z: 0, x: 0, meta: 0, y: 0, vy: 0, vel: 0, paso: 0, anda: false, quieta: true, giro: -9, chapoteo: -9, celebra: -9, susto: -9, ultimo: 0, vuelta: 1, n: 0, foco: 0, focoZ: 0, focoA: 0, focoD: 5, avisada: false, moja: 0,
   cosas: [ // lo que se encuentra por el camino
-    ...[[8, 0], [10, 0], [12, 0], [15, -1.3], [17, -1.3], [19, -1.3], [23, 1.3], [25, 1.3], [38, 0], [40, -1.2], [42, 0], [44, 1.2], [46, 0], [64, -1.3], [66, -1.3], [68, 0], [70, 1.3], [72, 1.3], [84, 0], [86, 1.2], [88, 0], [90, -1.2], [104, 0], [106, 0], [126, -1.3], [128, 0], [130, 1.3], [132, 0], [145, 1.2], [147, 0], [149, -1.2]].map(([z, x]) => ({ t: 'estrella', x, z, y: 0.55 })),
+    ...[[8, 0], [10, 0], [12, 0], [15, -1.3], [17, -1.3], [19, -1.3], [23, 1.3], [25, 1.3], [38, 0], [40, -1.2], [42, 0], [44, 1.2], [46, 0], [64, -1.3], [66, -1.3], [68, 0], [70, 1.3], [72, 1.3], [84, 0], [86, 1.2], [88, 0], [90, -1.2], [104, 0], [106, 0], [122, 0], [125, -0.75], [128, 0], [131, 0.75], [165, 0], [167, 1], [169, 0], [176, -1], [178, 0], [180, 1], [187, 0], [189, 0], [145, 1.2], [147, 0], [149, -1.2]].map(([z, x]) => ({ t: 'estrella', x, z, y: 0.55 })),
     ...[[31, 'tronco'], [77, 'tiestos'], [138, 'valla-seto']].flatMap(([z, id]) => [{ t: 'tronco', id, z, x: 0 }, ...[[-1.1, 1], [0, 1.45], [1.1, 1]].map(([d, y]) => ({ t: 'estrella', x: 0, z: z + d, y }))]),
     ...[[60.5, 0], [91.5, 0], [142.8, 0]].flatMap(([z, x]) => [{ t: 'seta', x, z, toca: -9 }, ...[[1.2, 1.9], [2.5, 2.35], [3.8, 1.8]].map(([d, y]) => ({ t: 'estrella', x, z: z + d, y }))]),
-    ...[[27, -1.2], [48, 1], [81, 0.9], [96, -0.9], [100, 1], [134, -1]].map(([z, x]) => ({ t: 'charco', x, z })),
+    ...[[27, -1.2], [48, 1], [81, 0.9], [96, -0.9], [100, 1], [174, 0.9]].map(([z, x]) => ({ t: 'charco', x, z })),
     ...[[21, 2.75, 'conejo'], [43, -2.8, 'conejo2'], [74, -2.8, 'conejo'], [93, 2.8, 'conejo2'], [141, 2.8, 'conejo']].map(([z, x, id]) => ({ t: 'conejo', id, x, z, toca: -9 })),
-    ...[[14, -2.4], [36, 2.2], [62, 2.4], [87, -2.3], [110, 2.4], [129, -2.4], [152, 2.2]].map(([z, x], i) => ({ t: 'mariposa', x, z, f: i * 2, toca: -9 })),
+    ...[[14, -2.4], [36, 2.2], [62, 2.4], [87, -2.3], [110, 2.4], [152, 2.2], [171, -2.3], [185, 2.3]].map(([z, x], i) => ({ t: 'mariposa', x, z, f: i * 2, toca: -9 })),
   ],
-  flores: [0, 1, 2, 3].map((i) => ({ x: (i - 1.5) * 1.17, y: i === 1 || i === 2 ? 1.95 : 1.62, canta: -9, no: -9, pista: false })), abre: -9,
+  flores: [0, 1, 2, 3].map((i) => ({ x: (i - 1.5) * 1.17, y: i === 1 || i === 2 ? 1.95 : 1.62, canta: -9, no: -9, pista: false })), abre: -9, puerta: -9, cogida: false,
   uni: { feliz: -9, no: -9, come: -9 }, frutas: [], pide: 0, globo: 0, joya: { t: -9 }, parts: [], fase: 'inicio', cam: { x: 0, y: 2.55, d: 5.3, p: 0.17 },
 });
 let s = nuevo(), modo = 'dedo', dedo = null, W = 1, HH = 1, fx = 1, fy = 1, res = min(devicePixelRatio || 1, 1.5), vivo = 0, tocables = [];
@@ -163,7 +168,9 @@ function princesa() {
   pieza('cuerpo', 100, 0, 270, { bri: s.moja > 0 ? 0.06 : 0 });
   for (const l of [-1, 1]) pieza('coleta', 100 + l * 52, 84, 80, { esp: l, py: 0.88, rot: l * (0.28 + 0.12 * abs(sin(f)) * m) + 0.07 * sin(f * 1 + 0.6) * m + 0.03 * sin(A * 2) - lado * 0.4 + (aire ? l * 0.5 : 0) });
 }
+const TUNELES = []; for (let z = TUNEL[0]; z <= TUNEL[1]; z += 2) TUNELES.push({ t: 'tunel', z });
 const PINTA = {
+  tunel: (o) => pinta('arco', 0, -0.1, o.z, 5, { w: 5.7, esp: o.z % 4 ? 1 : -1, bri: -0.05 }),
   estrella: (o) => { if (o.ya) return; sombra(o.x, o.z, 0.2, 0.6); pinta('estrella', o.x, o.y + 0.07 * sin(s.A * 3 + o.z), o.z, 0.5, { w: 0.5 * T.estrella.a * (0.75 + 0.25 * cos(s.A * 2.4 + o.z)), bri: 0.08 + 0.08 * sin(s.A * 5) }); },
   // lo que hay que saltar: siempre de lado a lado del camino
   tronco: ({ id, z }) => { pinta('sombra', 0, 0, z - 0.05, 0.75, { w: 4.8, py: 0.5, plano: true }); if (id === 'tronco') { pinta('c-piedra', -1.55, -0.05, z, 0.5); pinta('c-piedra', 1.5, -0.05, z + 0.05, 0.56, { esp: -1 }); pinta('tronco', 0, -0.06, z - 0.05, 1.08); } else for (const l of [-1, 1]) pinta(id, l * 0.92, -0.05, z, id === 'tiestos' ? 0.98 : 0.86, { esp: l }); },
@@ -178,36 +185,47 @@ const PINTA = {
     if (s.globo > 0.01) { const g = s.globo; pinta('bocadillo', -1.15, 2.05, UNI_Z - 0.05, 1.35 * g, { al: g, esp: -1 }); for (let i = 0; i < 3; i++) pinta('fresa', -1.62 + i * 0.47, 2.86, UNI_Z - 0.08, 0.44 * g, { al: g * (i < 3 - s.pide ? 0.25 : 1), py: 0.5 }); }
   },
   frutas: () => { s.frutas.forEach((f) => { const v = f.va ? su(0, 0.5, s.A - f.va) : 0; if (v >= 1) return; const k = s.A - f.no, x1 = mez(f.x, -0.1, v), y1 = mez(0.36, 1.5, v) + sin(v * PI) * 0.6; if (!v) sombra(f.x, f.z, 0.3); pinta(f.id, x1, y1, mez(f.z, UNI_Z - 0.1, v), 0.56 * s.globo * (1 - 0.5 * v) * (f.pista ? 1 + 0.12 * abs(sin(s.A * 4)) : 1), { py: 0.5, rot: k < 0.6 ? 0.35 * sin(k * 22) * (1 - k / 0.6) : 0.04 * sin(s.A * 2 + f.x) }); if (!v && s.fase === 'come') tocables.push([f.x, 0.36, f.z, 0.36, () => s.tocaFruta?.(f)]); }); },
-  joya: () => { const t = s.A - s.joya.t, k = s.joya.t > 0 ? su(0, 0.9, t) : 0, y = mez(1.1, 2.55, k) + 0.08 * sin(s.A * 2.2), h = mez(0.8, 1.15, k); sombra(0, JOYA_Z, 0.4, 0.7); for (let i = 0; i < 2; i++) pinta('chispa', 0, y, JOYA_Z + 0.02, 2.4 + 0.3 * sin(s.A * 3 + i), { py: 0.5, rot: s.A * (i ? -0.5 : 0.4) + i, al: 0.3 + 0.35 * k, tin: [1, 0.93, 0.6] }); pinta('joya-1', 0, y, JOYA_Z, h, { py: 0.5, w: h * T['joya-1'].a * (0.9 + 0.1 * cos(s.A * 1.6)), bri: 0.08 + 0.08 * sin(s.A * 4) }); },
+  joya: () => { if (s.cogida) return; const t = s.A - s.joya.t, k = s.joya.t > 0 ? su(0, 0.9, t) : 0, y = mez(1.1, 2.55, k) + 0.08 * sin(s.A * 2.2), h = mez(0.8, 1.15, k); sombra(0, JOYA_Z, 0.4, 0.7); for (let i = 0; i < 2; i++) pinta('chispa', 0, y, JOYA_Z + 0.02, 2.4 + 0.3 * sin(s.A * 3 + i), { py: 0.5, rot: s.A * (i ? -0.5 : 0.4) + i, al: 0.3 + 0.35 * k, tin: [1, 0.93, 0.6] }); pinta('joya-1', 0, y, JOYA_Z, h, { py: 0.5, w: h * T['joya-1'].a * (0.9 + 0.1 * cos(s.A * 1.6)), bri: 0.08 + 0.08 * sin(s.A * 4) }); },
 };
+// El castillo: de lejos va pegado al horizonte y crece poco a poco; al llegar a la joya ya está en su sitio, al final del camino. k = altura en metros.
+const CAS = { k: 15.8, w: 1627 / 1655, base: 30 / 1655, puerta: [(847 - 155) / 1627, (1782 - 1754) / 1655, (1088 - 155) / 1627, (1782 - 1470) / 1655] };
+function castillo(ny, giro, a) {
+  const [px, py, m] = pantalla(0, 0, PUERTA_Z), v = su(112, JOYA_Z - 2, s.z), lh = mez(0.36, 0.72, su(0, JOYA_Z, s.z)) * min(1, a * 1.1), h = mez(lh, CAS.k * m / HH * 2, v), w = h * CAS.w / a, x = mez(-giro * fx * 0.9, px / W * 2 - 1, v), y = mez(ny - 0.03, 1 - 2 * py / HH - CAS.base * h, v);
+  const plano = (n, x0, y0, x1, y1, al) => { gl.uniform1f(PLANO.u('al'), al); gl.bindTexture(gl.TEXTURE_2D, T[n].t); gl.uniform4f(PLANO.u('r'), x - w / 2 + w * x0, y + h * y0, x - w / 2 + w * x1, y + h * y1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); };
+  gl.useProgram(PLANO.p); gl.uniform4f(PLANO.u('z'), 0, 0, 1, 1); plano('castillo', 0, 0, 1, 1, mez(0.92, 1, v));
+  if (s.puerta > 0) { const [x0, y0, x1, y1] = CAS.puerta, k = su(0, 1.7, s.A - s.puerta), ancho = cos(k * 1.28); plano('puerta-luz', x0, y0, x1, y1, 1); plano('puerta', x0, y0, x0 + (x1 - x0) * ancho, y1, 1); }
+}
 function cuadro() {
   const { A } = s; gl.viewport(0, 0, lienzo.width, lienzo.height); tocables = [];
   usa(CUAD);
   // cielo y castillo, pegados al horizonte
   const c = s.camara, [, hy] = pantalla(0, 0, c.z + 88), ny = 1 - 2 * hy / HH, giro = dC(c.z) * 0.55, a = W / HH, alto = max(1.02 - ny, 0.5, 1.64 * a / T.cielo.a) + 0.08, ancho = alto * HH / 2 * T.cielo.a / W;
   gl.useProgram(PLANO.p); gl.uniform1f(PLANO.u('al'), 1); gl.bindTexture(gl.TEXTURE_2D, T.cielo.t); gl.uniform4f(PLANO.u('r'), -1, ny - 0.08, 1, ny - 0.08 + alto); gl.uniform4f(PLANO.u('z'), 0.5 - 0.5 / ancho + giro * 0.25, 0, 0.5 + 0.5 / ancho + giro * 0.25, 1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  const ch = mez(0.36, 0.72, su(0, JOYA_Z, s.z)) * min(1, a * 1.1), cw = ch * T.castillo.a / a, cx = -giro * fx * 0.9; gl.uniform1f(PLANO.u('al'), 0.92); gl.bindTexture(gl.TEXTURE_2D, T.castillo.t); gl.uniform4f(PLANO.u('r'), cx - cw / 2, ny - 0.03, cx + cw / 2, ny - 0.03 + ch); gl.uniform4f(PLANO.u('z'), 0, 0, 1, 1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   pon(SUELO); gl.bindTexture(gl.TEXTURE_2D, T.suelo.t); usa(MALLA); gl.drawArrays(gl.TRIANGLES, 0, tri.length / 2);
+  usa(CUAD); pon(DIBUJO); for (const o of DECO.filter((q) => q.z > PUERTA_Z - 1 && q.z < c.z + 97).sort((p, q) => q.z - p.z)) deco(o); // lo de detrás del castillo, antes que él
+  castillo(ny, giro, a);
   usa(CUAD); pon(DIBUJO);
-  const ve = (o) => o.z > c.z + 0.7 && o.z < c.z + 97, lista = DECO.filter(ve);
+  const ve = (o) => o.z > c.z + 0.7 && o.z < c.z + 97, lista = DECO.filter((o) => ve(o) && o.z <= PUERTA_Z - 1);
   for (const o of s.cosas) if (ve(o)) lista.push(o);
-  for (const o of [{ t: 'arco', z: FLORES_Z + 0.35 }, { t: 'flores', z: FLORES_Z }, { t: 'unicornio', z: UNI_Z }, { t: 'frutas', z: UNI_Z - 3.7 }, { t: 'joya', z: JOYA_Z }]) if (ve(o)) lista.push(o);
+  for (const o of [{ t: 'arco', z: FLORES_Z + 0.35 }, { t: 'flores', z: FLORES_Z }, { t: 'unicornio', z: UNI_Z }, { t: 'frutas', z: UNI_Z - 3.7 }, { t: 'joya', z: JOYA_Z }, ...TUNELES]) if (ve(o)) lista.push(o);
   lista.push({ t: 'ella', z: s.z }); lista.sort((p, q) => (q.t === 'charco') - (p.t === 'charco') || q.z - p.z);
   for (const o of lista) { if (o.t === 'ella') princesa(); else if (o.t) PINTA[o.t](o); else deco(o); }
   for (const p of s.parts) { const k = p.t / p.vida; pinta(p.tex, p.x, p.y, p.z, p.tam * (1 - 0.5 * k), { py: 0.5, al: 1 - k * k, tin: p.c, rot: p.rot, lejos: 0 }); }
 }
 
 // --- Cada fotograma
-const LARGO = { 1: FLORES_Z - 1.5, 2: UNI_Z - 3.1, 3: JOYA_Z - 1.7 };
+const LARGO = { 1: FLORES_Z - 1.5, 2: UNI_Z - 3.1, 3: JOYA_Z - 1.7, 4: PUERTA_Z - 6, 5: PUERTA_Z - 0.6 };
+const dentro = () => s.z > TUNEL[0] - 2 && s.z < TUNEL[1] + 0.5;
 function avanza(dt) {
   s.A += dt; const { A } = s;
-  const tope = s.fase === 'paseo' ? LARGO[s.tramo] : s.z, quiere = s.fase === 'paseo' && (modo === 'sola' || dedo || s.guia) && A - s.giro > 0.8;
+  const tope = s.fase === 'paseo' || s.fase === 'entra' ? LARGO[s.tramo] : s.z, quiere = s.fase === 'entra' || s.fase === 'paseo' && (modo === 'sola' || dedo || s.guia) && A - s.giro > 0.8;
   s.vel = mez(s.vel, quiere ? 4.3 * lim((tope - s.z) / 1.6, 0.12) : 0, 1 - exp(-dt * (quiere ? 5 : 9)));
   if (A - s.giro < 0.75) s.vel = max(s.vel, 2.2);
   const antes = s.paso; s.z = min(tope, s.z + s.vel * dt); s.paso += dt * s.vel * 2.55; if (s.y <= 0.02 && s.vel > 0.6 && Math.floor(antes / PI) !== Math.floor(s.paso / PI)) { son.paso(); if (random() < 0.7) parte({ tex: 'punto', x: s.x + (random() - 0.5) * 0.3, y: 0.05, z: s.z - 0.2, vy: 0.35, vida: 0.5, tam: 0.28, c: [0.88, 0.8, 0.64] }); }
   s.x += (s.meta - s.x) * (1 - exp(-dt * (s.fase === 'paseo' ? 5 * lim(s.vel / 2) : 4)));
   if (s.y > 0 || s.vy > 0) { s.vy -= 11.5 * dt; s.y = max(0, s.y + s.vy * dt); if (s.y === 0) { s.vy = 0; son.cae(); chispas(s.x, 0.05, s.z, 5, { tex: 'punto', c: [0.88, 0.8, 0.64], g: 1, tam: 0.2 }); } }
   s.moja = max(0, s.moja - dt); if (s.vel > 0.1 || s.fase !== 'paseo' || A - s.ultimo > 14) s.ultimo = A;
+  if (dentro()) { s.meta = lim(s.meta, -0.8, 0.8); if (random() < dt * 9) parte({ tex: 'punto', x: (random() - 0.5) * 3, y: 3.6, z: s.z + random() * 6 - 1, vx: (random() - 0.5) * 0.5, vy: -0.7, vida: 3, tam: 0.1, c: [1, 0.68, 0.8] }); } // pétalos del túnel
   let pista = false;
   for (const o of s.cosas) {
     const d = o.z - s.z;
@@ -251,13 +269,17 @@ async function pruebaUnicornio(v) {
 }
 async function empieza(como) {
   abreAudio(); modo = como; const v = ++vivo; s = nuevo(); s.camara = { x: 0, y: 2.55, z: -5.3, p: 0.17 }; muestra = [];
-  $('cuenta').textContent = '0'; $('portada').hidden = true; $('mandos').hidden = false; document.body.dataset.modo = como;
+  $('cuenta').textContent = '0'; $('luz').classList.remove('va'); $('portada').hidden = true; $('mandos').hidden = false; document.body.dataset.modo = como;
   s.fase = 'saluda'; di(como === 'dedo' ? 'dedo' : 'sola'); await espera(0.6); if (!sigue(v)) return;
   await llega(1, v); if (!sigue(v)) return; await pruebaFlores(v); if (!sigue(v)) return;
   await llega(2, v); if (!sigue(v)) return; await pruebaUnicornio(v); if (!sigue(v)) return;
   await llega(3, v); if (!sigue(v)) return;
-  s.fase = 'joya'; s.meta = 0; s.focoZ = JOYA_Z - 6; s.focoY = 2.2; s.focoA = 1; s.joya.t = s.celebra = s.A; son.fanfarria(); for (let i = 0; i < 4; i++) setTimeout(() => sigue(v) && chispas((random() - 0.5) * 2, 1.8, JOYA_Z, 16), i * 350);
-  await di('joya'); await espera(1.4); if (!sigue(v)) return;
+  s.fase = 'joya'; s.meta = 0; s.focoZ = JOYA_Z - 6; s.focoY = 2.2; s.focoA = 1; s.joya.t = s.celebra = s.A;  son.fanfarria(); for (let i = 0; i < 4; i++) setTimeout(() => sigue(v) && chispas((random() - 0.5) * 2, 1.8, JOYA_Z, 16), i * 350);
+  await di('joya'); await espera(0.8); if (!sigue(v)) return;
+  s.cogida = true; s.focoA = 0; di('castillo'); await llega(4, v); if (!sigue(v)) return;
+  // la puerta se abre, la cámara baja y entra detrás de ella
+  s.fase = 'puerta'; s.meta = 0; s.focoZ = PUERTA_Z - 12.5; s.focoY = 2; s.focoA = 1; await espera(0.9); if (!sigue(v)) return; s.puerta = s.A; son.fanfarria(); s.celebra = s.A; for (let i = 0; i < 3; i++) setTimeout(() => sigue(v) && chispas((random() - 0.5) * 2, 1.6, PUERTA_Z - 0.5, 16), i * 300);
+  await espera(2.8); if (!sigue(v)) return; s.fase = 'entra'; s.tramo = 5; await espera(0.9); s.focoZ = PUERTA_Z - 5; s.focoY = 1.7; await espera(0.9); if (!sigue(v)) return; $('luz').classList.add('va'); await espera(1.5); if (!sigue(v)) return;
   const ms = muestra.reduce((a, b) => a + b, 0) / muestra.length, malos = muestra.filter((x) => x > 40).length / muestra.length * 100;
   $('fluidez').textContent = `Fluidez: ${Math.round(1000 / ms)} imágenes por segundo · tirones: ${malos.toFixed(1).replace('.', ',')} % · nitidez ${res.toFixed(2).replace('.', ',')}`; $('mandos').hidden = true; $('portada').hidden = false; s.fase = 'fin';
 }
@@ -273,7 +295,7 @@ const salta = () => { if (s.fase !== 'paseo' || s.y > 0.02 || s.A - s.giro < 0.7
 const lleva = (e) => { const [, , px] = pantalla(0, 0, s.z), [cx] = pantalla(0, 0, s.z); if (s.fase === 'paseo') s.meta = lim((e.clientX - cx) / px, -1.65, 1.65); };
 lienzo.addEventListener('pointerdown', (e) => {
   abreAudio(); let mejor = null; for (const [x, y, z, r, f] of tocables) { const [a, b, m, d] = pantalla(x, y, z); if (d < 0.8) continue; const q = hypot(a - e.clientX, b - e.clientY) / max(r * m, 38); if (q < 1 && (!mejor || q < mejor[0])) mejor = [q, f]; }
-  if (mejor) { mejor[1](); return; }
+  if (mejor) { mejor[1](); if (s.fase !== 'paseo') return; } // mientras pasea, tocar algo no le impide andar
   if (dedo && e.pointerId !== dedo.id) return salta(); // el segundo dedo, salta
   dedo = { id: e.pointerId, y: e.clientY, t: e.timeStamp }; lienzo.setPointerCapture?.(e.pointerId); lleva(e);
 });

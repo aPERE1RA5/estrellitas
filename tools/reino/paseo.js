@@ -57,8 +57,6 @@ const PIEZAS = {
   brazo: [36, 84, `<path ${LINEA} fill="#f1c6a1" stroke="#8a5a3a" stroke-width="3" d="M10 8Q18 2 26 8L25 56Q30 66 24 76Q16 82 11 74Q8 66 11 56Z"/>`],
   pierna: [44, 90, `<g ${LINEA} stroke-width="3"><path fill="#f1c6a1" stroke="#8a5a3a" d="M13 2H31L29 62H15Z"/><path fill="#fff" stroke="#b9a9c9" d="M14 44H30L29 64H15Z"/><path fill="#b58ad6" stroke="#6d4b86" d="M10 62Q22 56 34 62Q38 82 22 86Q6 82 10 62Z"/><path fill="none" stroke="#6d4b86" d="M12 78Q22 84 32 78"/></g>`],
   suela: [44, 60, `<g ${LINEA} stroke-width="3"><path fill="#f1c6a1" stroke="#8a5a3a" d="M13 2H31L30 26H14Z"/><path fill="#fff" stroke="#b9a9c9" d="M13 16H31V28H13Z"/><path fill="#8f66b3" stroke="#5a3b74" d="M22 22Q38 24 35 42Q33 57 22 57Q11 57 9 42Q6 24 22 22Z"/><path fill="none" stroke="#b58ad6" d="M14 46H30"/></g>`],
-  tronco: [420, 90, `<defs><linearGradient id="t" y2="1" x2="0"><stop offset="0" stop-color="#b98a5e"/><stop offset=".45" stop-color="#94663f"/><stop offset="1" stop-color="#5f3d24"/></linearGradient></defs><g ${LINEA} stroke="#4a2f1b" stroke-width="4"><path fill="url(#t)" d="M36 12Q210 2 390 14Q406 44 390 78Q210 88 36 78Z"/><ellipse cx="36" cy="45" rx="22" ry="34" fill="#e2bd8c"/><path fill="none" stroke="#a87b4d" stroke-width="3" d="M36 24A13 21 0 1 1 35 24M36 36A6 9 0 1 1 35 36"/><path fill="none" stroke-width="2.5" d="M90 28Q170 20 240 30M120 56Q210 48 300 60M280 24Q330 20 370 30M80 68Q110 64 140 70"/><path fill="#8fb85a" stroke="#54762f" stroke-width="3" d="M170 10Q190 -2 214 8Q240 0 262 12Q250 24 222 18Q196 26 170 10Z"/></g>`],
-  charco: [256, 256, '<defs><radialGradient id="c"><stop offset="0" stop-color="#8fc4e8"/><stop offset=".8" stop-color="#a9d6f0"/><stop offset="1" stop-color="#7fa9c4"/></radialGradient></defs><path fill="url(#c)" stroke="#8a7a5c" stroke-width="5" d="M128 14Q200 10 226 62Q254 118 232 176Q206 244 134 240Q58 250 26 190Q2 122 34 66Q62 14 128 14Z"/><path fill="none" stroke="#e8f6ff" stroke-width="8" stroke-linecap="round" d="M70 80Q100 52 146 56M176 190Q196 176 204 150"/>'],
   tallo: [60, 200, `<path ${LINEA} fill="none" stroke="#5f8f3e" stroke-width="9" d="M30 200Q22 100 30 0"/><path ${LINEA} fill="#8fbf5e" stroke="#4f7a32" stroke-width="3" d="M27 140Q-2 130 4 96Q28 104 27 140ZM27 112Q58 104 54 70Q28 78 27 112Z"/>`],
   bocadillo: [320, 220, '<g fill="#fffdf6" stroke="#c8b79a" stroke-width="5"><circle cx="66" cy="196" r="11"/><circle cx="92" cy="172" r="16"/><path d="M60 126Q14 118 24 76Q30 46 66 46Q84 10 130 20Q170 -2 206 22Q256 12 272 50Q314 62 300 104Q290 142 244 136Q210 162 170 144Q120 166 60 126Z"/></g>'],
   sombra: [128, 128, '<defs><radialGradient id="s"><stop offset="0" stop-color="#2e3a1c" stop-opacity=".5"/><stop offset=".6" stop-color="#2e3a1c" stop-opacity=".28"/><stop offset="1" stop-color="#2e3a1c" stop-opacity="0"/></radialGradient></defs><rect width="128" height="128" fill="url(#s)"/>'],
@@ -80,18 +78,36 @@ const FLORES_Z = 56, UNI_Z = 116, JOYA_Z = 158, FIN = 200;
 const C = (z) => 6.5 * sin(z * 0.045) + 2.6 * sin(z * 0.083 + 1), dC = (z) => 6.5 * 0.045 * cos(z * 0.045) + 2.6 * 0.083 * cos(z * 0.083 + 1), H = (z) => 0.12 * sin(z * 0.09 + 0.6);
 let azar = 7; const rnd = () => { azar = (azar * 16807) % 2147483647; return azar / 2147483647; };
 const DECO = [];
+// Lo que crece y lo que hay a los lados. Las flores, pegadas al camino; luego los setos y las cosas del jardín; detrás, los árboles.
+const uno = (l) => l[Math.floor(rnd() * l.length)], ALTO = { rosal: 1.25, tulipanes: 0.85, lavanda: 1.15, girasoles: 1.75, hortensias: 1.2, 'seto-conejo': 1.8, cerezo: 5.2, columpio: 5.8, manzano: 4.8, cipres: 4.8 };
+const planta = (id, x, z, k = 0.88 + rnd() * 0.28) => DECO.push({ id, x, z, h: ALTO[id] * k, vaiven: ALTO[id] > 4 ? 0.01 : 0.02, sombra: ALTO[id] > 4, toca: -9 });
+const COSAS = [[13, 5, 'casita', 1.9], [24, -4.7, 'banco', 1.25], [33, 5.2, 'seto-conejo', 1.8], [46, -4.6, 'farola', 2.9], [52, 5, 'carretilla', 1.3], [63, -4.6, 'farola', 2.9], [63, 4.6, 'farola', 2.9], [70, 5.3, 'fuente', 2.5], [82, -4.9, 'casita', 1.9], [91, 4.8, 'banco', 1.25], [99, -5.2, 'seto-conejo', 1.8], [112, -4.9, 'carretilla', 1.3], [122, 4.6, 'farola', 2.9], [131, -5.4, 'fuente', 2.5], [142, 5, 'casita', 1.9], [150, -4.6, 'farola', 2.9], [150, 4.6, 'farola', 2.9], [163, 5.3, 'seto-conejo', 1.8]];
+for (const [z, x, id, h] of COSAS) DECO.push({ id, x, z, h, vaiven: 0, sombra: 1, toca: -9 });
+let ult = '';
 for (let z = -4; z < FIN + 70; z += 2.3) for (const l of [-1, 1]) {
-  const cerca = abs(z - FLORES_Z) < 3 || abs(z - UNI_Z) < 4;
-  if (rnd() < 0.62) { const id = ['flores2', 'flores3', 'flores4'][Math.floor(rnd() * 3)]; DECO.push({ id, x: l * (cerca ? 4.6 : 3.35 + rnd() * 1.1), z: z + rnd(), h: 0.75 + rnd() * 0.4, vaiven: 0.02 }); }
-  if (rnd() < 0.34) DECO.push({ id: 'seto', x: l * (4.8 + rnd() * 1.6), z: z + rnd(), h: 1.1 + rnd() * 0.6, vaiven: 0.008 });
-  if (rnd() < 0.4) { const id = ['arbol1', 'arbol2', 'arbol3', 'cipres'][Math.floor(rnd() * 4)]; DECO.push({ id, x: l * (6.2 + rnd() * 2.6), z: z + rnd(), h: id === 'cipres' ? 3.4 + rnd() : 4.6 + rnd() * 1.8, vaiven: 0.012, sombra: 1 }); }
-  if (rnd() < 0.4) DECO.push({ id: ['arbol2', 'arbol3', 'seto'][Math.floor(rnd() * 3)], x: l * (11 + rnd() * 9), z: z + rnd(), h: 4 + rnd() * 2.5, vaiven: 0.01 });
+  const cerca = abs(z - FLORES_Z) < 3 || abs(z - UNI_Z) < 4, libre = (d) => !COSAS.some(([q, x]) => x * l > 0 && abs(q - z - 0.5) < d);
+  if (rnd() < 0.66 && libre(1.2)) { let id; do id = uno(['tulipanes', 'lavanda', 'rosal', 'hortensias', 'tulipanes', 'lavanda']); while (id === ult); ult = id; planta(id, l * (cerca ? 4.8 : 3.6 + rnd() * 0.9), z + rnd()); }
+  if (rnd() < 0.5 && libre(2)) planta(uno(['girasoles', 'rosal', 'hortensias']), l * (5.2 + rnd() * 1.4), z + rnd());
+  if (rnd() < 0.42 && libre(1.5)) planta(uno(['cerezo', 'columpio', 'manzano', 'cipres', 'cipres']), l * (6.8 + rnd() * 2.4), z + rnd());
+  if (rnd() < 0.55) planta(uno(['cerezo', 'columpio', 'manzano', 'cipres']), l * (11.5 + rnd() * 10), z + rnd());
+}
+for (let z = 1; z < FIN + 60; z += 17) for (const l of [-1, 1]) for (const k of [0, 1]) DECO.push({ id: 'valla', x: l * (8.4 + k * 2.3), z: z + (l > 0 ? 8 : 0), h: 1.35, vaiven: 0, toca: -9 });
+// Cada cosa hace su gracia al tocarla: [color de las chispas, a qué altura salen]. Nada de esto hace falta para seguir.
+const GRACIA = { cerezo: [[1, 0.62, 0.75], 0.6], columpio: [[0.55, 0.8, 0.35], 0.65], manzano: [[0.95, 0.35, 0.3], 0.6], cipres: [[1, 0.5, 0.6], 0.5], rosal: [[1, 0.5, 0.6], 0.6], tulipanes: [[1, 0.6, 0.3], 0.7], lavanda: [[0.65, 0.5, 1], 0.7], girasoles: [[1, 0.8, 0.2], 0.75], hortensias: [[0.55, 0.7, 1], 0.6], 'seto-conejo': [[0.45, 0.8, 0.3], 0.6], fuente: [[0.55, 0.85, 1], 0.8], farola: [[1, 0.9, 0.45], 0.82], banco: [[1, 0.75, 0.6], 0.6], carretilla: [[1, 0.6, 0.8], 0.7], casita: [[1, 0.8, 0.45], 0.7], valla: [[1, 0.55, 0.65], 0.6] };
+function deco(o) {
+  const { A } = s, t = A - o.toca, k = t < 1.4 ? sin(t * 11) * (1 - t / 1.4) : 0, { h, z, id } = o, w = h * T[id].a, bota = id === 'seto-conejo' && t < 0.8 ? abs(sin(t * 7.8)) * 0.35 : 0, l = o.x < 0 ? 1 : -1;
+  if (o.sombra) sombra(o.x, z, h > 4 ? h * 0.3 : min(w * 0.5, 1), 0.8);
+  pinta(id, o.x, -0.04 + bota, z, h, { rot: o.vaiven * sin(A * 1.1 + z) + k * (h > 4 ? 0.025 : 0.07), esp: l, bri: id === 'farola' && t < 3 ? 0.35 * (1 - t / 3) : 0 });
+  if (id === 'columpio') pinta('asiento', o.x + l * 0.174 * w, h * 0.33, z - 0.02, h * 0.232, { py: 1, esp: l, rot: 0.05 * sin(A * 1.3 + z) + (t < 6 ? 0.55 * sin(t * 2.6) * (1 - t / 6) : 0) }); // el asiento cuelga de la rama
+  if (id === 'manzano' && t < 2.2) for (const i of [0, 1, 2]) { const q = t - i * 0.18, y0 = h * (0.45 + i * 0.1); if (q > 0) pinta('manzana', o.x + (i - 1) * w * 0.25, max(0.16, q < 0.6 ? y0 * (1 - (q / 0.6) ** 2) : 0.16 + 0.35 * abs(sin((q - 0.6) * 6)) * max(0, 1 - (q - 0.6) / 0.9)), z - 0.1, 0.34, { py: 0.5, rot: q * 3, al: su(2.2, 1.8, t) }); }
+  if (z - s.camara.z < 26) tocables.push([o.x, h * 0.5, z, min(w * 0.42, h * 0.4), () => { const [c, a] = GRACIA[id]; o.toca = A; (h > 4 ? son.brinco : son.brillo)(); chispas(o.x, h * a, z, h > 4 ? 22 : 12, { c }); }]);
 }
 const nuevo = () => ({
   A: 0, z: 0, x: 0, meta: 0, y: 0, vy: 0, vel: 0, paso: 0, anda: false, quieta: true, giro: -9, chapoteo: -9, celebra: -9, susto: -9, ultimo: 0, vuelta: 1, n: 0, foco: 0, focoZ: 0, focoA: 0, focoD: 5, avisada: false, moja: 0,
   cosas: [ // lo que se encuentra por el camino
     ...[[8, 0], [10, 0], [12, 0], [15, -1.3], [17, -1.3], [19, -1.3], [23, 1.3], [25, 1.3], [38, 0], [40, -1.2], [42, 0], [44, 1.2], [46, 0], [64, -1.3], [66, -1.3], [68, 0], [70, 1.3], [72, 1.3], [84, 0], [86, 1.2], [88, 0], [90, -1.2], [104, 0], [106, 0], [126, -1.3], [128, 0], [130, 1.3], [132, 0], [145, 1.2], [147, 0], [149, -1.2]].map(([z, x]) => ({ t: 'estrella', x, z, y: 0.55 })),
-    ...[31, 77, 138].flatMap((z) => [{ t: 'tronco', z, x: 0 }, ...[[-1.1, 1], [0, 1.45], [1.1, 1]].map(([d, y]) => ({ t: 'estrella', x: 0, z: z + d, y }))]),
+    ...[[31, 'tronco'], [77, 'tiestos'], [138, 'valla-seto']].flatMap(([z, id]) => [{ t: 'tronco', id, z, x: 0 }, ...[[-1.1, 1], [0, 1.45], [1.1, 1]].map(([d, y]) => ({ t: 'estrella', x: 0, z: z + d, y }))]),
+    ...[[60.5, 0], [91.5, 0], [142.8, 0]].flatMap(([z, x]) => [{ t: 'seta', x, z, toca: -9 }, ...[[1.2, 1.9], [2.5, 2.35], [3.8, 1.8]].map(([d, y]) => ({ t: 'estrella', x, z: z + d, y }))]),
     ...[[27, -1.2], [48, 1], [81, 0.9], [96, -0.9], [100, 1], [134, -1]].map(([z, x]) => ({ t: 'charco', x, z })),
     ...[[21, 2.75, 'conejo'], [43, -2.8, 'conejo2'], [74, -2.8, 'conejo'], [93, 2.8, 'conejo2'], [141, 2.8, 'conejo']].map(([z, x, id]) => ({ t: 'conejo', id, x, z, toca: -9 })),
     ...[[14, -2.4], [36, 2.2], [62, 2.4], [87, -2.3], [110, 2.4], [129, -2.4], [152, 2.2]].map(([z, x], i) => ({ t: 'mariposa', x, z, f: i * 2, toca: -9 })),
@@ -149,11 +165,14 @@ function princesa() {
 }
 const PINTA = {
   estrella: (o) => { if (o.ya) return; sombra(o.x, o.z, 0.2, 0.6); pinta('estrella', o.x, o.y + 0.07 * sin(s.A * 3 + o.z), o.z, 0.5, { w: 0.5 * T.estrella.a * (0.75 + 0.25 * cos(s.A * 2.4 + o.z)), bri: 0.08 + 0.08 * sin(s.A * 5) }); },
-  tronco: (o) => { pinta('sombra', o.x, 0, o.z - 0.05, 0.75, { w: 4.8, py: 0.5, plano: true }); pinta('tronco', o.x, -0.04, o.z, 0.62, { w: 4.1 }); },
-  charco: (o) => pinta('charco', o.x, 0, o.z, 1.25, { w: 1.7, py: 0.5, plano: true, bri: 0.04 * sin(s.A * 2) }),
+  // lo que hay que saltar: siempre de lado a lado del camino
+  tronco: ({ id, z }) => { pinta('sombra', 0, 0, z - 0.05, 0.75, { w: 4.8, py: 0.5, plano: true }); if (id === 'tronco') { pinta('c-piedra', -1.55, -0.05, z, 0.5); pinta('c-piedra', 1.5, -0.05, z + 0.05, 0.56, { esp: -1 }); pinta('tronco', 0, -0.06, z - 0.05, 1.08); } else for (const l of [-1, 1]) pinta(id, l * 0.92, -0.05, z, id === 'tiestos' ? 0.98 : 0.86, { esp: l }); },
+  // la seta trampolín: se aplasta y la lanza hacia arriba
+  seta: (o) => { const t = s.A - o.toca, k = t < 1.2 ? cos(t * 13) * (1 - t / 1.2) * 0.42 : 0.03 * sin(s.A * 2.5 + o.z), h = 0.85 * (1 - k); sombra(o.x, o.z, 0.5); pinta('seta', o.x, -0.03, o.z, h, { w: 0.85 * T.seta.a * (1 + k * 0.7), bri: t < 0.4 ? 0.2 : 0 }); if (o.z - s.camara.z < 26) tocables.push([o.x, 0.5, o.z, 0.5, () => { o.toca = s.A; son.brinco(); }]); },
+  charco: (o) => pinta('charco', o.x, 0, o.z, 1.45, { w: 1.8, py: 0.5, plano: true, bri: 0.04 * sin(s.A * 2) }),
   conejo: (o) => { const t = s.A - o.toca, huye = o.huye ? s.A - o.huye : 0, x = o.x + Math.sign(o.x) * huye * 2.4, y = t < 0.9 ? abs(sin(t * 7)) * 0.4 : huye ? abs(sin(huye * 9)) * 0.35 : 0; if (huye > 2.2) return; sombra(x, o.z, 0.34); pinta(o.id, x, y, o.z, 0.72 * (1 + 0.02 * sin(s.A * 3)), { esp: huye ? Math.sign(o.x) : -Math.sign(o.x) }); if (!huye) tocables.push([x, 0.35, o.z, 0.55, () => { o.toca = s.A; son.brinco(); chispas(x, 0.6, o.z, 8, { c: [1, 0.6, 0.75] }); }]); },
   mariposa: (o) => { const t = s.A - o.toca, x = o.x + 0.35 * sin(s.A * 0.9 + o.f), y = 1.5 + 0.25 * sin(s.A * 1.7 + o.f) + (t < 1.4 ? sin(t / 1.4 * PI) * 0.8 : 0); pinta('mariposa', x, y, o.z, 0.34, { w: 0.42 * (0.35 + 0.65 * abs(sin(s.A * 9 + o.f))), py: 0.5, rot: 0.25 * sin(s.A + o.f) }); tocables.push([x, y, o.z, 0.5, () => { o.toca = s.A; son.brillo(); chispas(x, y, o.z, 12, { c: [0.5, 0.75, 1] }); }]); },
-  arco: () => pinta('arco', 0, -0.1, FLORES_Z + 0.35, 4.3, { w: 5.4, bri: s.abre > 0 ? 0.12 * sin(min(1, s.A - s.abre) * PI) : 0 }),
+  arco: () => pinta('arco', 0, -0.1, FLORES_Z + 0.35, 5.5, { w: 5.5, bri: s.abre > 0 ? 0.12 * sin(min(1, s.A - s.abre) * PI) : 0 }),
   flores: () => { const ab = s.abre > 0 ? su(0, 1.1, s.A - s.abre) : 0; s.flores.forEach((f, i) => { const l = i < 2 ? -1 : 1, t = s.A - f.canta, k = t < 0.55 ? sin(t / 0.55 * PI) : 0, n = s.A - f.no, x = f.x + l * ab * (i === 1 || i === 2 ? 2.1 : 1.15), y = f.y * (1 - 0.22 * ab), r = 0.05 * sin(s.A * 1.6 + i * 1.7) + (n < 0.6 ? 0.28 * sin(n * 21) * (1 - n / 0.6) : 0) - l * ab * 0.2, h = 1.06 * (1 + 0.26 * k + (f.pista ? 0.1 * abs(sin(s.A * 4)) : 0)); sombra(x, FLORES_Z, 0.4, 0.8); pinta('tallo', x, 0, FLORES_Z, y, { w: 0.42 }); if (k > 0 || f.pista) pinta('punto', x, y, FLORES_Z, 1.9, { py: 0.5, al: 0.75 * max(k, f.pista ? 0.5 : 0), tin: [1, 0.96, 0.6] }); pinta(`flor-${i + 1}`, x, y, FLORES_Z - 0.02, h, { py: 0.5, rot: r, bri: 0.18 * k }); if (s.fase === 'canta') tocables.push([x, y, FLORES_Z, 0.62, () => s.tocaFlor?.(i)]); }); },
   unicornio: () => { const u = s.uni, t = s.A - u.feliz, va = u.feliz > 0 ? su(0.5, 1.7, t) : 0, no = s.A - u.no, co = s.A - u.come, x = 0.55 + 2.75 * va, y = va > 0 && va < 1 ? abs(sin(va * PI * 3)) * 0.4 : co < 0.5 ? sin(co / 0.5 * PI) * 0.16 : 0, n = u.feliz > 0 ? 'unicornio-feliz' : 'unicornio'; sombra(x, UNI_Z, 0.95); pinta(n, x, y, UNI_Z, 2.15 * (1 + 0.012 * sin(s.A * 2.2)), { esp: u.feliz > 0 ? 1 : -1, rot: no < 0.7 ? 0.05 * sin(no * 20) * (1 - no / 0.7) : 0 });
     if (s.globo > 0.01) { const g = s.globo; pinta('bocadillo', -1.15, 2.05, UNI_Z - 0.05, 1.35 * g, { al: g, esp: -1 }); for (let i = 0; i < 3; i++) pinta('fresa', -1.62 + i * 0.47, 2.86, UNI_Z - 0.08, 0.44 * g, { al: g * (i < 3 - s.pide ? 0.25 : 1), py: 0.5 }); }
@@ -174,7 +193,7 @@ function cuadro() {
   for (const o of s.cosas) if (ve(o)) lista.push(o);
   for (const o of [{ t: 'arco', z: FLORES_Z + 0.35 }, { t: 'flores', z: FLORES_Z }, { t: 'unicornio', z: UNI_Z }, { t: 'frutas', z: UNI_Z - 3.7 }, { t: 'joya', z: JOYA_Z }]) if (ve(o)) lista.push(o);
   lista.push({ t: 'ella', z: s.z }); lista.sort((p, q) => (q.t === 'charco') - (p.t === 'charco') || q.z - p.z);
-  for (const o of lista) { if (o.t === 'ella') princesa(); else if (o.t) PINTA[o.t](o); else { if (o.sombra) sombra(o.x, o.z, o.h * 0.32, 0.8); pinta(o.id, o.x, -0.06, o.z, o.h, { rot: o.vaiven * sin(A * 1.1 + o.z), esp: o.x < 0 ? 1 : -1 }); } }
+  for (const o of lista) { if (o.t === 'ella') princesa(); else if (o.t) PINTA[o.t](o); else deco(o); }
   for (const p of s.parts) { const k = p.t / p.vida; pinta(p.tex, p.x, p.y, p.z, p.tam * (1 - 0.5 * k), { py: 0.5, al: 1 - k * k, tin: p.c, rot: p.rot, lejos: 0 }); }
 }
 
@@ -194,6 +213,7 @@ function avanza(dt) {
     const d = o.z - s.z;
     if (o.t === 'estrella' && !o.ya && abs(d) < 0.5 && abs(o.x - s.x) < 0.75 && abs(o.y - s.y - 0.55) < 0.75) { o.ya = 1; s.n++; son.estrella(s.n); chispas(o.x, o.y + 0.2, o.z, 9); $('cuenta').textContent = s.n; $('estrellas').animate?.([{ scale: 1.25 }, { scale: 1 }], 220); }
     if (o.t === 'tronco' && !o.ya) { if (d > 0 && d < 6.5) { pista = true; if (!s.avisada && d < 5.5) { s.avisada = true; di('salta'); } } if (d < 0.35 && d > -0.6) { o.ya = 1; if (s.y < 0.3) { s.giro = A; son.tropiezo(); chispas(s.x, 0.7, s.z, 12); } } }
+    if (o.t === 'seta' && abs(d) < 0.45 && abs(o.x - s.x) < 0.8 && s.y < 0.7 && s.vy <= 0 && A - o.toca > 0.6) { o.toca = A; s.y = 0.55; s.vy = 6.6; son.salta(); son.brillo(); chispas(o.x, 0.8, o.z, 16, { c: [1, 0.6, 0.75] }); }
     if (o.t === 'charco' && !o.ya && abs(d) < 0.45) { if (abs(o.x - s.x) < 0.85 && s.y < 0.1) { o.ya = 1; s.moja = 1; son.chof(); chispas(s.x, 0.1, s.z, 22, { tex: 'punto', c: [0.62, 0.83, 0.97], tam: 0.17, g: 7, vy: 3 + random() }); s.vy = 1.6; } }
     if (o.t === 'conejo' && !o.huye && d < 1.2 && d > -2) { o.huye = A; son.brinco(); }
   }

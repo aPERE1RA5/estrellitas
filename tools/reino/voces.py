@@ -27,6 +27,7 @@ EFECTOS = {
   'gigante': lambda a: sala(suma((aspera(tono(a,-6,vel=.88),2.5),1,0),(tono(a,-12,vel=.88),.7,.02),(tono(a,3,vel=.88),.3,.03)),2.6,.5),
   'raton': lambda a: tono(a,8.5,vel=1.1),
   'fantasma': lambda a: sala(filtra(suma((temblor(tono(a,2,True,.9),5,.25),1,0),(tono(a,2.5,True,.9),.5,.12)),'highpass=f=250'),3,.75),
+  'topo': lambda a: suma((aspera(tono(a,-3.5,vel=1.02),2.2),1,0),(tono(a,-1,vel=1.02),.3,.012)),                          # grunon y pequeno: grave, pero sin eco
   'metal': lambda a: sala(suma(*[(tono(a,-4),g,d) for g,d in ((1,0),(.6,.007),(.45,.0135),(.3,.021))]),.8,.25,6000),       # armadura o reloj: dentro de una lata
 }
 if __name__ == '__main__':

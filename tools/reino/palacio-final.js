@@ -56,10 +56,10 @@ async function preparaElla() { await Promise.all(Object.entries(DATOS.img).filte
 
 // --- 🎬 El tobogán y el bosque
 const OJOS_BOSQUE = [[655, 372], [790, 345], [742, 402], [570, 372], [868, 330], [640, 330], [820, 420], [205, 420], [700, 355], [905, 400]];
-const CURSO = [[320, 590], [350, 595], [400, 530], [450, 500], [560, 465], [667, 465]], curso = (y) => { const i = lim(CURSO.findIndex(([v]) => v >= y), 1, 5), [a, b] = [CURSO[i - 1], CURSO[i]]; return mez(a[1], b[1], lim((y - a[0]) / (b[0] - a[0]))); }; // por dónde va el tobogán a cada altura de la lámina
 const cineLamina = (lamina, dibuja, o = {}) => ({ ...cine(), lamina, dibuja, al: 1, ...o });
 async function actoTobogan(v) {
-  if (!await monta(v, /^(raton-gorra|agujero|tobogan|bosque|cielo|bola|polvo|ella-)/, { z: 101, acto: 'tobogan', tinta: [0.08, 0.075, 0.09] })) return; await preparaElla(); if (!sigue(v)) return;
+  let saltada = false;
+  if (!await monta(v, /^(raton-gorra|agujero|bola|polvo|ella-)/, { z: 101, acto: 'tobogan', tinta: [0.08, 0.075, 0.09] })) return; await preparaElla(); if (!sigue(v)) return;
   s.fondo = () => {}; s.pt = { total: 0, velas: [] }; s.clara = 0.7; s.marco = { ancho: 3.1, alto: 2.6, y: 2.5, p: 0.2 }; const r = { t: 'adorno', id: 'raton-gorra', x: 3.9, y: 0, z: PARED - 0.9, h: 1.25, esp: 1, emis: 0.2, sombra: 0.5 }, ag = { t: 'adorno2', x: 0, z: PARED - 1.7, h: 0.01 }; s.cosas.push(r, ag); s.sola = true; s.tope = PARED - 1.7; destapa(); $('salta').hidden = true;
   await escena(v, async (e) => {
     await e.espera(1.9); s.sola = false; s.susto = s.A; await e.di('bo5'); for (let i = 0; i < 3; i++) { son.rueda(0.3 + i * 0.3); s.tiembla = s.A - 0.5; await e.espera(0.35); }
@@ -67,10 +67,8 @@ async function actoTobogan(v) {
     s.sinElla = true; const ca = { t: 'adorno', id: E ? 'ella-salta' : 'cuerpo', x: 0, y: 0.1, z: PARED - 1.72, h: 1.4, emis: 0.3, lejos: 0 }; s.cosas.push(ca); son.salta(); await e.va(ca, { y: 0.7 }, 0.3); tono(900, 200, 0.8, 0.09); e.di('ra-rie').catch(() => {}); await e.va(ca, { y: -1.7, h: 0.9 }, 0.55); s.cosas = s.cosas.filter((o) => o !== ca); await e.va(ag, { h: 0.01 }, 0.3);
     const b = { t: 'bola', x: 0, z: PARED - 5, r: 1.9, gira: 0 }; s.cosas.push(b); son.rueda(1); await e.va(b, { z: PARED - 1.6, gira: -1.8 }, 0.6, true); s.tiembla = s.A; son.temblor(); son.portazo(); chispas(0, 2, PARED - 1.8, 30, { tex: 'punto', c: [0.75, 0.7, 0.62], tam: 0.3 }); await e.di('pen-escapa'); await e.espera(0.4);
   }); if (!sigue(v)) return; await tapa();
-  // por el tobogán: tres vueltas, cada una más deprisa
-  const baja = s.cine = cineLamina('tobogan', (f) => { const { A } = s, y = f.vy + 100 / f.z, x = curso(f.vy + 150 / f.z) + 12 / f.z + 34 * sin(A * 2.6) / f.z; for (let i = 0; i < 9; i++) { const t = (A * 1.3 + i / 9) % 1, a = i * 2.4, q = 20 + t * t * 420 / f.z; trozo('punto', f.vx + cos(a) * q, f.vy + sin(a) * q * 0.7, (10 + 50 * t) / f.z, { py: 0.5, al: 0.5 * t * f.al, emis: 1, tin: [1, 0.8, 0.45] }); } trozo(E ? 'ella-salta' : 'cuerpo', x, y + 55 / f.z, 150 / f.z, { al: f.al, rot: 0.25 * sin(A * 2.6 + 1), px: 0.5, py: 0.4 }); }, { x: 555, y: 330, z: 1 });
-  s.fase = 'cine'; $('mandos').hidden = true; document.body.classList.add('cine'); $('pasa').hidden = false; let pasa = false; $('pasa').onclick = () => { pasa = true; hablando?.(); }; $('velo').className = ''; const ya = (t) => { const fin = s.A + t; return hasta(() => pasa || s.A >= fin, v); };
-  for (const [i, t] of [1.9, 1.5, 1.2].entries()) { if (pasa || !sigue(v)) break; son.tobogan(); Object.assign(baja, { z: 1, x: 555, y: 340, al: i ? 0 : 1 }); lleva2({ al: 1 }, 0.2); lleva2({ z: 3.4, x: 560, y: 300 }, t); await ya(t - 0.22); lleva2({ al: 0 }, 0.2); await ya(0.22); } if (!sigue(v)) return;
+  if (await bajaTobogan(v)) saltada = true; if (!sigue(v)) return; if (!await monta(v, /^(bosque|cielo|ella-)/, { acto: 'bosque', fase: 'cine', vacio: false, cine: cineLamina('bosque', () => {}, { al: 0 }) })) return;
+  $('mandos').hidden = true; document.body.classList.add('cine'); $('pasa').hidden = false; let pasa = saltada; $('pasa').onclick = () => { pasa = true; hablando?.(); }; $('velo').className = ''; const ya = (t) => { const fin = s.A + t; return hasta(() => pasa || s.A >= fin, v); };
   // sale volando delante de la luna y cae en las hojas
   const bo = s.cine = cineLamina('bosque', (f) => {
     const { A } = s; for (const [i, [x, y]] of OJOS_BOSQUE.entries()) { const k = lim(f.nojos - i); if (k > 0) ojitos((l) => { const g = (A + i * 0.7) % 3.4 > 3.25 ? 0.1 : 1; trozo('punto', x + l, y, 15 * g, { w: 13, py: 0.5, al: k, emis: 1, tin: [1, 0.88, 0.3] }); trozo('punto', x + l, y, 6 * g, { w: 5, py: 0.5, al: k, tin: [0, 0, 0.03] }); }, 1, 6.5); }

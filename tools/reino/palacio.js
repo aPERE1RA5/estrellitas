@@ -100,7 +100,7 @@ const PINTA = {
 };
 const brujaX = () => { const t = s.bruja.v ? s.A - s.bruja.v : -1; return t < 0 || t > 5 ? null : -LADO - 1.2 + (2 * LADO + 2.4) * t / 5; };
 function cuadro() {
-  gl.viewport(0, 0, lienzo.width, lienzo.height); gl.depthMask(true); gl.clearColor(0.02, 0.022, 0.05, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); tocables = []; luces = []; if (s.vacio) return; const cl = s.som ? s.foco : s.claro, ap = 1 - s.apagon;
+  gl.viewport(0, 0, lienzo.width, lienzo.height); gl.depthMask(true); gl.clearColor(0.02, 0.022, 0.05, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); tocables = []; luces = []; if (s.vacio) return; if (s.pintaTodo) { s.pintaTodo(); return; } const cl = s.som ? s.foco : s.claro, ap = 1 - s.apagon;
   if (s.cine) { gl.disable(gl.DEPTH_TEST); pelicula(); return; }
   const c = s.camara, ve = (o) => o.z > c.z + 0.6 && o.z < c.z + 66, rayo = su(0, 0.14, s.A - s.rayo) * su(1.5, 0.14, s.A - s.rayo);
   noche = (suave ? [0.2, 0.21, 0.32] : [0.085, 0.095, 0.18]).map((v, i) => v + rayo * [0.5, 0.55, 0.75][i] + s.tinta[i] + cl * [0.24, 0.22, 0.18][i] + 0.03 * (s.som?.hechas || 0) + brillaTodo() * [0.8, 0.72, 0.55][i]).map((n) => n * mez(0.3, 1, ap));
@@ -214,10 +214,10 @@ function avanza(dt) {
 }
 
 // --- La historia: actos seguidos. Cada uno prepara sus dibujos (los demás se sueltan, para no llenar la tarjeta gráfica)
-const REPITE = new Set(['suelo', 'pared', 'techo']), SIEMPRE = /^(pared|suelo|techo|puerta|hoja-|hueco|velita|candelabro|estrella|telarana|o-|ge-|ella-)/;
+const REPITE = new Set(['suelo', 'pared', 'techo', 't-piedra', 't-canal']), SIEMPRE = /^(pared|suelo|techo|puerta|hoja-|hueco|velita|candelabro|estrella|telarana|o-|ge-|ella-)/;
 /** Deja en la gráfica solo los dibujos de siempre y los que pide `usa` (una expresión). */
 async function prepara(usa) {
-  const hace = (n) => (/^cn-/.test(n) ? quien() === 'conejo' : SIEMPRE.test(n) && !/^ella-(corre|vuela|mareada)/.test(n)) || usa.test(n);
+  const hace = (n) => (/^cn-/.test(n) ? quien() === 'conejo' : SIEMPRE.test(n) && !/^ella-(corre|vuela|mareada|tobogan)/.test(n)) || usa.test(n);
   for (const n of Object.keys(T)) if (DATOS.img[n] && !hace(n)) { gl.deleteTexture(T[n].t); delete T[n]; }
   await Promise.all(Object.entries(DATOS.img).filter(([n]) => !T[n] && hace(n)).map(async ([n, u]) => { const i = new Image(); i.src = u; await i.decode(); textura(n, i, REPITE.has(n)); }));
 }

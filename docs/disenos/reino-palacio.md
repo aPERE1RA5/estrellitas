@@ -66,8 +66,10 @@ Penumbra, en el balcón, empuja una bola de piedra enorme. La cámara va a ras d
 ## Persecución: la bola de piedra (45 s)
 Vista **de frente**: ella corre hacia la cámara y la bola va detrás. El dedo la lleva a los lados y el botón salta (más alto, con los Zapatitos). Mesas, huecos en el suelo y cortinas. Si la alcanza, queda plana como una alfombra, se sacude, y otra vez. 💾
 
-## 🎬 5. El tobogán (20 s)
-La pared está cerrada. La bola llega. Un ratón baja una palanca: trampilla. Cae por un tobogán en espiral, con luces que pasan muy deprisa. Sale volando a la noche, a cámara lenta delante de una luna enorme, y cae en un montón de hojas.
+## 🎮 5. El tobogán (20 s)
+La pared está cerrada. La bola llega. Un ratón baja una palanca: trampilla.
+**Se baja jugando** (pedido por la familia el 25 dic., como el arcoíris del Bosque): un canal de piedra en 3D dentro de un túnel, con curvas, bajadas, faroles, raíces y telarañas. Con el dedo se va a los lados y sube por las paredes del canal; en las curvas se va un poco hacia fuera, como en uno de verdad. 33 estrellas por el camino. No se puede caer, y sin tocar nada también llega. Al fondo aparece la luna.
+Sale volando a la noche, a cámara lenta delante de una luna enorme, y cae en un montón de hojas.
 Silencio. Dos ojos amarillos se abren entre los árboles. Luego cuatro. Luego muchos.
 - Narradora: «El bosque. De noche.»
 Fundido: empieza la zona 3.

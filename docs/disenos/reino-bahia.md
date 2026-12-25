@@ -168,7 +168,7 @@ Suben la escalera. Luna enorme, velas negras, niebla que entra por la borda. Nad
 - G23 «¡Al cañón! Está cargado de tinta de calamar.»
 
 ## Prueba 4. Jefe: el capitán Marrajo (la recta de los números)
-**Lo que se ve** (boceto en cuatro viñetas, visto por la familia). La cámara está quieta detrás de ella, a la altura de sus ojos, mirando la cubierta a lo largo.
+**Lo que se ve** (boceto en cuatro viñetas, entregado a la familia el 25 dic.; falta que diga si lo ve bien). La cámara está quieta detrás de ella, a la altura de sus ojos, mirando la cubierta a lo largo.
 - **Delante, abajo del todo**: el cañón, visto por detrás, sobre un carril que va de lado a lado. Ella, a su lado, lo empuja; se aparta para no tapar ningún número.
 - **Justo delante del cañón**: una fila de once placas de latón, del 0 al 10. **De cada placa sale una tabla del suelo que se aleja hasta la niebla**, como once calles. La tabla a la que apunta el cañón se ilumina entera.
 - **Al fondo**: un muro de niebla, con el mástil, la popa y la luna enorme detrás. Marrajo anda ahí dentro. No se le ve: se oye *clonc… clonc…*

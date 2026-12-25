@@ -27,6 +27,8 @@ def soplo(a): # la misma voz dicha con aire: ruido con la forma de cada instante
         y[i:i+n] += np.fft.irfft(q/(np.abs(q)+1e-9)*e)*v
     y = filtra(y,'highpass=f=300'); return y*np.sqrt((a**2).mean()/((y**2).mean()+1e-12))
 
+CLARO = 'highpass=f=110,equalizer=f=250:t=q:w=1:g=-4,equalizer=f=3000:t=q:w=1:g=6,acompressor=threshold=-24dB:ratio=3:attack=8:release=150'
+
 EFECTOS = {
   'penumbra-1': lambda a: sala(suma((tono(a,4),1,0),(tono(a,4.4),.35,.017)),1.3,.22),                                      # estridente
   'penumbra-2': lambda a: sala(suma((aspera(tono(a,3),2.2),1,0),(tono(a,-7),.5,.01)),1.6,.3),                             # dos voces: aguda y, debajo, su sombra
@@ -47,7 +49,10 @@ EFECTOS = {
   'fantasma-4': lambda a: sala(suma((tono(a,-4,vel=.92),1,0),(tono(a,-3.7,vel=.92),.4,.06)),2.2,.4),                       # grandullon y bonachon
   'fantasma-5': lambda a: sala(suma((soplo(tono(a,3,vel=.95)),.75,0),(tono(a,3,vel=.95),.55,0)),1.8,.35),                  # de aire
   'fantasma-6': lambda a: sala(filtra(tono(a,3,True,.9),'vibrato=f=4:d=.5'),2,.4),                                         # la voz ondula
-  'ogro': lambda a: suma((aspera(tono(a,-4),1.4),1,0),(tono(a,-9),.3,.02)),                              # enorme y medio dormido, al aire libre: sin eco
+  # Medio dormido, al aire libre: casi sin bajar el tono y con mas claridad (la familia: grave no se le entendia)
+  'ogro-1': lambda a: filtra(tono(a,-2), CLARO),
+  'ogro-2': lambda a: filtra(tono(a,-1), CLARO),
+  'ogro-3': lambda a: filtra(a, CLARO),
   'topo': lambda a: suma((aspera(tono(a,-3.5,vel=1.02),2.2),1,0),(tono(a,-1,vel=1.02),.3,.012)),                          # grunon y pequeno: grave, pero sin eco
   'metal': lambda a: sala(suma(*[(tono(a,-4),g,d) for g,d in ((1,0),(.6,.007),(.45,.0135),(.3,.021))]),.8,.25,6000),       # armadura o reloj: dentro de una lata
 }

@@ -146,7 +146,7 @@ async function actoArana(v, nivel) {
     for (const q of f.nudos) { const k = su(0, 0.4, A - q.t0), late = q.k === f.toca && f.pista ? 1 : 0, y = q.y + vib * 0.5; if (late || q.ya) resplandor(q.x, y, late ? 130 + 20 * sin(A * 6) : 88, late ? [1, 0.88, 0.4] : [0.6, 0.85, 1], late ? 0.75 : 0.4); trozo(`nudo-${q.k}`, q.x, y, (q.k === f.toca && f.pista ? 72 + 5 * sin(A * 6) : 64) * k * f.nal, { py: 0.5, emis: q.ya ? 0.75 : 0.62, al: f.nal, tin: q.ya ? [1, 0.9, 0.6] : BLANCO }); }
     if (el.al > 0) suya(el.n, el.x, el.y, el.h ?? 170, { al: el.al, emis: 0.3 }); f.encima?.();
   }, { nudos: [], hechos: [], vibra: -9, toca: 0, red: 0, nal: 1, base: suave ? [0.72, 0.76, 0.92] : [0.4, 0.44, 0.6], luz: 1, focos: () => [[f.px ?? 500, f.py ?? 380, 230, s.fase === 'juego' ? 0.6 : 0.2, [1, 0.94, 0.8]], [j.x, j.y, 260, 0.5 * j.al, [1, 0.65, 0.3]], [600, 60, 380, 0.3, [0.7, 0.85, 1]]] });
-  if (!await montaLamina(v, /^(cueva|ar$|ar-|ella-(atras|sorpresa|alegre|frente))/, f, { acto: 'arana', fase: 'cine' })) return;
+  if (!await montaLamina(v, /^(cueva|ar$|ar-|joya|ella-(atras|sorpresa|alegre|frente))/, f, { acto: 'arana', fase: 'cine' })) return;
   // 🎬 La cueva
   Object.assign(el, { al: 1, y: 655 }); await escena(v, async (e) => {
     f.x = 500; f.y = 420; e.cam({ z: 1.35, y: 380 }, 4); await e.espera(0.6); await e.di('n56'); await e.va(el, { y: 632 }, 0.7); son.paso(); son.hilo(); f.vibra = s.A; await e.espera(1.5); await e.di('n57'); son.patas(5); await e.espera(1);

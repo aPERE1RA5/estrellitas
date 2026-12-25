@@ -150,12 +150,35 @@ i=lee('AF-20'); [saca('AF-20',c,f's{k}',170) for k,c in enumerate(((272,495,303,
 saca('AF-20',(515,405,735,550),'rayitas',260); saca('AF-20',(772,350,952,608),'grabado',430)
 
 # --- la playa y el barco
-saca('AF-26',(90,80,272,320),'barril',330); saca('AF-26',(388,85,632,298),'catalejo',300,400); saca('AF-26',(715,95,920,312),'bote',320,120)
+saca('AF-26',(90,80,272,320),'barril',330); saca('AF-26',(715,95,920,312),'bote',320,120)
 saca('AF-26',(138,420,478,578),'nube',240,umbral=250); humo('AF-26',(555,370,840,625),'arena',240,.42,suelto=True)
 saca('AF-25',(30,70,945,1245),'barco',1180,60,umbral=238,q=86)
 b=cv2.imread(f'{O}/barco.webp',-1).astype(np.float32); h,w=b.shape[:2]; X0,Y0,X1,Y1=CAJA['barco']; mn=b[...,:3].min(2); sat=b[...,:3].max(2)-mn; m=np.ones((h,w),bool) # entre las cuerdas quedaba papel: cuanto más blanco, más transparente
 for x0,y0,x1,y1 in ((670,130,800,200),(795,776,945,870),(690,880,940,1020)): m[int((y0-Y0)/(Y1-Y0)*h):int((y1-Y0)/(Y1-Y0)*h),int((x0-X0)/(X1-X0)*w):int((x1-X0)/(X1-X0)*w)]=False
 m[int(.76*h):]=False; m|=(mn>228)&(sat<22)&(np.arange(h)[:,None]<.72*h)&(np.arange(h)[:,None]>.55*h); k=np.where(m&(sat<34),np.clip((235-mn)/75,0,1),1); b[...,:3]=np.where((k<1)[...,None],np.clip((b[...,:3]-250*(1-k[...,None]))/np.maximum(k[...,None],.12),0,150),b[...,:3]); b[...,3]*=k; guarda('barco',b.astype(U),86)
+
+# el ojo de buey, empotrado en el casco (donde había una portilla de cañón), y el catalejo que sale por él
+i=lee('AF-26'); f=i.shape[1]/1000; tubo=poli(i,f,[[(441,184),(451,181),(476,178),(480,171),(490,170),(517,163),(522,155),(535,154),(572,143),(580,138),(601,133),(612,135),(626,150),(629,172),(626,192),(617,205),(608,209),(591,211),(584,207),(546,209),(540,212),(525,211),(518,209),(498,210),(490,213),(480,211),(476,208),(459,211),(453,215),(445,212),(440,199)]])>127; tubo=(cv2.morphologyEx((tubo&(i.min(2)<225)).astype(U),cv2.MORPH_CLOSE,np.ones((41,41),U))&cv2.erode(tubo.astype(U),np.ones((3,3),U)))
+x0,y0,x1,y1=[int(v*f) for v in (436,129,633,219)]; g=np.dstack([i,cv2.GaussianBlur(tubo*255,(0,0),1)])[y0:y1,x0:x1][:,::-1]; guarda('catalejo',cv2.resize(g,None,fx=.8,fy=.8,interpolation=cv2.INTER_AREA),84)
+eje=489; o=i.copy(); q=np.zeros(tubo.shape,U); q[int(138*f):int(222*f),int(516*f):]=1; q=cv2.dilate(tubo,np.ones((9,9),U))|q; xs=np.clip((2*eje*f-np.arange(i.shape[1])).astype(int),0,i.shape[1]-1); al=cv2.GaussianBlur(q.astype(np.float32),(0,0),5)[...,None]; al=np.maximum(al,cv2.dilate(tubo,np.ones((9,9),U))[...,None]); o=(i*(1-al)+i[:,xs]*al).astype(U); q=q>0
+Y,X=np.mgrid[0:i.shape[0],0:i.shape[1]]/f; e=lambda cx,cy,a,b: ((X-cx)/a)**2+((Y-cy)/b)**2; hueco=e(481.5,192.5,48.5,64)<1; pared=(e(489,192.5,56.5,66)<1)&~hueco&q; o[pared]=(62,66,88)
+an=e(480.5,193,88.5,100)<1; luz=np.clip(1-np.hypot((X-478)/50,(Y-215)/62),0,1)[...,None]; o[hueco]=(np.array([22,16,20])+luz*np.array([20,62,110]))[hueco]
+x0,y0,x1,y1=[int(v*f) for v in (389,90,572,296)]; aro=np.dstack([o,cv2.GaussianBlur(an.astype(U)*255,(0,0),1)])[y0:y1,x0:x1]
+PX,PY,PA=636,1030,104 # centro y alto del ojo de buey, en píxeles de «barco»
+def empotra(b,k,ox=0,oy=0): # b: el barco (o un trozo) a k veces el tamaño de «barco»
+    H=int(PA*k); W=int(H*aro.shape[1]/aro.shape[0]*.86); r=cv2.resize(aro,(W,H),interpolation=cv2.INTER_AREA).astype(np.float32); cx,cy=int((PX-ox)*k),int((PY-oy)*k); m=np.zeros(b.shape[:2],np.float32); cv2.ellipse(m,(cx+int(3*k),cy+int(4*k)),(int(W*.53),int(H*.53)),0,0,360,1,-1); m=cv2.GaussianBlur(m,(0,0),4*k)*.6
+    b[...,:3]=b[...,:3]*(1-m[...,None]); z=b[cy-H//2:cy-H//2+H,cx-W//2:cx-W//2+W]; al=r[...,3:]/255; z[...,:3]=z[...,:3]*(1-al)+r[...,:3]*np.array([.86,.88,.92])*al; z[...,3:]=np.maximum(z[...,3:],r[...,3:]); return b
+b=cv2.imread(f'{O}/barco.webp',-1).astype(np.float32); h,w=b.shape[:2]; j=lee('AF-25'); f=j.shape[1]/1000; K=(X1-X0)*f/w; ox,oy=330,850
+c=j[int(Y0*f+oy*K):int(Y1*f),int(X0*f+ox*K):int(X1*f)]; al=cv2.resize(b[oy:,ox:,3],(c.shape[1],c.shape[0]),interpolation=cv2.INTER_LINEAR); hh,ww=c.shape[:2]; borde=np.clip(np.minimum(np.arange(ww)[None,:],np.arange(hh)[:,None])/50,0,1); c=np.dstack([c.astype(np.float32),al*borde])
+guarda('casco',empotra(c,K,ox,oy).clip(0,255).astype(U),76); guarda('barco',empotra(b,1).clip(0,255).astype(U),80); print('CASCO',[ox,oy,round(ox+ww/K,1),round(oy+hh/K,1)],(w,h),K)
+
+# la joya naranja: la de la hoja del Reino que ya tenía la familia (orden P)
+j=cv2.imread(f'{E}/../reino/reino-joya-2.webp',-1)
+def pegatina(i,ancho=16,blanco=222): # quita el borde blanco: lo casi blanco que toca lo transparente
+    i=cv2.copyMakeBorder(i,6,6,6,6,cv2.BORDER_CONSTANT,value=(0,0,0,0)); a=i[...,3]; bl=((i[...,:3].min(2)>blanco)&(a>0)).astype(U); fu=(a<40).astype(U); q=fu.copy()
+    for _ in range(ancho): q=cv2.dilate(q,np.ones((3,3),U))&(bl|fu)
+    q=cv2.dilate(q,np.ones((3,3),U)); i[...,3]=np.minimum(a,cv2.GaussianBlur((1-q)*255,(0,0),.7)); y,x=np.where(i[...,3]>20); return i[y.min():y.max()+1,x.min():x.max()+1]
+j=pegatina(j); guarda('joya',cv2.resize(j,None,fx=min(1,260/j.shape[0]),fy=min(1,260/j.shape[0]),interpolation=cv2.INTER_AREA),86)
 
 # --- ella (de la familia: nunca al repositorio)
 D=dict(d=P,q=82)

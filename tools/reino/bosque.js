@@ -105,7 +105,7 @@ function pintaLejos() {
 function cuadro() {
   gl.viewport(0, 0, lienzo.width, lienzo.height); gl.depthMask(true); gl.clearColor(...nieblaC.map((v) => v * 0.4), 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); tocables = []; luces = []; if (s.vacio || (!s.cine && !(T.suelo && T.lejos))) return; // entre un acto y otro, tras el velo, aún no hay camino que pintar
   if (s.cine) { gl.disable(gl.DEPTH_TEST); const f = s.cine, [e, cx, cy] = encuadra(f); f.vx = cx; f.vy = cy; f.cuarto(f, e); return; }
-  const c = s.camara, ve = (o) => o.z > c.z + 0.6 && o.z < c.z + (o.arbol ? 54 : o.t === 'boca' ? 57 : 46) && !(o.arbol && abs(o.x) > 8 && o.z < c.z + 9), // a 57 m todo es ya niebla, y la segunda fila de árboles, de cerca, queda fuera de la pantalla
+  const c = s.camara, ve = (o) => o.z > c.z + 0.6 && o.z < c.z + (o.arbol ? s.niebla + 38 : o.t === 'boca' ? 57 : 46) && !(o.arbol && abs(o.x) > 8 && o.z < c.z + 9), // a niebla + 44 m todo es ya niebla, y la segunda fila de árboles, de cerca, queda fuera de la pantalla
      rayo = su(0, 0.14, s.A - s.rayo) * su(1.5, 0.14, s.A - s.rayo);
   noche = (suave ? [0.5, 0.56, 0.74] : [0.3, 0.36, 0.55]).map((v, i) => v + rayo * [0.4, 0.45, 0.6][i] + s.tinta[i] + brillaTodo() * [0.55, 0.6, 0.55][i]); nieblaC = [0.13, 0.2, 0.31].map((v, i) => v * (suave ? 1.5 : 1) + s.tinta[i] * 0.5 + brillaTodo() * [0.1, 0.16, 0.16][i]);
   const lat = 1 + 0.03 * sin(s.A * 5), [vx, vy, m] = pantalla(s.x, 1 + s.y, s.z); alumbra(vx, vy, m * 2.6 * lat, 0.65 * s.vara, [1, 0.9, 0.78]); if (s.spot && !s.sinLuz) alumbra(s.spot.x, s.spot.y, s.spot.r * lat, 0.8 * s.vara, [1, 0.95, 0.82]); s.alMirar?.(); if (s.toques) tocables.push(...s.toques());
@@ -186,9 +186,12 @@ async function prepara(usa) {
   await Promise.all(Object.entries(DATOS.img).filter(([n]) => !T[n] && hace(n)).map(async ([n, u]) => { const i = new Image(); i.src = u; await i.decode(); textura(n, i, REPITE.has(n)); }));
 }
 /** Empieza un acto con la pantalla tapada: lo suyo en `cambia` y sus dibujos en `usa`. */
+/** Las partes con más cosas moviéndose deprisa (lo dijo la tablet: 11 % y 7 % de tirones) se pintan con menos nitidez: no se nota y cuesta un tercio menos. Al salir vuelve la de antes. */
+const LIGERA = { caza: 1.2, pantano: 1.25 }; let plena = 0;
+function ajustaNitidez(acto) { const q = LIGERA[acto]; if (plena) { res = max(res, plena); plena = 0; } if (q && res > q) { plena = res; res = q; } medidas(); }
 async function monta(v, usa, cambia = {}) {
   const { n } = s; s = Object.assign(nuevo(), { n, vacio: true }); $('salta').hidden = $('destello').hidden = true; await prepara(usa); if (!sigue(v)) return false;
-  s = Object.assign(nuevo(), { n, fase: 'saluda' }, cambia); s.camara = { x: 0, y: 2.25, z: s.z - 5.2, p: 0.11 }; s.tope = s.z; return true;
+  s = Object.assign(nuevo(), { n, fase: 'saluda' }, cambia); ajustaNitidez(s.acto); s.camara = { x: 0, y: 2.25, z: s.z - 5.2, p: 0.11 }; s.tope = s.z; return true;
 }
 let tiene = 1; const tapa = async (como = '') => { $('velo').className = `va ${como}`; await espera(0.95); }, destapa = () => { document.body.classList.remove('cine'); $('pasa').hidden = true; $('mandos').hidden = false; $('velo').classList.remove('va'); joyasQue(tiene); };
 async function llega(z, v) { s.tope = z; s.fase = 'paseo'; await hasta(() => s.z >= z - 0.15, v); s.guia = false; }

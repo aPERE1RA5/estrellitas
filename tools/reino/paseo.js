@@ -8,24 +8,28 @@ vec4 mira(vec3 p,vec2 o){float d=p.z-cam.z;vec3 v=vec3(p.x+C(p.z)-C(cam.z)-cur.x
 float s=sin(cam.w),c=cos(cam.w);float z=v.z*c-v.y*s;return vec4(v.x*vis.x,(v.y*c+v.z*s)*vis.y,z*.01-.1,z);}`;
 const NIEBLA = 'vec3(.915,.93,.835)';
 const SUELO = prog(`precision highp float;attribute vec2 q;varying vec2 uv;varying float d,lx,b;${CURVA}void main(){d=q.y;lx=q.x;b=B(cam.z+q.y);vec3 p=vec3(q.x,0.,cam.z+q.y);uv=vec2(p.x/12.+.5,-p.z/12.);gl_Position=mira(p,vec2(0.));}`,
-  `precision highp float;varying vec2 uv;varying float d,lx,b;uniform sampler2D t;vec3 pisa(float x){float a=abs(x);vec2 w=vec2(x/12.+.5,uv.y);if(a>5.)w.x=.02+.14*abs(fract(a/7.)*2.-1.);return mix(texture2D(t,w).rgb,mix(vec3(.87,.79,.63),vec3(.60,.72,.36),smoothstep(2.1,2.7,a)),smoothstep(12.,34.,d)*.85);}
-void main(){vec3 c=mix(pisa(lx+b),pisa(lx-b),smoothstep(-.45,.45,lx));c*=.93+.07*smoothstep(3.,16.,d);gl_FragColor=vec4(mix(c,vec3(.80,.86,.66),smoothstep(22.,92.,d)*.72),1.);}`);
+  `precision highp float;varying vec2 uv;varying float d,lx,b;uniform sampler2D t;uniform vec3 hora;vec3 pisa(float x){float a=abs(x);vec2 w=vec2(x/12.+.5,uv.y);if(a>5.)w.x=.02+.14*abs(fract(a/7.)*2.-1.);return mix(texture2D(t,w).rgb,mix(vec3(.87,.79,.63),vec3(.60,.72,.36),smoothstep(2.1,2.7,a)),smoothstep(12.,34.,d)*.85);}
+void main(){vec3 c=mix(pisa(lx+b),pisa(lx-b),smoothstep(-.45,.45,lx));c*=.93+.07*smoothstep(3.,16.,d);gl_FragColor=vec4(mix(c,vec3(.80,.86,.66),smoothstep(22.,92.,d)*.72)*hora,1.);}`);
 const DIBUJO = prog(`precision highp float;attribute vec2 q;varying vec2 uv;uniform vec3 pos;uniform vec4 dim;uniform vec4 giro;uniform float plano;${CURVA}
 void main(){uv=vec2(giro.w<0.?1.-q.x:q.x,1.-q.y);vec2 o=(q-dim.zw)*dim.xy;float s=sin(giro.x),c=cos(giro.x);o=vec2(o.x*c-o.y*s,o.x*s+o.y*c)+giro.yz;gl_Position=plano>.5?mira(pos+vec3(o.x,.02,o.y),vec2(0.)):mira(pos,o);}`,
-`precision highp float;varying vec2 uv;uniform sampler2D t;uniform vec4 tin;uniform vec2 luz;uniform float onda;void main(){vec4 c=texture2D(t,vec2(uv.x+onda*uv.y*uv.y,uv.y));c.rgb*=tin.rgb*(1.+luz.x);c.rgb=mix(c.rgb,${NIEBLA}*c.a,luz.y);gl_FragColor=c*tin.a;}`);
+`precision highp float;varying vec2 uv;uniform sampler2D t;uniform vec4 tin;uniform vec3 luz;uniform vec3 hora;uniform float onda;void main(){vec4 c=texture2D(t,vec2(uv.x+onda*uv.y*uv.y,uv.y));c.rgb*=tin.rgb*(1.+luz.x);c.rgb=mix(c.rgb,${NIEBLA}*c.a,luz.y);c.rgb*=mix(hora,vec3(1.),luz.z);gl_FragColor=c*tin.a;}`);
 const PLANO = prog('precision highp float;attribute vec2 q;varying vec2 uv;uniform vec4 r;uniform vec4 z;void main(){uv=vec2(mix(z.x,z.z,q.x),mix(z.w,z.y,q.y));gl_Position=vec4(mix(r.x,r.z,q.x),mix(r.y,r.w,q.y),0.,1.);}',
   'precision highp float;varying vec2 uv;uniform sampler2D t;uniform float al;uniform vec3 tin;void main(){vec4 c=texture2D(t,uv);gl_FragColor=vec4(c.rgb*tin,c.a)*al;}');
 const XS = [-150, -42, -24, -12, -6, 0, 6, 12, 24, 42, 150], DS = Array.from({ length: 49 }, (_, i) => -1.5 + 98 * (i / 48) ** 1.8), tri = [];
 for (let i = DS.length - 2; i >= 0; i--) for (let j = 0; j < XS.length - 1; j++) { const [a, b, c, d] = [XS[j], XS[j + 1], DS[i], DS[i + 1]]; tri.push(a, c, b, c, a, d, b, c, b, d, a, d); }
 const MALLA = buf(tri);
 
+PIEZAS.varita = [60, 150, '<g stroke-linejoin="round" stroke-linecap="round"><path d="M30 52V140" stroke="#8a5a72" stroke-width="9"/><path d="M30 52V140" stroke="#d9a0b8" stroke-width="5"/><circle cx="30" cy="142" r="5" fill="#f0c050" stroke="#8a5a1c" stroke-width="2"/><path d="M30 58Q14 48 12 62Q18 68 24 62M30 58Q46 48 48 62Q42 68 36 62" fill="none" stroke="#8a5a1c" stroke-width="5"/><path d="M30 58Q14 48 12 62Q18 68 24 62M30 58Q46 48 48 62Q42 68 36 62" fill="none" stroke="#f0c050" stroke-width="2.6"/><path fill="#fbe3ee" stroke="#a8748c" stroke-width="2" d="M30 2Q38 10 37 19Q47 14 57 21Q52 33 42 34Q48 43 46 53Q34 52 30 43Q26 52 14 53Q12 43 18 34Q8 33 3 21Q13 14 23 19Q22 10 30 2Z"/><circle cx="30" cy="29" r="7" fill="#fff3b0" stroke="#e0b860" stroke-width="1.5"/></g>'];
 PIEZAS.liso = [4, 4, '<rect width="4" height="4" fill="#fff"/>'];
 const QUIETO = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const NOTAS = [523, 659, 784, 1047, 880];
-const son = { craa: () => [0, 0.36].forEach((en) => { tono(640, 390, 0.26, 0.05, 'sawtooth', en); tono(655, 370, 0.26, 0.04, 'square', en); soplo(1500, 2, 0.24, 0.22, en); }), aletea: () => { for (let i = 0; i < 5; i++) soplo(420, 0.8, 0.1, 0.2, i * 0.17); }, trueno: () => { soplo(95, 0.5, 2.2, 1.1, 0.1); soplo(60, 0.6, 2.8, 1.1, 0.4); tono(60, 30, 1.6, 0.25, 'sine', 0.1); }, apaga: (i) => { soplo(1100, 0.8, 0.18, 0.13); tono(1047 - i * 110, 420 - i * 40, 0.4, 0.09, 'triangle'); }, paso: () => soplo(420 + random() * 160, 1.2, 0.07, 0.1), salta: () => tono(320, 760, 0.22, 0.1), cae: () => soplo(260, 0.9, 0.12, 0.2), estrella: (n) => { tono(880 * 2 ** ((n % 5) / 12 * 2), 1320 * 2 ** ((n % 5) / 12 * 2), 0.16, 0.09, 'triangle'); }, nota: (i) => { tono(NOTAS[i], NOTAS[i] * 1.002, 0.6, 0.2, 'triangle'); tono(NOTAS[i] * 2, NOTAS[i] * 2, 0.3, 0.05); }, no: () => tono(300, 220, 0.25, 0.09), chof: () => { soplo(700, 0.7, 0.35, 0.4); tono(500, 140, 0.2, 0.12); }, tropiezo: () => { [420, 340, 270].forEach((f, i) => tono(f, f * 0.8, 0.12, 0.1, 'triangle', i * 0.09)); }, brillo: () => [1047, 1319, 1568, 2093].forEach((f, i) => tono(f, f, 0.4, 0.07, 'triangle', i * 0.07)), fanfarria: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tono(f, f, i === 5 ? 0.9 : 0.24, 0.14, 'triangle', i * 0.15)), mordisco: () => { soplo(1800, 1, 0.08, 0.3); soplo(1500, 1, 0.08, 0.25, 0.13); }, brinco: () => { tono(500, 900, 0.12, 0.08); tono(600, 1000, 0.12, 0.08, 'sine', 0.15); } };
+const son = { craa: () => [0, 0.36].forEach((en) => { tono(640, 390, 0.26, 0.05, 'sawtooth', en); tono(655, 370, 0.26, 0.04, 'square', en); soplo(1500, 2, 0.24, 0.22, en); }), aletea: () => { for (let i = 0; i < 5; i++) soplo(420, 0.8, 0.1, 0.2, i * 0.17); }, trueno: () => { soplo(95, 0.5, 2.2, 1.1, 0.1); soplo(60, 0.6, 2.8, 1.1, 0.4); tono(60, 30, 1.6, 0.25, 'sine', 0.1); }, apaga: (i) => { soplo(1100, 0.8, 0.18, 0.13); tono(1047 - i * 110, 420 - i * 40, 0.4, 0.09, 'triangle'); }, paso: () => soplo(420 + random() * 160, 1.2, 0.07, 0.1), salta: () => tono(320, 760, 0.22, 0.1), cae: () => soplo(260, 0.9, 0.12, 0.2), estrella: (n) => { tono(880 * 2 ** ((n % 5) / 12 * 2), 1320 * 2 ** ((n % 5) / 12 * 2), 0.16, 0.09, 'triangle'); }, nota: (i) => { tono(NOTAS[i], NOTAS[i] * 1.002, 0.6, 0.2, 'triangle'); tono(NOTAS[i] * 2, NOTAS[i] * 2, 0.3, 0.05); }, no: () => tono(300, 220, 0.25, 0.09), arpa: () => [262, 330, 392, 523, 659, 784, 1047, 1319].forEach((f, i) => tono(f, f, 0.7, 0.07, 'triangle', i * 0.07)), sube: () => [392, 523, 659, 784, 1047].forEach((f, i) => tono(f, f, 0.7, 0.07, 'triangle', i * 0.13)), chof: () => { soplo(700, 0.7, 0.35, 0.4); tono(500, 140, 0.2, 0.12); }, tropiezo: () => { [420, 340, 270].forEach((f, i) => tono(f, f * 0.8, 0.12, 0.1, 'triangle', i * 0.09)); }, brillo: () => [1047, 1319, 1568, 2093].forEach((f, i) => tono(f, f, 0.4, 0.07, 'triangle', i * 0.07)), fanfarria: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tono(f, f, i === 5 ? 0.9 : 0.24, 0.14, 'triangle', i * 0.15)), mordisco: () => { soplo(1800, 1, 0.08, 0.3); soplo(1500, 1, 0.08, 0.25, 0.13); }, brinco: () => { tono(500, 900, 0.12, 0.08); tono(600, 1000, 0.12, 0.08, 'sine', 0.15); } };
 
 // --- El mundo
-const FLORES = [86, 336], ESCONDITE = 272, JOYA_Z = 358, PUERTA_Z = 392, FIN = 393, TUNEL = [100, 114], DESDE = [0, 117, 250, 314]; // el tunel de flores: arcos seguidos
+const FLORES = [86, 336], ESCONDITE = 272, JOYA_Z = 358, PUERTA_Z = 392, FIN = 393, TUNEL = [100, 114], DESDE = [0, 117, 250, 314, 354]; // el tunel de flores: arcos seguidos
+// Del mediodía al anochecer, camino del castillo (0 a 1): la luz que multiplica a todo; lo que brilla solo (`emis`), no
+let hora = [1, 1, 1], tarde = 0; const HORAS = [[1, 1, 1], [1, 0.8, 0.66], [0.4, 0.43, 0.76]], ponHora = (k) => { tarde = k; const i = k < 0.5 ? 0 : 1, q = k * 2 - i; hora = HORAS[i].map((a, j) => mez(a, HORAS[i + 1][j], q)); };
+const BRILLA = new Set(['punto', 'chispa', 'estrella', 'joya-1']);
 const C = (z) => 6.5 * sin(z * 0.045) + 2.6 * sin(z * 0.083 + 1), dC = (z) => 6.5 * 0.045 * cos(z * 0.045) + 2.6 * 0.083 * cos(z * 0.083 + 1), H = (z) => 0.12 * sin(z * 0.09 + 0.6);
 const B = (z) => ANCHO * CRUCES.reduce((n, q) => n + su(q, q + 7, z) - su(q + 17, q + 24, z), 0);
 let azar = 7; const rnd = () => { azar = (azar * 16807) % 2147483647; return azar / 2147483647; };
@@ -56,9 +60,10 @@ for (let i = DECO.length - 1; i >= 0; i--) if (DECO[i].z > ESCONDITE - 5 && DECO
 // Cada cosa hace su gracia al tocarla: [color de las chispas, a qué altura salen]. Nada de esto hace falta para seguir.
 const GRACIA = { cerezo: [[1, 0.62, 0.75], 0.6], columpio: [[0.55, 0.8, 0.35], 0.65], manzano: [[0.95, 0.35, 0.3], 0.6], cipres: [[1, 0.5, 0.6], 0.5], rosal: [[1, 0.5, 0.6], 0.6], tulipanes: [[1, 0.6, 0.3], 0.7], lavanda: [[0.65, 0.5, 1], 0.7], girasoles: [[1, 0.8, 0.2], 0.75], hortensias: [[0.55, 0.7, 1], 0.6], 'seto-conejo': [[0.45, 0.8, 0.3], 0.6], fuente: [[0.55, 0.85, 1], 0.8], farola: [[1, 0.9, 0.45], 0.82], banco: [[1, 0.75, 0.6], 0.6], carretilla: [[1, 0.6, 0.8], 0.7], casita: [[1, 0.8, 0.45], 0.7], valla: [[1, 0.55, 0.65], 0.6] };
 function deco(o) {
-  const { A } = s, t = A - o.toca, k = t < 1.4 ? sin(t * 11) * (1 - t / 1.4) : 0, { h, z, id } = o, w = h * T[id].a, bota = id === 'seto-conejo' && t < 0.8 ? abs(sin(t * 7.8)) * 0.35 : 0, l = o.x < 0 ? 1 : -1;
+  const { A } = s, t = A - o.toca, k = t < 1.4 ? sin(t * 11) * (1 - t / 1.4) : 0, { z, id } = o, ola = o.ola === flash && t < 1.3 ? sin(t / 1.3 * PI) : 0, h = o.h * (1 + (o.h > 4 ? 0.03 : 0.16) * ola), w = h * T[id].a, bota = id === 'seto-conejo' && t < 0.8 ? abs(sin(t * 7.8)) * 0.35 : 0, l = o.x < 0 ? 1 : -1;
   if (o.sombra) sombra(o.x, z, h > 4 ? h * 0.3 : min(w * 0.5, 1), 0.8);
-  pinta(id, o.x, -0.04 + bota, z, h, { rot: o.vaiven * sin(A * 1.1 + z) + k * (h > 4 ? 0.025 : 0.07), esp: l, bri: id === 'farola' && t < 3 ? 0.35 * (1 - t / 3) : 0 });
+  pinta(id, o.x, -0.04 + bota, z, h, { rot: o.vaiven * sin(A * 1.1 + z) + k * (h > 4 ? 0.025 : 0.07), esp: l, bri: 0.22 * ola + (id === 'farola' && t < 3 ? 0.35 * (1 - t / 3) : 0), emis: id === 'farola' ? 0.8 * tarde : 0.6 * ola });
+  if (id === 'farola' && tarde > 0.05) { pinta('punto', o.x, h * 0.83, z - 0.02, 2.6 + 0.08 * sin(A * 3 + z), { py: 0.5, al: 0.42 * tarde, tin: [1, 0.82, 0.42] }); pinta('punto', o.x * 0.8, 0, z - 0.3, 2.4, { w: 3.4, py: 0.5, plano: true, al: 0.24 * tarde, tin: [1, 0.8, 0.45] }); }
   if (id === 'columpio') pinta('asiento', o.x + l * 0.174 * w, h * 0.33, z - 0.02, h * 0.232, { py: 1, esp: l, rot: 0.05 * sin(A * 1.3 + z) + (t < 6 ? 0.55 * sin(t * 2.6) * (1 - t / 6) : 0) }); // el asiento cuelga de la rama
   if (id === 'manzano' && t < 2.2) for (const i of [0, 1, 2]) { const q = t - i * 0.18, y0 = h * (0.45 + i * 0.1); if (q > 0) pinta('manzana', o.x + (i - 1) * w * 0.25, max(0.16, q < 0.6 ? y0 * (1 - (q / 0.6) ** 2) : 0.16 + 0.35 * abs(sin((q - 0.6) * 6)) * max(0, 1 - (q - 0.6) / 0.9)), z - 0.1, 0.34, { py: 0.5, rot: q * 3, al: su(2.2, 1.8, t) }); }
   if (z - s.camara.z < 26 && s.fase === 'paseo') tocables.push([o.x, h * 0.5, z, min(w * 0.42, h * 0.4), () => { const [c, a] = GRACIA[id]; o.toca = A; (h > 4 ? son.brinco : son.brillo)(); chispas(o.x, h * a, z, h > 4 ? 22 : 12, { c }); }]);
@@ -90,10 +95,10 @@ let s = nuevo();
 
 
 // --- Pintar
-const pon = (P) => { gl.useProgram(P.p); const c = s.camara; gl.uniform4f(P.u('cam'), c.x, c.y, c.z, c.p); gl.uniform4f(P.u('vis'), fx, fy, 0, 0); gl.uniform2f(P.u('cur'), dC(c.z), 0); };
-function pinta(n, x, y, z, h, { w = h * T[n].a, px = 0.5, py = 0, rot = 0, ox = 0, oy = 0, al = 1, bri = 0, tin = [1, 1, 1], esp = 1, plano = false, lejos = null, onda = 0 } = {}) {
+const pon = (P) => { gl.useProgram(P.p); const c = s.camara; gl.uniform4f(P.u('cam'), c.x, c.y, c.z, c.p); gl.uniform4f(P.u('vis'), fx, fy, 0, 0); gl.uniform2f(P.u('cur'), dC(c.z), 0); gl.uniform3f(P.u('hora'), ...hora); };
+function pinta(n, x, y, z, h, { w = h * T[n].a, px = 0.5, py = 0, rot = 0, ox = 0, oy = 0, al = 1, bri = 0, tin = [1, 1, 1], esp = 1, plano = false, lejos = null, onda = 0, emis = BRILLA.has(n) ? 1 : /^(ella|con)-/.test(n) ? 0.4 : 0 } = {}) {
   if (al < 0.01) return; const u = DIBUJO.u, d = z - s.camara.z; al *= su(97, 84, d) * su(0.7, 1.7, d); if (al < 0.01) return;
-  gl.uniform3f(u('pos'), x, y, z); gl.uniform4f(u('dim'), w, h, px, py); gl.uniform4f(u('giro'), rot, ox, oy, esp); gl.uniform1f(u('plano'), plano ? 1 : 0); gl.uniform1f(u('onda'), onda); gl.uniform4f(u('tin'), ...tin, al); gl.uniform2f(u('luz'), bri, lejos ?? su(24, 92, d) * 0.75);
+  gl.uniform3f(u('pos'), x, y, z); gl.uniform4f(u('dim'), w, h, px, py); gl.uniform4f(u('giro'), rot, ox, oy, esp); gl.uniform1f(u('plano'), plano ? 1 : 0); gl.uniform1f(u('onda'), onda); gl.uniform4f(u('tin'), ...tin, al); gl.uniform3f(u('luz'), bri, lejos ?? su(24, 92, d) * 0.75, emis);
   gl.bindTexture(gl.TEXTURE_2D, T[n].t); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 }
 const sombra = (x, z, r, al = 1) => pinta('sombra', x, 0, z, r * 1.1, { w: r * 2, px: 0.5, py: 0.5, plano: true, al });
@@ -141,7 +146,7 @@ const CAS = { k: 15.8, w: 1627 / 1655, base: 30 / 1655, puerta: [(847 - 155) / 1
 const JOYAS = [[0.283, 0.38, [0.5, 0.75, 1]], [0.176, 0.185, [0.5, 1, 0.6]], [0.499, 0.532, [1, 0.45, 0.7]], [0.824, 0.185, [1, 0.8, 0.3]], [0.716, 0.38, [0.78, 0.5, 1]]], ORDEN = [1, 3, 0, 4, 2];
 let brillos = []; // luces que se pintan al final, por encima de lo oscuro: [dibujo, x, y, tamaño, color, opacidad]
 /** Un dibujo pegado a la pantalla, de -1 a 1. */
-function tapa(n, x0, y0, x1, y1, al = 1, tin = [1, 1, 1]) { gl.uniform1f(PLANO.u('al'), al); gl.uniform3f(PLANO.u('tin'), ...tin); gl.bindTexture(gl.TEXTURE_2D, T[n].t); gl.uniform4f(PLANO.u('r'), x0, y0, x1, y1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+function tapa(n, x0, y0, x1, y1, al = 1, tin = hora) { gl.uniform1f(PLANO.u('al'), al); gl.uniform3f(PLANO.u('tin'), ...tin); gl.bindTexture(gl.TEXTURE_2D, T[n].t); gl.uniform4f(PLANO.u('r'), x0, y0, x1, y1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
 function castillo(ny, giro, a) {
   const [px, py, m] = pantalla(0, 0, PUERTA_Z), v = su(JOYA_Z - 46, JOYA_Z - 2, s.z), lh = mez(0.36, 0.72, su(0, JOYA_Z, s.z)) * min(1, a * 1.1), h = mez(mez(lh, CAS.k * m / HH * 2, v), min(s.alto, s.alto * 1.3 * a / CAS.w), s.cerca), w = h * CAS.w / a, x = mez(mez(-giro * fx * 0.9, px / W * 2 - 1, v), 0, min(1, s.cerca)), y = mez(ny - 0.03, 1 - 2 * py / HH - CAS.base * h, v);
   const { A } = s, X = (q) => x - w / 2 + w * q, Y = (q) => y + h * q, plano = (n, x0, y0, x1, y1, al, tin) => tapa(n, X(x0), Y(y0), X(x1), Y(y1), al, tin); brillos = [];
@@ -159,11 +164,13 @@ function castillo(ny, giro, a) {
   if (s.puerta > 0) { const [x0, y0, x1, y1] = CAS.puerta, k = su(0, 1.7, s.A - s.puerta), ancho = cos(k * 1.28); plano('puerta-luz', x0, y0, x1, y1, 1, [0.5, 0.42, 0.78]); plano('puerta', x0, y0, x0 + (x1 - x0) * ancho, y1, 1); }
 }
 function cuadro() {
-  const { A } = s; gl.viewport(0, 0, lienzo.width, lienzo.height); tocables = [];
+  const { A } = s; gl.viewport(0, 0, lienzo.width, lienzo.height); tocables = []; if (s.cine?.cuarto) { encuadra(s.cine); s.cine.cuarto(s.cine); return; } // el cielo
+  ponHora(su(JOYA_Z + 1, PUERTA_Z - 9, s.z));
   usa(CUAD);
   // cielo y castillo, pegados al horizonte
   const c = s.camara, [, hy] = pantalla(0, 0, c.z + 88), ny = 1 - 2 * hy / HH, giro = dC(c.z) * 0.55, a = W / HH, alto = max(1.02 - ny, 0.5, 1.64 * a / T.cielo.a) + 0.08, ancho = alto * HH / 2 * T.cielo.a / W;
-  gl.useProgram(PLANO.p); gl.uniform1f(PLANO.u('al'), 1); gl.uniform3f(PLANO.u('tin'), 1, 1, 1); gl.bindTexture(gl.TEXTURE_2D, T.cielo.t); gl.uniform4f(PLANO.u('r'), -1, ny - 0.08, 1, ny - 0.08 + alto); gl.uniform4f(PLANO.u('z'), 0.5 - 0.5 / ancho + giro * 0.25, 0, 0.5 + 0.5 / ancho + giro * 0.25, 1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  gl.useProgram(PLANO.p); gl.uniform1f(PLANO.u('al'), 1); gl.uniform3f(PLANO.u('tin'), ...hora); gl.bindTexture(gl.TEXTURE_2D, T.cielo.t); gl.uniform4f(PLANO.u('r'), -1, ny - 0.08, 1, ny - 0.08 + alto); gl.uniform4f(PLANO.u('z'), 0.5 - 0.5 / ancho + giro * 0.25, 0, 0.5 + 0.5 / ancho + giro * 0.25, 1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  if (tarde > 0.5) { gl.uniform4f(PLANO.u('z'), 0, 0, 1, 1); for (let i = 0; i < 34; i++) { const [x, y, q] = suelta(i), X = ((x / 500 + giro) % 2 + 2) % 2 - 1, Y = mez(ny + 0.1, 1.02, 1 - y / 500), t = q * 0.0042 * (1 + 0.25 * sin(s.A * 2 + i)); tapa('chispa', X - t / a, Y - t, X + t / a, Y + t, su(0.55, 1, tarde) * 0.9, [1, 0.96, 0.8]); } } // las primeras estrellas
   pon(SUELO); gl.bindTexture(gl.TEXTURE_2D, T.suelo.t); usa(MALLA); gl.drawArrays(gl.TRIANGLES, 0, tri.length / 2);
   usa(CUAD); pon(DIBUJO); for (const o of DECO.filter((q) => q.z > PUERTA_Z - 1 && q.z < c.z + 97).sort((p, q) => q.z - p.z)) deco(o); // lo de detrás del castillo, antes que él
   castillo(ny, giro, a);
@@ -172,8 +179,8 @@ function cuadro() {
   for (const o of s.cosas) if (ve(o)) lista.push(o);
   for (const o of [{ t: 'joya', z: JOYA_Z }, ...TUNELES, ...s.mac.map((m) => ({ t: 'macizo', z: m.z, m })), ...s.mac.map((m) => ({ t: 'arco', z: m.z + 0.35, m })), ...CRUCES.map((q, i) => ({ t: 'cartel', z: q + 6, i })), ...s.esconde.map((e) => ({ t: 'sitio', z: ESCONDITE + (e.x ? 0 : su(0, 2, s.A - s.libre) * (s.libre > 0) * 2.5), e }))]) if (ve(o)) lista.push(o);
   lista.push({ t: 'ella', z: s.z }); if (s.amigo > 0) lista.push({ t: 'amigo', z: s.aguarda?.z ?? s.z + 0.2 }); lista.sort((p, q) => (q.t === 'charco') - (p.t === 'charco') || q.z - p.z);
-  for (const o of lista) { if (o.t === 'ella') princesa(); else if (o.t) PINTA[o.t](o); else deco(o); }
-  for (const p of s.parts) { const k = p.t / p.vida; pinta(p.tex, p.x, p.y, p.z, p.tam * (1 - 0.5 * k), { py: 0.5, al: 1 - k * k, tin: p.c, rot: p.rot, lejos: 0 }); }
+  for (const o of lista) { if (o.t === 'ella') { princesa(); florida(); } else if (o.t) PINTA[o.t](o); else deco(o); }
+  for (const p of s.parts) { const k = p.t / p.vida; pinta(p.tex, p.x, p.y, p.z, p.tam * (1 - 0.5 * k), { py: 0.5, al: 1 - k * k, tin: p.c, rot: p.rot, lejos: 0, emis: p.tex === 'punto' ? 0 : 1 }); }
   if (!s.cine && s.osc < 0.01) return; // lo que sigue, solo en las escenas de película
   gl.useProgram(PLANO.p); gl.uniform4f(PLANO.u('z'), 0, 0, 1, 1); if (s.osc > 0.01) tapa('liso', -1, -1, 1, 1, s.osc, [0.05, 0.05, 0.17]);
   for (const [n, x, y, t, col, al] of brillos) tapa(n, x - t / 2 / a, y - t / 2, x + t / 2 / a, y + t / 2, al, col);
@@ -182,10 +189,10 @@ function cuadro() {
 
 // --- Cada fotograma
 /** Suma estrellas al contador, con su saltito. */
-const suma = (n) => { s.n += n; $('cuenta').textContent = s.n; $('estrellas').animate?.([{ scale: 1.25 }, { scale: 1 }], 220); };
+const suma = (n) => { s.n += n; alSumar(n); $('cuenta').textContent = s.n; $('estrellas').animate?.([{ scale: 1.25 }, { scale: 1 }], 220); };
 const dentro = () => s.z > TUNEL[0] - 2 && s.z < TUNEL[1] + 0.5;
 function avanza(dt) {
-  s.A += dt; const { A } = s; recuerda(dt, s.fase === 'paseo' && s.vel < 0.1);
+  s.A += dt; const { A } = s; if (s.cine?.cuarto) { s.alAvanzar?.(dt); mueveCine(s.cine, dt); return; } mueveEstrellas(dt); recuerda(dt, s.fase === 'paseo' && s.vel < 0.1);
   if (s.tw.length) { for (const p of s.tw) { p.t += dt; const k = lim(p.t / p.dura), e = k * k * (3 - 2 * k); for (const q in p.d) s[q] = mez(p.de[q], p.d[q], e); } s.tw = s.tw.filter((p) => p.t < p.dura); }
   const tope = s.fase === 'paseo' || s.fase === 'entra' ? s.tope : s.z, quiere = s.fase === 'entra' || s.fase === 'paseo' && (modo === 'sola' || dedo || s.guia) && A - s.giro > 0.8;
   s.vel = mez(s.vel, quiere ? 4.3 * lim((tope - s.z) / 1.6, 0.12) : 0, 1 - exp(-dt * (quiere ? 5 : 9)));
@@ -202,7 +209,7 @@ function avanza(dt) {
   let pista = false;
   for (const o of s.cosas) {
     const d = o.z - s.z;
-    if (o.t === 'estrella' && !o.ya && abs(d) < 0.5 && abs(o.x - s.x) < 0.75 && abs(o.y - s.y - 0.55) < 0.75) { o.ya = 1; suma(1); son.estrella(s.n); chispas(o.x, o.y + 0.2, o.z, 9); }
+    if (o.t === 'estrella' && !o.ya && !o.iman && abs(d) < 0.5 && abs(o.x - s.x) < 0.75 && abs(o.y - s.y - 0.55) < 0.75) { o.ya = 1; suma(1); son.estrella(s.n); chispas(o.x, o.y + 0.2, o.z, 9); }
     if (o.t === 'tronco' && !o.ya) { if (d > 0 && d < 6.5) { pista = true; if (!s.avisada && d < 5.5) { s.avisada = true; di('salta'); } } if (d < 0.35 && d > -0.6) { o.ya = 1; if (s.y < 0.3) { s.giro = A; son.tropiezo(); chispas(s.x, 0.7, s.z, 12); } } }
     if (o.t === 'seta' && abs(d) < 0.45 && abs(o.x - s.x) < 0.8 && s.y < 0.7 && s.vy <= 0 && A - o.toca > 0.6) { o.toca = A; s.y = 0.55; s.vy = 6.6; son.salta(); son.brillo(); chispas(o.x, 0.8, o.z, 16, { c: [1, 0.6, 0.75] }); }
     if (o.t === 'charco' && !o.ya && abs(d) < 0.45) { if (abs(o.x - s.x) < 0.85 && s.y < 0.1) { o.ya = 1; s.moja = 1; son.chof(); chispas(s.x, 0.1, s.z, 22, { tex: 'punto', c: [0.62, 0.83, 0.97], tam: 0.17, g: 7, vy: 3 + random() }); s.vy = 1.6; } }
@@ -296,12 +303,12 @@ async function pruebaEscondite(v) {
   for (const e of s.esconde) if (e.quien) { e.sube = 1; e.visto = true; } son.fanfarria(); s.celebra = s.A; s.libre = s.A; for (const e of s.esconde) chispas(e.x, 1.4, ESCONDITE, 10); await di('todos'); await espera(1.2);
 }
 async function empieza(como, desde = 0) {
-  abreAudio(); modo = como; const v = ++vivo; s = nuevo(); s.z = DESDE[desde]; if (desde) s.mac[0].abre = 1e-3; s.camara = { x: 0, y: 2.55, z: s.z - 5.3, p: 0.17 }; muestra = [];
-  $('cuenta').textContent = '0'; $('luz').classList.remove('va'); $('portada').hidden = true; $('mandos').hidden = false; document.body.dataset.modo = como;
+  abreAudio(); modo = como; const v = ++vivo; s = nuevo(); llenaBolsa(PRUEBAS[desde]?.bolsa); desde = PRUEBAS[desde]?.desde ?? desde; s.sinVara = !desde && !bolsa.vara; s.z = DESDE[desde]; if (desde) s.mac[0].abre = 1e-3; if (desde > 3) s.mac[1].abre = 1e-3; s.camara = { x: 0, y: 2.55, z: s.z - 5.3, p: 0.17 }; muestra = [];
+  $('luz').classList.remove('va'); $('velo').classList.remove('va'); $('pasa').hidden = true; document.body.classList.remove('cine'); $('portada').hidden = true; $('mandos').hidden = false; document.body.dataset.modo = como;
   if (!desde) { Object.assign(s, { foco: 1, cerca: 1, joyas: 1 }); desdeLoAlto(3); await pelicula(v, elRobo); if (!sigue(v)) return; }
-  s.fase = 'saluda'; joyasQue(0); manda(['mision', 'm1', 'm2', 'm3'][desde]); await espera(0.6);
+  s.fase = 'saluda'; joyasQue(0); manda(['mision', 'm1', 'm2', 'm3', 'm4'][desde]); await espera(0.6);
   const pasos = [
-    async () => { await llega(FLORES[0] - 1.5, v); if (sigue(v)) await pruebaFlores(v, 0, [3, 4], false); if (sigue(v)) manda('m1'); },
+    async () => { await llega(FLORES[0] - 1.5, v); if (sigue(v)) await pruebaFlores(v, 0, [3, 4], false); if (sigue(v)) await daVarita(v); if (sigue(v)) manda('m1'); },
     async () => { for (let i = 0; i < 3 && sigue(v); i++) { await llega(CRUCES[i] + 2.5, v); if (sigue(v)) await pruebaCruce(v, i); } if (sigue(v)) manda('m2'); },
     async () => { await llega(ESCONDITE - 4.4, v); if (sigue(v)) await pruebaEscondite(v); if (sigue(v)) { await pelicula(v, elMiedo); if (sigue(v)) manda('m3'); } for (const e of s.esconde) if (e.quien && sigue(v)) e.sube = 0.45; },
     async () => { await llega(FLORES[1] - 1.5, v); if (sigue(v)) await pruebaFlores(v, 1, [3, 4], true); if (sigue(v)) manda('m4'); },
@@ -310,7 +317,7 @@ async function empieza(como, desde = 0) {
   if (!sigue(v)) return; await llega(JOYA_Z - 1.7, v); if (!sigue(v)) return;
   s.fase = 'joya'; mira(JOYA_Z - 6, 2.2); s.joya.t = s.celebra = s.A; son.fanfarria(); for (let i = 0; i < 4; i++) setTimeout(() => sigue(v) && chispas((random() - 0.5) * 2, 1.8, JOYA_Z, 16), i * 350);
   await di('joya'); await espera(0.8); if (!sigue(v)) return;
-  s.cogida = true; joyasQue(1); await pelicula(v, elBalcon); if (!sigue(v)) return; manda('m5'); await llega(PUERTA_Z - 6, v); if (!sigue(v)) return;
+  s.cogida = true; joyasQue(1); await pelicula(v, elBalcon); if (!sigue(v)) return; manda('m5'); await llega(PUERTA_Z - 6, v); if (!sigue(v)) return; s.fase = 'puerta'; await aLoAlto(v); if (!sigue(v)) return;
   // la puerta se abre, la cámara baja y entra detrás de ella
   s.fase = 'puerta'; mira(PUERTA_Z - 12.5, 2); await espera(0.9); if (!sigue(v)) return; s.puerta = s.A; son.fanfarria(); s.celebra = s.A; for (let i = 0; i < 3; i++) setTimeout(() => sigue(v) && chispas((random() - 0.5) * 2, 1.6, PUERTA_Z - 0.5, 16), i * 300);
   if (s.amigo > 0) { await espera(1); s.aguarda = { x: s.ax, z: s.z + 0.2 }; await di('fuera'); await espera(0.3); } else await espera(2.8);
@@ -318,10 +325,10 @@ async function empieza(como, desde = 0) {
   $('fluidez').textContent = fluidez(); $('mandos').hidden = true; $('portada').hidden = false; s.fase = 'fin';
 }
 
-for (const b of document.querySelectorAll('[data-como]')) b.addEventListener('click', () => empieza(b.dataset.como, +(b.dataset.desde || 0)));
+for (const b of document.querySelectorAll('[data-desde], [data-como]')) b.addEventListener('click', () => empieza(b.dataset.como || 'dedo', +(b.dataset.desde || 0)));
 
 (async () => {
   await Promise.all([...Object.entries(DATOS.img).map(async ([n, u]) => { const i = new Image(); i.src = u; await i.decode(); textura(n, i, n === 'suelo' || n === 'cielo'); }), ...Object.entries(PIEZAS).map(([n, [w, h, d]]) => deSvg(n, w, h, d))]);
   s.camara = { x: 0, y: 2.55, z: -5.3, p: 0.17 }; medidas(); document.body.dataset.listo = '1'; requestAnimationFrame(bucle);
 })().catch((e) => { $('fluidez').textContent = `No se ha podido abrir: ${e.message}`; });
-window.paseo = { FLORES, CRUCES, ESCONDITE, B,  get s() { return s; }, prisa: (n) => { PRISA = n; }, empieza, pantalla, salta, toca: () => tocables, coge: (x) => { dedo = x; } };
+window.paseo = { FLORES, CRUCES, ESCONDITE, B,  get s() { return s; }, prisa: (n) => { PRISA = n; }, empieza, pantalla, salta, destello, get bolsa() { return bolsa; }, toca: () => tocables, coge: (x) => { dedo = x; } };

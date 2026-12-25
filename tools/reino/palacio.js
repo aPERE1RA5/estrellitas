@@ -14,9 +14,7 @@ void main(){d=q.y;b=q.x;float z=cam.z+q.y,h=(q.x+1.)*.5;vec3 p;if(cual<.5){p=vec
 const DIBUJO = prog(`precision highp float;attribute vec2 q;varying vec2 uv;varying float d;uniform vec3 pos;uniform vec4 dim;uniform vec4 giro;uniform float plano;uniform vec2 dir;${CURVA}
 void main(){uv=vec2(giro.w<0.?1.-q.x:q.x,1.-q.y);vec2 o=(q-dim.zw)*dim.xy;float s=sin(giro.x),c=cos(giro.x);o=vec2(o.x*c-o.y*s,o.x*s+o.y*c)+giro.yz;gl_Position=plano>.5?mira(pos+vec3(o.x,.02,o.y),vec2(0.)):dir.x!=0.?mira(pos+vec3(o.x*dir.x,o.y,o.x*dir.y),vec2(0.)):mira(pos,o);d=gl_Position.w;}`,
 `precision highp float;varying vec2 uv;varying float d;uniform sampler2D t;uniform vec4 tin;uniform vec2 brillo;uniform float onda;${LUZ}void main(){vec4 c=texture2D(t,vec2(uv.x+onda*uv.y*uv.y,uv.y));c.rgb*=tin.rgb*(1.+brillo.x)*mix(luz(d),vec3(1.),brillo.y);gl_FragColor=c*tin.a;}`);
-// Las escenas de película van en la lámina, en unidades de 1000 × 667, con la y hacia abajo
-const CINE = prog(`precision highp float;attribute vec2 q;varying vec2 uv;uniform vec4 dim;uniform vec4 giro;uniform vec2 pos;uniform vec4 enc;void main(){uv=vec2(giro.w<0.?1.-q.x:q.x,1.-q.y);vec2 o=(q-dim.zw)*dim.xy;float s=sin(giro.x),c=cos(giro.x);o=vec2(o.x*c-o.y*s,o.x*s+o.y*c);gl_Position=vec4((pos.x+o.x-enc.x)*enc.z,(enc.y-pos.y+o.y)*enc.w,0.,1.);}`,
-`precision highp float;varying vec2 uv;uniform sampler2D t;uniform vec4 tin;uniform float emis;${LUZ}void main(){vec4 c=texture2D(t,uv);c.rgb*=tin.rgb*mix(luz(0.),vec3(1.),emis);gl_FragColor=c*tin.a;}`);
+const CINE = hazCine(LUZ, 'luz(0.)');
 const XS = [-1, -0.8, -0.4, 0, 0.4, 0.8, 1], DS = Array.from({ length: 57 }, (_, i) => -1.5 + 74 * (i / 56) ** 1.7), tri = [];
 for (let i = DS.length - 2; i >= 0; i--) for (let j = 0; j < XS.length - 1; j++) { const [a, b, c, d] = [XS[j], XS[j + 1], DS[i], DS[i + 1]]; tri.push(a, c, b, c, a, d, b, c, b, d, a, d); }
 const MALLA = buf(tri), QUIETO = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -126,21 +124,8 @@ const florida = () => { const e = s.A - s.susto < 1.3 || (s.A - s.celebra >= 0 &
 // --- La película de la puerta
 const VELITAS = [[404, 476], [448, 463], [472, 488], [429, 483], [529, 488], [572, 484], [553, 463], [597, 476]].map(([x, y]) => [(x - 384.6) / 230.8, (y - 334.5) / 282.9]), LAMP = { x: 500, y: -14, h: 226 };
 const cine = () => ({ x: 500, y: 205, z: 1.55, puerta: 1, velas: VELITAS.map(() => 1), penumbra: 0, pose: 'pen-rie', humo: [], ojos: 0, vara: 0, sx: 500, sy: 470, sr: 0, ex: 500, ey: 646, eh: 112, cara: 'ella-varita', gira: 1, luna: 1, claro: 1, fuera: -9, pasa: [], sombra: 0, anda: 0 });
-/** Lleva valores de la película a su sitio en `t` segundos, con suavidad. */
-const lleva2 = (d, t, lineal) => new Promise((r) => { const f = s.cine; if (!f) return r(); f.pasa = f.pasa.filter((p) => !Object.keys(d).some((k) => k in p.d)); f.pasa.push({ d, de: Object.fromEntries(Object.keys(d).map((k) => [k, f[k]])), t: 0, dura: QUIETO ? 0.01 : t, lineal, r }); });
-let enc = [500, 333, 1, 1, 1];
-const aPx = (x, y) => [(x - enc[0]) * enc[4] + W / 2, (y - enc[1]) * enc[4] + HH / 2];
-function trozo(n, x, y, h, { w = h * T[n].a, px = 0.5, py = 0, rot = 0, esp = 1, al = 1, emis = 0, tin = [1, 1, 1] } = {}) { if (al < 0.01) return; const u = CINE.u; gl.uniform2f(u('pos'), x, y); gl.uniform4f(u('dim'), w, h, px, py); gl.uniform4f(u('giro'), rot, 0, 0, esp); gl.uniform4f(u('tin'), ...tin, al); gl.uniform1f(u('emis'), emis); gl.bindTexture(gl.TEXTURE_2D, T[n].t); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
-/** Una lámina entera; si la pantalla es más ancha, sigue a los lados con su reflejo (con `pliegue`, en penumbra y con una sombra en la unión: que no parezca que ahí se toca algo) */
-function fondoEntero(n, pliegue, o = {}) {
-  const lados = W / 2 / enc[4] > 500, q = pliegue ? 0.4 : 1; if (lados) for (const x of [-499.5, 1499.5]) trozo(n, x, 667, 667, { w: 1000, esp: -1, ...o, tin: [q, q, q] });
-  trozo(n, 500, 667, 667, { w: 1000, ...o }); if (lados && pliegue) for (const x of [-8, 1008]) trozo('punto', x, 333, 2600, { w: 150, py: 0.5, tin: [0.01, 0.01, 0.04], al: 0.9 });
-}
 function pelicula() {
-  const f = s.cine, { A } = s, t = A - s.tiembla, k = QUIETO ? 0 : max(0, 1 - t / 0.9) ** 2 * 7, ancha = W / HH >= 1.4, alto = f.cuarto ? HH : HH * (ancha ? 0.9 : 0.78), llena = max(W / 1000, alto / 667); // lo que dejan libre las bandas negras (ver .banda en palacio.html)
-  // En una pantalla ancha manda el alto, para no cortar a nadie por las rodillas: la acción se aleja, y el cuarto y el cielo se ven enteros, con su reflejo a los lados
-  const e = f.cuarto ? (ancha ? min(llena, alto / 667) : llena) * f.z : max(llena, min(llena, alto / 600) * f.z), mx = min(500, W / 2 / e), my = min(333.5, alto / 2 / e);
-  const cx = lim(f.x, mx, 1000 - mx) + k * sin(t * 47) / f.z, cy = lim(f.y, my, 667 - my) + k * sin(t * 39 + 1) / f.z; enc = [cx, cy, 2 * e / W, 2 * e / HH, e];
+  const f = s.cine, { A } = s, t = A - (s.tiembla ?? -9), [e, cx, cy] = encuadra(f);
   if (f.cuarto) { f.vx = cx; f.vy = cy; f.cuarto(f, e); return; }
   if (f.lamina) { noche = [1, 1, 1]; f.vx = cx; f.vy = cy; gl.useProgram(CINE.p); usa(CUAD); ponLuces(CINE); gl.uniform4f(CINE.u('enc'), ...enc.slice(0, 4)); trozo(f.lamina, 500, 667, 667, { w: 1000, emis: 1, al: f.al, tin: [f.al, f.al, f.al] }); f.dibuja(f); return; }
   const rayo = su(0, 0.14, A - s.rayo) * su(1.7, 0.14, A - s.rayo), vivas = f.velas.reduce((a, b) => a + b, 0) / f.velas.length, L = (x, y, r, fu, c) => { const [a, b] = aPx(x, y); alumbra(a, b, r * e, fu, c); };
@@ -193,7 +178,7 @@ async function escenaPuerta(v) {
 const suma = (n) => { s.n += n; alSumar(n); $('cuenta').textContent = s.n; $('estrellas').animate?.([{ scale: 1.25 }, { scale: 1 }], 220); };
 function avanza(dt) {
   s.A += dt; const { A } = s, f = s.cine; for (const w of s.tw) { w.t += dt; const k = lim(w.t / w.dura), e = w.lineal ? k : k * k * (3 - 2 * k); for (const q in w.d) w.o[q] = mez(w.de[q], w.d[q], e); if (k >= 1) w.r(); } s.tw = s.tw.filter((w) => w.t < w.dura); if (s.vacio) return; if (!f) mueveEstrellas(dt); if (s.alAvanzar?.(dt)) return;
-  if (f) { for (const p of f.pasa) { p.t += dt; const k = lim(p.t / p.dura), e = p.lineal ? k : k * k * (3 - 2 * k); for (const q in p.d) f[q] = mez(p.de[q], p.d[q], e); if (k >= 1) p.r(); } f.pasa = f.pasa.filter((p) => p.t < p.dura); for (const h of f.humo) { h.t += dt; h.x += h.vx * dt; h.y += h.vy * dt; } f.humo = f.humo.filter((h) => h.t < h.vida); return; }
+  if (f) { mueveCine(f, dt); return; }
   const quiere = s.sola || (s.fase === 'paseo' && (dedo || s.guia) && A - s.giro > 0.8);
   s.vel = mez(s.vel, quiere ? 4 * lim((s.tope - s.z) / 1.6, 0.12) : 0, 1 - exp(-dt * (quiere ? 5 : 9))); if (A - s.giro < 0.75) s.vel = max(s.vel, 2.2);
   const antes = s.paso; s.z = min(max(s.tope, s.z), s.z + s.vel * dt); s.paso += dt * s.vel * 2.55; if (s.y <= 0.02 && s.vel > 0.6 && floor(antes / PI) !== floor(s.paso / PI)) son.paso();

@@ -1,9 +1,5 @@
 // La habitación secreta del Palacio: el cuarto de jugar de una niña. Va detrás de palacio-tramos.js.
 // Sin prueba y sin prisa: una lámina entera, ella anda por el cuarto y todo hace algo al tocarlo. En vertical, la cámara la sigue.
-/** La nana (compuesta para el Reino): es también la canción del final del viaje. Notas [tono, tiempos]. */
-const NANA = [[72, 2], [79, 1], [76, 2], [74, 1], [81, 2], [79, 1], [76, 3], [72, 2], [77, 1], [81, 2], [79, 1], [74, 1], [76, 1], [77, 1], [72, 3]];
-const hz = (m) => 440 * 2 ** ((m - 69) / 12), cajita = (m, en = 0, dur = 1.3) => { tono(hz(m), hz(m), dur, 0.09, 'triangle', en); tono(hz(m + 12), hz(m + 12), dur * 0.6, 0.035, 'sine', en); };
-const tocaNana = (a, b, paso = 0.36) => { let t = 0; for (const [m, d] of NANA.slice(a, b)) { cajita(m, t); t += d * paso; } return t; };
 // Dónde va cada cosa en la lámina (1000 × 667; `y`, donde se apoya), dónde se pone ella al tocarla y el centro y radio de lo que se toca
 const CUARTO = {
   puerta: { id: 'c-puerta', x: 278, y: 490, h: 124, sit: [330, 545], ty: 60, r: 58 }, comoda: { id: 'c-comoda', x: 392, y: 502, h: 112, sit: [318, 552], ty: 42, r: 46 }, caja: { id: 'c-caja', x: 390, y: 407, h: 66, sit: [318, 552], ty: 34, r: 42 },

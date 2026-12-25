@@ -1,6 +1,6 @@
 # Zona 3: el Bosque del Unicornio, de noche (guion)
 
-Unos 12 minutos (estimado). 🎬 = escena de película (no se juega). 💾 = se guarda. **Propuesta del 25 dic. 2026: falta que la familia apruebe el guion.**
+Unos 12 minutos (estimado). 🎬 = escena de película (no se juega). 💾 = se guarda. **Aprobado por la familia el 25 dic. 2026**, con el final en la cala. Dibujos: orden AF.
 Ya decidido por la familia: araña lo más temible posible, lobos de sombra con mucha tensión, zorro de estrellas con nueve colas, unicornio imponente y hermoso (nada infantil).
 
 **Emoción**: del miedo a la ternura. Todo parece peligroso hasta que lo alumbra. Y por debajo, otra historia: **ganarse la confianza del unicornio**, que al principio ni la deja acercarse y al final la lleva a lomos.
@@ -89,7 +89,7 @@ Cuando ha visto las velas y el dibujo, se lleva **la pluma de Tizón**, el recue
 - N55 «Una pluma negra. ¿De quién será?»
 
 ## 🎬 3. La cueva (20 s)
-Se apagan las luciérnagas, una a una. El unicornio se para en la entrada. Dentro, telas enormes y, en el centro, la joya azul. Ella da un paso: un hilo vibra. Silencio. Algo se mueve en el techo, muy despacio. **Una pata, más gruesa que un tronco, baja por delante de la cámara.** Luego otra. La cámara sube: un ojo se enciende. Dos. Cuatro. Ocho.
+Se apagan las luciérnagas, una a una. El unicornio se para en la entrada. Dentro, telas enormes y, en el centro, la joya naranja, que brilla en medio de tanto azul. Ella da un paso: un hilo vibra. Silencio. Algo se mueve en el techo, muy despacio. **Una pata, más gruesa que un tronco, baja por delante de la cámara.** Luego otra. La cámara sube: un ojo se enciende. Dos. Cuatro. Ocho.
 - N56 «La joya… Está en medio de la telaraña.»
 - N57 (susurro) «No hagas ruido.»
 - N58 (susurro) «Está detrás de nosotras.»
@@ -103,7 +103,7 @@ Con la tela entera, la araña está justo encima. Baja la cabeza hasta la prince
 - N62 «Ese no es. ¿Qué número va después?» · N63 «Mira. Es el que brilla.»
 - N64 «¡Muy bien! Falta otro trozo.» · N65 «¡El último! No mires arriba.»
 - N66 «La has arreglado… Mira. Te está dando las gracias.»
-- N67 «¡La joya azul! ¡Ya tienes dos!»
+- N67 «¡La joya naranja! ¡Ya tienes dos!»
 
 ## 🎬 4. Los lobos (12 s)
 Fuera, niebla. El unicornio, inquieto. Un aullido. Otro, más cerca. En la niebla, dos ojos blancos. Cuatro. Doce. Él se agacha para que suba, por primera vez. Se levanta sobre las patas de atrás delante de la luna y sale al galope.
@@ -125,10 +125,14 @@ Suelta sus estrellas y aparece la constelación: **el zorro de nueve colas**. Al
 - N76 «Son las colas del zorro. ¡Vamos a contarlas!»
 - N77 «¡El zorro de nueve colas! ¡Un zorro de estrellas!»
 
-## 🎬 6. El amanecer (20 s)
-Sale el sol, por primera vez en el viaje. Abajo, el mar. El unicornio toca el suelo con el cuerno y nace el **Arcoíris**, que baja hasta un barco con bandera negra. Se despide apoyando la frente en la de ella. Se queda arriba, mirando, cada vez más pequeño. En el barco, un catalejo la ve.
+## 🎬 6. El amanecer y el arcoíris (30 s)
+Sale el sol, por primera vez en el viaje. Abajo, el mar. El unicornio se despide apoyando la frente en la de ella, toca el suelo con el cuerno y nace el **Arcoíris**. Ella **baja por él como por un tobogán**, con la cámara detrás; arriba, él se queda mirando, cada vez más pequeño.
+Cruza una nube y aparece el barco pirata, cada vez más grande. El arcoíris se acaba un poco antes y ella cae en la arena de una **cala**, en una islita junto al barco: ¡plof! Se levanta con una estrella de mar en la cabeza. El Arcoíris se recoge y se le queda **en la muñeca, como una pulsera**.
+Último plano: el barco, enorme, y un catalejo que gira hacia ella. Se esconde detrás de un barril. **La Bahía Pirata empieza ahí mismo.** 💾
 - N78 «Se queda a cuidar del bosque. Pero te regala su Arcoíris.»
 - N79 «¡El mar! Y un barco… con bandera pirata.»
+- N97 «Mira, el Arcoíris se ha quedado en tu muñeca.»
+- N98 (susurro) «¡Chist! Alguien nos mira. Escóndete detrás del barril.»
 
 ## Que siempre sepa qué hacer (misiones: se repiten al tocar las joyas o si se para)
 Camino 1 = N4 · merienda = N10 y su pedido · pedido escondido = N26 · pantano = N31 · animales = la pregunta de ahora · huellas: N80 «Sigue las huellas de luz hasta la cueva.» · araña = N59 · lobos = N69.
@@ -138,7 +142,7 @@ Camino 1 = N4 · merienda = N10 y su pedido · pedido escondido = N26 · pantano
 - Para la tela: N91 «Uno.» y N92-N96 «Once. Doce. Trece. Catorce. Quince.» (del dos al diez, los mismos).
 
 ## Voces
-Narradora: 96 frases. Penumbra: P1 y P2. Ogro: O1 (y un ronquido). El resto (araña, lobos, unicornio, búhos) son sonidos hechos por la app. Las del destello y el cielo ya están grabadas en el Palacio.
+Narradora: 98 frases. Penumbra: P1 y P2. Ogro: O1 (y un ronquido). El resto (araña, lobos, unicornio, búhos) son sonidos hechos por la app. Las del destello y el cielo ya están grabadas en el Palacio.
 
 ## Modo de menos miedo
 La araña se ve de lejos, más pequeña y con dos ojos; no hay pata delante de la cámara; los lobos son menos, van más lejos y sin latidos; más luz en todo el bosque.

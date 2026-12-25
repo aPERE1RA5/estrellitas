@@ -19,7 +19,6 @@ const XS = [-150, -42, -24, -12, -6, 0, 6, 12, 24, 42, 150], DS = Array.from({ l
 for (let i = DS.length - 2; i >= 0; i--) for (let j = 0; j < XS.length - 1; j++) { const [a, b, c, d] = [XS[j], XS[j + 1], DS[i], DS[i + 1]]; tri.push(a, c, b, c, a, d, b, c, b, d, a, d); }
 const MALLA = buf(tri);
 
-PIEZAS.varita = [60, 150, '<g stroke-linejoin="round" stroke-linecap="round"><path d="M30 52V140" stroke="#8a5a72" stroke-width="9"/><path d="M30 52V140" stroke="#d9a0b8" stroke-width="5"/><circle cx="30" cy="142" r="5" fill="#f0c050" stroke="#8a5a1c" stroke-width="2"/><path d="M30 58Q14 48 12 62Q18 68 24 62M30 58Q46 48 48 62Q42 68 36 62" fill="none" stroke="#8a5a1c" stroke-width="5"/><path d="M30 58Q14 48 12 62Q18 68 24 62M30 58Q46 48 48 62Q42 68 36 62" fill="none" stroke="#f0c050" stroke-width="2.6"/><path fill="#fbe3ee" stroke="#a8748c" stroke-width="2" d="M30 2Q38 10 37 19Q47 14 57 21Q52 33 42 34Q48 43 46 53Q34 52 30 43Q26 52 14 53Q12 43 18 34Q8 33 3 21Q13 14 23 19Q22 10 30 2Z"/><circle cx="30" cy="29" r="7" fill="#fff3b0" stroke="#e0b860" stroke-width="1.5"/></g>'];
 PIEZAS.liso = [4, 4, '<rect width="4" height="4" fill="#fff"/>'];
 const QUIETO = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const NOTAS = [523, 659, 784, 1047, 880];

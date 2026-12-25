@@ -33,7 +33,7 @@ async function actoBola(v, nivel) {
         if (o.t !== 'estorbo') continue; if (o.ancho && d > 0 && d < 6.5) { salto = true; if (!o.dicho && d < 5.6 && h.avisos < 3) { o.dicho = 1; h.avisos++; di('bo2'); } }
         if (!o.dado && d < 0.35 && d > -0.5 && s.y < (o.ancho ? 0.42 : o.id === 'agujero' ? 0.1 : 0.8) && (o.ancho || abs(o.x - s.x) < (o.id === 'agujero' ? 0.62 : 0.72))) { o.dado = A; s.giro = A; h.dist -= 2.6; son.tropiezo(); son.plof(); chispas(s.x, 0.7, s.z, 14); }
       }
-      $('salta').hidden = false; $('salta').classList.toggle('late', salto && s.y === 0); if (s.z < h.guarda - 65) h.guarda = s.z; if (s.z < 80 && !h.casi) { h.casi = 1; di('bo4'); }
+      $('salta').hidden = false; $('salta').classList.toggle('late', salto && s.y === 0); if (s.z < h.guarda - 65) h.guarda = s.z; if (s.z < 150 && !h.prisa) { h.prisa = 1; di('pen-prisa'); } if (s.z < 80 && !h.casi) { h.casi = 1; di('bo4'); }
       if (h.dist < 1.9) { h.plana = A; h.veces++; s.cosas = s.cosas.filter((o) => (o.t !== 'estorbo' && o.t !== 'estrella') || abs(o.z - s.z) > 3); /* que se la vea */ s.y = s.vy = 0; s.giro = -9; s.tiembla = A; son.plof(); son.temblor(); chispas(s.x, 0.4, s.z, 22, { tex: 'punto', c: [0.75, 0.7, 0.62], tam: 0.25 }); }
     } else $('salta').hidden = true;
     if (h.rueda || q) { const o = b.z; b.z = h.plana ? b.z + dt * max(0, 3 * (A - h.plana - 0.2)) : h.rueda && !q ? b.z : mez(b.z, s.z + h.dist, 1 - exp(-dt * (q ? 7 : 1))); b.gira -= (o - b.z) / b.r; b.bote = 0.06 * abs(sin(A * 8)); b.x = mez(b.x, s.x * 0.35, 1 - exp(-dt)); if (A > h.ruido) { h.ruido = A + 0.36; son.rueda(lim((14 - (b.z - s.z)) / 12)); } }
@@ -64,7 +64,7 @@ async function actoTobogan(v) {
   await escena(v, async (e) => {
     await e.espera(1.9); s.sola = false; s.susto = s.A; await e.di('bo5'); for (let i = 0; i < 3; i++) { son.rueda(0.3 + i * 0.3); s.tiembla = s.A - 0.5; await e.espera(0.35); }
     son.brinco(); r.bota = 6; await e.va(r, { x: 1.75 }, 0.7); r.bota = 0; await e.di('ra-agarra'); son.clonc(); son.crujido(); await e.va(ag, { h: 2 }, 0.45);
-    s.sinElla = true; const ca = { t: 'adorno', id: E ? 'ella-salta' : 'cuerpo', x: 0, y: 0.1, z: PARED - 1.72, h: 1.4, emis: 0.3, lejos: 0 }; s.cosas.push(ca); son.salta(); await e.va(ca, { y: 0.7 }, 0.3); tono(900, 200, 0.8, 0.09); await e.va(ca, { y: -1.7, h: 0.9 }, 0.55); s.cosas = s.cosas.filter((o) => o !== ca); await e.va(ag, { h: 0.01 }, 0.3);
+    s.sinElla = true; const ca = { t: 'adorno', id: E ? 'ella-salta' : 'cuerpo', x: 0, y: 0.1, z: PARED - 1.72, h: 1.4, emis: 0.3, lejos: 0 }; s.cosas.push(ca); son.salta(); await e.va(ca, { y: 0.7 }, 0.3); tono(900, 200, 0.8, 0.09); e.di('ra-rie').catch(() => {}); await e.va(ca, { y: -1.7, h: 0.9 }, 0.55); s.cosas = s.cosas.filter((o) => o !== ca); await e.va(ag, { h: 0.01 }, 0.3);
     const b = { t: 'bola', x: 0, z: PARED - 5, r: 1.9, gira: 0 }; s.cosas.push(b); son.rueda(1); await e.va(b, { z: PARED - 1.6, gira: -1.8 }, 0.6, true); s.tiembla = s.A; son.temblor(); son.portazo(); chispas(0, 2, PARED - 1.8, 30, { tex: 'punto', c: [0.75, 0.7, 0.62], tam: 0.3 }); await e.di('pen-escapa'); await e.espera(0.4);
   }); if (!sigue(v)) return; await tapa();
   // por el tobogán: tres vueltas, cada una más deprisa

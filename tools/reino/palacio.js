@@ -20,7 +20,7 @@ for (let i = DS.length - 2; i >= 0; i--) for (let j = 0; j < XS.length - 1; j++)
 const MALLA = buf(tri), QUIETO = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // --- Sonidos. Todos sueltos, con silencio entre ellos; salen con un poco de eco, como en una sala grande
-const eco = () => { if (!ac || bus) return; bus = ac.createGain(); const d = ac.createDelay(1), g = ac.createGain(), f = ac.createBiquadFilter(); d.delayTime.value = 0.19; g.gain.value = 0.26; f.type = 'lowpass'; f.frequency.value = 1800; bus.connect(ac.destination); bus.connect(d); d.connect(f).connect(g); g.connect(d); g.connect(ac.destination); };
+Object.assign(SITIO, { casa: 'salon', cuarto: 'cuarto', tobogan: 'cueva', bosque: 'arboles', cielo: 'arboles' }); // dónde suena cada acto (comun.js)
 const son = {
   paso: () => { soplo(260 + random() * 60, 1.4, 0.06, 0.13); tono(150, 90, 0.05, 0.03); }, salta: () => tono(320, 760, 0.22, 0.1), cae: () => soplo(200, 0.9, 0.12, 0.2), estrella: (n) => tono(880 * 2 ** ((n % 5) / 6), 1320 * 2 ** ((n % 5) / 6), 0.16, 0.09, 'triangle'),
   tropiezo: () => [420, 340, 270].forEach((f, i) => tono(f, f * 0.8, 0.12, 0.1, 'triangle', i * 0.09)), brillo: () => [1047, 1319, 1568, 2093].forEach((f, i) => tono(f, f, 0.4, 0.07, 'triangle', i * 0.07)), brinco: () => { tono(500, 900, 0.12, 0.08); tono(600, 1000, 0.12, 0.08, 'sine', 0.15); }, fanfarria: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tono(f, f, i === 5 ? 0.9 : 0.24, 0.14, 'triangle', i * 0.15)),
@@ -156,7 +156,7 @@ const ojitos = (hace, k, sep) => { for (const l of [-1, 1]) hace(l * sep, k); };
 const vuelta = async (cara) => { await lleva2({ gira: 0 }, 0.14); if (s.cine) { s.cine.cara = cara; await lleva2({ gira: 1 }, 0.16); } };
 async function escenaPuerta(v) {
   const f = s.cine = cine(), sigo = () => sigue(v) && s.cine === f; s.fase = 'cine'; document.body.classList.add('cine'); $('pasa').hidden = false; $('mandos').hidden = true;
-  $('pasa').onclick = () => { if (s.cine === f) { s.cine = null; hablando?.(); altavoz.pause(); } };
+  $('pasa').onclick = () => { if (s.cine === f) { s.cine = null; hablando?.(); calla(); } };
   await espera(0.5); if (!sigo()) return; $('velo').classList.remove('va'); lleva2({ y: 560, z: 1.2 }, 6.5); await espera(1.6); if (!sigo()) return; await di('vacio'); await espera(1.2); if (!sigo()) return;
   // la puerta de detrás se cierra
   son.chirrido(); lleva2({ puerta: 0.35 }, 1.1); await espera(1.15); if (!sigo()) return; f.puerta = 0; s.tiembla = s.A; son.portazo(); son.cristal(); lleva2({ claro: 0.55 }, 0.3); await vuelta('ella-atras'); lleva2({ y: 300, z: 1.35 }, 2.4); await espera(1.7);
@@ -242,7 +242,7 @@ async function actoSombras(v, nivel) {
 let nivelAhora = 'normal';
 /** Juega desde el acto `desde` hasta el final (o solo `cuantos` actos, en las pruebas). */
 async function empieza(desde = 0, miedo = false, nivel = nivelAhora, cuantos = 99) {
-  abreAudio(); eco(); suave = miedo; const v = ++vivo; hablando?.(); muestra = []; lentos = 0; s = nuevo(); s.vacio = true; llenaBolsa(PRUEBAS[desde]?.bolsa); desde = PRUEBAS[desde]?.desde ?? desde; $('portada').hidden = true; $('mandos').hidden = true; await tapa(!desde); if (!sigue(v)) return;
+  abreAudio(); suave = miedo; const v = ++vivo; hablando?.(); muestra = []; lentos = 0; s = nuevo(); s.vacio = true; llenaBolsa(PRUEBAS[desde]?.bolsa); desde = PRUEBAS[desde]?.desde ?? desde; $('portada').hidden = true; $('mandos').hidden = true; await tapa(!desde); if (!sigue(v)) return;
   for (const acto of PRUEBAS[desde] ? [PRUEBAS[desde].acto] : desde === 10 ? [actoCuarto] : ACTOS.slice(desde, desde + cuantos)) { window.ACTO = acto.name; await acto(v, nivel); if (!sigue(v)) return; }
   s.fase = 'fin'; $('fluidez').textContent = fluidez(); $('mandos').hidden = true; $('portada').hidden = false; $('velo').className = '';
 }

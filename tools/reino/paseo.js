@@ -228,7 +228,7 @@ function avanza(dt) {
 const FUERA = {}, mueve = (d, t) => { s.tw = s.tw.filter((p) => !Object.keys(d).some((k) => k in p.d)); s.tw.push({ d, de: Object.fromEntries(Object.keys(d).map((k) => [k, s[k]])), t: 0, dura: QUIETO ? 0.01 : t }); };
 async function pelicula(v, guion) {
   const f = s.cine = {}, sigo = () => sigue(v) && s.cine === f, ok = () => { if (!sigo()) throw FUERA; }; s.fase = 'cine'; document.body.classList.add('cine'); $('pasa').hidden = false; $('mandos').hidden = true;
-  $('pasa').onclick = () => { if (s.cine === f) { s.cine = null; hablando?.(); altavoz.pause(); } };
+  $('pasa').onclick = () => { if (s.cine === f) { s.cine = null; hablando?.(); calla(); } };
   try { await guion(async (t) => { const fin = s.A + t; await hasta(() => s.A >= fin || !sigo(), v); ok(); }, async (n) => { await di(n); ok(); }); } catch (e) { if (e !== FUERA) throw e; }
   if (!sigue(v)) return; s.cine = null; s.tw = []; Object.assign(s, { cerca: 0, osc: 0, sombrota: 0, joyas: 0, asoma: 0, cruza: -9, focoA: 0 }); document.body.classList.remove('cine'); $('pasa').hidden = true; $('mandos').hidden = false;
 }

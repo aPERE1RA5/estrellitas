@@ -6,7 +6,7 @@ const lleva3 = (o, d, t, lineal) => new Promise((r) => { s.tw = s.tw.filter((w) 
 /** Una escena de película con lo que ya hay en pantalla: bandas negras y ⏭. Si la pasa, se deja a medias y sigue lo de después. */
 async function escena(v, guion) {
   const de = s, f = {}; let fuera = false; const ok = () => { if (fuera || !sigue(v) || s !== de) throw FUERA; }; s.fase = 'cine'; document.body.classList.add('cine'); $('pasa').hidden = false; $('mandos').hidden = true;
-  $('pasa').onclick = () => { fuera = true; hablando?.(); altavoz.pause(); };
+  $('pasa').onclick = () => { fuera = true; hablando?.(); calla(); };
   Object.assign(f, { espera: async (t) => { const fin = s.A + t; await hasta(() => fuera || s !== de || s.A >= fin, v); ok(); }, di: async (n) => { await di(n); ok(); }, va: async (...a) => { await Promise.race([lleva3(...a), hasta(() => fuera || s !== de, v)]); ok(); } });
   try { await guion(f); } catch (e) { if (e !== FUERA) throw e; }
   if (!sigue(v) || s !== de) return; s.tw = []; document.body.classList.remove('cine'); $('pasa').hidden = true; $('mandos').hidden = false;

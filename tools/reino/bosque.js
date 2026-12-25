@@ -24,7 +24,7 @@ for (let i = DS.length - 2; i >= 0; i--) for (let j = 0; j < XS.length - 1; j++)
 const MALLA = buf(tri), QUIETO = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // --- Sonidos: sueltos, con silencio entre ellos y un poco de eco
-const eco = () => { if (!ac || bus) return; bus = ac.createGain(); const d = ac.createDelay(1), g = ac.createGain(), f = ac.createBiquadFilter(); d.delayTime.value = 0.27; g.gain.value = 0.2; f.type = 'lowpass'; f.frequency.value = 1500; bus.connect(ac.destination); bus.connect(d); d.connect(f).connect(g); g.connect(d); g.connect(ac.destination); };
+Object.assign(SITIO, { casa: 'arboles', cuarto: 'cuarto', arana: 'cueva', arcoiris: 'aire', cala: 'aire' }); // dónde suena cada acto (comun.js)
 const son = {
   paso: () => { soplo(520 + random() * 160, 1.1, 0.07, 0.11); tono(140, 85, 0.05, 0.025); }, salta: () => tono(320, 760, 0.22, 0.1), cae: () => soplo(260, 0.9, 0.12, 0.2), estrella: (n) => tono(880 * 2 ** ((n % 5) / 6), 1320 * 2 ** ((n % 5) / 6), 0.16, 0.09, 'triangle'),
   tropiezo: () => [420, 340, 270].forEach((f, i) => tono(f, f * 0.8, 0.12, 0.1, 'triangle', i * 0.09)), brillo: () => [1047, 1319, 1568, 2093].forEach((f, i) => tono(f, f, 0.4, 0.07, 'triangle', i * 0.07)), brinco: () => { tono(500, 900, 0.12, 0.08); tono(600, 1000, 0.12, 0.08, 'sine', 0.15); }, fanfarria: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tono(f, f, i === 5 ? 0.9 : 0.24, 0.14, 'triangle', i * 0.15)),
@@ -201,7 +201,7 @@ const lleva3 = (o, d, t, lineal) => new Promise((r) => { s.tw = s.tw.filter((w) 
 /** Una escena de película: bandas negras y ⏭. Si la pasa, se deja a medias y sigue lo de después. */
 async function escena(v, guion) {
   const de = s, f = {}; let fuera = false; const ok = () => { if (fuera || !sigue(v) || s !== de) throw FUERA; }; s.fase = 'cine'; document.body.classList.add('cine'); $('pasa').hidden = false; $('mandos').hidden = true;
-  $('pasa').onclick = () => { fuera = true; hablando?.(); altavoz.pause(); };
+  $('pasa').onclick = () => { fuera = true; hablando?.(); calla(); };
   Object.assign(f, { espera: async (t) => { const fin = s.A + t; await hasta(() => fuera || s !== de || s.A >= fin, v); ok(); }, di: async (n) => { await di(n); ok(); }, va: async (...a) => { await Promise.race([lleva3(...a), hasta(() => fuera || s !== de, v)]); ok(); }, cam: (d, t, l) => { lleva3(s.cine, d, t, l); } });
   try { await guion(f); } catch (e) { if (e !== FUERA) throw e; }
   if (!sigue(v) || s !== de) return; s.tw = []; document.body.classList.remove('cine'); $('pasa').hidden = true; $('mandos').hidden = false;
@@ -211,7 +211,7 @@ async function montaLamina(v, usa, f, cambia = {}) { if (!await monta(v, usa, { 
 let nivelAhora = 'normal';
 /** Juega desde el acto `desde` hasta el final (o solo `cuantos` actos, en las pruebas). */
 async function empieza(desde = 0, miedo = false, nivel = nivelAhora, cuantos = 99) {
-  abreAudio(); eco(); suave = miedo; const v = ++vivo; hablando?.(); muestra = []; lentos = 0; s = nuevo(); s.vacio = true; llenaBolsa(PRUEBAS[desde]?.bolsa); const p = PRUEBAS[desde]; desde = p?.desde ?? desde; tiene = desde > 7 ? 2 : 1; $('portada').hidden = true; $('mandos').hidden = true; await tapa(); if (!sigue(v)) return;
+  abreAudio(); suave = miedo; const v = ++vivo; hablando?.(); muestra = []; lentos = 0; s = nuevo(); s.vacio = true; llenaBolsa(PRUEBAS[desde]?.bolsa); const p = PRUEBAS[desde]; desde = p?.desde ?? desde; tiene = desde > 7 ? 2 : 1; $('portada').hidden = true; $('mandos').hidden = true; await tapa(); if (!sigue(v)) return;
   for (const acto of p?.acto ? [p.acto] : ACTOS.slice(desde, desde + cuantos)) { window.ACTO = acto.name; await acto(v, nivel); if (!sigue(v)) return; }
   mision = null; s.fase = 'fin'; $('fluidez').textContent = fluidez(); $('mandos').hidden = true; $('portada').hidden = false; $('velo').className = '';
 }

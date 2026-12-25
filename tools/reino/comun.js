@@ -110,13 +110,15 @@ function pantalla(x, y, z, ox = 0, oy = 0) { const c = s.camara, d = z - c.z, vx
 const sigue = (v) => v === vivo;
 const hasta = (ok, v) => new Promise((r) => { const mira = () => (!sigue(v) || ok() ? r() : setTimeout(mira, 40)); mira(); });
 const baraja = (l) => { const m = [...l]; for (let i = m.length - 1; i > 0; i--) { const j = floor(random() * (i + 1)); [m[i], m[j]] = [m[j], m[i]]; } return m; };
-let muestra = [], ultimo = 0, lentos = 0;
+let muestra = [], porActo = {}, ultimo = 0, lentos = 0;
 function bucle(t) {
   requestAnimationFrame(bucle); const ms = t - ultimo; ultimo = t; if (ms <= 0) return;
-  if (ms < 300 && s.fase !== 'inicio' && s.fase !== 'fin') { muestra.push(ms); lentos = lentos * 0.985 + (ms > 24 ? 0.015 : 0); if (lentos > 0.6 && res > 0.8 && muestra.length > 90) { res = max(0.75, res * 0.85); lentos = 0; medidas(); } }
+  if (ms < 300 && s.fase !== 'inicio' && s.fase !== 'fin') { muestra.push(ms); const pa = porActo[s.acto || '?'] ||= [0, 0]; pa[0]++; pa[1] += ms > 40; lentos = lentos * 0.985 + (ms > 24 ? 0.015 : 0); if (lentos > 0.6 && res > 0.8 && muestra.length > 90) { res = max(0.75, res * 0.85); lentos = 0; medidas(); } }
   let q = min(ms / 1000, 0.05) * PRISA; while (q > 0) { avanza(min(q, 0.034)); q -= 0.034; } cuadro();
 }
-const fluidez = () => { const ms = muestra.reduce((a, b) => a + b, 0) / muestra.length, malos = muestra.filter((x) => x > 40).length / muestra.length * 100; return `Fluidez: ${Math.round(1000 / ms)} imágenes por segundo · tirones: ${malos.toFixed(1).replace('.', ',')} % · nitidez ${res.toFixed(2).replace('.', ',')}`; };
+const fluidez = () => { const ms = muestra.reduce((a, b) => a + b, 0) / muestra.length, malos = muestra.filter((x) => x > 40).length / muestra.length * 100; return `Fluidez: ${Math.round(1000 / ms)} imágenes por segundo · tirones: ${malos.toFixed(1).replace('.', ',')} % · nitidez ${res.toFixed(2).replace('.', ',')}${peores()}`; };
+/** Las tres partes con más tirones, para saber qué aligerar. */
+const peores = () => { const l = Object.entries(porActo).filter(([, [n, m]]) => n > 120 && m / n > 0.02).sort(([, a], [, b]) => b[1] / b[0] - a[1] / a[0]).slice(0, 3); return l.length ? ` · más en: ${l.map(([k, [n, m]]) => `${k} ${Math.round(m / n * 100)} %`).join(', ')}` : ''; };
 
 // --- El dedo: mientras lo mantiene, anda hacia él; un gesto hacia arriba (o el botón) salta
 const salta = () => { if ((s.fase !== 'paseo' && s.fase !== 'huye') || s.y > 0.02 || s.A - s.giro < 0.75) return; s.vy = s.brinco || 4.7; s.y = 0.03; son.salta(); };

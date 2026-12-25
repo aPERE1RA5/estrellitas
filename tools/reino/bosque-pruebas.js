@@ -10,12 +10,18 @@ function caballo(n, x, y, h, { k = 0, tin = GRIS, ...o } = {}) { somb(x, y, h * 
 const MERIENDA = { facil: [[3, 'manzana'], [4, 'pera'], [5, 'mora']], normal: [[5, 'manzana'], [6, 'pera'], [7, 'mora']], dificil: [[8, 'manzana'], [9, 'pera'], [10, 'mora']] };
 const PIDE = { 3: 'n11', 4: 'n12', 5: { mora: 'n13', manzana: 'n14' }, 6: 'n15', 7: 'n16', 8: 'n17', 9: 'n18', 10: 'n19' }, PEDIDO = { facil: [2, 5], normal: [4, 8], dificil: [6, 10] };
 const frasePide = (n, id) => (typeof PIDE[n] === 'object' ? PIDE[n][id] : PIDE[n]);
+/** El unicornio en el claro: `u.cerca` va de 0 (al fondo del camino) a 1 (a su lado). Tamaño y sitio salen de la misma perspectiva, para que siempre pise el suelo. */
+function enElClaro(u, q) {
+  if (u.cerca === undefined) return; const { A } = s, k = u.cerca, y = mez(474, 592, k), h = 1.72 * (y - 402), x = mez(500 - q.m * 0.03, 500 - q.m * 0.42, k ** 0.8), anda = A < (u.anda ?? -1) ? abs(sin(A * 9)) * h * 0.02 : 0;
+  u.x = x; somb(x, y + 1, h * 0.72, 0.6); somb(x, y - h * 0.02, h * 0.36, 0.55); if ((u.k ?? 0) > 0) resplandor(x, y - h * 0.55, h * 1.5, [0.75, 0.88, 1], 0.4 * u.k); trozo(u.n, x, y - anda, h, { esp: u.esp ?? 1, rot: 0.006 * sin(A * 1.2), tin: GRIS.map((v) => mez(v * mez(0.86, 1, k), 1.05, u.k ?? 0)), emis: 0.28 + 0.5 * (u.k ?? 0) });
+  for (let i = 0; i < 3; i++) trozo('punto', x + (i - 1) * h * 0.3 + h * 0.05 * sin(A * 0.5 + i), y + h * 0.01, h * 0.12, { w: h * 0.62, py: 0.5, al: 0.2, tin: [0.6, 0.74, 0.82], emis: 0.35 }); // la niebla de la hierba, a sus pies
+}
 /** Dónde va cada cosa, según lo ancha que sea la pantalla. */
-const sitioClaro = () => { const m = medio(); return { m, uni: [500 - m * 0.5, 470], cesto: [500 + m * 0.3, 535], campana: [500 + m * 0.83, 520], tarro: [500 + m * 0.83, 400] }; };
+const sitioClaro = () => { const m = medio(); return { m, uni: [500 - m * 0.4, 470], cesto: [500 + m * 0.3, 535], campana: [500 + m * 0.83, 520], tarro: [500 + m * 0.83, 400] }; };
 function laminaClaro(o = {}) {
   return lamina('claro', (f, e) => {
     const { A } = s, q = sitioClaro(), [ux, uy] = q.uni, u = f.uni; lucesDe(f.bichos ?? 9);
-    caballo(u.n, ux, uy + u.y, u.h, { esp: u.esp ?? 1, k: u.k ?? 0, rot: 0.006 * sin(A * 1.2) });
+    enElClaro(u, q);
     if (f.pide) { const x = ux + q.m * 0.36, y = 250 + 4 * sin(A * 1.5); trozo('punto', x, y, 104, { py: 0.5, emis: 1, al: 0.9 * f.pide.al, tin: [0.96, 0.97, 1] }); trozo(f.pide.id, x, y + 25, 50, { emis: 1, al: f.pide.al }); }
     if (f.cifra) pintaCifra(f);
     if (f.cosas.length) {
@@ -27,7 +33,7 @@ function laminaClaro(o = {}) {
       if (f.llevo) una(f.llevo);
     }
     f.encima?.(f, e);
-  }, { uni: { n: 'u-frente', h: 175, y: -10 }, cosas: [], suena: -9, dt: 0.016, base: suave ? [0.82, 0.86, 1] : [0.66, 0.72, 0.9], focos: (f) => [[570, 145, 420, 0.35, [0.7, 0.85, 1]], [sitioClaro().uni[0], 400, 260, 0.35, [0.85, 0.92, 1]], [sitioClaro().cesto[0], 520, 260, 0.35, [1, 0.92, 0.75]], ...(f.uni.k ? [[sitioClaro().uni[0], 330, 520, 0.5 * f.uni.k, [0.8, 0.9, 1]]] : [])], ...o });
+  }, { uni: { n: 'u-frente', cerca: 0 }, cosas: [], suena: -9, dt: 0.016, base: suave ? [0.82, 0.86, 1] : [0.66, 0.72, 0.9], focos: (f) => [[570, 145, 420, 0.35, [0.7, 0.85, 1]], [f.uni.x ?? 400, 420, 260, 0.35, [0.85, 0.92, 1]], [sitioClaro().cesto[0], 520, 260, 0.35, [1, 0.92, 0.75]], ...(f.uni.k ? [[f.uni.x ?? 400, 330, 520, 0.5 * f.uni.k, [0.8, 0.9, 1]]] : [])], ...o });
 }
 /** El sitio de una fruta: su rincón en la hierba o su hueco en el cesto. Devuelve [x, y, alto]. */
 function donde(f, c, { m, cesto: [cx, cy] }, k) {
@@ -57,7 +63,7 @@ async function actoMerienda(v, nivel) {
   for (let i = 0; i < 3 && sigue(v); i++) {
     const [n, id] = R[i], q = frasePide(n, id), otras = ['manzana', 'pera', 'mora'].filter((x) => x !== id); f.pide = { id, al: 1 };
     await ronda(v, f, { n, id, sobran: 2, otras: otras.flatMap((x) => Array(nivel === 'facil' ? 1 : 2).fill(x)), dice: async () => { if (i === 0 || repes) await di('n10'); await di(q); } }); if (!sigue(v)) return;
-    son.casco(0, 1); son.casco(0.3, 0.8); lleva3(f.uni, { h: [215, 262, 318][i], y: [10, 32, 58][i] }, 1.6); await espera(0.3); await di('n24'); if (!sigue(v)) return; suma(5); f.pide = null; f.cosas = []; await espera(0.6);
+    son.casco(0, 1); son.casco(0.3, 0.8); f.uni.anda = s.A + 1.8; lleva3(f.uni, { cerca: (i + 1) / 3 }, 1.8); await espera(0.3); await di('n24'); if (!sigue(v)) return; suma(5); f.pide = null; f.cosas = []; await espera(0.6);
   }
   mision = null; s.fase = 'escucha'; await tapa();
 }
@@ -65,7 +71,7 @@ async function actoMerienda(v, nivel) {
 function puntosDe(n) { const c = document.createElement('canvas'); c.width = 200; c.height = 150; const g = c.getContext('2d', { willReadFrequently: true }); g.font = '900 150px Nunito, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n, 100, 82); const d = g.getImageData(0, 0, 200, 150).data, P = []; for (let y = 4; y < 150; y += 9) for (let x = 4 + (y % 18 > 8 ? 4 : 0); x < 200; x += 9) if (d[(y * 200 + x) * 4 + 3] > 150) P.push([x - 100, y - 75]); return P; }
 function pintaCifra(f) { const c = f.cifra, { A } = s, q = sitioClaro(), X = 500 + q.m * 0.1, Y = 235, k = c.k; if (k < 0.01) return; trozo('punto', X, Y, 460, { py: 0.5, al: 0.82 * k, tin: [0.02, 0.05, 0.12], emis: 1 }); resplandor(X, Y, 330, [0.7, 0.95, 0.5], 0.12 * k); c.P.forEach(([x, y], i) => { const r = 1 - su(0, 1, c.junta), a = i * 2.4 + A * 0.5; bicho(X + x * 1.5 + cos(a) * 210 * r + 1.2 * sin(A * 2 + i), Y + y * 1.5 + sin(a * 1.3) * 130 * r + 1.2 * cos(A * 2.3 + i), 12, i * 1.3, k); }); }
 async function actoPedido(v, nivel) {
-  const f = laminaClaro({ uni: { n: 'u-frente', h: 318, y: 58 }, flores: 1, bichos: 5 }), [a, b] = PEDIDO[nivel]; if (!await montaLamina(v, /^(claro|u-(frente|baja|lado)|flor-luna|cesto|campana|tarro|ella-acaricia|pen-(senala|susto)|rama)/, f, { acto: 'pedido', fase: 'escucha' })) return;
+  const f = laminaClaro({ uni: { n: 'u-frente', cerca: 1 }, flores: 1, bichos: 5 }), [a, b] = PEDIDO[nivel]; if (!await montaLamina(v, /^(claro|u-(frente|baja|lado)|flor-luna|cesto|campana|tarro|ella-acaricia|pen-(senala|susto)|rama)/, f, { acto: 'pedido', fase: 'escucha' })) return;
   await di('n25'); const N = baraja(Array.from({ length: b - a + 1 }, (_, i) => a + i)).slice(0, 3).sort((p, q) => p - q);
   for (let i = 0; i < 3 && sigue(v); i++) {
     const n = N[i], c = f.cifra = { n, P: puntosDe(n), k: 0, junta: 0 }; let fija = false, turno = 0; const ver = async (t) => { const yo = ++turno; lleva3(c, { k: 1 }, 0.5); son.sube(); await lleva3(c, { junta: 1 }, 1.3); await espera(t); if (fija || yo !== turno || !sigue(v)) return; lleva3(c, { junta: 0 }, 1.2); await lleva3(c, { k: 0 }, 1.1); };
@@ -77,7 +83,7 @@ async function actoPedido(v, nivel) {
 }
 /** 🎬 La primera caricia. */
 async function caricia(v, f) {
-  await tapa(); if (!sigue(v)) return; const p = { al: 0, id: 'pen-senala', tiem: 0 }, el = { x: 500 - 250, k: 0 }; let u = { n: 'u-baja', esp: -1 }; Object.assign(f, { cifra: null, cosas: [], uni: { n: 'u-frente', h: 1, y: 900 }, z: 1.25, y: 400, toque: 0 });
+  await tapa(); if (!sigue(v)) return; const p = { al: 0, id: 'pen-senala', tiem: 0 }, el = { x: 500 - 250, k: 0 }; let u = { n: 'u-baja', esp: -1 }; Object.assign(f, { cifra: null, cosas: [], uni: { n: 'u-frente' }, z: 1.25, y: 400, toque: 0 });
   f.encima = () => { const { A } = s; caballo(u.n, 585 + (u.dx ?? 0), 625, 300, { esp: u.esp, k: el.k * 0.7 }); suya('acaricia', el.x, 632, 215); if (el.k > 0.02) { trozo('chispa', 474, 336, 130 * el.k * (1 + 0.1 * sin(A * 9)), { py: 0.5, emis: 1, al: el.k, rot: A }); resplandor(474, 336, 420 * el.k, [0.85, 0.93, 1], 0.6 * el.k); }
     if (p.al > 0) { trozo('rama', 640, 205, 150, { al: p.al, esp: -1 }); const t = 0.65 + 0.35 * sin(A * 9) * p.tiem; trozo(p.id, 640, 205, 165, { al: p.al, emis: 0.45, rot: 0.02 * sin(A * 2) }); resplandor(627, 105, 90 * t, [1, 0.8, 0.4], 0.5 * p.al * t); } };
   $('velo').classList.remove('va'); await escena(v, async (e) => {

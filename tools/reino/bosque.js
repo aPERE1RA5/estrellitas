@@ -17,7 +17,7 @@ const LEJOS = prog(`precision highp float;attribute vec2 q;varying vec2 v;unifor
 `precision highp float;varying vec2 v;uniform sampler2D t;uniform vec2 dim;uniform vec4 est;uniform vec3 tono;uniform vec4 nie;void main(){float y=v.y*est.y;vec3 c=texture2D(t,vec2(v.x*est.x+est.z,.95-y)).rgb*tono;gl_FragColor=vec4(mix(nie.rgb,c,smoothstep(.0,.16,y)),1.);}`);
 const DIBUJO = prog(`precision highp float;attribute vec2 q;varying vec2 uv;varying float d;uniform vec3 pos;uniform vec4 dim;uniform vec4 giro;uniform float plano;uniform vec2 dir;${CURVA}
 void main(){uv=vec2(giro.w<0.?1.-q.x:q.x,1.-q.y);vec2 o=(q-dim.zw)*dim.xy;float s=sin(giro.x),c=cos(giro.x);o=vec2(o.x*c-o.y*s,o.x*s+o.y*c)+giro.yz;gl_Position=plano>.5?mira(pos+vec3(o.x,.02,o.y),vec2(0.)):dir.x!=0.?mira(pos+vec3(o.x*dir.x,o.y,o.x*dir.y),vec2(0.)):mira(pos,o);d=gl_Position.w;}`,
-`precision highp float;varying vec2 uv;varying float d;uniform sampler2D t;uniform vec4 tin;uniform vec2 brillo;uniform float onda;${LUZ}void main(){vec4 c=texture2D(t,vec2(uv.x+onda*uv.y*uv.y,uv.y));vec3 k=c.rgb*tin.rgb*(1.+brillo.x)*mix(luz(d),vec3(1.),brillo.y);gl_FragColor=vec4(mix(k,nie.rgb*c.a,bruma(d)*(1.-.8*brillo.y)),c.a)*tin.a;}`);
+`precision highp float;varying vec2 uv;varying float d;uniform sampler2D t;uniform vec4 tin;uniform vec2 brillo;uniform float onda;uniform float corte;${LUZ}void main(){vec4 c=texture2D(t,vec2(uv.x+onda*uv.y*uv.y,uv.y));if(c.a<corte)discard;vec3 k=c.rgb*tin.rgb*(1.+brillo.x)*mix(luz(d),vec3(1.),brillo.y);gl_FragColor=vec4(mix(k,nie.rgb*c.a,bruma(d)*(1.-.8*brillo.y)),c.a)*tin.a;}`);
 const CINE = hazCine(LUZ, 'luz(0.)');
 const XS = [-1, -0.45, -0.15, 0, 0.15, 0.45, 1], DS = Array.from({ length: 49 }, (_, i) => -1.5 + 74 * (i / 48) ** 1.7), tri = [];
 for (let i = DS.length - 2; i >= 0; i--) for (let j = 0; j < XS.length - 1; j++) { const [a, b, c, d] = [XS[j], XS[j + 1], DS[i], DS[i + 1]]; tri.push(a, c, b, c, a, d, b, c, b, d, a, d); }
@@ -62,9 +62,10 @@ function ponLuces(P) {
   luces.forEach(([x, y, r, f, c, z], i) => { L.set([x * res, (HH - y) * res, r * res, f], i * 4); K.set(c, i * 3); Z[i] = z; }); for (let i = luces.length; i < 5; i++) L[i * 4 + 3] = 0;
   gl.uniform4fv(P.u('L'), L); gl.uniform3fv(P.u('K'), K); gl.uniform1fv(P.u('LZ'), Z); gl.uniform3f(P.u('amb'), ...noche); gl.uniform4f(P.u('nie'), ...nieblaC, s.niebla);
 }
-const pon = (P) => { gl.useProgram(P.p); const c = s.camara; gl.uniform4f(P.u('cam'), c.x, c.y, c.z, c.p); gl.uniform4f(P.u('vis'), fx, fy, 0, 0); gl.uniform2f(P.u('cur'), dC(c.z), 0); ponLuces(P); };
+const pon = (P) => { gl.useProgram(P.p); gl.uniform1f(P.u('corte'), corte); const c = s.camara; gl.uniform4f(P.u('cam'), c.x, c.y, c.z, c.p); gl.uniform4f(P.u('vis'), fx, fy, 0, 0); gl.uniform2f(P.u('cur'), dC(c.z), 0); ponLuces(P); };
+let corte = 0.004; // en la primera pasada, solo lo opaco
 function pinta(n, x, y, z, h, { w = h * T[n].a, px = 0.5, py = 0, rot = 0, ox = 0, oy = 0, al = 1, bri = 0, emis = 0, tin = [1, 1, 1], esp = 1, plano = false, lejos = null, onda = 0, dir = [0, 0] } = {}) {
-  if (al < 0.01) return; const u = DIBUJO.u, d = z - s.camara.z; al *= su(68, 58, d) * su(0.7, 1.6, d); if (al < 0.01) return;
+  if (al < 0.01) return; const u = DIBUJO.u, d = z - s.camara.z; al *= su(56, 46, d) * su(0.7, 1.6, d); if (al < (corte > 0.5 ? 0.999 : 0.01)) return;
   if (lejos !== null) emis = max(emis, 0.35); // la princesa se ve siempre un poco
   gl.uniform3f(u('pos'), x, y, z); gl.uniform4f(u('dim'), w, h, px, py); gl.uniform4f(u('giro'), rot, ox, oy, esp); gl.uniform1f(u('plano'), plano ? 1 : 0); gl.uniform1f(u('onda'), onda); gl.uniform4f(u('tin'), ...tin, al); gl.uniform2f(u('brillo'), bri, emis); gl.uniform2f(u('dir'), ...dir);
   gl.bindTexture(gl.TEXTURE_2D, T[n].t); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -73,19 +74,24 @@ const sombra = (x, z, r, al = 1) => pinta('sombra', x, 0, z, r * 1.1, { w: r * 2
 const flama = (x, y, z, ox, oy, k, f) => { const v = 0.9 + 0.1 * sin(s.A * 11 + f) + 0.06 * sin(s.A * 17 + f * 2); pinta('punto', x, y, z, 0.9 * k, { py: 0.5, ox, oy: oy + 0.08, al: 0.3 * k, emis: 1, tin: [1, 0.75, 0.35] }); pinta('llama', x, y, z, 0.24 * v * k, { ox, oy, emis: 1, rot: 0.06 * sin(s.A * 5 + f) }); };
 /** Una luciérnaga: un puntito que late. */
 const lucera = (x, y, z, t, f, al = 1) => { const k = 0.55 + 0.45 * sin(s.A * 2.3 + f); pinta('punto', x, y, z, t * 4.5, { py: 0.5, emis: 1, al: 0.3 * k * al, tin: [0.75, 1, 0.45] }); pinta('punto', x, y, z - 0.01, t, { py: 0.5, emis: 1, al: (0.4 + 0.6 * k) * al, tin: [0.95, 1, 0.65] }); };
+/** Un trozo de cuerda o de palo entre dos puntos del mundo, [x, y, z]. */
+const tramo = (n, a, b, g, o = {}) => { const [x0, y0, , d0] = pantalla(...a), [x1, y1, , d1] = pantalla(...b); if (d0 < 0.7 || d1 < 0.7) return; const c = a.map((v, i) => (v + b[i]) / 2), [mx, my, m] = pantalla(...c); pinta(n, ...c, g, { w: hypot(x1 - x0, y1 - y0) / m * 1.04, py: 0.5, rot: Math.atan2(y0 - y1, x1 - x0), ox: ((x0 + x1) / 2 - mx) / m, oy: (my - (y0 + y1) / 2) / m, ...o }); };
 /** Cuánto le da la luz del dedo a un punto (0 a 1). */
 const ledan = (x, y, z) => { if (!s.spot || z - s.z > 16 || z < s.camara.z + 1) return 0; const [a, b] = pantalla(x, y, z); return su(1, 0.55, hypot(a - s.spot.x, b - s.spot.y) / s.spot.r); };
 const GRACIAS = { helecho: () => soplo(900, 0.8, 0.2, 0.12), 'setas-no': () => son.brillo(), azules: () => son.arpa(), roca: () => son.crujido(), moras: () => son.fruta(5), juncos: () => soplo(700, 0.8, 0.3, 0.14), seco: () => son.crujido(), 'a-grunon': () => { tono(120, 80, 0.5, 0.12, 'sawtooth'); }, 'a-duerme': () => { tono(170, 120, 0.9, 0.07); }, 'a-manos': () => son.crujido(), 'a-frondoso': () => soplo(1200, 0.6, 0.5, 0.16) };
+/** Un árbol de los lados. Se pintan dos veces: primero el tronco y la copa opacos, del más cercano al más lejano (lo tapado ya no cuesta), y luego solo los bordes. */
+const arbolito = (o) => { const t = s.A - o.toca; pinta(o.id, o.x, -0.05, o.z, o.h, { esp: o.esp, rot: t < 1.2 ? 0.02 * sin(t * 14) * (1 - t / 1.2) : 0 }); };
 const PINTA = {
   estrella: (o) => { if (o.ya) return; pinta('estrella', o.x, o.y + 0.07 * sin(s.A * 3 + o.z), o.z, 0.46, { w: 0.46 * T.estrella.a * (0.75 + 0.25 * cos(s.A * 2.4 + o.z)), emis: 0.75, bri: 0.08 * sin(s.A * 5) }); },
   deco: (o) => {
     const t = s.A - o.toca, k = t < 1.2 ? sin(t * 14) * (1 - t / 1.2) : 0, id = o.id === 'setas-no' && o.on ? 'setas' : o.id, on = o.on ? su(0, 0.6, s.A - o.on) : 0; if (o.arbol) { if (abs(o.x) < 7) sombra(o.x, o.z, 1.6, 0.8); } else sombra(o.x, o.z, o.h * 0.55, 0.7);
     if (id === 'setas') pinta('punto', o.x, o.h * 0.6, o.z + 0.02, o.h * 2.6 * (1 + 0.05 * sin(s.A * 2 + o.z)), { py: 0.5, emis: 1, al: 0.4 * on, tin: [0.3, 0.95, 0.9] }); if (id === 'azules') pinta('punto', o.x, o.h * 0.6, o.z + 0.02, o.h * 2, { py: 0.5, emis: 1, al: 0.24, tin: [0.4, 0.6, 1] });
-    pinta(id, o.x, -0.05, o.z, o.h, { esp: o.esp, rot: 0.05 * k * (o.arbol ? 0.4 : 1), onda: o.arbol || id === 'roca' ? 0 : 0.012 * sin(s.A * 1.4 + o.z), emis: id === 'setas' ? 0.75 * on : id === 'azules' ? 0.45 : 0 });
+    if (o.arbol) { gl.depthFunc(gl.LESS); arbolito(o); gl.depthFunc(gl.LEQUAL); } else pinta(id, o.x, -0.05, o.z, o.h, { esp: o.esp, rot: 0.05 * k, onda: id === 'roca' ? 0 : 0.012 * sin(s.A * 1.4 + o.z), emis: id === 'setas' ? 0.75 * on : id === 'azules' ? 0.45 : 0 });
     if (s.fase === 'paseo' && o.z - s.camara.z < 20 && abs(o.x) < 7.5) tocables.push([o.x, o.arbol ? 2.6 : o.h * 0.5, o.z, o.arbol ? 0.9 : 0.7, () => { if (s.A - o.toca < 1) return; o.toca = s.A; if (o.id === 'setas-no' && !o.on) o.on = s.A; (GRACIAS[o.id] || son.brinco)(); chispas(o.x, o.arbol ? 3 : o.h * 0.7, o.z, 10, { c: o.id === 'setas-no' ? [0.4, 1, 0.9] : [0.75, 0.95, 0.6] }); if (!o.dio) { o.dio = 1; suma(1); } }]);
   },
   arco: (o) => { pinta('sombra', 0, 0, o.z, 1, { w: 7, py: 0.5, plano: true }); pinta('raiz', 0, -0.05, o.z, o.h, { esp: o.esp ?? 1, emis: 0.06 }); },
-  rama: (o) => pinta('rama', o.x + 0.08 * sin(s.A * 0.9 + o.z), o.y, o.z, o.h, { esp: o.x < 0 ? 1 : -1, py: 0.5, rot: (o.x < 0 ? -1 : 1) * 0.25 + 0.03 * sin(s.A * 1.1 + o.z) }),
+  /** Una rama que cruza por encima del camino: sale del tronco de su propio árbol, nunca va suelta. */
+  rama: (o) => { const l = o.x < 0 ? -1 : 1, X = l * 4.55; sombra(X, o.z, 1.6, 0.8); pinta('rama', X, o.y, o.z + 0.01, o.h * 1.5, { px: l < 0 ? 0.04 : 0.96, py: 0.36, esp: -l, rot: -l * (0.04 + 0.02 * sin(s.A * 1.1 + o.z)), tin: [0.62, 0.74, 0.92] }); pinta('a-frondoso', X + l * 0.25, -0.05, o.z, 9, { esp: l }); },
   /** Un dibujo suelto que se puede mover: { t: 'adorno', id, x, y, z, h, … }. */
   adorno: (o) => { if (o.sombra) sombra(o.x, o.z, o.sombra); const h = o.h * (o.alto ?? 1); pinta(o.id, o.x, o.y + (o.bota ? abs(sin(s.A * o.bota + o.x)) * 0.12 : 0), o.z, h, { w: o.h * T[o.id].a * (o.anchoK ?? 1), esp: o.esp ?? 1, rot: (o.rot ?? 0) + (o.mece ? o.mece * sin(s.A * 1.7 + o.x) : 0), al: o.al ?? 1, emis: o.emis ?? 0, py: o.py ?? 0, onda: o.onda ?? 0, tin: o.tin }); },
   // ojos en lo oscuro: parpadean y se van en cuanto les da la luz
@@ -99,14 +105,16 @@ function pintaLejos() {
 function cuadro() {
   gl.viewport(0, 0, lienzo.width, lienzo.height); gl.depthMask(true); gl.clearColor(...nieblaC.map((v) => v * 0.4), 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); tocables = []; luces = []; if (s.vacio || (!s.cine && !(T.suelo && T.lejos))) return; // entre un acto y otro, tras el velo, aún no hay camino que pintar
   if (s.cine) { gl.disable(gl.DEPTH_TEST); const f = s.cine, [e, cx, cy] = encuadra(f); f.vx = cx; f.vy = cy; f.cuarto(f, e); return; }
-  const c = s.camara, ve = (o) => o.z > c.z + 0.6 && o.z < c.z + 68, rayo = su(0, 0.14, s.A - s.rayo) * su(1.5, 0.14, s.A - s.rayo);
+  const c = s.camara, ve = (o) => o.z > c.z + 0.6 && o.z < c.z + (o.arbol ? 54 : 46) && !(o.arbol && abs(o.x) > 8 && o.z < c.z + 9), // a 57 m todo es ya niebla, y la segunda fila de árboles, de cerca, queda fuera de la pantalla
+     rayo = su(0, 0.14, s.A - s.rayo) * su(1.5, 0.14, s.A - s.rayo);
   noche = (suave ? [0.5, 0.56, 0.74] : [0.3, 0.36, 0.55]).map((v, i) => v + rayo * [0.4, 0.45, 0.6][i] + s.tinta[i] + brillaTodo() * [0.55, 0.6, 0.55][i]); nieblaC = [0.13, 0.2, 0.31].map((v, i) => v * (suave ? 1.5 : 1) + s.tinta[i] * 0.5 + brillaTodo() * [0.1, 0.16, 0.16][i]);
   const lat = 1 + 0.03 * sin(s.A * 5), [vx, vy, m] = pantalla(s.x, 1 + s.y, s.z); alumbra(vx, vy, m * 2.6 * lat, 0.65 * s.vara, [1, 0.9, 0.78]); if (s.spot && !s.sinLuz) alumbra(s.spot.x, s.spot.y, s.spot.r * lat, 0.8 * s.vara, [1, 0.95, 0.82]); s.alMirar?.(); if (s.toques) tocables.push(...s.toques());
   for (const o of s.cosas.filter((q) => ve(q) && q.on > 0 && q.id === 'setas-no').sort((p, q) => abs(p.z - s.z - 3) - abs(q.z - s.z - 3))) { const [x, y, q, d] = pantalla(o.x, 0.7, o.z); alumbra(x, y, q * 2.6, 0.55 * su(0, 0.6, s.A - o.on), [0.35, 0.95, 0.9], d); }
   gl.disable(gl.DEPTH_TEST); gl.depthMask(false); pintaLejos(); gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
-  gl.depthFunc(gl.LEQUAL); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 2); usa(MALLA); pon(SUELO); gl.uniform4f(SUELO.u('agua'), ...s.agua, 0, 0); gl.uniform1f(SUELO.u('A'), s.A); gl.uniform1i(SUELO.u('t2'), 1); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, (T.agua || T.suelo).t); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T.suelo.t); gl.drawArrays(gl.TRIANGLES, 0, tri.length / 2);
-  gl.disable(gl.POLYGON_OFFSET_FILL); gl.depthMask(false); usa(CUAD); pon(DIBUJO);
   const lista = s.cosas.filter(ve); if (!s.sinElla) lista.push({ t: 'ella', z: s.z }); lista.sort((p, q) => q.z - p.z);
+  gl.depthFunc(gl.LEQUAL); usa(CUAD); corte = 0.97; pon(DIBUJO); for (let i = lista.length - 1; i >= 0; i--) if (lista[i].arbol) arbolito(lista[i]); corte = 0.004;
+  gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 2); usa(MALLA); pon(SUELO); gl.uniform4f(SUELO.u('agua'), ...s.agua, 0, 0); gl.uniform1f(SUELO.u('A'), s.A); gl.uniform1i(SUELO.u('t2'), 1); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, (T.agua || T.suelo).t); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T.suelo.t); gl.drawArrays(gl.TRIANGLES, 0, tri.length / 2);
+  gl.disable(gl.POLYGON_OFFSET_FILL); gl.depthMask(false); usa(CUAD); pon(DIBUJO);
   for (const o of lista) if (o.t === 'ella' && s.pintaElla) s.pintaElla(); else if (o.t === 'ella') { princesa(); if (E && s.y < 0.12 && s.A - s.giro > 0.75) florida(); } else PINTA[o.t](o);
   if (s.bichos > 0) for (let i = 0, k = floor(c.z / 2.2); i < 16; i++) { const n = k + i, z = n * 2.2 + 1.5, r = (q) => ((sin(n * 12.9 + q * 78.2) * 43758.5) % 1 + 1) % 1; if (r(1) < s.bichos) lucera((r(2) - 0.5) * 7 + 0.5 * sin(s.A * 0.5 + n), 0.5 + r(3) * 2 + 0.25 * sin(s.A * 0.8 + n * 2), z, 0.055 + 0.03 * r(4), n * 1.7); }
   if (s.guian > 0) for (let i = 0; i < 7; i++) lucera(0.6 * sin(s.A * 1.1 + i * 2.1) + s.x * 0.4, 1 + 0.45 * sin(s.A * 1.4 + i * 1.3), s.guianZ + 0.6 * cos(s.A + i * 1.9), 0.09, i * 1.9, s.guian);
@@ -211,4 +219,4 @@ for (const b of document.querySelectorAll('[data-nivel]')) b.addEventListener('c
   await Promise.all([...Object.entries({ ...PIEZAS, ...DIBUJOS }).map(([n, [w, h, d]]) => deSvg(n, w, h, d)), prepara(/^(bosque|buho)/)]);
   s.vacio = true; medidas(); document.body.dataset.listo = '1'; requestAnimationFrame(bucle);
 })().catch((e) => { $('fluidez').textContent = `No se ha podido abrir: ${e.message}`; });
-window.paseo = { get s() { return s; }, prisa: (n) => { PRISA = n; }, empieza, di, pantalla, salta, toca: () => tocables, enc: () => enc, aPx: (x, y) => aPx(x, y), get mision() { return mision; }, get bolsa() { return bolsa; }, destello: () => destello(), memoria: () => Object.values(T).reduce((a, t) => a + t.w * t.h * 4 * 4 / 3, 0) / 1048576 };
+window.paseo = { get s() { return s; }, prisa: (n) => { PRISA = n; }, empieza, di, pantalla, salta, cuadro, avanza, gl, toca: () => tocables, enc: () => enc, aPx: (x, y) => aPx(x, y), get mision() { return mision; }, get bolsa() { return bolsa; }, destello: () => destello(), memoria: () => Object.values(T).reduce((a, t) => a + t.w * t.h * 4 * 4 / 3, 0) / 1048576 };

@@ -48,33 +48,16 @@ const PIEZAS = {
 };
 
 // --- Sonido: todo hecho al momento
-// Todo (efectos y voces) suena en la misma sala, la del sitio donde está ella: si la voz va sin sala, parece pegada encima. Cada sala: segundos que resuena, hasta qué agudo y cuánto se oye.
-const SALAS = { aire: [0.4, 2600, 0.1], arboles: [0.8, 2000, 0.15], cuarto: [0.35, 4200, 0.17], salon: [1.2, 3200, 0.2], cueva: [1.7, 2400, 0.26] };
-const SITIO = { casa: 'aire' }; // cada zona dice cuál es la suya (`casa`) y la de los actos que cambian
-let ac = null, bus = null, voces = null; const salas = {};
-const abreAudio = () => { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); bus = ac.createGain(); bus.connect(ac.destination); voces = ac.createGain(); voces.gain.value = 1.2; voces.connect(ac.destination); } ac.resume(); };
-function hazSala([seg, grave, moja]) { // ruido que se apaga, cada vez con menos agudos, y distinto en cada oído
-  const n = floor(seg * ac.sampleRate), b = ac.createBuffer(2, n, ac.sampleRate), c = ac.createConvolver(), entra = ac.createGain(), sale = ac.createGain();
-  for (let o = 0; o < 2; o++) { const d = b.getChannelData(o), ini = floor((0.007 + 0.003 * o + 0.012 * min(1, seg)) * ac.sampleRate); let y = 0; for (let i = ini; i < n; i++) { const t = i / n, a = 1 - exp(-6.28 * grave * (1 - 0.6 * t) / ac.sampleRate); y += a * (random() * 2 - 1 - y); d[i] = y * exp(-6.5 * t); } }
-  c.buffer = b; entra.gain.value = 0; sale.gain.value = moja; bus.connect(entra); voces.connect(entra); entra.connect(c).connect(sale).connect(ac.destination); return entra;
-}
-let sala = ''; function ponSala() { const q = SITIO[s?.acto] ?? SITIO.casa; if (q === sala) return; sala = q; salas[q] ??= hazSala(SALAS[q]); for (const k in salas) salas[k].gain.setTargetAtTime(+(k === q), ac.currentTime, 0.05); }
-const salida = () => { ponSala(); return bus; };
+let ac = null, bus = null; const salida = () => bus || ac.destination; // `bus`: por dónde sale el sonido (eco, izquierda o derecha)
+const abreAudio = () => { ac ??= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); };
 function tono(f0, f1, dur, vol = 0.12, tipo = 'sine', en = 0) { if (!ac) return; const t = ac.currentTime + en, o = ac.createOscillator(), g = ac.createGain(); o.type = tipo; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g).connect(salida()); o.start(t); o.stop(t + dur + 0.02); }
 let blanco = null; function soplo(f, q, dur, vol, en = 0) { if (!ac) return; if (!blanco) { blanco = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = blanco.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = random() * 2 - 1; } const t = ac.currentTime + en, s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = blanco; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); s.connect(b).connect(g).connect(salida()); s.start(t, random() * 0.5, dur + 0.02); }
-// La voz pasa por el mismo sitio que los efectos. Entra y se va sin cortes (la frase que se interrumpe se apaga en un momento) y, mientras habla, los efectos se apartan un poco. Si no se puede, el reproductor de siempre.
-const altavoz = new Audio(); let hablando = null, boca = null;
-const aparta = (v, seg) => bus?.gain.setTargetAtTime(v, ac.currentTime, seg);
-const calla = () => { altavoz.pause(); if (!boca) return; const { f, g } = boca; boca = null; aparta(1, 0.25); if (f) { g.gain.setTargetAtTime(0, ac.currentTime, 0.035); f.stop(ac.currentTime + 0.2); } };
-const bytes = (u) => Uint8Array.from(atob(u.slice(u.indexOf(',') + 1)), (c) => c.charCodeAt(0)).buffer;
-async function habla(n, fin) {
-  const yo = boca = { f: null, g: null }, u = DATOS.voz[n];
-  try {
-    const b = await ac.decodeAudioData(bytes(u)); if (boca !== yo) return; ponSala(); aparta(0.65, 0.05); const f = ac.createBufferSource(), g = ac.createGain(); f.buffer = b; f.connect(g).connect(voces); Object.assign(yo, { f, g });
-    f.onended = () => { if (boca === yo) { boca = null; aparta(1, 0.25); } fin(); }; f.start();
-  } catch { if (boca !== yo) return; boca = null; altavoz.src = u; altavoz.onended = altavoz.onerror = fin; altavoz.play().catch(fin); }
-}
-const di = (n) => new Promise((ok) => { hablando?.(); calla(); const fin = () => { clearTimeout(tope); if (hablando === fin) hablando = null; ok(); }; hablando = fin; const tope = setTimeout(fin, 14000 / PRISA); if (PRISA > 1) { fin(); return; } habla(n, fin); });
+// La voz sale por el reproductor del navegador, no por la mesa de efectos (`ac`): en la tablet, calcular una sala en directo no llega a tiempo y suena a interferencia. Su sala ya viene grabada en cada frase (masteriza.py).
+// Dos reproductores que se turnan: la frase que se interrumpe se apaga en un momento en vez de cortarse.
+const altavoces = [new Audio(), new Audio()]; let turnoVoz = 0, hablando = null;
+const calla = () => { const a = altavoces[turnoVoz]; a.onended = a.onerror = null; if (a.paused) return; const yo = a.de = {}; let v = 1; const baja = () => { if (a.de !== yo) return; v -= 0.2; if (v <= 0) a.pause(); else { a.volume = v; setTimeout(baja, 18); } }; baja(); };
+const di = (n) => new Promise((ok) => { hablando?.(); calla(); const fin = () => { clearTimeout(tope); if (hablando === fin) hablando = null; ok(); }; hablando = fin; const tope = setTimeout(fin, 14000 / PRISA); if (PRISA > 1) { fin(); return; }
+  const a = altavoces[turnoVoz = 1 - turnoVoz]; a.de = null; a.volume = 1; a.src = DATOS.voz[n]; a.onended = a.onerror = fin; a.play().catch((e) => { if (e.name !== 'AbortError') fin(); }); });
 
 // --- La misión: las cinco joyas (las que ya tiene, encendidas) y qué toca ahora. Al tocarlas se repite en voz; si se queda parada, se repite sola
 const COLORES = ['#ff8fbe', '#ffa63d', '#6fc8ff', '#ffd45e', '#7fdca6'];
@@ -156,4 +139,4 @@ for (const t of ['pointerup', 'pointercancel']) lienzo.addEventListener(t, (e) =
 $('salta').addEventListener('pointerdown', (e) => { e.preventDefault(); abreAudio(); salta(); });
 addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'ArrowUp') salta(); if (e.key === 'ArrowLeft') s.quiso = max(-4, s.meta - 1.3); if (e.key === 'ArrowRight') s.quiso = min(4, s.meta + 1.3); if (e.key === 'w') s.guia = !s.guia; });
 addEventListener('contextmenu', (e) => e.preventDefault());
-document.addEventListener('visibilitychange', () => { if (document.hidden) { dedo = null; altavoz.pause(); ac?.suspend(); } else ac?.resume(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { dedo = null; altavoces.forEach((a) => a.pause()); ac?.suspend(); } else ac?.resume(); });

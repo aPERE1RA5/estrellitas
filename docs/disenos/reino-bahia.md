@@ -162,31 +162,51 @@ Cuando ha visto el tarro roto y el farolillo, se lleva **la caracola**, el recue
 - N39 «Esa caracola canta. Yo conozco esa canción.»
 
 ## 🎬 4. La cubierta (15 s)
-Suben la escalera. Luna enorme, velas negras, niebla que entra por la borda. Nadie. En la cofa, Penumbra se inclina con su lamparita; la llama tiembla y ella la tapa enseguida con las dos manos. *Clonc.* Detrás. *Clonc.* Ahora delante.
+Suben la escalera. Luna enorme, un poco de niebla baja que entra por la borda (solo ambiente). La cámara sube por el palo: **tres vergas cruzan la cubierta de lado a lado, una detrás de otra, cada una con su vela negra recogida y atada**. Nadie. En la cofa, Penumbra se inclina con su lamparita; la llama tiembla y ella la tapa enseguida con las dos manos. *Clonc.* Detrás. *Clonc.* Ahora delante.
 - P1 (Penumbra) «¡Marrajo no le tiene miedo a nada! ¡A nada! ¡Ja, ja, ja!»
 - P2 (bajito) «Qué suerte tiene…»
+Marrajo aparece al fondo, entero de hueso bajo la luna. Los mira. Levanta el ancla y, de un tajo, corta el cabo de la primera verga. **¡Raaas!** La vela se suelta, cae desplegándose y lo tapa.
 - G23 «¡Al cañón! Está cargado de tinta de calamar.»
 
 ## Prueba 4. Jefe: el capitán Marrajo (la recta de los números)
-**Lo que se ve** (boceto en cuatro viñetas, entregado a la familia el 25 dic.; falta que diga si lo ve bien). La cámara está quieta detrás de ella, a la altura de sus ojos, mirando la cubierta a lo largo.
-- **Delante, abajo del todo**: el cañón, visto por detrás, sobre un carril que va de lado a lado. Ella, a su lado, lo empuja; se aparta para no tapar ningún número.
-- **Justo delante del cañón**: una fila de once placas de latón, del 0 al 10. **De cada placa sale una tabla del suelo que se aleja hasta la niebla**, como once calles. La tabla a la que apunta el cañón se ilumina entera.
-- **Al fondo**: un muro de niebla, con el mástil, la popa y la luna enorme detrás. Marrajo anda ahí dentro. No se le ve: se oye *clonc… clonc…*
+**Lo que se ve.** La cámara está quieta detrás de ella, a la altura de sus ojos, mirando la cubierta a lo largo.
+- **Delante, abajo del todo**: el cañón, visto por detrás, sobre **un raíl de hierro que cruza la cubierta de lado a lado**. Ella, a su lado, lo empuja; se aparta para no tapar ningún número.
+- **Justo delante del cañón**: una fila de once placas de latón, del 0 al 10. **De cada placa sale una tabla del suelo que se aleja hasta la vela y sigue por debajo**, como once calles. La tabla a la que apunta el cañón se ilumina entera.
+- **Al fondo**: la vela negra, colgada de su verga, tapa la cubierta de borda a borda. Detrás asoman por arriba la popa y la luna. Marrajo anda al otro lado. No se le ve: se oye *clonc… clonc…*
 - **Arriba, en la cofa**: Pulgas con el catalejo. Es el único que lo ve.
+(La familia cambió la niebla del primer boceto por la vela el 25 dic.)
 
 **Cómo se juega.**
 1. Pulgas grita: «¡Está en el siete!».
-2. Ella arrastra el cañón de lado hasta la tabla del siete. Puede corregir lo que quiera: no se dispara solo.
-3. Toca **la mecha**, un botón grande. La bola de tinta vuela por esa tabla y entra en la niebla.
-4. Si acierta, **la niebla se abre** en ese sitio y aparece Marrajo entero, con un manchurrón. Se limpia, gruñe, da dos pasos hacia ella y la niebla se cierra otra vez, más cerca.
-5. Si falla, ¡plof!: la mancha se queda en la tabla donde ha caído, a la vista, y se ve si se ha pasado o se ha quedado corta. Al segundo fallo se cuentan las tablas desde el número escrito más cercano; cada una se ilumina al contarla.
+2. Ella arrastra el cañón por el raíl hasta la tabla del siete. Puede corregir lo que quiera: no se dispara solo.
+3. Toca **la mecha**, un botón grande. Se consume, el cañón dispara y la bola de tinta vuela por esa tabla.
+4. Si acierta, **la vela se viene abajo** y aparece Marrajo entero, con un manchurrón. Se limpia, gruñe, da unos pasos hacia ella y corta el cabo de la verga siguiente: ¡raaas!, otra vela, más cerca.
+5. Si falla, ¡plof!: la mancha se queda en la tela, encima de la tabla donde ha dado, y se ve si se ha pasado o se ha quedado corta. Al segundo fallo se cuentan las tablas desde el número escrito más cercano, una a una, y **la luna brilla detrás de la tela**: se ve su silueta gigante de esqueleto, con la joya azul encendida entre las costillas, justo en su tabla.
+
+**Tiene que parecer de verdad** (pedido por la familia)
+- **La vela.** Nada aparece de la nada: las tres están arriba desde el principio, atadas a su verga, y las vergas cuelgan de sus cabos y de los palos.
+  - *Cae*: al cortar el cabo, este da un latigazo; las ataduras saltan una tras otra, de un lado al otro; la tela se desenrolla por su propio peso, frena de golpe, rebota un poco y el borde de abajo arrastra por la cubierta. Levanta polvo y mueve la niebla baja y las llamas de los faroles.
+  - *Colgada*: es una malla de tela con peso (como la cadena del ancla). Se mece con el barco, se hincha con el viento, hace pliegues y tapa la luna: la cubierta se queda más oscura y la luz solo entra por los rotos. Cuando Marrajo pasa rozándola, se abomba.
+  - *La tinta*: el golpe hunde la tela, la mancha se extiende y chorrea.
+  - *Se viene abajo*: se rasga desde el golpe, se sueltan las argollas de una en una y cae en pliegues sobre la cubierta. **Se queda ahí tirada, hecha un montón**, y Marrajo pasa por encima. Al caer vuelve la luz de la luna, y le da de lleno.
+- **El raíl.** Dos carriles de hierro clavados a las tablas con tornillos, con topes en las puntas y once muescas.
+  - Las cuatro ruedas giran lo justo para lo que avanza, sin patinar. El cañón pesa: tarda un poco en arrancar y en pararse, chirría, y las cuerdas de las poleas se tensan de un lado y se aflojan del otro.
+  - Al soltar el dedo se asienta en la muesca más cercana: ¡clac! Un poquito de polvo y óxido.
+- **La mecha.** Ella toca y **una chispa salta del farol del cañón a la mecha**: nadie coge fuego con la mano.
+  - Se consume en unos 2 segundos: la brasa baja por la cuerda, que se va acortando y deja ceniza que se cae; echa chispas y un hilo de humo, y su luz naranja se mueve por el hierro y por su vestido. *Fsssss…*
+  - Ella se tapa los oídos y se encoge. La brasa entra en el oído del cañón: un instante de silencio.
+- **El disparo.** ¡BUUUM!
+  - Una llamarada corta y cálida en la boca, **sin fogonazo que llene la pantalla**. El cañón retrocede de golpe sobre su cureña, las cuerdas lo frenan y vuelve despacio a su sitio. La cámara tiembla un poco; saltan el polvo de las tablas y las cuerdas de alrededor.
+  - El humo sale en un chorro denso, rueda sobre sí mismo, se abre en bolas grises que la luna platea y **el viento se lo lleva a un lado**, para que se vea dónde da la bola. De la boca sigue saliendo un hilillo.
+  - La bola de tinta vuela en arco, girando y soltando gotas.
+- Con las animaciones apagadas, sin temblor de cámara y con menos humo y menos chispas.
 
 **Los números no están todos: hay que calcular dónde caen.**
 - **Fácil**: están escritos los once. Un número por ronda.
-- **Normal**: 0, 2, 4, 6, 8 y 10; las demás placas, lisas. Dos números por ronda: con el primero se abre la niebla y él se aparta; con el segundo le da.
+- **Normal**: 0, 2, 4, 6, 8 y 10; las demás placas, lisas. Dos números por ronda: el primer disparo rasga la vela, se le ve un trozo y él se aparta; el segundo la tira abajo.
 - **Difícil**: solo 0, 5 y 10. Dos números por ronda.
 
-**Tres rondas, tres tamaños.** Ronda 1: al fondo, del tamaño de ella; tinta en el sombrero. Ronda 2: a media cubierta, el doble; tinta en la casaca. Ronda 3: llena la pantalla; tinta en los ojos. **Solo avanza cuando ella acierta: no hay reloj.** 💾
+**Tres rondas, tres velas, tres tamaños.** Ronda 1: al fondo, del tamaño de ella; tinta en el sombrero. Ronda 2: a media cubierta, el doble; tinta en la casaca. Ronda 3: llena la pantalla; tinta en los ojos. **Solo avanza cuando ella acierta: no hay reloj.** 💾
 **El final.** Ciego de tinta, da un manotazo con el ancla y se le engancha en un cabo. Se queda inclinado hacia ella, gigantesco, con la jaula de las costillas justo delante y la joya brillando dentro. Ella mantiene el dedo puesto y la mano entra entre las costillas, muy despacio… y la saca. El fuego de sus ojos parpadea.
 - N40 «Pulgas te dirá en qué número está. Lleva el cañón hasta ahí, y dispara.»
 - N41 «Mira las tablas del suelo. El cero está al principio, y el diez, al final. Los que faltan, piénsalos tú.»

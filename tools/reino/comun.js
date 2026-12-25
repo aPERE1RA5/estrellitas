@@ -56,7 +56,7 @@ const altavoz = new Audio(); let hablando = null;
 const di = (n) => new Promise((ok) => { hablando?.(); altavoz.src = DATOS.voz[n]; const fin = () => { clearTimeout(tope); if (hablando === fin) hablando = null; ok(); }; hablando = fin; altavoz.onended = altavoz.onerror = fin; const tope = setTimeout(fin, 14000 / PRISA); if (PRISA > 1) { fin(); return; } altavoz.play().catch(fin); });
 
 // --- La misión: las cinco joyas (las que ya tiene, encendidas) y qué toca ahora. Al tocarlas se repite en voz; si se queda parada, se repite sola
-const COLORES = ['#ff8fbe', '#8fd0ff', '#8ff0a4', '#ffd45e', '#c79bff'];
+const COLORES = ['#ff8fbe', '#ffa63d', '#6fc8ff', '#ffd45e', '#7fdca6'];
 let mision = null, quieta = 0, repes = 0, tengo = 0;
 const repite = () => (typeof mision === 'function' ? mision() : di(mision)); // la misión puede ser una frase o algo que decir paso a paso
 const manda = (n) => { mision = n; quieta = repes = 0; return di(n); };

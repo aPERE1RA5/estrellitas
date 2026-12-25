@@ -21,6 +21,7 @@ Al final se descubre que las robó porque **le da miedo la oscuridad** (pistas d
 - **Transiciones de película** (pedido por la familia, «como en los cuentos»): al entrar, al salir y en cada momento importante. Bandas negras arriba y abajo, cámara que se mueve y se acerca, capas que se abren, personajes que gesticulan, voz y sonido.
   De 8 a 30 s; ella no pierde el control de golpe (la escena empieza donde está y acaba donde sigue). Se pueden saltar (⏭ de 64 px) cuando ya se han visto una vez. Con `prefers-reduced-motion` o sin animaciones, planos quietos.
 - **Guardado** tras cada prueba y cada persecución (unos 6 puntos por zona). `estado/reino` solo se amplía: lo ya guardado se conserva; ids y orden de `PARADAS`, intactos.
+- **Entre zona y zona (propuesto a la familia, 25 dic., sin aprobar)**: la escena de película que une las dos zonas sale sola; al llegar, ya guardado, dos botones con voz: ▶ seguir y 🌙 descansar (solo descansar si se ha acabado el tiempo del día). Salir a mitad: se vuelve al último punto guardado; si aún no hay ninguno en la zona, a su principio.
 - **Si la pillan**: susto divertido y repite ese tramo. No pierde nada; a la tercera, el perseguidor va más lento.
 - **Miedo**: de ambiente y sorpresa, sin sangre ni heridas; casi todo acaba teniendo gracia. Ajuste en Familia: fuerte (por defecto) o suave.
 - **Se sigue aprendiendo**: 4 pruebas de pensar por zona, explicación al segundo fallo, nunca contra reloj. La prisa, solo en las persecuciones.

@@ -1,7 +1,7 @@
 # Zona 3: el Bosque del Unicornio, de noche (guion)
 
 Unos 12 minutos (estimado). 🎬 = escena de película (no se juega). 💾 = se guarda. **Aprobado por la familia el 25 dic. 2026**, con el final en la cala. Dibujos: orden AF.
-Ya decidido por la familia: araña lo más temible posible, lobos de sombra con mucha tensión, zorro de estrellas con nueve colas, unicornio imponente y hermoso (nada infantil).
+Ya decidido por la familia: araña lo más temible posible, lobos de sombra con mucha tensión, zorro de estrellas de seis colas, unicornio imponente y hermoso (nada infantil).
 
 **Emoción**: del miedo a la ternura. Todo parece peligroso hasta que lo alumbra. Y por debajo, otra historia: **ganarse la confianza del unicornio**, que al principio ni la deja acercarse y al final la lleva a lomos.
 **Aspecto**: la acuarela de siempre, al aire libre. Luna enorme, niebla baja, árboles retorcidos con cara. Azul, turquesa y plata; setas y flores que brillan. Empieza casi apagado y se llena de luciérnagas a su paso. Acaba con el primer amanecer del viaje.
@@ -10,7 +10,7 @@ Ya decidido por la familia: araña lo más temible posible, lobos de sombra con 
 - **El unicornio**: un caballo grande y fuerte, blanco de luna, crin larga que se mueve como el humo, cuerno en espiral como de cristal, mirada seria. No habla ni sonríe. Cuando sale, todo calla. Sin la joya, su cuerno está apagado y él, gris.
 - **La Araña Gigante**: negra, peluda, más alta que los árboles, patas que entran en la pantalla por delante de la cámara y ocho ojos que se encienden de uno en uno. No habla: se la oye andar. **Nunca se vuelve graciosa**; al final se inclina, y eso impresiona más. Ni muerde ni atrapa a nadie: la tensión la dan el tamaño, el ruido y que se acerca.
 - **Los lobos de sombra**: humo negro con ojos blancos. Se los oye desde la mitad del bosque.
-- **El zorro de nueve colas**: diseño propio, de estrellas azules y violetas, con una luz en la punta de cada cola. La idea viene de las leyendas de Japón; no se copia el de ninguna serie ni dibujo de otra persona.
+- **El zorro de seis colas** (iban a ser nueve; salió con seis y la familia lo prefiere así): diseño propio, de estrellas azules y violetas, con una luz en la punta de cada cola. La idea viene de las leyendas de Japón; no se copia el de ninguna serie ni dibujo de otra persona.
 
 ## 🎬 1. Los ojos (20 s)
 Sigue donde acaba el Palacio: el montón de hojas y muchos ojos amarillos. Silencio. Levanta la varita y… son búhos, que giran la cabeza todos a la vez. Uno estornuda y se van volando muy cerca de la cámara.
@@ -121,9 +121,9 @@ Un acantilado. No hay salida. Se dan la vuelta: los lobos, en círculo, se acerc
 - N75 «No eran malos. Tenían miedo, y se escondían dentro de las sombras.»
 
 ## El cielo y el zorro
-Suelta sus estrellas y aparece la constelación: **el zorro de nueve colas**. Al completarse, las colas se encienden **contando del uno al nueve**. Baja de un salto y releva al gato. (Coste por estrella: medirlo con una partida, para que salga entero a la segunda.)
+Suelta sus estrellas y aparece la constelación: **el zorro de seis colas**. Al completarse, las colas se encienden **contando del uno al seis**. Baja de un salto y releva al gato. (Coste por estrella: medirlo con una partida, para que salga entero a la segunda.)
 - N76 «Son las colas del zorro. ¡Vamos a contarlas!»
-- N77 «¡El zorro de nueve colas! ¡Un zorro de estrellas!»
+- N77 «¡El zorro de seis colas! ¡Un zorro de estrellas!»
 
 ## 🎬 6. El amanecer y el arcoíris (30 s)
 Sale el sol, por primera vez en el viaje. Abajo, el mar. El unicornio se despide apoyando la frente en la de ella, toca el suelo con el cuerno y nace el **Arcoíris**. Ella **baja por él como por un tobogán**, con la cámara detrás; arriba, él se queda mirando, cada vez más pequeño.

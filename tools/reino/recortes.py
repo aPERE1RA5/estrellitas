@@ -1,7 +1,7 @@
 # Lo común para recortar las láminas de la orden AB (lo usan palacio.py y palacio2.py)
 import cv2,sys,json,numpy as np
 E,O,P=sys.argv[1:4]
-def lee(n): return cv2.imread(f'{E}/{n}.jpg' if str(n).startswith(('AC','AD','AE','AF')) else f'{E}/AB-{n}.jpg')
+def lee(n): return cv2.imread(f'{E}/{n}.jpg' if str(n).startswith(('AC','AD','AE','AF','AG')) else f'{E}/AB-{n}.jpg')
 def guarda(n,i,q=86,d=O): cv2.imwrite(f'{d}/{n}.webp',i,[cv2.IMWRITE_WEBP_QUALITY,q]); print(n,i.shape,end=' · ')
 def papel(i,huecos,f,umbral=236,salvo=(0,0,0,0)):
     """Lo que es papel: lo blanco que toca el borde y los huecos señalados (o todos los de más de `huecos` píxeles, si es un número)."""

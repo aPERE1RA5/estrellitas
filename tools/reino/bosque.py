@@ -75,7 +75,7 @@ con('AF-2',lisa(0),(25,45,490,340),'ar-ojos',660,60); con('AF-2',lisa(485.3),(51
 
 # --- los lobos de sombra
 for c,n,al in (((25,85,360,270),'l-corre1',330),((375,85,695,280),'l-corre2',330),((750,45,945,285),'l-viene',420),((55,340,300,630),'l-aulla',420),((380,345,650,620),'l-mira',420),((700,280,948,640),'l-jefe',620)): humo('AF-3',c,n,al)
-humo('AF-17',(355,355,665,610),'humo',360); humo('AF-17',(695,315,945,640),'remolino',380,suelto=True)
+humo('AF-17',(355,355,665,610),'humo',360)
 
 # --- el zorro
 def cierra(*claros): # el contorno tiene cortes finos por los que se escapaba el blanco de las colas
@@ -104,6 +104,23 @@ def sinhalo(lim=.0): # el resplandor pintado alrededor, fuera
 con('AF-12',sinhalo(),(52,110,205,300),'setas',300,30,umbral=232,salvo=(60,110,205,222)); saca('AF-12',(297,110,448,300),'setas-no',300,30,umbral=236); verdea('AF-12',(508,95,745,305),'helecho',330,60); con('AF-12',sinhalo(),(792,110,945,300),'azules',300,30,umbral=232)
 verdea('AF-12',(20,390,232,570),'roca',340,60); verdea('AF-12',(270,375,480,575),'moras',320,60); verdea('AF-12',(508,375,742,570),'rama',330,60); verdea('AF-12',(765,400,978,558),'hueco',340,60)
 
+# --- la orden AG: las ramas con sus búhos posados, Penumbra en su rama y la pared de la cueva
+lamina('AG-2','ramas',0,64); lamina('AG-4','pared',22,64)
+a,b=lee('AG-1'),lee('AG-2'); f=a.shape[1]/1000; m=(cv2.GaussianBlur(cv2.absdiff(a,b).max(2),(0,0),1.5*f/2.5)>16).astype(U)
+# cada búho es lo que cambia entre las dos láminas: encima de la rama vacía, casa al píxel (garras y cola incluidas)
+for k,(x0,y0,x1,y1) in enumerate(((148,230,240,352),(268,183,340,290),(366,120,446,250),(314,260,436,460),(518,200,590,314),(620,216,722,384),(766,216,852,354),(524,368,608,504)),1):
+    q=np.zeros_like(m); B=[int(v*f) for v in (x0,y0,x1,y1)]; q[B[1]:B[3],B[0]:B[2]]=m[B[1]:B[3],B[0]:B[2]]; q=cv2.morphologyEx(q,cv2.MORPH_OPEN,np.ones((5,5),U)); n,g,st,_=cv2.connectedComponentsWithStats(q); p=np.isin(g,[z for z in range(1,n) if st[z,4]>260*f*f/6]).astype(U)
+    p=cv2.morphologyEx(p,cv2.MORPH_CLOSE,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(int(9*f),int(9*f)))); h,_=cv2.findContours(p,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_NONE); p[:]=0; cv2.drawContours(p,h,-1,1,-1); p=cv2.dilate(p,np.ones((3,3),U)); y,x=np.where(p); X0,X1,Y0,Y1=x.min()-3,x.max()+4,y.min()-3,y.max()+4
+    r=np.dstack([a,cv2.GaussianBlur(p*255,(0,0),1.2)])[Y0:Y1,X0:X1]; e=1600/a.shape[1]; guarda(f'posa{k}',cv2.resize(r,None,fx=e,fy=e,interpolation=cv2.INTER_AREA),76); print('CAJA',k,[round(float(v)/f,1) for v in (X0,Y0,X1,Y1)])
+# las dos Penumbras, en el mismo marco para que la rama no se mueva; el final de la rama se deshace en el tronco del árbol
+i=lee('AG-3'); f=i.shape[1]/1000; fu=papel(i,150,f,umbral=236)
+for dx in (0,500): # el cerco claro del farol (el resplandor lo pone la app)
+    B=[int(v*f) for v in (296+dx,236,368+dx,306)]; c=i[B[1]:B[3],B[0]:B[2]]; q=fu[B[1]:B[3],B[0]:B[2]]; cl=((c[:,:,2]>225)&(c[:,:,1]>195)&(c[:,:,0]>140)).astype(U); n,g=cv2.connectedComponents(cl,connectivity=4); toca=set(np.unique(g[cv2.dilate((q>0).astype(U),np.ones((3,3),U))>0]))|{k for k in range(1,n) if c[g==k].min(axis=1).mean()>232}
+    q[np.isin(g,list(toca-{0}))]=1
+for nom,dx in (('pen-rama',0),('pen-rama2',500)):
+    X0,Y0,X1,Y1=[int(v*f) for v in (20+dx,12,480+dx,480)]; j=i[Y0:Y1,X0:X1]; p=1-fu[Y0:Y1,X0:X1].astype(U); n,g,st,_=cv2.connectedComponentsWithStats(p); p=(g==1+st[1:,4].argmax()).astype(U); p=cv2.erode(p,np.ones((3,3),U)); c=cv2.inpaint(j,cv2.dilate(1-p,np.ones((3,3),U))&cv2.dilate(p,np.ones((7,7),U)),3,cv2.INPAINT_TELEA)
+    w=np.clip((np.array([472-22])*f-np.arange(p.shape[1]))/(30*f),0,1); al=cv2.GaussianBlur(p*255,(0,0),.9)*w; r=np.dstack([c,al.astype(U)]); k=660/r.shape[0]; guarda(nom,cv2.resize(r,None,fx=k,fy=k,interpolation=cv2.INTER_AREA),78)
+
 # --- la merienda y la flor
 saca('AF-15',(35,75,250,305),'cesto',360,300); saca('AF-15',(298,85,462,292),'manzana',260); saca('AF-15',(550,75,692,300),'pera',280); saca('AF-15',(785,90,942,290),'mora',250)
 saca('AF-15',(50,390,228,585),'campana',300,120,salvo=(90,480,190,585)); saca('AF-15',(312,375,450,600),'tarro',330,salvo=(0,0,1000,667)); saca('AF-15',(520,365,720,608),'flor-luna',330,60,umbral=247,salvo=(560,370,720,505)); saca('AF-15',(790,372,932,585),'farolillo',300)
@@ -123,7 +140,7 @@ for a,b,x0,x1,X0,X1 in ((823,893,186,842,152,880),(757,815,236,790,214,814),(694
 guarda('pasarela',np.vstack([filas[k][:,::d] for k,d in ((0,1),(2,-1),(1,1),(3,1),(0,-1),(4,1),(2,1),(1,-1))]),82)
 
 # --- la carrera y la cueva
-verdea('AF-17',(15,92,345,280),'caido',340,60); verdea('AF-17',(352,95,662,285),'zarzas',340,60); verdea('AF-17',(670,80,990,285),'raiz',560,250); verdea('AF-17',(30,360,335,615),'boca',620,900)
+verdea('AF-17',(15,92,345,280),'caido',340,60); verdea('AF-17',(352,95,662,285),'zarzas',340,60); verdea('AF-17',(670,80,990,285),'raiz',560,250)
 
 # --- el árbol hueco y lo que guarda
 def verdea2(n,caja,nom,alto): saca(n,caja,nom,alto,60,umbral=232)
@@ -166,7 +183,7 @@ def cola(b,x,y,gx,gy,k):
 b=cv2.imread(f'{O}/z-corre.webp',-1); b=cola(b,172,190,-95,95,.62); guarda('z-corre',b)
 b=cv2.imread(f'{O}/z-caza.webp',-1); b=cola(b,176,226,-62,-150,.8); b=cola(b,190,240,40,120,.62); guarda('z-caza',b)
 # las motas blancas del papel que quedan entre raíces, juncos, ramas y cascos: fuera
-for n in ('raiz','juncos','nido','viejo','barco','a-grunon','a-duerme','a-manos','a-frondoso','caido','zarzas','rama','boca','seco','moras','helecho','roca'):
+for n in ('raiz','juncos','nido','viejo','barco','a-grunon','a-duerme','a-manos','a-frondoso','caido','zarzas','rama','seco','moras','helecho','roca'):
     b=cv2.imread(f'{O}/{n}.webp',-1); c=b[...,:3].astype(int); m=((c.min(2)>205)&(c.max(2)-c.min(2)<22)&(b[...,3]>60)).astype(U); k,et,st,_=cv2.connectedComponentsWithStats(m)
     q=np.isin(et,[j for j in range(1,k) if st[j,4]>5]); b[...,3]=(b[...,3]*(1-cv2.GaussianBlur(cv2.dilate(q.astype(U),np.ones((3,3),U))*255,(0,0),.7)/255.)).astype(U); guarda(n,b)
 for f_ in sorted(os.listdir(O)):

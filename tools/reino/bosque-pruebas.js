@@ -71,7 +71,7 @@ async function actoMerienda(v, nivel) {
 function puntosDe(n) { const c = document.createElement('canvas'); c.width = 200; c.height = 150; const g = c.getContext('2d', { willReadFrequently: true }); g.font = '900 150px Nunito, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n, 100, 82); const d = g.getImageData(0, 0, 200, 150).data, P = []; for (let y = 4; y < 150; y += 9) for (let x = 4 + (y % 18 > 8 ? 4 : 0); x < 200; x += 9) if (d[(y * 200 + x) * 4 + 3] > 150) P.push([x - 100, y - 75]); return P; }
 function pintaCifra(f) { const c = f.cifra, { A } = s, q = sitioClaro(), X = 500 + q.m * 0.1, Y = 235, k = c.k; if (k < 0.01) return; trozo('punto', X, Y, 460, { py: 0.5, al: 0.82 * k, tin: [0.02, 0.05, 0.12], emis: 1 }); resplandor(X, Y, 330, [0.7, 0.95, 0.5], 0.12 * k); c.P.forEach(([x, y], i) => { const r = 1 - su(0, 1, c.junta), a = i * 2.4 + A * 0.5; bicho(X + x * 1.5 + cos(a) * 210 * r + 1.2 * sin(A * 2 + i), Y + y * 1.5 + sin(a * 1.3) * 130 * r + 1.2 * cos(A * 2.3 + i), 12, i * 1.3, k); }); }
 async function actoPedido(v, nivel) {
-  const f = laminaClaro({ uni: { n: 'u-frente', cerca: 1 }, flores: 1, bichos: 5 }), [a, b] = PEDIDO[nivel]; if (!await montaLamina(v, /^(claro|u-(frente|baja|lado)|flor-luna|cesto|campana|tarro|ella-acaricia|pen-(senala|susto)|rama)/, f, { acto: 'pedido', fase: 'escucha' })) return;
+  const f = laminaClaro({ uni: { n: 'u-frente', cerca: 1 }, flores: 1, bichos: 5 }), [a, b] = PEDIDO[nivel]; if (!await montaLamina(v, /^(claro|u-(frente|baja|lado)|flor-luna|cesto|campana|tarro|ella-acaricia|pen-rama)/, f, { acto: 'pedido', fase: 'escucha' })) return;
   await di('n25'); const N = baraja(Array.from({ length: b - a + 1 }, (_, i) => a + i)).slice(0, 3).sort((p, q) => p - q);
   for (let i = 0; i < 3 && sigue(v); i++) {
     const n = N[i], c = f.cifra = { n, P: puntosDe(n), k: 0, junta: 0 }; let fija = false, turno = 0; const ver = async (t) => { const yo = ++turno; lleva3(c, { k: 1 }, 0.5); son.sube(); await lleva3(c, { junta: 1 }, 1.3); await espera(t); if (fija || yo !== turno || !sigue(v)) return; lleva3(c, { junta: 0 }, 1.2); await lleva3(c, { k: 0 }, 1.1); };
@@ -83,12 +83,13 @@ async function actoPedido(v, nivel) {
 }
 /** 🎬 La primera caricia. */
 async function caricia(v, f) {
-  await tapa(); if (!sigue(v)) return; const p = { al: 0, id: 'pen-senala', tiem: 0 }, el = { x: 500 - 250, k: 0 }; let u = { n: 'u-baja', esp: -1 }; Object.assign(f, { cifra: null, cosas: [], uni: { n: 'u-frente' }, z: 1.25, y: 400, toque: 0 });
+  await tapa(); if (!sigue(v)) return; const p = { al: 0, id: 'pen-rama', tiem: 0 }, el = { x: 500 - 250, k: 0 }; let u = { n: 'u-baja', esp: -1 }; Object.assign(f, { cifra: null, cosas: [], uni: { n: 'u-frente' }, z: 1.25, y: 400, toque: 0 });
   f.encima = () => { const { A } = s; caballo(u.n, 585 + (u.dx ?? 0), 625, 300, { esp: u.esp, k: el.k * 0.7 }); suya('acaricia', el.x, 632, 215); if (el.k > 0.02) { trozo('chispa', 474, 336, 130 * el.k * (1 + 0.1 * sin(A * 9)), { py: 0.5, emis: 1, al: el.k, rot: A }); resplandor(474, 336, 420 * el.k, [0.85, 0.93, 1], 0.6 * el.k); }
-    if (p.al > 0) { trozo('rama', 640, 205, 150, { al: p.al, esp: -1 }); const t = 0.65 + 0.35 * sin(A * 9) * p.tiem; trozo(p.id, 640, 205, 165, { al: p.al, emis: 0.45, rot: 0.02 * sin(A * 2) }); resplandor(627, 105, 90 * t, [1, 0.8, 0.4], 0.5 * p.al * t); } };
+    if (p.al > 0) { const t = 0.65 + 0.35 * sin(A * 9) * p.tiem; trozo(p.id, 745, 385, 300, { al: p.al, emis: 0.22, tin: [0.82, 0.87, 0.98] }); resplandor(793, 267, 110 * t, [1, 0.8, 0.4], 0.55 * p.al * t); } // sentada en una rama que sale del árbol de la derecha
+     };
   $('velo').classList.remove('va'); await escena(v, async (e) => {
     e.cam({ z: 1.5, y: 430, x: 500 }, 3); await e.va(el, { x: 452 }, 1.6); await e.espera(0.5); son.resopla(); await e.espera(0.7); son.brillo(); son.arpa(); e.va(el, { k: 1 }, 0.5).catch(() => {}); brillos(f, 474, 340, 40, [0.85, 0.93, 1], 1.4); await e.espera(1.6); await e.va(el, { k: 0 }, 0.8); son.aullido(0.55); await e.espera(0.9); u = { n: 'u-lado', esp: 1, dx: 20 }; son.casco(0, 1.6); s.tiembla = s.A; await e.espera(1.6);
-    e.cam({ z: 1.45, y: 220, x: 560 }, 1.6); e.va(p, { al: 1 }, 0.8).catch(() => {}); await e.espera(1); await e.di('pen-1'); p.id = 'pen-susto'; p.tiem = 1; son.apaga(1); await e.di('pen-2'); await e.va(p, { al: 0 }, 0.7); son.fuu(); e.cam({ z: 1.2, y: 400, x: 500 }, 1.4); await e.di('n30'); await e.espera(0.3);
+    e.cam({ z: 1.45, y: 215, x: W < HH * 1.2 ? 745 : 660 }, 1.6); e.va(p, { al: 1 }, 0.3).catch(() => {}); await e.espera(1); await e.di('pen-1'); p.id = 'pen-rama2'; p.tiem = 1; son.apaga(1); await e.di('pen-2'); son.fuu(); e.cam({ z: 1.4, y: 440, x: 500 }, 1.4); await e.espera(1); await e.va(p, { al: 0 }, 0.3); await e.di('n30'); await e.espera(0.3);
   }); if (sigue(v)) await tapa();
 }
 

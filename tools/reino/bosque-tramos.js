@@ -2,20 +2,25 @@
 let conLuci = false; // la luciérnaga despistada va con ella
 
 // --- 🎬 1. Los ojos
+/** Los ocho búhos, posados en la lámina «ramas»: su marco (x0, y0, x1, y1) y sus dos ojos (medidos sobre la AG-1; encima de la rama vacía casan al píxel, así que no se mueven de su sitio hasta que vuelan). */
+const POSADOS = [[152.2, 229.2, 235.6, 351, 193.5, 258.5, 212.5, 258.5], [268.4, 185.9, 336.9, 286.9, 300.5, 203.5, 317, 203.5], [364.6, 124.6, 443.1, 247.2, 405.5, 145.5, 424, 145.5], [312.5, 258.4, 431.5, 456.7, 373.5, 301, 403, 301], [522.4, 202.7, 588.1, 311.7, 538.5, 221.5, 554.5, 221.5], [625.4, 219.6, 719.2, 381.4, 648.5, 250, 672, 249], [772, 218.8, 849, 354.2, 789.5, 243.5, 809, 242.5], [528.4, 373.4, 604.2, 502, 547.5, 395.5, 570, 394.5]];
 async function actoOjos(v) {
-  const B = [[-0.72, 455, 84], [-0.5, 540, 98], [-0.3, 470, 76], [-0.14, 560, 104], [0.18, 480, 80], [0.36, 560, 106], [0.55, 470, 84], [0.74, 545, 96]].map(([k, y, h], i) => ({ k, y, h, i, t: null })), u = { al: 0, x: 500, n: 'u-frente' }, luz = { r: 0 }, el = { al: 1, x: 500 };
-  const f = lamina('espesura', () => {
+  const B = POSADOS.map(([x0, y0, x1, y1, ax, ay, bx, by], i) => ({ i, x: (x0 + x1) / 2, y: y1, w: x1 - x0, h: y1 - y0, ojos: [[ax, ay], [bx, by]], o: (bx - ax) * 0.62, cerca: hypot((ax + bx) / 2 - 500, ay - 400) / 400, t: null })), u = { al: 0, x: 500, n: 'u-frente' }, luz = { r: 0 }, el = { al: 1, x: 500 };
+  const f = lamina('ramas', () => {
     const { A } = s, m = medio(); if (u.al > 0) { caballo(u.n, u.x, 545, 290, { al: u.al, k: 0 }); for (let i = 0; i < 5; i++) trozo('punto', 500 + (i - 2) * 105 + 24 * sin(A * 0.3 + i), 535 + 10 * (i % 2), 95, { w: 300, py: 0.5, al: 0.2 * u.al, tin: [0.7, 0.82, 0.95], emis: 0.4 }); }
-    for (const b of B) { const x = 500 + b.k * m, y = b.y, k = lim((luz.r - 0.1 - b.i * 0.05) * 3), vu = b.t === null ? 0 : lim((A - b.t) / 1.1), p = (A + b.i * 0.9) % 4 > 3.8 ? 0.1 : 1; if (vu >= 1) continue;
-      if (vu > 0) { const e = vu * vu; trozo('buho-vuela', mez(x, 500 + b.k * m * 2.6, e), mez(y - 50, 60 + b.i * 18, e), mez(80, 620, e), { py: 0.5, al: su(1, 0.75, vu), emis: 0.35, rot: 0.1 * sin(A * 9 + b.i) }); continue; }
-      const n = f.achis && b.i === 3 && A - f.achis < 1.3 && A > f.achis ? 'buho-achis' : 'buho', gi = luz.r > 0.9 ? 0.16 * sin(min(3.14, (A - f.gira) * 3)) : 0; if (k > 0) trozo(n, x, y, b.h * (n === 'buho' ? 1 : 1.08), { al: k, emis: 0.3 * k, rot: gi });
-      if (k < 1) for (const l of [-1, 1]) { const ex = x + l * b.h * 0.115, ey = y - b.h * 0.79; trozo('punto', ex, ey, b.h * 0.42, { py: 0.5, emis: 1, al: 0.35 * (1 - k), tin: [1, 0.75, 0.2] }); trozo('punto', ex, ey, b.h * 0.17 * p, { w: b.h * 0.17, py: 0.5, emis: 1, al: 1 - k, tin: [1, 0.85, 0.3] }); } }
+    for (const b of B) {
+      const k = lim((luz.r - 0.1 - b.cerca * 0.5) * 3), cierra = (A + b.i * 1.3) % 4.6 > 4.42; if (b.t !== null && A > b.t) continue;
+      if (k > 0) { if (b.i === 3 && f.achis && A > f.achis && A - f.achis < 1.3) trozo('buho-achis', b.x + 2, 416, 172, { al: k }); else { trozo(`posa${b.i + 1}`, b.x, b.y, b.h, { w: b.w, al: k }); if (cierra && k > 0.95) for (const [x, y] of b.ojos) trozo('punto', x, y, b.o * 1.5, { w: b.o * 1.7, py: 0.5, tin: [0.42, 0.29, 0.19] }); } }
+      if (k < 1) for (const [x, y] of b.ojos) { trozo('punto', x, y, b.o * 3, { py: 0.5, emis: 1, al: 0.35 * (1 - k), tin: [1, 0.75, 0.2] }); trozo('punto', x, y, b.o * 1.25 * (cierra ? 0.1 : 1), { w: b.o * 1.25, py: 0.5, emis: 1, al: 1 - k, tin: [1, 0.85, 0.3] }); }
+    }
     if (el.al > 0) { somb(el.x, 655, 120); suya(luz.r > 0.05 ? 'varita' : 'atras', el.x, 660, 175, { emis: 0.35 + 0.25 * luz.r }); if (luz.r > 0) { resplandor(el.x + 46, 500, 190, [1, 0.93, 0.7], 0.6 * luz.r); trozo('chispa', el.x + 46, 500, 60, { py: 0.5, emis: 1, al: luz.r, rot: A * 0.6 }); } }
-  }, { base: suave ? [0.55, 0.62, 0.8] : [0.24, 0.29, 0.44], focos: () => [[540, 500, 560, 0.8 * luz.r, [1, 0.93, 0.78]], [560, 140, 330, 0.3, [0.7, 0.85, 1]], ...(u.al ? [[500, 380, 330, 0.55 * u.al, [0.8, 0.88, 1]]] : [])], z: 1.25, y: 400 });
-  if (!await montaLamina(v, /^(espesura|buho|u-(frente|mira)|ella-)/, f, { acto: 'ojos', fase: 'cine' })) return;
+    // salen volando hacia nosotros: cuando tapan la pantalla, las ramas ya han quedado atrás
+    for (const b of B) { const q = b.t === null ? 0 : lim((A - b.t) / 1.25); if (q <= 0 || q >= 1) continue; const e = q * q, l = b.i % 2 ? 1 : -1; trozo('buho-vuela', mez(b.x, 500 + l * m * (0.35 + 0.3 * (b.i % 3)), e), mez(b.y - b.h * 0.5, 210 + 75 * (b.i % 4), e) + 8 * sin(A * 11 + b.i), mez(b.h * 0.95, 760, e), { py: 0.5, al: su(1, 0.82, q), emis: 0.12, rot: 0.1 * sin(A * 9 + b.i) }); }
+  }, { fondo2: 'espesura', otro: 0, base: suave ? [0.55, 0.62, 0.8] : [0.24, 0.29, 0.44], focos: () => [[500, 380, 640, 0.8 * luz.r, [1, 0.93, 0.78]], [565, 140, 330, 0.3, [0.7, 0.85, 1]], ...(u.al ? [[500, 380, 330, 0.55 * u.al, [0.8, 0.88, 1]]] : [])], z: 1.12, y: 380 });
+  if (!await montaLamina(v, /^(espesura|ramas|posa|buho-(achis|vuela)|u-(frente|mira)|ella-)/, f, { acto: 'ojos', fase: 'cine' })) return;
   await escena(v, async (e) => {
-    f.gira = 1e9; e.cam({ z: 1.02, y: 360 }, 5); await e.espera(1.2); son.buho(); await e.espera(1.8); son.ojos(); s.susto = s.A; await e.espera(1); son.arpa(); await e.va(luz, { r: 1.6 }, 1.6); f.gira = s.A; son.buho(); await e.espera(1); await e.di('n1'); f.achis = s.A; son.achis(); await e.espera(1.2);
-    B.forEach((b, i) => { b.t = s.A + i * 0.13; }); son.aleteo(); await e.espera(0.4); son.aleteo(); await e.espera(2); lleva3(luz, { r: 0.55 }, 2); e.cam({ z: 1.35, y: 400 }, 4); await e.va(u, { al: 1 }, 2.6); son.resopla(); await e.espera(0.8); await e.di('n2'); await e.di('n3'); await e.va(el, { x: 512 }, 0.5); son.paso(); await e.espera(0.4); u.n = 'u-mira'; son.casco(0, 1); son.casco(0.35, 0.8); son.casco(0.7, 0.6); son.casco(1.05, 0.4); await e.va(u, { al: 0, x: 540 }, 2.2); await e.espera(0.3);
+    e.cam({ z: 1.02, y: 350 }, 5); await e.espera(1.2); son.buho(); await e.espera(1.8); son.ojos(); s.susto = s.A; await e.espera(1); son.arpa(); await e.va(luz, { r: 1.6 }, 1.6); son.buho(); await e.espera(1.6); await e.di('n1'); f.achis = s.A; son.achis(); await e.espera(1.5);
+    B.forEach((b) => { b.t = s.A + [0.3, 0.15, 0, 0.2, 0.1, 0.25, 0.35, 0.05][b.i]; }); son.aleteo(); e.cam({ z: 1.4, y: 370 }, 1.1); await e.espera(0.4); son.aleteo(); await e.espera(0.45); await e.va(f, { otro: 1 }, 0.3); f.fondo = 'espesura'; f.fondo2 = null; await e.espera(0.9); lleva3(luz, { r: 0.55 }, 2); e.cam({ z: 1.35, y: 400 }, 4); await e.va(u, { al: 1 }, 2.6); son.resopla(); await e.espera(0.8); await e.di('n2'); await e.di('n3'); await e.va(el, { x: 512 }, 0.5); son.paso(); await e.espera(0.4); u.n = 'u-mira'; son.casco(0, 1); son.casco(0.35, 0.8); son.casco(0.7, 0.6); son.casco(1.05, 0.4); await e.va(u, { al: 0, x: 540 }, 2.2); await e.espera(0.3);
   }); if (sigue(v)) await tapa();
 }
 
@@ -88,11 +93,13 @@ async function actoPantano(v, nivel) {
 // --- Las huellas de luz, el árbol hueco y la boca de la cueva
 PINTA.huella = (o) => { const k = su(16, 9, o.z - s.z) * su(-2, -0.5, o.z - s.z); pinta('punto', o.x, 0, o.z, 0.9, { w: 0.9, py: 0.5, plano: true, emis: 1, al: 0.5 * k, tin: [0.5, 0.9, 1] }); pinta('huella', o.x, 0.01, o.z, 0.42, { w: 0.42, py: 0.5, plano: true, emis: 1, al: k, tin: [0.8, 1, 1] }); };
 PINTA.viejo = (o) => { sombra(o.x, o.z, 2.4); pinta('viejo', o.x, -0.35, o.z, 10.5, { emis: 0.08, esp: 1 }); const k = 0.5 + 0.2 * sin(s.A * 2) + (o.llama || 0) * 0.4; pinta('punto', o.x - 0.1, 1.75, o.z - 0.02, 4.2, { w: 2.2, py: 0.5, emis: 1, al: 0.42 * k, tin: [1, 0.78, 0.35] }); if (s.fase === 'paseo' && !o.visto) tocables.push([o.x, 1.8, o.z, 1.5, () => { o.entra = 1; }]); };
-PINTA.boca = (o) => { pinta('boca', 0, -0.25, o.z, 8.2, { w: 9.9, emis: 0.06 }); };
-PINTA.negro = (o) => pinta('punto', 0, 2.6, o.z, 9, { w: 9, py: 0.5, tin: [0.01, 0.015, 0.03], al: 1, emis: 1 });
+/** La pared de la cueva: llena la pantalla de roca. La lámina va en el centro y su reflejo sigue hacia los lados y hacia arriba, sin que se note la unión. */
+const PARED = { w: 25, h: 16.7, y: -1.95 };
+PINTA.boca = (o) => { const { w, h, y } = PARED; for (const [i, j] of [[-1, 0], [1, 0], [0, 0], [-1, 1], [0, 1], [1, 1]]) pinta('pared', i * w, j ? y + 2 * h - 0.03 : y, o.z, j ? -h : h, { w, esp: i ? -1 : 1, emis: 0.1 }); };
+PINTA.negro = (o) => pinta('punto', 0, 2.6, o.z, 26, { w: 26, py: 0.5, tin: [0.01, 0.015, 0.03], al: 1, emis: 1 });
 async function actoHuellas(v) {
   const AR = 26, CU = 52, vi = { t: 'viejo', x: -4.1, z: AR + 1.5 };
-  if (!await monta(v, new RegExp(`^(${FUERA_DE_CASA}|viejo|boca|u-mira|u-lado)`), { acto: 'huellas', guian: 1, bichos: 0.6, cosas: [...ladera(3, CU - 4, { claro: (z, l) => l < 0 && abs(z - AR) < 7 }), vi, { t: 'boca', z: CU }, { t: 'negro', z: CU + 1.5 }, { t: 'rama', x: 1.9, y: 3, z: 11, h: 1.8 }, { t: 'rama', x: -1.9, y: 2.9, z: 40, h: 1.8 }, { t: 'arco', z: 14, h: 5.4 }, { t: 'valla', id: 'caido', z: 35, h: 1.15, w: 5.6 }, ...Array.from({ length: 40 }, (_, i) => ({ t: 'huella', x: (i % 2 ? 0.26 : -0.26) + 0.5 * sin(i * 0.3), z: 3 + i * 1.2 })), ...hileras(4, CU - 4, [1.1, -1.1, 0], (z) => abs(z - 35) < 2)] })) return;
+  if (!await monta(v, new RegExp(`^(${FUERA_DE_CASA}|viejo|pared|u-mira|u-lado)`), { acto: 'huellas', guian: 1, bichos: 0.6, cosas: [...ladera(3, CU - 4, { claro: (z, l) => l < 0 && abs(z - AR) < 7 }), vi, { t: 'boca', z: CU }, { t: 'negro', z: CU + 1.5 }, { t: 'rama', x: 1.9, y: 3, z: 11, h: 1.8 }, { t: 'rama', x: -1.9, y: 2.9, z: 40, h: 1.8 }, { t: 'arco', z: 14, h: 5.4 }, { t: 'valla', id: 'caido', z: 35, h: 1.15, w: 5.6 }, ...Array.from({ length: 40 }, (_, i) => ({ t: 'huella', x: (i % 2 ? 0.26 : -0.26) + 0.5 * sin(i * 0.3), z: 3 + i * 1.2 })), ...hileras(4, CU - 4, [1.1, -1.1, 0], (z) => abs(z - 35) < 2)] })) return;
   if (conLuci) llevaLuci(); destapa(); manda('n80'); await espera(0.3); await llega(AR - 4, v); if (!sigue(v)) return;
   s.fase = 'saluda'; s.marco = { z: AR + 1.5, x: -3, y: 2.6, ancho: 3.6, alto: 3.4, v: 1.7 }; vi.llama = 1; tocaNana(0, 5, 0.42); await di('n51'); await espera(0.4); if (!sigue(v)) return; s.fase = 'toca'; let sigo = false; const de = s.A, antes = s.alAvanzar;
   s.toques = () => [[vi.x, 1.9, vi.z, 2.1, () => { vi.entra = 1; }], [0.7, 0.8, s.z + 6, 1.5, () => { if (s.A - de > 1.5) sigo = true; }]]; s.alAvanzar = (dt) => { antes?.(dt); if (s.A - (vi.canta ?? de) > 7) { vi.canta = s.A; tocaNana(0, 5, 0.42); } };

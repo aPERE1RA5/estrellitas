@@ -20,6 +20,13 @@ def sala(a, seg, mezcla, grave=3500): # eco de sala grande: ruido que se apaga, 
 def aspera(a, k): return np.tanh(a/(abs(a).max()+1e-9)*k)*abs(a).max()
 def temblor(a, hz, k): return a*(1-k+k*np.sin(2*np.pi*hz*np.arange(len(a))/R))
 
+def soplo(a): # la misma voz dicha con aire: ruido con la forma de cada instante
+    n, h = 1024, 256; v = np.hanning(n); r = np.random.default_rng(5).standard_normal(len(a)+n); a = np.pad(a,(0,n)); y = np.zeros(len(a)); c = np.ones(17)/17
+    for i in range(0, len(a)-n, h):
+        e = np.sqrt(np.convolve(np.abs(np.fft.rfft(a[i:i+n]*v))**2, c, 'same')); q = np.fft.rfft(r[i:i+n]*v)
+        y[i:i+n] += np.fft.irfft(q/(np.abs(q)+1e-9)*e)*v
+    y = filtra(y,'highpass=f=300'); return y*np.sqrt((a**2).mean()/((y**2).mean()+1e-12))
+
 EFECTOS = {
   'penumbra-1': lambda a: sala(suma((tono(a,4),1,0),(tono(a,4.4),.35,.017)),1.3,.22),                                      # estridente
   'penumbra-2': lambda a: sala(suma((aspera(tono(a,3),2.2),1,0),(tono(a,-7),.5,.01)),1.6,.3),                             # dos voces: aguda y, debajo, su sombra
@@ -27,6 +34,19 @@ EFECTOS = {
   'gigante': lambda a: sala(suma((aspera(tono(a,-6,vel=.88),2.5),1,0),(tono(a,-12,vel=.88),.7,.02),(tono(a,3,vel=.88),.3,.03)),2.6,.5),
   'raton': lambda a: tono(a,8.5,vel=1.1),
   'fantasma': lambda a: sala(filtra(suma((temblor(tono(a,2,True,.9),5,.25),1,0),(tono(a,2.5,True,.9),.5,.12)),'highpass=f=250'),3,.75),
+  # Opciones para elegir (25 dic.): la familia las compara en una pagina aparte
+  'penumbra-4': lambda a: sala(suma((aspera(tono(a,2,vel=.95),1.8),1,0),(tono(a,-5,vel=.95),.18,.02)),1,.14),               # la 3, mas clara: menos ronca y con poco eco
+  'penumbra-5': lambda a: sala(suma((aspera(tono(a,-3,vel=.9),2.2),1,0),(tono(a,-8,vel=.9),.35,.02)),1.8,.3),              # grave, lenta y elegante
+  'penumbra-6': lambda a: sala(suma((soplo(tono(a,1,vel=.92)),.8,0),(tono(a,1,vel=.92),.55,0)),1.6,.3),                    # susurra al oido
+  'raton-2': lambda a: tono(a,6),                                                                                          # menos agudo y sin prisa
+  'raton-3': lambda a: tono(a,7.5,vel=.92),                                                                                # agudo y despacio
+  'raton-4': lambda a: tono(a,11,vel=1),                                                                                   # diminuto
+  'raton-5': lambda a: suma((tono(a,6.5),1,0),(tono(a,9),.5,.05),(tono(a,4.5),.4,.09)),                                    # los tres a la vez
+  'fantasma-2': lambda a: sala(suma((tono(a,2,True,.95),1,0),(tono(a,2.4,True,.95),.25,.06)),1.6,.3),                      # suave, con poco eco
+  'fantasma-3': lambda a: sala(suma((tono(a,5,vel=.95),1,0),(tono(a,5.3,vel=.95),.3,.05)),1.8,.32),                        # fantasma nino
+  'fantasma-4': lambda a: sala(suma((tono(a,-4,vel=.92),1,0),(tono(a,-3.7,vel=.92),.4,.06)),2.2,.4),                       # grandullon y bonachon
+  'fantasma-5': lambda a: sala(suma((soplo(tono(a,3,vel=.95)),.75,0),(tono(a,3,vel=.95),.55,0)),1.8,.35),                  # de aire
+  'fantasma-6': lambda a: sala(filtra(tono(a,3,True,.9),'vibrato=f=4:d=.5'),2,.4),                                         # la voz ondula
   'topo': lambda a: suma((aspera(tono(a,-3.5,vel=1.02),2.2),1,0),(tono(a,-1,vel=1.02),.3,.012)),                          # grunon y pequeno: grave, pero sin eco
   'metal': lambda a: sala(suma(*[(tono(a,-4),g,d) for g,d in ((1,0),(.6,.007),(.45,.0135),(.3,.021))]),.8,.25,6000),       # armadura o reloj: dentro de una lata
 }

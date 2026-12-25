@@ -1,6 +1,6 @@
 # Zona 4: la Bahía Pirata (guion)
 
-**Borrador del 25 dic. 2026: pendiente de que la familia lo apruebe.** Unos 15 minutos (estimado). 🎬 = escena de película (no se juega). 💾 = se guarda.
+**Revisado con la familia el 25 dic. 2026** (la cueva, la regla de la luna y el jefe, corregidos; pidió ya la orden de Gemini completa). La persecución se analiza con la prueba general delante. Unos 15 minutos (estimado). 🎬 = escena de película (no se juega). 💾 = se guarda.
 Ya elegido por la familia: un capitán temible, piratas humanos de día y esqueletos con la luna, pruebas que no se parezcan a nada de lo anterior, y dos pruebas para colarse en el barco (vestirse de pirata sola se queda fácil).
 
 **Emoción**: de la risa al susto y otra vez a la risa. Empieza a pleno sol, casi como una travesura. Cuando sale la luna, cambia todo.
@@ -9,11 +9,19 @@ Ya elegido por la familia: un capitán temible, piratas humanos de día y esquel
 
 **La historia de los piratas.** Penumbra les ofreció un trato: no volver a tener miedo nunca. Lo firmaron. Pero con el miedo se les fue todo lo demás, y la luna enseña lo que queda: los huesos. A cambio, guardan la joya azul.
 
-**Los personajes**
+**La regla de la luna (de la familia).** La luna cambia **solo el trozo de cuerpo al que le da**: lo que está en el rayo es hueso; lo que está fuera sigue siendo persona. Si se mueven, el hueso se mueve con el rayo, no con ellos. Para ser esqueleto entero, la luna le tiene que dar de lleno. Va creciendo:
+1. **La cena**: un rayo que entra por el ojo de buey. Una mano, media cara, un pecho. Nadie entero.
+2. **La bodega**: rayas de luz entre las tablas. Piratas a rayas: hueso, carne, hueso.
+3. **Tres Dientes**: una columna de luna que cae por la escotilla. El primero que se ve entero, y es el gracioso.
+4. **La cubierta**: luna llena, sin techo. Marrajo entero.
+5. **El pulpo**: el miedo vuelve, y la luna **le sigue dando de lleno**, pero ya no lo cambia. Así se ve que está curado.
+
+**Los personajes** (todos imponentes y con mucho detalle, y cada uno con algo que hace gracia)
 - **El capitán Marrajo**: un hombre enorme, de casaca negra comida por el mar, con percebes en los hombros. Barba negra trenzada, con farolillos encendidos. **En lugar de una mano lleva un ancla** y la arrastra: *clonc… clonc…* Siempre se le oye antes de verlo. Con la luna, esqueleto con fuego azul en los ojos y **la joya azul encerrada entre las costillas, como en una jaula**. No corre nunca hasta la persecución.
 - **La Zurda**, la contramaestre: alta, seca, pañuelo rojo, un garfio y muy mal genio. Guarda la puerta.
 - **Tres Dientes**, el cocinero: gigantesco y torpe, con tres dientes y un cucharón. Estornuda. De esqueleto, se desmonta.
 - **Mecha**, el artillero: flaco, chamuscado, con una mecha que humea en el sombrero.
+- **Doña Marea** (la más vieja, trenza blanca larguísima), **Bigotes** (bajito y redondo, con un bigote enorme) y **Largo** (altísimo y flaco): el resto de la tripulación. No hablan.
 - **Clavo**, el loro de Marrajo. Con la luna, también es un esqueleto de loro.
 - **Pulgas**, el grumete: un niño de unos nueve años con una gorra que le queda grande. Se guardó un poquito de miedo en el bolsillo, y por eso la luna no lo cambia. **Era él quien miraba por el catalejo.** Es el amigo de esta zona.
 - **El pulpo gigante**: más grande que el barco. Da miedo hasta que se sabe qué le pasa.
@@ -23,14 +31,14 @@ Ya elegido por la familia: un capitán temible, piratas humanos de día y esquel
 ## 🌞 PRIMERA PARTE: DE DÍA
 
 ## 🎬 1. Detrás del barril (15 s)
-Sigue donde acaba el Bosque. Ella asoma los ojos por encima del barril. En el barco, risas y golpes. *Clonc… clonc…* Una sombra enorme cruza la cubierta: solo se ve el ancla. El catalejo gira hacia la playa. Ella se agacha y el barril se le cae encima: solo asoman los pies.
+Sigue donde acaba el Bosque. Ella asoma los ojos por encima del barril. En el barco, risas y golpes. *Clonc… clonc…* Una sombra enorme cruza la cubierta: solo se ve el ancla. La cámara sigue las rocas de la derecha de la cala: **al pie hay una cueva oscura donde entra el mar, y en la boca, el bote atado**. El catalejo gira hacia la playa. Ella se agacha y el barril se le cae encima: solo asoman los pies.
 - N1 (susurro) «Es el barco del capitán Marrajo. Dicen que no le tiene miedo a nada.»
 - N2 «¡Mira! Dentro del barril no se te ve.»
 
 ## Camino 1. Un barril con pies (la playa)
 Anda por la arena **dentro del barril**. Mientras el catalejo mira a otro lado, el barril camina con dos piececitos. Cuando el catalejo gira hacia ella (suena un chirrido antes), hay que levantar el dedo: el barril se sienta y parece un barril más.
 Si la ve, un coco cae al lado, ¡poc!, ella se mete dentro y espera a que deje de mirar. No vuelve atrás. Palmeras que rozan la cámara, gaviotas y cangrejos que hacen gracia al tocarlos.
-**Paso cubierto**: una cueva con el mar dentro y reflejos en el techo. Allí espera el bote.
+**Paso cubierto**: la cueva, con el mar dentro y reflejos en el techo. Está en las rocas de la derecha de la cala y se ve durante todo el camino, cada vez más cerca. El bote que en el Bosque estaba en la arena pasa a la boca de la cueva (la lámina de la cala se cambia también en el final del Bosque, para que ya se vea allí).
 **Amigo escondido**: un cangrejo ermitaño que vive en un dedal; si lo toca, va con ella en el hombro.
 - N3 «Camina con el barril puesto hasta la cueva. Si el catalejo te mira, levanta el dedo y quédate quieta.»
 - N4 (susurro) «¡Quieta! Eres un barril.»
@@ -39,7 +47,7 @@ Si la ve, un coco cae al lado, ¡poc!, ella se mete dentro y espera a que deje d
 - N7 «¡Un cangrejo con un dedal! Se viene contigo.»
 
 ## Prueba 1. El bote torcido (peso y equilibrio)
-En la cueva hay un bote atado, cargado solo por un lado: está torcido y se le mete el agua. En la orilla hay sacos, cofres y barriles. Los arrastra al lado vacío y **el bote se inclina de verdad según lo que pesa cada lado**. Cuando queda recto, sube la vela.
+Han metido el bote en la cueva y lo han cargado solo por un lado: está torcido y se le mete el agua. En la orilla hay sacos, cofres y barriles. Los arrastra al lado vacío y **el bote se inclina de verdad según lo que pesa cada lado**. Cuando queda recto, sube la vela.
 Probar no es fallar: puede poner y quitar lo que quiera. Tres rondas.
 - **Fácil**: solo sacos. Hay 2, 3 y 4 en un lado; hay que igualarlos.
 - **Normal**: un cofre pesa como dos sacos. Lo descubre poniéndolo.
@@ -108,25 +116,26 @@ Al primer fallo, la Zurda gruñe y repite la palabra. Al segundo, Pulgas la dice
 
 ## 🎬 3. La cena (35 s, el gran momento de la zona)
 El comedor del barco, al anochecer. Una mesa larga, velas, sopa de pescado. Todos ríen y cantan. Ella, sentada entre Tres Dientes y Mecha, con el bigote un poco torcido. En la punta de la mesa, Marrajo, de espaldas.
-Poco a poco dejan de cantar. Por el ojo de buey entra **un rayo de luna** que avanza por la mesa. Toca la mano de Mecha: huesos. Toca a la Zurda: una calavera. Uno a uno, sin gritos, siguen comiendo como si nada. La sopa se les cae por entre las costillas.
-El rayo llega a ella… y **sigue siendo una niña**. Silencio. Todas las calaveras se giran a la vez. El bigote se le cae en la sopa: plof.
-Marrajo se levanta despacio y se da la vuelta. Fuego azul en los ojos. Y entre las costillas, encerrada, la joya.
+Poco a poco dejan de cantar. Por el ojo de buey entra **un rayo de luna** que avanza por la mesa. Pasa por la mano de Mecha: huesos, solo la mano, y cuando el rayo sigue vuelve a ser mano. Pasa por la Zurda: **media cara de calavera y media de mujer**. Tres Dientes bebe sopa y se le cae por entre las costillas, justo en el trozo iluminado. Siguen comiendo como si nada.
+El rayo llega a ella… y **no cambia nada: sigue siendo una niña**. Silencio. Todas las cabezas se giran a la vez. El bigote se le cae en la sopa: plof.
+Marrajo se levanta despacio, se da la vuelta y **entra en el rayo**. Se le enciende un ojo con fuego azul; el otro sigue siendo de hombre. La luz le baja al pecho: costillas, y dentro, encerrada, la joya.
 - M1 (Marrajo, en calma) «Vaya, vaya… Una que todavía tiene miedo.»
 - N24 (susurro) «La joya… ¡La lleva dentro!»
 - M2 «¡Cogedla!»
 - G20 «¡Por aquí, corre!»
 
-Pulgas tira de una cuerda, se abre una trampilla y los dos caen a la bodega.
+Pulgas tira de una cuerda, se abre una trampilla y los dos caen a la bodega. En la caída vuelan el sombrero y todo el disfraz: sigue con su vestido.
 
 ## Camino 3. La bodega (noche)
-A oscuras, con la varita. Hamacas que se mecen, cañones, redes, ratas que saludan. **La luz de la luna entra a rayas por las rendijas**, y los piratas que buscan pasan entre ellas: en la sombra son hombres, y al cruzar cada rayo, esqueletos. Ella pasa por debajo de las hamacas; si la pillan, la meten en un barril de peces, sale con uno en la cabeza y sigue ahí mismo.
+A oscuras, con la varita. Hamacas que se mecen, cañones, redes, ratas que saludan. **La luz de la luna entra a rayas por las rendijas**, y los piratas que buscan pasan entre ellas: en la sombra son personas y, al cruzar, **cada raya de luz les pinta una raya de huesos** que les recorre el cuerpo. Ella pasa por debajo de las hamacas; si la pillan, la meten en un barril de peces, sale con uno en la cabeza y sigue ahí mismo.
 - N25 «Busca la escalera del fondo. Alúmbrate con la varita.»
 - G21 (susurro) «Penumbra les quitó el miedo. Y con el miedo, se les fue todo lo demás.»
+- G35 (susurro) «Donde les da la luna, son huesos. Donde no les da, parecen personas.»
 - G22 (susurro) «Yo me guardé un poquito, en el bolsillo.»
 - N26 «¡A los peces! No pasa nada. Otra vez.»
 
 ## Prueba 3. Tres Dientes se desmonta (los huesos)
-El cocinero les corta el paso. Levanta el cucharón, coge aire… y **estornuda**. Todos sus huesos salen volando. La cabeza rueda hasta los pies de ella y pide ayuda con mucha educación. Hay que ponerle cada hueso en su sitio.
+La cocina, al fondo de la bodega. Tres Dientes les corta el paso, en la sombra. Da un paso adelante y se mete en **la columna de luna que cae por la escotilla abierta**: esqueleto entero, de la cofia a los pies. Levanta el cucharón, coge aire… y **estornuda**. Todos sus huesos salen volando. La cabeza rueda hasta los pies de ella y pide ayuda con mucha educación. Hay que ponerle cada hueso en su sitio.
 Son los siete que ya conoce de la app: cráneo, columna, costillas, pelvis, húmero, fémur y tibia.
 - **Fácil**: 4 huesos, con su hueco dibujado en el suelo.
 - **Normal**: los 7, y él los va pidiendo por su nombre.
@@ -144,7 +153,7 @@ Si se equivoca, el hueso queda puesto un momento y se ve qué pasa: un fémur en
 
 ## 🚪 La habitación secreta: el escondite de la polizona (opcional, sin prueba)
 Detrás de unos toneles, una tabla suelta deja salir un hilo de luz y se oye la nana. La cámara va a ella. Dentro, un hueco muy pequeño donde alguien viajó escondida hace mucho.
-Se puede tocar: **la hamaca pequeñita** · **siete tarros de miedo** en un estante, cada uno con la cara de un pirata y una lucecita que tiembla · **el tarro roto**, con la cara de una niña despeinada, vacío · **el pergamino del trato**, con la firma de todos y una estrella de tinta · **la caracola**, que canta la nana · **un farolillo** igual que el de Penumbra · **el ojo de buey**, tapado con una manta para no ver la noche.
+Se puede tocar: **la hamaca pequeñita** · **siete tarros de miedo** en un estante, uno por pirata (Marrajo, la Zurda, Tres Dientes, Mecha y los otros tres de la tripulación: doña Marea, Bigotes y Largo), cada uno con su cara y una lucecita que tiembla · **el tarro roto**, con la cara de una niña despeinada, vacío · **el pergamino del trato**, con la firma de todos y una estrella de tinta · **la caracola**, que canta la nana · **un farolillo** igual que el de Penumbra · **el ojo de buey**, tapado con una manta para no ver la noche.
 Cuando ha visto el tarro roto y el farolillo, se lleva **la caracola**, el recuerdo de esta habitación.
 - N35 «Detrás de esa tabla hay luz. ¿Miramos?»
 - N36 «Alguien viajó aquí, escondida. Toca lo que quieras.»
@@ -159,17 +168,28 @@ Suben la escalera. Luna enorme, velas negras, niebla que entra por la borda. Nad
 - G23 «¡Al cañón! Está cargado de tinta de calamar.»
 
 ## Prueba 4. Jefe: el capitán Marrajo (la recta de los números)
-Marrajo anda escondido en la niebla. Entre él y ella hay **una borda con tablones numerados del 0 al 10**. Pulgas, desde lo alto, grita dónde está. Ella desliza el cañón por la borda hasta ese número y dispara.
+**Lo que se ve** (boceto en cuatro viñetas, visto por la familia). La cámara está quieta detrás de ella, a la altura de sus ojos, mirando la cubierta a lo largo.
+- **Delante, abajo del todo**: el cañón, visto por detrás, sobre un carril que va de lado a lado. Ella, a su lado, lo empuja; se aparta para no tapar ningún número.
+- **Justo delante del cañón**: una fila de once placas de latón, del 0 al 10. **De cada placa sale una tabla del suelo que se aleja hasta la niebla**, como once calles. La tabla a la que apunta el cañón se ilumina entera.
+- **Al fondo**: un muro de niebla, con el mástil, la popa y la luna enorme detrás. Marrajo anda ahí dentro. No se le ve: se oye *clonc… clonc…*
+- **Arriba, en la cofa**: Pulgas con el catalejo. Es el único que lo ve.
+
+**Cómo se juega.**
+1. Pulgas grita: «¡Está en el siete!».
+2. Ella arrastra el cañón de lado hasta la tabla del siete. Puede corregir lo que quiera: no se dispara solo.
+3. Toca **la mecha**, un botón grande. La bola de tinta vuela por esa tabla y entra en la niebla.
+4. Si acierta, **la niebla se abre** en ese sitio y aparece Marrajo entero, con un manchurrón. Se limpia, gruñe, da dos pasos hacia ella y la niebla se cierra otra vez, más cerca.
+5. Si falla, ¡plof!: la mancha se queda en la tabla donde ha caído, a la vista, y se ve si se ha pasado o se ha quedado corta. Al segundo fallo se cuentan las tablas desde el número escrito más cercano; cada una se ilumina al contarla.
+
 **Los números no están todos: hay que calcular dónde caen.**
-- **Fácil**: están escritos todos. Un número por ronda.
-- **Normal**: están 0, 2, 4, 6, 8 y 10. Dos números por ronda.
+- **Fácil**: están escritos los once. Un número por ronda.
+- **Normal**: 0, 2, 4, 6, 8 y 10; las demás placas, lisas. Dos números por ronda: con el primero se abre la niebla y él se aparta; con el segundo le da.
 - **Difícil**: solo 0, 5 y 10. Dos números por ronda.
 
-Tres rondas. En cada una la niebla está más cerca y él se ve más grande, pero **solo avanza cuando ella acierta: no hay reloj**. Primer acierto: tinta en el sombrero. Segundo: en la casaca. Tercero: en los ojos, y a tientas se engancha el ancla en un cabo.
-Si falla, la mancha de tinta se queda en el tablón donde ha caído, y se ve si se ha pasado o se ha quedado corta. Al segundo fallo se cuentan los tablones desde el número escrito más cercano. 💾
-Con Marrajo enganchado, la jaula queda delante de ella. Mete la mano entre las costillas, muy despacio… y saca la joya. El fuego de sus ojos parpadea.
+**Tres rondas, tres tamaños.** Ronda 1: al fondo, del tamaño de ella; tinta en el sombrero. Ronda 2: a media cubierta, el doble; tinta en la casaca. Ronda 3: llena la pantalla; tinta en los ojos. **Solo avanza cuando ella acierta: no hay reloj.** 💾
+**El final.** Ciego de tinta, da un manotazo con el ancla y se le engancha en un cabo. Se queda inclinado hacia ella, gigantesco, con la jaula de las costillas justo delante y la joya brillando dentro. Ella mantiene el dedo puesto y la mano entra entre las costillas, muy despacio… y la saca. El fuego de sus ojos parpadea.
 - N40 «Pulgas te dirá en qué número está. Lleva el cañón hasta ahí, y dispara.»
-- N41 «Mira la borda. El cero está al principio, y el diez, al final. Los que faltan, piénsalos tú.»
+- N41 «Mira las tablas del suelo. El cero está al principio, y el diez, al final. Los que faltan, piénsalos tú.»
 - G24-G32 «¡Está en el uno!» · «¡Está en el dos!» · «¡Está en el tres!» · «¡Está en el cuatro!» · «¡Está en el cinco!» · «¡Está en el seis!» · «¡Está en el siete!» · «¡Está en el ocho!» · «¡Está en el nueve!»
 - N42 «Te has pasado. Está un poco antes.» · N43 «Te has quedado corta. Está un poco después.»
 - N44 «Vamos a contar los tablones juntas.»
@@ -182,6 +202,7 @@ Marrajo mira el hueco vacío entre sus costillas. Tira. El cabo se rompe. **El m
 - M6 «Esa joya… ¡ES MÍA!»
 
 ## Persecución: el capitán Marrajo (60 s)
+*Por decidir: la familia aún no la imagina. Se monta una primera versión y se analiza con la prueba general.*
 Distinta a la bola y a los lobos: **el barco se balancea** y todo rueda de un lado a otro. Tres partes:
 1. **La cubierta** se inclina a un lado y luego al otro, y los barriles y las balas de cañón ruedan hacia ella. Avisa el crujido.
 2. **Los mástiles**: sube por las cuerdas mientras él engancha el ancla cada vez más cerca y arranca trozos de red.
@@ -195,7 +216,7 @@ El *clonc, clonc* marca el ritmo y se acelera, con tambores. El destello de la v
 ## 🎬 6. El pulpo (35 s)
 Se acaba el palo. Debajo, el mar negro. Detrás, *clonc*. Ella está colgada de la última cuerda y Marrajo levanta el ancla.
 El mar se hincha. **Un tentáculo más grueso que el mástil sube por delante de la cámara.** Otro. La luna se tapa. Un ojo del tamaño de una puerta mira a Marrajo de muy cerca.
-A Marrajo le castañetean los dientes. Le tiemblan las rodillas. El fuego de sus ojos se apaga. Y desde las botas hacia arriba **vuelve a ser un hombre**: las manos, la barriga, la barba, los farolillos que se encienden uno a uno. Detrás, toda la tripulación. Tres Dientes se toca la barriga y se echa a llorar de alegría.
+A Marrajo le castañetean los dientes. Le tiemblan las rodillas. El fuego de sus ojos se apaga. Y desde las botas hacia arriba **vuelve a ser un hombre, aunque la luna le da de lleno**: las manos, la barriga, la barba, los farolillos que se encienden uno a uno. Detrás, toda la tripulación, los siete. Tres Dientes se toca la barriga y se echa a llorar de alegría.
 - M9 (temblando) «¿Qué… qué es esto que siento?»
 - G33 «Es miedo, capitán.»
 - M10 (se ríe a carcajadas) «¡Miedo! ¡Tengo miedo! ¡Qué maravilla!»
@@ -223,7 +244,7 @@ Niebla. Se abre, y aparece una isla de roca con una torre altísima y torcida, l
 Playa = N3 · bote = N8 · remos = N17 · red = N20 · disfraz = la frase de Pulgas · contraseña = N23 y la palabra · bodega = N25 · huesos = N27 o el hueso que pide · cañón = N40 y el número de ahora · persecución = N47.
 
 ## Voces
-Narradora: 56 frases. Pulgas: 34. La Zurda: 13. Tres Dientes: 12. Marrajo: 11. Penumbra: 2. Son 128. Los números para contar ya están grabados del Bosque, y las del destello y el cielo, del Palacio.
+Narradora: 56 frases. Pulgas: 35. La Zurda: 13. Tres Dientes: 12. Marrajo: 11. Penumbra: 2. Son 129. Los números para contar ya están grabados del Bosque, y las del destello y el cielo, del Palacio.
 Voces nuevas que elegir, con varias muestras como la otra vez: **Marrajo** (muy grave y tranquila; da más miedo sin gritar), Pulgas (de niño), la Zurda (rasposa) y Tres Dientes (gorda y bonachona). Mecha y Clavo no hablan: humo y graznidos.
 
 ## Modo de menos miedo

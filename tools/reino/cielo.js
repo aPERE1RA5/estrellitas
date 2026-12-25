@@ -1,6 +1,6 @@
 // Las estrellas del Reino y su cielo, común a todas las zonas. Va detrás de comun.js.
 // 1) Cada 25 llenan la Varita, y suelta un gran destello. 2) Al final de la zona vuelan al cielo y encienden una constelación.
-// 3) Entera, la constelación baja y acompaña a la princesa. Nunca se pierden, nunca cierran el paso y no son las estrellas de la app.
+// 3) Entera, la constelación baja y acompaña a la princesa, también en la zona siguiente (animales.js). Nunca se pierden, nunca cierran el paso y no son las estrellas de la app.
 // Cada zona pone su `CIELO`: { clave (dónde se guarda), puntos, lineas y en (la constelación, medida sobre su dibujo), coste (estrellas por punto), fondo, dibujo, ojos, abajo: [dibujo, alto],
 //   voz: [quién es, ha bajado], saluda, alcanza(o), acompana(), fases } y, si quiere, { hayVara(), ola(lejos), lado(), fijo(), extra(f) }; su `CINE` (hazCine), `noche`, `ponLuces` y `PINTA.estelar`.
 
@@ -34,8 +34,8 @@ const mueveCine = (f, dt) => { for (const p of f.pasa) { p.t += dt; const k = li
 const cubre = async () => { $('velo').className = 'va'; await espera(0.95); };
 
 // --- La bolsa: lo que lleva encima, lo que ya está en el cielo y lo que tiene cargado la Varita. En la app irá en estado/reino (solo se añade)
-const LLENA = 25, VACIA = { n: 0, dadas: 0, carga: 0, entero: false, vara: false }, bolsa = { ...VACIA }; let deMentira = false; // con los botones de probar no se guarda
-const abreBolsa = () => { try { const b = JSON.parse(localStorage.getItem(CIELO.clave) || '{}'); if (b.gato) b.entero = true; Object.assign(bolsa, VACIA, b); } catch { /* sin memoria: empieza de cero */ } };
+const LLENA = 25, VACIA = { n: 0, dadas: 0, carga: 0, entero: false, vara: false, visita: false }, bolsa = { ...VACIA }; let deMentira = false; // con los botones de probar no se guarda
+const abreBolsa = () => { try { const b = JSON.parse(localStorage.getItem(CIELO.clave) || '{}'); if (b.gato) b.entero = true; Object.assign(bolsa, VACIA, b); bolsa.visita = !!CIELO.antes && ($('visita') ? $('visita').classList.contains('puesto') : yaEsta(CIELO.antes)); } catch { /* sin memoria: empieza de cero */ } };
 const guardaBolsa = () => { if (!deMentira) try { localStorage.setItem(CIELO.clave, JSON.stringify(bolsa)); } catch { /* igual */ } };
 const encendidas = () => min(CIELO.puntos.length, floor(bolsa.dadas / CIELO.coste));
 /** Prepara la bolsa al empezar: la guardada, o la de los botones de probar. */
@@ -60,7 +60,7 @@ function mueveEstrellas(dt) {
   if (puede && s.fase === 'paseo' && bolsa.carga >= LLENA && avisos < 2 && A - llenaEn > 1.2 + avisos * 14 && !hablando && !s.sola) { avisos++; di('de1'); }
   if (A - flash < 4 && A >= flash) { const lejos = (A - flash) * 13; CIELO.ola?.(lejos); for (const o of s.cosas) { const d = o.z - s.z; if (d > -2 && d <= lejos && d < 34 && o.ola !== flash) { o.ola = flash; CIELO.alcanza(o); } } }
   for (const o of s.cosas) { if (!o.iman || o.ya) continue; const k = 1 - exp(-dt * 9 * lim((A - o.iman) * 2, 0.15)); o.x = mez(o.x, s.x + 0.35, k); o.y = mez(o.y, 1.4 + s.y, k); o.z = mez(o.z, s.z, k); if (A - o.iman > 0.75) { o.ya = 1; suma(1); son.estrella(s.n); chispas(s.x + 0.35, 1.5 + s.y, s.z, 5); } }
-  if (!bolsa.entero || !CIELO.acompana()) return; let g = s.cosas.find((o) => o.t === 'estelar'); if (!g) s.cosas.push(g = { t: 'estelar', x: s.x + 1, z: s.z + 0.4, y: 0, al: 0, va: null, quieto: 0, mimo: -9 });
+  const id = quien(); if (!id || !CIELO.acompana()) return; let g = s.cosas.find((o) => o.t === 'estelar'); if (!g) s.cosas.push(g = { t: 'estelar', id, x: s.x + 1, z: s.z + 0.4, y: 0, al: 0, va: null, quieto: 0, mimo: -9 });
   g.al = mez(g.al, CIELO.fases.test(s.fase) ? 1 : 0, 1 - exp(-dt * 4)); const fijo = CIELO.fijo?.(); g.quieto = !fijo && s.vel > 0.4 || g.va ? 0 : g.quieto + dt;
   if (!g.va) { const o = s.cosas.find((q) => q.t === 'estrella' && !q.ya && !q.iman && q.z - s.z < -0.15 && q.z - s.z > -2.2); if (o && s.fase === 'paseo') { g.va = o; g.salta = A; tono(700, 1250, 0.14, 0.05); } } // la que se le escapa a ella, la caza él
   const v = g.va, m = v && !v.ya ? [v.x, s.z - 0.1] : fijo || [s.x + (CIELO.lado?.() ?? (s.x > 1.1 ? -1 : 1)), s.z + 0.4], k = 1 - exp(-dt * (v ? 11 : 4)); g.x = mez(g.x, m[0], k); g.z = mez(g.z, m[1], 1 - exp(-dt * 9)); if (v) { const t = (A - g.salta) / 0.42; g.y = max(0, sin(lim(t) * PI)) * 0.55; if (t > 0.5 && !v.iman) v.iman = A - 0.2; if (t >= 1) { g.va = null; g.y = 0; } }
@@ -75,6 +75,7 @@ function pintaCielo(f) {
   for (let i = 0; i < min(170, f.chicas); i++) { const [x, y, r] = suelta(i); trozo('chispa', x, y, r * (1.7 + 0.5 * sin(A * 2.2 + i * 1.7)), { py: 0.5, emis: 1, al: 0.55 + 0.35 * sin(A * 1.7 + i * 2.3), tin: i % 3 ? [1, 0.93, 0.66] : [0.75, 0.86, 1] }); }
   if (f.pista > 0.01) trozo(CIELO.dibujo, EN_CIELO.x, EN_CIELO.y + EN_CIELO.h, EN_CIELO.h, { emis: 1, al: 0.24 * f.pista, tin: [0.8, 0.88, 1] });
   if (f.gato > 0.01) { const k = f.baja; trozo('punto', mez(EN_CIELO.x, 392, k), mez(EN_CIELO.y + EN_CIELO.h * 0.55, 585, k) - f.arco, mez(480, 190, k), { py: 0.5, emis: 1, al: 0.42 * f.gato, tin: [0.6, 0.75, 1] }); const [n, h] = k > 0.97 ? CIELO.abajo : [f.despierto && A % 4.3 < 4.1 ? CIELO.ojos : CIELO.dibujo, mez(EN_CIELO.h, 104, k)]; trozo(n, mez(EN_CIELO.x, 392, k), mez(EN_CIELO.y + EN_CIELO.h, 632, k) - f.arco, h, { emis: 1, al: f.gato * 0.95, rot: 0.025 * sin(A * 1.6) + 0.25 * sin(k * PI) }); }
+  if (f.viene && f.adios < 1) { const { espalda: [n, h], salta } = ANIMALES[f.viene], k = f.adios, y = 634 - 470 * k; trozo('punto', 604 + 40 * k, y - 48, 190, { py: 0.5, emis: 1, al: 0.4 * (1 - k * k), tin: [0.6, 0.75, 1] }); trozo(k > 0 ? salta : n, 604 + 40 * k, y - (k > 0 ? 0 : abs(sin(A * 1.3)) * 2), h * (1 - 0.35 * k), { emis: 1, al: 0.95 * (1 - k ** 3) }); } // quien venía de la zona anterior
   CIELO.extra?.(f); const P = CIELO.puntos.map(enCielo), on = (i) => su(0, 0.5, A - (f.on[i] ?? 1e9)), k0 = 1 - 0.5 * f.gato;
   for (const [a, b] of CIELO.lineas) { const k = min(on(a), on(b)); if (k < 0.01) continue; const [x, y] = P[a], [u, v] = P[b], d = hypot(u - x, v - y); trozo('punto', (x + u) / 2, (y + v) / 2, 5, { w: d * 1.12 * k, py: 0.5, emis: 1, al: 0.8 * k0, tin: [0.72, 0.84, 1], rot: Math.atan2(y - v, u - x) }); }
   P.forEach(([x, y], i) => { const k = on(i); if (k > 0) luz(x, y, 10 + 9 * k * su(0.9, 0.3, A - f.on[i]), k); else if (i === f.sigue) { trozo('punto', x, y, 40 + 10 * sin(A * 4), { py: 0.5, emis: 1, al: 0.3, tin: [1, 0.9, 0.6] }); trozo('chispa', x, y, 17 + 4 * sin(A * 4), { py: 0.5, emis: 1, al: 0.75 }); } else trozo('punto', x, y, 7, { py: 0.5, emis: 1, al: 0.32, tin: [0.7, 0.8, 1] }); });
@@ -87,7 +88,7 @@ const VARA = [542, 487];
 /** Le toca al cielo: ella suelta sus estrellas y se enciende el dibujo. Acaba con el dibujo a su lado (si está entero) y la pantalla tapada: quien llama la destapa (`velo`). */
 async function cielo(v) {
   if (!s.n && !bolsa.dadas) return; const antes = $('pasa').onclick, mandos = $('mandos').hidden, viejo = s.cine, era = s.fase, tenia = bolsa.entero; await cubre(); if (!sigue(v)) return; let pasa = false, listo = false, tocada = s.A, solas = 0;
-  const f = s.cine = { pasa: [], humo: [], cuarto: pintaCielo, x: 500, y: 345, z: 1, vuelan: [], on: Array.from({ length: encendidas() }, () => -9), chicas: bolsa.dadas, sigue: encendidas(), pista: 0, gato: tenia ? 1 : 0, baja: tenia ? 1 : 0, arco: 0, fiesta: -9, tiro: -9, despierto: tenia }, sigo = () => sigue(v) && s.cine === f;
+  const f = s.cine = { pasa: [], humo: [], cuarto: pintaCielo, x: 500, y: 345, z: 1, vuelan: [], on: Array.from({ length: encendidas() }, () => -9), chicas: bolsa.dadas, sigue: encendidas(), pista: 0, gato: tenia ? 1 : 0, baja: tenia ? 1 : 0, arco: 0, fiesta: -9, tiro: -9, despierto: tenia, viene: !tenia && bolsa.visita ? CIELO.antes : null, adios: 0 }, sigo = () => sigue(v) && s.cine === f;
   const lanza = () => { // un puñado por toque: una grande para el dibujo y las demás, pequeñas, por el cielo
     if (!listo || s.n <= 0) return; const faltan = CIELO.puntos.length - f.sigue, m = min(s.n, faltan > 0 ? CIELO.coste : max(CIELO.coste, Math.ceil(s.n / 5))), de = bolsa.dadas; tocada = f.tiro = s.A; s.n -= m; bolsa.n = s.n; bolsa.dadas += m; guardaBolsa(); $('cuenta').textContent = s.n; soplo(900, 1, 0.2, 0.08); tono(500, 1500, 0.35, 0.05);
     for (let i = 0; i < min(m, 12); i++) { const [x, y] = suelta((de + i) % 170); f.vuelan.push({ x, y, c: (random() - 0.5) * 120, r: 5, t: -i * 0.05, dura: 0.9 + random() * 0.3, chica: m / min(m, 12) }); }
@@ -103,7 +104,7 @@ async function cielo(v) {
   if (encendidas() < CIELO.puntos.length) { lleva2({ pista: 1 }, 1.1); son.sube(); await bien('ci3'); await ya(1.2); if (!sigo()) return; lleva2({ pista: 0 }, 0.8); await ya(0.6); }
   else if (tenia) { f.fiesta = s.A; son.fanfarria(); await bien('ci6'); await ya(1); }
   else { // 🎬 el dibujo se llena, abre los ojos y baja con ella
-    f.sigue = -1; tocaNana(0, 4, 0.3); lleva2({ gato: 1 }, 1.8); await ya(1.9); if (!sigo()) return; CIELO.saluda(); f.despierto = true; await bien(CIELO.voz[0]); await ya(0.4); if (!sigo()) return; son.arpa(); lleva2({ arco: 60 }, 0.6); lleva2({ baja: 1 }, 1.5); await ya(0.7); lleva2({ arco: 0 }, 0.9); await ya(1); if (!sigo()) return; Object.assign(f, { gato: 1, arco: 0, baja: 1, fiesta: s.A }); f.pasa = []; bolsa.entero = true; guardaBolsa(); son.fanfarria(); await bien(CIELO.voz[1]); await ya(1.4);
+    f.sigue = -1; tocaNana(0, 4, 0.3); lleva2({ gato: 1 }, 1.8); await ya(1.9); if (!sigo()) return; CIELO.saluda(); f.despierto = true; await bien(CIELO.voz[0]); await ya(0.4); if (!sigo()) return; son.arpa(); lleva2({ arco: 60 }, 0.6); lleva2({ baja: 1 }, 1.5); await ya(0.7); lleva2({ arco: 0 }, 0.9); await ya(1); if (!sigo()) return; Object.assign(f, { gato: 1, arco: 0, baja: 1, fiesta: s.A }); f.pasa = []; bolsa.entero = true; guardaBolsa(); son.fanfarria(); await bien(CIELO.voz[1]); if (!sigo()) return; if (f.viene) { ANIMALES[f.viene].saluda(); await ya(0.5); son.arpa(); lleva2({ adios: 1 }, 1.5); await ya(1.5); if (!sigo()) return; f.adios = 1; for (let i = 0; i < 14; i++) f.humo.push({ x: 644, y: 120, vx: (random() - 0.5) * 120, vy: (random() - 0.5) * 120, t: 0, vida: 1, tam: 12, c: [0.8, 0.9, 1] }); } await ya(1.4); // el de la zona anterior vuelve de un salto al cielo: solo la sigue uno
   }
   if (!sigo()) return; await cubre(); if (!sigue(v)) return; mision = null; s.cine = viejo; s.alAvanzar = mueve; s.fase = era; $('que').hidden = false; $('mandos').hidden = mandos; $('pasa').onclick = antes; $('pasa').hidden = !antes;
 }

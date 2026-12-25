@@ -217,7 +217,7 @@ function avanza(dt) {
 const REPITE = new Set(['suelo', 'pared', 'techo']), SIEMPRE = /^(pared|suelo|techo|puerta|hoja-|hueco|velita|candelabro|estrella|telarana|o-|ge-|ella-)/;
 /** Deja en la gráfica solo los dibujos de siempre y los que pide `usa` (una expresión). */
 async function prepara(usa) {
-  const hace = (n) => (SIEMPRE.test(n) && !/^ella-(corre|vuela|mareada)/.test(n)) || usa.test(n);
+  const hace = (n) => (/^cn-/.test(n) ? quien() === 'conejo' : SIEMPRE.test(n) && !/^ella-(corre|vuela|mareada)/.test(n)) || usa.test(n);
   for (const n of Object.keys(T)) if (DATOS.img[n] && !hace(n)) { gl.deleteTexture(T[n].t); delete T[n]; }
   await Promise.all(Object.entries(DATOS.img).filter(([n]) => !T[n] && hace(n)).map(async ([n, u]) => { const i = new Image(); i.src = u; await i.decode(); textura(n, i, REPITE.has(n)); }));
 }
@@ -249,6 +249,7 @@ async function empieza(desde = 0, miedo = false, nivel = nivelAhora, cuantos = 9
 for (const b of document.querySelectorAll('[data-desde]')) b.addEventListener('click', () => empieza(+b.dataset.desde, !!b.dataset.suave));
 for (const b of document.querySelectorAll('[data-nivel]')) b.addEventListener('click', () => { nivelAhora = b.dataset.nivel; for (const o of document.querySelectorAll('[data-nivel]')) o.classList.toggle('puesto', o === b); });
 (async () => {
+  await null; // primero se lee todo lo que va detrás (estrellas, animales)
   await Promise.all([...Object.entries({ ...PIEZAS, ...DIBUJOS }).map(([n, [w, h, d]]) => deSvg(n, w, h, d)), prepara(/^vestibulo|^silla|^lampara|^pen/)]);
   s.vacio = true; medidas(); document.body.dataset.listo = '1'; requestAnimationFrame(bucle);
 })().catch((e) => { $('fluidez').textContent = `No se ha podido abrir: ${e.message}`; });

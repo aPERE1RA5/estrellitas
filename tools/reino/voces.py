@@ -47,6 +47,7 @@ EFECTOS = {
   'fantasma-4': lambda a: sala(suma((tono(a,-4,vel=.92),1,0),(tono(a,-3.7,vel=.92),.4,.06)),2.2,.4),                       # grandullon y bonachon
   'fantasma-5': lambda a: sala(suma((soplo(tono(a,3,vel=.95)),.75,0),(tono(a,3,vel=.95),.55,0)),1.8,.35),                  # de aire
   'fantasma-6': lambda a: sala(filtra(tono(a,3,True,.9),'vibrato=f=4:d=.5'),2,.4),                                         # la voz ondula
+  'ogro': lambda a: suma((aspera(tono(a,-4),1.4),1,0),(tono(a,-9),.3,.02)),                              # enorme y medio dormido, al aire libre: sin eco
   'topo': lambda a: suma((aspera(tono(a,-3.5,vel=1.02),2.2),1,0),(tono(a,-1,vel=1.02),.3,.012)),                          # grunon y pequeno: grave, pero sin eco
   'metal': lambda a: sala(suma(*[(tono(a,-4),g,d) for g,d in ((1,0),(.6,.007),(.45,.0135),(.3,.021))]),.8,.25,6000),       # armadura o reloj: dentro de una lata
 }

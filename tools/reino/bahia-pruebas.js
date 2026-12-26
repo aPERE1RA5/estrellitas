@@ -124,7 +124,7 @@ async function actoHuesos(v, nivel) {
     for (const p of piezas) { if (p.puesto === 1) continue; if (p !== mano) { if (!p.no) [p.a, p.b] = suelo(p.i, piezas.length); p.x = mez(p.x, p.a, 0.09); p.y = mez(p.y, p.b, 0.09); p.rot *= 0.94; } if (p !== mano) somb(p.x, p.y + p.h * 0.42, p.h * 0.8, 0.35); const hab = p === cab && td.habla ? 0.09 * abs(sin(A * 13)) : 0; dibH(p, p.x, p.y - hab * 20, { rot: p.rot + (p === cab ? 0.05 * sin(A * 1.3) + hab : 0) + (p.no > 0 ? 0.3 * sin(A * 20) : 0) }); if (p.no) p.no = max(0, p.no - 0.03); }
     if (mano) dibH(mano, mano.x, mano.y);
   }, { base: [0.72, 0.8, 1], focos: [[500, 330, 330, 0.55, [0.7, 0.85, 1]]] });
-  if (!await montaLamina(v, /^(cocina|h-|remo$|jarra|cubo|pulgas-(calla|saluda)|ella-)/, f, { acto: 'huesos', fase: 'escucha' })) return; for (let i = 0; i < 6; i++) suena('toc', 0.7, 0.9 + i * 0.07, 0.1 + i * 0.1);
+  if (!await montaLamina(v, /^(cocina|h-|remo$|jarra|silla|pulgas-(calla|saluda)|ella-)/, f, { acto: 'huesos', fase: 'escucha' })) return; for (let i = 0; i < 6; i++) suena('toc', 0.7, 0.9 + i * 0.07, 0.1 + i * 0.1);
   const habla = async (n) => { td.habla = 1; await di(n); td.habla = 0; }; await espera(0.9); await habla('t2'); if (!sigue(v)) return; await di('n27'); if (!sigue(v)) return; let fallos = 0;
   const orden = facil ? [null] : baraja(que); // en fácil, el que quiera; si no, los pide por su nombre
   for (const n of orden) {

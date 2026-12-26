@@ -3655,6 +3655,8 @@ await paso('Caperucita animada: se escucha, se para, se sale y se sigue por dond
   await p.waitForSelector('.pantalla.cuento[data-escena="0"]', { timeout: 30000 });
   await p.waitForFunction(() => /Había una vez/.test(document.querySelector('.texto-cuento').textContent) && document.querySelector('.texto-cuento .ya'), null, { timeout: 20000 });
   await captura('escuchar');
+  const sones = await p.evaluate(async () => { const { son } = document.querySelector('.pantalla.cuento').motor.e, n = await son.listo; for (const f of ['plop', 'brillo', 'rie', 'soplido', 'oink', 'chilla']) son[f](); son.nota(784); return n; });
+  comprobar(sones > 40, `los sonidos grabados del cuento llegan y se pueden tocar: ${sones}`);
   await p.click('[aria-label="Pausa"]');
   const A = () => p.evaluate(() => document.querySelector('.pantalla.cuento').motor.e.A);
   const antes = await A();

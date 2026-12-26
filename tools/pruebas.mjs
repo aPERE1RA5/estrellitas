@@ -1,4 +1,5 @@
 // Pruebas rápidas de la lógica (sin navegador).   node tools/pruebas.mjs
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { registroNuevo, actualizar, dominado, elegir } from '../core/repaso.js';
 import { idAudio, rellenar, comprimirLista, leerLista } from '../core/frases.js';
@@ -1609,6 +1610,17 @@ await prueba('cuentos: la ayuda de llevar cosas llega aunque no pare de tocar en
   const e = { A: 0, al: {}, son: { coge() {} }, habla: () => false, hasta: async (f) => { while (!f()) { e.A += 0.1; assert.ok(e.A < 60, 'la ayuda no llega'); assert.notEqual(e.al.baja(900, 900), true); e.al.sube(); for (const c of cosas) if (c.en === 'vuela') c.en = 'dentro'; } } };
   await reparte(e, cosas, { a: () => [500, 500] });
   assert.ok(cosas.every((c) => c.en === 'dentro'));
+});
+
+await prueba('cuentos: cada sonido que se pide está grabado, y no queda ninguno hecho por ordenador', async () => {
+  const lee = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'), motor = lee('ui/cuentos/motor.js');
+  const hay = new Set(Object.keys(JSON.parse(lee(motor.match(/const SONES = '([^']+)'/)[1]))).map((n) => n.replace(/-\d+$/, '')));
+  const sueltos = motor.match(/\[('plop'.*?)\]\.map/)[1].match(/\w+/g), propios = [...motor.matchAll(/^ {4}(\w+): /gm)].map((x) => x[1]);
+  for (const n of [...sueltos, ...[...motor.matchAll(/suena\('([^']+)'/g)].map((x) => x[1])]) assert.ok(hay.has(n), `falta grabar «${n}»`);
+  for (const f of ['caperucita', 'cerditos', 'gato', 'figuras', 'motor']) {
+    const js = lee(`ui/cuentos/${f}.js`); assert.ok(!/createOscillator|\.(tono|soplo)\(/.test(js), `${f}: un sonido hecho por ordenador`);
+    for (const [, n] of js.matchAll(/\bson\.(\w+)/g)) assert.ok(['nota', 'suena', 'listo', ...sueltos, ...propios].includes(n), `${f}: nadie sabe hacer «${n}»`);
+  }
 });
 
 await prueba('cuentos: todas las escenas tienen sorpresas, dentro de la lámina y grandes para el dedo', async () => {

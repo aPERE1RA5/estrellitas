@@ -56,7 +56,7 @@ const lobo = (e, x, y, r) => gracia(e, x, y, r, 'Lobo', () => { e.son.grunye(0.3
 /** Tocar la barriga del lobo: con cada toque coge más aire. */
 async function infla(e, veces, [x, y], alInflar = () => {}) {
   const s = e.est; let t = e.A - 1; s.aire = 0;
-  const mas = () => { if (e.A - s.ta < 0.4 || s.aire >= veces) return; s.aire++; s.ta = t = e.A; e.son.soplo(420 + 160 * s.aire, 1.1, 0.6, 0.4); e.son.tono(130 + 40 * s.aire, 190 + 70 * s.aire, 0.4, 0.16); alInflar(s.aire); };
+  const mas = () => { if (e.A - s.ta < 0.4 || s.aire >= veces) return; s.aire++; s.ta = t = e.A; e.son.traga(s.aire); alInflar(s.aire); };
   s.ta = -9; e.al = { baja: (a, b) => { if (Math.hypot(a - x, b - y) < 270) { mas(); return true; } } };
   await e.hasta(() => { e.mano = s.aire < veces && e.A - t > 2 ? [x, y] : null; if (e.A - t > 8) mas(); return s.aire >= veces && e.A - s.ta > 0.8; }); e.al = {}; e.mano = null;
 }
@@ -65,7 +65,7 @@ function rafaga(e, x, y, { fuerza = 1, lleva = null } = {}) {
   if (Math.random() < e.dt * 60 * fuerza) e.nace({ x, y: y + Math.random() * 30 - 15, vx: -700 - Math.random() * 700, vy: Math.random() * 420 - 210, vida: 0.75, tam: 26 + Math.random() * 40, crece: 2.6, tipo: 0, suma: 0, color: [0.93, 0.96, 1], fuerza: 0.34 });
   if (lleva && Math.random() < e.dt * 42 * fuerza) e.nace({ x: x - 60 - Math.random() * 700, y: y - 200 + Math.random() * 560, vx: -600 - Math.random() * 800, vy: -160 - Math.random() * 300, g: 260, vida: 1.7, tam: 24 + Math.random() * 26, tipo: 2, suma: 0, color: lleva });
 }
-const soplido = (e, dur = 2.2) => { for (let i = 0; i < 5; i++) e.son.soplo(300 + i * 160, 0.8, dur, 0.34, i * 0.06); };
+const soplido = (e) => e.son.soplido();
 const VIENTO_ARBOLES = (A, k = 1) => [[150, 130, 170, 0.018 * S(A) * k, 180, 300], [480, 90, 150, 0.018 * S(A * 1.1 + 1) * k, 420, 260], [1850, 130, 170, 0.018 * S(A * 1.05 + 2) * k, 1850, 320]];
 
 // ---------------------------------------------------------------- 1. Adiós, mamá
@@ -349,7 +349,7 @@ export const fiesta = {
   },
   async guion(e) {
     const s = e.est; e.camara(620, 820, 1.75, 2.4); await e.di(46); await e.di(47); e.camara(1030, 540, 1.12, 1.6); const f = e.di(48); let t = e.A;
-    const enciende = (i) => { if (s.fa[i]) return; const q = s.fa.filter(Boolean).length; s.fa[i] = t = e.A; e.son.tono(NOTAS[q], NOTAS[q] * 1.003, 0.6, 0.2, { tipo: 'triangle' }); e.son.coge(); e.chispas(FAROLES[i][1], FAROLES[i][2], 18, { v: 340, color: FAROLES[i][3] }); };
+    const enciende = (i) => { if (s.fa[i]) return; const q = s.fa.filter(Boolean).length; s.fa[i] = t = e.A; e.son.nota(NOTAS[q], 1); e.son.coge(); e.chispas(FAROLES[i][1], FAROLES[i][2], 18, { v: 340, color: FAROLES[i][3] }); };
     e.al = { baja: (x, y) => { const c = FAROLES.map(([, a, b], i) => [Math.hypot(a - x, b - y), i]).sort((p, q) => p[0] - q[0])[0]; if (c[0] < 135 && !s.fa[c[1]]) { enciende(c[1]); return true; } } };
     await e.hasta(() => { const i = s.fa.findIndex((q) => !q); e.mano = i >= 0 && e.A - t > 2.6 && !e.habla('Narradora') ? FAROLES[i].slice(1, 3) : null; if (i >= 0 && e.A - t > 9) enciende(i); return i < 0 && e.A - Math.max(...s.fa) > 0.6; }); e.al = {}; e.mano = null; await f;
     e.son.brillo(); e.marca('baile'); s.son = 0; e.camara(850, 780, 1.35, 2); e.al.baja = (x, y) => { e.chispas(x, y, 12, { v: 300 }); e.son.brillo(); }; await e.di(49); await e.hasta(() => s.mx <= 0); e.sor.push(cerdito(e, 'Mamá', 1105, 830, 140)); await e.espera(3); e.marca('abrazo'); e.camara(900, 800, 1.7, 2.4); await e.espera(0.6); await e.di(50); e.camara(1000, 666, 1, 4);
@@ -358,7 +358,7 @@ export const fiesta = {
   dibuja(e) {
     const { A, dt } = e, s = e.est, ba = e.de('baile') >= 0 ? 1 : 0, ab = e.k('abrazo', 0, 0.4), al = 1 - ab, viva = s.fa.filter(Boolean).length / 5;
     e.pinta('F-fondo', { caja: TODO, j: VIENTO_ARBOLES(A) }); FAROLES.forEach(([id, x, y], i) => { if (s.fa[i]) e.pinta(`F-${id}`, { al: su(0, 0.3, A - s.fa[i]) * (0.93 + 0.07 * S(A * 3 + i)), px: x, py: y - 70, bri: 0.1 * Math.exp(-3 * (A - s.fa[i])) }); });
-    if (ba && !ab) { const q = Math.floor(A * 3.4); if (q !== s.so) { s.so = q; e.son.tono(NOTAS[[0, 2, 3, 2, 4, 3, 2, 1][q % 8]] / 2, NOTAS[[0, 2, 3, 2, 4, 3, 2, 1][q % 8]] / 2, 0.24, 0.07, { tipo: 'triangle' }); } }
+    if (ba && !ab) { const q = Math.floor(A * 3.4); if (q !== s.so) { s.so = q; e.son.nota(NOTAS[[0, 2, 3, 2, 4, 3, 2, 1][q % 8]], 0.4, 0, 0.5); } }
     const g = A * (ba ? 5.3 : 2.4), b = (f) => ({ y: -Math.abs(S(g + f)) * (4 + 12 * viva + 14 * ba), rot: 0.045 * S(g + f) * (0.2 + 0.8 * ba), al });
     const una = (id, q, f, w, x = 0) => { sombra(e, F[id].p[0] + x, F[id].p[1], w, 0.65 * al); fig(e, id, q, { ...b(f), x }); };
     if (ab < 1) { if (ba) { if (s.mx > 0) s.mx = Math.max(0, s.mx - 330 * dt); una('F-mamaA', 'Mamá', 2.2, 150, s.mx); } una('F-mayA', 'Mayor', 1.1, 120); una('F-medA', 'Mediano', 0.5, 110); una('F-peqA', 'Pequeño', 0, 100); }

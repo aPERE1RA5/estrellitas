@@ -698,7 +698,7 @@ con la voz libre `es_ES-davefx-medium` (CC0) usando `node tools/generar-voces.mj
 
 - Las frases se reproducen desde `audio/<id>.mp3` si existe. Si no, se usa la voz del
   navegador (en Android con los datos de voz de Google en español descargados y en iPad funciona sin conexión).
-- Los efectos de sonido se sintetizan con Web Audio, así que no hay archivos que descargar.
+- Los efectos de los juegos se sintetizan con Web Audio, sin archivos que descargar; los de los cuentos son grabaciones (`cuentos/sones/`).
 - Cómo grabar y nombrar las frases con tu voz: **[docs/GRABAR-AUDIO.md](docs/GRABAR-AUDIO.md)**.
 
 ## Publicar en GitHub Pages
@@ -797,7 +797,7 @@ Los tres tienen **sorpresas**: animales, flores y objetos que hacen una gracia a
 En cada escena hay además **sorpresas**: animales, luces, hojas o agua que hacen una gracia al tocarlas, sin cambiar el cuento.
 Desde la portada se puede **ir a cualquier página** (🖼️), escuchando o leyendo; el cuento cuenta como acabado cuando se han visto todas. Cada cuento regala hasta **tres pegatinas** (al acabarlo una, dos y tres veces), en la página «Mis cuentos» del álbum.
 
-Archivos: `core/cuentos.js`, `ui/cuentos/`, `styles/cuentos.css`, `cuentos/<id>/` y, para prepararlos, `tools/cuentos/`.
+Archivos: `core/cuentos.js`, `ui/cuentos/`, `styles/cuentos.css`, `cuentos/<id>/` y, para prepararlos, `tools/cuentos/`. Los sonidos, grabados, están en `cuentos/sones/` (receta: `tools/cuentos/sones.py`; créditos en `LICENCIAS.md`).
 
 ## El Reino de las Estrellas Perdidas
 

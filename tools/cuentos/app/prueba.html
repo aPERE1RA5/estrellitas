@@ -19,7 +19,7 @@ const DATOS=/*DATOS*/;
 /*MODULOS*/
 const $=(i)=>document.getElementById(i);let m=null,parada=false;
 $('ini').onclick=async()=>{ if(parada){parada=false;m.pausa(false);$('ini').style.display='none';return}
-$('ini').style.display='none';$('pau').style.display='block';m??=crearMotor({raiz:$('caja'),url:(n)=>DATOS.f[n],cajas:DATOS.cajas,frases:DATOS.frases,...(DATOS.tonos?{tonos:DATOS.tonos,voz:async(n)=>({datos:await(await fetch(DATOS.f['voz-'+n])).arrayBuffer(),propia:true})}:{})});window.motor=m;
+$('ini').style.display='none';$('pau').style.display='block';m??=crearMotor({raiz:$('caja'),sones:async()=>DATOS.sones,url:(n)=>DATOS.f[n],cajas:DATOS.cajas,frases:DATOS.frases,...(DATOS.tonos?{tonos:DATOS.tonos,voz:async(n)=>({datos:await(await fetch(DATOS.f['voz-'+n])).arrayBuffer(),propia:true})}:{})});window.motor=m;
 for(const[i,[es,ns]]of ESCENAS.entries()){m.prepara(...ESCENAS[(i+1)%ESCENAS.length]);m.fijaCamara(...es.camara);window.escena=i+1;await m.cuenta(es,ns)}window.escena=0;$('ini').style.display='';$('pau').style.display='none'};
 $('pau').onclick=()=>{parada=true;m.pausa(true);$('ini').style.display=''};
 </script></html>

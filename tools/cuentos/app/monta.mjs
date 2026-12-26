@@ -7,5 +7,5 @@ const js = ['motor', ...(usaFiguras ? ['figuras'] : []), id].map((n) => lee(path
 const todas = JSON.parse(lee(path.join(vo, 'frases.json'))), usa = Object.keys(todas);
 const cajas = JSON.parse(lee(path.join(im, 'cajas.json'))), f = {}; const { ESCENAS } = await import(`../../../ui/cuentos/${id}.js`), nombres = [...new Set(ESCENAS.flatMap(([e]) => e.imgs))];
 nombres.forEach((n) => { f[n] = b(path.join(im, `${n}.webp`), 'image/webp'); }); usa.forEach((n) => { f[`voz-${n}`] = b(path.join(vo, `${propia ? String(n).padStart(2, '0') : n}.mp3`), 'audio/mpeg'); });
-const D = JSON.stringify({ cajas, frases: Object.fromEntries(usa.map((n) => [n, todas[n]])), f, tonos: propia ? (await import('../../../core/cuentos.js')).TONOS : null });
+const D = JSON.stringify({ sones: JSON.parse(lee(path.join(aqui, '../../../cuentos/sones/sones-1.json'), 'utf8')), cajas, frases: Object.fromEntries(usa.map((n) => [n, todas[n]])), f, tonos: propia ? (await import('../../../core/cuentos.js')).TONOS : null });
 const h = lee(path.join(aqui, 'prueba.html'), 'utf8').replace('/*DATOS*/', () => D).replace('/*MODULOS*/', () => js); writeFileSync(sale, h); console.log(Math.round(h.length / 1024), 'KB');

@@ -93,7 +93,7 @@ export const molino = {
   async guion(e) {
     const s = e.est, [px, py] = PAN; e.camara(700, 780, 1.4, 7); await e.di(1); e.camara(620, 720, 1.65, 2); await e.di(2);
     e.arriba(true); e.marca('pan'); e.son.coge(); e.camara(930, 820, 1.16, 1.4); const f = e.di(3); await e.espera(0.8);
-    await pulsa(e, 2, PAN, (k) => { s.roto = k; s.tr = e.A; e.son.chasca(); e.son.puntada(); e.son.soplo(1400, 0.8, 0.18, 0.4); e.chispas(px, py, 12 * k, { v: 230, tipo: 0, suma: 0, color: [0.86, 0.62, 0.32], tam: 16 }); }, { radio: 240, pausa: 0.5 });
+    await pulsa(e, 2, PAN, (k) => { s.roto = k; s.tr = e.A; e.son.chasca(); e.son.raja(); e.chispas(px, py, 12 * k, { v: 230, tipo: 0, suma: 0, color: [0.86, 0.62, 0.32], tam: 16 }); }, { radio: 240, pausa: 0.5 });
     e.marca('juan'); await e.espera(0.5); await reparte(e, s.mitad, { a: () => [800, 930], cerca: 240, radio: 190 }); await f; e.arriba(false);
     e.marca('gira'); e.son.ronronea(); e.camara(820, 900, 1.8, 1.4); await e.espera(1.6); await e.di(4); e.camara(600, 760, 1.6, 1.2); await e.di(5); e.camara(1000, 666, 1, 2); await e.espera(1.8);
   },
@@ -120,7 +120,7 @@ export const botas = {
   camara: [1040, 760, 1.5],
   prepara(e) {
     e.est = { ropa: enSuelo(ROPA) }; e.son.cama('viento', 0.02);
-    e.sor = [gatito(e, 1010, 640, 180), gracia(e, 1600, 460, 200, 'juan', () => e.son.brinca()), [520, 660, 220, () => { e.son.soplo(300, 1, 0.8, 0.4); e.chispas(560, 640, 18, { v: 160, tipo: 0, suma: 0, color: [1, 0.98, 0.92], tam: 40, g: 60 }); }], [1330, 600, 130, () => { e.son.brillo(); e.chispas(1330, 560, 12); }], [260, 900, 150, () => { e.son.golpe(); e.chispas(260, 860, 14, { v: 120, tipo: 0, suma: 0, color: [1, 0.98, 0.92], tam: 50, g: 40 }); }]];
+    e.sor = [gatito(e, 1010, 640, 180), gracia(e, 1600, 460, 200, 'juan', () => e.son.brinca()), [520, 660, 220, () => { e.son.aire(); e.chispas(560, 640, 18, { v: 160, tipo: 0, suma: 0, color: [1, 0.98, 0.92], tam: 40, g: 60 }); }], [1330, 600, 130, () => { e.son.brillo(); e.chispas(1330, 560, 12); }], [260, 900, 150, () => { e.son.golpe(); e.chispas(260, 860, 14, { v: 120, tipo: 0, suma: 0, color: [1, 0.98, 0.92], tam: 50, g: 40 }); }]];
   },
   async guion(e) {
     const s = e.est, sitio = (c) => { const q = caja(e, c.id); return [q.x, q.y]; }; e.camara(1030, 680, 1.7, 5); await e.di(6); e.arriba(true); e.marca('ropa'); e.camara(900, 700, 1.02, 1.4); const f = e.di(7);
@@ -133,7 +133,7 @@ export const botas = {
     pie(e, '2-gatoD', 190); if (kc < 1) { const al = 1 - su(0.5, 1, kc); if (!puesta(bi)) e.pinta('2-pieI', { y, al }); if (!puesta(bd)) e.pinta('2-pieD', { y, al }); fig(e, '2-gatoD', 'Gato', { y, al, alto: 1 }); if (puesta(bi)) e.pinta('2-botaI', { y, al }); if (puesta(bd)) e.pinta('2-botaD', { y, al }); }
     if (kc > 0) cambia(e, '2-gatoC', '2-gatoS', 'Gato', ks, { y, rot: giro, al: su(0, 0.5, kc) }); if (puesta(so) && ks < 0.6) e.pinta('2-sombrero', { y });
     pie(e, '2-juanA', 170); cambia(e, '2-juanA', '2-juanC', 'Juan', li, { y: salto(e, 'juan') });
-    vuelan(e, s.ropa, (c) => { const q = caja(e, c.id); e.son.plop(); e.son.tono(500, 900, 0.14, 0.1); e.chispas(q.x, q.y, 16); }, 200); sueltos(e, s.ropa, 'ropa', (c) => caja(e, c.id).w / c.w);
+    vuelan(e, s.ropa, (c) => { const q = caja(e, c.id); e.son.plop(); e.chispas(q.x, q.y, 16); }, 200); sueltos(e, s.ropa, 'ropa', (c) => caja(e, c.id).w / c.w);
     polvo(e, [1, 0.9, 0.6], 4); e.velo = { osc: 0.12, rayo: [380, 380, 0.2, 1.0], rayoc: [1, 0.86, 0.5, 0.22] };
   },
 };
@@ -176,7 +176,7 @@ export const regalo = {
   camara: [900, 720, 1.2],
   prepara(e) {
     e.est = { sal: [] };
-    e.sor = [gatito(e, 480, 780, 170), gracia(e, 1700, 520, 150, 'prin', () => e.son.brillo()), gracia(e, 1385, 520, 170, 'rey', () => { [0, 0.16, 0.32].forEach((t) => e.son.tono(210, 150, 0.13, 0.22, { tipo: 'triangle', en: t })); }), [330, 350, 230, () => vuelaPajaro(e, 300, 420)], [870, 350, 180, () => vuelaPajaro(e, 800, 420)],
+    e.sor = [gatito(e, 480, 780, 170), gracia(e, 1700, 520, 150, 'prin', () => e.son.brillo()), gracia(e, 1385, 520, 170, 'rey', () => { e.son.jojo(); }), [330, 350, 230, () => vuelaPajaro(e, 300, 420)], [870, 350, 180, () => vuelaPajaro(e, 800, 420)],
       ...SALTAN.map((c) => { const q = caja(e, `4-${c}`); return [q.x, q.y, 105, () => { if (e.est.sal.length < 6) return; e.marca(`g-${c}`); e.son.brinca(); }]; })];
   },
   async guion(e) {
@@ -205,7 +205,7 @@ export const rio = {
     e.sor = [gracia(e, 1880, 460, 110, 'caballos', () => { if (e.de('para') >= 0) e.son.relincha(); }), [1250, 950, 200, () => { e.son.plop(); s_onda(e, 1250, 950); }], [250, 180, 260, () => vuelaPajaro(e, 300, 260)], [1500, 700, 200, () => vuelaPajaro(e, 1450, 640)]];
   },
   async guion(e) {
-    const s = e.est; e.camara(720, 660, 1.6, 4); const f = e.di(20); await e.espera(4.3); e.marca('cae'); e.son.tono(900, 260, 0.5, 0.14); await e.espera(0.62); e.marca('chof'); e.son.chof(); e.tiembla(0.5); e.chispas(...AGUA, 40, { v: 620, tipo: 0, suma: 0, color: [0.72, 0.88, 0.98], tam: 34, g: 1100 }); e.camara(800, 860, 1.5, 0.8); await f;
+    const s = e.est; e.camara(720, 660, 1.6, 4); const f = e.di(20); await e.espera(4.3); e.marca('cae'); e.son.cae(); await e.espera(0.62); e.marca('chof'); e.son.chof(); e.tiembla(0.5); e.chispas(...AGUA, 40, { v: 620, tipo: 0, suma: 0, color: [0.72, 0.88, 0.98], tam: 34, g: 1100 }); e.camara(800, 860, 1.5, 0.8); await f;
     e.marca('grita'); e.camara(620, 880, 1.45, 1.2); await e.di(21); e.marca('para'); e.camara(1640, 500, 2.1, 1.6); for (let i = 0; i < 6; i++) setTimeout(() => e.est === s && e.son.toc(), i * 190); setTimeout(() => e.est === s && e.son.relincha(), 1300); await e.di(22);
     e.arriba(true); e.camara(1130, 900, 1.08, 1.4); const g = e.di(23); await e.espera(0.6);
     await pulsa(e, 5, [1100, 1000], (k) => { s.tira = k; s.tt = e.A; e.son.tiron(); if (k < 4) e.son.plop(); e.tiembla(0.25); e.chispas(830, 1080, 12, { v: 300, tipo: 0, suma: 0, color: [0.72, 0.88, 0.98], tam: 24, g: 800 }); }, { radio: 420, pausa: 0.65, listo: () => e.A > 1 }); await g; e.arriba(false);
@@ -241,7 +241,7 @@ export const verdad = {
   camara: [1100, 760, 1.2],
   prepara(e) {
     e.est = { ro: enSuelo(TRAJE) }; e.son.cama('arroyo', 0.03);
-    e.sor = [gatito(e, 690, 850, 150), gracia(e, 1310, 620, 150, 'prin', () => e.son.brillo()), gracia(e, 1600, 760, 170, 'rey', () => { [0, 0.16, 0.32].forEach((t) => e.son.tono(210, 150, 0.13, 0.22, { tipo: 'triangle', en: t })); }), gracia(e, 1870, 470, 90, 'caballos', () => e.son.relincha()), [360, 1100, 150, () => e.son.chirria()], [500, 700, 170, () => { e.son.plop(); s_onda(e, 520, 700); }], [1300, 180, 220, () => vuelaPajaro(e, 1300, 240)]];
+    e.sor = [gatito(e, 690, 850, 150), gracia(e, 1310, 620, 150, 'prin', () => e.son.brillo()), gracia(e, 1600, 760, 170, 'rey', () => { e.son.jojo(); }), gracia(e, 1870, 470, 90, 'caballos', () => e.son.relincha()), [360, 1100, 150, () => e.son.chirria()], [500, 700, 170, () => { e.son.plop(); s_onda(e, 520, 700); }], [1300, 180, 220, () => vuelaPajaro(e, 1300, 240)]];
   },
   async guion(e) {
     const s = e.est; e.camara(1450, 700, 1.4, 2); await e.di(25); e.arriba(true); e.camara(800, 760, 1.18, 1.4); const f = e.di(26);
@@ -276,7 +276,7 @@ export const valle = {
     e.al = { baja: (x, y) => { dentro = true; lleva(x, y); if (e.A - (s.rel ?? -9) > 5) { s.rel = e.A; e.son.relincha(); } }, mueve: (x, y) => { if (dentro) lleva(x, y); }, sube: () => { dentro = false; s.meta = Math.min(s.meta, s.u + 700); } };
     await e.hasta(() => { if (e.dedo && dentro) lleva(...e.mundo(e.dedo)); const solo = e.A - quieta, [x, y, k] = donde(s.u), [x2, y2] = donde(Math.min(TOTAL, s.u + 420)); e.mano = solo > 2 && s.vel < 30 && !e.habla('Narradora') ? [x, y - 60 * k, x2, y2 - 30 * k] : null; if (solo > 6) { s.meta = Math.min(TOTAL, s.u + 1000); quieta = e.A - 3; } return s.u >= TOTAL - 4; });
     e.al = {}; e.mano = null; await f; e.marca('tapa'); await e.espera(0.8); e.sigue = null; s.campo = true; e.marca('campo'); e.sor.push(...s.otras); e.camara(1000, 700, 1.05, 0.01);
-    await e.espera(0.5); e.arriba(true); e.camara(1060, 720, 1.22, 2.2); const g = e.di(32); await e.espera(1.2); e.marca('pan'); e.son.coge(); let t = e.A; const seca = (i) => { if (s.la[i]) return; s.la[i] = t = e.A; e.son.tono(700 + i * 120, 1000 + i * 120, 0.2, 0.12); e.chispas(...LAGRIMAS[i], 8, { v: 150, tam: 22 }); };
+    await e.espera(0.5); e.arriba(true); e.camara(1060, 720, 1.22, 2.2); const g = e.di(32); await e.espera(1.2); e.marca('pan'); e.son.coge(); let t = e.A; const seca = (i) => { if (s.la[i]) return; s.la[i] = t = e.A; e.son.nota([784, 988, 1175, 1568][i % 4], 0.8); e.chispas(...LAGRIMAS[i], 8, { v: 150, tam: 22 }); };
     const cerca = (x, y) => { s.a = [x, y]; LAGRIMAS.forEach(([a, b], i) => { if (Math.hypot(a - x, b - y) < 85) { seca(i); } }); }; e.al = { baja: cerca, mueve: (x, y) => e.dedo && cerca(x, y) };
     await e.hasta(() => { const i = s.la.findIndex((q) => !q); e.mano = i >= 0 && e.A - t > 2.6 && !e.habla('Narradora') ? [...s.pan, ...LAGRIMAS[i]] : null; if (i >= 0 && e.A - t > 8) { s.a = LAGRIMAS[i]; seca(i); } return i < 0 && e.A - Math.max(...s.la) > 0.7; }); e.al = {}; e.mano = null; await g; e.arriba(false);
     e.marca('mejor'); e.son.brillo(); await e.espera(0.9); e.camara(960, 640, 1.6, 1.3); await e.di(33); e.camara(1150, 640, 1.7, 1.2); await e.di(34); e.marca('va'); e.camara(1600, 860, 1.6, 1.3); await e.di(35); e.camara(1300, 666, 1.05, 2); await e.espera(1.2);
@@ -310,7 +310,7 @@ export const castillo = {
     e.sor = [s.ga = gatito(e, 510, 980, 170, 1.15), ...ANTORCHAS.map(([x, y], i) => [x, y, 120, () => { s.an[i] = e.A; e.son.crepita(); e.chispas(x, y - 30, 26, { v: 330, color: [1, 0.6, 0.15], tam: 22, tipo: 0, suma: 1, g: -260 }); }]), [230, 760, 180, () => { e.son.aleteo(); for (let i = 0; i < 4; i++) e.nace({ x: 200 + i * 45, y: 700 + Math.random() * 50, vx: 190 + i * 30, vy: -80 - Math.random() * 60, vida: 2.6, tam: 34, tipo: 2, suma: 0, color: [0.12, 0.12, 0.2], onda: 1 + i }); }]];
   },
   async guion(e) {
-    const s = e.est; e.son.golpe(); e.camara(560, 960, 1.7, 3); await e.di(36); e.marca('hondo'); e.son.soplo(700, 0.8, 1.4, 0.14); e.son.soplo(500, 0.8, 1.6, 0.12, 1.7); const f = e.di(37); await e.espera(3.2); e.marca('valiente'); e.arriba(true); e.camara(1010, 820, 1.4, 1.6);
+    const s = e.est; e.son.golpe(); e.camara(560, 960, 1.7, 3); await e.di(36); e.marca('hondo'); e.son.aire(0.9); e.son.aire(0.8, 1.7); const f = e.di(37); await e.espera(3.2); e.marca('valiente'); e.arriba(true); e.camara(1010, 820, 1.4, 1.6);
     await pulsa(e, 3, [1151, 790], () => { s.toca = e.A; setTimeout(() => { e.son.toc(); e.son.golpe(); e.tiembla(0.45); e.chispas(1151, 815, 8, { v: 180, tam: 20 }); }, 90); }, { radio: 210, pausa: 0.6 }); await f; e.arriba(false);
     await e.espera(0.7); e.marca('abre'); e.son.chirria(); setTimeout(() => e.est === s && e.son.chirria(), 700); e.camara(1130, 640, 1.6, 2.4); await e.espera(1.5); e.marca('ojos'); e.son.grunye(0.5); await e.espera(1.3);
     e.marca('sale'); s.ga[0] = 660; for (let i = 0; i < 3; i++) setTimeout(() => { if (e.est === s) { e.son.golpe(); e.tiembla(0.4); } }, i * 520); e.camara(1090, 720, 1.25, 1.8); await e.espera(1.1); await e.di(38); // sale de lo oscuro a zancadas
@@ -344,7 +344,7 @@ export const magia = {
   },
   async guion(e) {
     const s = e.est, [ox, oy] = [1110, 760];
-    const cambia_ = (f) => { s.f = f; s.t = e.A; e.son.golpe(); e.son.soplo(500, 0.7, 0.9, 0.4); e.son.brillo(); e.tiembla(0.4); const alto = f === 3 ? 900 : oy; for (let i = 0; i < 46; i++) { const a = Math.random() * 6.283, r = Math.random(); e.nace({ x: ox + S(a) * 250 * r, y: alto + Math.cos(a) * 300 * r, vx: S(a) * 130, vy: Math.cos(a) * 80 - 50, vida: 1.1 + Math.random() * 0.8, tam: 190, crece: 1.5, tipo: 0, suma: 0, color: i % 3 ? [0.78, 0.74, 0.86] : [0.6, 0.45, 0.8], fuerza: 0.75 }); } e.chispas(ox, oy, 26, { v: 520, color: [0.85, 0.6, 1] }); };
+    const cambia_ = (f) => { s.f = f; s.t = e.A; e.son.golpe(); e.son.aire(); e.son.brillo(); e.tiembla(0.4); const alto = f === 3 ? 900 : oy; for (let i = 0; i < 46; i++) { const a = Math.random() * 6.283, r = Math.random(); e.nace({ x: ox + S(a) * 250 * r, y: alto + Math.cos(a) * 300 * r, vx: S(a) * 130, vy: Math.cos(a) * 80 - 50, vida: 1.1 + Math.random() * 0.8, tam: 190, crece: 1.5, tipo: 0, suma: 0, color: i % 3 ? [0.78, 0.74, 0.86] : [0.6, 0.45, 0.8], fuerza: 0.75 }); } e.chispas(ox, oy, 26, { v: 520, color: [0.85, 0.6, 1] }); };
     e.camara(900, 800, 1.2, 3); await e.di(41); await pulsa(e, 1, [ox, oy], () => cambia_(1), { radio: 340 });
     s.og[0] = 1000; await e.espera(0.4); e.son.ruge(); e.marca('sube'); s.ga[0] = 390; s.ga[1] = 270; s.ga[2] = 140; setTimeout(() => e.est === s && e.son.maulla(1.35), 250); e.camara(860, 590, 1.12, 1); await e.di(42); // el gato, de un salto, encima del armario
     let f = e.di(43); await pulsa(e, 1, [ox, oy], () => cambia_(2), { radio: 360, ayuda: 5, ya: true }); await e.espera(0.4); e.son.barrita(); e.camara(1000, 666, 1, 1.4); await f; await e.espera(0.4);
@@ -408,7 +408,7 @@ export const banquete = {
       const g = A * 5.3, cr = e.de('g-conejos'), par = (id, q, gr, f, w) => { sombra(e, F[id].p[0], F[id].p[1], w, 0.65 * fi); fig(e, id, q, { al: fi, x: 16 * S(g / 2 + f), y: -Math.abs(S(g + f)) * 20 + salto(e, gr), rot: 0.028 * S(g / 2 + f) }); };
       par('10-reyes', null, 'camp', 0, 380); par('10-novios', 'Juan', 'juan', 1, 250); par('10-gatoC', 'Gato', 'gato', 2, 150);
       CONEJOS.forEach(([id, x0, f, mira], i) => { const v = A * 0.55 + f, x = x0 + 150 * S(v), va = Math.cos(v) > 0 ? 1 : -1, bote = Math.abs(S(A * 6 + i)) * (30 + (cr >= 0 && cr < 0.9 ? 60 * S(cr / 0.9 * Math.PI) : 0)), c = e.cajas[id], w = c[2] - c[0], h = c[3] - c[1], y = 1270 - 14 * (i % 2); sombra(e, x, y + 8, 90, 0.6 * fi); e.pinta(id, { caja: va === mira ? [x - w / 2, y - h, x + w / 2, y] : [x + w / 2, y - h, x - w / 2, y], px: x, py: y, y: -bote, rot: 0.05 * S(A * 6 + i) * va, al: fi }); });
-      const q = Math.floor(A * 3.4); if (q !== s.so) { s.so = q; const n_ = NOTAS[TONADA[q % 16]]; if (!e.habla('Juan') && !e.habla('Gato')) e.son.tono(n_ / 2, n_ / 2, 0.24, 0.06, { tipo: 'triangle' }); }
+      const q = Math.floor(A * 3.4); if (q !== s.so) { s.so = q; const n_ = NOTAS[TONADA[q % 16]]; if (!e.habla('Juan') && !e.habla('Gato')) e.son.nota(n_, 0.4, 0, 0.5); }
     }
     const [lx, ly, lt, lc] = s.luz, br = lt ? su(0, 0.12, A - lt) * Math.exp(-1.6 * (A - lt)) : 0, l = LUCES.map(([a, b, r], i) => [a, b, r, 0.12 + 0.03 * S(A * 3 + i), [1, 0.75, 0.35]]); if (br > 0.02) l[0] = [lx, ly, 620, 0.3 * br, lc];
     e.velo = { osc: 0.2 - 0.06 * fi, luces: l };

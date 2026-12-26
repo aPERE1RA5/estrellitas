@@ -30,71 +30,46 @@ else if(k<1.5){vec2 w=abs(v);a=(1.-smoothstep(.0,.16,w.x*w.y*4.))*(1.-smoothstep
 else{float s=sin(k),c=cos(k);v=vec2(c*v.x-s*v.y,s*v.x+c*v.y);v.y*=2.4;float b=1.-abs(v.x);a=1.-smoothstep(b*.8,b,abs(v.y));}
 gl_FragColor=co*a;}`; // color ya multiplicado; con alfa 0 suma luz
 
-/** Sonidos hechos al momento con ruido y tonos: ni archivos ni derechos. */
-function crearSonidos(ac, salida) {
-  const ruido = ac.createBuffer(1, ac.sampleRate * 3, ac.sampleRate), d = ruido.getChannelData(0);
-  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  const nodo = (g) => { const n = ac.createGain(); n.gain.value = g; n.connect(salida); return n; };
-  const tono = (f0, f1, dur, vol, { tipo = 'sine', en = 0 } = {}) => {
-    const o = ac.createOscillator(), g = nodo(0), t = ac.currentTime + en; o.type = tipo; o.connect(g);
-    o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.03, dur / 4)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.start(t); o.stop(t + dur + 0.02);
+/** Los sonidos de los cuentos: grabaciones de verdad (tools/cuentos/sones.py). Si se cambia una ya publicada, sube el número. */
+const SONES = 'cuentos/sones/sones-1.json';
+/** Un nombre con varias tomas (paso-1, paso-2…) las va turnando. Hasta que llegan (o si no llegan), el cuento sigue sin efectos. */
+function crearSonidos(ac, salida, archivo) {
+  const tomas = {}, arpa = {}, ultima = {};
+  const listo = archivo.then((l) => Promise.all(Object.entries(l).map(async ([n, b64]) => {
+    const b = await ac.decodeAudioData(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)).buffer);
+    if (n.startsWith('arpa.')) arpa[n.slice(5)] = b; else (tomas[n.replace(/-\d+$/, '')] ??= []).push(b);
+  }))).then(() => Object.keys(tomas).length).catch(() => 0);
+  const pon = (b, vol, vel, en, dura) => {
+    const o = ac.createBufferSource(), g = ac.createGain(), t = ac.currentTime + en; o.buffer = b; o.playbackRate.value = vel; g.gain.setValueAtTime(vol, t); o.connect(g).connect(salida); o.start(t);
+    if (dura && dura * vel < b.duration) { g.gain.setValueAtTime(vol, t + dura * 0.6); g.gain.exponentialRampToValueAtTime(0.0001, t + dura); o.stop(t + dura + 0.02); }
   };
-  const soplo = (f, q, dur, vol, en = 0) => {
-    const o = ac.createBufferSource(), b = ac.createBiquadFilter(), g = nodo(0), t = ac.currentTime + en; o.buffer = ruido; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q;
-    o.connect(b).connect(g); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + dur * 0.2); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.start(t, Math.random() * 2); o.stop(t + dur + 0.02);
-  };
-  const rafaga = (vol, dur) => { // una rafaga: sube, cambia de tono y se apaga del todo
-    const o = ac.createBufferSource(), b = ac.createBiquadFilter(), g = nodo(0), t = ac.currentTime, f = 230 + Math.random() * 120; o.buffer = ruido; o.loop = true; b.type = 'bandpass'; b.Q.value = 3;
-    b.frequency.setValueAtTime(f, t); b.frequency.linearRampToValueAtTime(f * 1.7, t + dur * 0.45); b.frequency.linearRampToValueAtTime(f * 0.8, t + dur);
-    o.connect(b).connect(g); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + dur * 0.4); g.gain.linearRampToValueAtTime(0, t + dur); o.start(t, Math.random() * 2); o.stop(t + dur + 0.02);
+  const suena = (n, vol = 1, vel = 1, en = 0) => { const l = tomas[n]; if (!l) return; ultima[n] = ((ultima[n] ?? -1) + 1) % l.length; pon(l[ultima[n]], vol, vel * (0.97 + Math.random() * 0.06), en); };
+  /** Una nota de arpa: sale de la cuerda grabada más cercana. */
+  const nota = (f, vol = 0.7, en = 0, dura = 1.4) => {
+    const m = 69 + 12 * Math.log2(f / 440), c = Object.keys(arpa).reduce((a, b) => (a === null || Math.abs(b - m) < Math.abs(a - m) ? b : a), null);
+    if (c !== null) pon(arpa[c], vol, 2 ** ((m - c) / 12), en, dura);
   };
   const camas = {}, CAMA = { // cada uno suena una vez y dice cuantos segundos faltan para el siguiente
-    viento: (v) => { const dur = 2 + Math.random() * 1.2; rafaga(v * 1.6, dur); return dur + 5 + Math.random() * 5; },
-    arroyo: (v) => { const f = 420 + Math.random() * 520; tono(f, f * 1.5, 0.07, v * 0.9); if (Math.random() < 0.4) tono(f * 1.3, f * 1.8, 0.06, v * 0.6, { en: 0.09 }); return 0.35 + Math.random() * 1.1; },
-    fuego: (v) => { soplo(1500 + Math.random() * 2500, 3, 0.03, v * 1.6); return 0.25 + Math.random() * 1.3; },
+    viento: (v) => { suena('rafaga', v * 9, 0.85 + Math.random() * 0.3); return 7 + Math.random() * 6; },
+    arroyo: (v) => { suena('gota', v * 14, 0.8 + Math.random() * 0.6); return 0.5 + Math.random() * 1.4; },
+    fuego: (v) => { suena('ascua', v * 14, 0.8 + Math.random() * 0.5); return 0.4 + Math.random() * 1.5; },
   };
+  const de = (n, vol = 1) => () => suena(n, vol);
   return {
-    tono, soplo,
-    pio: (alto = 1) => { const n = 2 + Math.floor(Math.random() * 3); for (let i = 0; i < n; i++) tono(2600 * alto + Math.random() * 500, 3500 * alto + Math.random() * 700, 0.09, 0.05, { en: i * 0.13 }); },
-    plop: () => { tono(320, 130, 0.16, 0.35); soplo(1800, 0.7, 0.12, 0.12); },
-    coge: () => tono(420, 640, 0.09, 0.14),
-    brillo: () => [784, 988, 1175, 1568].forEach((f, i) => tono(f, f * 1.003, 0.4, 0.09, { tipo: 'triangle', en: i * 0.08 })),
-    paso: () => { soplo(300, 1, 0.09, 0.22); soplo(2400, 0.7, 0.06, 0.05, 0.02); },
-    aleteo: () => { for (let i = 0; i < 9; i++) soplo(900, 0.8, 0.07, 0.13, i * 0.075); },
-    golpe: () => tono(62, 34, 1.4, 0.55),
-    grunye: (vol = 1) => { tono(96, 44, 1.1, 0.16 * vol, { tipo: 'sawtooth' }); tono(71, 38, 1.2, 0.2 * vol, { tipo: 'sawtooth' }); for (let i = 0; i < 12; i++) soplo(230 + Math.random() * 120, 1.4, 0.09, 0.3 * vol, i * 0.08); },
-    hojas: () => { for (let i = 0; i < 7; i++) soplo(2600 + Math.random() * 2200, 0.8, 0.1, 0.13, i * 0.07 + Math.random() * 0.04); },
-    toc: () => { tono(190, 88, 0.13, 0.6); soplo(700, 1.1, 0.07, 0.4); },
-    chirria: () => { for (let i = 0; i < 9; i++) tono(330 + i * 24 + Math.random() * 40, 300 + i * 24, 0.09, 0.05, { tipo: 'sawtooth', en: i * 0.09 }); },
-    bocado: () => { tono(150, 40, 0.35, 0.7); soplo(900, 0.6, 0.12, 0.6, 0.02); soplo(400, 0.6, 0.2, 0.5, 0.2); tono(62, 30, 1.6, 0.6, { en: 0.05 }); },
-    latido: () => { tono(58, 40, 0.16, 0.5); tono(52, 36, 0.2, 0.4, { en: 0.26 }); },
-    campana: () => [1046, 2093, 2790, 4180].forEach((f, i) => tono(f, f * 0.998, 2.2 - i * 0.4, 0.2 / (i + 1))),
-    ronca: () => { for (let i = 0; i < 14; i++) soplo(170 + i * 6, 2.2, 0.08, 0.34, i * 0.075); soplo(1300, 2, 0.9, 0.045, 1.4); },
-    tijera: () => { soplo(5200, 2.5, 0.09, 0.3); tono(2400, 3300, 0.06, 0.05); soplo(3800, 2.5, 0.1, 0.3, 0.17); },
-    clonc: () => { tono(230 + Math.random() * 60, 120, 0.12, 0.5); soplo(620, 3, 0.08, 0.4); tono(300, 170, 0.09, 0.3, { en: 0.09 }); },
-    puntada: () => { soplo(3000, 1.5, 0.08, 0.1); tono(700, 950, 0.07, 0.07); },
-    chasca: () => soplo(1500 + Math.random() * 2500, 3, 0.03, 0.1),
-    maulla: (alto = 1) => { tono(560 * alto, 980 * alto, 0.16, 0.16, { tipo: 'triangle' }); tono(980 * alto, 470 * alto, 0.42, 0.18, { tipo: 'triangle', en: 0.15 }); tono(1960 * alto, 940 * alto, 0.36, 0.04, { en: 0.16 }); },
-    ronronea: () => { for (let i = 0; i < 26; i++) { tono(82 + (i % 2) * 14, 58, 0.05, 0.2, { tipo: 'triangle', en: i * 0.055 }); soplo(240, 1.5, 0.045, 0.12, i * 0.055); } },
-    relincha: () => { for (let i = 0; i < 15; i++) { const f = 1500 - i * 62 + (i % 2) * 190; tono(f, f * 0.9, 0.06, 0.07 * (1 - i / 22), { tipo: 'sawtooth', en: i * 0.052 }); } soplo(700, 1.2, 0.3, 0.16, 0.85); },
-    chof: () => { soplo(520, 0.6, 0.5, 0.8); soplo(1700, 0.6, 0.45, 0.35, 0.04); tono(300, 80, 0.26, 0.35); for (let i = 0; i < 5; i++) tono(620 + Math.random() * 500, 1200, 0.06, 0.08, { en: 0.4 + i * 0.09 }); },
-    achis: () => { soplo(2400, 0.8, 0.3, 0.12); soplo(3400, 0.6, 0.28, 0.55, 0.36); tono(620, 230, 0.2, 0.2, { tipo: 'triangle', en: 0.36 }); },
-    tiron: () => { soplo(420, 2, 0.24, 0.35); tono(130, 200, 0.24, 0.16, { tipo: 'triangle' }); },
-    oink: (alto = 1) => { tono(190 * alto, 340 * alto, 0.09, 0.09, { tipo: 'sawtooth' }); soplo(620 * alto, 2.4, 0.09, 0.26); tono(250 * alto, 150 * alto, 0.17, 0.1, { tipo: 'sawtooth', en: 0.15 }); soplo(520 * alto, 2.4, 0.16, 0.3, 0.15); },
-    rie: (alto = 1) => { for (let i = 0; i < 5; i++) tono((620 - i * 34) * alto, (470 - i * 26) * alto, 0.09, 0.13, { tipo: 'triangle', en: i * 0.12 }); },
-    ulula: () => { tono(392, 370, 0.22, 0.2); tono(392, 330, 0.5, 0.2, { en: 0.34 }); },
-    croa: () => { for (let k = 0; k < 2; k++) for (let i = 0; i < 6; i++) tono(210 - i * 8, 150, 0.03, 0.11, { tipo: 'sawtooth', en: k * 0.32 + i * 0.03 }); },
-    cuco: () => { for (let k = 0; k < 2; k++) { tono(784, 780, 0.2, 0.16, { tipo: 'triangle', en: k * 0.75 }); tono(622, 618, 0.3, 0.16, { tipo: 'triangle', en: k * 0.75 + 0.27 }); } },
-    brinca: () => tono(300, 660, 0.13, 0.13),
-    ruge: () => { tono(150, 96, 0.3, 0.12, { tipo: 'sawtooth' }); tono(112, 52, 1, 0.14, { tipo: 'sawtooth', en: 0.2 }); for (let i = 0; i < 10; i++) soplo(320 - i * 14, 1.2, 0.1, 0.22, 0.1 + i * 0.09); },
-    barrita: () => { for (let i = 0; i < 9; i++) tono(430 + i * 34 + (i % 2) * 46, 470 + i * 34, 0.07, 0.07, { tipo: 'sawtooth', en: i * 0.05 }); tono(760, 520, 0.55, 0.08, { tipo: 'sawtooth', en: 0.45 }); tono(1140, 780, 0.5, 0.05, { tipo: 'triangle', en: 0.45 }); },
-    chilla: () => { for (let i = 0; i < 3; i++) tono(2300 + Math.random() * 300, 3000, 0.07, 0.07, { tipo: 'triangle', en: i * 0.12 }); },
-    cohete: () => { tono(500, 1500, 0.55, 0.05, { tipo: 'triangle' }); soplo(1700, 1, 0.5, 0.06); },
-    estalla: () => { tono(150, 50, 0.4, 0.28); for (let i = 0; i < 9; i++) soplo(1800 + Math.random() * 2600, 2, 0.04, 0.13, 0.1 + i * 0.06 + Math.random() * 0.04); },
-    crepita: () => { for (let i = 0; i < 9; i++) soplo(1500 + Math.random() * 2600, 3, 0.03, 0.24, i * 0.06 + Math.random() * 0.05); soplo(500, 0.7, 0.5, 0.12); },
+    listo, suena, nota,
+    ...Object.fromEntries(['plop', 'coge', 'brillo', 'paso', 'aleteo', 'golpe', 'hojas', 'toc', 'chirria', 'bocado', 'latido', 'campana', 'ronca', 'clonc', 'puntada', 'chasca', 'ronronea', 'relincha', 'chof', 'achis', 'tiron', 'ulula', 'croa', 'cuco', 'brinca', 'ruge', 'barrita', 'cohete', 'estalla', 'crepita', 'raja'].map((n) => [n, de(n)])),
+    pio: (alto = 1) => suena('pio', 1, Math.max(0.7, alto)),
+    grunye: (vol = 1) => suena('grunye', vol),
+    maulla: (alto = 1) => suena('maulla', 1, alto),
+    rie: (alto = 1) => suena('rie', 1, alto),
+    oink: (alto = 1) => { suena('oink', 1, alto); suena('oink', 0.9, alto, 0.24); },
+    tijera: () => { suena('tijera'); suena('tijera', 0.9, 1.05, 0.2); },
+    chilla: () => { for (let i = 0; i < 3; i++) suena('chilla', 0.9, 0.95 + Math.random() * 0.15, i * 0.17); },
+    aire: (vol = 1, en = 0) => suena('aire', vol, 1, en),
+    cae: () => suena('brinca', 1.2, 0.6),
+    jojo: () => suena('rie', 1.1, 0.62), // la risa del rey
+    traga: (k = 1) => suena('traga', 1, 0.75 + 0.08 * k), // el lobo coge aire: cada vez más
+    soplido: () => suena('soplido'),
     // El ambiente son sonidos sueltos con silencio entre ellos: un ruido seguido se oye como un «shhh» en los altavoces pequenos
     cama: (n, vol) => { if (camas[n]) camas[n].vol = vol; else camas[n] = { vol, en: 0.4 }; },
     ambiente: (dt) => Object.entries(camas).forEach(([n, c]) => { c.en -= dt; if (c.en > 0 || c.vol < 0.001) return; c.en = CAMA[n](c.vol); }),
@@ -105,7 +80,7 @@ function crearSonidos(ac, salida) {
 async function bajar(u) { const r = await fetch(u); if (!r.ok) throw new Error(`No llega ${u}`); return r.arrayBuffer(); }
 
 /** `url(nombre)` da la direccion de una imagen o de una frase (`voz-<n>`); `cajas`, donde va cada recorte; `frases`, { n: { q, t, p } }. */
-export function crearMotor({ raiz, url, cajas, frases, voz = async (n) => ({ datos: await bajar(url(`voz-${n}`)) }), tonos = {}, leer = false, calma = false, volumen = 1, efectos = true, alPalabra = () => {} }) {
+export function crearMotor({ raiz, url, cajas, frases, voz = async (n) => ({ datos: await bajar(url(`voz-${n}`)) }), sones = async () => JSON.parse(new TextDecoder().decode(await bajar(SONES))), tonos = {}, leer = false, calma = false, volumen = 1, efectos = true, alPalabra = () => {} }) {
   // `leer`: sin voz; cada frase espera a que se toque ▶ y las palabras se pueden tocar. `calma`: sin temblores ni partículas.
   const nuevo = (e, c) => { const n = document.createElement(e); n.className = c; return n; };
   const lamina = nuevo('div', 'lamina-cuento'), c = nuevo('canvas', ''), mano = nuevo('div', 'mano-cuento'), texto = nuevo('div', 'texto-cuento no');
@@ -137,7 +112,7 @@ export function crearMotor({ raiz, url, cajas, frases, voz = async (n) => ({ dat
 
   const ac = new AudioContext(), maestro = ac.createGain(); maestro.connect(ac.destination); maestro.gain.value = volumen;
   const ruidos = ac.createGain(); ruidos.connect(maestro); ruidos.gain.value = efectos ? 1 : 0;
-  const son = crearSonidos(ac, ruidos);
+  const son = crearSonidos(ac, ruidos, sones());
   const cargaVoz = (n) => (voces[n] ??= (async () => {
     const v = await voz(n); if (!v) return null;
     const b = await ac.decodeAudioData(v.datos), d = b.getChannelData(0), k = Math.round(b.sampleRate / 25), env = [];

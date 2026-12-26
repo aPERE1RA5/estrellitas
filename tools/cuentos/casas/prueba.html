@@ -1,0 +1,20 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Las casas de madera y de ladrillos</title>
+<style>/*ESTILO*/
+#menu{position:fixed;left:50%;bottom:18px;translate:-50% 0;display:flex;gap:14px;flex-wrap:wrap;justify-content:center;width:94vw}
+#menu button{position:static;min-height:68px;padding:10px 26px;border-radius:34px;background:#fff8e8ee;color:#4a3526;font-size:22px;font-weight:700;box-shadow:0 4px 14px #0006;width:auto;height:auto}
+#dato{position:fixed;left:12px;top:12px;padding:6px 12px;border-radius:12px;background:#000a;color:#fff;font-size:15px}
+</style>
+<div id="caja"></div><button id="pau" aria-label="Pausa">❚❚</button><button id="ini" aria-label="Seguir"><b>▶</b></button><div id="menu"><button id="obra">🧱 La casa de ladrillos</button><button id="mad">🪵 La casa de madera</button><button id="solo">💨 Solo el soplido</button></div><div id="dato" hidden></div>
+<script>
+const DATOS=/*DATOS*/;
+/*MODULOS*/
+const $=(i)=>document.getElementById(i);let m=null,parada=false;
+let nu=0,t=0,tir=0,ant=0;const mide=(a)=>{requestAnimationFrame(mide);const d=a-ant;ant=a;if(!window.escena||parada||d>1000)return;nu++;t+=d;if(d>50)tir++};requestAnimationFrame(mide);
+const portada=(si)=>{$('ini').style.display=si&&parada?'':'none';$('menu').style.display=si&&!parada?'':'none';$('pau').style.display=si?'none':'block';$('dato').hidden=!si||nu<60;const c=document.querySelector('canvas');if(nu)$('dato').textContent=`${Math.round(nu/t*1000)} imágenes por segundo · ${(tir/nu*100).toFixed(1)} % de tirones · ${c?.width}×${c?.height}`};portada(true);
+const foto=async(d)=>{const i=new Image();i.src=d.hoja;await i.decode();return{...d,hoja:i}};
+async function abre(esc,frases,solo){ portada(false);nu=t=tir=0;
+ if(!m){window.DATOS_MADERA=await foto(DATOS.madera);if(DATOS.ladrillos)window.DATOS_OBRA=await foto(DATOS.ladrillos);m=crearMotor({raiz:$('caja'),sones:async()=>DATOS.sones,url:(n)=>DATOS.f[n],cajas:DATOS.cajas,frases:DATOS.frases});window.motor=m}
+ window.SOLO=solo;window.escena=1;m.fijaCamara(...(solo?[1560,720,1.45]:esc.camara));await m.cuenta(esc,frases);window.escena=0;portada(true)}
+$('mad').onclick=()=>abre(cataplum3,[24,25,26,27,28,29],false);$('solo').onclick=()=>abre(cataplum3,[24,25,26,27,28,29],true);$('obra').onclick=()=>abre(obra3,[12,13,14,15,16,51,52,53,54,55,56,57,58],false);
+$('ini').onclick=()=>{parada=false;m.pausa(false);portada(false)};$('pau').onclick=()=>{parada=true;m.pausa(true);portada(true)};
+</script></html>

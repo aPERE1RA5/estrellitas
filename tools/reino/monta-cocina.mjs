@@ -1,0 +1,7 @@
+// Junta la prueba de la cocina en un solo HTML. Uso: node tools/reino/monta-cocina.mjs <dibujos/cocina> <voces> <salida.html> [piezas de la princesa]
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'; import path from 'node:path';
+const [img, voz, sale, ella] = process.argv.slice(2), aqui = import.meta.dirname, b64 = (f) => readFileSync(f).toString('base64'), lee = (f) => readFileSync(path.join(aqui, f), 'utf8');
+const mete = (d, ext, tipo, si = () => true) => (existsSync(d) ? Object.fromEntries(readdirSync(d).filter((f) => f.endsWith(ext) && si(f)).map((f) => [f.slice(0, -ext.length), `data:${tipo};base64,${b64(path.join(d, f))}`])) : {});
+const PIEZAS = /^ella-(cuerpo|pelo|brazo|pierna|suela|salta|alegre|sorpresa|piensa)\./, DATOS = { img: mete(img, '.webp', 'image/webp'), voz: { ...mete(voz, '.mp3', 'audio/mpeg'), ...mete(voz, '.ogg', 'audio/ogg') }, geo: JSON.parse(readFileSync(path.join(img, 'cocina.json'), 'utf8')), bin: b64(path.join(img, 'cocina.bin')) };
+if (ella) { Object.assign(DATOS.img, mete(ella, '.webp', 'image/webp', (f) => PIEZAS.test(f))); DATOS.ella = JSON.parse(readFileSync(path.join(ella, 'ella.json'), 'utf8')); delete DATOS.ella.vara; }
+writeFileSync(sale, lee('cocina.html').replace('%DATOS%', () => JSON.stringify(DATOS)).replace('%CODIGO%', () => `${lee('comun.js')}\n${lee('cocina.js')}`)); console.log(sale, Math.round(readFileSync(sale).length / 1024), 'KB');

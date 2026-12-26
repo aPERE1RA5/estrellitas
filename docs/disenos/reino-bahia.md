@@ -257,6 +257,9 @@ A Marrajo le castañetean los dientes. Le tiemblan las rodillas. El fuego de sus
 El pulpo no estaba enfadado con ellos: **el ancla del barco le había caído encima de la casa**. Todos juntos tiran de la cadena (ella toca al compás) y la suben. El pulpo se pone colorado, y con un tentáculo le deja en la cabeza una estrella de mar.
 - N52 «¡Pobrecito! El ancla le ha caído en su casa. ¡Vamos a subirla entre todos!»
 
+**La casa (aprobado el 26 dic.)**: mide unos diez metros, con la puerta del tamaño de una persona. Sin el ancla encima, una nube de burbujas la tapa y aparece arreglada. El pulpo enorme **se mete apretándose**, *¡plop!*: un ojo gigante en una ventana, tentáculos saludando por las demás y burbujas por la chimenea. Es lo contrario de Tres Dientes, que se desmonta porque tiene huesos.
+- N60 «¡Cabe entero! Es que los pulpos no tienen huesos.»
+
 ## El cielo y la ballena
 Suelta sus estrellas sobre el mar en calma y aparece la constelación: **una ballena**. Al completarse, abre los ojos, respira un chorro de estrellas y nada por el aire alrededor del barco. Desde aquí es ella quien la acompaña, en pequeñito, y releva al zorro. (Coste por estrella: medirlo con una partida, para que salga entera a la segunda.)
 - N53 «Hay una ballena dormida en el cielo. Enciende sus estrellas.»
@@ -283,7 +286,7 @@ Marrajo se arrodilla, y aun así es más alto que ella. Del abrigo saca **el Esp
 Playa = N3 · bote = N8 · remos = N17 · red = N20 · disfraz = la frase de Pulgas · contraseña = N23 y la palabra · bodega = N25 · huesos = N27 o el hueso que pide · cañón = N40 y el número de ahora · persecución = N47.
 
 ## Voces
-Narradora: 56 frases. Pulgas: 36. La Zurda: 13. Tres Dientes: 12. Marrajo: 13. Penumbra: 4. Son 134. Los números para contar ya están grabados del Bosque, y las del destello y el cielo, del Palacio.
+Narradora: 56 frases. Pulgas: 36. La Zurda: 13. Tres Dientes: 12. Marrajo: 13. Penumbra: 4. Son 134 (y las que se añadieron después para el cañón, más la N60 del pulpo). Los números para contar ya están grabados del Bosque, y las del destello y el cielo, del Palacio.
 Voces nuevas que elegir, con varias muestras como la otra vez: **Marrajo** (muy grave y tranquila; da más miedo sin gritar), Pulgas (de niño), la Zurda (rasposa) y Tres Dientes (gorda y bonachona). Mecha y Clavo no hablan: humo y graznidos.
 
 ## Modo de menos miedo

@@ -10,7 +10,9 @@ sal = sys.argv[1]; E, AGUA = .04, 905.; pi = math.pi; rnd = np.random.default_rn
 su = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float) - a) / (b - a), 0, 1)); lin = lambda x, P: np.interp(x, [p[0] for p in P], [p[1] for p in P])
 m3 = lambda x, y, z: np.stack(np.broadcast_arrays((np.asarray(x, float) - 800) * E, (AGUA - np.asarray(y, float)) * E, np.asarray(z, float) * E), -1)
 u8 = lambda f: np.array(Image.open(f'{sal}/{f}.webp').convert('RGBA')); T = [] # trozos: textura, pos, uv, normal, mueve, tono, brilla, indices
+DENTRO = False # lo de dentro de la cubierta va aparte: desde el agua no se ve, y así ni se pinta ni se refleja
 def pon(tex, P, uv, I, N=None, mueve=0, tono=1., brilla=0, ao=1):
+    tex = 'cubierta' if DENTRO and tex == 'madera' else tex
     P = np.asarray(P, float).reshape(-1, 3); I = np.asarray(I, int).reshape(-1, 3)
     if N is None:
         N = np.zeros_like(P); f = np.cross(P[I[:, 1]] - P[I[:, 0]], P[I[:, 2]] - P[I[:, 0]]); [np.add.at(N, I[:, k], f) for k in range(3)]; N /= np.maximum(np.linalg.norm(N, axis=1), 1e-9)[:, None]
@@ -70,6 +72,7 @@ lim = np.where((Yp > 650) & (Yp < 806), WG + 2, wp(Yp) + 3); Zc = zz * lim; U, V
 R = np.array([(1236, 818), (1262, 818), (1266, 850), (1282, 872), (1282, 960), (1234, 960)], float)
 for l in (1, -1): pon('casco', m3(R[:, 0], R[:, 1], l * 5), np.stack([(R[:, 0] - 280) / 1070, (R[:, 1] - 530) / 430], -1), [[0, k, k + 1] for k in range(1, 5)])
 P = np.r_[m3(R[:, 0], R[:, 1], 5), m3(R[:, 0], R[:, 1], -5)]; pon('madera', P, UM(P), [t for k in range(1, 5) for t in ((k, k + 1, k + 6), (k + 1, k + 7, k + 6))])
+DENTRO = True
 # --- La cubierta: tres alturas, como en las láminas de la cubierta (AJ-52 y la de la prueba del cañón). El pretil llega a la borda; donde el dibujo lleva balaustres, se deja hueco
 SUELO = [(385, 515, 700, 700), (515, 1070, 742, 742), (1070, 1190, 680, 680), (1190, 1332, 626, 606)] # de x a x, altura al empezar y al acabar
 piso = lambda x: next(a + (b - a) * (x - x0) / (x1 - x0) for x0, x1, a, b in SUELO if x <= x1)
@@ -87,7 +90,9 @@ for x0, x1, ya0, yb0 in SUELO:
             yk = float(np.interp(xk, x, y)); yt = float(np.interp(xk, x, alto)); w = float(ancho(np.array(xk), np.array(yk))); w2 = float(ancho(np.array(xk), np.array(yt)))
             if yk - yt > 7: tubo('madera', m3(np.full(4, xk), np.linspace(yk, yt, 4), l * (np.linspace(w, w2, 4) - np.array([9, 5.5, 4.5, 4]))), 2.6 * E, 4, tono=1.1)
 x = np.linspace(400, 1336, 60)
+DENTRO = False
 for l in (1, -1): tubo('madera', m3(x, ya(x) - .5, l * (ancho(x, ya(x)) - 1.2)), 2.7 * E, 4, tono=1.6)
+DENTRO = True
 def cosa(P, u, I=((0, 1, 2), (1, 3, 2)), N=None): pon('cosas', P, u, I, N, mueve=0)
 def baranda(x, z0, z1, y): # tramos de balaustres de lado a lado
     n = max(1, round(abs(z1 - z0) / 37)); z = np.linspace(z0, z1, n + 1)
@@ -129,7 +134,7 @@ def barril(x, z, y, r=10.5, h=29, giro=0):
 for i, (x, z, y) in enumerate(((655, 92, 742), (678, 97, 742), (668, 74, 742), (795, -98, 742), (818, -92, 742), (962, 74, 742), (968, -101, 742), (1100, 80, 680), (1300, -40, piso(1300)), (1312, -18, piso(1312)), (460, -48, 700), (640, -97, 742))): barril(x, z, y, 10.5 - (i % 3) * .8, 29 - (i % 3) * 3, i * 1.7)
 caja(935, 959, 720, 742, 84, 108, 1.9); caja(939, 955, 704, 720, 88, 104, 1.6); caja(1255, 1277, piso(1266) - 18, piso(1266), 34, 58, 1.8)
 for x, z, y, r in ((905, 50, 742, 15), (590, -88, 742, 14), (1130, -70, 680, 11), (440, 40, 700, 12)):
-    for k, (q, h) in enumerate(((1, 2), (.8, 2), (.6, 2), (.9, 5), (.7, 5))): a = np.linspace(0, 2 * pi, 15); tubo('madera', m3(x + r * q * np.cos(a), y - h, z + r * q * np.sin(a)), 1.7 * E, 4, tono=2.3, tapa=False)
+    for k, (q, h) in enumerate(((1, 2), (.8, 2), (.6, 2), (.9, 5), (.7, 5))): a = np.linspace(0, 2 * pi, 29); tubo('madera', m3(x + r * q * np.cos(a), y - h, z + r * q * np.sin(a)), 1.7 * E, 6, tono=2.3, tapa=False)
 for x, y in ((550, 742), (862, 742), (1109, 680)):
     for z in (-15, 15): caja(x - 17, x - 12, y - 22, y, z - 2.5, z + 2.5, 1.5)
     caja(x - 18, x - 11, y - 25, y - 21, -20, 20, 1.7); tubo('madera', m3(x, np.array([y, y - 5]), 0), np.array([14, 12]) * E, 10, tono=1.2)
@@ -137,12 +142,14 @@ for x, y in ((550, 742), (862, 742), (1109, 680)):
 # cuatro cañones, asomados a los portillos de la borda
 for x in (745, 879):
     for l in (1, -1):
-        w = float(ancho(np.array(float(x)), np.array(728.))); Z = lambda s_: l * (w + s_); tubo('madera', m3(x, np.array([722, 722, 721, 720, 719.6, 719.4, 719.4]), Z(np.array([-47, -44, -30, -4, 1, 7, 8]))), np.array([2, 6.4, 6, 5, 4.6, 6, 5.4]) * E, 10, tono=.55, uvk=lambda L, k: (.3 + k * .1, .4 + L * .03))
+        w = float(ancho(np.array(float(x)), np.array(728.))); Z = lambda s_: l * (w + s_); tubo('madera', m3(x, 722 - np.array([0, 0, 0, 0, 0, 0, 0, 0, 0, .8, .8, .9, 2, 2.4, 2.6, 2.6]), Z(np.array([-54, -53, -51, -49.6, -49, -47.5, -45, -43.4, -43, -31, -30, -28, -4, 1, 7, 8]))), np.array([.5, 1.8, 2.2, 1.1, 3.2, 5.4, 6.5, 6.6, 6, 5.8, 6.4, 5.6, 5, 4.6, 6, 5.4]) * E, 18, tono=.55, uvk=lambda L, k: (.3 + k * .1, .4 + L * .03))
+        q = T[-1]; f = np.cross(q['P'][q['I'][:, 1]] - q['P'][q['I'][:, 0]], q['P'][q['I'][:, 2]] - q['P'][q['I'][:, 0]]); f *= np.sign((f * q['N'][q['I']].sum(1)).sum(1))[:, None]; N = np.zeros_like(q['N']); [np.add.at(N, q['I'][:, k], f) for k in range(3)]; q['N'] = N / np.maximum(np.linalg.norm(N, axis=1), 1e-9)[:, None] # la luz sigue su forma: la culata es redonda, no hueca
         for s_ in (-1, 1):
             a, b = sorted((Z(-46), Z(-14))); caja(x + s_ * 7 - 1.6, x + s_ * 7 + 1.6, 723, 736, a, b, 1.6)
             for q in (-41, -19): tubo('madera', m3(np.array([x + s_ * 8.6, x + s_ * 11.4]), 737.4, Z(q)), 4.6 * E, 9, tono=1.)
         a, b = sorted((Z(-44), Z(-17))); caja(x - 6, x + 6, 731, 735, a, b, 1.3)
 
+DENTRO = False
 # --- El mascarón: el pulpo. Un relieve sobre el dibujo: lo que pinta la lámina, abultado, y cada mitad abraza su lado de la proa
 a = u8('pulpo')[..., 3] / 255.; h, w = a.shape
 def dist(m): # distancia aproximada al borde, en px
@@ -271,7 +278,7 @@ for t in T:
             ao[i] = visto[cl] = s_ / max(w_, 1e-6)
     t['aov'] = ao
 # --- A un archivo
-orden = ['casco', 'popa', 'madera', 'pulpo', 'pulpo-d', 'cosas', 'velas', 'foques', 'bandera']; V, I, G, o, ESC = [], [], [], 0, 40.
+orden = ['casco', 'popa', 'madera', 'cubierta', 'pulpo', 'pulpo-d', 'cosas', 'velas', 'foques', 'bandera']; V, I, G, o, ESC = [], [], [], 0, 40.
 for tx in orden:
     i0 = sum(len(i) for i in I)
     for t in T:

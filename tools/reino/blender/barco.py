@@ -150,32 +150,28 @@ for x in (745, 879):
         a, b = sorted((Z(-44), Z(-17))); caja(x - 6, x + 6, 731, 735, a, b, 1.3)
 
 DENTRO = False
-# --- El mascarón: el pulpo. Un relieve sobre el dibujo: lo que pinta la lámina, abultado, y cada mitad abraza su lado de la proa
-a = u8('pulpo')[..., 3] / 255.; h, w = a.shape
-def dist(m): # distancia aproximada al borde, en px
-    d = np.where(m, 1e3, 0.); 
-    for _ in range(2):
-        for k in range(1, h): d[k] = np.minimum(d[k], d[k - 1] + 1)
-        for k in range(h - 2, -1, -1): d[k] = np.minimum(d[k], d[k + 1] + 1)
-        for k in range(1, w): d[:, k] = np.minimum(d[:, k], d[:, k - 1] + 1)
-        for k in range(w - 2, -1, -1): d[:, k] = np.minimum(d[:, k], d[:, k + 1] + 1)
-    return d
-esc = 200 / w; D = dist(a > .5) * esc; NX2, NY2 = 74, 100; X, Y = np.meshgrid(np.linspace(215, 415, NX2 + 1), np.linspace(580, 850, NY2 + 1)); U, V = (X - 215) / 200, (Y - 580) / 270; Dm = D[np.clip((V * h).astype(int), 0, h - 1), np.clip((U * w).astype(int), 0, w - 1)]
-rel = np.sqrt(np.clip(1 - (1 - np.clip(Dm / 7., 0, 1)) ** 2, 0, 1)) * 7; cab = np.sqrt(np.clip(1 - ((X - 291) / 32) ** 2 - ((Y - 690) / 29) ** 2, 0, 1)) * 34; cu = np.sqrt(np.clip(1 - ((X - 284) / 26) ** 2 - ((Y - 728) / 30) ** 2, 0, 1)) * 26
-casco = np.where((X > xs(Y)) & (Y > ya(X) - 4), ancho(X, Y), 0); fuera = su(8, 60, Y - 740) * su(300, 240, X) * 16 + su(40, 0, X - 215) * 6
-fuera = fuera + 38 * su(252, 232, X) * su(748, 700, Y) * su(622, 662, Y) # el brazo que sube por delante se abre a cada lado, para que de frente se vea la cara
-rel, fuera = np.where(Dm > 0, rel, 0), fuera + 7 * (X < xs(Y) + 8); Zr = np.maximum(rel + fuera, np.maximum(cab, cu)) + casco
-lejos = (X[:-1, :-1] > 398) | ((X[:-1, :-1] - xs(Y[:-1, :-1]) > 45) & (Y[:-1, :-1] > ya(X[:-1, :-1]) + 34) & (Y[:-1, :-1] > 752)) | ((X[:-1, :-1] > 320) & (Y[:-1, :-1] < 640)); q = vacio(u8('pulpo')[..., 3], U, V) | lejos
-dentro = q | (X[:-1, :-1] > xs(Y[:-1, :-1]) + 6) # por dentro, la otra mitad del tubo
-for l in (1, -1): pon('pulpo', m3(X, Y, l * np.maximum(fuera - rel + casco, .5)), np.stack([U, V], -1), malla(NY2, NX2, dentro))
-for l in (1, -1): pon('pulpo', m3(X, Y, l * (Zr + .6)), np.stack([U, V], -1), malla(NY2, NX2, q) if l > 0 else malla(NY2, NX2, q)[:, ::-1])
-for cx, cy, r in ((292, 690, (31, 28, 31)), (285, 728, (24, 28, 24))): # la cabeza, maciza: cierra el hueco entre las dos mitades
-    A, B = np.meshgrid(np.linspace(0, 2 * pi, 21), np.linspace(0, pi, 13)); P = m3(cx + r[0] * np.sin(B) * np.cos(A), cy - r[1] * np.cos(B), r[2] * np.sin(B) * np.sin(A)); pon('pulpo', P, np.stack([.41 + .035 * np.sin(A), .335 + .04 * np.cos(B)], -1), malla(12, 20), (P - m3(cx, cy, 0)) / np.linalg.norm(P - m3(cx, cy, 0), axis=-1, keepdims=True))
-
-# el mismo pulpo visto de frente (AJ-62): otro relieve, que solo se enseña cuando se mira la proa de cara
-a = u8('pulpo-d')[..., 3] / 255.; h, w = a.shape; k = 5.3; D = dist(a > .5) * 1070 / w / k; NX3, NY3 = 84, 84; PX, PY = np.meshgrid(np.linspace(220, 1290, NX3 + 1), np.linspace(500, 1580, NY3 + 1)); U, V = (PX - 220) / 1070, (PY - 500) / 1080; Dm = D[np.clip((V * h).astype(int), 0, h - 1), np.clip((U * w).astype(int), 0, w - 1)]
-Z = (750 - PX) / k; Y = 690 + (PY - 640) / k; rel = np.sqrt(np.clip(1 - (1 - np.clip(Dm / 7., 0, 1)) ** 2, 0, 1)) * 8; cab = np.sqrt(np.clip(1 - (Z / 31) ** 2 - ((Y - 695) / 30) ** 2, 0, 1)) * 32; cu = np.sqrt(np.clip(1 - (Z / 27) ** 2 - ((Y - 735) / 34) ** 2, 0, 1)) * 26
-tt = 2 / pi * np.arcsin(np.clip(np.abs(Z) / (MA * tum(Y)), 0, .999) ** (1 / .92)); base = np.minimum(xs(Y) + np.minimum(tt * 235, 70) - 8, 288 + .8 * np.maximum(0, np.abs(Z) - 26)); base = np.where(Y < 700, np.minimum(base, 300), base); q = vacio(u8('pulpo-d')[..., 3], U, V); X = base - np.maximum(rel, np.maximum(cab, cu)); pon('pulpo-d', m3(X, Y, Z), np.stack([U, V], -1), malla(NY3, NX3, q), ao=1)
+# --- El mascarón: el pulpo, macizo (cabeza y ocho brazos redondos), para que sea el mismo desde cualquier lado. El color es el de la AJ-62;
+# mascaron.json = el centro y el grueso de cada brazo, de la punta a la cabeza, en píxeles de pulpo-d (mascaron.py)
+PX = lambda x: x * 1070 / 1024 / 5.3; zp = lambda x: 100 - PX(x); yp = lambda y: 690 - 140 / 5.3 + PX(y)
+def fondo(y, z): # hasta dónde llega el casco (hacia la popa) en ese punto: el brazo se apoya ahí
+    z = np.abs(z); tt = 2 / pi * np.arcsin(np.clip(z / (MA * tum(y)), 0, .97) ** (1 / .92)); return xs(y) + tt * 235
+for br in json.load(open(f'{sal}/mascaron.json')):
+    c = np.array(br, float); c = c[np.unique(np.r_[0:24:2, np.linspace(24, len(c) - 1, 34).astype(int)])]; n = len(c); t = np.linspace(0, 1, n); r = PX(c[:, 2]); z, y = zp(c[:, 0]), yp(c[:, 1]); x = np.minimum(fondo(y, z), 300 + 1.05 * np.maximum(0, np.abs(z) - 20)) - r * .55
+    x = np.where(y < 706, np.minimum(x, 296 + .55 * np.maximum(0, np.abs(z) - 24)), x); k = su(.62, 1, t); x = x * (1 - k) + 284 * k; x -= 9 * su(.2, 0, t) # las puntas se separan un poco de la madera
+    for _ in range(7): x[1:-1] = (x[:-2] + 2 * x[1:-1] + x[2:]) / 4
+    r = r * np.minimum(1, .35 + t * n / 4); C = np.stack([x, y, z], 1); g = np.gradient(C, axis=0); g /= np.linalg.norm(g, axis=1)[:, None]; L = 12; P, N, uv = [], [], []; N2 = np.gradient(c[:, :2], axis=0); N2 = np.stack([-N2[:, 1], N2[:, 0]], 1)
+    for i in range(n):
+        lado = np.array([0, -g[i, 2], g[i, 1]]); lado /= max(1e-6, np.linalg.norm(lado)); fr = np.cross(lado, g[i]); fr /= np.linalg.norm(fr); fr = fr if fr[0] < 0 else -fr # `fr` mira a la proa
+        for j in range(L + 1):
+            an = 2 * pi * j / L; d = fr * math.cos(an) + lado * math.sin(an); q = 1 - abs((j / L * 2) % 2 - 1); q = (j if j <= L / 2 else L - j) / (L / 2); s_ = 1 if j <= L / 2 else -1
+            P.append(C[i] + d * r[i]); N.append([d[0], -d[1], d[2]]); w_ = s_ * (math.sin(pi * q) * .5 + (q if q < .5 else 1 - q)) * (.94 - .2 * float(su(.45, .6, t[i]))) * c[i, 4 if (lado[2] * -s_ * N2[i, 0] + lado[1] * s_ * N2[i, 1]) < 0 else 3]; uv.append([(c[i, 0] - lado[2] * w_ * c[i, 2]) / 1024, (c[i, 1] + lado[1] * w_ * c[i, 2]) / 1034])
+    P = np.array(P); I = malla(n - 1, L); P3 = m3(P[:, 0], P[:, 1], P[:, 2]); f_ = np.cross(P3[I[:, 1]] - P3[I[:, 0]], P3[I[:, 2]] - P3[I[:, 0]]); N = np.array(N); I = I if (f_ * N[I[:, 0]]).sum() > 0 else I[:, ::-1]; pon('pulpo-d', P3, uv, I, N)
+# la cabeza: por delante, el dibujo; por detrás, lo mismo reflejado
+FIL = [(10, 0), (13, 42), (24, 78), (45, 108), (80, 136), (120, 150), (165, 153), (210, 146), (240, 136), (262, 134), (290, 128), (315, 116), (345, 100), (390, 88), (440, 74), (490, 56), (535, 34), (566, 0)]
+NL, NC = 36, 32; v = 10 + 556 * (.5 - .5 * np.cos(np.linspace(0, pi, NL + 1))); w_ = lin(v, FIL); A, V = np.meshgrid(np.linspace(-pi, pi, NC + 1), v); W_ = np.broadcast_to(w_[:, None], A.shape); Z, F = np.sin(A) * W_, np.cos(A); hondo = W_ * np.where(F > 0, lin(V, [(10, 1), (200, 1.02), (300, .95), (380, .8), (566, .7)]), 1.)
+for s_ in (-1, 1): bul = np.exp(-((Z - s_ * 82) / 40) ** 2 - ((V - 262) / 34) ** 2) * (F > 0); hondo = hondo + 26 * bul * np.clip(F * 3, 0, 1)
+hondo = hondo - 12 * np.exp(-(Z / 34) ** 2 - ((V - 250) / 40) ** 2) * (F > 0); X = 292 - 7 * su(200, 420, V) - PX(F * hondo); q = np.abs(A) / pi; ang = np.where(np.abs(A) < pi / 2, A, np.sign(A) * pi - A); w2 = (np.sin(ang) * .55 + ang / (pi / 2) * .45) * .95
+P = m3(X, yp(V), 100 - PX(505 + Z)); uv = np.stack([(505 + w2 * W_) / 1024, np.clip(V, 14, 560) / 1034], -1); I = malla(NL, NC); P_ = P.reshape(-1, 3); f_ = np.cross(P_[I[:, 1]] - P_[I[:, 0]], P_[I[:, 2]] - P_[I[:, 0]]); I = I if (f_ * (P_[I[:, 0]] - P_.mean(0))).sum() > 0 else I[:, ::-1]; pon('pulpo-d', P, uv, I)
 
 # --- Palos, vergas y cofas (madera teñida)
 MAD = 1.75 # tono de los palos
@@ -259,11 +255,10 @@ for t in T: # fuera los puntos que ningún triángulo usa
     us, inv = np.unique(t['I'], return_inverse=True); t['I'] = inv.reshape(-1, 3)
     for k in ('P', 'uv', 'N', 'mueve', 'tono', 'brilla'): t[k] = t[k][us]
 # --- Sombra de rincón (AO): rayos contra la propia forma
-Pt = np.concatenate([t['P'] for t in T]); of = np.cumsum([0] + [len(t['P']) for t in T]); It = np.concatenate([t['I'] + o for t, o in zip(T, of) if t['ao'] and t['tex'] not in ('velas', 'foques', 'bandera', 'pulpo-d')]); bv = BVHTree.FromPolygons(Pt.tolist(), It.tolist())
-k = np.arange(28) + .5; ph = np.arccos(1 - 2 * k / 28); th = pi * (1 + 5 ** .5) * k; DIR = np.stack([np.cos(th) * np.sin(ph), np.cos(ph), np.sin(th) * np.sin(ph)], 1); dos = ('casco', 'popa', 'pulpo')
+Pt = np.concatenate([t['P'] for t in T]); of = np.cumsum([0] + [len(t['P']) for t in T]); It = np.concatenate([t['I'] + o for t, o in zip(T, of) if t['ao'] and t['tex'] not in ('velas', 'foques', 'bandera')]); bv = BVHTree.FromPolygons(Pt.tolist(), It.tolist())
+k = np.arange(28) + .5; ph = np.arccos(1 - 2 * k / 28); th = pi * (1 + 5 ** .5) * k; DIR = np.stack([np.cos(th) * np.sin(ph), np.cos(ph), np.sin(th) * np.sin(ph)], 1); dos = ('casco', 'popa')
 for t in T:
     ao = np.ones(len(t['P'])); visto = {}
-    if t['tex'] == 'pulpo-d': t['N'] *= -np.sign(t['N'][:, :1].mean()) # que mire hacia delante
     if t['ao']:
         for i, (p, n_) in enumerate(zip(t['P'], t['N'])):
             if t['tex'] == 'popa' and t['ao'] == 0: continue
@@ -278,7 +273,7 @@ for t in T:
             ao[i] = visto[cl] = s_ / max(w_, 1e-6)
     t['aov'] = ao
 # --- A un archivo
-orden = ['casco', 'popa', 'madera', 'cubierta', 'pulpo', 'pulpo-d', 'cosas', 'velas', 'foques', 'bandera']; V, I, G, o, ESC = [], [], [], 0, 40.
+orden = ['casco', 'popa', 'madera', 'cubierta', 'pulpo-d', 'cosas', 'velas', 'foques', 'bandera']; V, I, G, o, ESC = [], [], [], 0, 40.
 for tx in orden:
     i0 = sum(len(i) for i in I)
     for t in T:

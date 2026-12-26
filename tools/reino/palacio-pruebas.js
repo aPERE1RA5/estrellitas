@@ -47,8 +47,8 @@ const cerca = (l, x, y, z, r) => { let m = null; for (const o of l) { const [a, 
 const sombraEn = (q, x, y) => cerca(q.sombras.filter((h) => !h.ok), x, y, PARED, 0.85);
 lienzo.addEventListener('pointerdown', (e) => {
   const q = s.som; if (s.fase !== 'sombras' || q.tengo) return; const m = cerca(q.cosas.filter((o) => !o.puesta && s.A > o.sale + 0.3), e.clientX, e.clientY, null, 0.6); quieta = q.quieta = 0;
-  if (m) { q.tengo = { o: m[1], id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, mov: 0 }; if (!q.ayuda?.fija || q.ayuda.o !== m[1]) q.ayuda = null; tono(520, 700, 0.1, 0.07, 'triangle'); return; }
-  const h = sombraEn(q, e.clientX, e.clientY); if (h && q.sel) prueba(q.sel, h[1]); else if (h) { h[1].no = s.A; tono(330, 440, 0.2, 0.04); } else q.sel = null;
+  if (m) { q.tengo = { o: m[1], id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, mov: 0 }; if (!q.ayuda?.fija || q.ayuda.o !== m[1]) q.ayuda = null; son.toca(1.15); return; }
+  const h = sombraEn(q, e.clientX, e.clientY); if (h && q.sel) prueba(q.sel, h[1]); else if (h) { h[1].no = s.A; son.toca(0.85); } else q.sel = null;
 });
 lienzo.addEventListener('pointermove', (e) => { const g = s.som?.tengo; if (!g || g.id !== e.pointerId) return; g.x = e.clientX; g.y = e.clientY; g.mov = max(g.mov, hypot(g.x - g.x0, g.y - g.y0)); });
 for (const t of ['pointerup', 'pointercancel']) lienzo.addEventListener(t, (e) => {

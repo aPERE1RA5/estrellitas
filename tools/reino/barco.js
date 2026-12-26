@@ -16,7 +16,7 @@ const MOV = `uniform mat4 uB; vec3 ondea(vec3 p,float m,vec3 n){ if(m>=2.9){ flo
 // el barco: su dibujo × la luz. Las ventanas y los faroles dan luz ellos solos
 const hazBarco = (ligero, opaco) => prog(`in vec3 p; in vec2 uv; in vec3 n; in vec4 c; uniform float uEsc; ${MOV} out vec2 vU; out vec3 vN,vP,vL; out vec4 vC;
 void main(){ vec3 q=ondea(p*uEsc,c.y*255./64.,n); vL=q; vec4 w=uB*vec4(q,1.); vP=w.xyz; vN=mat3(uB)*n; vU=uv; vC=vec4(c.x,c.y,c.z*2.55,c.w); gl_Position=uVP*w; }`, `${ligero ? '\n#define LIGERO' : ''}${opaco ? '\n#define OPACO' : ''}
-in vec2 vU; in vec3 vN,vP,vL; in vec4 vC; uniform sampler2D uTex,uMad; uniform int uTipo; uniform float uFr; uniform vec3 uLuz[3]; ${BRUMA}
+in vec2 vU; in vec3 vN,vP,vL; in vec4 vC; uniform sampler2D uTex,uMad; uniform int uTipo;  uniform vec3 uLuz[3]; ${BRUMA}
 void main(){
 #ifdef LIGERO
   if(vP.y<uClip) discard;
@@ -25,7 +25,6 @@ void main(){
 #ifdef OPACO
   t.a=1.;
 #else
-  if(uTipo>=4){ /* los dos pulpos de la proa: de lado y de frente, uno se deshace en el otro */ float r=fract(52.98*fract(dot(floor(gl_FragCoord.xy),vec2(.0671,.00584)))); if(uFr>0.&&uFr<1.&&(uTipo==4)==(r<uFr)) discard; } if(uTipo==4){ /* de frente, el dibujo de perfil se estira: ahí va piel lisa */ float k=smoothstep(.72,.95,-normalize(vN).x); vec3 a=texture(uTex,vec2(.41,.335)+vec2(sin(vL.z*2.6),sin(vL.y*2.2))*.035).rgb*(.90+.10*sin(vL.y*9.+vL.z*4.)); t.rgb=mix(t.rgb,a,k); }
   if(uTipo==1||uTipo>=4){ if(t.a<.02) discard; t.a=clamp((t.a-.5)/max(fwidth(t.a),.0001)+.5,0.,1.); if(t.a<.05) discard; } else { if(uTipo==0&&t.a<.5) discard; t.a=1.; }
 #endif
   if(uTipo==0&&dot(n,v)<-.02) t.rgb=texture(uMad,vL.xy*.22).rgb*.75; /* el costado visto desde dentro: madera, no dibujo */
@@ -101,21 +100,19 @@ function avanza(dt) {
   else if (e.modo === 'bordo') { const [x, y, z] = [[4.2, 8.05, -1.2], [-13.4, 9.75, 1.6], [12.4, 10.5, 1.5]][e.sitio], h = 0.03 * sin(e.t * 0.9); e.ojo = [x, y + h, z]; e.mira = [x + (e.sitio === 1 ? 5 : e.sitio === 2 ? -5 : 5), y - 0.35, z * 0.6]; e.fov = 1.18; }
   else if (e.modo === 'vuelta') { e.quieto += dt; if (!e.toca && e.quieto > 2.5) e.ang -= dt * 0.11; const d = e.dist, y = max(1.6, d * sin(e.alt) + 1.6 + ola(0, 0, e.t) * 0.3); e.mk = min(1, e.mk + dt / 3); const k = su(0, 1, e.mk), m = [0, mez(9.5, 11.5, lim((d - 30) / 40)), 0]; e.ojo = [cos(e.ang) * d * cos(e.alt), y, sin(e.ang) * d * cos(e.alt)]; e.mira = m.map((v, i) => mez(e.mira0[i], v, k)); e.fov = mez(e.f0, 1, k); }
 }
-function mascaron(dt) { const a = atan2(abs(e.ojo[2]), -21 - e.ojo[0]), q = a < (e.frente ? 0.62 : 0.5); e.frente = q; e.fr = e.fr === undefined ? +q : lim(e.fr + (q ? dt : -dt) * 2.5); } // de frente o de lado: el cambio dura menos de medio segundo
 function camara(refl) {
   let d = V.u(V.m(e.mira, e.ojo)); if (e.modo === 'paseo' || e.modo === 'espera' || e.modo === 'bordo' || e.bote) { const y = atan2(d[2], d[0]) - e.gx, p = lim(Math.asin(d[1]) + e.gy, -0.6, 1.35); d = [cos(y) * cos(p), sin(p), sin(y) * cos(p)]; }
   const r = V.u(V.x(d, [0, 1, 0])), ro = 0.012 * sin(e.t * 0.8), u0 = V.x(r, d), r2 = r.map((v, i) => v * cos(ro) + u0[i] * sin(ro)), u = V.x(r2, d), f = (W > H ? 0.86 : 1.12) * e.fov * (W > H ? 1 : 1.0), tan = [Math.tan(f / 2) * W / H, Math.tan(f / 2)], n = 0.12, l = 12000, o = e.ojo;
   const P = new Float32Array([1 / tan[0], 0, 0, 0, 0, 1 / tan[1], 0, 0, 0, 0, -(l + n) / (l - n), -1, 0, 0, -2 * l * n / (l - n), 0]), Vv = new Float32Array([r2[0], u[0], -d[0], 0, r2[1], u[1], -d[1], 0, r2[2], u[2], -d[2], 0, -V.p(r2, o), -V.p(u, o), V.p(d, o), 1]); let vp = por(P, Vv); if (refl) vp = por(por(new Float32Array([1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]), vp), new Float32Array([1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1])); return { vp, R: new Float32Array([...r2, ...u, ...d.map((v) => -v)]), tan };
 }
 function cuadro() {
-  mascaron(max(0, min(0.1, e.t - (e.t0 ?? 0)))); e.t0 = e.t;
   const B = por(lleva(0, 0.12 * sin(e.t * 0.6) - 0.1, 0), por(gira('x', 0.018 * sin(e.t * 0.52) + (e.tumba ?? 0)), gira('z', 0.008 * sin(e.t * 0.43 + 1)))), luces = M.luces.flatMap((l) => aplica(B, l)); const c = camara(false), cr = camara(true);
   const pr = (p, cam, clip, ojo = e.ojo) => { gl.useProgram(p.p); gl.uniformMatrix4fv(p.u('uVP'), false, cam.vp); gl.uniform3fv(p.u('uOjo'), ojo); gl.uniform1f(p.u('uT'), e.t % 6283); gl.uniform1f(p.u('uDia'), e.dia); gl.uniform1f(p.u('uClip'), clip); };
   const barco = (cam, clip, cuerdas) => {
-    const refl = clip > -50, fuera = e.ojo[1] < 5, ojo = refl ? [e.ojo[0], -e.ojo[1], e.ojo[2]] : e.ojo, fr = e.fr ?? 0, lista = refl ? [P_REFLEJO] : [P_BARCO, P_MADERA];
-    for (const p of lista) { pr(p, cam, clip, ojo); gl.uniformMatrix4fv(p.u('uB'), false, B); gl.uniform1f(p.u('uEsc'), M.escala); gl.uniform1i(p.u('uTex'), 0); gl.uniform1i(p.u('uMad'), 1); gl.uniform1f(p.u('uFr'), fr); gl.uniform3fv(p.u('uLuz'), luces); }
+    const refl = clip > -50, fuera = e.ojo[1] < 5, ojo = refl ? [e.ojo[0], -e.ojo[1], e.ojo[2]] : e.ojo, lista = refl ? [P_REFLEJO] : [P_BARCO, P_MADERA];
+    for (const p of lista) { pr(p, cam, clip, ojo); gl.uniformMatrix4fv(p.u('uB'), false, B); gl.uniform1f(p.u('uEsc'), M.escala); gl.uniform1i(p.u('uTex'), 0); gl.uniform1i(p.u('uMad'), 1); gl.uniform3fv(p.u('uLuz'), luces); }
     usa(1, 'madera'); gl.bindVertexArray(BARCO); for (const [n, i, k] of M.partes) {
-      if (n === 'pulpo' && fr >= 1 || n === 'pulpo-d' && fr <= 0 || n === 'cosas' && refl || n === 'cubierta' && (refl || fuera)) continue; const t = { casco: 0, popa: 3, madera: 2, cubierta: 2, pulpo: 4, 'pulpo-d': 5 }[n] ?? 1, p = refl ? P_REFLEJO : t === 2 ? P_MADERA : P_BARCO; gl.useProgram(p.p); usa(0, n === 'cubierta' ? 'madera' : n); gl.uniform1i(p.u('uTipo'), t);
+      if (n === 'cosas' && refl || n === 'cubierta' && (refl || fuera)) continue; const t = { casco: 0, popa: 3, madera: 2, cubierta: 2, 'pulpo-d': 5 }[n] ?? 1, p = refl ? P_REFLEJO : t === 2 ? P_MADERA : P_BARCO; gl.useProgram(p.p); usa(0, n === 'cubierta' ? 'madera' : n); gl.uniform1i(p.u('uTipo'), t);
       if ((t === 1 || t >= 4) && cuerdas) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.drawElements(gl.TRIANGLES, k, gl.UNSIGNED_SHORT, i * 2); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
     } };
   // 1: el barco del revés, para el reflejo

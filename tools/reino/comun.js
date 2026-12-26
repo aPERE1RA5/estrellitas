@@ -47,11 +47,9 @@ const PIEZAS = {
   chispa: [64, 64, '<path fill="#fff" d="M32 2Q35 29 62 32Q35 35 32 62Q29 35 2 32Q29 29 32 2Z"/>'],
 };
 
-// --- Sonido: todo hecho al momento
-let ac = null, bus = null; const salida = () => bus || ac.destination; // `bus`: por dónde sale el sonido (eco, izquierda o derecha)
-const abreAudio = () => { ac ??= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); };
-function tono(f0, f1, dur, vol = 0.12, tipo = 'sine', en = 0) { if (!ac) return; const t = ac.currentTime + en, o = ac.createOscillator(), g = ac.createGain(); o.type = tipo; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g).connect(salida()); o.start(t); o.stop(t + dur + 0.02); }
-let blanco = null; function soplo(f, q, dur, vol, en = 0) { if (!ac) return; if (!blanco) { blanco = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = blanco.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = random() * 2 - 1; } const t = ac.currentTime + en, s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = blanco; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); s.connect(b).connect(g).connect(salida()); s.start(t, random() * 0.5, dur + 0.02); }
+// --- Sonido (los efectos, en sones.js)
+let ac = null, bus = null; const salida = () => bus || altoTotal(); // `bus`: por dónde sale el sonido (eco, izquierda o derecha)
+const abreAudio = () => { ac ??= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); cargaSones(); };
 // La voz sale por el reproductor del navegador, no por la mesa de efectos (`ac`): en la tablet, calcular una sala en directo no llega a tiempo y suena a interferencia. Su sala ya viene grabada en cada frase (masteriza.py).
 // Dos reproductores que se turnan: la frase que se interrumpe se apaga en un momento en vez de cortarse.
 const altavoces = [new Audio(), new Audio()]; let turnoVoz = 0, hablando = null;

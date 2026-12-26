@@ -11,10 +11,7 @@ async function escena(v, guion) {
   try { await guion(f); } catch (e) { if (e !== FUERA) throw e; }
   if (!sigue(v) || s !== de) return; s.tw = []; document.body.classList.remove('cine'); $('pasa').hidden = true; $('mandos').hidden = false;
 }
-Object.assign(son, {
-  clonc: () => { tono(210, 180, 0.35, 0.16, 'triangle'); tono(533, 520, 0.5, 0.07); tono(1187, 1170, 0.4, 0.035); }, pisada: () => { tono(140, 90, 0.16, 0.09, 'triangle'); soplo(900, 2, 0.08, 0.05); },
-  temblor: () => { tono(70, 34, 0.6, 0.4); soplo(120, 0.7, 0.4, 0.5); }, aleteo: () => { for (let i = 0; i < 5; i++) soplo(500, 0.8, 0.09, 0.2, i * 0.13); }, rayo: () => { tono(700, 1900, 0.2, 0.08, 'triangle'); tono(1400, 2600, 0.16, 0.04, 'sine', 0.04); }, plof: () => { tono(260, 70, 0.3, 0.2); soplo(300, 0.8, 0.25, 0.4); }, rueda: (k) => { tono(62, 40, 0.26, 0.1 + 0.24 * k); soplo(110, 0.9, 0.2, 0.12 + 0.3 * k); }, tobogan: () => { tono(300, 1100, 1.1, 0.05); tono(1100, 260, 1.4, 0.05, 'sine', 1.1); },
-});
+
 const dibujoDe = (id) => (T[`o-${id}`] ? `o-${id}` : id), dimeCosa = (id) => di(DATOS.voz[`o-${id}`] ? `o-${id}` : `n-${id}`);
 const caben = (n, w, h) => min(h, w / T[n].a);
 /** Un dibujo suelto que se puede mover: { t: 'adorno', id, x, y, z, h, … }. */
@@ -192,7 +189,7 @@ async function actoArmadura(v, nivel) {
     s.fase = 'escucha'; await espera(0.4); await di(i === 0 ? 'ar2' : i === rondas.length - 1 ? 'ar4' : n > 1 ? 'ar3' : 'le-otra'); if (!sigue(v)) return; await canta(); if (!sigue(v)) return; mision = () => canta(paso); quieta = repes = 0; s.fase = 'toca';
     q.toca = async (p, x, y) => {
       if (ocupado || paso >= n) return; ocupado = true; turno++; hablando?.(); q.senala = null; quieta = 0; const r = { t: 'rayo', x: s.x + 0.4, y: 1.45, z: GZ - 0.9 }; s.cosas.push(r); son.rayo(); await lleva3(r, { x, y, z: GZ - 0.1 }, 0.24, true); s.cosas = s.cosas.filter((o) => o !== r); ocupado = false; if (!sigue(v)) return;
-      if (p === orden[paso]) { paso++; fallos = 0; g.golpe = s.A; son.clonc(); son.brillo(); suma(1); chispas(x, y, GZ - 0.2, 20); return; } fallos++; tono(500, 380, 0.2, 0.08, 'triangle'); chispas(x, y, GZ - 0.2, 5, { c: [0.8, 0.8, 0.9] }); if (fallos > 1) { q.senala = orden[paso]; await di('ar-mira'); if (sigue(v) && q.senala) di(`c-${orden[paso]}`); } else { await di('casi'); if (sigue(v) && s.fase === 'toca' && !hablando) canta(paso, false); }
+      if (p === orden[paso]) { paso++; fallos = 0; g.golpe = s.A; son.clonc(); son.brillo(); suma(1); chispas(x, y, GZ - 0.2, 20); return; } fallos++; son.no(); chispas(x, y, GZ - 0.2, 5, { c: [0.8, 0.8, 0.9] }); if (fallos > 1) { q.senala = orden[paso]; await di('ar-mira'); if (sigue(v) && q.senala) di(`c-${orden[paso]}`); } else { await di('casi'); if (sigue(v) && s.fase === 'toca' && !hablando) canta(paso, false); }
     };
     await hasta(() => paso >= n, v); if (!sigue(v)) return; turno++; q.senala = null; s.fase = 'escucha'; mision = null; await espera(0.4); if (!sigue(v)) return;
     if (i < rondas.length - 1) { son.fanfarria(); g.pose = i ? 'g-quieta2' : 'g-casco'; g.golpe = s.A; if (!i) { await espera(1); if (!sigue(v)) return; const pe = { t: 'adorno', id: 'penacho', x: 0.4, y: 4.2, z: GZ - 0.1, h: 0.75, rot: 0 }; s.cosas.push(pe); g.pose = 'g-quieta2'; lleva3(pe, { x: 2.5, y: 0.05, rot: -1.4 }, 0.9); await espera(0.95); son.plof(); } else for (let k = 0; k < 3; k++) { son.clonc(); chispas(random() - 0.5, 2.5, GZ - 0.2, 10, { c: [0.7, 0.7, 0.75], tam: 0.18 }); g.golpe = s.A; await espera(0.35); if (!sigue(v)) return; } }

@@ -22,7 +22,7 @@ const MALLA = buf(tri);
 PIEZAS.liso = [4, 4, '<rect width="4" height="4" fill="#fff"/>'];
 const QUIETO = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const NOTAS = [523, 659, 784, 1047, 880];
-const son = { craa: () => [0, 0.36].forEach((en) => { tono(640, 390, 0.26, 0.05, 'sawtooth', en); tono(655, 370, 0.26, 0.04, 'square', en); soplo(1500, 2, 0.24, 0.22, en); }), aletea: () => { for (let i = 0; i < 5; i++) soplo(420, 0.8, 0.1, 0.2, i * 0.17); }, trueno: () => { soplo(95, 0.5, 2.2, 1.1, 0.1); soplo(60, 0.6, 2.8, 1.1, 0.4); tono(60, 30, 1.6, 0.25, 'sine', 0.1); }, apaga: (i) => { soplo(1100, 0.8, 0.18, 0.13); tono(1047 - i * 110, 420 - i * 40, 0.4, 0.09, 'triangle'); }, paso: () => soplo(420 + random() * 160, 1.2, 0.07, 0.1), salta: () => tono(320, 760, 0.22, 0.1), cae: () => soplo(260, 0.9, 0.12, 0.2), estrella: (n) => { tono(880 * 2 ** ((n % 5) / 12 * 2), 1320 * 2 ** ((n % 5) / 12 * 2), 0.16, 0.09, 'triangle'); }, nota: (i) => { tono(NOTAS[i], NOTAS[i] * 1.002, 0.6, 0.2, 'triangle'); tono(NOTAS[i] * 2, NOTAS[i] * 2, 0.3, 0.05); }, no: () => tono(300, 220, 0.25, 0.09), arpa: () => [262, 330, 392, 523, 659, 784, 1047, 1319].forEach((f, i) => tono(f, f, 0.7, 0.07, 'triangle', i * 0.07)), sube: () => [392, 523, 659, 784, 1047].forEach((f, i) => tono(f, f, 0.7, 0.07, 'triangle', i * 0.13)), chof: () => { soplo(700, 0.7, 0.35, 0.4); tono(500, 140, 0.2, 0.12); }, tropiezo: () => { [420, 340, 270].forEach((f, i) => tono(f, f * 0.8, 0.12, 0.1, 'triangle', i * 0.09)); }, brillo: () => [1047, 1319, 1568, 2093].forEach((f, i) => tono(f, f, 0.4, 0.07, 'triangle', i * 0.07)), fanfarria: () => [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tono(f, f, i === 5 ? 0.9 : 0.24, 0.14, 'triangle', i * 0.15)), mordisco: () => { soplo(1800, 1, 0.08, 0.3); soplo(1500, 1, 0.08, 0.25, 0.13); }, brinco: () => { tono(500, 900, 0.12, 0.08); tono(600, 1000, 0.12, 0.08, 'sine', 0.15); } };
+const son = hazSon('hierba');
 
 // --- El mundo
 const FLORES = [86, 336], ESCONDITE = 272, JOYA_Z = 358, PUERTA_Z = 392, FIN = 393, TUNEL = [100, 114], DESDE = [0, 117, 250, 314, 354]; // el tunel de flores: arcos seguidos
@@ -214,7 +214,7 @@ function avanza(dt) {
     if (o.t === 'charco' && !o.ya && abs(d) < 0.45) { if (abs(o.x - s.x) < 0.85 && s.y < 0.1) { o.ya = 1; s.moja = 1; son.chof(); chispas(s.x, 0.1, s.z, 22, { tex: 'punto', c: [0.62, 0.83, 0.97], tam: 0.17, g: 7, vy: 3 + random() }); s.vy = 1.6; } }
     if (o.t === 'bicho' && !o.huye && d < 1.2 && d > -2) { o.huye = A; son.brinco(); }
     if (o.t === 'tizon' && !(o.huye > 0)) { if (!o.avisa && d < 15) { o.avisa = 1; son.craa(); } if (o.toca > 0 ? A - o.toca > 2.8 : d < 1.6) { o.huye = A; son.aletea(); son.craa(); } }
-    if (o.t === 'topo' && o.sale < 0 && d < 11 && d > 0) { o.sale = A; chispas(o.x, 0.2, o.z, 14, { tex: 'punto', c: [0.6, 0.45, 0.3], tam: 0.16, g: 5 }); soplo(300, 0.8, 0.25, 0.25); }
+    if (o.t === 'topo' && o.sale < 0 && d < 11 && d > 0) { o.sale = A; chispas(o.x, 0.2, o.z, 14, { tex: 'punto', c: [0.6, 0.45, 0.3], tam: 0.16, g: 5 }); suena('plof', 0.6); }
   }
   $('salta').classList.toggle('late', pista && s.y === 0); $('salta').hidden = s.fase !== 'paseo';
   for (const p of s.parts) { p.t += dt; p.vy -= p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; } s.parts = s.parts.filter((p) => p.t < p.vida);

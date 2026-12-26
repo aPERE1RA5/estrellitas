@@ -42,12 +42,12 @@ const nSala = tri.length / 3; cara([-4, 0, MARCO], [-4, 4, MARCO], [4, 0, MARCO]
 const rej = []; for (let j = 0; j < 22; j++) for (let i = 0; i < 12; i++) { const [a, b, c, d] = [i / 12, (i + 1) / 12, j / 22, (j + 1) / 22]; rej.push(a, c, b, c, a, d, a, d, b, c, b, d); } const vCoco = buf(rej);
 
 // --- Sonidos: madera, cacharros (cada uno con su nota) y fuego. Todos sueltos
-const metal = (f, v = 0.06) => [1, 2.76, 5.4].forEach((k, i) => tono(f * k, f * k * 0.995, 0.9 / (i + 1), v / (i + 1), 'sine'));
-const son = { paso: () => { soplo(190 + random() * 50, 1.6, 0.07, 0.16); tono(120, 75, 0.06, 0.05); }, pisa: () => { tono(85, 48, 0.12, 0.14); soplo(300, 1, 0.08, 0.16); }, salta: () => tono(320, 760, 0.22, 0.1), cruje: () => { for (let i = 0; i < 5; i++) tono(150 + random() * 40, 120 + random() * 30, 0.07, 0.014, 'sawtooth', i * 0.09); }, chispa: () => soplo(2600, 3, 0.03, 0.05), luz: () => [660, 880].forEach((f, i) => tono(f, f, 0.3, 0.05, 'triangle', i * 0.08)), golpe: () => { tono(170, 110, 0.09, 0.12, 'triangle'); soplo(500, 1.2, 0.06, 0.14); }, achis: () => { soplo(900, 0.5, 0.35, 0.5); soplo(2600, 0.7, 0.2, 0.25); } };
+const metal = (f, v = 0.06) => { suena('cazo', v * 9, lim(f / 420, 0.7, 1.6)); };
+const son = { ...hazSon('madera'), cruje: () => suena('crujido', 0.6, 0.85), pisa: () => suena('paso-pirata', 0.6), chispa: () => suena('ascua', 0.8), luz: () => { suena('clac', 0.4, 1.3); notaArpa(659, 0.5, 0.05, 0.8); notaArpa(880, 0.5, 0.13, 1); }, golpe: () => suena('toc', 0.8) };
 const LUGAR = [[0, 0, 0, 0]], BRI = {};
 const cosas = G.capas.map((c, i) => { const x = (c.caja[0] + c.caja[2] / 2 - CX) / FP * c.z, y = OJO + (CY - c.caja[1] - c.caja[3] / 2) / FP * c.z; return { ...c, x, y, r: max(c.caja[2], c.caja[3]) / FP * c.z * 0.42, a: 0, v: 0, sube: 0, vy: 0, bri: 0, nota: 420 + (i * 173) % 520 }; });
 const VIVAS = cosas.filter((c) => !/viga|barra|horno/.test(c.n)), CUELGA = cosas.filter((c) => c.mv), BLANCO = [1, 1, 1];
-const empuja = (o, f) => { o.v += f; o.bri = 0.35; if (/ajos|cebollas|peces/.test(o.n)) soplo(700, 1, 0.09, 0.1); else metal(o.nota); };
+const empuja = (o, f) => { o.v += f; o.bri = 0.35; if (/ajos|cebollas|peces/.test(o.n)) suena('toque', 0.6, 0.8); else metal(o.nota); };
 function tocaCosa(o) { if (o.mv) { empuja(o, o.a > 0 ? -2.4 : 2.4); return; } o.bri = 0.4; if (o.n === 'arcon') { s.farol[0] = !s.farol[0]; son.luz(); return; } if (/fogon/.test(o.n)) { s.aviva = 1; for (let i = 0; i < 14; i++) vapor(o.n === 'fogon1' ? -2.15 : 2.15, 1); metal(300, 0.04); return; } if (o.sube < 0.01) { o.vy = 1.5; son.golpe(); } }
 const vapor = (x, k = 0) => parte({ x: x + (random() - 0.5) * 0.2, y: 1.28, z: 4.5, vx: (random() - 0.5) * 0.15, vy: 0.35 + random() * 0.3 + k * 0.5, g: 0, vida: 1.8 + random(), tam: 0.3, tex: 'punto', c: [0.75, 0.78, 0.85], nube: 1 });
 

@@ -45,3 +45,10 @@ entrenada con el corpus Sharvard.
 ## Cuentos animados
 
 Las voces de `cuentos/*/voz/` salen del mismo modelo que las de `audio/` (misma licencia), con el tono cambiado por personaje. Las láminas de los cuentos son originales, hechas para esta app.
+
+## Efectos de sonido (`tools/reino/sones/`, `tools/reino/dibujos/ballena/son/` y `cuentos/sones/`)
+
+- **Efectos grabados**: paquete npm «game-sound-effects» (https://www.npmjs.com/package/game-sound-effects), que reúne sonidos de Kenney, Freesound y OpenGameArt. Licencia: CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/).
+- **Notas de arpa**: «tonejs-instrument-harp-mp3» (https://www.npmjs.com/package/tonejs-instrument-harp-mp3), del proyecto tonejs-instruments de Nicholaus P. Brosowsky. Licencia de las grabaciones: CC BY 3.0 (http://creativecommons.org/licenses/by/3.0/).
+
+Están recortados, mezclados entre ellos, cambiados de tono y con eco añadido (`tools/reino/sones.py`, `tools/reino/sonidos.py` y `tools/cuentos/sones.py`).

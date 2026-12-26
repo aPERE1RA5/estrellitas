@@ -1,6 +1,6 @@
 // Prueba suelta del capitán Marrajo: dibujos con relieve que se mueven por piezas, luz de luna y de faroles, y un ancla en 3D de verdad.
 // Se monta con monta-marrajo.mjs. Medidas: la lámina de la cubierta mide 2352×1568; el mundo, en metros (x derecha, y arriba, z hacia el fondo).
-const { sin, cos, abs, min, max, PI, hypot, exp, random, sqrt, sign } = Math, $ = (id) => document.getElementById(id);
+const { sin, cos, abs, min, max, PI, hypot, exp, random, sqrt, sign, floor } = Math, $ = (id) => document.getElementById(id);
 const lim = (v, a = 0, b = 1) => max(a, min(b, v)), mez = (a, b, k) => a + (b - a) * k, su = (a, b, v) => { const t = lim((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 let PRISA = 1;
 const lienzo = $('lienzo'), gl = lienzo.getContext('webgl2', { alpha: false, antialias: true, powerPreference: 'high-performance' });
@@ -163,11 +163,10 @@ function fisica(dt) { // Verlet: 0 va en la argolla de la mano, NC-1 es la argol
 const mat = (o, x, y, z) => new Float32Array([...x, 0, ...y, 0, ...z, 0, ...o, 1]);
 function marcoAncla() { const o = nudos[NC - 1].p, y = V.u(V.menos(nudos[NC].p, o)); let r = V.mas([1, 0, 0], y, -y[0]); r = V.u(r); let z = V.x(r, y); const c = cos(rueda), s = sin(rueda), x = V.mas([r[0] * c, r[1] * c, r[2] * c], z, s); z = V.x(x, y); let bajo = 9; for (const p of TIPOS) bajo = min(bajo, o[1] + x[1] * p[0] + y[1] * p[1] + z[1] * p[2]); return mat([o[0], o[1] + max(0, 0.01 - bajo), o[2]], x, y, z); }
 
-// --- Sonidos, hechos al momento
-let ac = null; const abre = () => { ac ??= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); };
-const tono = (a, b, d, v = 0.1, tipo = 'sine', en = 0) => { if (!ac) return; const t = ac.currentTime + en, o = ac.createOscillator(), g = ac.createGain(); o.type = tipo; o.frequency.setValueAtTime(a, t); o.frequency.exponentialRampToValueAtTime(b, t + d); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d + 0.05); };
-let blanco = null; const soplo = (f, q, d, v, en = 0) => { if (!ac) return; if (!blanco) { blanco = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const x = blanco.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = random() * 2 - 1; } const t = ac.currentTime + en, s = ac.createBufferSource(), b = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = blanco; b.type = 'bandpass'; b.frequency.value = f; b.Q.value = q; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d); s.connect(b).connect(g).connect(ac.destination); s.start(t, random() * 0.5, d); };
-const son = { paso: (f) => { tono(95, 42, 0.17, 0.32 * f); soplo(260, 1, 0.09, 0.3 * f); }, clonc: (f) => { for (const [a, v, d] of [[182, 0.3, 0.9], [287, 0.16, 0.7], [463, 0.1, 0.5], [811, 0.05, 0.3]]) tono(a, a * 0.985, d, v * f, 'triangle'); tono(70, 34, 0.3, 0.5 * f); soplo(900, 0.7, 0.1, 0.5 * f); }, cadena: () => [0, 0.05, 0.11].forEach((t) => { tono(1500 + random() * 900, 1300, 0.07, 0.022, 'square', t); }), dientes: () => { soplo(2300, 5, 0.035, 0.9); tono(1150, 700, 0.03, 0.12, 'square'); }, luna: () => [880, 740, 622, 523, 440, 370].forEach((f, i) => { tono(f, f * 0.97, 1.5, 0.045, 'sine', i * 0.16); tono(f * 1.5, f * 1.45, 1.1, 0.02, 'sine', i * 0.16 + 0.05); }), fuego: () => { soplo(420, 0.8, 0.5, 0.5); tono(120, 330, 0.4, 0.1, 'sawtooth'); }, rugido: () => { tono(120, 68, 0.9, 0.16, 'sawtooth'); tono(127, 71, 0.9, 0.12, 'sawtooth'); soplo(480, 1.2, 0.7, 0.35); }, risa: () => [0, 0.24, 0.48, 0.74].forEach((t) => { tono(150, 105, 0.17, 0.12, 'sawtooth', t); soplo(620, 2, 0.13, 0.22, t); }) };
+// --- Sonidos, grabados de verdad (sones.js)
+let ac = null; const abre = () => { ac ??= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); cargaSones(); };
+const salida = altoTotal;
+const son = { paso: (f) => suena('paso-pirata', 0.3 + 0.8 * f), clonc: (f) => suena('ancla', f), cadena: () => suena('cadena', 0.8), dientes: () => suena('dientes', 1), luna: () => suena('luna', 1), fuego: () => suena('fuego', 1), rugido: () => suena('rugido', 1), risa: () => suena('carcajada', 1) };
 
 // --- Polvo y astillas
 const polvo = []; const echa = (p, n, o = {}) => { for (let i = 0; i < n && polvo.length < 90; i++) { const a = random() * 2 * PI, v = random(); polvo.push({ p: [...p], v: [cos(a) * v * (o.v || 1), (o.s || 0.6) * random(), sin(a) * v * 0.6 * (o.v || 1)], t: 0, d: 0.5 + random() * 0.8, r: (o.r || 0.1) * (0.6 + random()), c: o.c || [0.32, 0.36, 0.42], al: o.al || 0.3, g: o.g || 0 }); } };

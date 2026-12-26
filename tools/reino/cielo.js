@@ -6,7 +6,7 @@
 
 // --- La nana: la canción del final del viaje, en cajita de música
 const NANA = [[72, 2], [79, 1], [76, 2], [74, 1], [81, 2], [79, 1], [76, 3], [72, 2], [77, 1], [81, 2], [79, 1], [74, 1], [76, 1], [77, 1], [72, 3]];
-const hz = (m) => 440 * 2 ** ((m - 69) / 12), cajita = (m, en = 0, dur = 1.3) => { tono(hz(m), hz(m), dur, 0.09, 'triangle', en); tono(hz(m + 12), hz(m + 12), dur * 0.6, 0.035, 'sine', en); };
+const hz = (m) => 440 * 2 ** ((m - 69) / 12), cajita = (m, en = 0, dur = 1.3) => { notaArpa(hz(m), 0.75, en, dur); notaArpa(hz(m + 12), 0.3, en, dur * 0.8); };
 const tocaNana = (a, b, paso = 0.36) => { let t = 0; for (const [m, d] of NANA.slice(a, b)) { cajita(m, t); t += d * paso; } return t; };
 
 // --- Láminas
@@ -50,8 +50,8 @@ const ponCarga = () => { $('destello').style.setProperty('--k', bolsa.carga / LL
 let flash = -99, onda = 0, llenaEn = 0, avisos = 0;
 const brillaTodo = () => (s.fase === 'inicio' ? 0 : su(0, 0.45, s.A - flash) * su(5, 3, s.A - flash)); // sube y baja despacio: nada de fogonazos
 function destello() {
-  if (s.fase !== 'paseo' && s.fase !== 'huye') return; if (bolsa.carga < LLENA) { tono(520, 640, 0.12, 0.05); $('destello').animate?.([{ rotate: '0deg' }, { rotate: '-9deg' }, { rotate: '9deg' }, { rotate: '0deg' }], 260); return; }
-  bolsa.carga = 0; ponCarga(); guardaBolsa(); flash = s.A; onda = 0; quieta = 0; son.arpa(); son.brillo(); chispas(s.x + 0.35, 1.6 + s.y, s.z - 0.05, 40, { tam: 0.3, vida: 1.3 }); if (s.h) { s.h.dist = min(9, s.h.dist + 3); } else di('de2');
+  if (s.fase !== 'paseo' && s.fase !== 'huye') return; if (bolsa.carga < LLENA) { son.toca(1.2); $('destello').animate?.([{ rotate: '0deg' }, { rotate: '-9deg' }, { rotate: '9deg' }, { rotate: '0deg' }], 260); return; }
+  bolsa.carga = 0; ponCarga(); guardaBolsa(); flash = s.A; onda = 0; quieta = 0; son.destello(); chispas(s.x + 0.35, 1.6 + s.y, s.z - 0.05, 40, { tam: 0.3, vida: 1.3 }); if (s.h) { s.h.dist = min(9, s.h.dist + 3); } else di('de2');
 }
 $('destello').addEventListener('pointerdown', (e) => { e.preventDefault(); abreAudio(); destello(); });
 /** Cada fotograma: el botón, la ola de luz, las estrellas que vienen solas y quien la acompaña (la constelación entera). */
@@ -62,7 +62,7 @@ function mueveEstrellas(dt) {
   for (const o of s.cosas) { if (!o.iman || o.ya) continue; const k = 1 - exp(-dt * 9 * lim((A - o.iman) * 2, 0.15)); o.x = mez(o.x, s.x + 0.35, k); o.y = mez(o.y, 1.4 + s.y, k); o.z = mez(o.z, s.z, k); if (A - o.iman > 0.75) { o.ya = 1; suma(1); son.estrella(s.n); chispas(s.x + 0.35, 1.5 + s.y, s.z, 5); } }
   const id = quien(); if (!id || !CIELO.acompana()) return; let g = s.cosas.find((o) => o.t === 'estelar'); if (!g) s.cosas.push(g = { t: 'estelar', id, x: s.x + 1, z: s.z + 0.4, y: 0, al: 0, va: null, quieto: 0, mimo: -9 });
   g.al = mez(g.al, CIELO.fases.test(s.fase) ? 1 : 0, 1 - exp(-dt * 4)); const fijo = CIELO.fijo?.(); g.quieto = !fijo && s.vel > 0.4 || g.va ? 0 : g.quieto + dt;
-  if (!g.va) { const o = s.cosas.find((q) => q.t === 'estrella' && !q.ya && !q.iman && q.z - s.z < -0.15 && q.z - s.z > -2.2); if (o && s.fase === 'paseo') { g.va = o; g.salta = A; tono(700, 1250, 0.14, 0.05); } } // la que se le escapa a ella, la caza él
+  if (!g.va) { const o = s.cosas.find((q) => q.t === 'estrella' && !q.ya && !q.iman && q.z - s.z < -0.15 && q.z - s.z > -2.2); if (o && s.fase === 'paseo') { g.va = o; g.salta = A; suena('salta', 0.6, 1.2); } } // la que se le escapa a ella, la caza él
   const v = g.va, m = v && !v.ya ? [v.x, s.z - 0.1] : fijo || [s.x + (CIELO.lado?.() ?? (s.x > 1.1 ? -1 : 1)), s.z + 0.4], k = 1 - exp(-dt * (v ? 11 : 4)); g.x = mez(g.x, m[0], k); g.z = mez(g.z, m[1], 1 - exp(-dt * 9)); if (v) { const t = (A - g.salta) / 0.42; g.y = max(0, sin(lim(t) * PI)) * 0.55; if (t > 0.5 && !v.iman) v.iman = A - 0.2; if (t >= 1) { g.va = null; g.y = 0; } }
 }
 
@@ -90,7 +90,7 @@ async function cielo(v) {
   if (!s.n && !bolsa.dadas) return; const antes = $('pasa').onclick, mandos = $('mandos').hidden, viejo = s.cine, era = s.fase, tenia = bolsa.entero; await cubre(); if (!sigue(v)) return; let pasa = false, listo = false, tocada = s.A, solas = 0;
   const f = s.cine = { pasa: [], humo: [], cuarto: pintaCielo, x: 500, y: 345, z: 1, vuelan: [], on: Array.from({ length: encendidas() }, () => -9), chicas: bolsa.dadas, sigue: encendidas(), pista: 0, gato: tenia ? 1 : 0, baja: tenia ? 1 : 0, arco: 0, fiesta: -9, tiro: -9, despierto: tenia, viene: !tenia && bolsa.visita ? CIELO.antes : null, adios: 0 }, sigo = () => sigue(v) && s.cine === f;
   const lanza = () => { // un puñado por toque: una grande para el dibujo y las demás, pequeñas, por el cielo
-    if (!listo || s.n <= 0) return; const faltan = CIELO.puntos.length - f.sigue, m = min(s.n, faltan > 0 ? CIELO.coste : max(CIELO.coste, Math.ceil(s.n / 5))), de = bolsa.dadas; tocada = f.tiro = s.A; s.n -= m; bolsa.n = s.n; bolsa.dadas += m; guardaBolsa(); $('cuenta').textContent = s.n; soplo(900, 1, 0.2, 0.08); tono(500, 1500, 0.35, 0.05);
+    if (!listo || s.n <= 0) return; const faltan = CIELO.puntos.length - f.sigue, m = min(s.n, faltan > 0 ? CIELO.coste : max(CIELO.coste, Math.ceil(s.n / 5))), de = bolsa.dadas; tocada = f.tiro = s.A; s.n -= m; bolsa.n = s.n; bolsa.dadas += m; guardaBolsa(); $('cuenta').textContent = s.n; son.brillo();
     for (let i = 0; i < min(m, 12); i++) { const [x, y] = suelta((de + i) % 170); f.vuelan.push({ x, y, c: (random() - 0.5) * 120, r: 5, t: -i * 0.05, dura: 0.9 + random() * 0.3, chica: m / min(m, 12) }); }
     const ahora = encendidas(); for (let i = f.sigue; i < ahora; i++) { const [x, y] = enCielo(CIELO.puntos[i]); f.vuelan.push({ x, y, c: (random() - 0.5) * 90, r: 11, t: 0, dura: 0.95, i }); } f.sigue = max(f.sigue, ahora);
   };

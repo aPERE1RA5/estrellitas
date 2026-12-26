@@ -14,7 +14,7 @@ PINTA.puertecita = (o) => {
   if (s.fase === 'toca') tocables.push([o.x, o.h * 0.5, o.z, 0.95, () => { o.va = 1; }]);
 };
 /** Tras el cuervo, la cámara va a la puertecita: llaman desde dentro y se oye la nana muy bajito. Si la toca, entra; si toca la grande o espera, sigue la historia. */
-const toctoc = () => { for (const t of [0, 0.22, 0.6]) { tono(190, 90, 0.09, 0.22, 'triangle', t); soplo(420, 1.5, 0.05, 0.14, t); } };
+const toctoc = () => { for (const t of [0, 0.22, 0.6]) son.toc(t); };
 async function secreta(v) {
   const p = s.cosas.find((o) => o.t === 'puertecita'); let grande = false; s.fase = 'escucha'; await espera(0.6); if (!sigue(v)) return;
   s.marco = { ancho: 1.5, alto: 1.25, y: 1.15, x: 2.1, v: 2.4 }; await espera(1); if (!sigue(v)) return; toctoc(); p.golpe = s.A; await espera(0.9); if (!sigue(v)) return; p.ve = s.A; son.brillo(); tocaNana(0, 8, 0.3); s.fase = 'toca'; mision = 'se1'; await espera(1.6); if (!sigue(v)) return;
@@ -66,18 +66,18 @@ async function cuarto(v) {
   // la estrella de la nana: cuando ha encendido la lamparita y ha visto el dibujo
   const regalo = async () => { if (f.dada || !f.vio || !f.o.mesilla.n) return; f.dada = true; await hasta(() => !hablando && !zoom, v); await espera(0.7); if (!sigo()) return; f.va = null; f.cara = 'ella-alegre'; Object.assign(f, { estx: f.ex, esty: 60 }); tocaNana(0, 8, 0.3); lleva2({ est: 1 }, 0.5); await lleva2({ esty: f.ey - f.eh - 34 }, 2.2); if (!sigo()) return; son.brillo(); brillos(f.estx, f.esty, 26); suma(10); await di('se6'); await espera(0.6); if (!sigo()) return; lleva2({ est: 0 }, 0.5); f.cara = 'ella-varita'; vistoCuarto = true; };
   const HACE = {
-    puerta: () => { salir = true; }, comoda: (q) => { son.crujido(); soplo(400, 1.2, 0.25, 0.2); if (q.n === 1) di('se3'); },
+    puerta: () => { salir = true; }, comoda: (q) => { son.crujido(); son.tela(); if (q.n === 1) di('se3'); },
     caja: (q) => { lleva2({ mani: (f.mani || 0) + 2 * PI }, 1); son.crujido(); if (q.n < 3) tocaNana((q.n - 1) * 4, q.n * 4, 0.3); else { q.n = 3; if (s.A > notas) notas = s.A + tocaNana(0, NANA.length); brillos(q.x, q.y - 60, 14); } },
     casita: (q, x, y) => { const h = q.h, w = h * T['c-casita'].a, libres = VENTANAS.map(([u, a], i) => [hypot(q.x + u * w - x, q.y - a * h - y), i]).filter(([, i]) => !q.on[i]).sort((a, b) => a[0] - b[0]); if (!libres.length) { q.on = []; q.n = 0; son.apaga(3); return; } q.on[libres[0][1]] = 1; q.n = q.on.filter(Boolean).length; cajita([72, 74, 76, 79, 81, 84][q.n - 1]); if (q.n === 6) { [72, 76, 79, 84, 79, 84].forEach((m, i) => cajita(m, 0.5 + i * 0.17)); brillos(q.x, q.y - 90, 24); } },
     mesilla: (q) => { if (!f.dada) q.n = 1; const enc2 = q.n % 2 === 1; lleva2({ luz: enc2 ? 1 : 0 }, 0.8); if (enc2) { son.llama(); brillos(q.x, 385, 12); } else son.apaga(2); regalo(); },
     dibujo: async (q) => { if (zoom) return; zoom = 1; f.vio = true; son.brillo(); lleva2({ z: HH > W ? 1.35 : 2.4, x: q.x, y: q.y - 60 }, 1.1); await di('se4'); await espera(1.3); if (!sigo()) return; await lleva2({ z: 1, y: 333, x: HH > W ? f.ex : 500 }, 1); zoom = 0; regalo(); },
     baul: (q) => { if (f.jug.length) { son.crujido(); f.jug.forEach((j) => { if (j.id !== 'trompo') j.toca = s.A; }); return; } son.chirrido(); f.jug = JUGUETES.map(([id, x, y, h], i) => ({ id, x, y, h, sale: s.A + 0.4 + i * 0.35, toca: s.A + 1.2 + i * 0.35 })); setTimeout(() => sigo() && son.brinco(), 700 / PRISA); brillos(q.x, q.y - 90, 12, [0.8, 0.75, 0.65]); },
-    caballo: () => { for (let i = 0; i < 5; i++) { soplo(320, 3, 0.09, 0.22, i * 0.78); tono(i % 2 ? 190 : 230, 180, 0.1, 0.04, 'triangle', i * 0.78 + 0.1); } }, conejo: () => { son.uuh(); setTimeout(() => sigo() && di('se5'), 1700 / PRISA); },
-    tizon: (q) => { if (q.n > 3) q.n = 3; if (q.n < 3) { di('ti-bajo'); if (q.n === 1) son.ojos(); } else tono(170, 120, 0.9, 0.05); },
+    caballo: () => { for (let i = 0; i < 5; i++) suena('crujido', 0.6, i % 2 ? 0.9 : 1.05, i * 0.78); }, conejo: () => { son.uuh(); setTimeout(() => sigo() && di('se5'), 1700 / PRISA); },
+    tizon: (q) => { if (q.n > 3) q.n = 3; if (q.n < 3) { di('ti-bajo'); if (q.n === 1) son.ojos(); } else suena('grunido', 0.35, 1.2); },
   };
   enCuarto = { toca: (x, y) => {
     if (zoom || !sigo()) return; quieta = 0; let mejor = null; const mira = (q, d, h) => { if (d < 1 && (!mejor || d < mejor[0])) mejor = [d, q, h]; }, m = 40 / enc[4]; // nunca menos de 80 px de ancho
-    for (const j of f.jug) if (s.A > j.sale + 0.9) mira(j, hypot(x - j.x, y - (j.y - j.h / 2)) / max(j.h * 0.62, m), () => { j.toca = s.A; if (j.id === 'trompo') for (let i = 0; i < 14; i++) tono(500 + 30 * (i % 3), 480, 0.12, 0.03, 'triangle', i * 0.2); else son.brinco(); });
+    for (const j of f.jug) if (s.A > j.sale + 0.9) mira(j, hypot(x - j.x, y - (j.y - j.h / 2)) / max(j.h * 0.62, m), () => { j.toca = s.A; if (j.id === 'trompo') for (let i = 0; i < 14; i++) suena('toque', 0.4 - i * 0.02, 1.2, i * 0.2); else son.brinco(); });
     for (const k in f.o) { const q = f.o[k], n1 = k === 'tizon' && q.n ? 32 : 0; mira(q, hypot(x - q.x, y - (q.y - q.ty + n1)) / max(q.r, m), () => { if (s.A - q.toca < 0.45) return; q.toca = s.A; q.n++; if (!q.dio && k !== 'puerta') { q.dio = 1; suma(1); } if (!f.est) f.va = q.sit; HACE[k](q, x, y); }); }
     if (mejor) mejor[2](); else if (!f.est) f.va = [lim(x, 60, 930), lim(y + 20, 530, 640)];
   } };

@@ -26,20 +26,28 @@ async function actoOjos(v) {
 
 // --- Camino 1: el ogro dormido, de puntillas
 const OGRO_Z = 40;
-PINTA.ogro = (o) => { const H = 9.6, { A } = s, r = 0.012 * sin(A * 0.9), h = H * (1 + r); pinta('sombra', 0, 0, o.z, 3, { w: 9, py: 0.5, plano: true }); pinta('ogro', 0, -0.1, o.z, h, { w: H * T.ogro.a, emis: 0.08 }); if (o.ojo > 0.01) pinta('ogro-cara', 0, 0, o.z - 0.02, h * 145 / 900, { w: H * T.ogro.a * 220 / 712, ox: H * T.ogro.a * (335 / 712 - 0.5), oy: h * (1 - 205 / 900) - 0.1, al: o.ojo, emis: 0.2 }); if (!(o.ojo > 0)) for (let i = 0; i < 3; i++) { const t = ((A * 0.35 + i / 3) % 1); pinta('punto', 0.4 + t * 1.6, 7.6 + t * 1.5, o.z - 0.1, 0.5 * (0.4 + t), { py: 0.5, emis: 0.6, al: 0.4 * (1 - t), tin: [0.8, 0.9, 1] }); } };
+PINTA.ogro = (o) => { const H = 9.6, { A } = s, r = 0.012 * sin(A * 0.9) * (1 - (o.quieto ?? 0)), h = H * (1 + r); pinta('sombra', 0, 0, o.z, 3, { w: 9, py: 0.5, plano: true }); pinta('ogro', 0, -0.1, o.z, h, { w: H * T.ogro.a, emis: 0.08 }); if (o.ojo > 0.01) pinta('ogro-cara', 0, 0, o.z - 0.02, h * 145 / 900, { w: H * T.ogro.a * 220 / 712, ox: H * T.ogro.a * (335 / 712 - 0.5), oy: h * (1 - 205 / 900) - 0.1, al: o.ojo, emis: 0.2 }); if (!(o.ojo > 0) && !(o.quieto > 0.3)) for (let i = 0; i < 3; i++) { const t = ((A * 0.35 + i / 3) % 1); pinta('punto', 0.4 + t * 1.6, 7.6 + t * 1.5, o.z - 0.1, 0.5 * (0.4 + t), { py: 0.5, emis: 0.6, al: 0.4 * (1 - t), tin: [0.8, 0.9, 1] }); } };
 PINTA.aro = (o) => { if (o.al < 0.02) return; pinta('aro', s.x, 0, s.z - 0.02, 3.6, { w: 3.6, py: 0.5, plano: true, emis: 1, al: 0.75 * o.al, tin: s.ruidoso ? [1, 0.62, 0.3] : [0.55, 1, 0.75], rot: s.A * 0.2 }); };
 async function actoOgro(v) {
-  const og = { t: 'ogro', z: OGRO_Z, ojo: 0 }, aro = { t: 'aro', z: 0, al: 0 }, L = ladera(3, 104, { claro: (z) => abs(z - OGRO_Z) < 5 });
+  const og = { t: 'ogro', z: OGRO_Z, ojo: 0, quieto: 0 }, aro = { t: 'aro', z: 0, al: 0 }, L = ladera(3, 104, { claro: (z) => abs(z - OGRO_Z) < 5 });
   if (!await monta(v, new RegExp(`^(${FUERA_DE_CASA}|ogro)`), { acto: 'camino', cosas: [...L, og, aro, { t: 'arco', z: 15, h: 5.4 }, { t: 'arco', z: 62, h: 5.4, esp: -1 }, { t: 'rama', x: -1.9, y: 2.9, z: 9, h: 1.7 }, { t: 'rama', x: 1.8, y: 3, z: 21, h: 1.8 }, { t: 'rama', x: -1.8, y: 2.9, z: 54, h: 1.8 }, { t: 'valla', id: 'caido', z: 25, h: 1.15, w: 5.6 }, { t: 'valla', id: 'caido', z: 57.5, h: 1.15, w: 5.6 }, ...hileras(4, 74, [0, -1.1, 1.1, 0.5], (z) => abs(z - 25) < 2 || abs(z - 57.5) < 2)], guian: 1, bichos: 0.5 })) return;
-  const una = s; let ruido = 0, pasos = 0, calla = 0; s.alMirar = () => { const d = OGRO_Z - s.z; if (d < 1) return; const [x, y, m] = pantalla(0, 6.6, OGRO_Z); alumbra(x, y, m * 5, 0.42 * su(26, 16, d), [0.8, 0.9, 1]); };
+  const una = s; let ruido = 0, pasos = 0, visto = false; s.alMirar = () => { const d = OGRO_Z - s.z; if (d < 1) return; const [x, y, m] = pantalla(0, 6.6, OGRO_Z); alumbra(x, y, m * 5, (0.42 + 0.3 * og.ojo) * su(26, 16, d), [0.8, 0.9, 1]); };
   s.alAvanzar = (dt) => {
     const d = OGRO_Z - s.z, zona = d < 9 && d > -5.5; aro.z = s.z - 0.02; aro.al = mez(aro.al, zona && s.fase === 'paseo' ? 1 : 0, 1 - exp(-dt * 4)); s.sinSalto = zona; if (!zona) { s.rapidez = 4; s.ruidoso = false; return; }
-    const [x, y, m] = pantalla(s.x, 0.7, s.z), lejos = dedo && hypot(puntero.x - x, puntero.y - y) > max(m * 2, 150); s.ruidoso = !!lejos; s.rapidez = lejos ? 4 : 1.7; if (s.fase !== 'paseo') return;
+    const [x, y, m] = pantalla(s.x, 0.7, s.z), lejos = !visto && dedo && hypot(puntero.x - x, puntero.y - y) > max(m * 2, 150); s.ruidoso = !!lejos; s.rapidez = lejos ? 4 : 1.7; if (s.fase !== 'paseo') return;
     if (lejos && s.vel > 2) { ruido += dt; pasos += dt; if (pasos > 0.34) { pasos = 0; son.rama(); chispas(s.x, 0.1, s.z, 3, { tex: 'punto', c: [0.6, 0.5, 0.35], tam: 0.1 }); } } else ruido = max(0, ruido - dt * 0.5);
-    if (ruido > 1.1 && s.A > calla) { ruido = 0; despierta(); }
+    if (!visto && ruido > 1.1) { ruido = 0; despierta(); }
   };
-  const despierta = async () => { s.fase = 'saluda'; s.susto = s.A; son.crujido(); lleva3(og, { ojo: 1 }, 0.3); s.focoX = 0; s.marco = { z: OGRO_Z, y: 5.4, ancho: 4.6, alto: 5.2, p: -0.05, v: 2.4 }; await di('n6'); await espera(0.8); if (s !== una) return; await di('ogro-1'); await lleva3(og, { ojo: 0 }, 0.6); if (s !== una) return; di('ogro-2'); s.marco = null; s.focoA = 0; await espera(1.2); if (s !== una) return; await di('n7'); if (s !== una) return; calla = s.A + 2.5; s.fase = 'paseo'; };
+  // Siempre abre un ojo, una sola vez, aunque vaya despacio (lo pide la familia); si va corriendo, antes. Después ella pasa por debajo de puntillas.
+  // Con ella parada: cruje una rama, él deja de roncar, silencio, latidos… y el ojo.
+  const despierta = async () => {
+    visto = true; s.fase = 'saluda'; s.susto = s.A; son.rama(); son.crujido(); chispas(s.x, 0.1, s.z, 6, { tex: 'punto', c: [0.6, 0.5, 0.35], tam: 0.12 }); lleva3(og, { quieto: 1 }, 0.5); await espera(1.1); if (s !== una) return;
+    s.focoX = 0; s.marco = { z: OGRO_Z, y: 6.2, ancho: 5, alto: 4.6, p: -0.02, v: 0.9 }; (async () => { while (s === una && og.quieto > 0.5) { son.latido(); await espera(og.ojo > 0.5 ? 0.72 : 1); } })(); await espera(2.2); if (s !== una) return;
+    son.crujido(); s.marco = { z: OGRO_Z, y: 7.7, ancho: 2.7, alto: 2.5, p: 0, v: 1.6 }; lleva3(og, { ojo: 1 }, 0.22); await espera(0.5); if (s !== una) return; await di('n6'); if (s !== una) return; await espera(1.6); if (s !== una) return;
+    const habla = di('ogro-1'); await espera(1); if (s !== una) return; await lleva3(og, { ojo: 0 }, 0.7); await habla; await espera(0.5); if (s !== una) return; await lleva3(og, { quieto: 0 }, 0.6); if (s !== una) return; di('ogro-2'); s.marco = null; s.focoA = 0; await espera(1.8); if (s !== una) return; await di('n7'); if (s !== una) return; s.fase = 'paseo';
+  };
   destapa(); manda('n4'); await espera(0.4); await llega(29.5, v); if (!sigue(v)) return; s.fase = 'saluda'; s.marco = { z: OGRO_Z, y: 4.4, ancho: 5.2, alto: 6, p: -0.03, v: 1.8 }; di('ogro-2'); await espera(2); if (!sigue(v)) return; const dice = manda('n5'); await espera(2.2); s.marco = null; s.focoA = 0; await dice; if (!sigue(v)) return;
+  s.tope = OGRO_Z + 6; s.fase = 'paseo'; await hasta(() => s.fase === 'paseo' && (visto || s.z >= OGRO_Z - 5), v); if (!sigue(v)) return; if (!visto) await despierta(); if (!sigue(v)) return;
   await llega(OGRO_Z + 6, v); if (!sigue(v)) return; s.sinSalto = false; s.celebra = s.A; suma(5); son.brillo(); mision = 'n4'; di('n8'); await espera(1.6); await llega(77, v); if (!sigue(v)) return; await tapa();
 }
 

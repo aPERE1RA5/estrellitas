@@ -21,7 +21,7 @@ Al irse, detrás, entre la niebla, él. Enorme, quieto, gris. La mira. Al dar el
 
 ## Camino 1. El ogro dormido
 Su luz sigue al dedo y despierta setas y luciérnagas. El gato (o el conejito) va a su lado. El camino pasa entre las piernas de un ogro que duerme sentado: es el **paso cubierto**.
-**De puntillas**: con el dedo cerca de ella anda despacio; con el dedo lejos corre y crujen las ramas. Si hace ruido, el ogro abre un ojo, ella se queda quieta y él vuelve a dormirse abrazado a su osito. No la persigue nunca.
+**De puntillas**: con el dedo cerca de ella anda despacio; con el dedo lejos corre y crujen las ramas. **El ogro abre un ojo siempre, una vez, aunque vaya despacio** (lo pidió la familia el 26 dic.): a unos pasos de sus piernas cruje una rama, ella se queda parada, él deja de roncar, silencio, latidos; la cámara sube a su cara, abre un ojo, dice su frase bostezando y vuelve a dormirse abrazado a su osito. Entonces ella pasa por debajo, ya siempre de puntillas. Si hace ruido antes, se despierta antes. No la persigue nunca.
 - N4 «Sigue las luciérnagas. Ellas saben dónde está el unicornio.»
 - N5 «¡Chist! Un ogro dormido. Pasa muy despacito, con el dedo cerca de la princesa.»
 - N6 «¡Quieta! No te muevas.»

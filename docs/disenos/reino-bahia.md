@@ -177,8 +177,8 @@ Marrajo aparece al fondo, entero de hueso bajo la luna. Los mira. Levanta el anc
 (La familia cambió la niebla del primer boceto por la vela el 25 dic.)
 
 **Cómo se juega.**
-1. Pulgas grita: «¡Está en el siete!».
-2. Ella arrastra el cañón por el raíl hasta la tabla del siete. Puede corregir lo que quiera: no se dispara solo.
+1. Averigua en qué tabla está Marrajo. **Cada vela, de una manera** (aprobado por la familia el 26 dic., para que no se lo aprenda): abajo, «Tres maneras».
+2. Ella arrastra el cañón por el raíl hasta esa tabla. Puede corregir lo que quiera: no se dispara solo.
 3. Toca **la mecha**, un botón grande. Se consume, el cañón dispara y la bola de tinta vuela por esa tabla.
 4. Si acierta, **la vela se viene abajo** y aparece Marrajo entero, con un manchurrón. Se limpia, gruñe, da unos pasos hacia ella y corta el cabo de la verga siguiente: ¡raaas!, otra vela, más cerca.
 5. Si falla, ¡plof!: la mancha se queda en la tela, encima de la tabla donde ha dado, y se ve si se ha pasado o se ha quedado corta. Al segundo fallo se cuentan las tablas desde el número escrito más cercano, una a una, y **la luna brilla detrás de la tela**: se ve su silueta gigante de esqueleto, con la joya azul encendida entre las costillas, justo en su tabla.
@@ -205,6 +205,14 @@ Marrajo aparece al fondo, entero de hueso bajo la luna. Los mira. Levanta el anc
 - **Fácil**: están escritos los once. Un número por ronda.
 - **Normal**: 0, 2, 4, 6, 8 y 10; las demás placas, lisas. Dos números por ronda: el primer disparo rasga la vela, se le ve un trozo y él se aparta; el segundo la tira abajo.
 - **Difícil**: solo 0, 5 y 10. Dos números por ronda.
+- **Reto (cuando ya gana el difícil)**: las placas van **del 10 al 20**; solo 10, 15 y 20 escritas.
+- En difícil y en el reto, los números que ha acertado se borran al caer la vela siguiente. Ningún número se repite en la misma partida.
+
+**Tres maneras de averiguarlo.** El botón 🔭 lo repite siempre.
+1. **El número** (vela 1): Pulgas lo dice.
+2. **Los pasos** (vela 2): la luna enseña su silueta en la tabla de la que sale; se apaga, y Marrajo anda por detrás de la vela, *clonc, clonc*, una tabla por paso. Pulgas dice hacia dónde: los números grandes o los pequeños. Fácil: 1 o 2 pasos hacia los grandes, y la tela se abulta al pasar. Normal: de 2 a 4 hacia cualquier lado, y se abulta poco. Difícil y reto: va (de 3 a 5) y vuelve (1 o 2), y la tela no se mueve.
+3. **La pista** (vela 3): Pulgas solo lo ve a medias. Fácil: «justo después del…». Normal: justo después, justo antes o entre dos. Difícil y reto: entre dos, o dos tablas antes o después.
+Al segundo fallo se cuenta el camino de esa manera: desde la tabla de la que salió, o desde el número de la pista. Por debajo de la vela no se le ven las botas (daban la respuesta).
 
 **Tres rondas, tres velas, tres tamaños.** Ronda 1: al fondo, del tamaño de ella; tinta en el sombrero. Ronda 2: a media cubierta, el doble; tinta en la casaca. Ronda 3: llena la pantalla; tinta en los ojos. **Solo avanza cuando ella acierta: no hay reloj.** 💾
 **El final.** Ciego de tinta, da un manotazo con el ancla y se le engancha en un cabo. Se queda inclinado hacia ella, gigantesco, con la jaula de las costillas justo delante y la joya brillando dentro. Ella mantiene el dedo puesto y la mano entra entre las costillas, muy despacio… y la saca. El fuego de sus ojos parpadea.
@@ -214,6 +222,10 @@ Marrajo aparece al fondo, entero de hueso bajo la luna. Los mira. Levanta el anc
 - N42 «Te has pasado. Está un poco antes.» · N43 «Te has quedado corta. Está un poco después.»
 - N44 «Vamos a contar los tablones juntas.»
 - M3 «¡Mi sombrero!» · M4 «¡Mi casaca!» · M5 «¡No veo nada!»
+- N57 «Fíjate bien de qué tabla sale. Luego escucha sus pasos, y cuéntalos.» · N58 «Ahora Pulgas solo lo ve un poco. Escucha la pista, y piensa.» · N59 «Este raíl empieza en el diez, y acaba en el veinte. Los que faltan, piénsalos tú.»
+- G37-G45 «¡Está en el once!» · «¡Está en el doce!» · «¡Está en el trece!» · «¡Está en el catorce!» · «¡Está en el quince!» · «¡Está en el dieciséis!» · «¡Está en el diecisiete!» · «¡Está en el dieciocho!» · «¡Está en el diecinueve!»
+- G46 «Ahora está en el…» · G47 «¡Y se mueve! Cuenta sus pasos.» · G48 «¡Hacia los números grandes!» · G49 «¡Hacia los números pequeños!»
+- G50 «Está justo después del…» · G51 «Está justo antes del…» · G52 «Está dos tablas después del…» · G53 «Está dos tablas antes del…» · G54 «Está entre el…» · G55 «…y el…» · y los números sueltos, del cero al veinte (G56-G76): la app los junta.
 - N45 (susurro) «Ahora. Coge la joya, muy despacito.»
 - N46 «¡La joya azul! ¡Ya tienes tres!»
 

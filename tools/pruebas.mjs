@@ -1612,6 +1612,21 @@ await prueba('cuentos: la ayuda de llevar cosas llega aunque no pare de tocar en
   assert.ok(cosas.every((c) => c.en === 'dentro'));
 });
 
+await prueba('sonidos de la app: cada efecto y cada instrumento está grabado, y nada se hace por ordenador', async () => {
+  const lee = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+  const efectos = Object.keys(JSON.parse(lee('sonidos/efectos.json'))), notas = JSON.parse(lee('sonidos/musica.json'));
+  const { NOMBRES_EFECTOS } = await import('../core/sonidos.js'), { MELODIAS, leerPartitura, frecuencia } = await import('../core/musica.js'), { notaCercana } = await import('../core/banco.js');
+  for (const n of Object.keys(NOMBRES_EFECTOS)) assert.ok(efectos.some((k) => k === n || k.startsWith(`${n}-`)), `falta grabar el efecto «${n}»`);
+  assert.ok(efectos.filter((k) => k.startsWith('toque-')).length >= 3, 'el toque suena a cada momento: varias tomas');
+  for (const [id, m] of Object.entries(MELODIAS)) for (const [parte, ins] of [[m.voz, m.timbre], [m.bajo, m.timbreBajo]]) for (const n of leerPartitura(parte)) {
+    if (!n.frec) continue;
+    const c = notaCercana(notas, ins, n.frec); assert.ok(c?.grabacion, `${id}: falta el instrumento «${ins}»`);
+    assert.ok(c.ritmo > 0.78 && c.ritmo < 1.28, `${id}: ${Math.round(n.frec)} Hz queda lejos de lo grabado (${ins}, ×${c.ritmo.toFixed(2)})`); // 4 semitonos como mucho
+  }
+  assert.equal(Math.round(notaCercana({ 'x.69': 1 }, 'x', frecuencia('A5')).ritmo * 100), 200);
+  for (const f of ['core/sonidos.js', 'core/musica.js', 'core/banco.js']) assert.ok(!/createOscillator/.test(lee(f)), `${f}: un sonido hecho por ordenador`);
+});
+
 await prueba('cuentos: cada sonido que se pide está grabado, y no queda ninguno hecho por ordenador', async () => {
   const lee = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'), motor = lee('ui/cuentos/motor.js');
   const hay = new Set(Object.keys(JSON.parse(lee(motor.match(/const SONES = '([^']+)'/)[1]))).map((n) => n.replace(/-\d+$/, '')));

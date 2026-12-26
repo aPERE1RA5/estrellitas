@@ -120,7 +120,7 @@ y la copia de seguridad (exportar, importar y borrar), con **aviso** si hace má
 
 ## Música de ambiente
 
-Melodías suaves **compuestas para la app** y tocadas con Web Audio (`core/musica.js`), como los efectos: sin archivos, sin derechos de autor
+Melodías suaves **compuestas para la app** y tocadas con instrumentos grabados (`core/musica.js`, `sonidos/musica.json`: caja de música, marimba, flauta, arpa…), sin derechos de autor
 y sin conexión. Suenan solo en la **pantalla de inicio** (y al crear el personaje), el **mapa**, el **taller** y **«Jugamos en familia»**;
 **nunca mientras aprende** (preguntas, juegos de las asignaturas, álbum, Familia). Bajan solas al 30 % cuando habla la voz, se callan si la app
 pasa a segundo plano, **descansan** tras unos minutos sonando seguidas (5 por defecto; vuelven al cambiar de sitio) y se apagan despacio al
@@ -450,8 +450,8 @@ core/                     Lógica sin interfaz
   emoji.js                Reconocer emojis y su código (para las ilustraciones)
   geometria.js            Seguir trazos, remuestrear caminos (para trazar y unir puntos)
   audio.js                Grabaciones /audio/<id>.mp3 o voz del navegador
-  sonidos.js              Efectos sintetizados con Web Audio (sin archivos)
-  musica.js               Música de ambiente compuesta (Web Audio): melodías, zonas y volumen bajo la voz
+  sonidos.js, banco.js    Efectos grabados (sonidos/efectos.json) y cómo se cargan los bancos de sonidos
+  musica.js               Música de ambiente compuesta (con instrumentos grabados): melodías, zonas y volumen bajo la voz
   (ui/efectos.js          Confeti, lluvia de estrellas, destellos: solo transform/opacity y se limpian solos)
   ajustes.js, copia.js, frases.js, contenido.js
 ui/                       Pantallas: inicio (mapa), sesión, álbum, taller, avatar/tienda, familia, mis imágenes
@@ -698,7 +698,7 @@ con la voz libre `es_ES-davefx-medium` (CC0) usando `node tools/generar-voces.mj
 
 - Las frases se reproducen desde `audio/<id>.mp3` si existe. Si no, se usa la voz del
   navegador (en Android con los datos de voz de Google en español descargados y en iPad funciona sin conexión).
-- Los efectos de los juegos se sintetizan con Web Audio, sin archivos que descargar; los de los cuentos son grabaciones (`cuentos/sones/`).
+- Los efectos de los juegos y los instrumentos de la música son grabaciones (`sonidos/`, hechas con `tools/sones-app.py`: 190 y 330 KB); los de los cuentos también son grabaciones (`cuentos/sones/`).
 - Cómo grabar y nombrar las frases con tu voz: **[docs/GRABAR-AUDIO.md](docs/GRABAR-AUDIO.md)**.
 
 ## Publicar en GitHub Pages

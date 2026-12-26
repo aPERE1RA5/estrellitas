@@ -261,8 +261,10 @@ await paso('música de ambiente: mapa según la temporada, taller y familia, nun
   await suena('');
   comprobar((await p.$$('.zona-musica select')).length === 4, 'faltan las 4 zonas en Familia');
   comprobar(await p.$('[data-zona="mapa"] option[value="temporada"]'), 'falta «según el tema de temporada»');
+  await p.evaluate(async () => { const c = (await import('./core/sonidos.js')).contexto(), crear = c.createBufferSource.bind(c); self.notasMusica = 0; c.createBufferSource = () => { self.notasMusica++; return crear(); }; });
   await p.click('[data-melodia="copos"]');
   await suena('copos');
+  await p.waitForFunction(() => self.notasMusica >= 4, null, { timeout: 15000 }); // los instrumentos grabados llegan y se tocan
   await p.click('[data-melodia="copos"]'); // otra vez: para
   await suena('');
   // Nota del modo prueba: cada efecto se puede oír uno a uno (aunque los efectos estén apagados).
@@ -270,15 +272,18 @@ await paso('música de ambiente: mapa según la temporada, taller y familia, nun
   const cuantosEfectos = await p.evaluate(async () => Object.keys((await import('./core/sonidos.js')).NOMBRES_EFECTOS).length);
   comprobar(efectos.length === cuantosEfectos && cuantosEfectos >= 11, `faltan botones de efectos: ${efectos.length} de ${cuantosEfectos}`);
   const sonaron = await p.evaluate(async () => {
-    const { contexto } = await import('./core/sonidos.js');
+    const { contexto, prepararSonidos } = await import('./core/sonidos.js');
     const c = contexto();
-    let osciladores = 0;
-    const crear = c.createOscillator.bind(c);
-    c.createOscillator = () => { osciladores++; return crear(); };
-    for (const b of document.querySelectorAll('[aria-label^="Escuchar el efecto"]')) b.click();
-    return osciladores;
+    await prepararSonidos();
+    let grabaciones = 0;
+    const crear = c.createBufferSource.bind(c);
+    c.createBufferSource = () => { grabaciones++; return crear(); };
+    const botones = document.querySelectorAll('[aria-label^="Escuchar el efecto"]');
+    for (const b of botones) b.click();
+    c.createBufferSource = crear;
+    return grabaciones / botones.length;
   });
-  comprobar(sonaron >= 7, `cada botón de efecto debe sonar: ${sonaron} notas`);
+  comprobar(sonaron === 1, `cada botón de efecto debe sonar: ${sonaron}`);
   // Una canción propia (un archivo de sonido corto hecho aquí): se guarda en la tablet y se elige para el taller.
   const muestras = 8000;
   const wav = Buffer.alloc(44 + muestras * 2);

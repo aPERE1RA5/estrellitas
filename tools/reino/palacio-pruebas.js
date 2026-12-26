@@ -72,12 +72,12 @@ const NEGRO = [0.015, 0.015, 0.045];
 /** Una puerta: luz detrás, las dos hojas y, por delante, el marco de piedra. Sola, la del final del pasillo: mientras juega se oscurece, para que las cosas resalten. */
 function pintaPuerta(x = 0, alto = 4.3, k = s.pt?.abre ? su(0, 1.5, s.A - s.pt.abre) : 0, n = s.pt ? 1 - 0.6 * s.foco * (1 - k) : 1) {
   const z = PARED - 0.05, u = alto / 900, y = -0.02 + 33 * u, tin = [n, n, min(1.2, n * 1.12)];
-  if (k > 0) { pinta('hueco', x, y, z, 685 * u, { emis: 1, tin: [1, 0.9, 0.62] }); pinta('punto', x, alto * 0.4, z, alto * 0.75, { py: 0.5, w: alto * 0.4, emis: 1, al: 0.8 * k, tin: [1, 0.98, 0.88] }); }
+  if (k > 0) { pinta('hueco', x, y, z, 685 * u, { emis: 1, tin: [1, 0.9, 0.62] }); pinta('punto', x, alto * 0.4, z, alto * 0.75, { py: 0.5, w: alto * 0.4, emis: 1, al: 0.8 * k, tin: [1, 0.98, 0.88] }); } else pinta('hueco', x, y, z, 685 * u, { tin: [0.1, 0.09, 0.12] }); // detrás de las hojas, oscuro: nunca se ve la pared por una rendija
   for (const [h, l] of [['hoja-i', -1], ['hoja-d', 1]]) pinta(h, x + l * 172.5 * u, y, z, 685 * u, { w: 173 * u * max(0.1, cos(k * 1.47)), px: l < 0 ? 0 : 1, bri: -0.4 * k, tin });
   pinta('puerta', x, -0.02, z, alto, { tin });
 }
 /** Las velas de encima de la puerta: cuentan lo que lleva hecho. */
-function pintaVelas(y = 4.24) { const q = s.pt; if (q.total) for (let i = 0; i < q.total; i++) { const x = (i - (q.total - 1) / 2) * 0.38, t = s.A - (q.velas[i] ?? 1e9); pinta('velita', x, y, PARED - 0.07, 0.42, { emis: 0.12 }); if (t > 0) flama(x, y, PARED - 0.08, 0, 0.3, su(0, 0.3, t) * 0.95, i * 2); } }
+function pintaVelas(y = 4.24) { const q = s.pt; if (q.total) pinta('repisa', 0, y - 0.3, PARED - 0.06, 0.34, { w: q.total * 0.38 + 0.35, tin: [0.55, 0.52, 0.55] }); if (q.total) for (let i = 0; i < q.total; i++) { const x = (i - (q.total - 1) / 2) * 0.38, t = s.A - (q.velas[i] ?? 1e9); pinta('velita', x, y, PARED - 0.07, 0.42, { emis: 0.12 }); if (t > 0) flama(x, y, PARED - 0.08, 0, 0.3, su(0, 0.3, t) * 0.95, i * 2); } }
 /** Lo que está en la pared: las sombras y las cosas ya puestas. */
 function pintaPared() {
   const q = s.som, { A } = s, z = PARED - 0.05;

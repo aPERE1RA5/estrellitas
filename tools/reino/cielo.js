@@ -17,7 +17,7 @@ const hazCine = (luces = '', luz = 'vec3(1.)') => prog(`precision highp float;at
 const lleva2 = (d, t, lineal) => new Promise((r) => { const f = s.cine; if (!f) return r(); f.pasa = f.pasa.filter((p) => !Object.keys(d).some((k) => k in p.d)); f.pasa.push({ d, de: Object.fromEntries(Object.keys(d).map((k) => [k, f[k]])), t: 0, dura: QUIETO ? 0.01 : t, lineal, r }); });
 let enc = [500, 333, 1, 1, 1];
 const aPx = (x, y) => [(x - enc[0]) * enc[4] + W / 2, (y - enc[1]) * enc[4] + HH / 2];
-function trozo(n, x, y, h, { w = h * T[n].a, px = 0.5, py = 0, rot = 0, esp = 1, al = 1, emis = 0, tin = [1, 1, 1] } = {}) { if (al < 0.01) return; const u = CINE.u; gl.uniform2f(u('pos'), x, y); gl.uniform4f(u('dim'), w, h, px, py); gl.uniform4f(u('giro'), rot, 0, 0, esp); gl.uniform4f(u('tin'), ...tin, al); gl.uniform1f(u('emis'), emis); gl.bindTexture(gl.TEXTURE_2D, T[n].t); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+function trozo(n, x, y, h, { w = h * T[n].a, px = 0.5, py = 0, rot = 0, esp = 1, al = 1, emis = 0, tin = [1, 1, 1] } = {}) { if (al < 0.01) return; if (n === 'joya') { gema((x - enc[0]) * enc[2], (enc[1] - y + h * (0.5 - py)) * enc[3], h * 0.52 * enc[2], h * 0.52 * enc[3], s.A * 1.1, COLOR_GEMA['joya-2'], al); return; } const u = CINE.u; gl.uniform2f(u('pos'), x, y); gl.uniform4f(u('dim'), w, h, px, py); gl.uniform4f(u('giro'), rot, 0, 0, esp); gl.uniform4f(u('tin'), ...tin, al); gl.uniform1f(u('emis'), emis); gl.bindTexture(gl.TEXTURE_2D, T[n].t); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); if (VOL[n]) trozoVol(...arguments); }
 /** Una lámina entera; si la pantalla es más ancha, sigue a los lados con su reflejo (con `pliegue`, en penumbra y con una sombra en la unión: que no parezca que ahí se toca algo) */
 function fondoEntero(n, pliegue, o = {}) {
   const lados = W / 2 / enc[4] > 500, q = pliegue ? 0.4 : 1; if (lados) for (const x of [-499.5, 1499.5]) trozo(n, x, 667, 667, { w: 1000, esp: -1, ...o, tin: [q, q, q] });
@@ -25,6 +25,7 @@ function fondoEntero(n, pliegue, o = {}) {
 }
 /** Dónde mira la cámara en una lámina: deja puesto `enc` y devuelve [px por unidad, centro x, centro y]. */
 function encuadra(f) {
+  empiezaCapas();
   const { A } = s, t = A - (s.tiembla ?? -9), k = QUIETO ? 0 : max(0, 1 - t / 0.9) ** 2 * 7, ancha = W / HH >= 1.4, alto = f.cuarto ? HH : HH * (ancha ? 0.9 : 0.78), llena = max(W / 1000, alto / 667); // lo que dejan libre las bandas negras (ver .banda en palacio.html)
   // En una pantalla ancha manda el alto, para no cortar a nadie por las rodillas: la acción se aleja, y el cuarto y el cielo se ven enteros, con su reflejo a los lados
   const e = f.cuarto ? (ancha ? min(llena, alto / 667) : llena) * f.z : max(llena, min(llena, alto / 600) * f.z), mx = min(500, W / 2 / e), my = min(333.5, alto / 2 / e);

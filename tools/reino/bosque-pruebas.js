@@ -158,7 +158,7 @@ const vozNum = (k) => (k === 1 ? 'n91' : k > 10 ? `n${81 + k}` : NUM(k)), OJOS =
 const hilo = (x, y, u, v, g = 3, al = 1, tin = [0.86, 0.92, 1]) => { const d = hypot(u - x, v - y); if (d > 1) trozo('fila', (x + u) / 2, (y + v) / 2, g * 2.2, { w: d, py: 0.5, emis: 1, al, tin, rot: Math.atan2(y - v, u - x) }); };
 /** La araña: `x`, `y` = dónde está el centro de sus ojos; `h`, su alto; `on`, cuántos ojos tiene encendidos. Los ojos se ven siempre. */
 function pintaArana(a) {
-  const { A } = s, h = a.h, w = h * T.ar.a, rot = (a.rot || 0) + 0.008 * sin(A * 0.9), top = a.y - 0.415 * h, c = cos(rot), q = sin(rot); trozo('ar', a.x, top, h, { py: 1, rot, al: a.al, emis: a.emis ?? 0.05, tin: [0.95, 0.95, 1.1] });
+  const { A } = s, h = a.h, w = h * T.ar.a, rot = (a.rot || 0) + 0.008 * sin(A * 0.9), top = a.y - 0.415 * h, c = cos(rot), q = sin(rot); pintaArana3D(a, rot);
   OJOS.slice(0, a.on).forEach(([ox, oy, r], i) => { const X = ox * w, Y = oy * h, x = a.x + X * c + Y * q * 1, y = top + Y * c - X * q, R = r * h, p = 1 - 0.95 * su(0.09, 0, abs(((A + i * 0.13) % 5.3) - 5.1)); trozo('punto', x, y, R * 4.6, { py: 0.5, emis: 1, al: 0.42 * a.al, tin: [1, 0.18, 0.12] }); trozo('punto', x, y, R * 2.7 * p, { w: R * 2.7, py: 0.5, emis: 1, al: a.al, tin: [1, 0.36, 0.2] }); trozo('punto', x - R * 0.3, y - R * 0.4, R * 0.75 * p, { py: 0.5, emis: 1, al: a.al, tin: [1, 0.9, 0.7] }); });
 }
 /** Dónde se cuelgan los nudos: alrededor del centro, sin pisarse, y no en fila: hay que buscar el número. */

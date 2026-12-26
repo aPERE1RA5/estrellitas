@@ -1,0 +1,18 @@
+// Las joyas del viaje, talladas de verdad: 40 caras planas que giran, con sus destellos y su tinta en las aristas. Una sola malla para las cinco; cambia el color.
+// `gema(x, y, w, h, giro, [r, g, b], opacidad)`: en coordenadas de la pantalla (−1 a 1). Va detrás de volumen.js.
+const GEMA = prog(`precision highp float;attribute vec3 q;attribute vec2 uvq;attribute vec3 nq;varying vec3 n,p,b;uniform vec4 r;uniform vec2 g;void main(){float s=sin(g.x),c=cos(g.x);mat3 R=mat3(c,0.,-s,0.,1.,0.,s,0.,c);float k=sin(g.y),l=cos(g.y);mat3 I=mat3(1.,0.,0.,0.,l,k,0.,-k,l);n=I*(R*nq);p=I*(R*q);b=vec3(uvq,1.-uvq.x-uvq.y);float w=1.-p.z*.13;gl_Position=vec4(r.x*w+p.x*r.z,r.y*w+p.y*r.w,-p.z*.4*w,w);}`,
+`precision highp float;varying vec3 n,p,b;uniform vec3 c;uniform vec3 al;float brillo(vec3 r){float x=0.;x+=pow(max(0.,dot(r,vec3(-.46,.74,.49))),26.)*1.5;x+=pow(max(0.,dot(r,vec3(.68,.36,.64))),16.)*.6;x+=pow(max(0.,dot(r,vec3(.1,-.62,.78))),9.)*.35;return x;}
+void main(){vec3 N=normalize(n),V=vec3(0.,0.,1.),R=reflect(-V,N);vec3 D=refract(-V,N,.62);vec3 q=p*3.1+D*2.6;vec3 f=abs(fract(q)-.5);float d=.5+.5*sin(6.*(floor(q.x)+2.*floor(q.y)+3.*floor(q.z))+al.y*1.4);
+float dentro=mix(.5,1.25,d)*mix(.82,1.12,smoothstep(.05,.45,max(f.x,max(f.y,f.z))));vec3 k=c*dentro*mix(.72,1.18,smoothstep(-.6,.8,N.y));k=mix(k,vec3(1.),clamp(brillo(R),0.,.92));k+=c*.35*pow(1.-max(0.,N.z),2.5);
+float a=min(b.x,b.y),w=al.z;k=mix(mix(k,vec3(1.),.45),k,smoothstep(w*.5,w*1.5,a));float o=smoothstep(.0,.24,N.z);k=mix(c*c*.42,k,o);gl_FragColor=vec4(k*al.x,al.x);}`);
+{ // la talla: mesa de ocho lados arriba, corona, filo y punta
+  const v = [], aro = (k, r, y, o = 0) => Array.from({ length: k }, (_, i) => [r * sin((i + o) / k * 2 * PI), y, r * cos((i + o) / k * 2 * PI)]), M8 = aro(8, 0.6, 0.62), F = aro(16, 1, 0.24), P = [0, -0.98, 0], B = aro(8, 0.62, -0.24, 0.5), C = [0, 0.62, 0];
+  const cara = (a, b, c) => { const u = b.map((x, i) => x - a[i]), w = c.map((x, i) => x - a[i]); let n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]; const l = hypot(...n), m = a.map((x, i) => x + b[i] + c[i]), s = n[0] * m[0] + n[1] * m[1] + n[2] * m[2] < 0 ? -1 / l : 1 / l; n = n.map((x) => x * s); [a, b, c].forEach((q, i) => v.push(...q, +(i === 0), +(i === 1), ...n)); };
+  for (let i = 0; i < 8; i++) { const j = (i + 1) % 8, a = F[2 * i], b = F[2 * i + 1], c = F[(2 * i + 2) % 16]; cara(M8[i], M8[j], C); cara(M8[i], M8[j], b); cara(M8[i], a, b); cara(M8[j], b, c); cara(a, b, B[i]); cara(b, c, B[i]); cara(B[i], B[j], c); cara(B[i], B[j], P); }
+  const va = gl.createVertexArray(); gl.bindVertexArray(va); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW); [[0, 3, 0], [1, 2, 12], [2, 3, 20]].forEach(([i, k, o]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, k, gl.FLOAT, false, 32, o); }); gl.bindVertexArray(null); GEMA.va = va; GEMA.n = v.length / 8;
+}
+const COLOR_GEMA = { 'joya-1': [1, 0.36, 0.62], 'joya-2': [1, 0.56, 0.16], 'joya-3': [0.28, 0.66, 1], 'joya-4': [1, 0.8, 0.16], 'joya-5': [0.3, 0.84, 0.5] };
+function gema(x, y, w, h, giro, c, al = 1) {
+  const antes = gl.getParameter(gl.CURRENT_PROGRAM); gl.useProgram(GEMA.p); gl.uniform4f(GEMA.u('r'), x, y, w, h); gl.uniform2f(GEMA.u('g'), giro, 0.22); gl.uniform3f(GEMA.u('c'), ...c); gl.uniform3f(GEMA.u('al'), al, s.A, min(0.12, 5 / (h * lienzo.height)));
+  gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.bindVertexArray(GEMA.va); gl.drawArrays(gl.TRIANGLES, 0, GEMA.n); gl.bindVertexArray(null); gl.disable(gl.DEPTH_TEST); gl.depthMask(false); gl.useProgram(antes);
+}

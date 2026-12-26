@@ -13,8 +13,13 @@ void main(){vec3 c=mix(pisa(lx+b),pisa(lx-b),smoothstep(-.45,.45,lx));c*=.93+.07
 const DIBUJO = prog(`precision highp float;attribute vec2 q;varying vec2 uv;uniform vec3 pos;uniform vec4 dim;uniform vec4 giro;uniform float plano;${CURVA}
 void main(){uv=vec2(giro.w<0.?1.-q.x:q.x,1.-q.y);vec2 o=(q-dim.zw)*dim.xy;float s=sin(giro.x),c=cos(giro.x);o=vec2(o.x*c-o.y*s,o.x*s+o.y*c)+giro.yz;gl_Position=plano>.5?mira(pos+vec3(o.x,.02,o.y),vec2(0.)):mira(pos,o);}`,
 `precision highp float;varying vec2 uv;uniform sampler2D t;uniform vec4 tin;uniform vec3 luz;uniform vec3 hora;uniform float onda;void main(){vec4 c=texture2D(t,vec2(uv.x+onda*uv.y*uv.y,uv.y));c.rgb*=tin.rgb*(1.+luz.x);c.rgb=mix(c.rgb,${NIEBLA}*c.a,luz.y);c.rgb*=mix(hora,vec3(1.),luz.z);gl_FragColor=c*tin.a;}`);
+Object.assign(GRUESOS, { 'cerezo': [0.5, 30], 'manzano': [0.5, 30], 'columpio': [0.5, 30], 'cipres': [0.9], 'rosal': [0.6], 'hortensias': [0.6], 'seto-conejo': [0.8], 'fuente': [0.8], 'seta': [0.9, 18], 'tiestos': [0.8, 18], 'tronco': [0.9], 'arco': [0.9, 34], 'erizo': [0.8], 'ardilla': [0.8], 'rana': [0.8], 'topo': [0.7], 'topo-casco': [0.7], 'carretilla': [0.4], 'casita': [0.8], 'farola': [0.9, 34], 'valla-seto': [0.8, 14], 'banco': [0.3], 'tulipanes': [0.4], 'girasoles': [0.4], 'lavanda': [0.4], 'estrella': [0.7, 14] });
+const VOLUMEN = progVol(CURVA, `vec3 luzVol(vec3 n,vec3 p){float k=dot(n,vec3(-.42,.72,-.55));return mix(vec3(.66,.70,.86),vec3(1.16,1.11,1.),smoothstep(-.35,.95,k))*mix(.82,1.,smoothstep(0.,.7,p.y));}uniform vec3 hora;`, `c.rgb=mix(c.rgb,${NIEBLA}*c.a,bri.y);c.rgb*=mix(hora,vec3(1.),bri.z);`);
 const PLANO = prog('precision highp float;attribute vec2 q;varying vec2 uv;uniform vec4 r;uniform vec4 z;void main(){uv=vec2(mix(z.x,z.z,q.x),mix(z.w,z.y,q.y));gl_Position=vec4(mix(r.x,r.z,q.x),mix(r.y,r.w,q.y),0.,1.);}',
   'precision highp float;varying vec2 uv;uniform sampler2D t;uniform float al;uniform vec3 tin;void main(){vec4 c=texture2D(t,uv);gl_FragColor=vec4(c.rgb*tin,c.a)*al;}');
+// El castillo en 3D (castillo.py): cada torre está a su distancia, y al acercarse o ir de lado unas tapan a otras. `r` = su sitio en la pantalla; `v` = el punto de fuga y cuánto pesa la distancia.
+const CASTILLO = prog(`precision highp float;attribute vec3 q;attribute vec2 uvq;attribute vec3 nq;varying vec2 uv;varying vec3 n,o;uniform vec4 r;uniform vec3 v;void main(){vec3 p=q/8192.;uv=vec2(uvq.x,8192.-uvq.y)/8192.;n=nq;o=p;vec2 e=mix(r.xy,r.zw,p.xy);float w=1.-p.z*v.z;gl_Position=vec4(v.xy*w+(e-v.xy),-p.z*w,w);}`,
+  `precision highp float;varying vec2 uv;varying vec3 n,o;uniform sampler2D t;uniform vec3 tin;void main(){vec4 c=texture2D(t,uv);if(c.a<.4)discard;float k=dot(normalize(n),vec3(-.5,.55,.67));vec3 l=mix(vec3(.60,.62,.84),vec3(1.14,1.09,1.),smoothstep(-.1,.92,k));l*=mix(.86,1.,smoothstep(-.17,0.,o.z));gl_FragColor=vec4(c.rgb*l*tin,c.a);}`);
 const XS = [-150, -42, -24, -12, -6, 0, 6, 12, 24, 42, 150], DS = Array.from({ length: 49 }, (_, i) => -1.5 + 98 * (i / 48) ** 1.8), tri = [];
 for (let i = DS.length - 2; i >= 0; i--) for (let j = 0; j < XS.length - 1; j++) { const [a, b, c, d] = [XS[j], XS[j + 1], DS[i], DS[i + 1]]; tri.push(a, c, b, c, a, d, b, c, b, d, a, d); }
 const MALLA = buf(tri);
@@ -94,9 +99,11 @@ let s = nuevo();
 
 
 // --- Pintar
-const pon = (P) => { gl.useProgram(P.p); const c = s.camara; gl.uniform4f(P.u('cam'), c.x, c.y, c.z, c.p); gl.uniform4f(P.u('vis'), fx, fy, 0, 0); gl.uniform2f(P.u('cur'), dC(c.z), 0); gl.uniform3f(P.u('hora'), ...hora); };
-function pinta(n, x, y, z, h, { w = h * T[n].a, px = 0.5, py = 0, rot = 0, ox = 0, oy = 0, al = 1, bri = 0, tin = [1, 1, 1], esp = 1, plano = false, lejos = null, onda = 0, emis = BRILLA.has(n) ? 1 : /^(ella|con)-/.test(n) ? 0.4 : 0 } = {}) {
+const camaraEn = (P) => { const c = s.camara; gl.uniform4f(P.u('cam'), c.x, c.y, c.z, c.p); gl.uniform4f(P.u('vis'), fx, fy, 0, 0); gl.uniform2f(P.u('cur'), dC(c.z), 0); gl.uniform3f(P.u('hora'), ...hora); };
+const pon = (P) => { gl.useProgram(P.p); camaraEn(P); };
+function pinta(n, x, y, z, h, { w = h * T[n].a, px = 0.5, py = 0, rot = 0, ox = 0, oy = 0, al = 1, bri = 0, tin = [1, 1, 1], esp = 1, plano = false, lejos = null, onda = 0, vuelta = 0, viento = 0, emis = BRILLA.has(n) ? 1 : /^(ella|con)-/.test(n) ? 0.4 : 0 } = {}) {
   if (al < 0.01) return; const u = DIBUJO.u, d = z - s.camara.z; al *= su(97, 84, d) * su(0.7, 1.7, d); if (al < 0.01) return;
+  if (VOL[n] && !plano && d < CERCA_VOL) { volumen(VOLUMEN, DIBUJO, camaraEn, n, [x, y, z], w, h, px, py, { rot, ox, oy, esp, al, bri, tin, lejos: lejos ?? su(24, 92, d) * 0.75, emis, vuelta: vuelta * su(CERCA_VOL, 22, d), viento, sol: su(CERCA_VOL, 22, d) }); return; }
   gl.uniform3f(u('pos'), x, y, z); gl.uniform4f(u('dim'), w, h, px, py); gl.uniform4f(u('giro'), rot, ox, oy, esp); gl.uniform1f(u('plano'), plano ? 1 : 0); gl.uniform1f(u('onda'), onda); gl.uniform4f(u('tin'), ...tin, al); gl.uniform3f(u('luz'), bri, lejos ?? su(24, 92, d) * 0.75, emis);
   gl.bindTexture(gl.TEXTURE_2D, T[n].t); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 }
@@ -136,30 +143,30 @@ const PINTA = {
   sitio: ({ e, z }) => { const t = s.A - e.toca, r = t < 0.7 ? 0.07 * sin(t * 22) * (1 - t / 0.7) : e.pista ? 0.03 * sin(s.A * 9) : 0, miedo = s.asustados > 0 && e.quien ? 0.025 * sin(s.A * 42 + e.h * 9) : 0, aparta = e.x ? 0 : su(0, 2, s.A - s.libre) * (s.libre > 0) * 5.4, x = e.x - aparta; if (e.quien && e.p > 0.02) pinta(e.quien, x + miedo, mez(0.1, e.h * 0.66, e.p) + (e.visto && !miedo ? abs(sin(s.A * 5)) * 0.12 : 0), z + 0.12, 0.95, { al: su(0.02, 0.25, e.p) }); sombra(x, z, 0.8); pinta(e.id, x + miedo * 0.6, -0.04, z, e.h, { rot: r, bri: e.pista ? 0.08 + 0.08 * sin(s.A * 5) : 0 }); if (s.fase === 'busca') tocables.push([x, e.h * 0.55, z, 0.85, () => s.tocaSitio?.(e)]); },
   // el conejito amigo: va a su lado, de espaldas como ella
   amigo: () => { if (s.aguarda) { const { x, z } = s.aguarda, m = 0.012 * sin(s.A * 40); sombra(x, z, 0.4); pinta('con-asoma', x + m, 0, z, 0.86, { rot: 0.03 * sin(s.A * 2), lejos: 0 }); return; } const t = s.A - s.amigo, k = su(0, 1.1, t), ce = s.A - s.celebra, m = lim(s.vel / 3.2), x = mez(s.amigoDe.x, s.ax, k), z = s.z + 0.2, y = k < 1 ? sin(k * PI) * 1 : ce >= 0 && ce < 2.8 ? abs(sin(ce * 6)) * 0.35 : abs(sin(s.paso * 0.8)) * 0.22 * m + s.y * 0.8, n = k < 1 || (ce >= 0 && ce < 2.8) ? 'con-salta' : m > 0.3 ? 'con-corre' : 'con-espalda'; sombra(x, z, 0.3, 0.8 - 0.4 * lim(y)); pinta(n, x, y, z, 0.86, { esp: n === 'con-corre' && floor(s.paso * 0.8 / PI) % 2 ? -1 : 1, rot: 0.03 * sin(s.A * 2), lejos: 0 }); },
-  joya: () => { if (s.cogida) return; const t = s.A - s.joya.t, k = s.joya.t > 0 ? su(0, 0.9, t) : 0, y = mez(1.1, 2.55, k) + 0.08 * sin(s.A * 2.2), h = mez(0.8, 1.15, k); sombra(0, JOYA_Z, 0.4, 0.7); for (let i = 0; i < 2; i++) pinta('chispa', 0, y, JOYA_Z + 0.02, 2.4 + 0.3 * sin(s.A * 3 + i), { py: 0.5, rot: s.A * (i ? -0.5 : 0.4) + i, al: 0.3 + 0.35 * k, tin: [1, 0.93, 0.6] }); pinta('joya-1', 0, y, JOYA_Z, h, { py: 0.5, w: h * T['joya-1'].a * (0.9 + 0.1 * cos(s.A * 1.6)), bri: 0.08 + 0.08 * sin(s.A * 4) }); },
+  joya: () => { if (s.cogida) return; const t = s.A - s.joya.t, k = s.joya.t > 0 ? su(0, 0.9, t) : 0, y = mez(1.1, 2.55, k) + 0.08 * sin(s.A * 2.2), h = mez(0.8, 1.15, k); sombra(0, JOYA_Z, 0.4, 0.7); for (let i = 0; i < 2; i++) pinta('chispa', 0, y, JOYA_Z + 0.02, 2.4 + 0.3 * sin(s.A * 3 + i), { py: 0.5, rot: s.A * (i ? -0.5 : 0.4) + i, al: 0.3 + 0.35 * k, tin: [1, 0.93, 0.6] }); const [gx, gy, e] = pantalla(0, y, JOYA_Z), g = h * 0.5 * e * 2; gema(gx / W * 2 - 1, 1 - gy / HH * 2, g / W, g / HH, s.A * 1.3, COLOR_GEMA['joya-1']); usa(CUAD); },
 };
 // El castillo: de lejos va pegado al horizonte y crece poco a poco; al llegar a la joya ya está en su sitio, al final del camino. k = altura en metros.
-const BALCON = [452 / 1080, 1 - 846 / 1100, 624 / 1080, 1 - 704 / 1100];
 const CAS = { k: 15.8, w: 1627 / 1655, base: 30 / 1655, puerta: [(847 - 155) / 1627, (1782 - 1754) / 1655, (1088 - 155) / 1627, (1782 - 1470) / 1655] };
 // Las cinco joyas que lucen en el castillo (dónde y de qué color) y el orden en que se las lleva; la última se le cae
-const JOYAS = [[0.283, 0.38, [0.5, 0.75, 1]], [0.176, 0.185, [0.5, 1, 0.6]], [0.499, 0.532, [1, 0.45, 0.7]], [0.824, 0.185, [1, 0.8, 0.3]], [0.716, 0.38, [0.78, 0.5, 1]]], ORDEN = [1, 3, 0, 4, 2];
+const JOYAS = [[0.283, 0.38, [0.5, 0.75, 1]], [0.176, 0.185, [0.5, 1, 0.6]], [0.499, 0.532, [1, 0.45, 0.7]], [0.824, 0.185, [1, 0.8, 0.3]], [0.716, 0.38, [1, 0.62, 0.25]]], ORDEN = [1, 3, 0, 4, 2];
 let brillos = []; // luces que se pintan al final, por encima de lo oscuro: [dibujo, x, y, tamaño, color, opacidad]
 /** Un dibujo pegado a la pantalla, de -1 a 1. */
 function tapa(n, x0, y0, x1, y1, al = 1, tin = hora) { gl.uniform1f(PLANO.u('al'), al); gl.uniform3f(PLANO.u('tin'), ...tin); gl.bindTexture(gl.TEXTURE_2D, T[n].t); gl.uniform4f(PLANO.u('r'), x0, y0, x1, y1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
 function castillo(ny, giro, a) {
   const [px, py, m] = pantalla(0, 0, PUERTA_Z), v = su(JOYA_Z - 46, JOYA_Z - 2, s.z), lh = mez(0.36, 0.72, su(0, JOYA_Z, s.z)) * min(1, a * 1.1), h = mez(mez(lh, CAS.k * m / HH * 2, v), min(s.alto, s.alto * 1.3 * a / CAS.w), s.cerca), w = h * CAS.w / a, x = mez(mez(-giro * fx * 0.9, px / W * 2 - 1, v), 0, min(1, s.cerca)), y = mez(ny - 0.03, 1 - 2 * py / HH - CAS.base * h, v);
-  const { A } = s, X = (q) => x - w / 2 + w * q, Y = (q) => y + h * q, plano = (n, x0, y0, x1, y1, al, tin) => tapa(n, X(x0), Y(y0), X(x1), Y(y1), al, tin); brillos = [];
+  const { A } = s, X = (q) => x - w / 2 + w * q, Y = (q) => y + h * q, plano = (n, x0, y0, x1, y1, al, tin, z = 0) => { const q = 1 - z / 1400 * peso; tapa(n, X(x0) / q, ny + (Y(y0) - ny) / q, X(x1) / q, ny + (Y(y1) - ny) / q, al, tin); }, peso = CAS.k * CAS.w / max(6, min(PUERTA_Z - s.camara.z, 70)); brillos = []; // `z`: cuánto sobresale de la fachada (en puntos de la lámina)
   gl.useProgram(PLANO.p); gl.uniform4f(PLANO.u('z'), 0, 0, 1, 1);
   // la sombra de Penumbra crece por detrás del castillo; solo se le ven los ojos y la lamparita
   const g = h * 1.42 * (0.35 + 0.65 * s.sombrota), gw = g * T['pen-rie'].a / a, gx = 0.02 * sin(A * 1.2), gy = y + abs(sin(A * 6)) * 0.012, lx = gx - gw / 2 + gw * 0.42, ly = gy + g * 0.4;
   if (s.sombrota > 0) { tapa('pen-rie', gx - gw / 2, gy, gx + gw / 2, gy + g, 0.86 * lim(s.sombrota * 3), [0.1, 0.07, 0.2]); }
-  plano('castillo', 0, 0, 1, 1, mez(0.92, 1, max(v, s.cerca)));
+  empiezaVol(); gl.useProgram(CASTILLO.p); gl.uniform4f(CASTILLO.u('r'), X(0), Y(0), X(1), Y(1)); gl.uniform3f(CASTILLO.u('v'), 0, ny, peso); gl.uniform3f(CASTILLO.u('tin'), ...hora.map((q) => q * mez(0.94, 1, max(v, s.cerca)))); gl.bindTexture(gl.TEXTURE_2D, T.castillo.t);
+  gl.bindVertexArray(VOL.castillo.va); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.drawElements(gl.TRIANGLES, VOL.castillo.n, gl.UNSIGNED_SHORT, 0); gl.depthMask(false); gl.disable(gl.DEPTH_TEST); gl.bindVertexArray(null); usa(CUAD); gl.useProgram(PLANO.p);
   if (s.sombrota > 0) brillos.push(['punto', lx, ly, h * (0.3 + 0.02 * sin(A * 7)), [1, 0.75, 0.3], 0.75 * s.sombrota]);
   if (s.joyas > 0) ORDEN.forEach((i, orden) => { const [jx, jy, c] = JOYAS[i], t = A - (s.roba[i] ?? 1e9), cae = orden === 4, k = su(0, cae ? 0.7 : 0.9, t); let qx = X(jx), qy = Y(jy), al = 1; // cada joya vuela hasta la lamparita
     if (t > 0) { const meta = cae ? 0.45 : 1; qx = mez(qx, lx, k * meta) + 0.05 * sin(k * PI); qy = mez(qy, ly, k * meta) + 0.22 * sin(k * PI * meta); if (cae && t > 0.7) { const q = t - 0.7; qx += q * 0.16; qy -= q * q * 0.75; al = su(-0.72, -0.45, qy); } else if (!cae) al = 1 - su(0.8, 1, k); }
-    const z = h * (0.13 + 0.015 * sin(A * 4 + i)); if (al > 0.01) brillos.push(['punto', qx, qy, z * 1.5, c, 0.7 * al * s.joyas], [cae ? 'joya-1' : 'chispa', qx, qy, z * (cae ? 1.1 : 1.7), cae ? [1, 1, 1] : [1, 1, 0.92], al * s.joyas]); });
+    const z = h * (0.13 + 0.015 * sin(A * 4 + i)); if (al > 0.01) brillos.push(['punto', qx, qy, z * 1.5, c, 0.7 * al * s.joyas], ['chispa', qx, qy, z * 1.9, [1, 1, 0.92], 0.45 * al * s.joyas], ['gema', qx, qy, z * 0.42, COLOR_GEMA[`joya-${[3, 5, 1, 4, 2][i]}`], al * s.joyas, A * 1.4 + i]); });
   // Penumbra se asoma al balcón, detrás de la hoja
-  if (s.asoma > 0) { const p = h * 0.165, pw = p * T[s.pose].a / a, bx = X(0.5) + 0.002 * sin(A * 9), by = Y(0.272) - (1 - s.asoma) * p * 0.75, luz = 0.85 + 0.1 * sin(A * 8); plano('puerta-luz', 0.4585, 0.325, 0.5405, 0.4175, s.asoma, [luz, luz, luz]); tapa(s.pose, bx - pw / 2, by, bx + pw / 2, by + p, su(0.1, 0.5, s.asoma)); plano('balcon', ...BALCON, 1); }
+  if (s.asoma > 0) { const p = h * 0.165, pw = p * T[s.pose].a / a, bx = 0.5 + 0.002 * sin(A * 9), by = 0.272 - (1 - s.asoma) * 0.165 * 0.75, pq = pw / w / 2, luz = 0.85 + 0.1 * sin(A * 8); const hondo = (z) => { const q = (1 - z / 1400) / 2; gl.depthRange(q, q); }; gl.enable(gl.DEPTH_TEST); hondo(-80); plano('puerta-luz', 0.4585, 0.3, 0.5405, 0.4175, s.asoma, [luz, luz, luz], -90); hondo(15); plano(s.pose, bx - pq, by, bx + pq, by + 0.165, su(0.1, 0.5, s.asoma), hora, 15); gl.depthRange(0, 1); gl.disable(gl.DEPTH_TEST); } // detrás de la hoja del balcón
   if (s.puerta > 0) { const [x0, y0, x1, y1] = CAS.puerta, k = su(0, 1.7, s.A - s.puerta), ancho = cos(k * 1.28); plano('puerta-luz', x0, y0, x1, y1, 1, [0.5, 0.42, 0.78]); plano('puerta', x0, y0, x0 + (x1 - x0) * ancho, y1, 1); }
 }
 function cuadro() {
@@ -173,7 +180,7 @@ function cuadro() {
   pon(SUELO); gl.bindTexture(gl.TEXTURE_2D, T.suelo.t); usa(MALLA); gl.drawArrays(gl.TRIANGLES, 0, tri.length / 2);
   usa(CUAD); pon(DIBUJO); for (const o of DECO.filter((q) => q.z > PUERTA_Z - 1 && q.z < c.z + 97).sort((p, q) => q.z - p.z)) deco(o); // lo de detrás del castillo, antes que él
   castillo(ny, giro, a);
-  usa(CUAD); pon(DIBUJO);
+  usa(CUAD); pon(DIBUJO); empiezaVol();
   const ve = (o) => o.z > c.z + 0.7 && o.z < c.z + 97, lista = DECO.filter((o) => ve(o) && o.z <= PUERTA_Z - 1);
   for (const o of s.cosas) if (ve(o)) lista.push(o);
   for (const o of [{ t: 'joya', z: JOYA_Z }, ...TUNELES, ...s.mac.map((m) => ({ t: 'macizo', z: m.z, m })), ...s.mac.map((m) => ({ t: 'arco', z: m.z + 0.35, m })), ...CRUCES.map((q, i) => ({ t: 'cartel', z: q + 6, i })), ...s.esconde.map((e) => ({ t: 'sitio', z: ESCONDITE + (e.x ? 0 : su(0, 2, s.A - s.libre) * (s.libre > 0) * 2.5), e }))]) if (ve(o)) lista.push(o);
@@ -182,7 +189,7 @@ function cuadro() {
   for (const p of s.parts) { const k = p.t / p.vida; pinta(p.tex, p.x, p.y, p.z, p.tam * (1 - 0.5 * k), { py: 0.5, al: 1 - k * k, tin: p.c, rot: p.rot, lejos: 0, emis: p.tex === 'punto' ? 0 : 1 }); }
   if (!s.cine && s.osc < 0.01) return; // lo que sigue, solo en las escenas de película
   gl.useProgram(PLANO.p); gl.uniform4f(PLANO.u('z'), 0, 0, 1, 1); if (s.osc > 0.01) tapa('liso', -1, -1, 1, 1, s.osc, [0.05, 0.05, 0.17]);
-  for (const [n, x, y, t, col, al] of brillos) tapa(n, x - t / 2 / a, y - t / 2, x + t / 2 / a, y + t / 2, al, col);
+  for (const [n, x, y, t, col, al, gi] of brillos) if (n === 'gema') { gema(x, y, t / a, t, gi, col, al); usa(CUAD); } else tapa(n, x - t / 2 / a, y - t / 2, x + t / 2 / a, y + t / 2, al, col);
   const q = (A - s.cruza) / 1.7; if (q > 0 && q < 1) { const ala = floor(A * 7) % 2, n = ala ? 'tizon-sube' : 'tizon-baja', al = 0.75, an = al * T[n].a / a, x = mez(-1.6, 1.6, q), y = 0.05 + 0.25 * sin(q * 3); if (!ala) gl.uniform4f(PLANO.u('z'), 1, 0, 0, 1); tapa(n, x - an / 2, y - al / 2, x + an / 2, y + al / 2, 1, [0.55, 0.52, 0.75]); } // Tizón cruza muy cerca de la cámara
 }
 
@@ -340,7 +347,7 @@ async function empieza(como, desde = 0) {
 for (const b of document.querySelectorAll('[data-desde], [data-como]')) b.addEventListener('click', () => empieza(b.dataset.como || 'dedo', +(b.dataset.desde || 0)));
 
 (async () => {
-  await Promise.all([...Object.entries(DATOS.img).map(async ([n, u]) => { const i = new Image(); i.src = u; await i.decode(); textura(n, i, n === 'suelo' || n === 'cielo'); }), ...Object.entries(PIEZAS).map(([n, [w, h, d]]) => deSvg(n, w, h, d))]);
+  await Promise.all([...Object.entries(DATOS.img).map(async ([n, u]) => { const i = new Image(); i.src = u; await i.decode(); textura(n, i, n === 'suelo' || n === 'cielo'); }), cargaVolumenes(DATOS.vol), ...Object.entries(PIEZAS).map(([n, [w, h, d]]) => deSvg(n, w, h, d))]);
   s.camara = { x: 0, y: 2.55, z: -5.3, p: 0.17 }; medidas(); document.body.dataset.listo = '1'; requestAnimationFrame(bucle);
 })().catch((e) => { $('fluidez').textContent = `No se ha podido abrir: ${e.message}`; });
 window.paseo = { FLORES, CRUCES, ESCONDITE, B,  get s() { return s; }, prisa: (n) => { PRISA = n; }, empieza, pantalla, salta, destello, get bolsa() { return bolsa; }, toca: () => tocables, coge: (x) => { dedo = x; } };

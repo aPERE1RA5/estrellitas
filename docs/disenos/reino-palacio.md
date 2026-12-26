@@ -23,7 +23,7 @@ Al segundo fallo (o a los 14 s sin tocar) brilla su sombra y la cosa hace el cam
 ## Tramo 2. El túnel de las armaduras
 Un pasillo de armaduras con lanzas cruzadas (es el paso cubierto). Cuando ella no las alumbra, se oyen pasos; cuando las mira, están quietas, pero más cerca. La última estornuda.
 **Para dos**: dos candelabros, uno a cada lado, que hay que tocar a la vez (si juega sola, el primero espera encendido).
-**Prueba 2: ¿qué falta?** Una mesa puesta; se va la luz, risa de Penumbra, y al volver falta una cosa (5 → 8, tres veces). 💾
+**Prueba 2: ¿qué falta?** Una mesa puesta; se va la luz, risa de Penumbra, y al volver falta una cosa (5 → 8, tres veces). 💾 Desde el 26 dic., tres trastadas: en una ronda falta una cosa, en otra **sobra** una y en otra **dos han cambiado de sitio** (se tocan las dos).
 
 ## 🎬 2. El cuervo (8 s)
 Tizón cruza volando muy cerca de la cámara con lo que faltaba en el pico, tropieza con una cortina y se le cae.
@@ -48,7 +48,7 @@ Se guarda que la ha encontrado (`estado/reino`, solo se añade). En miedo suave,
 
 ## Tramo 3. La sala de los fantasmas
 Atraviesan las paredes y se tapan la cara si los alumbra. **Amigo secreto**: un fantasmita con pajarita, detrás de una cortina que se mueve; si lo encuentra, la acompaña y brilla un poco.
-**Prueba 3: la puerta de la letra** (Vocales y Letras). Tres o cuatro puertas iguales; al tocar una, se entreabre y un fantasma enseña una cosa (tetera, paraguas, violín, copa, farol, regadera, sombrero) y la dice. «Busca la que empieza por P.» De vocales y letras fáciles a letras que se confunden; tres rondas. Detrás de las otras, un ruido (lluvia, un perro, una campana) y una sorpresa graciosa. 💾
+**Prueba 3: la puerta de la letra** (Vocales y Letras). Tres o cuatro puertas iguales; al tocar una, se entreabre y un fantasma enseña una cosa (tetera, paraguas, violín, copa, farol, regadera, sombrero) y la dice. «Busca la que empieza por P.» De vocales y letras fáciles a letras que se confunden; tres rondas. Detrás de las otras, un ruido (lluvia, un perro, una campana) y una sorpresa graciosa. 💾 Desde el 26 dic., tres maneras: ¿cuál empieza por…?, ¿cuál **no** empieza por…? (medalla tachada) y **las letras en las puertas** (un fantasma enseña una cosa y ella busca su letra).
 
 ## 🎬 3. Despierta la armadura (15 s)
 El salón de baile. La armadura del fondo es tres veces más alta que las demás. La cámara sube desde sus pies hasta el casco: se encienden dos luces dentro. Da un paso; saltan las baldosas.

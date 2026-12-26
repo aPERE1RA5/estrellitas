@@ -130,7 +130,7 @@ const PINTA = {
   // el cartel del cruce: dos flechas con dibujos para contar o comparar
   cartel: ({ i, z }) => { const c = s.cartel[i]; sombra(0, z, 0.4); pinta('poste', 0, -0.05, z, 2.9); if (!c) { for (const l of [-1, 1]) pinta(l < 0 ? 'flecha-i' : 'flecha-d', l * -0.02, l < 0 ? 2.02 : 2.12, z - 0.02, 1.36, { px: l < 0 ? 1 : 0, py: 0.5 }); return; }
     for (const l of [-1, 1]) { const f = c[l], n = s.A - f.no, si = f.si > 0 ? sin(min(1, (s.A - f.si) / 0.7) * PI) : 0, y = l < 0 ? 2.02 : 2.12, r = n < 0.6 ? 0.1 * sin(n * 21) * (1 - n / 0.6) : 0, luz = f.pista ? 0.12 + 0.12 * sin(s.A * 5) : 0; pinta(l < 0 ? 'flecha-i' : 'flecha-d', l * -0.02, y, z - 0.02, 1.36 * (1 + 0.1 * si), { px: l < 0 ? 1 : 0, py: 0.5, rot: r, bri: luz + 0.2 * si });
-      const pocos = i === 2, col = pocos ? 3 : Math.ceil(f.que.length / 2); f.que.forEach((id, j) => { const fila = j < col ? 0 : 1, enFila = fila ? f.que.length - col : col, x = (j - fila * col - (enFila - 1) / 2) * (pocos ? 0.6 : 0.5), u = s.pop && s.pop.l === l && s.pop.i === j ? sin(min(1, (s.A - s.pop.t) / 0.7) * PI) : 0; pinta(id, 0, y, z - 0.05, (pocos ? 0.6 : 0.42) * (1 + 0.7 * u), { ox: l * 0.98 + x, oy: (!pocos ? (fila ? -0.25 : 0.21) : 0) + l * x * 0.05, py: 0.5, rot: r, bri: 0.15 * u }); });
+      const pocos = c.fila, g = pocos ? (f.que.length > 3 ? 0.46 : 0.6) : 0.5, col = pocos ? f.que.length : Math.ceil(f.que.length / 2); f.que.forEach((id, j) => { const fila = j < col ? 0 : 1, enFila = fila ? f.que.length - col : col, x = (j - fila * col - (enFila - 1) / 2) * g, u = s.pop && s.pop.l === l && s.pop.i === j ? sin(min(1, (s.A - s.pop.t) / 0.7) * PI) : 0; pinta(id, 0, y, z - 0.05, (pocos ? min(0.6, g) : 0.42) * (1 + 0.7 * u), { ox: l * 0.98 + x, oy: (!pocos ? (fila ? -0.25 : 0.21) : 0) + l * x * 0.05, py: 0.5, rot: r, bri: 0.15 * u }); });
       if (s.fase === 'elige' && s.cual === i) tocables.push([l * 1.05, y, z, 1.05, () => s.tocaFlecha?.(l)]); } },
   // el escondite: el animal sube por detrás de su mata y se vuelve a esconder
   sitio: ({ e, z }) => { const t = s.A - e.toca, r = t < 0.7 ? 0.07 * sin(t * 22) * (1 - t / 0.7) : e.pista ? 0.03 * sin(s.A * 9) : 0, miedo = s.asustados > 0 && e.quien ? 0.025 * sin(s.A * 42 + e.h * 9) : 0, aparta = e.x ? 0 : su(0, 2, s.A - s.libre) * (s.libre > 0) * 5.4, x = e.x - aparta; if (e.quien && e.p > 0.02) pinta(e.quien, x + miedo, mez(0.1, e.h * 0.66, e.p) + (e.visto && !miedo ? abs(sin(s.A * 5)) * 0.12 : 0), z + 0.12, 0.95, { al: su(0.02, 0.25, e.p) }); sombra(x, z, 0.8); pinta(e.id, x + miedo * 0.6, -0.04, z, e.h, { rot: r, bri: e.pista ? 0.08 + 0.08 * sin(s.A * 5) : 0 }); if (s.fase === 'busca') tocables.push([x, e.h * 0.55, z, 0.85, () => s.tocaSitio?.(e)]); },
@@ -271,19 +271,32 @@ async function pruebaFlores(v, n, largos, cambian) {
   m.abre = s.A; son.fanfarria(); s.celebra = s.A; for (const f of F) chispas(f.x, 1.7, m.z, 14); await di('abre'); await espera(0.4); s.focoA = 0; return fallos;
 }
 /** Un cruce: el cartel dice qué hay en cada camino, y la voz por cuál hay que ir. */
-const DIBUJOS = [() => [Array(4).fill('c-mariquita'), Array(random() < 0.5 ? 3 : 5).fill('c-mariquita')], () => [Array(6).fill('c-seta'), Array(random() < 0.5 ? 4 : 5).fill('c-seta')], () => [['c-tulipan', 'c-mariquita', 'c-margarita'], baraja(['c-tulipan', 'c-pina', 'c-margarita'])]];
+// Seis preguntas distintas; en cada partida salen tres, las que hace más tiempo que no ve. Cada una devuelve lo que lleva el cartel bueno (`si`) y el otro (`no`), sus frases y cómo se explica.
+const DE_CONTAR = ['c-mariquita', 'c-seta', 'c-margarita', 'c-pina'], veces = (n, id) => Array(n).fill(id), alAzar = (a, b) => a + floor(random() * (b - a + 1));
+const PREGUNTAS = {
+  cuenta: (E, i) => { const n = una('cruce-n', E.de([[2, 3, 4], [3, 4, 5, 6], [4, 5, 6]])), m = n + (n > 5 || random() < 0.5 ? -1 : 1), suya = i === 0 && n === 4 && random() < 0.7, id = suya ? 'c-mariquita' : baraja(DE_CONTAR)[0]; return { si: veces(n, id), no: veces(m, id), voces: suya ? ['cruce1'] : ['q-cuenta', `n${n}`], cuenta: true }; },
+  mas: (E, i) => { const n = E.de([alAzar(4, 6), alAzar(4, 6), alAzar(5, 6)]), id = i === 1 ? 'c-seta' : baraja(DE_CONTAR)[0]; return { si: veces(n, id), no: veces(n - E.de([2, 1, 1]), id), voces: [i === 1 ? 'cruce2' : 'q-mas'], cuenta: true }; },
+  menos: (E) => { const n = E.de([alAzar(4, 6), alAzar(4, 6), alAzar(5, 6)]), id = baraja(DE_CONTAR)[0]; return { si: veces(n - E.de([2, 1, 1]), id), no: veces(n, id), voces: ['q-menos'], cuenta: true }; },
+  no: (E, i) => { const q = i === 2 && random() < 0.6 ? 'pina' : una('cruce-no', ['seta', 'mariquita']), otros = baraja(DE_CONTAR.filter((c) => c !== `c-${q}`)); return { si: otros.slice(0, 3), no: baraja([`c-${q}`, ...otros.slice(1, 3)]), voces: [q === 'pina' ? 'cruce3' : `q-no-${q}`], fila: 1, mal: `c-${q}`, explica: q === 'pina' ? 'pina' : 'q-aqui' }; },
+  iguales: () => { const [a, b] = baraja(DE_CONTAR), k = alAzar(0, 2); return { si: veces(3, a), no: [0, 1, 2].map((x) => (x === k ? b : a)), voces: ['q-iguales'], fila: 1, mal: b, explica: 'q-aqui' }; },
+  turnos: (E) => { const [a, b] = baraja(DE_CONTAR); return { si: [a, b, a, b], no: E.de([[a, a, a, b], [a, b, b, a], [a, b, b, a]]), voces: ['q-turnos'], fila: 1, explica: 'q-turnos2' }; },
+};
 async function pruebaCruce(v, i) {
-  const l = random() < 0.5 ? -1 : 1, [si, no] = DIBUJOS[i](), lado = (que) => ({ que, no: -9, si: -9, pista: false }); s.cual = i; s.cartel[i] = { [l]: lado(si), [-l]: lado(no) }; s.bueno = l; let fallos = 0, ult = 0, elegido = 0, ayuda = false;
-  s.fase = 'cartel'; mira(CRUCES[i] - 1, 2.15); await manda(`cruce${i + 1}`); if (!sigue(v)) return; s.fase = 'elige'; ult = s.A;
+  const l = random() < 0.5 ? -1 : 1, E = escala('cruces'), { si, no, voces, fila, cuenta, mal, explica } = PREGUNTAS[s.preguntas[i]](E, i), dice = () => cadena(voces, () => sigue(v) && s.cual === i && !elegido), lado = (que) => ({ que, no: -9, si: -9, pista: false }); s.cual = i; s.cartel[i] = { [l]: lado(si), [-l]: lado(no), fila }; s.bueno = l; let fallos = 0, ult = 0, elegido = 0, ayuda = false;
+  s.fase = 'cartel'; mira(CRUCES[i] - 1, 2.15); mision = dice; quieta = repes = 0; await dice(); if (!sigue(v)) return; s.fase = 'elige'; ult = s.A;
   s.tocaFlecha = (q) => { const f = s.cartel[i][q]; ult = s.A; if (q === l) { f.si = s.A; f.pista = false; elegido = 1; s.fase = 'cartel'; } else { f.no = s.susto = s.A; son.no(); fallos++; ayuda = true; s.fase = 'cartel'; } };
   while (!elegido && sigue(v)) {
     if (ayuda || s.A - ult > 14) { // al primer fallo, la pregunta otra vez; al segundo, se explica contando
       const mucho = fallos >= 2 || !ayuda; ayuda = false; s.fase = 'cartel'; await espera(0.6);
-      if (mucho && i < 2) { await di('cuenta'); for (let j = 0; j < si.length && sigue(v); j++) { s.pop = { l, i: j, t: s.A }; son.nota(j % 5); await di(`n${j + 1}`); await espera(0.25); } s.cartel[i][l].pista = true; } else if (mucho) { s.pop = { l: -l, i: no.indexOf('c-pina'), t: s.A }; await di('pina'); s.cartel[i][l].pista = true; } else { await di('casi2'); if (sigue(v)) await di(`cruce${i + 1}`); }
+      if (!mucho) { await di('casi2'); if (sigue(v)) await dice(); }
+      else if (cuenta) { await di('cuenta'); for (let j = 0; j < si.length && sigue(v); j++) { s.pop = { l, i: j, t: s.A }; son.nota(j % 5); await di(`n${j + 1}`); await espera(0.25); } }
+      else if (mal) { s.pop = { l: -l, i: no.indexOf(mal), t: s.A }; await di(explica); }
+      else { di(explica); for (let j = 0; j < si.length && sigue(v); j++) { s.pop = { l, i: j, t: s.A }; son.nota((j % 2) * 3); await espera(0.75); } await hasta(() => !hablando, v); }
+      if (mucho && sigue(v)) s.cartel[i][l].pista = true;
       s.pop = null; if (!sigue(v)) return; s.fase = 'elige'; ult = s.A;
     } await espera(0.05);
   }
-  s.tocaFlecha = null; if (!sigue(v)) return; son.brillo(); s.celebra = s.A; chispas(l, 2.1, CRUCES[i] + 6, 20); await di('bien'); await espera(1); s.focoA = 0; s.rama = l; s.quiso = l * ANCHO;
+  s.tocaFlecha = null; if (!sigue(v)) return; E.apunta(fallos); son.brillo(); s.celebra = s.A; chispas(l, 2.1, CRUCES[i] + 6, 20); await di('bien'); await espera(1); s.focoA = 0; s.rama = l; s.quiso = l * ANCHO;
 }
 /** El escondite: se asoman, se esconden, y hay que acordarse de dónde está cada uno. Luego se cambian de sitio. */
 async function pruebaEscondite(v) {
@@ -308,7 +321,7 @@ async function empieza(como, desde = 0) {
   s.fase = 'saluda'; joyasQue(0); manda(['mision', 'm1', 'm2', 'm3', 'm4'][desde]); await espera(0.6);
   const pasos = [
     async () => { await llega(FLORES[0] - 1.5, v); if (sigue(v)) await pruebaFlores(v, 0, [3, 4], false); if (sigue(v)) await daVarita(v); if (sigue(v)) manda('m1'); },
-    async () => { for (let i = 0; i < 3 && sigue(v); i++) { await llega(CRUCES[i] + 2.5, v); if (sigue(v)) await pruebaCruce(v, i); } if (sigue(v)) manda('m2'); },
+    async () => { s.preguntas = baraja(distintas('cruces', Object.keys(PREGUNTAS), 3)); for (let i = 0; i < 3 && sigue(v); i++) { await llega(CRUCES[i] + 2.5, v); if (sigue(v)) await pruebaCruce(v, i); } if (sigue(v)) manda('m2'); },
     async () => { await llega(ESCONDITE - 4.4, v); if (sigue(v)) await pruebaEscondite(v); if (sigue(v)) { await pelicula(v, elMiedo); if (sigue(v)) manda('m3'); } for (const e of s.esconde) if (e.quien && sigue(v)) e.sube = 0.45; },
     async () => { await llega(FLORES[1] - 1.5, v); if (sigue(v)) await pruebaFlores(v, 1, [3, 4], true); if (sigue(v)) manda('m4'); },
   ];

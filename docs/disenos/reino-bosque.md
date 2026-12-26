@@ -41,6 +41,9 @@ Tres rondas. Fácil: 3, 4, 5. Normal: 5, 6, 7. Difícil: 8, 9, 10. Puede quitar 
 - N23 «Vamos a contarlas juntas.»
 - N24 «¡Muy bien! Mira, se ha acercado un poquito.»
 
+**Desde el 26 dic. (manda sobre lo de arriba)**: los números salen al azar y cada ronda se pide de una manera: contar; completar lo que ya hay en el cesto; y dos frutas a la vez. La dificultad se ajusta sola (`nivel.js`).
+- «En el cesto ya hay algunas. Pon más, hasta que haya…» + número · «Hoy quiere dos cosas.» + «Cinco manzanas.» «Cuatro peras.»
+
 ## Prueba 2. El pedido escondido (Números)
 Las luciérnagas forman una cifra en el aire y se apagan. Tiene que recordarla y coger ese número de flores de luna. No se dice el número: hay que leerlo. Puede volver a mirar tocando el tarro de luciérnagas, las veces que quiera.
 Tres rondas. Fácil: del 2 al 5. Normal: del 4 al 8. Difícil: del 6 al 10. Al segundo fallo, la cifra se queda encendida y se cuentan juntas. 💾
@@ -78,6 +81,9 @@ Fácil: 4 preguntas (dentro, fuera, arriba, abajo). Normal: 6 (y delante, detrá
 - N47 «Ese no es. Escucha otra vez.» · N48 «Mira. Es donde brilla.» · N49 «¡Ahí estaba! Mira, una huella de luz.»
 - N50 «¡Ya están todos! Las huellas llegan hasta la cueva.»
 
+**Desde el 26 dic.**: el animal está en dos, tres o cuatro sitios (también encima, al lado y detrás del árbol), y al final **los esconde ella**: arrastra el animal al aro de luz que dice la voz («Pon la rana detrás de la piedra.»). Cinco a ocho preguntas en total.
+«Detrás» y «encima» de la piedra nunca salen juntos: se confunden.
+
 ## 🚪 La habitación secreta: el árbol hueco (opcional, sin prueba)
 Junto a las huellas, un árbol enorme con una rendija de luz. La cámara va a él y se oye la nana muy bajito. Para salir, la misma rendija o ⬅️.
 Se puede tocar: **la mantita** de cuadros (la misma que abraza Tizón en el Palacio) · **las velas** gastadas, en fila · **las rayitas** de la corteza, que se encienden de una en una · **un nido** pequeño con una pluma negra · **el agujero del techo**, por donde se ve la luna · **las setas**, que suenan como un xilófono · **el dibujo grabado**: la niña del pelo revuelto con un pajarito recién nacido en las manos.
@@ -101,6 +107,7 @@ Con la tela entera, la araña está justo encima. Baja la cabeza hasta la prince
 - N59 «Su tela está rota. Une los números en orden, y la tejeremos otra vez.»
 - N60 «Empieza por el uno.» · N61 «Ahora empieza por el cuatro.»
 - N62 «Ese no es. ¿Qué número va después?» · N63 «Mira. Es el que brilla.»
+**Desde el 26 dic.**: cada tela cambia de largo y de número de partida; la tercera, en difícil o si va muy bien, se teje **hacia atrás** (10 → 1), y antes se enseña cómo empieza.
 - N64 «¡Muy bien! Falta otro trozo.» · N65 «¡El último! No mires arriba.»
 - N66 «La has arreglado… Mira. Te está dando las gracias.»
 - N67 «¡La joya naranja! ¡Ya tienes dos!»

@@ -47,12 +47,13 @@ async function actoTunel(v) {
   s.cosas = s.cosas.filter((o) => o !== w); s.marco = null; s.focoA = 0; s.clara = 0; s.celebra = -9; manda('tu3').then(() => { if (sigue(v) && mision === 'tu3' && s.fase === 'paseo') di('pen-apagad'); }); await llega(105, v); if (!sigue(v)) return; await espera(0.4); await tapa();
 }
 
-// --- Prueba 2: ¿qué se han llevado? (el juego «¿Qué falta?»)
-const MESA_COSAS = ['tetera', 'paraguas', 'violin', 'copa', 'farol', 'regadera', 'sombrero', 'jarron', 'candelabro', 'arpa'], FALTA = { facil: [[4, 3], [4, 3], [5, 3]], normal: [[5, 3], [6, 3], [7, 4]], dificil: [[6, 4, 1], [7, 4, 1], [7, 4, 1]] };
+// --- Prueba 2: ¿qué se han llevado? (el juego «¿Qué falta?»). Tizón hace tres trastadas: se lleva una cosa, deja una de más y cambia dos de sitio
+const MESA_COSAS = ['tetera', 'paraguas', 'violin', 'copa', 'farol', 'regadera', 'sombrero', 'jarron', 'candelabro', 'arpa'], FALTA = [[4, 3], [4, 3], [5, 3], [6, 3], [6, 4, 1], [7, 4, 1], [7, 4, 1]]; // por medio nivel: cuántas en la mesa, cuántas para elegir y si además cambian de sitio
 const sitioMesa = (i, n) => 0.45 + (i - (n - 1) / 2) * min(0.86, 4.7 / n), MESA_Z = PARED - 1;
 PINTA.mesa = (o) => {
-  const q = s.pt, { A } = s, k = 1 - s.apagon, n = q.mesa.length; pinta('sombra', 0.45, 0, o.z, 1.2, { w: 6, py: 0.5, plano: true }); pinta('mesa', 0.45, -0.03, o.z, 1.45, { w: 5.3 });
-  q.mesa.forEach((c, i) => { if (!c) return; const d = dibujoDe(c.id), h = caben(d, min(0.8, 4.4 / n), 0.92), x = c.x ??= sitioMesa(i, n), t = A - c.sale; if (t < 0) return; const e = su(0, 0.35, t); pinta(d, x, 1.22, o.z - 0.02, h * e, { emis: 0.45 * k, bri: 0.08 * k, rot: 0.02 * sin(A * 1.1 + i) }); });
+  const q = s.pt, { A } = s, k = 1 - s.apagon, n = q.mesa.length, toca = s.fase === 'toca' && q.modo !== 'falta'; pinta('sombra', 0.45, 0, o.z, 1.2, { w: 6, py: 0.5, plano: true }); pinta('mesa', 0.45, -0.03, o.z, 1.45, { w: 5.3 });
+  q.mesa.forEach((c, i) => { if (!c) return; const d = dibujoDe(c.id), h = caben(d, min(0.8, 4.4 / n), 0.92), x = c.x ??= sitioMesa(i, n), t = A - c.sale; if (t < 0) return; const e = su(0, 0.35, t); const no = A - (c.no ?? -9), z = no < 0.7 ? sin(no * 26) * 0.08 * (1 - no / 0.7) : 0, luz = c.ok || (q.pista && q.son?.includes(c.id));
+    if (luz || toca) pinta('punto', x, 1.22 + h * 0.5, o.z - 0.01, luz ? 1.5 : 1.05, { py: 0.5, emis: 1, al: (luz ? 0.65 + 0.15 * sin(A * 5) : 0.2) * k, tin: luz ? [1, 0.86, 0.5] : [0.8, 0.75, 1] }); pinta(d, x + z, 1.22 + (c.y ?? 0), o.z - 0.02, h * e, { emis: 0.45 * k, bri: 0.08 * k, al: c.al ?? 1, rot: 0.02 * sin(A * 1.1 + i) }); if (toca) tocables.push([x, 1.22 + h * 0.5, o.z, min(0.5, 2.4 / n), () => q.elige(c)]); });
   if (q.hueco !== null && s.apagon < 0.5) { const x = q.hx, a = q.pista ? 0.6 + 0.2 * sin(A * 5) : 0.22; pinta('punto', x, 1.62, o.z - 0.03, 1.1, { w: 0.9, py: 0.5, emis: 1, al: a, tin: [1, 0.86, 0.5] }); if (q.pista) { const d = dibujoDe(q.era); pinta(d, x, 1.22, o.z - 0.04, caben(d, min(0.8, 4.4 / n), 0.92), { emis: 0.9, al: 0.35 + 0.2 * sin(A * 4) }); } }
 };
 PINTA.opciones = (o) => { const q = s.pt; q.ops.forEach((c, i) => {
@@ -61,21 +62,29 @@ PINTA.opciones = (o) => { const q = s.pt; q.ops.forEach((c, i) => {
   if (s.fase === 'toca') tocables.push([x, y, o.z, 0.62, () => q.elige(c)]);
 }); };
 async function actoFalta(v, nivel) {
-  const rondas = FALTA[nivel]; if (!await monta(v, /^(mesa|jarron|arpa|cortina|tizon|c-puerta)/, { z: 101, acto: 'falta', tinta: [0.02, 0.015, 0.03] })) return;
-  const q = s.pt = { total: rondas.length, velas: [], abre: 0, mesa: [], ops: [], hueco: null, hx: 0, era: '', pista: false, elige: () => {} }; s.cosas = [{ t: 'mesa', z: MESA_Z }, { t: 'opciones', z: PARED - 1.9 }, { t: 'puertecita', x: 2.6, z: PARED - 0.2, h: 1.6 }, { t: 'adorno', id: 'cortina', x: 2.95, y: 0, z: PARED - 0.35, h: 3.5, cortina: 1, onda: 0.03 }];
+  const E = escala('mesa', nivel), modos = ['falta', ...baraja(['sobra', 'cambio'])]; if (!await monta(v, /^(mesa|jarron|arpa|cortina|tizon|c-puerta)/, { z: 101, acto: 'falta', tinta: [0.02, 0.015, 0.03] })) return;
+  const q = s.pt = { total: 3, modo: 'falta', son: [], velas: [], abre: 0, mesa: [], ops: [], hueco: null, hx: 0, era: '', pista: false, elige: () => {} }; s.cosas = [{ t: 'mesa', z: MESA_Z }, { t: 'opciones', z: PARED - 1.9 }, { t: 'puertecita', x: 2.6, z: PARED - 0.2, h: 1.6 }, { t: 'adorno', id: 'cortina', x: 2.95, y: 0, z: PARED - 0.35, h: 3.5, cortina: 1, onda: 0.03 }];
   destapa(); s.marco = { ancho: 3.7, alto: 2.78, y: 2.6 }; s.clara = 1; s.tope = PARED - 1.2; s.sola = true; s.meta = -2.55; di('fl1'); await hasta(() => s.z > s.tope - 0.15, v); if (!sigue(v)) return; s.sola = false;
-  let todas = baraja(MESA_COSAS), ojos = null;
-  for (const [i, [n, ops, mueve]] of rondas.entries()) {
-    if (todas.length < n + ops - 1) todas = baraja(MESA_COSAS); const usa = baraja(MESA_COSAS).slice(0, n), fuera = MESA_COSAS.filter((c) => !usa.includes(c)); s.fase = 'escucha'; q.ops = []; q.hueco = null; q.pista = false;
+  let ojos = null;
+  for (const [i, modo] of modos.entries()) {
+    const [n, ops, mueve] = E.fino(FALTA), usa = baraja(distintas('mesa', MESA_COSAS, n)), fuera = MESA_COSAS.filter((c) => !usa.includes(c)), bien = []; let fallos = 0; Object.assign(q, { modo, ops: [], hueco: null, pista: false, son: [] }); s.fase = 'escucha';
     q.mesa = usa.map((id, k) => ({ id, sale: s.A + 0.18 * k })); son.brinco(); await hasta(() => !hablando, v); if (i) await di('fl2'); await espera(2.4 + 0.45 * n); if (!sigue(v)) return;
     // se va la luz: algo aletea en la oscuridad
     lleva3(s, { apagon: 1 }, 0.35); son.apaga(2); await espera(0.55); if (!sigue(v)) return; son.aleteo(); ojos = { t: 'ojos2', z: PARED - 2.2, x: -3, y: 2.6 }; if (!suave) { s.cosas.push(ojos); lleva3(ojos, { x: 3, y: 2 }, 1.5); } di('pen-risa'); await espera(1.9); if (!sigue(v)) return; s.cosas = s.cosas.filter((o) => o !== ojos);
-    const k = floor(random() * n); q.era = usa[k]; q.hx = sitioMesa(k, n); q.mesa[k] = null; if (mueve) { const quedan = baraja(q.mesa.filter(Boolean)); q.mesa = quedan; quedan.forEach((c) => { c.x = undefined; }); q.hueco = null; } else q.hueco = k;
+    const k = floor(random() * n), recoloca = (l) => { l.forEach((c) => { c.x = undefined; }); q.mesa = l; }; let voz = 'fl3', ayuda = 'fl4';
+    if (modo === 'falta') { q.son = [usa[k]]; q.era = usa[k]; q.hx = sitioMesa(k, n); q.mesa[k] = null; if (mueve) recoloca(baraja(q.mesa.filter(Boolean))); else q.hueco = k; }
+    else if (modo === 'sobra') { const mas = una('sobra', fuera), l = [...q.mesa]; l.splice(floor(random() * (n + 1)), 0, { id: mas, sale: -9 }); q.son = [mas]; recoloca(mueve ? baraja(l) : l); voz = 'fl-sobra'; ayuda = 'fl-esta'; }
+    else { const a = floor(random() * n), b = (a + 1 + floor(random() * (n - 1))) % n, l = [...q.mesa]; [l[a], l[b]] = [l[b], l[a]]; q.son = [l[a].id, l[b].id]; recoloca(l); voz = 'fl-cambio'; ayuda = 'fl-estas'; }
     await lleva3(s, { apagon: 0 }, 0.35); if (!sigue(v)) return; await hasta(() => !hablando, v); if (!sigue(v)) return;
-    q.ops = baraja([q.era, ...baraja(fuera).slice(0, ops - 1)]).map((id, j) => ({ id, sale: s.A + 0.15 * j })); let fallos = 0, bien = null; s.fase = 'toca'; manda('fl3');
-    q.elige = (c) => { if (bien) return; quieta = 0; if (c.id === q.era) { bien = c; return; } fallos++; c.no = s.A; son.no(); if (fallos > 1) { q.pista = true; if (q.hueco === null) q.hueco = 0; di('fl4'); } else di('casi'); };
-    const t0 = s.A; await hasta(() => { if (s.A > t0 + 40 && !q.pista) { q.pista = true; q.hueco ??= 0; di('fl4'); } return bien; }, v); if (!sigue(v)) return;
-    s.fase = 'escucha'; mision = null; son.brillo(); dimeCosa(bien.id); q.ops = q.ops.filter((c) => c === bien); bien.x = (0 - 0) || 0; bien.y = 3.2; lleva3(bien, { x: q.hx, y: 1.7 }, 0.6); await espera(0.65); if (!sigue(v)) return; q.velas.push(s.A); son.llama(); suma(2); chispas(q.hx, 1.7, MESA_Z, 16); q.pista = false; await espera(1.2); if (!sigue(v)) return;
+    if (modo === 'falta') q.ops = baraja([q.era, ...baraja(fuera).slice(0, ops - 1)]).map((id, j) => ({ id, sale: s.A + 0.15 * j })); s.fase = 'toca'; manda(voz);
+    const enseña = () => { q.pista = true; if (modo === 'falta') q.hueco ??= 0; di(ayuda); };
+    q.elige = (c) => { if (bien.length === q.son.length || bien.includes(c)) return; quieta = 0; if (q.son.includes(c.id)) { bien.push(c); c.ok = 1; if (bien.length < q.son.length) son.brillo(); return; } fallos++; c.no = s.A; son.no(); if (fallos > 1) enseña(); else di('casi'); };
+    const t0 = s.A; await hasta(() => { if (s.A > t0 + 40 && !q.pista) enseña(); return bien.length === q.son.length; }, v); if (!sigue(v)) return;
+    s.fase = 'escucha'; mision = null; E.apunta(fallos); son.brillo(); const [b1, b2] = bien;
+    if (modo === 'falta') { dimeCosa(b1.id); q.ops = [b1]; b1.x = 0; b1.y = 3.2; lleva3(b1, { x: q.hx, y: 1.7 }, 0.6); }
+    else if (modo === 'sobra') { dimeCosa(b1.id); q.hx = b1.x; b1.y = 0; b1.al = 1; lleva3(b1, { y: 1.6, al: 0 }, 0.8); }
+    else { di('bien'); q.hx = (b1.x + b2.x) / 2; for (const [c, x] of [[b1, b2.x], [b2, b1.x]]) lleva3(c, { x }, 0.6); }
+    await espera(0.65); if (!sigue(v)) return; q.velas.push(s.A); son.llama(); suma(2); chispas(q.hx, 1.7, MESA_Z, 16); q.pista = false; await espera(1.2); if (!sigue(v)) return;
   }
   // 🎬 El cuervo: era Tizón, y se le cae la llave de la puerta
   q.ops = []; q.hueco = null; son.fanfarria(); s.celebra = s.A; suma(5); await di('fl5'); if (!sigue(v)) return; const cu = { t: 'adorno', id: 'tizon-baja', x: -4.4, y: 3.9, z: PARED - 2.6, h: 0.95, esp: -1, emis: 0.25 }, ll = { t: 'adorno', id: 'o-llave', x: -4, y: 3.4, z: PARED - 2.65, h: 0.75, rot: 1.2, emis: 0.7 }, co = s.cosas.find((o) => o.cortina); s.celebra = -9;
@@ -110,31 +119,49 @@ async function actoFantasmas(v) {
 let conAmigo = false;
 
 // --- Prueba 3: la puerta de la letra (Vocales y Letras)
-const LETRA = { arpa: 'a', estrella: 'e', tetera: 't', paraguas: 'p', violin: 'v', copa: 'c', farol: 'f', regadera: 'r', sombrero: 's' }, LETRAS = { facil: [[3, 'ae'], [3, 'ts']], normal: [[3, 'ae'], [4, 'tcrs'], [4, 'pvf']], dificil: [[4, 'tcrs'], [4, 'pvf'], [4, 'aeptvcfrs']] };
-function medalla(l) { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), G = g.createRadialGradient(100, 90, 10, 128, 128, 120); G.addColorStop(0, '#fff6d8'); G.addColorStop(1, '#f3c65a'); g.fillStyle = G; g.strokeStyle = '#8a5a1c'; g.lineWidth = 10; g.beginPath(); g.arc(128, 128, 116, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#4b2f86'; g.font = '900 170px Nunito, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(l.toUpperCase(), 128, 138); if (T.letra) gl.deleteTexture(T.letra.t); textura('letra', c); }
+const LETRA = { arpa: 'a', estrella: 'e', tetera: 't', paraguas: 'p', violin: 'v', copa: 'c', farol: 'f', regadera: 'r', sombrero: 's' }, SUYAS = Object.keys(LETRA);
+// Tres maneras: ¿cuál empieza por la…? («si»), ¿cuál NO empieza por la…? («no») y ¿por qué letra empieza? («cual»: las letras están en las puertas)
+const LETRAS = [[3, 'ae'], [3, 'aets'], [3, 'aetcrs'], [4, 'tcrspvf'], [4, 'pvfcr'], [4, 'aeptvcfrs']], FAMILIA = { c: ['copa', 'candelabro', 'casita'], r: ['regadera', 'raton', 'reloj'], p: ['paraguas', 'pelota'], s: ['sombrero', 'sillon'] };
+const RETRATO = { casita: 'c-casita', pelota: 'c-pelota', raton: 'raton-mini' }, OSCURAS = ['candelabro', 'reloj'], dibujoLetra = (id) => RETRATO[id] || dibujoDe(id);
+/** La medalla con una letra (`no`: tachada, para «la que no»), en la textura `tex`. */
+function medalla(l, tex = 'letra', no = false) { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), G = g.createRadialGradient(100, 90, 10, 128, 128, 120); G.addColorStop(0, '#fff6d8'); G.addColorStop(1, '#f3c65a'); g.fillStyle = G; g.strokeStyle = '#8a5a1c'; g.lineWidth = 10; g.beginPath(); g.arc(128, 128, 116, 0, 7); g.fill(); g.stroke(); g.fillStyle = '#4b2f86'; g.font = '900 170px Nunito, system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(l.toUpperCase(), 128, 138); if (no) { g.strokeStyle = '#e0662f'; g.lineWidth = 13; g.lineCap = 'round'; g.beginPath(); g.moveTo(54, 202); g.lineTo(202, 54); g.stroke(); } if (T[tex]) gl.deleteTexture(T[tex].t); textura(tex, c); }
 function pintaLetras() {
   const q = s.pt, { A } = s; for (const p of q.puertas) {
-    const k = p === q.buena && q.abre ? su(0, 1.5, A - q.abre) : p.ab, br = q.pista && p.id === q.era; pintaPuerta(p.x, p.h, k * (p === q.buena && q.abre ? 1 : 0.6), 0.62 + 0.3 * k); if (br) pinta('punto', p.x, p.h + 0.9, PARED - 0.08, 2.6, { w: 2, py: 0.5, emis: 1, al: 0.5 + 0.15 * sin(A * 5), tin: [1, 0.86, 0.5] });
-    if (p.f > 0.02) { const y = mez(0.3, p.h + 0.05, p.f), t = A - p.no, z = t < 0.7 ? sin(t * 26) * 0.1 * (1 - t / 0.7) : 0, H = p.alto * (0.4 + 0.6 * p.f), d = dibujoDe(p.id), hh = caben(d, 0.95, 0.85) * (0.3 + 0.7 * p.f); pinta(p.fan, p.x + z, y + 0.05 * sin(A * 2 + p.x), PARED - 0.1, H, { emis: 0.45, al: 0.95 * p.f, onda: 0.04 * sin(A * 2 + p.x), rot: p.ok ? 0.12 * sin(A * 9) : 0 }); pinta('punto', p.x + z, y + H * 0.05 + hh / 2, PARED - 0.11, hh * 1.75, { w: max(hh, hh * T[d].a) * 1.7, py: 0.5, al: 0.5 * p.f, tin: [0.2, 0.12, 0.42] }); pinta(d, p.x + z, y + H * 0.05, PARED - 0.12, hh, { emis: 0.7, bri: 0.12, rot: 0.03 * sin(A * 1.6 + p.x) }); }
-    if (s.fase === 'toca') { tocables.push([p.x, p.h * 0.5, PARED, q.puertas.length > 3 ? 0.8 : 1.05, () => q.toca(p)]); if (p.f > 0.5) tocables.push([p.x, p.h + 0.8, PARED, 0.85, () => q.toca(p)]); }
+    const k = p === q.buena && q.abre ? su(0, 1.5, A - q.abre) : p.ab, br = q.pista && p.id === q.era; pintaPuerta(p.x, p.h, k * (p === q.buena && q.abre ? 1 : 0.6), 0.62 + 0.3 * k); if (br) pinta('punto', p.x, p.h + (p.tex ? 0.38 : 0.9), PARED - 0.08, 2.6, { w: 2, py: 0.5, emis: 1, al: 0.5 + 0.15 * sin(A * 5), tin: [1, 0.86, 0.5] });
+    if (p.f > 0.02) { const y = mez(0.3, p.h + 0.05, p.f), t = A - p.no, z = t < 0.7 ? sin(t * 26) * 0.1 * (1 - t / 0.7) : 0, H = p.alto * (0.4 + 0.6 * p.f), d = dibujoLetra(p.id), hh = caben(d, 0.95, 0.85) * (0.3 + 0.7 * p.f); pinta(p.fan, p.x + z, y + 0.05 * sin(A * 2 + p.x), PARED - 0.1, H, { emis: 0.45, al: 0.95 * p.f, onda: 0.04 * sin(A * 2 + p.x), rot: p.ok ? 0.12 * sin(A * 9) : 0 }); pinta('punto', p.x + z, y + H * 0.05 + hh / 2, PARED - 0.11, hh * 1.75, { w: max(hh, hh * T[d].a) * 1.7, py: 0.5, al: (OSCURAS.includes(p.id) ? 0.85 : 0.5) * p.f, tin: OSCURAS.includes(p.id) ? [1, 0.95, 0.8] : [0.2, 0.12, 0.42] }); pinta(d, p.x + z, y + H * 0.05, PARED - 0.12, hh, { emis: 0.7, bri: 0.12, rot: 0.03 * sin(A * 1.6 + p.x) }); }
+    if (p.tex) { const t = A - p.no, z = t < 0.7 ? sin(t * 26) * 0.1 * (1 - t / 0.7) : 0, e = su(0, 0.4, A - p.t0) * (1 - k); pinta('punto', p.x + z, p.h + 0.38, PARED - 0.1, 1.9, { py: 0.5, emis: 1, al: 0.4 * e, tin: [1, 0.9, 0.6] }); pinta(p.tex, p.x + z, p.h + 0.38, PARED - 0.12, 1.05 * max(e, 0.01), { py: 0.5, emis: 1, al: e }); }
+    if (s.fase === 'toca') { tocables.push([p.x, p.h * 0.5, PARED, q.puertas.length > 3 ? 0.8 : 1.05, () => q.toca(p)]); if (p.f > 0.5 || p.tex) tocables.push([p.x, p.h + 0.8, PARED, 0.85, () => q.toca(p)]); }
   }
   for (let i = 0; i < q.total; i++) { const t = A - (q.velas[i] ?? 1e9), x = q.era ? 1.1 + i * 0.36 : (i - (q.total - 1) / 2) * 0.36; pinta('velita', x, 4.55, PARED - 0.07, 0.42, { emis: 0.12 }); if (t > 0) flama(x, 4.55, PARED - 0.08, 0, 0.3, su(0, 0.3, t), i * 2); }
-  if (q.era && T.letra) { pinta('punto', 0, 4.72, PARED - 0.09, 1.9, { py: 0.5, emis: 1, al: 0.4 + 0.1 * sin(A * 3), tin: [1, 0.9, 0.6] }); pinta('letra', 0, 4.72, PARED - 0.1, 0.98 * su(0, 0.4, A - q.tl), { py: 0.5, emis: 1, rot: 0.05 * sin(A * 1.7) }); }
+  const g = q.trae; if (g) { const e = g.f, H = 1.9, d = dibujoLetra(g.id), hh = caben(d, 1.1, 1); pinta(g.fan, 0, 2.98 + 0.07 * sin(A * 1.9), PARED - 0.14, H * (0.4 + 0.6 * e), { emis: 0.45, al: 0.95 * e, onda: 0.04 * sin(A * 2) }); pinta('punto', 0, 3.58, PARED - 0.15, hh * 1.75, { w: max(hh, hh * T[d].a) * 1.7, py: 0.5, al: 0.5 * e, tin: [0.2, 0.12, 0.42] }); pinta(d, 0, 3.09 + 0.07 * sin(A * 1.9), PARED - 0.16, hh * e, { emis: 0.7, bri: 0.12, al: e }); if (s.fase === 'toca') tocables.push([0, 3.8, PARED, 0.8, () => di(`fa-${g.id}`)]); }
+  if (q.era && !g && T.letra) { pinta('punto', 0, 4.72, PARED - 0.09, 1.9, { py: 0.5, emis: 1, al: 0.4 + 0.1 * sin(A * 3), tin: [1, 0.9, 0.6] }); pinta('letra', 0, 4.72, PARED - 0.1, 0.98 * su(0, 0.4, A - q.tl), { py: 0.5, emis: 1, rot: 0.05 * sin(A * 1.7) }); }
 }
 async function actoLetra(v, nivel) {
-  const rondas = LETRAS[nivel]; if (!await monta(v, /^(f-|mini|arpa)/, { z: 102, acto: 'letra', tinta: [0.16, 0.13, 0.15] })) return;
-  const q = s.pt = { total: rondas.length, velas: [], abre: 0, puertas: [], era: '', pista: false, tl: 0, toca: () => {}, buena: null }; s.fondo = pintaLetras; if (conAmigo) s.cosas.push({ t: 'amigo', sigue: 1, sale: 1, x: -2.9, y: 0.9, z: PARED - 1.4 });
-  const pone = ([n, l]) => { const buena = baraja(Object.keys(LETRA).filter((c) => l.includes(LETRA[c])))[0], otras = baraja(Object.keys(LETRA).filter((c) => c !== buena && !q.dichas?.includes(c))).slice(0, n - 1), f = baraja(['f-susto', 'f-risa', 'f-lazo', 'f-tapa']); (q.dichas ||= []).push(buena); q.puertas = baraja([buena, ...otras]).map((id, i) => ({ id, x: (i - (n - 1) / 2) * (n > 3 ? 1.68 : 2.2), h: n > 3 ? 1.95 : 2.4, alto: n > 3 ? 1.6 : 1.75, fan: f[i], ab: 0, f: 0, no: -9 })); return buena; };
-  let buena = pone(rondas[0]); destapa(); s.marco = { ancho: 3.8, alto: 2.95, y: 2.75 }; s.clara = 1; s.tope = PARED - 0.9; s.sola = true; s.meta = rondas[0][0] > 3 ? 0 : 1.1; manda('le1'); await hasta(() => s.z > s.tope - 0.15, v); if (!sigue(v)) return; s.sola = false;
-  for (const [i, r] of rondas.entries()) {
-    if (i) { s.fase = 'escucha'; q.era = ''; for (const p of q.puertas) lleva3(p, { f: 0, ab: 0 }, 0.5); await di('le-otra'); await espera(0.3); if (!sigue(v)) return; buena = pone(r); q.pista = false; son.crujido(); s.meta = r[0] > 3 ? 0 : 1.1; mision = 'le1'; }
-    // primero se abren todas: las toca ella y, si tarda, se abren solas
-    let ult = s.A; const abre = (p) => { if (p.ab > 0) return; ult = s.A; quieta = 0; p.ab = 0.01; son.chirrido(); lleva3(p, { ab: 1 }, 0.5); setTimeout(() => { son.uuh(); lleva3(p, { f: 1 }, 0.6); di(`fa-${p.id}`); }, 350 / PRISA); };
-    s.fase = 'toca'; q.toca = abre; await hasta(() => { if (s.A > ult + 9 && !hablando) { const p = q.puertas.find((o) => !o.ab); if (p) abre(p); } return q.puertas.every((p) => p.f > 0.95); }, v); if (!sigue(v)) return; await hasta(() => !hablando, v); if (!sigue(v)) return;
-    let fallos = 0, bien = null; medalla(LETRA[buena]); q.tl = s.A; q.era = buena; son.brillo(); manda(`b-${LETRA[buena]}`);
+  const E = escala('letra', nivel), modos = ['si', ...baraja(['no', 'cual'])]; if (!await monta(v, /^(f-|mini|arpa|candelabro|reloj|sillon|raton-mini|c-casita|c-pelota)/, { z: 102, acto: 'letra', tinta: [0.16, 0.13, 0.15] })) return;
+  const q = s.pt = { total: 3, velas: [], abre: 0, puertas: [], era: '', pista: false, tl: 0, toca: () => {}, buena: null, trae: null }; s.fondo = pintaLetras; if (conAmigo) s.cosas.push({ t: 'amigo', sigue: 1, sale: 1, x: -2.9, y: 0.9, z: PARED - 1.4 }); const dichas = [];
+  /** Prepara las puertas de una ronda. Devuelve cuál es la buena, la letra de la pregunta y sus frases. */
+  const pone = (modo) => {
+    const [n, letras] = E.fino(LETRAS), nueva = (l) => { const id = una('letra', l.filter((c) => !dichas.includes(c)).length ? l.filter((c) => !dichas.includes(c)) : l); dichas.push(id); return id; }; let ids, buena, letra, r;
+    if (modo === 'no') { letra = una('letra-no', Object.keys(FAMILIA).filter((l) => FAMILIA[l].length >= n - 1)); buena = nueva(SUYAS.filter((c) => LETRA[c] !== letra)); ids = [buena, ...baraja(FAMILIA[letra]).slice(0, n - 1)]; r = { voz: `no-${letra}` }; }
+    else { buena = nueva(SUYAS.filter((c) => letras.includes(LETRA[c]))); letra = LETRA[buena]; ids = [buena, ...baraja(SUYAS.filter((c) => c !== buena && !dichas.includes(c))).slice(0, n - 1)]; r = { voz: modo === 'si' ? `b-${letra}` : 'le-cual' }; }
+    const f = baraja(['f-susto', 'f-risa', 'f-lazo', 'f-tapa']); q.modo = modo; q.trae = null; q.puertas = baraja(ids).map((id, i) => ({ id, x: (i - (n - 1) / 2) * (n > 3 ? 1.68 : 2.2), h: n > 3 || modo === 'cual' ? 1.95 : 2.4, alto: n > 3 ? 1.6 : 1.75, fan: f[i], ab: 0, f: 0, no: -9, t0: 1e9 })); s.meta = n > 3 || modo === 'cual' ? 0 : 1.1;
+    if (modo === 'cual') q.puertas.forEach((p, i) => { p.letra = LETRA[p.id]; p.tex = `letra-${i}`; medalla(p.letra, p.tex); }); return { ...r, buena, letra, fan: f[3] };
+  };
+  let r = pone(modos[0]); destapa(); s.marco = { ancho: 3.8, alto: 3.12, y: 2.93 }; s.clara = 1; s.tope = PARED - 0.9; s.sola = true; manda('le1'); await hasta(() => s.z > s.tope - 0.15, v); if (!sigue(v)) return; s.sola = false;
+  for (const [i, modo] of modos.entries()) {
+    if (i) { s.fase = 'escucha'; q.era = ''; if (q.trae) lleva3(q.trae, { f: 0 }, 0.4); for (const p of q.puertas) lleva3(p, { f: 0, ab: 0 }, 0.5); await di('le-otra'); await espera(0.3); if (!sigue(v)) return; r = pone(modo); q.pista = false; son.crujido(); mision = modo === 'cual' ? null : 'le1'; }
+    let fallos = 0, bien = null; const { buena, letra, voz } = r;
+    if (modo === 'cual') { // un fantasma enseña una cosa, y ella busca su letra en las puertas
+      q.trae = { id: buena, fan: r.fan, f: 0 }; son.uuh(); lleva3(q.trae, { f: 1 }, 0.6); await espera(0.7); if (!sigue(v)) return; await di(`fa-${buena}`); if (!sigue(v)) return; q.puertas.forEach((p, k) => { p.t0 = s.A + k * 0.2; }); q.era = buena; s.fase = 'toca'; const dice = () => cadena(repes ? [voz, `fa-${buena}`] : [voz], () => sigue(v) && s.fase === 'toca'); mision = dice; quieta = repes = 0; dice();
+    } else { // primero se abren todas: las toca ella y, si tarda, se abren solas
+      let ult = s.A; const abre = (p) => { if (p.ab > 0) return; ult = s.A; quieta = 0; p.ab = 0.01; son.chirrido(); lleva3(p, { ab: 1 }, 0.5); setTimeout(() => { son.uuh(); lleva3(p, { f: 1 }, 0.6); di(`fa-${p.id}`); }, 350 / PRISA); };
+      s.fase = 'toca'; q.toca = abre; await hasta(() => { if (s.A > ult + 9 && !hablando) { const p = q.puertas.find((o) => !o.ab); if (p) abre(p); } return q.puertas.every((p) => p.f > 0.95); }, v); if (!sigue(v)) return; await hasta(() => !hablando, v); if (!sigue(v)) return;
+      medalla(letra, 'letra', modo === 'no'); q.tl = s.A; q.era = buena; son.brillo(); manda(voz);
+    }
     q.toca = (p) => { if (bien) return; quieta = 0; if (p.id === buena) { bien = p; return; } fallos++; p.no = s.A; son.no(); if (fallos > 1) { q.pista = true; di(`x-${LETRA[buena]}`); } else di('casi'); };
-    await hasta(() => bien, v); if (!sigue(v)) return; s.fase = 'escucha'; mision = null; bien.ok = 1; q.velas.push(s.A); son.llama(); son.brillo(); suma(2); chispas(bien.x, bien.h + 0.9, PARED - 0.2, 20); await di(`x-${LETRA[buena]}`); await espera(0.5); if (!sigue(v)) return; q.buena = bien;
+    await hasta(() => bien, v); if (!sigue(v)) return; s.fase = 'escucha'; mision = null; E.apunta(fallos); bien.ok = 1; q.velas.push(s.A); son.llama(); son.brillo(); suma(2); if (modo === 'cual') { son.chirrido(); lleva3(bien, { ab: 1 }, 0.5); } chispas(bien.x, modo === 'cual' ? bien.h + 0.38 : bien.h + 0.9, PARED - 0.2, 20); await di(`x-${LETRA[buena]}`); await espera(0.5); if (!sigue(v)) return; q.buena = bien;
   }
+  if (q.trae) lleva3(q.trae, { f: 0 }, 0.5);
   for (const p of q.puertas) if (p !== q.buena) lleva3(p, { f: 0, ab: 0 }, 0.6); lleva3(q.buena, { f: 0 }, 1); await cruzaPuerta(v, 'le-fin', q.buena.x);
 }
 

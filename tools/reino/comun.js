@@ -120,7 +120,7 @@ function bucle(t) {
   if (ms < 300 && s.fase !== 'inicio' && s.fase !== 'fin') { muestra.push(ms); const pa = porActo[s.acto || '?'] ||= [0, 0]; pa[0]++; pa[1] += ms > 40; lentos = lentos * 0.985 + (ms > 24 ? 0.015 : 0); if (lentos > 0.6 && res > 0.8 && muestra.length > 90) { res = max(0.75, res * 0.85); lentos = 0; medidas(); } }
   let q = min(ms / 1000, 0.05) * PRISA; while (q > 0) { avanza(min(q, 0.034)); q -= 0.034; } cuadro();
 }
-const fluidez = () => { const ms = muestra.reduce((a, b) => a + b, 0) / muestra.length, malos = muestra.filter((x) => x > 40).length / muestra.length * 100; return `Fluidez: ${Math.round(1000 / ms)} imágenes por segundo · tirones: ${malos.toFixed(1).replace('.', ',')} % · nitidez ${res.toFixed(2).replace('.', ',')}${peores()}`; };
+const fluidez = () => { const ms = muestra.reduce((a, b) => a + b, 0) / muestra.length, malos = muestra.filter((x) => x > 40).length / muestra.length * 100; return `Fluidez: ${Math.round(1000 / ms)} imágenes por segundo · tirones: ${malos.toFixed(1).replace('.', ',')} % · nitidez ${res.toFixed(2).replace('.', ',')}${peores()}${ajustes()}`; };
 /** Las tres partes con más tirones, para saber qué aligerar. */
 const peores = () => { const l = Object.entries(porActo).filter(([, [n, m]]) => n > 120 && m / n > 0.02).sort(([, a], [, b]) => b[1] / b[0] - a[1] / a[0]).slice(0, 3); return l.length ? ` · más en: ${l.map(([k, [n, m]]) => `${k} ${Math.round(m / n * 100)} %`).join(', ')}` : ''; };
 

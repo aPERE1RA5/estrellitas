@@ -5,16 +5,16 @@ Sustituye a las paradas de `reino-estrellas-perdidas.md` cuando estén todas las
 **Historia.** La bruja **Penumbra** ha robado las cinco joyas que daban luz al Reino y todo se queda a oscuras. Sale en cada zona con su cuervo **Tizón**, se ríe y pone una trampa.
 Al final se descubre que las robó porque **le da miedo la oscuridad** (pistas desde el principio: siempre lleva una lamparita encendida en el cinturón).
 
-**El viaje.** Jardín → palacio → bosque → mar → isla con una torre → volcán → nubes → de vuelta al palacio. Cada zona termina donde empieza la siguiente.
+**El viaje.** Jardín → palacio → bosque → bahía pirata → fondo del mar → volcán → nubes → de vuelta al palacio. Cada zona termina donde empieza la siguiente.
 
 | # | id | Zona | Camino | Pruebas (la 4.ª es el jefe) | Persecución | Gana | Paso a la siguiente |
 |---|---|---|---|---|---|---|---|
 | 1 | `jardin` | Jardín de las Flores (tutorial; sus pruebas no cambian; con cuatro momentos de Penumbra y Tizón: el robo de las joyas, el cuervo espía en la farola, el susto de los animales y Penumbra en el balcón; el conejito se queda fuera por miedo a la oscuridad) | setas trampolín, topos, conejito secreto | melodía · tres cruces · escondite · melodía que cambia de sitio | — | joya 1, Varita | entra por la puerta del castillo |
 | 2 | `baile` | Palacio de las Sombras (miedo) | a oscuras, la Varita alumbra; retratos, armaduras, fantasmas | sombras · ¿qué falta? · la puerta por su ruido · **Armadura Gigante** (repetir golpes) | bola de piedra | Zapatitos | trampilla y tobogán al bosque |
 | 3 | `picnic` | Bosque del Unicornio, de noche | de puntillas junto a un ogro dormido; troncos sobre el pantano | merienda contando · con números y escondida · huellas · **Araña Gigante** (completar su tela) | lobos de sombra, montada en el unicornio | joya 2, Arcoíris | amanece; baja por el Arcoíris a la cala de una islita, junto al barco |
-| 4 | `lago` | Bahía Pirata (`reino-bahia.md`) | empieza en la cala, tras un barril → cueva marina con el bote → remar → trepar por la red y colarse a bordo → cena con los piratas → bodega → cubierta | bote torcido · disfraz y contraseña · Tres Dientes se desmonta · **capitán Marrajo** (cañón de tinta) | Marrajo por la cubierta y los palos (se analiza con la prueba general) | joya 3, Espejo | el pulpo, ya amigo, lleva el barco a la isla de la torre |
-| 5 | `torre` | Torre de la Llave (plataformas) | escalones que se hunden, engranajes, murciélagos | girar la vidriera · cambiar trozos · rayo de luz con el Espejo · **Guardián del Reloj** (series) | la sombra sube desde abajo | joya 4, Capa, llave | puente que se rompe hasta la mina del volcán |
-| 6 | `dragon` | Volcán del Dragón | vagoneta; rocas sobre la lava (la Capa protege) | vías buenas · laberinto de cristales · el bebé dragón por pistas · **Mamá Dragón** (cosquillas a dos manos) | la Mamá Dragón, de frente | joya 5 | salen volando por el cráter y se ve todo lo recorrido |
+| 4 | `lago` | Bahía Pirata (`reino-bahia.md`) | empieza en la cala, tras un barril → cueva marina con el bote → remar → trepar por la red y colarse a bordo → cena con los piratas → bodega → cubierta | bote torcido · disfraz y contraseña · Tres Dientes se desmonta · **capitán Marrajo** (cañón de tinta) | Marrajo por la cubierta y los palos (se analiza con la prueba general) | joya 3, Espejo | a Penumbra se le cae la joya amarilla al mar; ella baja con un traje de buzo, en el tentáculo del pulpo |
+| 5 | `torre` (el id no cambia) | **Mar Profundo** (`reino-mar.md`; sustituye a la Torre de la Llave desde el 26 dic., guion pendiente de aprobar) | sin camino: botas de buzo por el arrecife → volar por el agua en la mantarraya → ciudad hundida → cementerio de barcos → abismo | mosaico roto · puerta de las burbujas · rayo de luz con el Espejo · **pez farol** (series) | un tiburón, en las cuatro direcciones | joya 4, Capa | una burbuja la sube por la chimenea del volcán |
+| 6 | `dragon` | Volcán del Dragón | sale de un lago en la cueva; el bebé dragón le quita el casco de buzo y huye (por eso luego se le busca por pistas); vagoneta; rocas sobre la lava (la Capa protege) | vías buenas · laberinto de cristales · el bebé dragón por pistas · **Mamá Dragón** (cosquillas a dos manos) | la Mamá Dragón, de frente | joya 5 | salen volando por el cráter y se ve todo lo recorrido |
 | 7 | (castillo) | Castillo de las Nubes | nubes entre rayos, pasillos que cambian, ayudan los amigos | tres salas con lo aprendido · **Penumbra**: cada joya enciende una luz | — | corona | vuelven al palacio iluminado: baile con todos, también Penumbra |
 
 ## Reglas para todas las zonas
@@ -38,7 +38,7 @@ Cada prueba es un juego didáctico que ella **ya ha hecho en la app**, contado c
 | Palacio | cosas con su sombra · *Sombras (Lógica)* | qué se han llevado de la mesa · *¿Qué falta? (Reino actual)* | la puerta cuya cosa empieza por la letra · *Vocales y Letras* | Armadura: darle en la parte que se dice, en orden · *Cuerpo humano* |
 | Bosque | merienda del unicornio, contando · *Contar (Números)* | el pedido va con cifras y se esconde · *Números* | huellas: encima, debajo, dentro, cerca · *Nociones espaciales* | Araña: unir los nudos de su tela por orden · *Unir puntos* |
 | Bahía | el bote torcido: igualar el peso · *Números* | el disfraz igual que el del dibujo y la contraseña a golpes · *Memoria y Sílabas* | los huesos de Tres Dientes · *Cuerpo humano (huesos)* | Marrajo: apuntar en una recta del 0 al 10 · *Números* |
-| Torre | girar la vidriera · *Torre (Reino actual)* | cambiar sus trozos · *Puzle* | el Espejo ilumina sílabas: juntarlas abre la cerradura · *Fábrica de sílabas* | Guardián del Reloj: qué viene después · *Series (Lógica)* |
+| Mar | el mosaico: girar y cambiar trozos · *Torre (Reino actual)* | burbujas con letras que se juntan · *Fábrica de sílabas* | el rayo de luz, de perla en perla · *Ruta (Lógica)* | Pez farol: qué luz viene después · *Series (Lógica)* |
 | Volcán | la vía con el resultado, con piedras para contar · *Sumas y restas* | laberinto de cristales · *Laberinto* | el bebé dragón, por pistas · *Adivina quién* | Mamá Dragón: ¿cómo se siente?, y cosquillas a dos manos · *Emociones* |
 | Nubes | sala de las letras · *Palabras* | sala de los números · *Cálculo* | sala de las formas · *Formas y colores* | Penumbra: cada joya en su hueco por color y forma; al final, reconocer que tiene miedo · *Emociones* |
 
@@ -49,6 +49,10 @@ Jugar aquí no cambia su progreso ni sus estrellas de las asignaturas.
 - **Cerrado**: las cinco joyas vuelven, el Reino se ilumina, Penumbra ya no tiene miedo ni está sola, y hay baile con todos. Nada queda sin resolver.
 - **Abierto**: con la fiesta acabada, última escena corta: Tizón trae en el pico un sobre con un sello de estrella desconocido; al abrirlo, el mapa del Reino se despliega y **aparecen tierras que no estaban**, tapadas por nubes. La princesa y Penumbra se miran: «¿Vamos?». Fundido. No se dice qué hay: así vale cualquier aventura.
 - **Por dentro**: cada aventura futura es un viaje más, con sus zonas y su propio guardado, sin tocar el de este. El motor, la princesa, Penumbra y los amigos se reutilizan.
+
+## Propuesta para el final del viaje (26 dic. 2026, sin decidir por la familia)
+El castillo de Penumbra no es oscuro: **está lleno de miles de lámparas**, y ella no duerme por miedo a que se apague alguna. Para curarla hay que atreverse a apagarlas todas, una a una, con ella de la mano. Un segundo de negro… y aparecen las estrellas, con todos los animales del cielo que se han encendido por el camino: **solo se ven cuando está oscuro**.
+Se prepara desde el Mar Profundo (tapar el Espejo un momento y ver encenderse el abismo). Las habitaciones secretas cuentan por qué roba: el cuarto con velas (Palacio), la noche perdida (Bosque), los tarros de miedo (barco) y el faro que se apagó (Mar).
 
 ## Sonidos
 Hechos por la app al momento con Web Audio, como en los cuentos: no se descargan, no pesan y no tienen derechos de autor. Ya hay unos 40 en `ui/cuentos/motor.js` (pasos, golpes, viento, campanas, latidos, rugidos, aleteos…).

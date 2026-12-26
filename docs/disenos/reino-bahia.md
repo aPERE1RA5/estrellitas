@@ -250,13 +250,20 @@ Suelta sus estrellas sobre el mar en calma y aparece la constelación: **una bal
 - N53 «Hay una ballena dormida en el cielo. Enciende sus estrellas.»
 - N54 «¡Una ballena de estrellas! ¡Y vuela!»
 
-## 🎬 7. Hacia la torre (30 s)
-Primera luz. Marrajo se arrodilla, y aun así es más alto que ella. Del abrigo saca **el Espejo**. Pulgas le pone su gorra. El pulpo empuja el barco con los ocho brazos y salen disparados: la espuma salpica la cámara.
-Niebla. Se abre, y aparece una isla de roca con una torre altísima y torcida, llena de engranajes. Arriba del todo, una sola ventana con una lucecita que tiembla. El barco toca tierra, la puerta de la torre gira sola y la cámara la cruza. **La Torre de la Llave empieza ahí mismo.** 💾
+## 🎬 7. Lo que cayó al mar (35 s)
+*Cambiado el 26 dic.: la zona 5 es el Mar Profundo (`reino-mar.md`) y no la Torre. Pendiente de aprobar con ese guion.*
+Primera luz. Todos ríen. El pulpo, curioso, sube el ojo hasta la cofa: **allí está Penumbra, escondida, nariz con ojo**. Chilla, pierde el equilibrio, se agarra al palo… y de la manga se le cae **la joya amarilla**. La cámara cae con ella: ¡plop! Se la ve brillar en el agua turquesa, en la azul, y después nada.
+Penumbra mira el agua negra. Aprieta su lamparita. No baja. Se marcha en un bote lleno de farolillos, remando muy tiesa.
+Marrajo se arrodilla, y aun así es más alto que ella. Del abrigo saca **el Espejo**. Pulgas arrastra desde el baúl **un traje de buzo antiguo**, de lona y latón, enorme: le sobran las mangas. Marrajo le encaja el casco: *clonc*. El pulpo le ofrece un tentáculo como si fuera un columpio, ella se sienta y baja. **El Mar Profundo empieza ahí mismo.** 💾
+- P3 «¡Mi joya! ¡Se hunde!»
+- P4 (bajito) «Ahí abajo… no hay ninguna luz.»
+- N55 «¡La joya amarilla se ha caído al mar! Hay que bajar a buscarla.»
 - M11 «Toma, valiente. Este espejo guarda la luz, y la lleva donde haga falta.»
+- M12 «Yo bajaría contigo… ¡pero me da un miedo! ¡Ja, ja! ¡Qué maravilla!»
+- G36 «Era de un buzo muy grande. ¡Te queda enorme!»
+- M13 «El casco va lleno de aire de ballena. No se acaba nunca.»
 - G34 «¡Vuelve pronto! Yo vigilo con el catalejo.»
-- N55 «Mira qué torre tan alta… Allí arriba hay una luz.»
-- N56 (susurro) «La puerta se ha abierto sola.»
+- N56 «Agárrate al tentáculo. ¡Nos vamos al fondo!»
 
 ---
 
@@ -264,7 +271,7 @@ Niebla. Se abre, y aparece una isla de roca con una torre altísima y torcida, l
 Playa = N3 · bote = N8 · remos = N17 · red = N20 · disfraz = la frase de Pulgas · contraseña = N23 y la palabra · bodega = N25 · huesos = N27 o el hueso que pide · cañón = N40 y el número de ahora · persecución = N47.
 
 ## Voces
-Narradora: 56 frases. Pulgas: 35. La Zurda: 13. Tres Dientes: 12. Marrajo: 11. Penumbra: 2. Son 129. Los números para contar ya están grabados del Bosque, y las del destello y el cielo, del Palacio.
+Narradora: 56 frases. Pulgas: 36. La Zurda: 13. Tres Dientes: 12. Marrajo: 13. Penumbra: 4. Son 134. Los números para contar ya están grabados del Bosque, y las del destello y el cielo, del Palacio.
 Voces nuevas que elegir, con varias muestras como la otra vez: **Marrajo** (muy grave y tranquila; da más miedo sin gritar), Pulgas (de niño), la Zurda (rasposa) y Tres Dientes (gorda y bonachona). Mecha y Clavo no hablan: humo y graznidos.
 
 ## Modo de menos miedo

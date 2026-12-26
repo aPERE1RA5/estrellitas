@@ -3,7 +3,7 @@
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'; import path from 'node:path'; import { sonesPara } from './sones.mjs';
 const [priv, sale] = process.argv.slice(2), aqui = import.meta.dirname, dib = (d) => path.join(aqui, 'dibujos', d), b64 = (f) => readFileSync(f).toString('base64'), lee = (f) => readFileSync(path.join(aqui, f), 'utf8'), json = (f) => JSON.parse(readFileSync(f, 'utf8'));
 const mete = (d, ext, tipo, si = () => true) => (existsSync(d) ? Object.fromEntries(readdirSync(d).filter((f) => f.endsWith(ext) && si(f)).map((f) => [f.slice(0, -ext.length), `data:${tipo};base64,${b64(path.join(d, f))}`])) : {}), webp = (d, si) => mete(d, '.webp', 'image/webp', si), voces = (d) => ({ ...mete(d, '.mp3', 'audio/mpeg'), ...mete(d, '.ogg', 'audio/ogg') });
-const P = (n) => path.join(priv, n), codigo = ['-pruebas', '', '-piratas', '-marcos', '-tramos', '-cuarto', '-estrellas', '-final'].map((x) => lee(`bahia${x}.js`)).concat(lee('animales.js')).join('\n');
+const P = (n) => path.join(priv, n), codigo = ['-pruebas', '', '-piratas', '-marcos', '-tramos', '-cuarto', '-estrellas', '-tentaculo', '-final'].map((x) => lee(`bahia${x}.js`)).concat(lee('animales.js')).join('\n');
 // solo los dibujos que se usan de verdad: los que cita el código
 const usado = (n) => new RegExp(`['"|(^\`]${n.replace(/-h$/, '').replace(/\d+$/, '')}`).test(codigo + lee('remos.js') + lee('bahia-dibujos.js')) || /^(h-|esc-|cz|tenta|ba-|z-)/.test(n), fuera = [], img = webp(dib('bahia'), (f) => f === 'aleta.webp' || usado(f.slice(0, -5)) || (fuera.push(f), false)), ella = webp(P('ella'));
 const DATOS = { img: { ...img, ...ella }, voz: voces(P('voz')) }; if (existsSync(P('ella/ella.json'))) DATOS.ella = json(P('ella/ella.json'));

@@ -143,9 +143,10 @@ A oscuras, con la varita. Hamacas que se mecen, cañones, redes, ratas que salud
 ## Prueba 3. Tres Dientes se desmonta (los huesos)
 La cocina, al fondo de la bodega. Tres Dientes les corta el paso, en la sombra. Da un paso adelante y se mete en **la columna de luna que cae por la escotilla abierta**: esqueleto entero, de la cofia a los pies. Levanta el cucharón, coge aire… y **estornuda**. Todos sus huesos salen volando. La cabeza rueda hasta los pies de ella y pide ayuda con mucha educación. Hay que ponerle cada hueso en su sitio.
 Son los siete que ya conoce de la app: cráneo, columna, costillas, pelvis, húmero, fémur y tibia.
-- **Fácil**: 4 huesos, con su hueco dibujado en el suelo.
-- **Normal**: los 7, y él los va pidiendo por su nombre.
-- **Difícil**: los 7 por su nombre, sin huecos y mezclados con cosas que no son suyas (un remo, una jarra, una silla).
+**Suavizada el 26 dic. (a la familia le pareció complicada para ella).** Solo hay tres huesos sueltos a la vez (cuatro en difícil); al colocar uno cae el siguiente. Vale arrastrarlo, y también tocarlo: va solo a su sitio.
+- **Fácil**: 4 huesos, en el orden que quiera; al coger uno brilla su sitio.
+- **Normal**: 5. Él pide uno y se dice enseguida para qué sirve; su sitio brilla desde el principio y, si duda, el hueso da saltitos.
+- **Difícil**: los 7 por su nombre, con sus huecos sin brillar. Si le sale perfecto varias veces, sin huecos y con cosas que no son suyas (un remo, una jarra, una silla).
 
 Si se equivoca, el hueso queda puesto un momento y se ve qué pasa: un fémur en el brazo le llega al suelo. Al segundo fallo brilla su sitio y se dice para qué sirve. Montado, estornuda otra vez… y ella llega a tiempo de taparle la nariz. **En agradecimiento, mira hacia otro lado y los deja pasar.** 💾
 - T1 (Tres Dientes) «¡Aaa… aaa… achís!»
@@ -276,7 +277,9 @@ Suelta sus estrellas sobre el mar en calma y aparece la constelación: **una bal
 *Cambiado el 26 dic.: la zona 5 es el Mar Profundo (`reino-mar.md`) y no la Torre. Pendiente de aprobar con ese guion.*
 Primera luz. Todos ríen. El pulpo, curioso, sube el ojo hasta la cofa: **allí está Penumbra, escondida, nariz con ojo**. Chilla, pierde el equilibrio, se agarra al palo… y de la manga se le cae **la joya amarilla**. La cámara cae con ella: ¡plop! Se la ve brillar en el agua turquesa, en la azul, y después nada.
 Penumbra mira el agua negra. Aprieta su lamparita. No baja. Se marcha en un bote lleno de farolillos, remando muy tiesa.
-Marrajo se arrodilla, y aun así es más alto que ella. Del abrigo saca **el Espejo**. Pulgas arrastra desde el baúl **un traje de buzo antiguo**, de lona y latón, enorme: le sobran las mangas. Marrajo le encaja el casco: *clonc*. El pulpo le ofrece un tentáculo como si fuera un columpio, ella se sienta y baja. **El Mar Profundo empieza ahí mismo.** 💾
+Marrajo se arrodilla, y aun así es más alto que ella. Del abrigo saca **el Espejo**. Pulgas arrastra desde el baúl **un traje de buzo antiguo**, de lona y latón, enorme: le sobran las mangas. Marrajo le encaja el casco: *clonc*. El pulpo tiende un tentáculo desde la cubierta hasta el mar.
+**🎮 El tentáculo-tobogán (26 dic., idea de la familia)**: se tira por él, vestida de buzo. Con el dedo va a los lados y coge estrellas; a los lados salen del agua los otros brazos del pulpo, los delfines saltan por encima y él la mira desde el fondo. Al final salta y cae al agua.
+**🎮 Nadar hasta el fondo**: nada a brazadas hacia donde pone el dedo, entre burbujas con estrellas, bancos de peces que se apartan, un delfín, un calamar y los brazos del pulpo. El agua pasa de turquesa a azul oscuro. Abajo, la casa del pulpo encendida; y, más allá del borde, la joya amarilla, que parpadea y se apaga. **El Mar Profundo empieza ahí mismo.** 💾
 - P3 «¡Mi joya! ¡Se hunde!»
 - P4 (bajito) «Ahí abajo… no hay ninguna luz.»
 - N55 «¡La joya amarilla se ha caído al mar! Hay que bajar a buscarla.»
@@ -286,6 +289,8 @@ Marrajo se arrodilla, y aun así es más alto que ella. Del abrigo saca **el Esp
 - M13 «El casco va lleno de aire de ballena. No se acaba nunca.»
 - G34 «¡Vuelve pronto! Yo vigilo con el catalejo.»
 - N56 «Agárrate al tentáculo. ¡Nos vamos al fondo!»
+- N62 (nueva) «¡Es un tobogán! Muévete con el dedo, y coge las estrellas.»
+- N63 (nueva) «¡Al agua! Ahora, nada hacia el fondo. Pon el dedo donde quieras ir.»
 
 ---
 

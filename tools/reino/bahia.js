@@ -86,7 +86,7 @@ function pintaLejos() {
   const L = T[s.detras]; if (!L) return; const c = s.camara, hy = (Math.tan(c.p) - (c.y + 0.6) / 72) * fy - 0.01, Hb = max(0.66, 0.3 + 0.35 * HH / W) * 2, giro = Math.atan(dC(c.z)) * 1.1 - c.x * 0.004; gl.useProgram(LEJOS.p); usa(CUAD); gl.uniform2f(LEJOS.u('dim'), hy, 0); gl.uniform4f(LEJOS.u('bal'), cos(bal), sin(bal), W / HH, 0); gl.uniform4f(LEJOS.u('est'), W / (HH * Hb / 2 * L.a), (1.3 - hy) / Hb * 0.95, giro * 1.4, 0); gl.uniform3f(LEJOS.u('tono'), s.tonoL, s.tonoL, s.tonoL); gl.uniform4f(LEJOS.u('nie'), ...nieblaC, 0); gl.bindTexture(gl.TEXTURE_2D, L.t); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 }
 function cuadro() {
-  gl.viewport(0, 0, lienzo.width, lienzo.height); gl.depthMask(true); gl.clearColor(...nieblaC.map((v) => v * 0.4), 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); tocables = []; luces = []; if (s.vacio || (!s.cine && !T[s.suelo])) return; // entre un acto y otro, tras el velo, aún no hay camino que pintar
+  gl.viewport(0, 0, lienzo.width, lienzo.height); gl.depthMask(true); gl.clearColor(...nieblaC.map((v) => v * 0.4), 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); tocables = []; luces = []; if (!s.vacio && s.pintaTodo) { s.pintaTodo(); return; } if (s.vacio || (!s.cine && !T[s.suelo])) return; // entre un acto y otro, tras el velo, aún no hay camino que pintar
   if (s.cine) { gl.disable(gl.DEPTH_TEST); const f = s.cine, [e, cx, cy] = encuadra(f); f.vx = cx; f.vy = cy; f.cuarto(f, e); return; }
   const c = s.camara, ve = (o) => o.enorme || (o.z > c.z + 0.6 && o.z < c.z + 46), b = brillaTodo(); noche = s.base.map((v) => v * (suave ? 1.12 : 1) + b * 0.5); nieblaC = s.nieC.map((v) => v + b * 0.1);
   if (s.vara) { const [vx, vy, m] = pantalla(s.x, 1 + s.y, s.z); alumbra(vx, vy, m * 2.8 * (1 + 0.03 * sin(s.A * 5)), 0.65 * s.vara, [1, 0.9, 0.78]); if (s.spot && !s.sinLuz) alumbra(s.spot.x, s.spot.y, s.spot.r, 0.8 * s.vara, [1, 0.95, 0.82]); } s.alMirar?.(); if (s.toques) tocables.push(...s.toques());
@@ -155,7 +155,8 @@ const yaPuesto = (f) => { if (puesto3 && f.baja) f.baja(...enLamina(puesto3), pu
 for (const [t, n] of [['pointerdown', 'baja'], ['pointermove', 'mueve'], ['pointerup', 'sube'], ['pointercancel', 'sube']]) lienzo.addEventListener(t, (e) => { if (s.fase === 'juego' && s.cine?.[n]) { if (n === 'baja') quieta = 0; s.cine[n](...enLamina(e), e); } });
 
 // --- La historia: actos seguidos. Cada uno prepara sus dibujos (los demás se sueltan, para no llenar la tarjeta gráfica)
-const REPITE = new Set(['arena', 'mar', 'tablas', 'lejos-dia', 'lejos-noche']), ELLA = /^ella-(brazo|pierna|pelo|cuerpo|suela|salta|alegre|sorpresa|piensa|vara|varita|atras)$/;
+if (window.M3D?.pulpo) DATOS.img.piel = M3D.pulpo.piel; // la piel del pulpo gigante, para el tentáculo-tobogán
+const REPITE = new Set(['piel', 'arena', 'mar', 'tablas', 'lejos-dia', 'lejos-noche']), ELLA = /^ella-(brazo|pierna|pelo|cuerpo|suela|salta|alegre|sorpresa|piensa|vara|varita|atras)$/;
 async function prepara(usa) {
   const hace = (n) => n === 'estrella' || ELLA.test(n) || (quien() ? ANIMALES[quien()].dibujos.test(n) : false) || usa.test(n);
   for (const n of Object.keys(T)) if (DATOS.img[n] && !hace(n)) { gl.deleteTexture(T[n].t); delete T[n]; }

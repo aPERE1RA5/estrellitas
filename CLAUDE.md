@@ -95,8 +95,7 @@ Léela entera antes de cambiar nada. Está pensada para que cualquier sesión de
   El S Pen llega a Chrome como Pointer Events con `pointerType === 'pen'` y presión.
   Pantalla de 10,4" (2000×1200): probar también en tamaños pequeños de tablet (1024×640 y 640×1024).
   Es hija única (un único perfil).
-- **No habrá grabaciones de voz de la familia** (no quieren subir sus voces): la voz del navegador debe
-  sonar lo mejor posible (elegir la mejor voz en español disponible).
+- **Voz de la familia**: graba los cuentos y el Reino (nunca al repositorio; **receta en `docs/VOCES-FAMILIA.md`**). Las asignaturas y los juegos usan la voz natural de la app.
 - La familia quiere **actividades fuera de la pantalla** (misiones en casa) y poder **subir fotos de lo
   conseguido** para integrarlo en la app (fotos solo en la tablet, como Mis imágenes).
 - La familia encuentra los emojis «básicos»: subirá **fotos propias** para los dibujos (ver receta «Te paso fotos para los juegos»).
@@ -213,6 +212,9 @@ Trata cada nota como un informe de fallo o una sugerencia: reprodúcela, corríg
   funciona mejor cada imagen que pase.
 - Si son fotos propias de **cosas corrientes**: `node tools/anadir-fotos.mjs <carpeta>` (el nombre del archivo es la palabra
   del contenido: «gato.jpg»; si no la reconoce, lo dice). Mira una captura y `npm run todo`.
+
+### «Te paso audios con mi voz» (cuentos o Reino)
+Sigue `docs/VOCES-FAMILIA.md` paso a paso: ajustes ya aprobados por la familia (26 dic.), no los cambies sin que los oiga.
 
 ### «Te paso fotos de su libro / un concepto nuevo»
 1. Lee la foto y decide **curso y asignatura**. Si no existe la asignatura, créala (receta siguiente).

@@ -24,7 +24,8 @@ def saca(a):
     if q < .6: return k, q, None
     y = np.load(npy, mmap_mode='r'); c = lee(corte); x = lee(f); a0 = i*6; o = 60; v = x[max(0,a0-o):a0+n+o]; j = int(np.argmax(np.abs(fftconvolve(v, c[::-1], 'valid')))) if len(v) > n else 0; ini = max(0,a0-o)+j # ajuste fino
     h = np.array(y[ini:ini+n]); p = min(len(h), 1440); h[:p] *= np.linspace(0,1,p); h[-p:] *= np.linspace(1,0,p); os.makedirs(os.path.dirname(sale), exist_ok=True); guarda(sale, h); return k, q, os.path.basename(f)
-NUMERO = re.compile(r'(bosque/n(8[1-9]|9[0-6])|jardin/n[1-6])$') # números sueltos: tienen que oírse perfectos y el modelo se come algún principio
+CARPETA = {'j': 'palacio', '4': 'palacio', '5': 'bosque', '6': 'bahia'}  # principio de la toma (en frases.json) → carpeta de grabaciones voz-<…>; una zona nueva, su línea
+NUMERO = re.compile(r'(bosque/n(8[1-9]|9[0-6])|jardin/n[1-6]|\w+/num-\w+)$') # números sueltos: tienen que oírse perfectos y el modelo se come algún principio
 def bandas(y): h=960; return 10*np.log10((y[:len(y)//h*h].reshape(-1,h)**2).mean(1)+1e-12)
 def resta(x): # para voces susurradas, roncas o de bicho, que el modelo confunde con ruido: quita solo lo que se parece al fondo de los huecos
     N, H = 2048, 512; v = np.hanning(N+1)[:-1]; m = np.lib.stride_tricks.sliding_window_view(np.pad(x.astype(np.float64),(N,N)), N)[::H]*v; F = np.fft.rfft(m, axis=1); P = np.abs(F)**2; t = P.sum(1); hay = t > t.max()*1e-9; q = P[hay & (t <= np.percentile(t[hay], 10))].mean(0); q = np.convolve(np.pad(q,(4,4),'edge'), np.ones(9)/9, 'valid')
@@ -45,7 +46,7 @@ if __name__ == '__main__':
         falta = [(modelo, f, n) for v in G.values() for f, n in v if not os.path.exists(n)]; print('limpias', list(t.map(limpia, sorted(falta, key=lambda a: -os.path.getsize(a[1])))))
         W = []
         for k, v in J.items():
-            s, n = v['toma'].split('-'); g = next(q for d, q in G.items() if ('bosque' in d) == (s == '5')); uno = [q for q in g if os.path.splitext(os.path.basename(q[0]))[0] == n]; W.append((k, f'{M}/{k}.flac', uno or g, g, f'{O}/{k}.flac'))
+            s, n = v['toma'].split('-'); g = next(q for d, q in G.items() if CARPETA[s] in d); uno = [q for q in g if os.path.splitext(os.path.basename(q[0]))[0] == n]; W.append((k, f'{M}/{k}.flac', uno or g, g, f'{O}/{k}.flac'))
         R = list(t.map(saca, W, chunksize=4))
         Q = dict(t.map(revisa, [(k, f'{M}/{k}.flac', f'{O}/{k}.flac') for k in J], chunksize=4))
     for k in J: J[k]['limpia'] = Q[k]

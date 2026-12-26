@@ -2,7 +2,7 @@
 Uso: python3 masteriza.py <voz-maestra> <salida> [zona…]   (cortes .flac y frases.json: { "zona/frase": { disfraz, toma } }). Las grabaciones, nunca al repositorio."""
 import re, sys, os, json, subprocess, numpy as np
 from concurrent.futures import ProcessPoolExecutor
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from voces import EFECTOS
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); from voces import EFECTOS; from limpia import NUMERO
 R, N, H = 44100, 2048, 512; VENT = np.hanning(N); FR = np.fft.rfftfreq(N, 1/R); BANDAS = np.geomspace(90, 12000, 22)
 FLOJAS = {'bosque/n57': -4, 'bosque/n58': -4, 'bosque/n98': -4, 'bosque/ogro-2': -5, 'palacio/pen-ay': -5, 'palacio/ti-bajo': -4}  # susurros, ronquidos y quejas: más bajito que lo demás
 NIVEL = -18
@@ -37,7 +37,7 @@ def recorta(y, eco):
     h = 441; r = np.sqrt((y[:len(y)//h*h].reshape(-1,h)**2).mean(1)); on = np.flatnonzero(r>r.max()*.008); a = max(0,on[0]-6)*h; b = min(len(y),(on[-1]+(30 if eco else 16))*h); y = y[a:b].copy(); i = min(len(y),int(.04*R)); f = min(len(y),int(.14*R)); y[:i] *= np.sin(np.linspace(0,np.pi/2,i))**2; y[-f:] *= np.cos(np.linspace(0,np.pi/2,f))**2; return y
 def mide(a): return a, espectro(lee(a))
 def hace(a):
-    f, k, d, eq, resta, sale = a; corta = re.match(r'(bosque/n(8[1-9]|9[0-6])|jardin/n[1-6])$', k); y = filtra(lee(f), np.array(eq)*(.4 if corta else 1)); y = dinamica(y, resta)
+    f, k, d, eq, resta, sale = a; corta = NUMERO.match(k); y = filtra(lee(f), np.array(eq)*(.4 if corta else 1)); y = dinamica(y, resta)
     if d: y = EFECTOS[d](y/abs(y).max()*.7)
     y = recorta(y,d); y = y if d or corta else sala(y,*SALAS[OTRA.get(k,k.split('/')[0])]); y = recorta(y,1); y = techo(y*10**((NIVEL+FLOJAS.get(k,0)-fuerza(y))/20)); os.makedirs(os.path.dirname(sale),exist_ok=True)
     subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(R),'-ac','1','-i','-','-map_metadata','-1','-c:a','libopus','-ar','48000','-b:a','40k','-application','audio',sale],input=y.astype('<f4').tobytes(),check=True); return k, fuerza(y), abs(y).max()

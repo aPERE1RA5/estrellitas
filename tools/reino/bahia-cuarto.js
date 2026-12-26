@@ -1,0 +1,25 @@
+// La habitación secreta de la Bahía: el escondite de la polizona. Opcional y sin prueba; aquí se conoce a Penumbra de niña. Va detrás de bahia-tramos.js.
+async function actoEscondite(v) {
+  if (!secreto) return; secreto = false; const G = {}, va = { x: 500 }, tc = { k: 0 }, nana = { t: -9 }, el = { n: 'piensa', x: 500 }, pu = { n: 'pulgas-mira' }; let vistos = new Set(), listo = 0, ultimo = 0;
+  const TA = Array.from({ length: 7 }, (_, i) => ({ id: `tarro${i + 1}`, x: 628 + i * 41, y: 378 + i * 7.4, h: 58 + i * 3.4 })); // en el estante, que se acerca hacia la derecha
+  const CO = { tarros: [745, 370, 0], roto: [430, 520, 66], hamaca: [405, 335, 0], perg: [560, 262, 74], cara: [585, 560, 62], farol: [330, 520, 84], manta: [162, 285, 150] };
+  const f = lamina('escondite', () => {
+    const { A } = s, q = (n) => A - (G[n] ?? -9), baila = (n, a = 0.09) => (q(n) < 1.2 ? a * sin(q(n) * 14) * (1 - q(n) / 1.2) : 0), pista = (n, x, y, h) => { if (!vistos.has(n)) resplandor(x, y, h + 10 * sin(A * 2.4 + x), [1, 0.9, 0.6], 0.3); };
+    if (tc.k < 1) trozo('manta', 162 + 34 * tc.k, 366 + 260 * tc.k, 168, { w: 165, rot: 0.3 * tc.k, tin: [0.92, 0.9, 1] }); else trozo('manta', 205, 640, 80, { w: 210 }); pista('manta', 165, 290, 170);
+    trozo('hamaquita', 405, 372, 118, { rot: 0.05 * sin(A * 1.1) + baila('hamaca', 0.25), py: 0 }); pista('hamaca', 405, 330, 130); trozo('pergamino', 560, 262 + 46, 92, { rot: baila('perg') }); pista('perg', 560, 262, 120);
+    TA.forEach((t, i) => { const on = q(`t${i}`), sal = on < 1 ? abs(sin(on * 9)) * 8 * (1 - on) : 0; resplandor(t.x, t.y - t.h * 0.42, t.h * (1.3 + 0.12 * sin(A * 5 + i * 1.7)), [1, 0.82, 0.45], 0.42 + (on < 2 ? 0.35 : 0)); trozo(t.id, t.x, t.y - sal, t.h, { emis: 0.35, rot: 0.02 * sin(A * 6 + i) * (on < 2 ? 4 : 1) }); }); if (!vistos.has('tarros')) pista('tarros', 745, 370, 260);
+    somb(430, 556, 70); trozo('tarro-r', 430, 558, 74, { rot: baila('roto') }); pista('roto', 430, 522, 110); somb(330, 565, 50); trozo('farolillo', 330, 566, 92, { rot: baila('farol') }); if (vistos.has('farol')) resplandor(330, 530, 150 + 8 * sin(A * 8), [1, 0.8, 0.4], 0.6); else pista('farol', 330, 525, 120);
+    if (!f.dada) { somb(585, 592, 66); trozo('caracola', 585, 594, 62, { rot: baila('cara') }); pista('cara', 585, 562, 110); } if (A - nana.t < 6) for (let i = 0; i < 4; i++) { const t = ((A * 0.4 + i / 4) % 1); trozo('chispa', 585 + 30 * sin(i * 2 + t * 4), 540 - 130 * t, 20, { py: 0.5, emis: 1, al: 1 - t, tin: [0.8, 0.9, 1] }); }
+    somb(el.x, 652, 90); suya(el.n, el.x, 654, 196, { sombra: 0 }); trozo(pu.n, el.x + 92, 655, 178, { emis: 0.25 }); if (f.dada) trozo('caracola', el.x + 36, 560, 38, { py: 0.5 });
+    const x = 500, y = 655; if (f.puerta) { resplandor(680, 600, 150 + 16 * sin(A * 4), [1, 0.95, 0.7], 0.6); trozo('tabla', 680, 640, 72, { rot: 0.5 }); }
+  }, { base: [0.7, 0.63, 0.6], focos: () => [[330, 520, 260, vistos.has('farol') ? 0.5 : 0.15, [1, 0.8, 0.45]], [745, 340, 260, 0.35, [1, 0.8, 0.45]], [162, 285, 420, 0.6 * tc.k, [0.7, 0.82, 1]]], z: 1.02 });
+  if (!await montaLamina(v, /^(escondite|tarro|hamaquita|pergamino|caracola|farolillo|manta|tabla|pulgas-(mira|calla|gorra|susurra)|ella-)/, f, { acto: 'escondite', fase: 'juego' })) return; mision = 'n36'; di('n36'); ultimo = s.A;
+  const ve = (n, voz) => { G[n] = s.A; ultimo = s.A; if (!vistos.has(n)) { vistos.add(n); suma(2); } if (voz) return di(voz); };
+  f.baja = (x, y) => {
+    const m = medio(); if (m < 330) lleva3(f, { x: lim(x + (x - f.x) * 0.5, 283, 717) }, 0.9); const t = TA.findIndex((o) => cerca(x, y, o.x, o.y - o.h / 2, 30)); if (t >= 0) { G[`t${t}`] = s.A; suena('cristal', 0.4, 0.8 + t * 0.09); const era = vistos.has('tarros'); ve('tarros', era ? null : 'n37'); suena('dientes', 0.3, 0.8 + t * 0.1); return; }
+    if (f.puerta && cerca(x, y, 680, 605, 70)) { f.sale = true; return; } const n = Object.keys(CO).filter((k) => k !== 'tarros').map((k) => [hypot(x - CO[k][0], y - CO[k][1]), k]).sort((a, b) => a[0] - b[0])[0]; if (n[0] > (n[1] === 'manta' ? 100 : 74)) return;
+    ({ roto: () => { suena('cristal', 0.5, 0.7); ve('roto', 'n38'); el.n = 'piensa'; }, hamaca: () => { suena('soga', 0.7); ve('hamaca'); }, perg: () => { suena('hojas', 0.5, 1.4); ve('perg'); }, cara: () => { nana.t = s.A; if (!vistos.has('cara')) ve('cara', 'n39').then(() => s.cine === f && tocaNana(0, 8)); else { ve('cara'); tocaNana(0, 8); } }, farol: () => { suena('mecha', 0.4); suena('brillo', 0.5); ve('farol'); }, manta: () => { suena('tela', 0.8); lleva3(tc, { k: 1 }, 0.8); ve('manta'); } })[n[1]]?.();
+  };
+  await hasta(() => (vistos.has('roto') && vistos.has('farol') && vistos.has('cara') && !hablando && s.A - max(G.roto, G.farol, G.cara) > 3) || (listo ||= vistos.has('roto') && vistos.has('farol') && vistos.has('cara') && s.A) && s.A - listo > 9 || s.A - ultimo > 16, v); if (!sigue(v)) return; f.dada = 1; f.puerta = 1; son.brillo(); brillos(f, 585, 560, 22); suma(5); el.n = 'alegre'; const t0 = s.A;
+  await hasta(() => f.sale || s.A - max(t0, ultimo) > 12, v); if (!sigue(v)) return; suelta3(f); mision = null; await tapa();
+}

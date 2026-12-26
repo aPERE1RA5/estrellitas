@@ -1,5 +1,7 @@
 # Zona 4: la Bahía Pirata (guion)
 
+**Montada entera el 26 dic. 2026** (`tools/reino/monta-bahia.mjs`), a la espera de la prueba de la familia en la tablet y de sus voces. El ancla de Marrajo es pequeña (pedido por la familia).
+
 **Revisado con la familia el 25 dic. 2026** (la cueva, la regla de la luna y el jefe, corregidos; pidió ya la orden de Gemini completa). La persecución se analiza con la prueba general delante. Unos 15 minutos (estimado). 🎬 = escena de película (no se juega). 💾 = se guarda.
 Ya elegido por la familia: un capitán temible, piratas humanos de día y esqueletos con la luna, pruebas que no se parezcan a nada de lo anterior, y dos pruebas para colarse en el barco (vestirse de pirata sola se queda fácil).
 

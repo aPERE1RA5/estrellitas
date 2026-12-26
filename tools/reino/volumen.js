@@ -24,12 +24,12 @@ function infla(n, im, grueso = 0.7, filas = 24) {
 // `plana`: cómo poner la profundidad cuando la zona ya la usa (como si el dibujo fuera plano)
 const PLANA = 'vec4 pl=mira(pos+llano,vec2(0.));gl_Position.z=pl.z/pl.w*gl_Position.w;';
 /** El programa de la zona: `mira` coloca cada punto del mundo y `luz` (GLSL: vec3 luzVol(vec3 n, vec3 p)) dice cuánta luz recibe. */
-const progVol = (mira, luz, final, plana = '') => prog(`precision highp float;attribute vec3 q;attribute vec2 uvq;attribute vec3 nq;varying vec2 uv;varying vec3 n,m;uniform vec3 pos;uniform vec4 dim;uniform vec4 giro;uniform vec4 gira;uniform float tela;${mira}
+const progVol = (mira, luz, final, plana = '', lee = 'texture2D(t,uv)') => prog(`precision highp float;attribute vec3 q;attribute vec2 uvq;attribute vec3 nq;varying vec2 uv;varying vec3 n,m;uniform vec3 pos;uniform vec4 dim;uniform vec4 giro;uniform vec4 gira;uniform float tela;${mira}
 void main(){uv=vec2(uvq.x,8192.-uvq.y)/8192.;vec3 v=q/8192.;v=vec3((v.x-dim.z)*dim.x*giro.w,(v.y-dim.w)*dim.y,-v.z*dim.y);n=vec3(nq.x*giro.w,nq.y,-nq.z);v.x-=tela*(1.-q.y/8192.)*(1.-q.y/8192.)*dim.x*giro.w;
 v.x+=gira.z*v.y*sin(gira.w+pos.z+v.y*2.+v.x);float s=sin(giro.x),c=cos(giro.x);v.xy=vec2(v.x*c-v.y*s,v.x*s+v.y*c)+giro.yz;n.xy=vec2(n.x*c-n.y*s,n.x*s+n.y*c);
 s=sin(gira.x);c=cos(gira.x);vec3 llano=vec3(v.x*c,v.y,-v.x*s+v.z*.01);v.xz=vec2(v.x*c+v.z*s,v.z*c-v.x*s);n.xz=vec2(n.x*c+n.z*s,n.z*c-n.x*s);m=pos+v;gl_Position=mira(m,vec2(0.));${plana || 'gl_Position.z=gl_Position.w-1.2;'}}`,
 `precision highp float;varying vec2 uv;varying vec3 n,m;uniform sampler2D t;uniform vec4 tin;uniform vec3 bri;uniform vec4 gira;${luz}
-void main(){vec4 c=texture2D(t,uv);if(c.a<.35)discard;c.rgb*=mix(vec3(1.),luzVol(normalize(n),m),gira.y);c.rgb*=tin.rgb*(1.+bri.x);${final}gl_FragColor=c*tin.a;}`);
+void main(){vec4 c=${lee};if(c.a<.35)discard;c.rgb*=mix(vec3(1.),luzVol(normalize(n),m),gira.y);c.rgb*=tin.rgb*(1.+bri.x);${final}gl_FragColor=c*tin.a;}`);
 // los nombres de los atributos se fijan aquí: 0 = punto, 1 = pintura, 2 = normal
 { const b = gl.linkProgram.bind(gl); gl.linkProgram = (p) => { gl.bindAttribLocation(p, 1, 'uvq'); gl.bindAttribLocation(p, 2, 'nq'); gl.bindAttribLocation(p, 3, 'hq'); b(p); }; }
 let volHecho = null; // el programa que tiene ya puesta la cámara de esta imagen

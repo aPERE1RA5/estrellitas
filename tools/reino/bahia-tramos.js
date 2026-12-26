@@ -108,7 +108,7 @@ async function trepa(v, nivel, cfg) {
     const tl = (A - loro) / 1.5; if (tl > 0 && tl < 1) { const q = 260 + 420 * sin(tl * PI); trozo(floor(A * 9) % 2 ? 'loro' : 'loro-v', mez(-250, 1250, tl), 330 + 80 * sin(tl * 6), q, { py: 0.5, rot: 0.1 * sin(A * 12) }); }
     if (!noche && d.on === false && s.A - ulti > 3 && s.fase === 'juego') resplandor(500, 260, 120 + 30 * sin(A * 4), [1, 0.95, 0.6], 0.5);
   }, noche ? { base: [0.72, 0.8, 1.05], z: 1.12, y: 370 } : { z: 1.12, y: 370, base: [1.05, 0.97, 0.9], focos: () => [[500, 380, 420, 0.25, [1, 0.8, 0.55]]] });
-  if (!await montaLamina(v, noche ? /^(mar-n|red-t|ancla|eslabon|marrajo$|marrajo-h|ella-)/ : /^(mar-d|tablas|red-t|cinta|agua-p|ventana-c|marco-v|busto|mantel-v|cubo-v|chorro|bote$|bote-f|loro|ojo-|ella-)/, f, { acto: 'red', fase: 'juego' })) return;
+  if (!await montaLamina(v, noche ? /^(mar-n|red-t|ancla|eslabon|marrajo$|marrajo-h|ella-(?!lado))/ : /^(mar-d|tablas|red-t|cinta|agua-p|ventana-c|marco-v|busto|mantel-v|cubo-v|chorro|bote$|bote-f|loro|ojo-|ella-(?!lado))/, f, { acto: 'red', fase: 'juego' })) return;
   f.baja = (x) => { d.on = true; d.x = x; }; f.mueve = (x) => { if (d.on) d.x = x; }; f.sube = () => { d.on = false; ulti = s.A; }; yaPuesto(f); manda(cfg.voz); let fin = false;
   s.alAvanzar = (dt) => {
     const { A } = s; if (fin) return; const quieta2 = A - el.moja < 1.2; el.vel = mez(el.vel, d.on && !quieta2 ? (noche ? 118 : 96) : 0, 1 - exp(-dt * 9)); const a = floor(el.paso); el.h = max(0, el.h + el.vel * dt); el.paso += el.vel * dt / 46; if (floor(el.paso) !== a) suena('soga', 0.45, 0.9 + random() * 0.25); el.x = mez(el.x, lim(d.x - 500, -135, 135), (1 - exp(-dt * 4)) * lim(el.vel / 60));
@@ -127,12 +127,12 @@ const actoRed = (v, nivel) => trepa(v, nivel, { alto: 2100, voz: 'n20' });
 /** Se cuela por el ojo de buey en el cuarto de Pulgas. `cuela-aro` es ese trozo de la lámina con el hueco abierto: ella sube por detrás y así entra por él de verdad. */
 async function escenaPulgas(v) {
   // Primero, por el ojo de buey (AJ-74): ella sube por detrás del aro, se agarra a él y salta dentro; Pulgas, en su hamaca, se lleva el susto
-  const en = { dy: 112, al: 1 }, sa = { n: 'salta', x: 345, y: 352, h: 150, al: 0 };
+  const en = { dy: 112, al: 1 }, sa = { n: 'brinca', x: 345, y: 352, h: 150, al: 0 };
   const f = lamina('cuela', () => {
     const { A } = s, m = 1.5 * sin(A * 2.2) * (en.dy < 1 ? 1 : 0); if (en.al > 0) { const o = { w: 260.4, emis: 0.1 }; trozo('ella-cuela', 370.6, 380.6 + en.dy, 200.3, { ...o, al: en.al }); trozo('cuela-aro', 370.6, 460.7, 280.4, { w: 260.4 }); trozo('ella-cuela', 370.6, 380.6 + en.dy + m * 0.3, 200.3, { ...o, al: su(10, 0, en.dy) * en.al }); }
     if (sa.al > 0) { if (sa.y > 540) somb(sa.x, 634, 120); suya(sa.n, sa.x, sa.y, sa.h, { sombra: 0, emis: 0.2, al: sa.al }); }
   }, { base: [1.02, 0.97, 0.92], focos: [[335, 275, 300, 0.35, [1, 0.72, 0.4]]], z: 1.9, x: 330, y: 290 });
-  if (!await montaLamina(v, /^(cuela|ella-)/, f, { acto: 'pulgas', fase: 'cine' })) return; const alto = W / HH > 1;
+  if (!await montaLamina(v, /^(cuela|ella-(?!lado))/, f, { acto: 'pulgas', fase: 'cine' })) return; const alto = W / HH > 1;
   await escena(v, async (e) => {
     e.cam({ z: 2.3, x: 335, y: 285 }, 2.4); suena('ola', 0.4); suena('crujido', 0.5); await e.espera(0.9); suena('soga', 0.5); await e.va(en, { dy: 62 }, 1.1); await e.espera(0.4); await e.va(en, { dy: 0 }, 0.8); suena('toc', 0.4); suena('risa', 0.35, 1.5); await e.espera(1);
     e.cam({ z: 1.75, x: 645, y: 340 }, 0.55); await e.espera(0.45); suena('soga', 0.8); suena('resopla', 0.5, 1.5); s.tiembla = s.A - 0.6; await e.espera(1.5);
@@ -140,9 +140,9 @@ async function escenaPulgas(v) {
   }); if (!sigue(v)) return; await tapa(); if (!sigue(v)) return;
   // Y ahora, los dos juntos: pasos arriba, y él habla en susurros (AJ-72 y AJ-73)
   const pu = { rie: 1 }, el = { n: 'sorpresa', x: alto ? 520 : 450 }, g = lamina('cuarto-1', () => { g.otro = pu.rie; somb(el.x, 634, 120); suya(el.n, el.x, 642, 250, { sombra: 0, emis: 0.2 }); }, { base: [1.02, 0.97, 0.92], focos: [[350, 280, 320, 0.35, [1, 0.72, 0.4]]], z: alto ? 1.55 : 1.05, x: alto ? 320 : 345, y: 400, fondo2: 'cuarto-2' });
-  if (!await montaLamina(v, /^(cuarto|ella-)/, g, { acto: 'pulgas', fase: 'cine' })) return;
+  if (!await montaLamina(v, /^(cuarto|ella-(?!lado))/, g, { acto: 'pulgas', fase: 'cine' })) return;
   await escena(v, async (e) => {
-    const calla = () => lleva3(pu, { rie: 0 }, 0.2), rie = () => lleva3(pu, { rie: 1 }, 0.2); e.cam({ z: alto ? 1.7 : 1.05, x: alto ? 300 : 345, y: 400 }, 1.2); suena('risa', 0.4, 1.6); await e.espera(1); await cloncs(4, 0.4, 0.75, 0.16); await e.espera(0.3); calla(); el.n = 'piensa'; await e.di('g1'); await e.di('g2'); e.cam({ z: 1.12, x: alto ? 440 : 350, y: 400 }, 1.2); rie(); el.n = 'alegre'; await e.di('g3'); await e.espera(0.3);
+    const calla = () => lleva3(pu, { rie: 0 }, 0.2), rie = () => lleva3(pu, { rie: 1 }, 0.2); e.cam({ z: alto ? 1.7 : 1.05, x: alto ? 300 : 345, y: 400 }, 1.2); suena('risa', 0.4, 1.6); await e.espera(1); await cloncs(4, 0.4, 0.75, 0.16); await e.espera(0.3); calla(); el.n = 'duda'; await e.di('g1'); await e.di('g2'); e.cam({ z: 1.12, x: alto ? 440 : 350, y: 400 }, 1.2); rie(); el.n = 'rie'; await e.di('g3'); await e.espera(0.3);
   }); if (sigue(v)) await tapa();
 }
 const actoPulgas = async (v, nivel) => { await escenaPulgas(v); if (sigue(v)) await actoDisfraz(v, nivel); };

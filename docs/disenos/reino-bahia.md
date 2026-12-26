@@ -124,7 +124,7 @@ Al primer fallo, la Zurda gruñe y repite la palabra. Al segundo, Pulgas la dice
 El comedor del barco, al anochecer. Una mesa larga, velas, sopa de pescado. Todos ríen y cantan. Ella, sentada entre Tres Dientes y Mecha, con el bigote un poco torcido. En la punta de la mesa, Marrajo, de espaldas.
 Poco a poco dejan de cantar. Por el ojo de buey entra **un rayo de luna** que avanza por la mesa. Pasa por la mano de Mecha: huesos, solo la mano, y cuando el rayo sigue vuelve a ser mano. Pasa por la Zurda: **media cara de calavera y media de mujer**. Tres Dientes bebe sopa y se le cae por entre las costillas, justo en el trozo iluminado. Siguen comiendo como si nada.
 El rayo llega a ella… y **no cambia nada: sigue siendo una niña**. Silencio. Todas las cabezas se giran a la vez. El bigote se le cae en la sopa: plof.
-Marrajo se levanta despacio, se da la vuelta y **entra en el rayo**. Se le enciende un ojo con fuego azul; el otro sigue siendo de hombre. La luz le baja al pecho: costillas, y dentro, encerrada, la joya.
+Marrajo golpea la mesa con la argolla, sin levantarse, y **el rayo llega hasta él**: media cara de hombre y media de calavera, sin luces en los ojos. La luz le baja al pecho: costillas, y dentro, encerrada, la joya. Con «¡Cogedla!», la luna entra de lleno y todos son esqueletos.
 - M1 (Marrajo, en calma) «Vaya, vaya… Una que todavía tiene miedo.»
 - N24 (susurro) «La joya… ¡La lleva dentro!»
 - M2 «¡Cogedla!»

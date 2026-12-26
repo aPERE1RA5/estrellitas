@@ -778,3 +778,5 @@ La familia pidió que la app tenga **animaciones dinámicas** al usarla, ganar e
   **Escondite** (`bahia-cuarto.js`): la lámina `esc` trae todo apoyado y los trozos `esc-*` del calco abierto se funden al tocarlos. Eran ocho tarros y se quitó uno: los piratas son siete. **Playa**: acaba en el acantilado de la AJ-79 (`PINTA.acantilado`).
   Arreglado un fallo de antes: tocar la puerta secreta dejaba el juego parado (`s.marco` era `null`). `monta-bahia.mjs` no ve los nombres de dibujo que se componen en el código: van en su lista `usado`.
   Faltan las tandas 5 a 7 (AJ-80…89).
+  **La carrera por el palo va hacia la izquierda** (`vergas`): así Marrajo se ve por su lado de verdad y la argolla no cambia de brazo. Regla: a Marrajo nunca se le da la vuelta en espejo; por eso la AJ-84 y la AJ-85 se piden corriendo hacia la izquierda.
+  Al montarlas: en vertical él no se ve detrás de ella (va a 300-420 unidades): acercarlo. `yaPuesto(f)` (`bahia.js`): si llega a una escena con el dedo ya puesto, cuenta; antes la jarcia se quedaba parada hasta levantarlo.

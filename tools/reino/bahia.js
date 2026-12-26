@@ -149,6 +149,9 @@ function pintaLamina(f, e) {
 const brillos = (f, x, y, m, c = [1, 0.86, 0.4], k = 1) => { for (let i = 0; i < m && f.humo.length < 160; i++) { const a = random() * 6.28, q = (20 + random() * 60) * k; f.humo.push({ x, y, vx: cos(a) * q, vy: sin(a) * q - 15, t: 0, vida: 0.6 + random() * 0.7, tam: (9 + random() * 13) * k, c }); } };
 const resplandor = (x, y, h, c = [1, 0.85, 0.45], al = 0.4) => trozo('punto', x, y, h, { py: 0.5, emis: 1, al, tin: c });
 const somb = (x, y, w, al = 0.45) => trozo('punto', x, y - 1, w * 0.18, { w, py: 0.5, tin: [0, 0.01, 0.03], al });
+let puesto3 = null; for (const t of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel']) lienzo.addEventListener(t, (e) => { puesto3 = t === 'pointerdown' || (t === 'pointermove' && e.buttons) ? e : null; });
+/** En lo que se juega sin levantar el dedo: si ya lo traía puesto de la escena de antes, vale como si lo acabara de poner. */
+const yaPuesto = (f) => { if (puesto3 && f.baja) f.baja(...enLamina(puesto3), puesto3); };
 for (const [t, n] of [['pointerdown', 'baja'], ['pointermove', 'mueve'], ['pointerup', 'sube'], ['pointercancel', 'sube']]) lienzo.addEventListener(t, (e) => { if (s.fase === 'juego' && s.cine?.[n]) { if (n === 'baja') quieta = 0; s.cine[n](...enLamina(e), e); } });
 
 // --- La historia: actos seguidos. Cada uno prepara sus dibujos (los demás se sueltan, para no llenar la tarjeta gráfica)

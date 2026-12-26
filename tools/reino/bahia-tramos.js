@@ -109,7 +109,7 @@ async function trepa(v, nivel, cfg) {
     if (!noche && d.on === false && s.A - ulti > 3 && s.fase === 'juego') resplandor(500, 260, 120 + 30 * sin(A * 4), [1, 0.95, 0.6], 0.5);
   }, noche ? { base: [0.72, 0.8, 1.05], z: 1.12, y: 370 } : { z: 1.12, y: 370, base: [1.05, 0.97, 0.9], focos: () => [[500, 380, 420, 0.25, [1, 0.8, 0.55]]] });
   if (!await montaLamina(v, noche ? /^(mar-n|red-t|ancla|eslabon|marrajo$|marrajo-h|ella-)/ : /^(mar-d|tablas|red-t|cinta|agua-p|ventana-c|marco-v|busto|mantel-v|cubo-v|chorro|bote$|bote-f|loro|ojo-|ella-)/, f, { acto: 'red', fase: 'juego' })) return;
-  f.baja = (x) => { d.on = true; d.x = x; }; f.mueve = (x) => { if (d.on) d.x = x; }; f.sube = () => { d.on = false; ulti = s.A; }; manda(cfg.voz); let fin = false;
+  f.baja = (x) => { d.on = true; d.x = x; }; f.mueve = (x) => { if (d.on) d.x = x; }; f.sube = () => { d.on = false; ulti = s.A; }; yaPuesto(f); manda(cfg.voz); let fin = false;
   s.alAvanzar = (dt) => {
     const { A } = s; if (fin) return; const quieta2 = A - el.moja < 1.2; el.vel = mez(el.vel, d.on && !quieta2 ? (noche ? 118 : 96) : 0, 1 - exp(-dt * 9)); const a = floor(el.paso); el.h = max(0, el.h + el.vel * dt); el.paso += el.vel * dt / 46; if (floor(el.paso) !== a) suena('soga', 0.45, 0.9 + random() * 0.25); el.x = mez(el.x, lim(d.x - 500, -135, 135), (1 - exp(-dt * 4)) * lim(el.vel / 60));
     for (const o of ES) if (!o.ya && abs(o.h - el.h + 20) < 46 && abs(o.x - 500 - el.x) < 58) { o.ya = 1; suma(1); son.estrella(s.n); brillos(f, o.x, Y(o.h), 6); }

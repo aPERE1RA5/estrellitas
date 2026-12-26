@@ -1,0 +1,13 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>El barco pirata en 3D (prueba)</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}html,body{margin:0;height:100%;overflow:hidden;background:#050a14;font-family:system-ui,sans-serif;touch-action:none}
+#lienzo{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#mandos{position:fixed;right:10px;top:50%;translate:0 -50%;display:grid;gap:8px;transition:opacity .4s;pointer-events:none}.cine #mandos{opacity:0}.cine #mandos button{pointer-events:none}
+#mandos button{pointer-events:auto;width:84px;height:68px;border-radius:20px;border:3px solid #8fb4d6;background:#12233acc;color:#eaf4ff;font:700 12px system-ui;padding:2px 4px;touch-action:none}#mandos b{display:block;font-size:26px;line-height:32px}#mandos button:active{translate:0 3px}
+@media (max-aspect-ratio:1/1){#mandos{right:0;left:0;top:auto;bottom:12px;translate:none;grid-template-columns:repeat(6,84px);justify-content:center}}@media (max-width:560px){#mandos{grid-template-columns:repeat(3,84px)}}
+#fluidez{position:fixed;left:12px;top:10px;color:#dcebff;font:600 14px system-ui;background:#0a1626aa;border-radius:12px;padding:6px 12px;pointer-events:none;max-width:90vw}.cine #fluidez{opacity:0}
+#portada{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:18px;background:#050a14aa;color:#eaf4ff;text-align:center;padding:20px}#portada button{width:230px;height:150px;border:0;border-radius:34px;background:#eaf4ff;box-shadow:0 8px 0 #7f9fbe;font:800 22px system-ui;color:#12233a}#portada button b{display:block;font-size:52px}#portada p{margin:0;max-width:560px;font-size:18px}
+#mandos button.puesto{background:#ffd86b;color:#12233a;border-color:#fff}#mandos button[hidden]{display:none}@media (max-aspect-ratio:1/1){#mandos{grid-template-columns:repeat(5,84px)}}</style></head><body><canvas id="lienzo"></canvas><div id="fluidez"></div>
+<div id="mandos"><button data-h="paseo"><b>🚣</b>Paseo</button><button data-h="vuelta"><b>🔄</b>Dar la vuelta</button><button data-h="dia"><b id="dia">🌅</b><span id="diat">Amanece</span></button><button data-h="cerca" class="zoom" hidden><b>➕</b>Más cerca</button><button data-h="lejos" class="zoom" hidden><b>➖</b>Más lejos</button></div>
+<div id="portada"><button id="empieza"><b>▶️</b>El barco</button><p>Un paseo en bote junto al barco. Arrastra el dedo para mirar alrededor. Al acabar, puedes darle la vuelta con el dedo.</p></div>
+<script>const DATOS=%DATOS%,MODELO=%MODELO%;</script><script type="module">%CODIGO%</script></body></html>

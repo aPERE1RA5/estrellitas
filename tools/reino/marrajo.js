@@ -90,6 +90,7 @@ const anda = (x, z, v = 1.05) => new Promise((ok) => { destino?.ok(); destino = 
 // --- Cómo se dobla. Todo en px de la lámina; al final, a metros
 const gira2 = (x, y, a) => { const c = cos(a), s = sin(a); return [x * c - y * s, x * s + y * c]; };
 function tronco(x, y, z) { // cuerpo entero por encima de las piernas: respira, se balancea sobre el pie que apoya y gira un poco
+  if (AN.mov) return troncoG(x, y, z);
   const p = e.paso, m = lim(e.vel), arr = su(1700, 1100, y), res = 1 + 0.007 * sin(e.A * 1.5) * su(1150, 750, y);
   let dx = x - CX, dy = y - 1150; const g = (0.034 * sin(p) * m + 0.006 * sin(e.A * 0.8)) * arr, w = e.cyaw * (0.35 + 0.65 * arr) + 0.09 * sin(p) * m * arr;
   z += (res - 1) * 900; if (e.cpit) { z += -dy * sin(e.cpit) * su(1250, 1000, y); }
@@ -99,20 +100,21 @@ function tronco(x, y, z) { // cuerpo entero por encima de las piernas: respira, 
 }
 const bote = () => (abs(cos(e.paso)) * 20 - 8) * lim(e.vel);
 function cabeza(x, y, z) {
-  const f = su(600, 660, y); let dx = x - CX, dy = y - 560;
+  const f = su(600, 660, y), G = AN.mov ? AN.c.cabeza : null; let dx = x - CX, dy = y - 560;
   if (y > 610) { const i = x < 812 ? 0 : x < 912 ? 1 : 2, k = (y - 610) / 380; dx += e.tren[i] * 130 * k ** 1.25; z += abs(e.tren[i]) * 20 * k; }
   if (e.caraAl > 0 && e.cara !== 2 && y > 540) dy += 26 * e.caraAl * su(530, 600, y) * su(1100, 700, y); // al abrir la boca, la barba baja
-  const a = e.yaw * (1 - 0.35 * f), b = e.pit * (1 - 0.6 * f); [dx, z] = [dx * cos(a) + z * sin(a), z * cos(a) - dx * sin(a)]; const zz = z; z = z * cos(b) - dy * -sin(b); dy = dy * cos(b) + zz * sin(b) * 0.8; [dx, dy] = gira2(dx, dy, e.rol * (1 - 0.5 * f));
+  const a = (e.yaw + (G ? G.gira - AN.rumbo * 0.6 : 0)) * (1 - 0.35 * f), b = (e.pit + (G ? G.baja * 0.7 : 0)) * (1 - 0.6 * f); [dx, z] = [dx * cos(a) + z * sin(a), z * cos(a) - dx * sin(a)]; const zz = z; z = z * cos(b) - dy * -sin(b); dy = dy * cos(b) + zz * sin(b) * 0.8; [dx, dy] = gira2(dx, dy, (e.rol + (G ? G.ladea : 0)) * (1 - 0.5 * f));
   return tronco(CX + dx, 560 + dy, z + 25);
 }
 function brazo(x, y, z, l) { // l: 1 el del ancla, -1 el otro. Se abre (l), sube hacia delante (p) y dobla el codo (c)
   const hx = l > 0 ? 1150 : 580, hy = 672, s = l > 0 ? 'bd' : 'bi', p = lim(e.vel), osc = sin(e.paso) * p, w = su(610, 760, y); let dx = x - hx, dy = y - hy;
-  const ade = e[s] + (l > 0 ? -0.30 * p + 0.07 * osc : -0.26 * osc) + 0.015 * sin(e.A * 1.5 + l), lado = e[s + 'l'] + (l > 0 ? 0.13 * p : 0.03) + 0.012 * sin(e.A * 1.1), cod = e[s + 'c'] + (l > 0 ? 0 : 0.16 * p);
+  const G = AN.mov ? brazoG(l) : null, ade = e[s] + (G ? G[0] : l > 0 ? -0.30 * p + 0.07 * osc : -0.26 * osc) + 0.015 * sin(e.A * 1.5 + l), lado = e[s + 'l'] + (G ? G[1] : l > 0 ? 0.13 * p : 0.03) + 0.012 * sin(e.A * 1.1), cod = e[s + 'c'] + (G ? G[2] : l > 0 ? 0 : 0.16 * p);
   const k = su(880, 1010, y); if (k > 0) { const c = cod * k, ey = 940 - hy; let v = dy - ey; [v, z] = [v * cos(c) + z * sin(c) * 0, z + v * sin(c)]; dy = ey + v; }
   const zz = z - 40, c = ade * w; z = 40 + zz * cos(c) + dy * sin(c); dy = dy * cos(c) - zz * sin(c); [dx, dy] = gira2(dx, dy, -l * lado * w);
   return tronco(hx + dx, hy + dy, z);
 }
 function pierna(x, y, z) {
+  if (AN.mov) return piernaG(x, y, z);
   const l = x < CX ? -1 : 1, m = lim(e.vel), g = max(0, sin(e.paso + (l > 0 ? PI : 0)) ) * m, k = su(1440, 1800, y), j = su(1440, 1640, y) * su(1900, 1660, y); // el pie que se levanta viene hacia delante; la rodilla sale
   const cx = l < 0 ? 640 : 1090, esc = 1 + 0.05 * g * k; const [tx] = tronco(CX, 1400, 0); let dx = cx + (x - cx) * esc + (tx - CX) * (1 - k), dy = PIES + (y - PIES) * esc - 88 * g * k - bote() * (1 - k);
   z += g * (190 * k + 120 * j) - m * 60 * (1 - g) * k * 0; dx += -l * 10 * g * k; return [dx, dy, z];
@@ -183,11 +185,11 @@ function avanza(dt) {
   e.A += dt; for (const [k, v] of Object.entries(VA)) { v.t += dt; const q = lim(v.t / v.seg); e[k] = mez(v.a, v.b, v.como(q)); if (q >= 1) { delete VA[k]; v.ok(); } }
   for (let i = ESP.length - 1; i >= 0; i--) if (ESP[i][0] <= e.A) ESP.splice(i, 1)[0][1]();
   // anda: a golpes, con peso; al apoyar cada pie, suena y se nota
-  let quiere = 0; if (destino) { const dx = destino.x - e.x, dz = destino.z - e.z, d = hypot(dx, dz); quiere = d > 0.04 ? 1 : 0; if (quiere) { const v = destino.v * e.vel * (0.72 + 0.4 * abs(sin(e.paso))) * dt, k = min(1, v / d); e.x += dx * k; e.z += dz * k; } else { const o = destino.ok; destino = null; o(); } }
-  e.vel += ((quiere ? 1 : 0) - e.vel) * min(1, dt * 4); if (e.vel > 0.03) { const an = e.paso; e.paso += dt * 3.7 * (0.35 + 0.65 * e.vel); if (Math.floor(an / PI) !== Math.floor(e.paso / PI) && e.vel > 0.25) { const cer = lim(3.6 / e.z, 0.12, 1); son.paso(cer); son.cadena(); e.temb = max(e.temb, 0.32 * cer); echa([e.x + (Math.floor(e.paso / PI) % 2 ? 0.24 : -0.24), 0.03, e.z - 0.15], 4, { v: 0.7, s: 0.25, r: 0.12, al: 0.16 }); } }
+  let quiere = 0; if (AN.mov) andaGrabado(dt); else if (destino) { const dx = destino.x - e.x, dz = destino.z - e.z, d = hypot(dx, dz); quiere = d > 0.04 ? 1 : 0; if (quiere) { const v = destino.v * e.vel * (0.72 + 0.4 * abs(sin(e.paso))) * dt, k = min(1, v / d); e.x += dx * k; e.z += dz * k; } else { const o = destino.ok; destino = null; o(); } }
+  e.vel += ((quiere ? 1 : 0) - e.vel) * min(1, dt * 4); if (e.vel > 0.03 && !AN.mov) { const an = e.paso; e.paso += dt * 3.7 * (0.35 + 0.65 * e.vel); if (Math.floor(an / PI) !== Math.floor(e.paso / PI) && e.vel > 0.25) { const cer = lim(3.6 / e.z, 0.12, 1); son.paso(cer); son.cadena(); e.temb = max(e.temb, 0.32 * cer); echa([e.x + (Math.floor(e.paso / PI) % 2 ? 0.24 : -0.24), 0.03, e.z - 0.15], 4, { v: 0.7, s: 0.25, r: 0.12, al: 0.16 }); } }
   e.temb = max(0, e.temb - dt * 1.7); e.golpe *= exp(-dt * 4);
   // trenzas con farol y faldones: van con retraso
-  const tira = 0.10 * sin(e.paso - 0.7) * e.vel - e.yaw * 0.30 - e.rol; e.tren.forEach((v, i) => { e.trv[i] += ((tira - v) * (26 + i * 5) - e.trv[i] * 2.1) * dt; e.tren[i] = lim(v + e.trv[i] * dt, -0.5, 0.5); }); e.fav += ((26 * sin(e.paso - 0.9) * e.vel + 5 * sin(e.A * 1.3) - e.faldas) * 30 - e.fav * 4) * dt; e.faldas += e.fav * dt;
+  postura(dt); const tira = (AN.mov ? lim(-AN.vx * 0.0011, -0.2, 0.2) : 0.10 * sin(e.paso - 0.7) * e.vel) - e.yaw * 0.30 - e.rol; e.tren.forEach((v, i) => { e.trv[i] += ((tira - v) * (26 + i * 5) - e.trv[i] * 2.1) * dt; e.tren[i] = lim(v + e.trv[i] * dt, -0.5, 0.5); }); e.fav += (((AN.mov ? lim(-AN.vx * 0.28, -60, 60) : 26 * sin(e.paso - 0.9) * e.vel) + 5 * sin(e.A * 1.3) - e.faldas) * 30 - e.fav * 4) * dt; e.faldas += e.fav * dt;
   if (e.mira) { const [hx, hy] = lam(punto('cabeza', CX, 430, 60)), d = F / e.z; e.yaw += (lim((e.mira[0] - hx) / d * 0.75, -0.46, 0.46) - e.yaw) * min(1, dt * 5); e.pit += (lim((e.mira[1] - hy) / d * 0.5, -0.2, 0.26) - e.pit) * min(1, dt * 5); }
   const [cx, cy] = lam(punto('cuerpo', CX, 700, 100)), l = lunaEn([cx, cy]); e.fuego += (l - e.fuego) * min(1, dt * 5); if (l !== e.era) { if (l) { son.fuego(); e.golpe = 1; } e.era = l; }
   if (nudos.length) fisica(dt);
@@ -246,6 +248,7 @@ async function escena() {
   document.body.classList.remove('cine'); e.modo = 'libre'; va({ vz: 1.12, vy: 830, vx: 1185 }, 1);
 }
 const HACE = { repite: escena, luna: () => { const on = e.borde > 0; son.luna(); va({ nube: on ? 0 : 1 }, 0.9); if (on) { e.borde = min(e.borde, 2500); va({ borde: -1600 }, 1.9, (t) => t); } else va({ borde: 3400 }, 1.9, (t) => t); }, anda: async () => { e.mira = null; mira(0, 0.03, 0.4); const lejos = e.z < 5; if (lejos) { va({ vz: 1.04, vy: 860 }, 0.6); e.x = 0.9; e.z = 8.6; sueltaAncla(); } await anda(0.05, 4.2); }, ancla: () => { e.mira = null; mira(0, 0.05, 0.3); lanza(); }, grita: () => { son.rugido(); e.rol = 0; boca(1, 0.9); }, rie: () => { son.risa(); boca(3, 1.2); va({ cpit: -0.07 }, 0.2).then(() => va({ cpit: 0 }, 1)); } };
+if (PASOS) { HACE.antes = () => vieneAndando(null); for (const n of Object.keys(PASOS)) HACE[n] = () => vieneAndando(n); }
 for (const b of document.querySelectorAll('#mandos button')) b.addEventListener('click', () => { abre(); HACE[b.dataset.h](); });
 let sigueDedo = null; const lleva = (ev) => { const [x, y] = aLam(ev.clientX, ev.clientY); e.dedo[0] = x; e.dedo[1] = y; e.mira = [x, y]; };
 lienzo.addEventListener('pointerdown', (ev) => { abre(); if (e.modo !== 'libre') return; sigueDedo = ev.pointerId; lienzo.setPointerCapture?.(ev.pointerId); lleva(ev); for (const k of ['yaw', 'pit']) { VA[k]?.ok(); delete VA[k]; } });
@@ -256,5 +259,5 @@ addEventListener('contextmenu', (ev) => ev.preventDefault()); document.addEventL
 
 medidas(); textura('ruido', ruido(), { rep: 1, crudo: 1 });
 await Promise.all(Object.entries(DATOS).map(async ([n, u]) => { const i = new Image(); i.src = u; await i.decode(); textura(n, i, { crudo: n === 'mar-n', rep: n === 'oxido' }); }));
-sueltaAncla(); requestAnimationFrame(bucle); document.body.dataset.listo = 1; $('empieza').addEventListener('click', () => { abre(); $('portada').remove(); escena(); });
-window.marrajo = { e, HACE, escena, prisa: (n) => { PRISA = n; }, sueltaAncla, va, nudos: () => nudos };
+sueltaAncla(); requestAnimationFrame(bucle); document.body.dataset.listo = 1; $('empieza').addEventListener('click', () => { abre(); $('portada').remove(); if (PASOS) { e.modo = 'libre'; e.farol = 1; vieneAndando('pesado'); } else escena(); });
+window.marrajo = { AN, e, dobla: (n) => { dobla(n); return CAPAS[n]; }, avanza, cuadro, HACE, escena, prisa: (n) => { PRISA = n; }, sueltaAncla, va, nudos: () => nudos };

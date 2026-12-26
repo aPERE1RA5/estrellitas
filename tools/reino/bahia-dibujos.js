@@ -1,4 +1,4 @@
-// Lo poco que no sale de las láminas de la Bahía (órdenes AH, AI y AJ): palos, rayo de luna, pinturas de la cara y las cosas que no son de Tres Dientes.
+// Lo poco que no sale de las láminas de la Bahía (órdenes AH, AI y AJ): palos, rayo de luna, pinturas de la cara.
 const TRAZO = 'stroke-linecap="round" stroke-linejoin="round"', OSC = '#3a2a20';
 const DIBUJOS = {
   ficha: [160, 160, '<ellipse cx="80" cy="88" rx="72" ry="70" fill="#3a2616" fill-opacity=".55"/><circle cx="80" cy="78" r="72" fill="#8a5a30" stroke="#4a2f1a" stroke-width="5"/><circle cx="80" cy="78" r="58" fill="#fdeecb" stroke="#b98646" stroke-width="4"/>'],
@@ -15,7 +15,4 @@ const DIBUJOS = {
   cicatriz: [90, 90, `<g fill="none" ${TRAZO}><path d="M20 14Q48 40 66 78" stroke="#b0414b" stroke-width="8"/><path d="M22 42L42 28M36 58L56 44M50 76L70 62" stroke="#7d2a35" stroke-width="5"/></g>`],
   barba: [120, 90, `<path ${TRAZO} fill="#4a3528" fill-opacity=".82" stroke="#33231a" stroke-width="3" d="M8 8Q14 58 34 72Q48 88 60 84Q72 88 86 72Q106 58 112 8Q96 34 78 32Q60 22 42 32Q24 34 8 8Z"/>`],
   pecas: [110, 60, `<g fill="#9a5a34">${[[14, 22, 5], [30, 36, 4], [26, 14, 4], [42, 24, 4.5], [70, 24, 4.5], [84, 14, 4], [82, 36, 4], [98, 22, 5]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>`],
-  // lo que no es suyo
-  raspa: [170, 60, `<g ${TRAZO} stroke="${OSC}" stroke-width="4" fill="#f3e9d2"><path d="M8 30Q24 6 46 16V44Q24 54 8 30Z"/><circle cx="26" cy="26" r="3" fill="${OSC}"/><path fill="none" d="M46 30H140M66 12L72 30L66 48M88 14L94 30L88 46M110 17L115 30L110 43"/><path d="M138 30L162 12V48Z"/></g>`],
-  flauta: [180, 50, `<g ${TRAZO} stroke="${OSC}" stroke-width="4"><rect x="6" y="14" width="168" height="22" rx="9" fill="#c98f4e"/><path d="M14 20H164" stroke="#efc486"/><g fill="${OSC}"><circle cx="70" cy="25" r="4"/><circle cx="92" cy="25" r="4"/><circle cx="114" cy="25" r="4"/><circle cx="136" cy="25" r="4"/></g></g>`],
 };

@@ -48,6 +48,9 @@ Si la ve, un coco cae al lado, ¡poc!, ella se mete dentro y espera a que deje d
 - N6 «¡Uy, casi! Métete dentro, y espera.»
 - N7 «¡Un cangrejo con un dedal! Se viene contigo.»
 
+**El barril rueda** (añadido el 26 dic.: a la familia, solo esperar al catalejo no le pareció divertido). A mitad de la playa tropieza, el barril se tumba y baja rodando la cuesta con ella dentro: lo lleva con el dedo, tira cocos como si fueran bolos y da tres saltos en las dunas. No se puede perder.
+- N61 (nueva, riéndose) «¡Uy, que el barril rueda! ¡Llévalo con el dedo!»
+
 ## Prueba 1. El bote torcido (peso y equilibrio)
 Han metido el bote en la cueva y lo han cargado solo por un lado: está torcido y se le mete el agua. En la orilla hay sacos, cofres y barriles. Los arrastra al lado vacío y **el bote se inclina de verdad según lo que pesa cada lado**. Cuando queda recto, sube la vela.
 Probar no es fallar: puede poner y quitar lo que quiera. Tres rondas.
@@ -72,10 +75,11 @@ Si se queda atascada, sale una balanza pequeña con un cofre a un lado y dos sac
 - N17 «Toca los remos para llegar al barco. Uno a cada lado.»
 - N18 (susurro) «¿Has visto esa aleta?»
 - N19 «¡Eran delfines!»
-- N20 «Trepa por la red. Y cuidado con las ventanas.»
+- N20 «Trepa por la red hasta el ojo de buey. Y cuidado con las ventanas.»
 - N21 «¡Agua va!»
 
 ## 🎬 2. Pulgas (15 s)
+**Cambiado el 26 dic. (nota de la familia)**: la red acaba en un ojo de buey abierto. Ella se cuela por él, cae en el camarote de Pulgas y allí lo conoce; el barco empieza por dentro. Ya no hay vela que lo tape.
 Llega arriba y se encuentra, nariz con nariz, con un niño que lleva un catalejo. Los dos se asustan y los dos se tapan la boca. *Clonc… clonc…* Pulgas la mete detrás de unas velas.
 - G1 (Pulgas, susurro) «¡Chist! Soy Pulgas. Te he visto en la playa, pero no se lo he dicho a nadie.»
 - G2 «¿Buscas la joya azul? La tiene el capitán. Pero nadie sabe dónde la esconde.»
@@ -141,7 +145,7 @@ La cocina, al fondo de la bodega. Tres Dientes les corta el paso, en la sombra. 
 Son los siete que ya conoce de la app: cráneo, columna, costillas, pelvis, húmero, fémur y tibia.
 - **Fácil**: 4 huesos, con su hueco dibujado en el suelo.
 - **Normal**: los 7, y él los va pidiendo por su nombre.
-- **Difícil**: los 7 por su nombre, sin huecos y mezclados con cosas que no son suyas (un remo, un pez de raspa, una flauta).
+- **Difícil**: los 7 por su nombre, sin huecos y mezclados con cosas que no son suyas (un remo, una jarra, una silla).
 
 Si se equivoca, el hueso queda puesto un momento y se ve qué pasa: un fémur en el brazo le llega al suelo. Al segundo fallo brilla su sitio y se dice para qué sirve. Montado, estornuda otra vez… y ella llega a tiempo de taparle la nariz. **En agradecimiento, mira hacia otro lado y los deja pasar.** 💾
 - T1 (Tres Dientes) «¡Aaa… aaa… achís!»
@@ -154,10 +158,11 @@ Si se equivoca, el hueso queda puesto un momento y se ve qué pasa: un fémur en
 - T12 «¡Como nuevo! Yo no he visto a ninguna niña. Pasad, pasad.»
 
 ## 🚪 La habitación secreta: el escondite de la polizona (opcional, sin prueba)
+**La puerta (26 dic.)**: una puertecita de tablas con bisagras, en la pared de la bodega, con luz por las rendijas; se abre y se ve el escondite. Dentro, la misma puerta está en la pared del fondo y se sale por ella.
 Detrás de unos toneles, una tabla suelta deja salir un hilo de luz y se oye la nana. La cámara va a ella. Dentro, un hueco muy pequeño donde alguien viajó escondida hace mucho.
 Se puede tocar: **la hamaca pequeñita** · **siete tarros de miedo** en un estante, uno por pirata (Marrajo, la Zurda, Tres Dientes, Mecha y los otros tres de la tripulación: doña Marea, Bigotes y Largo), cada uno con su cara y una lucecita que tiembla · **el tarro roto**, con la cara de una niña despeinada, vacío · **el pergamino del trato**, con la firma de todos y una estrella de tinta · **la caracola**, que canta la nana · **un farolillo** igual que el de Penumbra · **el ojo de buey**, tapado con una manta para no ver la noche.
 Cuando ha visto el tarro roto y el farolillo, se lleva **la caracola**, el recuerdo de esta habitación.
-- N35 «Detrás de esa tabla hay luz. ¿Miramos?»
+- N35 «Hay luz detrás de esa puertecita. ¿Miramos?»
 - N36 «Alguien viajó aquí, escondida. Toca lo que quieras.»
 - N37 «Son los miedos de los piratas. Los guardó en tarros.»
 - N38 «Este está roto. Intentó guardar el suyo… y no pudo.»

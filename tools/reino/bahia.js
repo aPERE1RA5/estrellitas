@@ -27,7 +27,7 @@ void main(){float l=length(de.zw-de.xy);vec3 c=texture2D(t,vec2(w.z/6.4,a*l/5.))
 const LEJOS = prog(`precision highp float;attribute vec2 q;varying vec2 v;uniform vec2 dim;uniform vec4 bal;void main(){v=q;vec2 p=vec2(q.x*2.-1.,mix(dim.x,1.3,q.y))*vec2(bal.z,1.)*vec2(1.2,1.);p=vec2(p.x*bal.x-p.y*bal.y,p.x*bal.y+p.y*bal.x);gl_Position=vec4(p/vec2(bal.z,1.),0.,1.);}`,
 `precision highp float;varying vec2 v;uniform sampler2D t;uniform vec2 dim;uniform vec4 est;uniform vec3 tono;uniform vec4 nie;void main(){float y=v.y*est.y;vec3 c=texture2D(t,vec2(v.x*est.x+est.z,.95-y)).rgb*tono;gl_FragColor=vec4(mix(nie.rgb,c,smoothstep(.0,.05,y)),1.);}`);
 const DIBUJO = prog(`precision highp float;attribute vec2 q;varying vec2 uv;varying float d;uniform vec3 pos;uniform vec4 dim;uniform vec4 giro;uniform float plano;uniform vec2 dir;${CURVA}
-void main(){uv=vec2(giro.w<0.?1.-q.x:q.x,1.-q.y);vec2 o=(q-dim.zw)*dim.xy;float s=sin(giro.x),c=cos(giro.x);o=vec2(o.x*c-o.y*s,o.x*s+o.y*c)+giro.yz;gl_Position=plano>.5?mira(pos+vec3(o.x,.02,o.y),vec2(0.)):dir.x!=0.?mira(pos+vec3(o.x*dir.x,o.y,o.x*dir.y),vec2(0.)):mira(pos,o);d=gl_Position.w;}`,
+void main(){uv=vec2(giro.w<0.?1.-q.x:q.x,1.-q.y);vec2 o=(q-dim.zw)*dim.xy;float s=sin(giro.x),c=cos(giro.x);o=vec2(o.x*c-o.y*s,o.x*s+o.y*c)+giro.yz;gl_Position=plano>.5?mira(pos+vec3(o.x,.02,o.y),vec2(0.)):dir.x!=0.||dir.y!=0.?mira(pos+vec3(o.x*dir.x,o.y,o.x*dir.y),vec2(0.)):mira(pos,o);d=gl_Position.w;}`,
 `precision highp float;varying vec2 uv;varying float d;uniform sampler2D t;uniform vec4 tin;uniform vec2 brillo;uniform float onda;uniform float corte;${LUZ}void main(){vec4 c=texture2D(t,vec2(uv.x+onda*uv.y*uv.y,uv.y));if(c.a<corte)discard;vec3 k=c.rgb*tin.rgb*(1.+brillo.x)*mix(luz(d),vec3(1.),brillo.y);gl_FragColor=vec4(mix(k,nie.rgb*c.a,bruma(d)*(1.-.8*brillo.y)),c.a)*tin.a;}`);
 // lo mismo, contando hacia dónde mira cada cara (para los dibujos con volumen)
 const LUZ_N = `vec3 luzN(float d,vec3 n){vec3 v=vec3(n.xy,-n.z),s=amb*(.86+.34*v.y+.2*v.z);for(int i=0;i<5;i++){vec2 q=(gl_FragCoord.xy-L[i].xy)/L[i].z;float a=max(0.,1.-dot(q,q));a=a*a*(3.-2.*a);if(LZ[i]>0.){float e=(d-LZ[i])/6.;a*=max(0.,1.-e*e);}s+=K[i]*(a*L[i].w*(.4+.95*clamp(dot(v,vec3(-q*1.5,.62)),0.,1.)));}return min(s,vec3(1.35));}`;
@@ -76,11 +76,11 @@ const PINTA = {
   /** Lo de los lados: hace una gracia al tocarlo. */
   deco: (o) => {
     const t = s.A - o.toca, k = t < 1.2 ? sin(t * 14) * (1 - t / 1.2) : 0; if (o.sombra !== 0) sombra(o.x, o.z, o.sombra ?? o.h * T[o.id].a * 0.45, 0.75); const v = o.vuela && t < 9 ? t : 0;
-    pinta(o.id, o.x + v * (o.x < 0 ? -1.6 : 1.6), (o.y ?? -0.05) + v * 1.5, o.z, o.h, { esp: o.esp, rot: 0.05 * k + (o.mece ? o.mece * sin(s.A * 1.3 + o.z) : 0), onda: o.onda ? o.onda * sin(s.A * 1.4 + o.z) : 0, emis: o.emis ?? 0, py: o.py ?? 0, dir: o.dir ?? [0, 0] });
+    pinta(o.id, o.x + v * (o.x < 0 ? -1.6 : 1.6), (o.y ?? -0.05) + v * 1.5, o.z, o.h, { esp: o.esp, rot: (o.incl || 0) + 0.05 * k + (o.mece ? o.mece * sin(s.A * 1.3 + o.z) : 0), onda: o.onda ? o.onda * sin(s.A * 1.4 + o.z) : 0, emis: o.emis ?? 0, py: o.py ?? 0, dir: o.dir ?? [0, 0] });
     if (s.fase === 'paseo' && o.z - s.camara.z < 22 && abs(o.x) < 8 && !o.fijo) tocables.push([o.x, (o.y ?? 0) + (o.py ? -1 : 1) * min(2.6, o.h * 0.5), o.z, max(0.6, min(1.3, o.h * 0.4)), () => { if (s.A - o.toca < 1) return; o.toca = s.A; (GRACIAS[o.id] || son.brinco)(); chispas(o.x, min(3, o.h * 0.7), o.z, 10); if (!o.dio) { o.dio = 1; suma(1); } }]);
   },
   /** Un dibujo suelto que se puede mover: { t: 'adorno', id, x, y, z, h, … }. */
-  adorno: (o) => { if (o.sombra) sombra(o.x, o.z, o.sombra); const h = o.h * (o.alto ?? 1); pinta(o.id, o.x, o.y + (o.bota ? abs(sin(s.A * o.bota + o.x)) * 0.12 : 0), o.z, h, { w: o.h * T[o.id].a * (o.anchoK ?? 1), esp: o.esp ?? 1, rot: (o.rot ?? 0) + (o.mece ? o.mece * sin(s.A * 1.7 + o.x) : 0), al: o.al ?? 1, emis: o.emis ?? 0, py: o.py ?? 0, onda: o.onda ?? 0, tin: o.tin }); },
+  adorno: (o) => { if (o.sombra) sombra(o.x, o.z, o.sombra); const h = o.h * (o.alto ?? 1); pinta(o.id, o.x, o.y + (o.bota ? abs(sin(s.A * o.bota + o.x)) * 0.12 : 0), o.z, h, { w: o.h * T[o.id].a * (o.anchoK ?? 1), esp: o.esp ?? 1, rot: (o.rot ?? 0) + (o.mece ? o.mece * sin(s.A * 1.7 + o.x) : 0), al: o.al ?? 1, emis: o.emis ?? 0, py: o.py ?? 0, onda: o.onda ?? 0, tin: o.tin, enorme: o.enorme, dir: o.dir }); },
 };
 function pintaLejos() {
   const L = T[s.detras]; if (!L) return; const c = s.camara, hy = (Math.tan(c.p) - (c.y + 0.6) / 72) * fy - 0.01, Hb = max(0.66, 0.3 + 0.35 * HH / W) * 2, giro = Math.atan(dC(c.z)) * 1.1 - c.x * 0.004; gl.useProgram(LEJOS.p); usa(CUAD); gl.uniform2f(LEJOS.u('dim'), hy, 0); gl.uniform4f(LEJOS.u('bal'), cos(bal), sin(bal), W / HH, 0); gl.uniform4f(LEJOS.u('est'), W / (HH * Hb / 2 * L.a), (1.3 - hy) / Hb * 0.95, giro * 1.4, 0); gl.uniform3f(LEJOS.u('tono'), s.tonoL, s.tonoL, s.tonoL); gl.uniform4f(LEJOS.u('nie'), ...nieblaC, 0); gl.bindTexture(gl.TEXTURE_2D, L.t); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
@@ -90,7 +90,7 @@ function cuadro() {
   if (s.cine) { gl.disable(gl.DEPTH_TEST); const f = s.cine, [e, cx, cy] = encuadra(f); f.vx = cx; f.vy = cy; f.cuarto(f, e); return; }
   const c = s.camara, ve = (o) => o.enorme || (o.z > c.z + 0.6 && o.z < c.z + 46), b = brillaTodo(); noche = s.base.map((v) => v * (suave ? 1.12 : 1) + b * 0.5); nieblaC = s.nieC.map((v) => v + b * 0.1);
   if (s.vara) { const [vx, vy, m] = pantalla(s.x, 1 + s.y, s.z); alumbra(vx, vy, m * 2.8 * (1 + 0.03 * sin(s.A * 5)), 0.65 * s.vara, [1, 0.9, 0.78]); if (s.spot && !s.sinLuz) alumbra(s.spot.x, s.spot.y, s.spot.r, 0.8 * s.vara, [1, 0.95, 0.82]); } s.alMirar?.(); if (s.toques) tocables.push(...s.toques());
-  gl.disable(gl.DEPTH_TEST); gl.depthMask(false); if (!s.paredes) pintaLejos(); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL); volHecho = null;
+  gl.disable(gl.DEPTH_TEST); gl.depthMask(false); if (!s.paredes || s.cielo) pintaLejos(); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL); volHecho = null;
   const lista = s.cosas.filter(ve); if (!s.sinElla) lista.push({ t: 'ella', z: s.z }); lista.sort((p, q) => q.z - p.z);
   gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 2); usa(MALLA); pon(SUELO); gl.uniform4f(SUELO.u('tip'), s.suelo === 'arena' ? 0 : 1, s.orilla, s.ancha ?? 99, s.claro ?? 1.5); gl.uniform4f(SUELO.u('per'), ...s.per); gl.uniform1f(SUELO.u('A'), s.A); gl.uniform1i(SUELO.u('t2'), 1); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, (T.mar || T[s.suelo]).t); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T[s.suelo].t); gl.drawArrays(gl.TRIANGLES, 0, tri.length / 2);
   if (s.paredes) { pon(PARED); gl.uniform4f(PARED.u('per'), ...s.per); gl.bindTexture(gl.TEXTURE_2D, T.tablas.t); for (const [x0, y0, x1, y1, tin = [1.5, 1.4, 1.3], k = 1] of s.paredes) { gl.uniform4f(PARED.u('de'), x0, y0, x1, y1); gl.uniform4f(PARED.u('pinta'), ...tin, k); gl.drawArrays(gl.TRIANGLES, 0, tri.length / 2); } }
@@ -122,7 +122,7 @@ function avanza(dt) {
   if (f) { mueveCine(f, dt); recuerda(dt, s.fase === 'juego'); return; }
   const quiere = s.sola || (s.fase === 'paseo' && (dedo || s.guia) && A - s.giro > 0.8);
   s.vel = mez(s.vel, quiere ? (s.rapidez ?? 4) * lim((s.tope - s.z) / 1.6, 0.12) : 0, 1 - exp(-dt * (quiere ? 5 : 9))); if (A - s.giro < 0.75) s.vel = max(s.vel, 2.2);
-  const antes = s.paso; s.z = min(max(s.tope, s.z), s.z + s.vel * dt); s.paso += dt * s.vel * (s.rapidez < 2 ? 4 : 2.55); if (s.y <= 0.02 && s.vel > 0.6 && floor(antes / PI) !== floor(s.paso / PI)) { (s.suelo === 'arena' ? () => suena('paso-hierba', 0.7) : son.paso)(); }
+  const antes = s.paso; s.z = min(max(s.tope, s.z), s.z + s.vel * dt); s.paso += dt * s.vel * (s.rapidez < 2 ? 4 : 2.55); if (s.y <= 0.02 && s.vel > 0.6 && !s.rueda && floor(antes / PI) !== floor(s.paso / PI)) { (s.suelo === 'arena' ? () => suena('paso-hierba', 0.7) : son.paso)(); }
   if (s.fase === 'paseo') s.meta = lim(s.quiso, -s.ancho, s.ancho); s.x += (s.meta - s.x) * (1 - exp(-dt * (s.fase === 'paseo' ? 5 * lim(s.vel / 2) : 4)));
   if (s.y > 0 || s.vy > 0) { s.vy -= 11.5 * dt; s.y = max(0, s.y + s.vy * dt); if (s.y === 0) { s.vy = 0; son.cae(); } }
   if (s.vel > 0.1 || s.fase !== 'paseo' || A - s.ultimo > 14) s.ultimo = A; mueveLuz(dt); s.pasa?.(dt); let pista = false;
@@ -143,7 +143,7 @@ const medio = () => min(500, W / 2 / enc[4]);
 const lamina = (fondo, pinta, o = {}) => ({ x: 500, y: 333, z: 1, pasa: [], humo: [], al: 1, luz: 1, base: [1, 1, 1], focos: [], fondo, pinta, cuarto: pintaLamina, ...o });
 function pintaLamina(f, e) {
   noche = f.base.map((v) => v * f.luz); for (const [x, y, r, fu, c] of typeof f.focos === 'function' ? f.focos(f) : f.focos) { const [a, b] = aPx(x, y); alumbra(a, b, r * e, fu, c); }
-  gl.useProgram(CINE.p); usa(CUAD); ponLuces(CINE); gl.uniform4f(CINE.u('enc'), ...enc.slice(0, 4)); fondoEntero(f.fondo, false); if (f.fondo2 && f.otro > 0.01) fondoEntero(f.fondo2, false, { al: f.otro }); f.pinta(f, e);
+  gl.useProgram(CINE.p); usa(CUAD); ponLuces(CINE); gl.uniform4f(CINE.u('enc'), ...enc.slice(0, 4)); const pliega = !/^(hondo|mar-)/.test(f.fondo); fondoEntero(f.fondo, pliega); if (f.fondo2 && f.otro > 0.01) fondoEntero(f.fondo2, pliega, { al: f.otro }); f.pinta(f, e);
   for (const h of f.humo) { const q = h.t / h.vida; if (h.t < 0) continue; trozo(h.tex || 'chispa', h.x, h.y, h.tam * (h.crece ? 0.6 + h.crece * q : 1 - 0.4 * q), { py: 0.5, al: (h.al ?? 1) * (1 - q * q), tin: h.c, emis: h.emis ?? 1, rot: h.x + q * (h.gira ?? 3) }); }
 }
 const brillos = (f, x, y, m, c = [1, 0.86, 0.4], k = 1) => { for (let i = 0; i < m && f.humo.length < 160; i++) { const a = random() * 6.28, q = (20 + random() * 60) * k; f.humo.push({ x, y, vx: cos(a) * q, vy: sin(a) * q - 15, t: 0, vida: 0.6 + random() * 0.7, tam: (9 + random() * 13) * k, c }); } };
@@ -195,4 +195,4 @@ for (const b of document.querySelectorAll('[data-nivel]')) b.addEventListener('c
   await Promise.all([...Object.entries({ ...PIEZAS, ...DIBUJOS }).map(([n, [w, h, d]]) => deSvg(n, w, h, d)), prepara(/^$/)]);
   s.vacio = true; medidas(); document.body.dataset.listo = '1'; requestAnimationFrame(bucle);
 })().catch((e) => { $('fluidez').textContent = `No se ha podido abrir: ${e.message}`; });
-window.paseo = { get s() { return s; }, prisa: (n) => { PRISA = n; }, empieza, di, pantalla, salta, cuadro, avanza, gl, toca: () => tocables, enc: () => enc, aPx: (x, y) => aPx(x, y), get mision() { return mision; }, get bolsa() { return bolsa; }, destello: () => destello(), memoria: () => Object.values(T).reduce((a, t) => a + t.w * t.h * 4 * 4 / 3, 0) / 1048576 };
+window.paseo = { get ac() { return ac; }, get s() { return s; }, prisa: (n) => { PRISA = n; }, empieza, di, pantalla, salta, cuadro, avanza, gl, toca: () => tocables, enc: () => enc, aPx: (x, y) => aPx(x, y), get mision() { return mision; }, get bolsa() { return bolsa; }, destello: () => destello(), memoria: () => Object.values(T).reduce((a, t) => a + t.w * t.h * 4 * 4 / 3, 0) / 1048576 };

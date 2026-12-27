@@ -1,6 +1,6 @@
 # Zona 5: el Mar Profundo (guion)
 
-**Borrador. El 27 dic. 2026 la familia eligió todas las opciones recomendadas de `reino-mar-opciones.md`; ya están puestas aquí. Falta que lea el guion entero y pulirlo.** 🎬 = escena de película (no se juega). 🎮 = se juega. 💾 = se guarda.
+**Borrador. El 27 dic. 2026 la familia eligió todas las opciones recomendadas de `reino-mar-opciones.md`; ya están puestas aquí. Falta que lea el guion entero y pulirlo.** Versión para que la lea la familia, con el porqué de cada cosa y cuatro arreglos propuestos (sin aprobar): `reino-mar-para-leer.md`; al aprobarse, se pasan aquí. 🎬 = escena de película (no se juega). 🎮 = se juega. 💾 = se guarda.
 Ya elegido por la familia: un episodio debajo del mar en lugar de la Torre (que se parecía al Palacio), con traje de buzo del barco, montada en una **mantarraya**, animales por todas partes, un tiburón que persigue y una zona oscura.
 
 **Emoción**: asombro → curiosidad → susto → miedo de verdad → ternura. Cuanto más baja, menos luz y menos ruido.

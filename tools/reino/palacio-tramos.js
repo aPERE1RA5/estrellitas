@@ -88,10 +88,12 @@ async function actoFalta(v, nivel) {
   await escena(v, async (e) => {
     s.cosas.push(cu, ll); s.marco = { ancho: 2.6, alto: 1.9, y: 3, x: -0.6, v: 2.6 }; son.aleteo(); e.va(ll, { x: 2.2, y: 2.4 }, 1.9).catch(() => {}); di('ti-mio'); s.marco = { ancho: 2.4, alto: 1.7, y: 2.7, x: 1.5, v: 2 }; await e.va(cu, { x: 2.5, y: 2.6 }, 1.9);
     son.plof(); s.tiembla = s.A; di('ti-uf'); chispas(2.6, 2.8, PARED - 2.7, 14, { tex: 'punto', c: [0.2, 0.18, 0.25], tam: 0.2 }); cu.id = 'tizon'; e.va(cu, { y: 0.02, rot: 0.9 }, 0.7).catch(() => {}); e.va(co, { alto: 0.12, anchoK: 1.5 }, 0.8).catch(() => {}); await e.va(ll, { y: 0.55, x: 1.2, rot: 5.4 }, 0.7); son.brillo(); await e.espera(0.5); await e.di('tz1'); await e.di('pen-tizon');
-    son.aleteo(); cu.id = 'tizon-sube'; e.va(cu, { x: 4.6, y: 4.6, rot: 0 }, 1.3).catch(() => {}); s.marco = { ancho: 3.5, alto: 2.78, y: 2.6 }; await e.va(ll, { x: s.x + 0.3, y: 1.4, h: 0.6, rot: 6.28 }, 1); son.sube(); await e.espera(0.5);
+    son.aleteo(); { const pl = { t: 'pluma', x: 2.5, y: 2.3, z: PARED - 0.5, t0: s.A, h: 0.2 }; s.cosas.push(pl); } cu.id = 'tizon-sube'; e.va(cu, { x: 4.6, y: 4.6, rot: 0 }, 1.3).catch(() => {}); s.marco = { ancho: 3.5, alto: 2.78, y: 2.6 }; await e.va(ll, { x: s.x + 0.3, y: 1.4, h: 0.6, rot: 6.28 }, 1); son.sube(); await e.espera(0.5);
   }); if (!sigue(v)) return; s.cosas = s.cosas.filter((o) => o !== cu && o !== ll && o.t !== 'opciones'); chispas(s.x + 0.3, 1.4, s.z, 14); s.marco = { ancho: 3.5, alto: 2.78, y: 2.6 };
   const me = s.cosas.find((o) => o.t === 'mesa'); if (me) { son.crujido(); s.cosas = s.cosas.filter((o) => o !== me); chispas(0.4, 1, MESA_Z, 24, { tam: 0.25 }); } await secreta(v); if (!sigue(v)) return; await cruzaPuerta(v, null);
 }
+/** La pluma de Tizón: se le cae al irse y se queda enganchada en la puertecita, como si la señalara. */
+PINTA.pluma = (o) => { const t = s.A - o.t0, k = lim(t / 2.8), m = (1 - k) * sin(t * 2.6), x = mez(o.x, 2.42, k) + 0.4 * m, y = mez(o.y, 0.98, k); pinta('punto', x, y, o.z, 0.7, { py: 0.5, emis: 1, al: 0.16 + 0.08 * sin(s.A * 3), tin: [0.7, 0.75, 1] }); pinta('pluma', x, y, o.z - 0.02, o.h, { py: 0.5, emis: 0.45, rot: mez(0.1, 0.85, k) + 0.7 * m + 0.05 * k * sin(s.A * 1.7) }); };
 PINTA.ojos2 = (o) => ojitos((l) => { const y = o.y + 0.2 * sin(s.A * 9); pinta('punto', o.x + l, y, o.z, 0.5, { py: 0.5, emis: 1, tin: [1, 0.9, 0.35] }); pinta('punto', o.x + l, y, o.z - 0.01, 0.16, { py: 0.5, tin: [0, 0, 0.02] }); }, 1, 0.24);
 
 // --- Tramo 3: la sala de los fantasmas

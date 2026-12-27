@@ -24,6 +24,7 @@ Son los regalos que ya lleva. Cada uno responde a **un solo ataque**, siempre el
 ---
 
 ## 🎬 1. Por encima de las nubes
+**Cómo se sube y por qué flota: propuesta con opciones en `reino-subida.md` (por elegir).**
 Salen volando por el cráter y se ve todo el viaje abajo, a oscuras. Arriba, sobre las nubes, un castillo torcido y precioso **con todas las ventanas encendidas**: miles de luces. Es el único sitio con luz de todo el Reino.
 
 ## Camino 1. Las escaleras de nubes

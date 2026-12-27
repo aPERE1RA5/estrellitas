@@ -121,7 +121,7 @@ const florida = () => { const e = s.A - s.susto < 1.3 || (s.A - s.celebra >= 0 &
 
 // --- La película de la puerta
 const VELITAS = [[404, 476], [448, 463], [472, 488], [429, 483], [529, 488], [572, 484], [553, 463], [597, 476]].map(([x, y]) => [(x - 384.6) / 230.8, (y - 334.5) / 282.9]), LAMP = { x: 500, y: -14, h: 226 };
-const cine = () => ({ x: 500, y: 205, z: 1.55, puerta: 1, velas: VELITAS.map(() => 1), penumbra: 0, pose: 'pen-rie', humo: [], ojos: 0, vara: 0, sx: 500, sy: 470, sr: 0, ex: 500, ey: 646, eh: 112, cara: 'ella-varita', gira: 1, luna: 1, claro: 1, fuera: -9, pasa: [], sombra: 0, anda: 0 });
+const cine = () => ({ x: 500, y: 205, z: 1.55, puerta: 1, velas: VELITAS.map(() => 1), penumbra: 0, pose: 'pen-rie', humo: [], ojos: 0, vara: 0, sx: 500, sy: 470, sr: 0, ex: 500, ey: 646, eh: 112, cara: 'ella-varita', gira: 1, luna: 1, claro: 1, fuera: -9, pasa: [], sombra: 0, anda: 0, guarda: 0, vuelan: [], sitio: [] });
 function pelicula() {
   const f = s.cine, { A } = s, t = A - (s.tiembla ?? -9), [e, cx, cy] = encuadra(f);
   if (f.cuarto) { f.vx = cx; f.vy = cy; f.cuarto(f, e); return; }
@@ -131,17 +131,21 @@ function pelicula() {
   L(500, 150, 520, 0.55 * vivas * (1 + 0.03 * sin(A * 9)), [1, 0.78, 0.48]); L(510, 260, 230, 0.55 * f.luna, [0.55, 0.72, 1]);
   if (f.puerta > 0.01) L(500, 690, 330, 0.95 * f.puerta, [1, 0.94, 0.74]);
   if (f.penumbra > 0.01) L(488, 412, 62, 0.95 * f.penumbra, [1, 0.8, 0.5]);
+  const cv = f.guarda * (1 - f.penumbra); if (cv > 0.01) L(486, 408, 26 + 50 * cv, 0.75 * cv, [1, 0.8, 0.5]);
   if (f.vara > 0.01) L(f.sx, f.sy, f.sr * (1 + 0.02 * sin(A * 5)), 0.95 * f.vara, [1, 0.94, 0.8]);
   if (f.vara > 0.01) L(f.ex + 8, f.ey - f.eh * 0.65, f.eh * 0.85, 0.5 * f.vara, [1, 0.9, 0.75]);
   gl.useProgram(CINE.p); usa(CUAD); ponLuces(CINE); gl.uniform4f(CINE.u('enc'), ...enc.slice(0, 4));
   trozo('vestibulo', 500, 667, 667, { w: 1000 });
   // Penumbra en lo alto de la escalera, y su sombra, enorme, detrás
   if (f.penumbra > 0.01) { const r = f.pose === 'pen-rie', g = 0.012 * sin(A * (r ? 11 : 2)); trozo(f.pose, 506 + 5 * sin(A * 0.9), 452, 226, { tin: [0.01, 0.01, 0.04], al: 0.6 * f.sombra, rot: 0.03 * sin(A * 1.1) }); trozo(f.pose, 498, 449 - (r ? abs(sin(A * 7)) * 1.2 : 0), 108, { al: f.penumbra, rot: g, emis: 0.22 }); trozo('punto', r ? 486 : 484, 408, 26 + sin(A * 7), { py: 0.5, al: 0.4 * f.penumbra, emis: 1, tin: [1, 0.8, 0.4] }); }
-  if (f.ojos > 0.01) trozo('ojos', 500, 372, 9 * (A % 2.6 > 2.45 ? 0.1 : 1), { w: 24, py: 0.5, al: f.ojos, emis: 1 });
   for (const h of f.humo) { const q = h.t / h.vida; trozo('punto', h.x, h.y, h.tam * (0.6 + q), { py: 0.5, al: 0.42 * (1 - q), tin: h.c, emis: 0.3 }); }
   // la lámpara cuelga del techo y se balancea; sus velas
   const o = (QUIETO ? 0 : 0.07 * exp(-max(0, t) * 0.5) * sin(t * 3.1) * (t < 12)) + 0.006 * sin(A * 0.9), w = LAMP.h * T.lampara.a, c = cos(o), q = sin(o); trozo('lampara', LAMP.x, LAMP.y, LAMP.h, { py: 1, rot: o, emis: 0.18 * vivas });
-  VELITAS.forEach(([u, v], i) => { const a = (u - 0.5) * w, b = -v * LAMP.h, X = LAMP.x + a * c - b * q, Y = LAMP.y - (a * q + b * c), n = f.velas[i]; if (n < 0.02) return; trozo('punto', X, Y - 5, 34, { py: 0.5, al: 0.42 * n, emis: 1, tin: [1, 0.78, 0.4] }); trozo('llama', X, Y + 1, 12 * n * (1 + 0.09 * sin(A * 12 + i * 2)), { emis: 1, rot: 0.06 * sin(A * 5 + i) - o }); });
+  VELITAS.forEach(([u, v], i) => { const a = (u - 0.5) * w, b = -v * LAMP.h, X = LAMP.x + a * c - b * q, Y = LAMP.y - (a * q + b * c), n = f.velas[i]; f.sitio[i] = [X, Y - 4]; if (n < 0.02) return; trozo('punto', X, Y - 5, 34, { py: 0.5, al: 0.42 * n, emis: 1, tin: [1, 0.78, 0.4] }); trozo('llama', X, Y + 1, 12 * n * (1 + 0.09 * sin(A * 12 + i * 2)), { emis: 1, rot: 0.06 * sin(A * 5 + i) - o }); });
+  // cada llama que se apaga vuela a la lamparita que alguien lleva en lo alto de la escalera
+  if (cv > 0.01) { trozo('pen-rie', 498, 449, 108, { tin: [0.035, 0.03, 0.08], al: 0.95 * cv }); trozo('punto', 486, 408, 16 + 30 * cv + 2 * sin(A * 7), { py: 0.5, al: 0.5 * cv, emis: 1, tin: [1, 0.78, 0.4] }); trozo('llama', 486, 412, 9 * cv * (1 + 0.1 * sin(A * 12)), { emis: 1 }); }
+  if (f.ojos > 0.01) trozo('ojos', 495, 365, 6.5 * (A % 2.6 > 2.45 ? 0.1 : 1), { w: 16, py: 0.5, al: f.ojos, emis: 1 });
+  for (const h of f.vuelan) for (let i = 0; i < 6; i++) { const k = (A - h.t) / 1.05 - i * 0.045; if (k <= 0 || k >= 1) continue; const u = k * k * (3 - 2 * k), m = 1 - u, X = m * m * h.x + 2 * m * u * h.mx + u * u * 486, Y = m * m * h.y + 2 * m * u * h.my + u * u * 408, g = 1 - i / 6; trozo('punto', X, Y, 26 * g, { py: 0.5, al: 0.5 * g, emis: 1, tin: [1, 0.78, 0.4] }); if (!i) trozo('llama', X, Y + 6, 13 * (1 - 0.4 * u), { emis: 1, rot: 0.3 * sin(A * 6 + h.x) }); }
   // ella
   const an = f.anda, b = an ? abs(sin(A * 8)) * 2.4 : 0; trozo('punto', f.ex, f.ey - 2, 12, { w: f.eh * 0.62, py: 0.5, tin: [0, 0, 0.02], al: 0.4 });
   trozo(f.cara, f.ex, f.ey - b, f.eh, { w: f.eh * T[f.cara].a * max(0.05, abs(f.gira)), rot: an ? 0.035 * sin(A * 8) : 0.006 * sin(A * 2), emis: 0.12, px: f.cara === 'ella-varita' ? 0.45 : 0.5 });
@@ -159,12 +163,12 @@ async function escenaPuerta(v) {
   // la puerta de detrás se cierra
   son.chirrido(); lleva2({ puerta: 0.35 }, 1.1); await espera(1.15); if (!sigo()) return; f.puerta = 0; s.tiembla = s.A; son.portazo(); son.cristal(); lleva2({ claro: 0.55 }, 0.3); await vuelta('ella-atras'); lleva2({ y: 300, z: 1.35 }, 2.4); await espera(1.7);
   // las velas, de una en una
-  for (const [i, k] of [0, 7, 1, 6, 3, 5, 2, 4].entries()) { if (!sigo()) return; son.apaga(i); f.velas[k] = 0; f.claro = 0.55 * (1 - (i + 1) / 8); await espera(i < 6 ? 0.36 : 0.62); }
+  for (const [i, k] of [0, 7, 1, 6, 3, 5, 2, 4].entries()) { if (!sigo()) return; son.apaga(i); f.velas[k] = 0; { const [x, y] = f.sitio[k] ?? [500, 200]; f.vuelan.push({ x, y, t: s.A, mx: x + (x < 500 ? -70 : 70), my: y - 60 + 14 * i }); setTimeout(() => { if (s.cine === f) lleva2({ guarda: (i + 1) / 8 }, 0.25); }, 950 / PRISA); } f.claro = 0.55 * (1 - (i + 1) / 8); await espera(i < 6 ? 0.36 : 0.62); }
   lleva2({ luna: 0.35 }, 0.8); await vuelta('ella-varita'); await espera(0.7); if (!sigo()) return; lleva2({ x: 500, y: 360, z: 2.1 }, 2.6); f.ojos = 0; lleva2({ ojos: 1 }, 0.5); son.ojos(); await espera(2); if (!sigo()) return;
   // el relámpago: es Penumbra
   s.rayo = s.A; son.trueno(); f.ojos = 0; f.penumbra = 1; f.sombra = 1; f.pose = 'pen-rie'; lleva2({ y: 350, z: 2.3 }, 3.5); await di('p1'); await espera(0.35); if (!sigo()) return;
   f.pose = 'pen-senala'; s.rayo = s.A; son.trueno(); lleva2({ z: 2.75, y: 372 }, 4); await di('p2'); await espera(0.3); if (!sigo()) return;
-  son.fuu(); for (let i = 0; i < 60; i++) { const g = random(); f.humo.push({ x: 498 + (random() - 0.5) * 44, y: 447 - random() * 105, vx: (random() - 0.5) * 60, vy: -6 - random() * 46, t: 0, vida: 0.7 + random() * 1.2, tam: 8 + random() * random() * 44, c: [0.34 + g * 0.3, 0.26 + g * 0.24, 0.48 + g * 0.3] }); }; lleva2({ penumbra: 0, sombra: 0 }, 0.45); await espera(1.5); if (!sigo()) return; lleva2({ x: 500, y: 540, z: 1.9 }, 2.4); await di('pm0'); if (!sigo()) return;
+  son.fuu(); for (let i = 0; i < 60; i++) { const g = random(); f.humo.push({ x: 498 + (random() - 0.5) * 44, y: 447 - random() * 105, vx: (random() - 0.5) * 60, vy: -6 - random() * 46, t: 0, vida: 0.7 + random() * 1.2, tam: 8 + random() * random() * 44, c: [0.34 + g * 0.3, 0.26 + g * 0.24, 0.48 + g * 0.3] }); }; f.guarda = 0; lleva2({ penumbra: 0, sombra: 0 }, 0.45); await espera(1.5); if (!sigo()) return; lleva2({ x: 500, y: 540, z: 1.9 }, 2.4); await di('pm0'); if (!sigo()) return;
   // la Varita se enciende sola
   lleva2({ x: 520, y: 585, z: 3 }, 1.7); await espera(1.6); if (!sigo()) return; Object.assign(f, { sx: 535, sy: 545, sr: 10 }); son.sube(); lleva2({ vara: 1 }, 0.5); lleva2({ sr: 95 }, 1.3); await espera(1.4); if (!sigo()) return;
   const an = min(1, W / HH / 1.3); lleva2({ x: 500, y: 470, z: 1.25, sr: mez(90, 125, an) }, 2.2); di('luz'); await lleva2({ sx: 500 + 300 * an, sy: 540 }, 1.7); if (!sigo()) return; await lleva2({ sx: 420, sy: 400 }, 1.5); if (!sigo()) return; lleva2({ x: mez(300, 500, an) }, 1.3); await lleva2({ sx: 95, sy: 505 }, 1.3); await espera(0.4); if (!sigo()) return;

@@ -57,6 +57,7 @@ Tres rondas. Fácil: del 2 al 5. Normal: del 4 al 8. Difícil: del 6 al 10. Al s
 Baja la cabeza y ella le toca el morro. Por un instante el cuerno da una chispa y el claro se ilumina entero. Entonces, lejos, un aullido. Él levanta la cabeza, da un golpe con el casco y mira hacia el fondo del bosque. Arriba, en una rama, Penumbra con su lamparita, que tiembla.
 - P1 «¿Buscáis la joya? ¡La tiene la araña! Y de su cueva… no vuelve nadie. ¡Ja, ja, ja!»
 - P2 (la llama parpadea; bajito) «¡Ay! No te apagues, no te apagues…»
+- Entre P1 y P2 vuelve a oírse el aullido, más cerca, y da un bote (27 dic.). Al desaparecer: «¿Has visto? Ella también se ha asustado.» (`q-susto`)
 - N30 «Hay que ir a la cueva de la araña. Él viene con nosotras.»
 
 ## Camino 2. El pantano

@@ -93,11 +93,13 @@ async function actoPedido(v, nivel) {
 async function caricia(v, f) {
   await tapa(); if (!sigue(v)) return; const p = { al: 0, id: 'pen-rama', tiem: 0 }, el = { x: 500 - 250, k: 0 }; let u = { n: 'u-baja', esp: -1 }; Object.assign(f, { cifra: null, cosas: [], uni: { n: 'u-frente' }, z: 1.25, y: 400, toque: 0 });
   f.encima = () => { const { A } = s; caballo(u.n, 585 + (u.dx ?? 0), 625, 300, { esp: u.esp, k: el.k * 0.7 }); suya('acaricia', el.x, 632, 215); if (el.k > 0.02) { trozo('chispa', 474, 336, 130 * el.k * (1 + 0.1 * sin(A * 9)), { py: 0.5, emis: 1, al: el.k, rot: A }); resplandor(474, 336, 420 * el.k, [0.85, 0.93, 1], 0.6 * el.k); }
-    if (p.al > 0) { const t = 0.65 + 0.35 * sin(A * 9) * p.tiem; trozo(p.id, 745, 385, 300, { al: p.al, emis: 0.22, tin: [0.82, 0.87, 0.98] }); resplandor(793, 267, 110 * t, [1, 0.8, 0.4], 0.55 * p.al * t); } // sentada en una rama que sale del árbol de la derecha
+    if (p.al > 0) { const q = A - (p.salto ?? -9), casi = 1 - 0.8 * su(0, 0.2, q) * su(1.7, 0.9, q), t = (0.65 + 0.35 * sin(A * 9) * p.tiem) * casi; trozo(p.id, 745 + (p.tiem ? 1.1 * sin(A * 31) : 0), 385 - (q < 0.4 ? 9 * sin(q / 0.4 * PI) : 0), 300, { al: p.al, emis: 0.22, tin: [0.82, 0.87, 0.98] }); resplandor(793, 267, 110 * t, [1, 0.8, 0.4], 0.55 * p.al * t); } // sentada en una rama que sale del árbol de la derecha
      };
   $('velo').classList.remove('va'); await escena(v, async (e) => {
     e.cam({ z: 1.5, y: 430, x: 500 }, 3); await e.va(el, { x: 452 }, 1.6); await e.espera(0.5); son.resopla(); await e.espera(0.7); son.brillo(); son.arpa(); e.va(el, { k: 1 }, 0.5).catch(() => {}); brillos(f, 474, 340, 40, [0.85, 0.93, 1], 1.4); await e.espera(1.6); await e.va(el, { k: 0 }, 0.8); son.aullido(0.55); await e.espera(0.9); u = { n: 'u-lado', esp: 1, dx: 20 }; son.casco(0, 1.6); s.tiembla = s.A; await e.espera(1.6);
-    e.cam({ z: 1.45, y: 215, x: W < HH * 1.2 ? 745 : 660 }, 1.6); e.va(p, { al: 1 }, 0.3).catch(() => {}); await e.espera(1); await e.di('pen-1'); p.id = 'pen-rama2'; p.tiem = 1; son.apaga(1); await e.di('pen-2'); son.fuu(); e.cam({ z: 1.4, y: 440, x: 500 }, 1.4); await e.espera(1); await e.va(p, { al: 0 }, 0.3); await e.di('n30'); await e.espera(0.3);
+    e.cam({ z: 1.45, y: 215, x: W < HH * 1.2 ? 745 : 660 }, 1.6); e.va(p, { al: 1 }, 0.3).catch(() => {}); await e.espera(1); await e.di('pen-1');
+    // el aullido, ahora más cerca: ella da un bote, y la llama casi se le apaga
+    son.aullido(0.85); await e.espera(0.45); p.id = 'pen-rama2'; p.tiem = 1; p.salto = s.A; s.tiembla = s.A; son.apaga(1); await e.espera(0.7); await e.di('pen-2'); son.fuu(); await e.va(p, { al: 0 }, 0.3); e.cam({ z: 1.4, y: 440, x: 500 }, 1.4); await e.di('q-susto'); await e.di('n30'); await e.espera(0.3);
   }); if (sigue(v)) await tapa();
 }
 

@@ -4,7 +4,7 @@ Unos 10 minutos. 🎬 = escena de película (no se juega). 💾 = se guarda. Gui
 
 ## 🎬 1. La puerta (25 s)
 Pantalla blanca de la luz del Jardín; se apaga poco a poco y aparece el vestíbulo, enorme, desde arriba. La cámara baja hasta la princesa, muy pequeña, de espaldas. Detrás, la puerta se cierra: ¡POM! Tiembla la lámpara.
-Las velas se apagan de una en una, de lejos a cerca. Oscuridad y dos ojos morados. Un relámpago: Penumbra, en lo alto de la escalera. Su sombra es mucho más grande que ella.
+Las velas se apagan de una en una, de lejos a cerca, y **cada llama vuela a la lamparita de una silueta negra** en lo alto de la escalera (27 dic.). Oscuridad y dos ojos morados. Un relámpago: Penumbra, en lo alto de la escalera. Su sombra es mucho más grande que ella.
 - Narradora: «El palacio estaba vacío. O eso parecía.»
 - Penumbra: «¡Ja, ja, ja! ¿Quién ha encendido una luz en mi palacio?»
 - Penumbra: «Las joyas son mías. ¡Y de aquí no sale nadie!»
@@ -27,13 +27,13 @@ Un pasillo de armaduras con lanzas cruzadas (es el paso cubierto). Cuando ella n
 
 ## 🎬 2. El cuervo (8 s)
 Tizón cruza volando muy cerca de la cámara con lo que faltaba en el pico, tropieza con una cortina y se le cae.
-Al caerse la cortina se ve, abajo del todo, **una puertecita torcida** con una línea de luz por debajo.
+Al caerse la cortina se ve, abajo del todo, **una puertecita torcida** con una línea de luz por debajo. La pluma que se le ha caído a Tizón está enganchada en ella (27 dic.).
 
 ## La habitación secreta: el cuarto de jugar de una niña (opcional, sin prueba)
 **Montada (24 dic.)** en `tools/reino/palacio-cuarto.js`, con las cuatro láminas de la orden AC. En vertical, la cámara la sigue por el cuarto; en la portada hay un botón para ir directo.
 Aprobada por la familia (24 dic.). Se entra tocando la puertecita; si no la toca, no pasa nada: la historia sigue y la puerta se puede encontrar otro día. **No hay prisa, ni fallos, ni nada que ganar para poder seguir**; la cámara está quieta y ella anda por el cuarto tocando lo que quiere. Para salir, la misma puertecita (siempre a la vista) o ⬅️.
 Es una lámina entera, a oscuras, con los objetos puestos encima: su varita alumbra donde toca. Lo que se puede tocar:
-1. **La lamparita de la mesilla**: se enciende y se ve el cuarto. Es igual que la que lleva Penumbra en el cinturón.
+1. **La lamparita de la mesilla**: se enciende y se ve el cuarto. Es igual que la que lleva Penumbra en el cinturón. «Esta lamparita… ¿Dónde la hemos visto antes?» (27 dic.)
 2. **La caja de música**: hay que darle a la manivela tres veces; suena la nana y gira una estrella. (Es la canción del final del viaje: en las Nubes, al oírla, Penumbra se calma.)
 3. **El cajón de la cómoda**: dentro, seis cabos de vela muy gastados. «Cuántas velas… Alguien dormía siempre con luz.»
 4. **El baúl**: salen un trompo, una pelota y un sombrerito de tela. El trompo baila.

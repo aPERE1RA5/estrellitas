@@ -182,7 +182,7 @@ Cuando ha visto el tarro roto y el farolillo, se lleva **la caracola**, el recue
 - N35 «Hay luz detrás de esa puertecita. ¿Miramos?»
 - N36 «Alguien viajó aquí, escondida. Toca lo que quieras.»
 - N37 «Son los miedos de los piratas. Los guardó en tarros.»
-- N38 «Este está roto. Intentó guardar el suyo… y no pudo.»
+- N38 «Este está roto. Quiso guardar su miedo en un tarro. Pero el miedo no cabe en un tarro.»
 - N39 «Esa caracola canta. Yo conozco esa canción.»
 
 ## 🎬 4. La cubierta (15 s)

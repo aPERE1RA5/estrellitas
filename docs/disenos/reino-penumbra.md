@@ -1,6 +1,6 @@
-# Penumbra: de mala a buena (borrador)
+# Penumbra: de mala a buena
 
-**Borrador del 27 dic. 2026, para pulir con la familia.** Va por debajo de las siete zonas; el final está en `reino-final.md`.
+**Propuestas aprobadas por la familia el 27 dic. 2026.** Lo de Palacio, Bosque y Bahía ya está montado; falta que elijan lo de «Repaso de toda la historia» (al final). Va por debajo de las siete zonas; el final está en `reino-final.md`.
 
 **En una frase**: Penumbra no roba la luz por maldad, sino porque le da un miedo terrible la oscuridad; y cuanta más luz se guarda, más a oscuras deja a los demás y más grande se hace su propia sombra.
 
@@ -29,10 +29,10 @@ Con esto se entiende todo lo que hace:
 ## Cómo cambia, zona a zona
 La princesa (y quien juega) va descubriéndolo por **lo que se ve**; la narradora solo pone una frase corta cuando hace falta. Nunca se dice «en el fondo es buena» antes de tiempo.
 
-| Zona | Cómo está ella | Lo que se ve | Lo que se oye (nuevo, por aprobar) |
+| Zona | Cómo está ella | Lo que se ve | Lo que se oye (nuevo) |
 |---|---|---|---|
 | 1. Jardín | Da miedo y es graciosa | Roba las joyas y las abraza como un peluche | — |
-| 2. Palacio | Mandona | Cada vela que se apaga **vuela a su lamparita**. En el cuarto secreto, una lamparita igual | «Aquí dormía alguien a quien no le gustaba la oscuridad.» |
+| 2. Palacio | Mandona | Cada vela que se apaga **vuela a su lamparita**. En el cuarto secreto, una lamparita igual | «Esta lamparita… ¿Dónde la hemos visto antes?» |
 | 3. Bosque | Nerviosa | En la rama, tapa la llama; se sobresalta con el aullido, como la princesa | «¿Has visto? Ella también se ha asustado.» |
 | 4. Bahía | Se queda sola | Los piratas ya no la obedecen. No se atreve a bajar al agua negra | «Quiso guardar su miedo en un tarro. Pero el miedo no cabe en un tarro.» |
 | 5. Mar | Por primera vez, no se ríe | Ve encenderse luces en lo más hondo. En el faro, el álbum: **la niña es ella** | «Hay luces… en lo más oscuro.» |
@@ -53,7 +53,7 @@ Ella ya sabe por qué, porque lo ha vivido en cada zona:
 
 **Cómo se juega**: Tizón tira del vestido hacia la torre. Dos caminos, la puerta de casa y la torre. Si va hacia la puerta, no se la riñe: vuelve a oírse a Penumbra, y Tizón espera. El camino que sigue es siempre el mismo, pero **es ella quien da el paso**.
 
-## La conversación en la torre (por aprobar; frases cortas, con pausas)
+## La conversación en la torre (frases cortas, con pausas)
 - Penumbra: «¡No las apagues! Que se queda oscuro…»
 - Princesa: «¿Te da miedo?»
 - Penumbra (muy bajito, después de un rato): «Sí. Mucho.» *La Sombra encoge sola, por primera vez: **decirlo ya la hace más pequeña**.*
@@ -76,13 +76,28 @@ Penumbra **pide perdón y lo arregla ella**; nadie la castiga y tampoco se olvid
 3. No hace falta ser fuerte para ayudar: basta con quedarse al lado.
 4. Que alguien esté triste o asustado explica lo que hace, pero no le da permiso para hacer daño: hay que pedir perdón y arreglarlo.
 
-## Qué cambia en lo ya montado (poco, y solo si se aprueba)
-- **Palacio**: las llamas vuelan a su lamparita al apagarse; una frase en el cuarto secreto.
-- **Bosque**: una frase cuando se sobresalta en la rama.
-- **Bahía**: una frase junto al tarro roto.
-- **Mar, Volcán y Nubes**: se escriben ya así.
+## Montado en Palacio, Bosque y Bahía (27 dic.)
+- **Palacio, la puerta**: cada vela que se apaga vuela a la lamparita de alguien que está a oscuras en lo alto de la escalera; se le va viendo la silueta hasta que el relámpago la descubre.
+- **Palacio, el cuervo**: a Tizón se le cae una pluma y se queda enganchada en la puertecita secreta.
+- **Palacio, el cuarto**: al encender la lamparita, «Esta lamparita… ¿Dónde la hemos visto antes?». Sustituye a la frase del borrador («Aquí dormía alguien a quien no le gustaba la oscuridad»), que repetía lo que ya dicen el cajón de las velas y el dibujo.
+- **Bosque, la rama**: un segundo aullido, más cerca; da un bote, tiembla y la llama casi se le apaga. Al desaparecer: «¿Has visto? Ella también se ha asustado.»
+- **Bahía, el tarro roto**: «Este está roto. Quiso guardar su miedo en un tarro. Pero el miedo no cabe en un tarro.»
 
-## Por decidir con la familia
-1. ¿Quién le cantaba la nana? Propuesta: **no decirlo**; en el retrato del Palacio se ve solo una mano.
-2. ¿El bebé dragón y la vela en el Volcán? Es la primera cosa buena que hace: el cambio no sale de golpe en el final.
-3. ¿La puerta abierta antes de la torre, para que ayudarla sea decisión suya?
+## Decidido
+1. No se dice quién le cantaba la nana: en el retrato solo se ve una mano.
+2. En el Volcán le deja su vela más pequeña al bebé dragón.
+3. Antes de la torre, la puerta de casa está abierta.
+
+## Repaso de toda la historia (propuestas, por elegir)
+La historia de fondo **no cambia**: una bruja roba la luz y hay que recuperar cinco joyas. Cambia lo que hay debajo. Al repasarla entera salen cuatro cosas que no encajan y un hilo que falta:
+
+| # | Dónde | Qué no encaja | Propuesta |
+|---|---|---|---|
+| 1 | Fin del Palacio | Si quiere tanto la luz, ¿por qué la joya naranja la tiene la araña y la azul, Marrajo? | Una frase suya al escaparse: «¡Las esconderé donde nadie se atreva a ir!». Explica de golpe el Bosque, la Bahía y el Volcán, y da miedo |
+| 2 | Bosque, N3 | «Penumbra le ha quitado su joya», pero en el Jardín se ve que las cinco se las lleva del castillo | «Su cuerno brillaba con la luz de una joya. Desde que Penumbra se la llevó, el bosque está a oscuras.» Cada joya da luz a un sitio |
+| 3 | Palacio | ¿De quién es el palacio? Ella dice «mi palacio», está vacío, y al final hay baile allí | Fue su casa de pequeña (por eso está allí su cuarto). No se dice: se entiende en el último recuerdo. El baile es también **su vuelta a casa** |
+| 4 | Bahía | ¿Qué ganó Marrajo con el trato? | Ya se sabe: que ella le quitara el miedo a cambio de guardarle la joya. Basta con que se vea en el pergamino |
+| 5 | Todas | El Castillo de las Nubes aparece de repente al final | **La estrella que no es una estrella**: en todos los cielos (Jardín al anochecer, acantilado del Bosque, Bahía, superficie del Mar) se ve arriba una lucecita dorada, cada vez un poco más alta y más brillante. Al salir del cráter se descubre: era el castillo |
+
+**Jardín**: además de la lucecita, que al robar las joyas se las lleve abrazadas, como un peluche (pide un dibujo de Gemini).
+**Coste**: 1 y 2 son frases; 5, un punto de luz en cuatro cielos; 3 y 4, un detalle en dibujos que ya hay que pedir. Nada obliga a rehacer escenas.

@@ -7,9 +7,14 @@ const PIR = {
 };
 // Los que tienen varios momentos dibujados del mismo paso (órdenes AJ-90…): al andar se ven esos, uno tras otro, y no se estira ninguna pierna. `arg`: dónde queda la argolla en cada uno
 const PASOS = { marrajo: { n: 'corre-f', alto: 0.93, arg: [[0.668, 0.53], [0.943, 0.52], [0.925, 0.52], [0.647, 0.515]] }, 'marrajo-e': { n: 'corre-e', alto: 0.93, arg: [null, null, [0.06, 0.545], [0.068, 0.535]] }, // de espaldas: en los dos primeros lleva el ancla por delante y no se ve
-  'zurda-l': { n: 'zurda-p', alto: 0.94, largo: 2.3, momentos: 6 }, 'tres-l': { n: 'tres-p', alto: 1, largo: 1.95, momentos: 6 }, 'mecha-l': { n: 'mecha-p', alto: 0.87, largo: 2.6, momentos: 6 } }; // `largo`: lo que avanza en dos pasos (metros), para que los pies no resbalen
+  'zurda-l': { n: 'zurda-p', alto: 0.94, largo: 2.3, momentos: 6 }, 'tres-l': { n: 'tres-p', alto: 1, largo: 1.95, momentos: 6 }, 'mecha-l': { n: 'mecha-p', alto: 0.87, largo: 2.6, momentos: 6 },
+  marea: { n: 'marea-p', alto: 0.8, largo: 1.7, momentos: 6 }, bigotes: { n: 'bigotes-p', alto: 0.68, largo: 1.6, momentos: 6 }, largo: { n: 'largo-p', alto: 1.04, largo: 2.9, momentos: 6 } }; // `largo`: lo que avanza en dos pasos (metros), para que los pies no resbalen
 for (const k of Object.values(PASOS)) for (let i = 0; i < (k.momentos ??= k.arg.length); i++) PIR[k.n + (i + 1)] = { alto: k.alto, cadera: 1, arg: k.arg?.[i], rit: 1 };
-const momento = (id, paso, anda) => { const k = PASOS[id], n = k && anda > 0.3 && k.n + (1 + floor((((paso / (2 * PI)) % 1 + 1) % 1) * k.momentos)); return n && T[n] ? n : id; };
+const momento = (id, paso, anda) => { const k = PASOS[id], n = k && anda > 0.3 && k.n + (1 + floor((((paso / (2 * PI)) % 1 + 1) % 1) * k.momentos)); return n && T[n] && T[k.n + k.momentos] ? n : id; };
+/** Los pasos de perfil pesan (5 MB cada pirata): se cargan de uno en uno al acercarse ella y se sueltan al dejarlo atrás. El último en llegar es el último momento de persona: hasta entonces se ve el dibujo quieto. */
+const PASO_P = /^(zurda|tres|mecha|marea|bigotes|largo)-p\d/, momentosDe = (id) => { const k = PASOS[id], l = Array.from({ length: k.momentos }, (_, i) => k.n + (i + 1)); return [...l.map((n) => `${n}-h`), ...l]; };
+async function cargaPasos(id, una = s) { for (const n of momentosDe(id)) { if (T[n] || !DATOS.img[n]) continue; const i = new Image(); i.src = DATOS.img[n]; await i.decode(); await new Promise(requestAnimationFrame); if (s !== una) return; textura(n, i); } }
+const sueltaPasos = (id) => { for (const n of momentosDe(id)) if (T[n]) { gl.deleteTexture(T[n].t); delete T[n]; } };
 const DE_LUNA = `uniform sampler2D t2;uniform vec4 R[4];uniform vec2 RA[4];uniform vec2 LL;uniform vec4 P4;float franja(vec2 p,vec4 r,vec2 a){vec2 d=r.zw-r.xy;float l=dot(d,d)+.001,t=dot(p-r.xy,d)/l,s=abs((p.x-r.x)*d.y-(p.y-r.y)*d.x)/sqrt(l),w=mix(a.x,a.y,t);return smoothstep(w+3.,w-3.,s)*step(-.02,t)*step(t,1.3)*step(.5,w);}
 vec2 anda(vec2 u){float k=max(0.,u.y-P4.x);if(k>0.){u.y=P4.x+k*(1.+mix(P4.y,P4.z,smoothstep(.42,.58,u.x)));u.x+=(u.x-.5)*P4.w*k/(1.-P4.x);}return u;}
 vec4 vivo(sampler2D s,vec2 u){u=anda(u);return u.y>.997||u.x<0.||u.x>1.?vec4(0.):texture2D(s,u);}`;

@@ -120,6 +120,14 @@ Al primer fallo, la Zurda gruñe y repite la palabra. Al segundo, Pulgas la dice
 
 ## 🌕 SEGUNDA PARTE: LA LUNA
 
+## Prueba de la cena: a partes iguales (60 s, nueva)
+Antes del rayo de luna, Tres Dientes le pide que reparta. Lleva rebanadas y trozos de queso con el dedo a los cuatro platos; cada uno enseña su número y se dice en voz alta. Tres rondas: todo en la tabla, algunos ya tienen, y quitar de donde sobra. Si no quedan iguales, el que tiene menos gruñe, sacude la cabeza y su plato brilla.
+- T13 «¡Que reparta el nuevo!…» · N104 «Reparte el pan. Que los cuatro tengan los mismos trozos.» · N105 «¡Uy, protesta! Este plato tiene menos.» · N106 «¡Todos iguales!» · N107 «Fíjate: algunos ya tienen…»
+
+## Prueba de Mecha: las mechas enredadas (60 s, nueva; entre los huesos y el cañón)
+Como no tiene miedo, enciende sin mirar, y ha enredado todas las mechas por el suelo. Dos rondas: ¿cuál llega al cañón de tinta? La tercera, al revés: él ya ha encendido una y hay que decir hasta dónde llega. Las que no son acaban en algo gracioso (peces que saltan, un chapuzón, la sopa). De 2 a 4 mechas y más cruces según el nivel; en fácil, cada una de un color. Al final le regala la tinta del cañón.
+- N108 «Este es Mecha…» · N109 «¿Cuál llega hasta el cañón de tinta?…» · N110 «¡Esa no era!…» · N112 «Mecha ya ha encendido una. ¿Hasta dónde llega?» · N111 «¡Muy bien! Mecha nos regala su tinta…»
+
 ## 🎬 3. La cena (35 s, el gran momento de la zona)
 El comedor del barco, al anochecer. Una mesa larga, velas, sopa de pescado. Todos ríen y cantan. Ella, sentada entre Tres Dientes y Mecha, con el bigote un poco torcido. En la punta de la mesa, Marrajo, de espaldas.
 Poco a poco dejan de cantar. Por el ojo de buey entra **un rayo de luna** que avanza por la mesa. Pasa por la mano de Mecha: huesos, solo la mano, y cuando el rayo sigue vuelve a ser mano. Pasa por la Zurda: **media cara de calavera y media de mujer**. Tres Dientes bebe sopa y se le cae por entre las costillas, justo en el trozo iluminado. Siguen comiendo como si nada.
@@ -241,15 +249,16 @@ Al segundo fallo se cuenta el camino de esa manera: desde la tabla de la que sal
 Marrajo mira el hueco vacío entre sus costillas. Tira. El cabo se rompe. **El mástil entero cruje.** Levanta el ancla por encima de la cabeza, contra la luna.
 - M6 «Esa joya… ¡ES MÍA!»
 
-## Persecución: el capitán Marrajo (60 s)
-*Por decidir: la familia aún no la imagina. Se monta una primera versión y se analiza con la prueba general.*
-Distinta a la bola y a los lobos: **el barco se balancea** y todo rueda de un lado a otro. Tres partes:
-1. **La cubierta** se inclina a un lado y luego al otro, y los barriles y las balas de cañón ruedan hacia ella. Avisa el crujido.
-2. **Los mástiles**: sube por las cuerdas mientras él engancha el ancla cada vez más cerca y arranca trozos de red.
-3. **Las vergas**, los palos altos que sujetan las velas: corre por ellas, se desliza por una vela como por un tobogán y salta de cuerda en cuerda.
+## Persecución: el capitán Marrajo (90 s)
+*Rehecha el 27 dic. (la familia: «es un camino largo y el barco no tiene esa forma ni longitud»). Cuatro partes:*
+1. **La cubierta de verdad** (el barco en 3D): ella corre hacia nosotros y él viene detrás. Dos vueltas a la cubierta, que se inclina: los barriles y las balas ruedan de borda a borda. Dedo a los lados y botón de saltar.
+2. **El barril en la bodega** (nuevo, «más de eso»): pisa la reja de la escotilla, se rompe y cae dentro de un barril. El barco sube y baja la proa y ella rueda de punta a punta siete veces, tirando cubos, jarras y toneles como bolos. Marrajo está en medio y tiene que saltar. En la última, una rampa: sale volando por la escotilla.
+3. **Los mástiles**: sube por las cuerdas mientras él engancha el ancla cada vez más cerca.
+4. **Las vergas**: él echa a correr ya de pie sobre el palo; se desliza por la vela y salta de cuerda en cuerda. Al final, el ancla se suelta, cae al mar y rompe la casa del pulpo (se ve).
 
-El *clonc, clonc* marca el ritmo y se acelera, con tambores. El destello de la varita lo deslumbra un momento. Si la alcanza: al barril de peces, y sale rodando ahí mismo. No pierde nada; a la tercera, él va más lento. 💾
+Si la alcanza: al barril de peces, y sale rodando ahí mismo. No pierde nada; a la tercera, él va más lento. 💾
 - N47 «¡Corre! El barco se inclina. Esquiva lo que rueda, y salta con el botón.»
+- N101 «¡La reja se ha roto! ¡Y has caído dentro de un barril!…» · N102 «¡Que ahora vuelve para atrás!» · N103 «¡Por la rampa! ¡A volar!»
 - N48 «¡Sube por las cuerdas!» · N49 «¡Salta a la otra cuerda!» · N50 «¡Que viene, que viene!»
 - M7 «¡No hay dónde esconderse, princesa!» · M8 «¡Te tengo!»
 

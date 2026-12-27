@@ -23,7 +23,7 @@ c*=L;c+=texture2D(t,vec2(w.z/7.,w.x/5.2)).rgb*vec3(1.5,1.9,2.6)*raya(w);gl_FragC
 const PARED = prog(`precision highp float;attribute vec2 q;varying vec3 w;varying float d,a;uniform vec4 de;${CURVA}
 void main(){d=q.y;a=q.x*.5+.5;w=vec3(mix(de.xy,de.zw,a),cam.z+q.y);gl_Position=mira(w,vec2(0.));}`,
 `precision highp float;varying vec3 w;varying float d,a;uniform sampler2D t;uniform vec4 de;uniform vec4 pinta;${LUZ}${RAYA}
-void main(){float l=length(de.zw-de.xy);vec3 c=texture2D(t,vec2(w.z/6.4,a*l/5.)).rgb*pinta.rgb;float z=abs(fract(w.z/4.)-.5)*4.;c*=mix(.55,1.,smoothstep(.1,.42,2.-z))*(1.-.35*smoothstep(.75,1.,a)-.3*smoothstep(.12,0.,a));c*=luz(d);c+=vec3(.34,.44,.62)*raya(w)*pinta.w;gl_FragColor=vec4(mix(c,nie.rgb,bruma(d)),1.);}`);
+void main(){float l=length(de.zw-de.xy);vec3 c=texture2D(t,vec2(w.z/14.,a*l/4.)).rgb*pinta.rgb;float z=abs(fract(w.z/4.)-.5)*4.;c*=mix(.55,1.,smoothstep(.1,.42,2.-z))*(1.-.35*smoothstep(.75,1.,a)-.3*smoothstep(.12,0.,a));c*=luz(d);c+=vec3(.34,.44,.62)*raya(w)*pinta.w;gl_FragColor=vec4(mix(c,nie.rgb,bruma(d)),1.);}`);
 const LEJOS = prog(`precision highp float;attribute vec2 q;varying vec2 v;uniform vec2 dim;uniform vec4 bal;void main(){v=q;vec2 p=vec2(q.x*2.-1.,mix(dim.x,1.3,q.y))*vec2(bal.z,1.)*vec2(1.2,1.);p=vec2(p.x*bal.x-p.y*bal.y,p.x*bal.y+p.y*bal.x);gl_Position=vec4(p/vec2(bal.z,1.),0.,1.);}`,
 `precision highp float;varying vec2 v;uniform sampler2D t;uniform vec2 dim;uniform vec4 est;uniform vec3 tono;uniform vec4 nie;void main(){float y=v.y*est.y;vec3 c=texture2D(t,vec2(v.x*est.x+est.z,.95-y)).rgb*tono;gl_FragColor=vec4(mix(nie.rgb,c,smoothstep(.0,.05,y)),1.);}`);
 const DIBUJO = prog(`precision highp float;attribute vec2 q;varying vec2 uv;varying float d;uniform vec3 pos;uniform vec4 dim;uniform vec4 giro;uniform float plano;uniform vec2 dir;${CURVA}
@@ -70,7 +70,7 @@ function pinta(n, x, y, z, h, { w = h * T[n].a, px = 0.5, py = 0, rot = 0, ox = 
 const sombra = (x, z, r, al = 1) => pinta('sombra', x, 0, z, r * 1.1, { w: r * 2, px: 0.5, py: 0.5, plano: true, al, tin: [0.3, 0.35, 0.5] });
 const flama = (x, y, z, ox, oy, k, f) => { const v = 0.9 + 0.1 * sin(s.A * 11 + f) + 0.06 * sin(s.A * 17 + f * 2); pinta('punto', x, y, z, 0.9 * k, { py: 0.5, ox, oy: oy + 0.08, al: 0.3 * k, emis: 1, tin: [1, 0.75, 0.35] }); pinta('llama', x, y, z, 0.24 * v * k, { ox, oy, emis: 1, rot: 0.06 * sin(s.A * 5 + f) }); };
 /** Un trozo de cuerda o de palo entre dos puntos del mundo, [x, y, z]. */
-const tramo = (n, a, b, g, o = {}) => { const [x0, y0, , d0] = pantalla(...a), [x1, y1, , d1] = pantalla(...b); if (d0 < 0.7 || d1 < 0.7) return; const c = a.map((v, i) => (v + b[i]) / 2), [mx, my, m] = pantalla(...c); pinta(n, ...c, g, { w: hypot(x1 - x0, y1 - y0) / m * 1.04, py: 0.5, rot: Math.atan2(y0 - y1, x1 - x0), ox: ((x0 + x1) / 2 - mx) / m, oy: (my - (y0 + y1) / 2) / m, ...o }); };
+const tramo = (n, a, b, g, o = {}) => { const [x0, y0, , d0] = pantalla(...a), [x1, y1, , d1] = pantalla(...b); if (d0 < 0.7 || d1 < 0.7) return; const c = a.map((v, i) => (v + b[i]) / 2), [mx, my, m] = pantalla(...c); pinta(n, ...c, g, { w: hypot(x1 - x0, y1 - y0) / m * (o.pasa ?? 1.04), py: 0.5, rot: Math.atan2(y0 - y1, x1 - x0), ox: ((x0 + x1) / 2 - mx) / m, oy: (my - (y0 + y1) / 2) / m, ...o }); };
 const PINTA = {
   estrella: (o) => { if (o.ya) return; pinta('estrella', o.x, o.y + 0.07 * sin(s.A * 3 + o.z), o.z, 0.46, { w: 0.46 * T.estrella.a * (0.75 + 0.25 * cos(s.A * 2.4 + o.z)), emis: 0.75, bri: 0.08 * sin(s.A * 5) }); },
   /** Lo de los lados: hace una gracia al tocarlo. */

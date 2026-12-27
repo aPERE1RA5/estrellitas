@@ -4,6 +4,9 @@
 const PIR = {
   marrajo: { alto: 1, cadera: 0.72, arg: [0.915, 0.655], rit: 1 }, 'marrajo-l': { alto: 1, cadera: 0.74, arg: [0.55, 0.65], rit: 1 }, 'marrajo-e': { alto: 1, cadera: 0.76, arg: [0.09, 0.655], rit: 1 }, 'marrajo-rie': { alto: 1, cadera: 0.74, arg: [0.925, 0.655] }, 'marrajo-miedo': { alto: 0.97, cadera: 0.74, arg: [0.76, 0.585] }, 'marrajo-pide': { alto: 0.74, cadera: 1, arg: [0.69, 0.765] },
   zurda: { alto: 0.93, cadera: 0.62, rit: 1.15 }, 'zurda-l': { alto: 0.93, cadera: 0.62, rit: 1.15 }, tres: { alto: 0.99, cadera: 0.8, rit: 0.8 }, 'tres-l': { alto: 0.99, cadera: 0.8, rit: 0.8 }, mecha: { alto: 0.88, cadera: 0.66, rit: 1.3 }, 'mecha-l': { alto: 0.88, cadera: 0.68, rit: 1.3 }, marea: { alto: 0.8, cadera: 0.82, rit: 0.7 }, bigotes: { alto: 0.68, cadera: 0.68, rit: 1.4 }, largo: { alto: 1.04, cadera: 0.6, rit: 0.9 },
+  // tanda 5 (AJ-106…109): de tres cuartos, para darse la vuelta; volando por los aires; y sentado o tumbada, muertos de risa. `pecho`: dónde queda, desde el centro de abajo (en partes del ancho y del alto)
+  'zurda-t': { alto: 0.94, cadera: 1 }, 'tres-t': { alto: 1, cadera: 1 }, 'mecha-t': { alto: 0.87, cadera: 1 }, 'marea-t': { alto: 0.8, cadera: 1 }, 'bigotes-t': { alto: 0.68, cadera: 1 }, 'largo-t': { alto: 1.04, cadera: 1 },
+  'mecha-v': { alto: 0.72, cadera: 1, pecho: [0, 0.45] }, 'mecha-m': { alto: 0.62, cadera: 1, pecho: [0.09, 0.54] }, 'marea-v': { alto: 0.66, cadera: 1, pecho: [-0.05, 0.52] }, 'marea-r': { alto: 0.5, cadera: 1, pecho: [-0.08, 0.5] },
 };
 // Los que tienen varios momentos dibujados del mismo paso (órdenes AJ-90…): al andar se ven esos, uno tras otro, y no se estira ninguna pierna. `arg`: dónde queda la argolla en cada uno
 const PASOS = { marrajo: { n: 'corre-f', alto: 0.93, arg: [[0.668, 0.53], [0.943, 0.52], [0.925, 0.52], [0.647, 0.515]] }, 'marrajo-e': { n: 'corre-e', alto: 0.93, arg: [null, null, [0.06, 0.545], [0.068, 0.535]] }, // de espaldas: en los dos primeros lleva el ancla por delante y no se ve
@@ -11,8 +14,10 @@ const PASOS = { marrajo: { n: 'corre-f', alto: 0.93, arg: [[0.668, 0.53], [0.943
   marea: { n: 'marea-p', alto: 0.8, largo: 1.7, momentos: 6 }, bigotes: { n: 'bigotes-p', alto: 0.68, largo: 1.6, momentos: 6 }, largo: { n: 'largo-p', alto: 1.04, largo: 2.9, momentos: 6 } }; // `largo`: lo que avanza en dos pasos (metros), para que los pies no resbalen
 for (const k of Object.values(PASOS)) for (let i = 0; i < (k.momentos ??= k.arg.length); i++) PIR[k.n + (i + 1)] = { alto: k.alto, cadera: 1, arg: k.arg?.[i], rit: 1 };
 const momento = (id, paso, anda) => { const k = PASOS[id], n = k && anda > 0.3 && k.n + (1 + floor((((paso / (2 * PI)) % 1 + 1) % 1) * k.momentos)); return n && T[n] && T[k.n + k.momentos] ? n : id; };
+/** Se da la vuelta de verdad mientras espera: de tres cuartos por donde venía, de frente, y de tres cuartos por donde se va. */
+function daLaVuelta(p) { const f = deFrente(p.id), k = 1 - p.espera / (p.total = max(p.total || 0, p.espera)); if (!T[`${f}-t`] || !T[f]) { p.vista = null; if (!p.id.endsWith('-l')) p.esp = 1; return; } const d = k < 0.22 ? p.dir : k > 0.76 ? -p.dir : 0; p.vista = d ? `${f}-t` : f; p.esp = d > 0 ? -1 : 1; }
 /** Los pasos de perfil pesan (5 MB cada pirata): se cargan de uno en uno al acercarse ella y se sueltan al dejarlo atrás. El último en llegar es el último momento de persona: hasta entonces se ve el dibujo quieto. */
-const PASO_P = /^(zurda|tres|mecha|marea|bigotes|largo)-p\d/, momentosDe = (id) => { const k = PASOS[id], l = Array.from({ length: k.momentos }, (_, i) => k.n + (i + 1)); return [...l.map((n) => `${n}-h`), ...l]; };
+const PASO_P = /^(zurda|tres|mecha|marea|bigotes|largo)-p\d/, deFrente = (id) => id.replace(/-l$/, ''), momentosDe = (id) => { const k = PASOS[id], l = [...(id.endsWith('-l') ? [deFrente(id)] : []), `${deFrente(id)}-t`, ...Array.from({ length: k.momentos }, (_, i) => k.n + (i + 1))]; return [...l.map((n) => `${n}-h`), ...l]; };
 async function cargaPasos(id, una = s) { for (const n of momentosDe(id)) { if (T[n] || !DATOS.img[n]) continue; const i = new Image(); i.src = DATOS.img[n]; await i.decode(); await new Promise(requestAnimationFrame); if (s !== una) return; textura(n, i); } }
 const sueltaPasos = (id) => { for (const n of momentosDe(id)) if (T[n]) { gl.deleteTexture(T[n].t); delete T[n]; } };
 const DE_LUNA = `uniform sampler2D t2;uniform vec4 R[4];uniform vec2 RA[4];uniform vec2 LL;uniform vec4 P4;float franja(vec2 p,vec4 r,vec2 a){vec2 d=r.zw-r.xy;float l=dot(d,d)+.001,t=dot(p-r.xy,d)/l,s=abs((p.x-r.x)*d.y-(p.y-r.y)*d.x)/sqrt(l),w=mix(a.x,a.y,t);return smoothstep(w+3.,w-3.,s)*step(-.02,t)*step(t,1.3)*step(.5,w);}
@@ -38,11 +43,11 @@ function pirata(n, x, y, H, o = {}) {
 }
 /** Uno que anda por el camino: { t: 'pirata', id, x, z, h, paso, anda, llena, cura, esp }. */
 function pirataEn(o) {
-  const id = momento(o.id, o.paso || 0, o.anda || 0);
+  const id = o.vista && T[o.vista] ? o.vista : momento(o.id, o.paso || 0, o.anda || 0);
   const p = PIR[id], { al = 1, esp = 1, paso = 0, anda = 0, emis = 0.1 } = o, h = o.h * p.alto, w = h * T[id].a, d = o.z - s.camara.z, b = (o.y ?? 0) + anda * abs(sin(paso)) * 0.02 * h, rot = anda * 0.025 * sin(paso) + (o.rot || 0); if (d < 0.8 || al < 0.01) return; sombra(o.x, o.z, w * 0.55, al * lim(1 - (o.y || 0) * 0.5));
   ponLuna(LUNA_CAMINO, id, o); volumen(LUNA_CAMINO, DIBUJO, CAMINO_PIR, id, [o.x, b, o.z], w, h, 0.5, 0, { rot, ox: 0, oy: 0, esp, al: al * su(0.8, 1.8, d), bri: 0, tin: [1, 1, 1], lejos: 0, emis, vuelta: 0.06 * sin(s.A + o.z), sol: 1 }, true);
   if (p.arg && !o.sinAncla) { const ax = (p.arg[0] - 0.5) * w * esp, ay = (1 - p.arg[1]) * h; cuelgaAncla(h, 0.14 * sin(s.A * 1.9) + 0.25 * anda * sin(paso + 1), (n, dx, dy, a, g) => pinta(n, o.x, b, o.z - 0.05, a, { ox: ax + dx, oy: ay + dy, py: n === 'ancla' ? 1 : 0.5, rot: g, al, emis })); }
-  if (o.miedo) pinta('punto', o.x - sin(rot) * h * 0.68, b + cos(rot) * h * 0.68 + 0.012 * sin(s.A * 31), o.z - 0.06, 0.5 + 0.06 * sin(s.A * 13), { py: 0.5, emis: 1, al: 0.9 * al, tin: [1, 0.84, 0.48] }); // el miedo, de vuelta en su pecho, temblando
+  const [px, py] = p.pecho || [0, 0.68], mx = px * w * esp, my = py * h; if (o.miedo) pinta('punto', o.x + mx * cos(rot) - my * sin(rot), b + mx * sin(rot) + my * cos(rot) + 0.012 * sin(s.A * 31), o.z - 0.06, (p.pecho ? 0.34 : 0.5) + 0.06 * sin(s.A * 13), { py: 0.5, emis: 1, al: 0.9 * al, tin: [1, 0.84, 0.48] }); // el miedo, de vuelta en su pecho, temblando
 }
 PINTA.pirata = pirataEn;
 

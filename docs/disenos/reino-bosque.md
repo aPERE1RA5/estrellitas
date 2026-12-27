@@ -17,7 +17,7 @@ Sigue donde acaba el Palacio: el montón de hojas y muchos ojos amarillos. Silen
 Al irse, detrás, entre la niebla, él. Enorme, quieto, gris. La mira. Al dar ella un paso, se marcha.
 - N1 «¡Eran búhos! Solo eran búhos.»
 - N2 «Mira… Un unicornio. Pero su cuerno no brilla.»
-- N3 «Penumbra le ha quitado su joya. Y sin ella, el bosque se ha quedado a oscuras.»
+- N3 «Su cuerno brillaba con la luz de una joya. Desde que Penumbra se la llevó, el bosque está a oscuras.» (cambiada el 27 dic.; sin grabar)
 
 ## Camino 1. El ogro dormido
 Su luz sigue al dedo y despierta setas y luciérnagas. El gato (o el conejito) va a su lado. El camino pasa entre las piernas de un ogro que duerme sentado: es el **paso cubierto**.

@@ -1,5 +1,7 @@
 # Más ángulos para los personajes de los demás episodios (valoración, 27 dic. 2026)
 
+**Aprobado: Penumbra y Tizón, pedidos en la orden AJ-110…116** (`fotos-privadas/ORDEN-AJ-110-PENUMBRA-Y-TIZON.md`). Lo demás, después.
+
 Pedido por la familia: hacer en el resto del Reino lo que se hizo con los piratas (varios momentos de un paso y vistas de lado, de frente y de espaldas).
 Se ha mirado **dónde se nota de verdad**: personajes que se mueven con uno o dos dibujos. Los que están quietos no lo necesitan.
 
@@ -16,7 +18,8 @@ Se ha mirado **dónde se nota de verdad**: personajes que se mueven con uno o do
 **No hacen falta**: la araña (ya es 3D), el ogro (duerme), fantasmas (flotan), ratones, búhos y animales del bosque (están quietos).
 **Los que faltan por hacer** (Luna, tiburón, pez farol, Mamá Dragón y el bebé) irán en 3D con Blender: tienen todos los ángulos sin pedir más dibujos.
 
-## Sin gastar Gemini, ya
+## Sin gastar Gemini (hecho el 27 dic.)
+Ya corre de perfil en las dos habitaciones secretas.
 La princesa de perfil (6 momentos, mismo vestido) se puede usar en **las habitaciones secretas y las escenas de lado del Palacio y del Bosque**, donde ahora anda de espaldas balanceándose.
 
 ## Orden recomendado

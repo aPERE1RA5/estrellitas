@@ -12,9 +12,9 @@ function alcanza(o) {
 }
 const CON_GATO = new Set(['galeria', 'tunel', 'fantasmas']);
 
-const CIELO = { animal: 'gato', antes: 'conejo', clave: 'reino-prueba-estrellas', puntos: GATO, lineas: LINEAS, en: GATO_EN, coste: COSTE, fondo: 'cielo', dibujo: 'ge-frente', ojos: 'ge-mira', abajo: ['ge-mira', 104], voz: ['ci4', 'ci5'], saluda: () => son.miau(), alcanza, acompana: () => CON_GATO.has(s.acto), fases: /^(paseo|saluda|susto|cine|velas)$/ };
+const CIELO = { luz: [405, 6], animal: 'gato', antes: 'conejo', clave: 'reino-prueba-estrellas', puntos: GATO, lineas: LINEAS, en: GATO_EN, coste: COSTE, fondo: 'cielo', dibujo: 'ge-frente', ojos: 'ge-mira', abajo: ['ge-mira', 104], voz: ['ci4', 'ci5'], saluda: () => son.miau(), alcanza, acompana: () => CON_GATO.has(s.acto), fases: /^(paseo|saluda|susto|cine|velas)$/ };
 
 
 /** Solo el cielo, para probarlo desde la portada. */
 async function actoCielo(v) { if (!await monta(v, /^(ella-|cielo)/, { acto: 'cielo', vacio: false, cine: cineLamina('cielo', () => {}) })) return; s.vacio = true; $('pasa').onclick = null; const c = s; c.vacio = false; c.cine = null; c.sinElla = true; await cielo(v); s.cine = null; s.vacio = true; }
-const PRUEBAS = { 11: { acto: actoCielo, bolsa: { n: 120 } }, 12: { acto: actoCielo, bolsa: { n: 260 } }, 13: { desde: 1, bolsa: { dadas: COSTE * GATO.length, entero: true, carga: 20 } }, 14: { desde: 1, bolsa: { visita: true, carga: 20 } }, 15: { acto: actoCielo, bolsa: { n: 260, visita: true } } };
+const PRUEBAS = { 16: { acto: async (v) => { if (await monta(v, /^c-/, { vacio: true })) await cuarto(v); } }, 11: { acto: actoCielo, bolsa: { n: 120 } }, 12: { acto: actoCielo, bolsa: { n: 260 } }, 13: { desde: 1, bolsa: { dadas: COSTE * GATO.length, entero: true, carga: 20 } }, 14: { desde: 1, bolsa: { visita: true, carga: 20 } }, 15: { acto: actoCielo, bolsa: { n: 260, visita: true } } };

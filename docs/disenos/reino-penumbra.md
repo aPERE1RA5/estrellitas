@@ -1,6 +1,6 @@
 # Penumbra: de mala a buena
 
-**Propuestas aprobadas por la familia el 27 dic. 2026.** Lo de Palacio, Bosque y Bahía ya está montado; falta que elijan lo de «Repaso de toda la historia» (al final). Va por debajo de las siete zonas; el final está en `reino-final.md`.
+**Propuestas aprobadas por la familia el 27 dic. 2026.** Lo de Palacio, Bosque y Bahía ya está montado; lo de «Repaso de toda la historia» (al final), también, salvo lo que se dice allí. Va por debajo de las siete zonas; el final está en `reino-final.md`.
 
 **En una frase**: Penumbra no roba la luz por maldad, sino porque le da un miedo terrible la oscuridad; y cuanta más luz se guarda, más a oscuras deja a los demás y más grande se hace su propia sombra.
 
@@ -88,7 +88,9 @@ Penumbra **pide perdón y lo arregla ella**; nadie la castiga y tampoco se olvid
 2. En el Volcán le deja su vela más pequeña al bebé dragón.
 3. Antes de la torre, la puerta de casa está abierta.
 
-## Repaso de toda la historia (propuestas, por elegir)
+## Repaso de toda la historia (aprobado; 1, 2 y 5, montados el 27 dic.)
+**Montado**: la frase del Palacio, dicha tras chocar la bola (`pen-esconde`); la N3 nueva del Bosque; y la lucecita (`luzLejana` en `cielo.js`; en el Jardín, en `paseo.js`) en el cielo de estrellas de las cuatro zonas (`CIELO.luz`: cada vez más alta y más grande), delante del castillo, en el acantilado y en la cubierta del barco. Falta ponerla en el Mar. Los dibujos del 3 y el 4, cuando toquen.
+
 La historia de fondo **no cambia**: una bruja roba la luz y hay que recuperar cinco joyas. Cambia lo que hay debajo. Al repasarla entera salen cuatro cosas que no encajan y un hilo que falta:
 
 | # | Dónde | Qué no encaja | Propuesta |

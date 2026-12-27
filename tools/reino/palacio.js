@@ -219,7 +219,7 @@ function avanza(dt) {
 const REPITE = new Set(['suelo', 'pared', 'techo', 't-piedra', 't-canal']), SIEMPRE = /^(pared|suelo|techo|puerta|hoja-|hueco|velita|candelabro|estrella|telarana|o-|ge-|ella-)/;
 /** Deja en la gráfica solo los dibujos de siempre y los que pide `usa` (una expresión). */
 async function prepara(usa) {
-  const hace = (n) => (/^cn-/.test(n) ? quien() === 'conejo' : SIEMPRE.test(n) && !/^ella-(corre|vuela|mareada|tobogan)/.test(n)) || usa.test(n);
+  const hace = (n) => (/^cn-/.test(n) ? quien() === 'conejo' : SIEMPRE.test(n) && !/^ella-(corre|vuela|mareada|tobogan|lado)/.test(n)) || usa.test(n);
   for (const n of Object.keys(T)) if (DATOS.img[n] && !hace(n)) { gl.deleteTexture(T[n].t); delete T[n]; }
   await Promise.all(Object.entries(DATOS.img).filter(([n]) => !T[n] && hace(n)).map(async ([n, u]) => { const i = new Image(); i.src = u; await i.decode(); textura(n, i, REPITE.has(n)); }));
 }

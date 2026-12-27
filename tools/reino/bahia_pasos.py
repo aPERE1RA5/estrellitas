@@ -1,7 +1,7 @@
 # Los piratas en movimiento (órdenes AJ-90…): varios momentos del mismo paso. Uso: bahia_pasos.py <carpeta con AJ-*.jpg> <salida>
 # Todos los momentos salen en un marco igual, a la misma escala, con el sombrero en el mismo eje y los pies en el borde de abajo: así solo se mueve lo que se mueve.
 # De cada pareja, persona y esqueleto comparten el recorte exacto (la raya de luna cambia uno por otro punto a punto).
-import sys, cv2, numpy as np
+import os, sys, cv2, numpy as np
 E, O = sys.argv[1:3]; U = np.uint8
 def figura(im, caja, guarda=()):
     x0, y0, x1, y1 = [int(v * im.shape[1] / 1000) for v in caja]; i = im[y0:y1, x0:x1]; claro = (i.min(2) > 234).astype(U); n, g, st, _ = cv2.connectedComponentsWithStats(claro, connectivity=4)
@@ -50,3 +50,14 @@ if __name__ == '__main__':
     tira('AJ-100', 'AJ-101', [(42, 10, 296, 328), (370, 10, 618, 328), (696, 10, 940, 328), (42, 338, 296, 655), (370, 338, 618, 655), (696, 338, 940, 655)], 'marea-p', 420, orden=[(3, None), (2, ('d', 10)), (5, ('d', 10)), (1, 10), (2, 10), (5, 10)], guarda=PELO, hueco=14, blanco=236)
     tira('AJ-102', 'AJ-103', [(50, 10, 325, 328), (370, 10, 630, 328), (680, 10, 945, 328), (50, 338, 325, 655), (370, 338, 632, 655), (685, 338, 945, 655)], 'bigotes-p', 380, orden=[(1, None), (2, None), (3, 0), (4, 0), (5, 10), (6, None)], hueco=14, blanco=236)
     tira('AJ-104', 'AJ-105', [(65, 10, 310, 328), (415, 10, 625, 328), (755, 10, 905, 328), (65, 338, 310, 655), (450, 338, 625, 655), (690, 338, 945, 655)], 'largo-p', 460, orden=[(1, None), (2, None), (3, None), (6, 0), (4, 0), (5, 10)], ejes=[190, 500, 816, 171, 487, 828], guarda=[(151, 50, 176, 74, 0), (447, 86, 472, 110, 0), (786, 50, 811, 72, 0), (119, 397, 141, 420, 0), (448, 397, 469, 420, 0), (796, 378, 814, 400, 0)], hueco=14, blanco=236)
+    # Tanda 5: dibujos sueltos (AJ-106…109). `tira` numera; aquí cada uno es uno solo y se le quita el número
+    def suelto(viva, hueso, caja, nom, alto, **k):
+        tira(viva, hueso, [caja], nom, alto, **{'hueco': 14, 'blanco': 236, **k})
+        for s in ('', '-h'):
+            if os.path.exists(f'{O}/{nom}1{s}.webp'): os.replace(f'{O}/{nom}1{s}.webp', f'{O}/{nom}{s}.webp')
+    for nom, caja, alto, g in [('zurda', (140, 8, 265, 224), 440, [(146, 138, 172, 160), (188, 28, 212, 44, 0)]), ('tres', (435, 8, 568, 224), 440, [(476, 10, 526, 72, 0)]), ('mecha', (740, 8, 858, 224), 440, [(765, 12, 815, 72, 0)]), ('marea', (140, 236, 270, 422), 420, [(178, 238, 226, 300, 0), (196, 270, 210, 350, 0)]), ('bigotes', (440, 246, 566, 422), 380, [(478, 250, 524, 300, 0)]), ('largo', (742, 224, 856, 422), 460, [(776, 226, 799, 272, 0)])]:
+        suelto('AJ-106', 'AJ-107', caja, f'{nom}-t', alto, guarda=g, **({'hueco': 8, 'blanco': 222} if nom == 'largo' else {})) # de tres cuartos, para darse la vuelta
+    for nom, x0, x1 in [('zurda', 70, 280), ('bigotes', 395, 610), ('largo', 715, 925)]: # el susto y la carcajada, a la misma escala entre sí (solo esqueletos)
+        suelto(None, 'AJ-108', (x0, 10, x1, 332), f'{nom}-s', 460, eje=1); suelto(None, 'AJ-108', (x0, 338, x1, 660), f'{nom}-r', 460, eje=1)
+    for nom, caja, g in [('mecha-v', (50, 20, 490, 330), [(150, 80, 215, 175, 0)]), ('mecha-m', (555, 28, 940, 355), [(738, 60, 815, 170, 0)]), ('marea-v', (60, 340, 460, 650), [(150, 350, 350, 450, 0)]), ('marea-r', (525, 395, 945, 645), [(525, 445, 660, 582, 0), (525, 582, 562, 625, 0)])]:
+        suelto('AJ-109', None, caja, nom, 400, eje=1, guarda=g)

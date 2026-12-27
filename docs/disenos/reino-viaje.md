@@ -48,6 +48,8 @@ Cada prueba es un juego didáctico que ella **ya ha hecho en la app**, contado c
 Una prueba no pregunta nada que la app no le haya enseñado: si aún no ha abierto esa asignatura, sale en su nivel más fácil y con una muestra antes.
 Jugar aquí no cambia su progreso ni sus estrellas de las asignaturas.
 
+**Estrellas que se pierden y se ganan (pedido por la familia, 27 dic.)**: si la pillan pierde 2; si tropieza en una persecución, 1. Salen de ella, se ven volar al cielo y una voz la anima («No pasa nada, ahora conseguimos más»; la primera vez y luego una de cada tres). Límites, para que tenga consecuencia sin ser un castigo: nunca baja de cero, como mucho 10 en cada parte, y no se tocan las del cielo ni la carga de la varita. Tropezar paseando y fallar una respuesta **no** quitan nada. Pasar una prueba da estrellas (de 3 a 10), que le caen del cielo.
+
 ## Final cerrado y abierto (pedido por la familia el 24 dic. 2026)
 - **Cerrado**: las cinco joyas vuelven, el Reino se ilumina, Penumbra ya no tiene miedo ni está sola, y hay baile con todos. Nada queda sin resolver.
 - **Abierto**: con la fiesta acabada, última escena corta: Tizón trae en el pico un sobre con un sello de estrella desconocido; al abrirlo, el mapa del Reino se despliega y **aparecen tierras que no estaban**, tapadas por nubes. La princesa y Penumbra se miran: «¿Vamos?». Fundido. No se dice qué hay: así vale cualquier aventura.

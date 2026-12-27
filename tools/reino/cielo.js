@@ -1,6 +1,6 @@
 // Las estrellas del Reino y su cielo, común a todas las zonas. Va detrás de comun.js.
 // 1) Cada 25 llenan la Varita, y suelta un gran destello. 2) Al final de la zona vuelan al cielo y encienden una constelación.
-// 3) Entera, la constelación baja y acompaña a la princesa, también en la zona siguiente (animales.js). Nunca se pierden, nunca cierran el paso y no son las estrellas de la app.
+// 3) Entera, la constelación baja y acompaña a la princesa, también en la zona siguiente (animales.js). Solo se pierde alguna si la pillan o tropieza en una persecución (`pierde`): se la ve volar al cielo. Las del cielo no se pierden nunca. Nunca cierran el paso y no son las estrellas de la app.
 // Cada zona pone su `CIELO`: { clave (dónde se guarda), puntos, lineas y en (la constelación, medida sobre su dibujo), coste (estrellas por punto), fondo, dibujo, ojos, abajo: [dibujo, alto],
 //   voz: [quién es, ha bajado], saluda, alcanza(o), acompana(), fases } y, si quiere, { hayVara(), ola(lejos), lado(), fijo(), extra(f) }; su `CINE` (hazCine), `noche`, `ponLuces` y `PINTA.estelar`.
 
@@ -35,14 +35,36 @@ const mueveCine = (f, dt) => { for (const p of f.pasa) { p.t += dt; const k = li
 const cubre = async () => { $('velo').className = 'va'; await espera(0.95); };
 
 // --- La bolsa: lo que lleva encima, lo que ya está en el cielo y lo que tiene cargado la Varita. En la app irá en estado/reino (solo se añade)
-const LLENA = 25, VACIA = { n: 0, dadas: 0, carga: 0, entero: false, vara: false, visita: false }, bolsa = { ...VACIA }; let deMentira = false; // con los botones de probar no se guarda
+const LLENA = 25, VACIA = { n: 0, dadas: 0, perdidas: 0, carga: 0, entero: false, vara: false, visita: false }, bolsa = { ...VACIA }; let deMentira = false; // con los botones de probar no se guarda
 const abreBolsa = () => { try { const b = JSON.parse(localStorage.getItem(CIELO.clave) || '{}'); if (b.gato) b.entero = true; Object.assign(bolsa, VACIA, b); bolsa.visita = !!CIELO.antes && ($('visita') ? $('visita').classList.contains('puesto') : yaEsta(CIELO.antes)); } catch { /* sin memoria: empieza de cero */ } };
 const guardaBolsa = () => { if (!deMentira) try { localStorage.setItem(CIELO.clave, JSON.stringify(bolsa)); } catch { /* igual */ } };
 const encendidas = () => min(CIELO.puntos.length, floor(bolsa.dadas / CIELO.coste));
 /** Prepara la bolsa al empezar: la guardada, o la de los botones de probar. */
 function llenaBolsa(prueba) { deMentira = !!prueba; abreBolsa(); if (prueba) Object.assign(bolsa, VACIA, prueba); s.n = bolsa.n; $('cuenta').textContent = s.n; avisos = 0; flash = -99; ponCarga(); }
 /** Cada vez que coge estrellas. */
-function alSumar(n) { bolsa.n = s.n; if (s.A - flash > 5) { const antes = bolsa.carga; bolsa.carga = min(LLENA, antes + n); if (bolsa.carga >= LLENA && antes < LLENA) { son.sube(); llenaEn = s.A; } } ponCarga(); guardaBolsa(); }
+function alSumar(n) { if (n >= 3) caen(n); bolsa.n = s.n; if (s.A - flash > 5) { const antes = bolsa.carga; bolsa.carga = min(LLENA, antes + n); if (bolsa.carga >= LLENA && antes < LLENA) { son.sube(); llenaEn = s.A; } } ponCarga(); guardaBolsa(); }
+
+// --- Las que se pierden y las que se ganan (pedido por la familia, 27 dic.). Van por encima de la página, así que se ven igual en el camino, en una lámina o en un marco 3D
+const arriba = () => bolsa.dadas + bolsa.perdidas; // las que hay en el cielo: las perdidas se quedan allí, pequeñitas, pero no encienden el dibujo
+/** Dónde está ella en la pantalla. */
+const dondeElla = () => { let q = null; try { if (!s.cine && !document.getElementById('marco')) q = pantalla(s.x, 1.1 + (s.y || 0), s.z); } catch { /* sin sitio: el de siempre */ } return q && isFinite(q[0]) && isFinite(q[1]) ? [lim(q[0], 60, W - 60), lim(q[1], HH * 0.3, HH - 60)] : [W / 2, HH * 0.7]; };
+/** Una estrella que vuela de un punto a otro: arco suave y, al llegar, `ya`. */
+function vuela(de, a, tam, dura, en, sube, ya) {
+  const i = new Image(); i.src = DATOS.img.estrella; i.alt = ''; i.className = 'estrella-va'; i.style.cssText = `position:fixed;left:0;top:0;width:${tam}px;z-index:4;pointer-events:none;opacity:0;filter:drop-shadow(0 0 8px #ffe08a)`; document.body.append(i);
+  const x = (k) => mez(de[0], a[0], k) + sin(k * PI) * a[2], y = (k) => mez(de[1], a[1], sube ? k ** 1.6 : k * k), p = (k, e, o) => ({ transform: `translate(${x(k) - tam / 2}px,${y(k) - tam / 2}px) scale(${e}) rotate(${(k * a[2]).toFixed(0)}deg)`, opacity: o });
+  const g = i.animate(QUIETO ? [{ transform: p(0, 1, 1).transform, opacity: 1 }, { transform: p(0, 1, 1).transform, opacity: 0 }] : sube ? [p(0, 0.3, 0), p(0.04, 1.35, 1), p(0.2, 1.15, 1), p(0.45, 1, 1), p(0.7, 0.75, 1), p(0.88, 0.5, 0.9), p(1, 0.15, 0)] : [p(0, 0.3, 0), p(0.2, 0.8, 1), p(0.4, 0.9, 1), p(0.6, 1, 1), p(0.8, 1, 1), p(0.95, 0.9, 1), p(1, 0.3, 0)], { duration: dura * 1000 / PRISA, delay: en * 1000 / PRISA, fill: 'backwards', easing: 'linear' });
+  const fin = () => { i.remove(); ya?.(); }; g.onfinish = fin; g.oncancel = () => i.remove();
+}
+/** Pasa una prueba o encuentra algo grande: las estrellas le caen del cielo. */
+function caen(n) { if (s.fase === 'inicio' || s.fase === 'cielo') return; const q = dondeElla(), m = min(n, 8); for (let i = 0; i < m; i++) vuela([q[0] + (i - (m - 1) / 2) * 70 + (random() - 0.5) * 30, -40], [q[0] + (random() - 0.5) * 40, q[1], (random() - 0.5) * 60], 50, 0.85 + random() * 0.25, i * 0.07, false); }
+const TOPE_PERDER = 10; let quejas = 0; // en cada parte, como mucho, lo que se gana al acabarla: por mucho que le cueste, nunca sale perdiendo
+/** La han pillado (2) o ha tropezado en una persecución (1): salen de ella y se van al cielo. Nunca baja de cero, y si no lleva ninguna no se dice nada. La voz, la primera vez y luego una de cada tres: que no canse. */
+function pierde(n) {
+  n = min(n, s.n, TOPE_PERDER - (s.perdidas || 0)); if (n <= 0) return 0; const una = s, q = dondeElla(); s.perdidas = (s.perdidas || 0) + n; s.n -= n; bolsa.n = s.n; bolsa.perdidas += n; guardaBolsa(); $('cuenta').textContent = s.n; $('estrellas').animate?.([{ scale: 1 }, { scale: 0.86 }, { scale: 1 }], 420);
+  for (let i = 0; i < n; i++) vuela(q, [lim(q[0] + (i % 2 ? 1 : -1) * (90 + random() * 130), 50, W - 50), 30, (i % 2 ? 1 : -1) * 70], 78, 2.1, i * 0.35, true, () => { if (s === una) son.brillo(); }); [79, 76, 72].forEach((m, i) => cajita(m, 0.1 + i * 0.16, 0.9));
+  if (quejas++ % 3 === 0) { const voz = quejas > 1 ? 'pe3' : n > 1 ? 'pe2' : 'pe1', t0 = s.A, id = setInterval(() => { if (s !== una || s.A - t0 > 6) clearInterval(id); else if (!hablando && s.A - t0 > 0.5) { clearInterval(id); di(voz); } }, 120); }
+  return n;
+}
 
 // --- El botón de la Varita: se va llenando; cuando está lleno, brilla
 $('mandos').insertAdjacentHTML('beforeend', '<button id="destello" aria-label="Soltar la luz de la varita" hidden><svg viewBox="0 0 64 64"><path d="M40 27L15 57" stroke="#e9d3a0" stroke-width="7" stroke-linecap="round"/><path fill="#fff" d="M44 2Q47 15 61 14Q51 22 56 35Q44 28 33 36Q36 23 26 14Q40 15 44 2Z"/></svg></button>');
@@ -89,19 +111,19 @@ const VARA = [542, 487];
 /** Le toca al cielo: ella suelta sus estrellas y se enciende el dibujo. Acaba con el dibujo a su lado (si está entero) y la pantalla tapada: quien llama la destapa (`velo`). */
 async function cielo(v) {
   if (!s.n && !bolsa.dadas) return; const antes = $('pasa').onclick, mandos = $('mandos').hidden, viejo = s.cine, era = s.fase, tenia = bolsa.entero; await cubre(); if (!sigue(v)) return; let pasa = false, listo = false, tocada = s.A, solas = 0;
-  const f = s.cine = { pasa: [], humo: [], cuarto: pintaCielo, x: 500, y: 345, z: 1, vuelan: [], on: Array.from({ length: encendidas() }, () => -9), chicas: bolsa.dadas, sigue: encendidas(), pista: 0, gato: tenia ? 1 : 0, baja: tenia ? 1 : 0, arco: 0, fiesta: -9, tiro: -9, despierto: tenia, viene: !tenia && bolsa.visita ? CIELO.antes : null, adios: 0 }, sigo = () => sigue(v) && s.cine === f;
+  const f = s.cine = { pasa: [], humo: [], cuarto: pintaCielo, x: 500, y: 345, z: 1, vuelan: [], on: Array.from({ length: encendidas() }, () => -9), chicas: arriba(), sigue: encendidas(), pista: 0, gato: tenia ? 1 : 0, baja: tenia ? 1 : 0, arco: 0, fiesta: -9, tiro: -9, despierto: tenia, viene: !tenia && bolsa.visita ? CIELO.antes : null, adios: 0 }, sigo = () => sigue(v) && s.cine === f;
   const lanza = () => { // un puñado por toque: una grande para el dibujo y las demás, pequeñas, por el cielo
-    if (!listo || s.n <= 0) return; const faltan = CIELO.puntos.length - f.sigue, m = min(s.n, faltan > 0 ? CIELO.coste : max(CIELO.coste, Math.ceil(s.n / 5))), de = bolsa.dadas; tocada = f.tiro = s.A; s.n -= m; bolsa.n = s.n; bolsa.dadas += m; guardaBolsa(); $('cuenta').textContent = s.n; son.brillo();
+    if (!listo || s.n <= 0) return; const faltan = CIELO.puntos.length - f.sigue, m = min(s.n, faltan > 0 ? CIELO.coste : max(CIELO.coste, Math.ceil(s.n / 5))), de = arriba(); tocada = f.tiro = s.A; s.n -= m; bolsa.n = s.n; bolsa.dadas += m; guardaBolsa(); $('cuenta').textContent = s.n; son.brillo();
     for (let i = 0; i < min(m, 12); i++) { const [x, y] = suelta((de + i) % 170); f.vuelan.push({ x, y, c: (random() - 0.5) * 120, r: 5, t: -i * 0.05, dura: 0.9 + random() * 0.3, chica: m / min(m, 12) }); }
     const ahora = encendidas(); for (let i = f.sigue; i < ahora; i++) { const [x, y] = enCielo(CIELO.puntos[i]); f.vuelan.push({ x, y, c: (random() - 0.5) * 90, r: 11, t: 0, dura: 0.95, i }); } f.sigue = max(f.sigue, ahora);
   };
   s.fase = 'cielo'; f.toca = () => { solas = 0; if (s.A - f.tiro > 0.22) lanza(); }; document.body.classList.remove('cine'); $('mandos').hidden = false; $('salta').hidden = $('destello').hidden = $('que').hidden = true; $('estrellas').hidden = false; $('pasa').hidden = false; $('pasa').onclick = () => { pasa = true; hablando?.(); };
   s.tw = []; const mueve = s.alAvanzar; s.alAvanzar = (dt) => {
-    for (const e of f.vuelan) { e.t += dt; if (e.t < e.dura || e.ya) continue; e.ya = 1; if (e.i === undefined) { f.chicas = min(bolsa.dadas, f.chicas + e.chica); continue; } f.on[e.i] = s.A; const m = NANA[e.i % NANA.length][0]; cajita(m, 0, 1.6); for (let i = 0; i < 8; i++) { const a = random() * 6.28, q = 20 + random() * 60; f.humo.push({ x: e.x, y: e.y, vx: cos(a) * q, vy: sin(a) * q, t: 0, vida: 0.7 + random() * 0.5, tam: 8 + random() * 7, c: [1, 0.92, 0.6] }); } } f.vuelan = f.vuelan.filter((e) => !e.ya);
+    for (const e of f.vuelan) { e.t += dt; if (e.t < e.dura || e.ya) continue; e.ya = 1; if (e.i === undefined) { f.chicas = min(arriba(), f.chicas + e.chica); continue; } f.on[e.i] = s.A; const m = NANA[e.i % NANA.length][0]; cajita(m, 0, 1.6); for (let i = 0; i < 8; i++) { const a = random() * 6.28, q = 20 + random() * 60; f.humo.push({ x: e.x, y: e.y, vx: cos(a) * q, vy: sin(a) * q, t: 0, vida: 0.7 + random() * 0.5, tam: 8 + random() * 7, c: [1, 0.92, 0.6] }); } } f.vuelan = f.vuelan.filter((e) => !e.ya);
     if (listo && s.n > 0 && s.A - tocada > (pasa ? 0.08 : solas ? 1.1 : 4.5)) { solas = 1; lanza(); } // si no toca, salen solas
   };
   const ya = (t) => { const fin = s.A + t; return hasta(() => pasa || s.A >= fin, v); }, bien = async (n) => { if (!pasa) await di(n); };
-  $('velo').classList.remove('va'); await ya(0.8); if (!sigo()) return; if (s.n > 0) { await bien('ci1'); if (!sigo()) return; listo = true; tocada = s.A; if (!pasa) di('ci2'); await hasta(() => s.n <= 0 && !f.vuelan.length, v); if (!sigo()) return; f.chicas = bolsa.dadas; await ya(0.7); if (!sigo()) return; }
+  $('velo').classList.remove('va'); await ya(0.8); if (!sigo()) return; if (s.n > 0) { await bien('ci1'); if (!sigo()) return; listo = true; tocada = s.A; if (!pasa) di('ci2'); await hasta(() => s.n <= 0 && !f.vuelan.length, v); if (!sigo()) return; f.chicas = arriba(); await ya(0.7); if (!sigo()) return; }
   if (encendidas() < CIELO.puntos.length) { lleva2({ pista: 1 }, 1.1); son.sube(); await bien('ci3'); await ya(1.2); if (!sigo()) return; lleva2({ pista: 0 }, 0.8); await ya(0.6); }
   else if (tenia) { f.fiesta = s.A; son.fanfarria(); await bien('ci6'); await ya(1); }
   else { // 🎬 el dibujo se llena, abre los ojos y baja con ella

@@ -275,7 +275,7 @@ async function pruebaFlores(v, n, largos, cambian) {
     while (i < largo && sigue(v)) { if (otra) { if (seguidos) { await espera(0.5); await di('casi'); } otra = false; await canta(); if (seguidos >= 2) F[mel[0]].pista = true; } if (s.fase === 'canta' && s.A - ult > 8) { F[mel[i]].pista = true; ult = s.A; } await espera(0.05); }
     s.fase = 'escucha'; s.tocaFlor = null; if (!sigue(v)) return; await espera(0.7);
   }
-  m.abre = s.A; son.fanfarria(); s.celebra = s.A; for (const f of F) chispas(f.x, 1.7, m.z, 14); await di('abre'); await espera(0.4); s.focoA = 0; return fallos;
+  m.abre = s.A; son.fanfarria(); s.celebra = s.A; suma(5); for (const f of F) chispas(f.x, 1.7, m.z, 14); await di('abre'); await espera(0.4); s.focoA = 0; return fallos;
 }
 /** Un cruce: el cartel dice qué hay en cada camino, y la voz por cuál hay que ir. */
 // Seis preguntas distintas; en cada partida salen tres, las que hace más tiempo que no ve. Cada una devuelve lo que lleva el cartel bueno (`si`) y el otro (`no`), sus frases y cómo se explica.
@@ -303,7 +303,7 @@ async function pruebaCruce(v, i) {
       s.pop = null; if (!sigue(v)) return; s.fase = 'elige'; ult = s.A;
     } await espera(0.05);
   }
-  s.tocaFlecha = null; if (!sigue(v)) return; E.apunta(fallos); son.brillo(); s.celebra = s.A; chispas(l, 2.1, CRUCES[i] + 6, 20); await di('bien'); await espera(1); s.focoA = 0; s.rama = l; s.quiso = l * ANCHO;
+  s.tocaFlecha = null; if (!sigue(v)) return; E.apunta(fallos); suma(3); son.brillo(); s.celebra = s.A; chispas(l, 2.1, CRUCES[i] + 6, 20); await di('bien'); await espera(1); s.focoA = 0; s.rama = l; s.quiso = l * ANCHO;
 }
 /** El escondite: se asoman, se esconden, y hay que acordarse de dónde está cada uno. Luego se cambian de sitio. */
 async function pruebaEscondite(v) {
@@ -319,7 +319,7 @@ async function pruebaEscondite(v) {
       s.tocaSitio = null; if (!sigue(v)) return; e0.sube = 1; await di('visto'); await espera(0.5);
     }
   }
-  for (const e of s.esconde) if (e.quien) { e.sube = 1; e.visto = true; } son.fanfarria(); s.celebra = s.A; s.libre = s.A; for (const e of s.esconde) chispas(e.x, 1.4, ESCONDITE, 10); await di('todos'); await espera(1.2);
+  for (const e of s.esconde) if (e.quien) { e.sube = 1; e.visto = true; } suma(5); son.fanfarria(); s.celebra = s.A; s.libre = s.A; for (const e of s.esconde) chispas(e.x, 1.4, ESCONDITE, 10); await di('todos'); await espera(1.2);
 }
 async function empieza(como, desde = 0) {
   abreAudio(); modo = como; const v = ++vivo; s = nuevo(); llenaBolsa(PRUEBAS[desde]?.bolsa); desde = PRUEBAS[desde]?.desde ?? desde; s.sinVara = !desde && !bolsa.vara; s.z = DESDE[desde]; if (desde) s.mac[0].abre = 1e-3; if (desde > 3) s.mac[1].abre = 1e-3; s.camara = { x: 0, y: 2.55, z: s.z - 5.3, p: 0.17 }; muestra = [];
@@ -334,7 +334,7 @@ async function empieza(como, desde = 0) {
   ];
   for (const f of pasos.slice(desde)) { if (!sigue(v)) return; await f(); }
   if (!sigue(v)) return; await llega(JOYA_Z - 1.7, v); if (!sigue(v)) return;
-  s.fase = 'joya'; mira(JOYA_Z - 6, 2.2); s.joya.t = s.celebra = s.A; son.fanfarria(); for (let i = 0; i < 4; i++) setTimeout(() => sigue(v) && chispas((random() - 0.5) * 2, 1.8, JOYA_Z, 16), i * 350);
+  s.fase = 'joya'; mira(JOYA_Z - 6, 2.2); s.joya.t = s.celebra = s.A; suma(5); son.fanfarria(); for (let i = 0; i < 4; i++) setTimeout(() => sigue(v) && chispas((random() - 0.5) * 2, 1.8, JOYA_Z, 16), i * 350);
   await di('joya'); await espera(0.8); if (!sigue(v)) return;
   s.cogida = true; joyasQue(1); await pelicula(v, elBalcon); if (!sigue(v)) return; manda('m5'); await llega(PUERTA_Z - 6, v); if (!sigue(v)) return; s.fase = 'puerta'; await aLoAlto(v); if (!sigue(v)) return;
   // la puerta se abre, la cámara baja y entra detrás de ella

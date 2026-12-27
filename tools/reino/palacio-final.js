@@ -31,10 +31,10 @@ async function actoBola(v, nivel) {
         const d = s.z - o.z; if (d > 9 || d < -2) continue;
         if (o.t === 'estrella' && !o.ya && abs(d) < 0.5 && abs(o.x - s.x) < 0.75 && abs(o.y - s.y - 0.55) < 0.85) { o.ya = 1; suma(1); son.estrella(s.n); chispas(o.x, o.y + 0.2, o.z, 7); }
         if (o.t !== 'estorbo') continue; if (o.ancho && d > 0 && d < 6.5) { salto = true; if (!o.dicho && d < 5.6 && h.avisos < 3) { o.dicho = 1; h.avisos++; di('bo2'); } }
-        if (!o.dado && d < 0.35 && d > -0.5 && s.y < (o.ancho ? 0.42 : o.id === 'agujero' ? 0.1 : 0.8) && (o.ancho || abs(o.x - s.x) < (o.id === 'agujero' ? 0.62 : 0.72))) { o.dado = A; s.giro = A; h.dist -= 2.6; son.tropiezo(); son.plof(); chispas(s.x, 0.7, s.z, 14); }
+        if (!o.dado && d < 0.35 && d > -0.5 && s.y < (o.ancho ? 0.42 : o.id === 'agujero' ? 0.1 : 0.8) && (o.ancho || abs(o.x - s.x) < (o.id === 'agujero' ? 0.62 : 0.72))) { o.dado = A; s.giro = A; h.dist -= 2.6; pierde(1); son.tropiezo(); son.plof(); chispas(s.x, 0.7, s.z, 14); }
       }
       $('salta').hidden = false; $('salta').classList.toggle('late', salto && s.y === 0); if (s.z < h.guarda - 65) h.guarda = s.z; if (s.z < 150 && !h.prisa) { h.prisa = 1; di('pen-prisa'); } if (s.z < 80 && !h.casi) { h.casi = 1; di('bo4'); }
-      if (h.dist < 1.9) { h.plana = A; h.veces++; s.cosas = s.cosas.filter((o) => (o.t !== 'estorbo' && o.t !== 'estrella') || abs(o.z - s.z) > 3); /* que se la vea */ s.y = s.vy = 0; s.giro = -9; s.tiembla = A; son.plof(); son.temblor(); chispas(s.x, 0.4, s.z, 22, { tex: 'punto', c: [0.75, 0.7, 0.62], tam: 0.25 }); }
+      if (h.dist < 1.9) { h.plana = A; h.veces++; pierde(2); s.cosas = s.cosas.filter((o) => (o.t !== 'estorbo' && o.t !== 'estrella') || abs(o.z - s.z) > 3); /* que se la vea */ s.y = s.vy = 0; s.giro = -9; s.tiembla = A; son.plof(); son.temblor(); chispas(s.x, 0.4, s.z, 22, { tex: 'punto', c: [0.75, 0.7, 0.62], tam: 0.25 }); }
     } else $('salta').hidden = true;
     if (h.rueda || q) { const o = b.z; b.z = h.plana ? b.z + dt * max(0, 3 * (A - h.plana - 0.2)) : h.rueda && !q ? b.z : mez(b.z, s.z + h.dist, 1 - exp(-dt * (q ? 7 : 1))); b.gira -= (o - b.z) / b.r; b.bote = 0.06 * abs(sin(A * 8)); b.x = mez(b.x, s.x * 0.35, 1 - exp(-dt)); if (A > h.ruido) { h.ruido = A + 0.36; son.rueda(lim((14 - (b.z - s.z)) / 12)); } }
     for (const p of s.parts) { p.t += dt; p.vy -= p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; } s.parts = s.parts.filter((p) => p.t < p.vida);
@@ -49,7 +49,7 @@ async function actoBola(v, nivel) {
     await hasta(() => s.z < HASTA || (h.plana && s.A > h.plana + 0.9), v); if (!sigue(v)) return; if (s.z < HASTA) break;
     await di('bo3'); await hasta(() => s.A > h.plana + 2.6, v); if (!sigue(v)) return; await tapa(); if (!sigue(v)) return; s.z = min(DESDE, h.guarda + 6); for (const o of s.cosas) { if (o.t === 'estorbo') o.dado = 0; } s.cosas = s.cosas.filter((o) => o.t !== 'estorbo' || o.z < s.z - 12 || o.z > s.z + 1); h.dist = 8; b.z = s.z + 8; h.plana = 0; s.vel = 0; h.v = max(N.v * 0.66, h.v * 0.86); s.quiso = s.x = 0; $('velo').classList.remove('va');
   }
-  s.fase = 'cine'; mision = null; suma(5); await tapa();
+  s.fase = 'cine'; mision = null; suma(10); await tapa();
 }
 /** Los dibujos de ella de frente (solo hacen falta en el final). */
 async function preparaElla() { await Promise.all(Object.entries(DATOS.img).filter(([n]) => /^ella-(corre|vuela|mareada)/.test(n) && !T[n]).map(async ([n, u]) => { const i = new Image(); i.src = u; await i.decode(); textura(n, i); })); }

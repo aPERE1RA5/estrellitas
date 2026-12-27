@@ -11,7 +11,7 @@ Ya elegido por la familia: un capitán temible, piratas humanos de día y esquel
 
 **La historia de los piratas.** Penumbra les ofreció un trato: no volver a tener miedo nunca. Lo firmaron. Pero con el miedo se les fue todo lo demás, y la luna enseña lo que queda: los huesos. A cambio, guardan la joya azul.
 
-**La regla de la luna (de la familia).** La luna cambia **solo el trozo de cuerpo al que le da**: lo que está en el rayo es hueso; lo que está fuera sigue siendo persona. Si se mueven, el hueso se mueve con el rayo, no con ellos. Para ser esqueleto entero, la luna le tiene que dar de lleno. Va creciendo:
+**La regla de la luna (de la familia).** **Dentro del barco, sin luna, son personas.** La luna cambia **solo el trozo de cuerpo al que le da**: lo que está en el rayo es hueso; lo que está fuera sigue siendo persona. Si se mueven, el hueso se mueve con el rayo, no con ellos. Para ser esqueleto entero, la luna le tiene que dar de lleno. Va creciendo:
 1. **La cena**: un rayo que entra por el ojo de buey. Una mano, media cara, un pecho. Nadie entero.
 2. **La bodega**: rayas de luz entre las tablas. Piratas a rayas: hueso, carne, hueso.
 3. **Tres Dientes**: una columna de luna que cae por la escotilla. El primero que se ve entero, y es el gracioso.

@@ -41,7 +41,7 @@ def repite(n, nom, lado, funde, ejes, borde=30, q=80):
 # --- Los piratas: persona y esqueleto
 pareja('AH-1', 'AH-2', (160, 70, 840, 1290), 'marrajo', 1000)
 pareja('AI-3', 'AI-4', (270, 40, 730, 1320), 'marrajo-l', 860)
-una('AH-3', (755, 5, 995, 428), 'marrajo-e', 860)
+pareja('AH-3', 'AH-4', (755, 5, 995, 428), 'marrajo-e', 860, huecos=60)
 pareja('AJ-1', 'AJ-2', (125, 10, 440, 665), 'zurda', 760); pareja('AJ-1', 'AJ-2', (590, 10, 830, 665), 'zurda-l', 700)
 pareja('AJ-3', 'AJ-4', (90, 5, 480, 665), 'tres', 760); pareja('AJ-3', 'AJ-4', (590, 5, 880, 665), 'tres-l', 700)
 HUMO_F, HUMO_L = [(318, 20), (450, 0), (450, 95), (352, 95), (330, 70)], [(714, 20), (860, 0), (860, 90), (752, 92), (722, 66)]

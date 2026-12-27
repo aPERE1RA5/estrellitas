@@ -28,7 +28,7 @@ Salen volando por el cráter y se ve todo el viaje abajo, a oscuras. Arriba, sob
 Nubes que se hunden un poco al pisarlas y rayos que caen cerca. **Aprende la Capa**: cuando una nube se pone gris, la Capa la tapa.
 
 ## 🎬 2. El sombrero
-Un salón enorme y vacío: pupitres con polvo, libros que duermen, escobas que barren solas. En una silla alta, un sombrero viejo, remendado con estrellas. Ronca. Se lo pone, le tapa los ojos… y le habla.
+Un salón enorme y vacío: pupitres con polvo, libros que duermen, escobas que barren solas. En una silla alta, un sombrero viejo, remendado con estrellas: **Remiendos**. Ronca. Se lo pone, le tapa los ojos… y le habla.
 Es gruñón y tierno. No dice cómo es ella: **se acuerda de lo que ha hecho** («Te metiste en un barril… Acariciaste a una mantarraya que tenía miedo… Le tocaste el morro a un tiburón»). Cada recuerdo enciende uno de los cinco regalos.
 Después ella elige qué **animal de estrellas** la acompaña (conejito, gato, zorro, ballena o caballito). Es solo compañía: el final no cambia.
 Queda una pregunta en el aire: «Hace mucho que no me ponía nadie. La última era una niña con el pelo revuelto».
@@ -42,12 +42,28 @@ Cada una enseña un poder y acaba usándolo una vez contra **un muñeco de entre
 **Entre aula y aula**: pasillos que cambian, escaleras que giran y cuadros que saludan. Un pasillo está a oscuras (**la Varita**). Tizón la sigue de lejos y cada vez se esconde peor.
 
 ## 🚪 La habitación secreta: el pupitre de Penumbra (opcional)
-Un dormitorio de alumnos con todas las camas vacías menos una. Al lado, un farolillo y un dibujo de una niña con un sombrero de estrellas. **El sombrero era suyo.** Se marchó una noche en que se fue la luz y nadie se dio cuenta de que tenía miedo.
+Un dormitorio de alumnos con todas las camas vacías menos una. Al lado, un farolillo y **los últimos recuerdos de Penumbra de niña**: con Remiendos puesto, que le tapa los ojos; riéndose con los demás alumnos; y una cama vacía. **El sombrero era suyo.** Se marchó una noche en que se fue la luz y nadie se dio cuenta de que tenía miedo.
+
+### Penumbra de niña, en todas las habitaciones secretas (pedido por la familia)
+Una o varias ilustraciones de Gemini en cada una, que juntas cuentan su vida. Siempre se la reconoce: pelo revuelto, cuervo pequeño, un farolillo. No se dice quién es hasta el castillo.
+
+En las tres ya montadas hay pistas suyas (el dibujo infantil del Palacio, el grabado del árbol, el tarro roto con su cara): se quedan, y las ilustraciones se suman.
+
+| Habitación | Recuerdo |
+|---|---|
+| Palacio, el cuarto (ya montada: se añade un cuadro) | De bebé, dormida con una vela al lado y la nana |
+| Bosque, el árbol (ya montada: se añade un dibujo clavado) | Encuentra a Tizón, un pollito caído del nido. La noche que se perdió, él se quedó con ella |
+| Bahía, el escondite del barco (ya montada: se añade un retrato) | Mayor ya, guardando en un tarro su propio miedo, que se escapa |
+| Mar, el faro | El álbum: los barcos, el faro encendido, la tormenta |
+| Volcán | Por decidir con su guion |
+| Castillo, el dormitorio | Con Remiendos, sus compañeros y la cama vacía |
+
+En el baile final se ve uno nuevo: Penumbra y la princesa, juntas, bajo las estrellas.
 
 ---
 
 ## Prueba 4. El duelo
-La sala de las lámparas: miles, colgadas del techo y por el suelo. Penumbra, en lo alto. A su lado, Tizón; al lado de ella, su animal de estrellas.
+La sala de las lámparas: miles, colgadas del techo y por el suelo. Penumbra, en lo alto. Tizón baja en picado y **le quita la quinta joya**, la del Volcán: hay que recuperarla. A su lado, Tizón; al lado de ella, su animal de estrellas.
 **Cómo se juega**: Penumbra hace su gesto y el ataque sale. A medio camino **el tiempo se frena** y aparecen los poderes, en botones grandes. Toca el que sirve y se ve entero, a cámara lenta. No hay prisa.
 - **Ronda 1**: los cinco ataques, de uno en uno.
 - **Ronda 2**: en otro orden, y llegan antes.
@@ -61,10 +77,14 @@ La sala de las lámparas: miles, colgadas del techo y por el suelo. Penumbra, en
 
 **Si no es ese**, se ve por qué, con gracia (salta… y la lluvia la moja igual; saca el Espejo… y la bola le da un empujoncito) y prueba otra vez. Al segundo fallo se recuerda dónde lo usó y brilla el bueno. No quita estrellas: está pensando.
 **Los amigos**: en cada ronda aparece uno a echar una mano (el unicornio, Marrajo y los suyos, la mantarraya en una burbuja, el bebé dragón con su casco).
-En el último ataque el rayo vuelve, le quita a Penumbra la lamparita del cinturón… y se apaga. 💾
+En el último ataque el rayo vuelve, le quita a Penumbra la lamparita del cinturón… y se apaga. La joya cae rodando, y ella la recoge. 💾
 
 ## 🎬 3. Más luz, más sombra
-Penumbra se asusta de verdad. Enciende todas las lámparas a la vez. **Cada lámpara hace una sombra**: se juntan en la pared, crecen y se despegan. Es **la Sombra**: enorme, sin cara. Coge a Penumbra, que ya no se ríe: «¡Tizón!». Y se la lleva.
+Penumbra se asusta de verdad. Enciende todas las lámparas a la vez. **Cada lámpara hace una sombra**: se juntan en la pared, crecen y se despegan. Es **la Sombra**.
+**Tiene que dar mucho miedo** (pedido por la familia): es lo más temible de todo el viaje. La dibuja Gemini, imponente: tan alta que no cabe en la sala, dobla el techo con los hombros; un manto que se deshace en humo, garras larguísimas que se arrastran por las paredes, y dentro del negro se adivinan los lobos, la araña y las fauces del tiburón. Donde irían los ojos, dos huecos **más negros que lo negro**.
+Primero no se la ve: las lámparas tiemblan de una en una, se calla todo, y la sombra de Penumbra en la pared **se vuelve a mirarla** cuando ella está quieta. Luego se levanta.
+Coge a Penumbra, que ya no se ríe: «¡Tizón!». Y se la lleva.
+*Cómo se hace*: dibujo de Gemini en piezas (cuerpo, garras, manto) con relieve y humo que se mueve; crece y encoge de verdad con cada lámpara. Sin sangre ni heridas. En el modo de menos miedo, más pequeña, más lejos y sin figuras dentro.
 
 ## Persecución: el castillo que se deshace (50 s)
 La primera vez que **es ella la que persigue**. Corre detrás de la Sombra por pasillos, escaleras que se sueltan y tejados. Los cinco poderes salen una vez cada uno, donde hacen falta: hueco, bola, chispas, oscuridad, rayo. Tropezar quita 1 estrella. 💾
@@ -87,12 +107,9 @@ Baile en el palacio, con corona y con todos. Al acabar, Tizón trae un sobre con
 ---
 
 ## Por pulir con la familia
-1. **La joya que falta**: el Volcán da la quinta. ¿Llega ella con las cinco, o Penumbra le quita alguna al empezar el duelo? Lo escrito vale para las dos.
-2. **Nombre y carácter del sombrero.**
-3. **Cuánto asusta la Sombra**, y su versión del modo suave.
-4. **Los dos segundos de negro**: con voz baja o en silencio.
-5. **Quién ayuda en cada ronda** del duelo.
-6. **Penumbra de niña**: si se la ve en un dibujo o solo se cuenta.
+1. **Los dos segundos de negro**: con voz baja o en silencio.
+2. **Quién ayuda en cada ronda** del duelo.
+3. **Si alguien más se acuerda de Penumbra**: que en el baile aparezca un antiguo compañero.
 
 ## Lo que hay que preparar antes
 - **Mar**: «solo se ven cuando está oscuro»; el Espejo devuelve la luz; el faro.
@@ -100,4 +117,4 @@ Baile en el palacio, con corona y con todos. Al acabar, Tizón trae un sobre con
 - **Todas**: la nana sale siempre a trozos, y las estrellas perdidas quedan en el cielo (hecho).
 
 ## Coste
-Los ataques y los poderes son efectos hechos aquí (luz, tela, arcoíris) y las sombras salen de los dibujos que ya hay, pintados de negro: **no necesitan dibujos nuevos**. A Gemini, después: castillo por fuera y salón, tres aulas, torre, sombrero (dormido, hablando, contento) y Penumbra (atacando, asustada, mirando al cielo, contenta).
+Los ataques y los poderes son efectos hechos aquí (luz, tela, arcoíris), y las sombras de los ataques salen de los dibujos que ya hay, pintados de negro. A Gemini: **la Sombra gigante** (cuerpo, garras y manto), los recuerdos de **Penumbra de niña**, castillo por fuera y salón, tres aulas, torre, sombrero (dormido, hablando, contento) y Penumbra (atacando, asustada, mirando al cielo, contenta).

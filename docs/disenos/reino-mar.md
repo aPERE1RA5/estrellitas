@@ -11,7 +11,7 @@ Ya elegido por la familia: un episodio debajo del mar en lugar de la Torre (que 
 
 **Los personajes**
 - **Ella, de buzo**: traje antiguo de lona, enorme, con las mangas colgando, y un casco de latón con una ventana redonda por la que se le ve la cara. El Espejo y la varita, colgados del cinturón.
-- **La mantarraya**: más ancha que un coche, azul noche por arriba y blanca por abajo, con manchas como estrellas. No habla. Se la entiende por cómo mueve las alas. Es valiente, pero lo muy oscuro no le gusta nada.
+- **Luna, la mantarraya**: más ancha que un coche, azul noche por arriba y blanca por abajo, con manchas como estrellas. No habla. Se la entiende por cómo mueve las alas. Es valiente, pero lo muy oscuro no le gusta nada.
 - **Tinta**, el pulpito: del tamaño de una mano, imita todo lo que ella hace y cambia de color según lo que siente. Es el hijo pequeño del pulpo gigante. **Es el amigo escondido de esta zona.**
 - **El tiburón**: realista, enorme, lleno de cicatrices. No es un malo disfrazado ni está triste: es un tiburón, y tiene hambre.
 - **El pez farol** (un rape gigante): cabeza como una casa, dientes como lanzas, ojos blancos. Sobre la frente, una caña con una luz. Es el mayor monstruo del viaje… y se le ha apagado la suya.
@@ -44,7 +44,7 @@ La mantarraya no huye: da una vuelta por encima, lentísima, y su sombra pasa so
 - N6 «¡Pobrecita! Está enredada. Tirad de las dos puntas a la vez.»
 - N7 «¡Otra vez! ¡Ya casi está!»
 - N8 «No se ha ido. Acércale la mano, muy despacio.»
-- N9 «¡Quiere llevarte! Sube, y agárrate bien.»
+- N9 «¡Quiere llevarte! Tiene una luna blanca en la cabeza… La llamaremos Luna. Sube, y agárrate bien.»
 
 ## Camino 2. Volar por el agua
 La primera vez que se vuela en el Reino. La mantarraya va hacia el dedo. Empieza con mucho sitio y nada que esquivar: solo **arcos de coral por los que pasar**, tortugas que nadan a su lado, burbujas que suben con estrellas dentro. Si apunta hacia arriba, llega a asomarse: un delfín le salta por encima.
@@ -57,15 +57,23 @@ Después, el fondo cae de golpe: **el gran azul**. La arena se acaba, no se ve n
 
 ## 🏛️ SEGUNDA PARTE: EL AZUL
 
-## Prueba 1. El mosaico roto (puzle)
-En la penumbra azul asoman columnas y estatuas cubiertas de coral: **una ciudad hundida**. En la muralla, un mosaico enorme con los trozos cambiados. Dos mosaicos, los dos cuentan algo que luego importa.
-1. **La ciudad cuando estaba arriba**, con un faro muy alto que la alumbraba. Los trozos están **girados**: se toca cada uno para darle la vuelta.
-2. **Un pez grandísimo con un farol**, y detrás, muchos pececitos que lo siguen en la oscuridad. Los trozos están **cambiados de sitio**: se tocan dos y se cambian.
-- **Fácil**: 6 trozos y 6 trozos. **Normal**: 9 y 9. **Difícil**: 9 y 16, y en el segundo algunos están además girados.
+## Prueba 1. El mosaico roto: la llave de la ciudad (puzle)
+**Los trozos se recogen por el camino** (pedido por la familia): son seis, y cada uno está en un sitio distinto. Tres en el arrecife, con las botas (dentro de una almeja, encima de una medusa alta, debajo de un cangrejo que lo usa de tejado) y tres volando con Luna (al otro lado de un arco, en la boca de un pez que lo suelta con cosquillas, dentro de una burbuja que sube). Al cogerlo suena a piedra, se ve qué lleva pintado y se coloca arriba, en la silueta del mosaico: así se ve cuántos faltan.
+**Nunca se queda sin poder seguir**: el que se deje atrás lo traen los peces al llegar a la puerta.
 
+En la penumbra azul asoman columnas y estatuas cubiertas de coral: **una ciudad hundida, cerrada con una puerta enorme de dos hojas**. En cada hoja, medio mosaico con huecos. Los trozos salen volando de sus manos y se quedan flotando delante.
+1. **Hoja izquierda: la ciudad cuando estaba arriba**, con un faro muy alto que la alumbraba. Los trozos ya están en su sitio, pero **girados**: se toca cada uno para darle la vuelta.
+2. **Hoja derecha: un pez grandísimo con un farol**, y detrás, muchos pececitos que lo siguen en la oscuridad. Los trozos están **cambiados de sitio**: se arrastra cada uno a su hueco.
+- **Fácil**: 3 trozos en cada hoja (lo demás ya está puesto). **Normal**: los 3 suyos y otros 2 que se han descolocado. **Difícil**: los 3 suyos y otros 4, y en la segunda algunos están además girados.
+
+**Al acabar, la puerta se abre**: las dos hojas giran con un temblor de arena y burbujas, y Luna entra volando por en medio. Es la llave: sin mosaico no se pasa.
 Cuando un trozo queda bien, encaja con un ¡clac! de piedra y se le enciende el color. Si se atasca, los peces dibujan con sus cuerpos el contorno del trozo que falta; a la segunda, brilla su sitio y se dice qué mirar. Al acabar, el mosaico cobra vida un momento: el faro gira, el pez nada. 💾
 - N13 «Este dibujo está roto. Toca cada trozo para darle la vuelta.»
-- N14 «Ahora los trozos están cambiados de sitio. Toca dos para cambiarlos.»
+- N14 «Ahora los trozos están cambiados de sitio. Lleva cada uno a su hueco.»
+- N84 «¡Un trozo de piedra pintada! Guárdalo. Hay seis.»
+- N85 «Es una puerta… ¡y le faltan los trozos que llevas tú!»
+- N86 «Mira, los peces te traen el que faltaba.»
+- N87 «¡Se abre! Luna, ¡adentro!»
 - N15 «Mira las líneas. Tienen que seguir en el trozo de al lado.»
 - N16 «Era una ciudad, con un faro altísimo. Un día, el mar la tapó.»
 - N17 «Y dicen que en lo más hondo vive un pez que lleva su propia luz.»
@@ -97,8 +105,8 @@ Si sale otra sílaba, la burbuja la dice, ¡pop!, y vuelve a ser dos letras: as�
 
 ## 🚪 La habitación secreta: el faro dormido (opcional, sin prueba)
 Al otro lado de la puerta, tumbado entre las casas, está **el faro del mosaico**. Por una ventana sale una burbuja de vez en cuando y se oye la nana, muy apagada. La cámara va a él. Dentro, arriba del todo, ha quedado **una bolsa de aire**: ella se quita el casco, y Tinta se quita la taza.
-Es una habitación redonda, volcada, con todo caído hacia un lado. Se puede tocar: **la camita** pequeña · **la lámpara enorme del faro**, apagada · **la libreta** con dibujos: una niña de pelo revuelto y un cuervo pequeño saludando a los barcos; en el último, todo pintado de negro · **un farolillo de hacer señales** · **las cortinas**, cosidas con estrellas · **una caja de cerillas**, vacía · **la ventana**, por la que asoma un pez que se queda a mirar · **la manivela** de la lámpara: si la gira, se oye la nana.
-Cuando ha visto la lámpara y la libreta, se lleva **una estrella de tela de las cortinas**, el recuerdo de esta habitación.
+Es una habitación redonda, volcada, con todo caído hacia un lado. Se puede tocar: **la camita** pequeña · **la lámpara enorme del faro**, apagada · **el álbum de recuerdos**, con ilustraciones de **Penumbra de niña** (se pasan las hojas): con su cuervo pequeño saludando a los barcos; encendiendo el faro de puntillas; y la noche de la tormenta, abrazada a Tizón a oscuras · **un farolillo de hacer señales** · **las cortinas**, cosidas con estrellas · **una caja de cerillas**, vacía · **la ventana**, por la que asoma un pez que se queda a mirar · **la manivela** de la lámpara: si la gira, se oye la nana.
+Cuando ha visto la lámpara y el álbum, se lleva **una estrella de tela de las cortinas**, el recuerdo de esta habitación.
 - N34 «En ese faro vivía alguien. ¿Miramos?»
 - N35 «Puedes quitarte el casco. Toca lo que quieras.»
 - N36 «Una niña buscó el sitio con la luz más grande del mundo. Una luz que no se apagaba nunca.»
@@ -232,22 +240,32 @@ Si el tiburón la alcanza, 2; si se da con un mástil o una tabla, 1 (reglas en 
 
 ## Por pulir con la familia
 1. **Duración**: con todo son unos 15 minutos; el corte natural está tras la puerta de las burbujas.
-2. **El mosaico** es la prueba más quieta. Alternativa: que los trozos estén caídos por la plaza y haya que ir a cogerlos con la mantarraya.
-3. **La mantarraya**: ¿con nombre o sin él?
-4. **Cuánto asustan los dientes** alrededor de la pantalla.
+2. **Cuánto asustan los dientes** alrededor de la pantalla.
 
 ## Que siempre sepa qué hacer (misiones: se repiten al tocar las joyas o si se para)
 Arena = N3 · red = N6 · mantarraya = N10 · mosaico = N13 o N14 · ciudad = N20 · puerta = N21 y lo que pide · tiburón = N41 · abismo = N53 · ostras = N56 · pez farol = N65 · punta de la caña = N70.
 
+## Volar con Luna: lo más real posible, con Blender (pedido por la familia)
+Es lo que tiene que impresionar de la zona. **Luna es un modelo 3D completo**, no un dibujo con relieve.
+- **Forma**: en Blender, con las medidas de una mantarraya de verdad (aletas de la cabeza, boca, branquias por debajo, cola fina).
+- **Pintura**: como el casco de buzo. Sale de Blender una plantilla con sus vistas (encima, debajo, lado, frente), Gemini la pinta con todo el detalle y se pone sobre la malla.
+- **Aleteo**: esqueleto en las alas y una onda que nace en el cuerpo y llega tarde a la punta, como nadan de verdad. No es un movimiento que se repite igual: aletea fuerte al subir, planea al bajar, se inclina al girar y la cola va detrás. Se copia mirando vídeos de mantas reales, solo como referencia.
+- **Ella encima**: agarrada con las dos manos y apoyada de verdad en el lomo; se echa hacia el lado del giro, y las mangas y las burbujas van con retraso.
+- **El agua**: dibujos de sol que resbalan por su lomo, motitas que pasan cerca, estela en la arena si vuela bajo, y la cámara un poco suelta, que se queda atrás al acelerar.
+- **El tiburón**, con el mismo método, para que la persecución esté a la altura.
+- **Límite**: tablet modesta. Se mide en ella antes de seguir (50 imágenes por segundo o más).
+
+**Lo primero que se monta de esta zona es esto, suelto**: Luna, ella, un trozo de arrecife y el dedo. La forma, el aleteo y el vuelo se pueden probar sin Gemini, con una pintura provisional; si gusta, se pide la buena.
+
 ## Que parezca de verdad que está bajo el agua
 - **Nada cuelga del aire, tampoco aquí**: lo que pesa se apoya en el fondo y da sombra; lo que nada mueve las aletas; lo que flota se mece y tiene un porqué (burbuja, medusa, alga atada a su roca).
 - La luz del sol hace dibujos que se mueven por la arena y por el lomo de la mantarraya, y se apagan al bajar. Lo lejano se funde en el azul.
-- El traje y las algas van con retraso respecto al movimiento; al saltar levanta arena, que tarda en caer. La mantarraya dobla las alas de verdad (malla con relieve, como Marrajo) y se inclina al girar. El tiburón mueve el cuerpo entero, no solo la cola.
+- El traje y las algas van con retraso respecto al movimiento; al saltar levanta arena, que tarda en caer. El tiburón mueve el cuerpo entero, no solo la cola.
 - **Sonido**: todo un poco apagado. Respiración corta dentro del casco de vez en cuando, burbujas, crujidos de barco, ballenas muy lejos. **Nunca un ruido seguido.** En el abismo, casi nada: por eso la voz del pez farol impresiona.
 - **Aire**: el casco lleva «aire de ballena» y no se acaba nunca (lo dice Marrajo). Ni contador, ni prisa, ni agobio.
 
 ## Voces
-Narradora: 83 frases. Penumbra: 3. El pez farol: 4. Son 90.
+Narradora: 87 frases. Penumbra: 3. El pez farol: 4. Son 94.
 Además, **las 30 sílabas** de M, P, L, S, T y N con las cinco vocales (ma, me, mi, mo, mu…), para que cualquier burbuja diga cómo suena; servirán también en las Nubes.
 Voz nueva que elegir con varias muestras: **el pez farol**, lentísima, enorme y triste. La mantarraya, Tinta, Tizón y el tiburón son sonidos.
 
@@ -257,7 +275,8 @@ El tiburón es más pequeño, va más lejos y no rompe tablas; el abismo es azul
 ## Dibujos: qué se reutiliza y qué va en cada sitio
 - **De la Bahía**: el casco del barco, el tentáculo, la casa del pulpo (AJ-45), el agua del mar, el barco hundido, cofres, cañones y redes. Del Bosque, nada que se note.
 - **El traje de buzo es una suerte**: de espaldas no se ve nada de ella, así que puede ir dentro de la app. Solo su cara en la ventana del casco va aparte, en la tablet.
-- Orden **AK**, al aprobar el guion. Antes de pedirla entera, **una prueba suelta**, como la de Marrajo: solo la mantarraya, para ver en la tablet si volar por el agua con el dedo le sale fácil. Es lo único de la zona que no hemos probado nunca.
+- Orden **AK**, al cerrar el guion. Antes, la **prueba suelta de Luna** (ver «Volar con Luna»); lo primero que se pide a Gemini es su pintura sobre la plantilla.
+- **Penumbra de niña**: las ilustraciones del álbum del faro van con las de las demás habitaciones (`reino-final.md`).
 
 ## Eficiencia y guardado
 Por actos: superficie, arrecife y red · mosaico · ciudad y burbujas · faro · persecución · abismo y rayo · pez farol y cielo · chimenea. Topes de `reino-viaje.md`. El agua ayuda: lo lejano no se ve, así que no se pinta. Los bancos de peces van en un solo dibujado.

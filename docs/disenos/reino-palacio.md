@@ -96,4 +96,4 @@ La familia pidió que conseguir muchas tenga sentido. Montado en el Palacio; ir�
 - **Vuelven al cielo**: al final de la zona ella las suelta tocando el cielo, y cada puñado enciende una estrella grande con una nota de la nana. Con todas sale una constelación: en el Palacio, el gato del sillón.
 - **El gato baja** y desde entonces la acompaña y caza las estrellas que se le escapan.
 - Las que sobran quedan brillando. En el final del viaje, ese cielo es lo que cura a Penumbra.
-Nunca se pierden, nunca cierran el paso y no se mezclan con las estrellas de la app.
+Solo se pierde alguna si la pillan o tropieza en una persecución (27 dic.; ver `reino-viaje.md`); nunca cierran el paso y no se mezclan con las estrellas de la app.

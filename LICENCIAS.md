@@ -54,3 +54,7 @@ Las voces de `cuentos/*/voz/` salen del mismo modelo que las de `audio/` (misma 
 - **Instrumentos de la app** (`sonidos/efectos.json` y `sonidos/musica.json`: caja de música, campanitas, celesta, marimba, cuerdas pellizcadas, flauta y arpa): «@nice2dev/assets-audio-gm» (https://www.npmjs.com/package/@nice2dev/assets-audio-gm), notas de **MuseScore_General.sf2**. Licencia MIT (https://opensource.org/license/mit). FluidR3 (original version) by Frank Wen Copyright (c) 2000-02, 2008; Mono conversion (FluidR3Mono) by Michael Cowgill Copyright (c) 2014-17; Adaptation for MuseScore_General.sf2 by S. Christian Collins Copyright (c) 2018-19; Temple Blocks instrument provided by Ethan Winer Copyright (c) 2002; Drumline Cymbals provided by Michael Schorsch Copyright (c) 2016. Texto completo de la licencia: `sonidos/LICENCIA.md`.
 
 Están recortados, mezclados entre ellos, cambiados de tono y con eco añadido (`tools/sones-app.py`, `tools/reino/sones.py`, `tools/reino/sonidos.py` y `tools/cuentos/sones.py`).
+
+## Programas de otros
+
+- **meshoptimizer 1.3** (https://github.com/zeux/meshoptimizer), de Arseny Kapoulkine: abre los modelos 3D comprimidos del Reino (`tools/reino/terceros/meshopt_decoder.js`). Licencia MIT; texto completo en `tools/reino/terceros/LICENSE-meshoptimizer.md`.

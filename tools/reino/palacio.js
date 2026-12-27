@@ -221,7 +221,7 @@ const REPITE = new Set(['suelo', 'pared', 'techo', 't-piedra', 't-canal']), SIEM
 async function prepara(usa) {
   const hace = (n) => (/^cn-/.test(n) ? quien() === 'conejo' : SIEMPRE.test(n) && !/^ella-(corre|vuela|mareada|tobogan|lado)/.test(n)) || usa.test(n);
   for (const n of Object.keys(T)) if (DATOS.img[n] && !hace(n)) { gl.deleteTexture(T[n].t); delete T[n]; }
-  await Promise.all(Object.entries(DATOS.img).filter(([n]) => !T[n] && hace(n)).map(async ([n, u]) => { const i = new Image(); i.src = u; await i.decode(); textura(n, i, REPITE.has(n)); }));
+  await Promise.all(Object.entries(DATOS.img).filter(([n]) => !T[n] && hace(n)).map(async ([n, u]) => { const i = new Image(); i.src = u; await i.decode(); textura(n, i, REPITE.has(n)); })); programaVol(); calienta();
 }
 /** Empieza un acto con la pantalla tapada: lo suyo en `cambia` y sus dibujos en `usa`. */
 async function monta(v, usa, cambia = {}) {
@@ -244,7 +244,7 @@ async function actoSombras(v, nivel) {
 let nivelAhora = 'normal';
 /** Juega desde el acto `desde` hasta el final (o solo `cuantos` actos, en las pruebas). */
 async function empieza(desde = 0, miedo = false, nivel = nivelAhora, cuantos = 99) {
-  abreAudio(); eco(); suave = miedo; const v = ++vivo; hablando?.(); muestra = []; lentos = 0; s = nuevo(); s.vacio = true; llenaBolsa(PRUEBAS[desde]?.bolsa); desde = PRUEBAS[desde]?.desde ?? desde; $('portada').hidden = true; $('mandos').hidden = true; await tapa(!desde); if (!sigue(v)) return;
+  abreAudio(); eco(); suave = miedo; const v = ++vivo; hablando?.(); empiezaMedida(); lentos = 0; s = nuevo(); s.vacio = true; llenaBolsa(PRUEBAS[desde]?.bolsa); desde = PRUEBAS[desde]?.desde ?? desde; $('portada').hidden = true; $('mandos').hidden = true; await tapa(!desde); if (!sigue(v)) return;
   for (const acto of PRUEBAS[desde] ? [PRUEBAS[desde].acto] : desde === 10 ? [actoCuarto] : ACTOS.slice(desde, desde + cuantos)) { window.ACTO = acto.name; await acto(v, nivel); if (!sigue(v)) return; }
   s.fase = 'fin'; $('fluidez').textContent = fluidez(); $('mandos').hidden = true; $('portada').hidden = false; $('velo').className = '';
 }

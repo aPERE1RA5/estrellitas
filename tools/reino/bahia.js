@@ -166,7 +166,7 @@ const REPITE = new Set(['piel', 'arena', 'mar', 'tablas', 'lejos-dia', 'lejos-no
 async function prepara(usa) {
   const hace = (n) => n === 'estrella' || ELLA.test(n) || (quien() ? ANIMALES[quien()].dibujos.test(n) : false) || (!PASO_P.test(n) && usa.test(n)); // los pasos de los piratas se cargan aparte (cargaPasos)
   for (const n of Object.keys(T)) if (DATOS.img[n] && !hace(n)) { gl.deleteTexture(T[n].t); delete T[n]; }
-  await Promise.all(Object.entries(DATOS.img).filter(([n]) => !T[n] && hace(n)).map(async ([n, u]) => { const i = new Image(); i.src = u; await i.decode(); textura(n, i, REPITE.has(n)); }));
+  await Promise.all(Object.entries(DATOS.img).filter(([n]) => !T[n] && hace(n)).map(async ([n, u]) => { const i = new Image(); i.src = u; await i.decode(); textura(n, i, REPITE.has(n)); })); programaVol(); calienta();
 }
 /** Empieza un acto con la pantalla tapada: lo suyo en `cambia` y sus dibujos en `usa`. */
 /** Las partes con más cosas moviéndose deprisa (lo dijo la tablet: 11 % y 7 % de tirones) se pintan con menos nitidez: no se nota y cuesta un tercio menos. Al salir vuelve la de antes. */
@@ -196,7 +196,7 @@ async function montaLamina(v, usa, f, cambia = {}) { if (!await monta(v, usa, { 
 let nivelAhora = 'normal';
 /** Juega desde el acto `desde` hasta el final (o solo `cuantos` actos, en las pruebas). */
 async function empieza(desde = 0, miedo = false, nivel = nivelAhora, cuantos = 99) {
-  abreAudio(); eco(); suave = miedo; const v = ++vivo; hablando?.(); muestra = []; lentos = 0; s = nuevo(); s.vacio = true; llenaBolsa(PRUEBAS[desde]?.bolsa); const p = PRUEBAS[desde]; desde = p?.desde ?? desde; tiene = desde >= JOYA_EN ? 3 : 2; recto = bal = 0; cierraMarco(); tarrosQue(null); $('portada').hidden = true; $('mandos').hidden = true; await tapa(); if (!sigue(v)) return;
+  abreAudio(); eco(); suave = miedo; const v = ++vivo; hablando?.(); empiezaMedida(); lentos = 0; s = nuevo(); s.vacio = true; llenaBolsa(PRUEBAS[desde]?.bolsa); const p = PRUEBAS[desde]; desde = p?.desde ?? desde; tiene = desde >= JOYA_EN ? 3 : 2; recto = bal = 0; cierraMarco(); tarrosQue(null); $('portada').hidden = true; $('mandos').hidden = true; await tapa(); if (!sigue(v)) return;
   for (const acto of p?.acto ? [p.acto] : ACTOS.slice(desde, desde + cuantos)) { window.ACTO = acto.name; await acto(v, nivel); if (!sigue(v)) return; }
   tarrosQue(null); mision = null; s.fase = 'fin'; $('fluidez').textContent = fluidez(); $('mandos').hidden = true; $('portada').hidden = false; $('velo').className = '';
 }

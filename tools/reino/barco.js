@@ -2,7 +2,7 @@
 // Se monta con monta-barco.mjs. El mundo, en metros: X hacia la popa, Y arriba, Z hacia babor. El agua está en Y = 0.
 const { sin, cos, min, max, PI, exp, hypot, atan2, abs, sqrt } = Math, $ = (id) => document.getElementById(id), lim = (v, a = 0, b = 1) => max(a, min(b, v)), mez = (a, b, k) => a + (b - a) * k, su = (a, b, v) => { const t = lim((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 const MAS = {}, PIES = window.CON_PULPO ? 11 : window.CON_BALLENA ? 3 : 0; // MAS: lo que añade otra escena encima de esta (tentaculos.js); PIES: cosas que salen del agua, con su bulto y su espuma
-const lienzo = $('lienzo'), gl = lienzo.getContext('webgl2', { alpha: false, antialias: true, powerPreference: 'high-performance' });
+const lienzo = $('lienzo'), gl = lienzo.getContext('webgl2', { alpha: false, antialias: true, powerPreference: 'high-performance' }); if (typeof calor === 'function') calor(gl); // en la Bahía, calor.js
 const V = { u: (a) => { const l = hypot(...a) || 1; return a.map((x) => x / l); }, m: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], x: (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], p: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2] };
 const por = (a, b) => { const o = new Float32Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) for (let k = 0; k < 4; k++) o[i * 4 + j] += b[i * 4 + k] * a[k * 4 + j]; return o; }; // columnas: a·b
 const e = { t: 0, modo: 'espera', dia: 0, quiere: 0, ojo: [-62, 1.7, 24], mira: [0, 10, 0], ang: 2.35, alt: 0.12, dist: 58, gx: 0, gy: 0, paseo: 0, fov: 1 };

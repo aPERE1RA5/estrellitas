@@ -109,7 +109,7 @@ function cuadro() {
 }
 const NENA = 0.74; // la bodega está a la medida de los piratas: ella es pequeña al lado del cocinero
 const mb = () => Math.round(Object.values(T).reduce((a, t) => a + t.w * t.h * 4 * 1.33, 0) / 1e6);
-function empieza() { vivo++; s = nuevo(); for (const o of cosas) o.a = o.v = o.sube = o.vy = 0; s.fase = 'paseo'; s.quiso = 0; muestra = []; abreAudio(); $('portada').hidden = true; $('mandos').hidden = false; $('velo').className = ''; }
+function empieza() { vivo++; s = nuevo(); for (const o of cosas) o.a = o.v = o.sube = o.vy = 0; s.fase = 'paseo'; s.quiso = 0; empiezaMedida(); abreAudio(); $('portada').hidden = true; $('mandos').hidden = false; $('velo').className = ''; }
 async function acaba() { s.fase = 'fin'; $('velo').className = 'va'; await espera(1); $('fluidez').textContent = fluidez().replace(/undefined/g, ''); $('mandos').hidden = true; $('portada').hidden = false; $('otra').textContent = 'Otra vez'; }
 const ajustes = () => ` · ${mb()} MB`;
 async function prepara() {

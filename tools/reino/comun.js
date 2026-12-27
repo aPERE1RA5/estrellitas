@@ -6,6 +6,7 @@ let PRISA = 1; // las pruebas lo suben
 
 // --- WebGL: el suelo (una malla) y los dibujos (rectángulos de pie, siempre de frente)
 const lienzo = $('lienzo'), gl = lienzo.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' });
+const calienta = calor(gl); // calor.js: con la pantalla tapada, prepara los dibujos nuevos para que no den un tirón al salir
 const prog = (v, f) => {
   const p = gl.createProgram();
   for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); gl.attachShader(p, x); }
@@ -53,10 +54,11 @@ let ac = null, bus = null; const salida = () => bus || altoTotal(); // `bus`: po
 const abreAudio = () => { ac ??= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); cargaSones(); };
 // La voz sale por el reproductor del navegador, no por la mesa de efectos (`ac`): en la tablet, calcular una sala en directo no llega a tiempo y suena a interferencia. Su sala ya viene grabada en cada frase (masteriza.py).
 // Dos reproductores que se turnan: la frase que se interrumpe se apaga en un momento en vez de cortarse.
+window.VOZ_SUENA = () => !!hablando; // los sonidos (también los de los marcos) bajan mientras se habla
 const altavoces = [new Audio(), new Audio()]; let turnoVoz = 0, hablando = null;
-const calla = () => { const a = altavoces[turnoVoz]; a.onended = a.onerror = null; if (a.paused) return; const yo = a.de = {}; let v = 1; const baja = () => { if (a.de !== yo) return; v -= 0.2; if (v <= 0) a.pause(); else { a.volume = v; setTimeout(baja, 18); } }; baja(); };
+const calla = () => { const a = altavoces[turnoVoz]; a.onended = a.onerror = null; if (a.paused) return; const yo = a.de = {}, de = a.volume; let v = de; const baja = () => { if (a.de !== yo) return; v -= 0.2 * de; if (v <= 0.01) a.pause(); else { a.volume = v; setTimeout(baja, 18); } }; baja(); };
 const di = (n) => new Promise((ok) => { hablando?.(); calla(); const fin = () => { clearTimeout(tope); if (hablando === fin) hablando = null; ok(); }; hablando = fin; const tope = setTimeout(fin, 14000 / PRISA); if (PRISA > 1) { fin(); return; }
-  const a = altavoces[turnoVoz = 1 - turnoVoz]; a.de = null; a.volume = 1; a.src = DATOS.voz[n]; a.onended = a.onerror = fin; a.play().catch((e) => { if (e.name !== 'AbortError') fin(); }); });
+  const a = altavoces[turnoVoz = 1 - turnoVoz]; a.de = null; a.volume = DATOS.alto?.[n] ?? 1; /* todas las voces, igual de altas (sones.mjs) */ a.src = DATOS.voz[n]; a.onended = a.onerror = fin; a.play().catch((e) => { if (e.name !== 'AbortError') fin(); }); });
 
 // --- La misión: las cinco joyas (las que ya tiene, encendidas) y qué toca ahora. Al tocarlas se repite en voz; si se queda parada, se repite sola
 const COLORES = ['#ff8fbe', '#ffa63d', '#6fc8ff', '#ffd45e', '#7fdca6'];
@@ -113,13 +115,24 @@ function pantalla(x, y, z, ox = 0, oy = 0) { const c = s.camara, d = z - c.z, vx
 const sigue = (v) => v === vivo;
 const hasta = (ok, v) => new Promise((r) => { const mira = () => (!sigue(v) || ok() ? r() : setTimeout(mira, 40)); mira(); });
 const baraja = (l) => { const m = [...l]; for (let i = m.length - 1; i > 0; i--) { const j = floor(random() * (i + 1)); [m[i], m[j]] = [m[j], m[i]]; } return m; };
-let muestra = [], porActo = {}, ultimo = 0, lentos = 0;
+// --- La fluidez, medida solo con lo que ella ve (nada de lo que pasa con la pantalla tapada): en total, el primer minuto contra el último (una tablet caliente va más despacio) y los dos segundos y medio en que aparece cada parte
+let muestra = [], porActo = {}, minutos = [], alSalir = null, estaba = '', recien = 0, tapado = true, jugado = 0, ultimo = 0, lentos = 0;
+const empiezaMedida = () => { muestra = []; porActo = {}; minutos = []; alSalir = { n: 0, malos: 0, peor: 0, donde: '' }; estaba = ''; recien = jugado = lentos = 0; tapado = true; };
+function mide(ms) {
+  if (!alSalir || s.fase === 'inicio' || s.fase === 'fin' || $('velo').classList.contains('va')) { tapado = true; return; }
+  if (tapado) { tapado = false; recien = 0; return; } if (ms > 3000) return; // el primero cuenta aún lo tapado; y más de 3 s es que la tablet estaba a otra cosa
+  const a = s.acto || s.fase || '?', malo = ms > 40; if (a !== estaba) { estaba = a; recien = 0; } muestra.push(ms); jugado += ms; recien += ms; const pa = porActo[a] ||= [0, 0], m = minutos[floor(jugado / 60000)] ||= { n: 0, ms: 0, malos: 0 }; pa[0]++; pa[1] += malo; m.n++; m.ms += ms; m.malos += malo;
+  if (recien < 2500) { alSalir.n++; alSalir.malos += malo; if (ms > alSalir.peor) { alSalir.peor = ms; alSalir.donde = a; } }
+  if (s.vacio) return; /* en un marco manda su propia nitidez */ lentos = lentos * 0.985 + (ms > 24 ? 0.015 : 0); if (lentos > 0.6 && res > 0.8 && muestra.length > 90) { res = max(0.75, res * 0.85); lentos = 0; medidas(); }
+}
 function bucle(t) {
-  requestAnimationFrame(bucle); const ms = t - ultimo; ultimo = t; if (ms <= 0) return;
-  if (ms < 300 && s.fase !== 'inicio' && s.fase !== 'fin') { muestra.push(ms); const pa = porActo[s.acto || '?'] ||= [0, 0]; pa[0]++; pa[1] += ms > 40; lentos = lentos * 0.985 + (ms > 24 ? 0.015 : 0); if (lentos > 0.6 && res > 0.8 && muestra.length > 90) { res = max(0.75, res * 0.85); lentos = 0; medidas(); } }
+  requestAnimationFrame(bucle); const ms = t - ultimo; ultimo = t; if (ms <= 0) return; mide(ms);
   let q = min(ms / 1000, 0.05) * PRISA; while (q > 0) { avanza(min(q, 0.034)); q -= 0.034; } cuadro();
 }
-const fluidez = () => { const ms = muestra.reduce((a, b) => a + b, 0) / muestra.length, malos = muestra.filter((x) => x > 40).length / muestra.length * 100; return `Fluidez: ${Math.round(1000 / ms)} imágenes por segundo · tirones: ${malos.toFixed(1).replace('.', ',')} % · nitidez ${res.toFixed(2).replace('.', ',')}${peores()}${ajustes()}`; };
+const coma = (v, d = 1) => v.toFixed(d).replace('.', ',');
+/** El primer minuto y el último entero (si ha jugado al menos tres). */
+const alCalentarse = () => { const l = minutos.filter((m) => m?.ms > 40000), f = (m) => `${Math.round(1000 * m.n / m.ms)} (${coma(m.malos / m.n * 100)} %)`; return l.length < 3 ? '' : ` · primer minuto ${f(l[0])} y último ${f(l.at(-1))}`; };
+const fluidez = () => { if (!muestra.length) return ''; const ms = muestra.reduce((a, b) => a + b, 0) / muestra.length, malos = muestra.filter((x) => x > 40).length / muestra.length * 100; return `Fluidez: ${Math.round(1000 / ms)} imágenes por segundo · tirones: ${coma(malos)} % · nitidez ${coma(res, 2)}${alCalentarse()}${alSalir.n ? ` · al aparecer cada parte: ${coma(alSalir.malos / alSalir.n * 100)} %, la peor espera ${Math.round(alSalir.peor)} ms (${alSalir.donde})` : ''}${peores()}${ajustes()}`; };
 /** Las tres partes con más tirones, para saber qué aligerar. */
 const peores = () => { const l = Object.entries(porActo).filter(([, [n, m]]) => n > 120 && m / n > 0.02).sort(([, a], [, b]) => b[1] / b[0] - a[1] / a[0]).slice(0, 3); return l.length ? ` · más en: ${l.map(([k, [n, m]]) => `${k} ${Math.round(m / n * 100)} %`).join(', ')}` : ''; };
 
@@ -138,4 +151,4 @@ for (const t of ['pointerup', 'pointercancel']) lienzo.addEventListener(t, (e) =
 $('salta').addEventListener('pointerdown', (e) => { e.preventDefault(); abreAudio(); salta(); });
 addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'ArrowUp') salta(); if (e.key === 'ArrowLeft') s.quiso = max(-4, s.meta - 1.3); if (e.key === 'ArrowRight') s.quiso = min(4, s.meta + 1.3); if (e.key === 'w') s.guia = !s.guia; });
 addEventListener('contextmenu', (e) => e.preventDefault());
-document.addEventListener('visibilitychange', () => { if (document.hidden) { dedo = null; altavoces.forEach((a) => a.pause()); ac?.suspend(); } else ac?.resume(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { dedo = null; altavoces.forEach((a) => a.pause()); ac?.suspend(); } else { tapado = true; ac?.resume(); } });

@@ -10,4 +10,4 @@ async function actoCielo(v) {
   if (!await monta(v, /^(ella-|cielo|ba-|z-|ge-)/, { acto: 'cielo', cine: lamina('cielo', () => {}) })) return; s.cine = null; s.sinElla = true; const ya = bolsa.entero; await cielo(v); if (!sigue(v)) return; const vuela = bolsa.entero && !ya; s.cine = null; s.vacio = true; $('que').hidden = false;
   if (vuela || window.VUELA) await marco(v, 'ballena', { arranca: (w) => { w.barco.HACE.paseo(); }, fin: (w) => w.barco.e.modo === 'vuelta' });
 }
-const secretoYa = (v, n) => { secreto = true; return actoEscondite(v, n); };
+const secretoYa = (v, n) => actoEscondite(v, n);

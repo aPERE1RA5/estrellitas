@@ -27,9 +27,10 @@ function pirata(n, x, y, H, o = {}) {
 }
 /** Uno que anda por el camino: { t: 'pirata', id, x, z, h, paso, anda, llena, cura, esp }. */
 function pirataEn(o) {
-  const p = PIR[o.id], { al = 1, esp = 1, paso = 0, anda = 0, emis = 0.1 } = o, h = o.h * p.alto, w = h * T[o.id].a, d = o.z - s.camara.z, b = (o.y ?? 0) + anda * abs(sin(paso)) * 0.02 * h, rot = anda * 0.025 * sin(paso); if (d < 0.8 || al < 0.01) return; sombra(o.x, o.z, w * 0.55, al);
+  const p = PIR[o.id], { al = 1, esp = 1, paso = 0, anda = 0, emis = 0.1 } = o, h = o.h * p.alto, w = h * T[o.id].a, d = o.z - s.camara.z, b = (o.y ?? 0) + anda * abs(sin(paso)) * 0.02 * h, rot = anda * 0.025 * sin(paso) + (o.rot || 0); if (d < 0.8 || al < 0.01) return; sombra(o.x, o.z, w * 0.55, al * lim(1 - (o.y || 0) * 0.5));
   ponLuna(LUNA_CAMINO, o.id, o); volumen(LUNA_CAMINO, DIBUJO, CAMINO_PIR, o.id, [o.x, b, o.z], w, h, 0.5, 0, { rot, ox: 0, oy: 0, esp, al: al * su(0.8, 1.8, d), bri: 0, tin: [1, 1, 1], lejos: 0, emis, vuelta: 0.06 * sin(s.A + o.z), sol: 1 }, true);
   if (p.arg && !o.sinAncla) { const ax = (p.arg[0] - 0.5) * w * esp, ay = (1 - p.arg[1]) * h; cuelgaAncla(h, 0.14 * sin(s.A * 1.9) + 0.25 * anda * sin(paso + 1), (n, dx, dy, a, g) => pinta(n, o.x, b, o.z - 0.05, a, { ox: ax + dx, oy: ay + dy, py: n === 'ancla' ? 1 : 0.5, rot: g, al, emis })); }
+  if (o.miedo) pinta('punto', o.x - sin(rot) * h * 0.68, b + cos(rot) * h * 0.68 + 0.012 * sin(s.A * 31), o.z - 0.06, 0.5 + 0.06 * sin(s.A * 13), { py: 0.5, emis: 1, al: 0.9 * al, tin: [1, 0.84, 0.48] }); // el miedo, de vuelta en su pecho, temblando
 }
 PINTA.pirata = pirataEn;
 

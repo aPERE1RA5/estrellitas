@@ -30,6 +30,14 @@ Ya elegido por la familia: un capitán temible, piratas humanos de día y esquel
 
 ---
 
+## 🧵 El hilo de Penumbra y los siete tarros (27 dic., aprobado por la familia; manda sobre lo que diga el resto del guion)
+1. **Por qué está ahí.** Ha venido a avisar a Marrajo de que la princesa busca la joya. Se ve llegar su barca de faroles antes de trepar por la red (N113); en la cena, su farolillo está en la mesa, junto al capitán (N114); al acabar la bodega se la oye arriba (P5, M14) y él baja a mirar: por eso ella se esconde (N118) y por eso luego la espera en la cubierta (N121).
+2. **El escondite ya no es opcional.** Tras tocar lo que hay, coge los siete tarros contando (N119, N120). Cada uno lleva la cara de su dueño: 1 Marrajo, 2 la Zurda, 3 Tres Dientes, 4 Mecha, 5 doña Marea, 6 Bigotes, 7 Largo.
+3. **La persecución, en tres sitios.** *Cubierta*: corre libre hacia donde pone el dedo; al acercarse a un pirata el tiempo se frena y elige su tarro entre dos, tres o cuatro (la Zurda, Largo y Bigotes); con los tres dados brilla la reja, y al pisarla cede. *Bodega*: en el barril, arrolla a los otros tres como bolos (Tres Dientes se deshace en huesos, doña Marea acaba en una hamaca y Mecha en el barril del pescado); Marrajo corre detrás, y delante cuando el barril vuelve; con los tres, rampa y sale por la trampilla. *Vergas*: el último tarro es para él, antes de tirarse por la vela.
+4. **El miedo.** Al romperse el tarro se queda en el pecho como una lucecita que tiembla, y ellos se ríen («¡Yo no noto nada!»). Cuando sale el pulpo se encienden todas a la vez (N129) y vuelven a ser personas.
+5. **Penumbra, acorralada.** Ya nadie la obedece y ahora es ella la que tiene miedo (N130, P6). Con el ojo del pulpo detrás, tira la joya amarilla al mar (P3), desaparece y huye en su barca; mira el agua negra y no se atreve a bajar (P4, N132).
+6. **La bodega, en tres cuartos** separados por mamparos con un cartel: dormitorio, despensa, y cañones con el tesoro. Todo se apoya en el suelo o cuelga de una viga, y cada viga, de sus postes.
+
 ## 🌞 PRIMERA PARTE: DE DÍA
 
 ## 🎬 1. Detrás del barril (15 s)

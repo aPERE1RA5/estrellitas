@@ -1,5 +1,5 @@
 // Pruebas rápidas de la lógica (sin navegador).   node tools/pruebas.mjs
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { registroNuevo, actualizar, dominado, elegir } from '../core/repaso.js';
 import { idAudio, rellenar, comprimirLista, leerLista } from '../core/frases.js';
@@ -1656,6 +1656,11 @@ await prueba('cuentos: las casas en 3D tienen sus archivos, y sin ellas queda la
     assert.ok(o !== e && o.guion !== e.guion && o.dibuja !== e.dibuja && typeof e.guion === 'function' && typeof o.fin === 'function'); assert.deepEqual(o.camara.length, 3);
     const dice = (f) => [...String(f).matchAll(/e\.di\((\d+)\)/g)].map((x) => +x[1]); assert.deepEqual(dice(o.guion), dice(e.guion), `${o.archivo}: las mismas frases, en el mismo orden`);
   }
+});
+
+await prueba('Reino: cada sonido está medido (sonoro.py), para que ninguno tape una frase', () => {
+  const dir = new URL('./reino/sones/', import.meta.url), m = JSON.parse(readFileSync(new URL('./reino/sones-sonoro.json', import.meta.url), 'utf8')), l = readdirSync(dir).filter((f) => f.endsWith('.ogg'));
+  assert.ok(l.length > 100); for (const f of l) { assert.equal(m[f]?.[1], readFileSync(new URL(f, dir)).length, `sin medir: ${f}`); assert.ok(m[f][0] > -40 && m[f][0] < -5, f); }
 });
 
 console.log(`\n${ok} pruebas correctas.`);

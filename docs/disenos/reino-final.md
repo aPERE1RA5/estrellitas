@@ -19,6 +19,8 @@ Son los regalos que ya lleva. Cada uno responde a **un solo ataque**, siempre el
 | **Espejo** (Bahía) | Devolver | Un rayo morado, recto | rebota, como en las perlas del mar | aula de las letras |
 | **Capa** (Mar) | Escudo | Lluvia de chispas desde arriba | se tapa, como con el calor del volcán | la llegada, entre rayos |
 
+**Por qué cambia Penumbra y por qué se la ayuda**: `reino-penumbra.md` (su historia, lo que se descubre en cada zona, la conversación en la torre y cómo lo arregla).
+
 ---
 
 ## 🎬 1. Por encima de las nubes

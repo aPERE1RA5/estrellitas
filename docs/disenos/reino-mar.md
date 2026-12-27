@@ -44,7 +44,7 @@ La mantarraya no huye: da una vuelta por encima, lentísima, y su sombra pasa so
 - N6 «¡Pobrecita! Está enredada. Tirad de las dos puntas a la vez.»
 - N7 «¡Otra vez! ¡Ya casi está!»
 - N8 «No se ha ido. Acércale la mano, muy despacio.»
-- N9 «¡Quiere llevarte! Tiene una luna blanca en la cabeza… La llamaremos Luna. Sube, y agárrate bien.»
+- N9 «¡Quiere llevarte! Tiene una luna blanca en el lomo… La llamaremos Luna. Sube, y agárrate bien.»
 
 ## Camino 2. Volar por el agua
 La primera vez que se vuela en el Reino. La mantarraya va hacia el dedo. Empieza con mucho sitio y nada que esquivar: solo **arcos de coral por los que pasar**, tortugas que nadan a su lado, burbujas que suben con estrellas dentro. Si apunta hacia arriba, llega a asomarse: un delfín le salta por encima.
@@ -246,6 +246,8 @@ Si el tiburón la alcanza, 2; si se da con un mástil o una tabla, 1 (reglas en 
 Arena = N3 · red = N6 · mantarraya = N10 · mosaico = N13 o N14 · ciudad = N20 · puerta = N21 y lo que pide · tiburón = N41 · abismo = N53 · ostras = N56 · pez farol = N65 · punta de la caña = N70.
 
 ## Volar con Luna: lo más real posible, con Blender (pedido por la familia)
+**Prueba suelta montada (27 dic.)**: `tools/reino/mantarraya.js`; falta que la familia la pruebe en la tablet. La pintura es provisional.
+
 Es lo que tiene que impresionar de la zona. **Luna es un modelo 3D completo**, no un dibujo con relieve.
 - **Forma**: en Blender, con las medidas de una mantarraya de verdad (aletas de la cabeza, boca, branquias por debajo, cola fina).
 - **Pintura**: como el casco de buzo. Sale de Blender una plantilla con sus vistas (encima, debajo, lado, frente), Gemini la pinta con todo el detalle y se pone sobre la malla.

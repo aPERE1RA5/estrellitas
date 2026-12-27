@@ -35,7 +35,7 @@ La princesa (y quien juega) va descubriéndolo por **lo que se ve**; la narrador
 | 2. Palacio | Mandona | Cada vela que se apaga **vuela a su lamparita**. En el cuarto secreto, una lamparita igual | «Esta lamparita… ¿Dónde la hemos visto antes?» |
 | 3. Bosque | Nerviosa | En la rama, tapa la llama; se sobresalta con el aullido, como la princesa | «¿Has visto? Ella también se ha asustado.» |
 | 4. Bahía | Se queda sola | Los piratas ya no la obedecen. No se atreve a bajar al agua negra | «Quiso guardar su miedo en un tarro. Pero el miedo no cabe en un tarro.» |
-| 5. Mar | Por primera vez, no se ríe | Ve encenderse luces en lo más hondo. En el faro, el álbum: **la niña es ella** | «Hay luces… en lo más oscuro.» |
+| 5. Mar | Por primera vez, no se ríe | Baja un farolillo con un cordel y se le apaga; el pez farol se lo enciende, y ella no sabe quién ha sido. En el faro, el álbum: **la niña es ella** | «Hay luces… en lo más oscuro.» |
 | 6. Volcán | **Duda** | Puede escaparse con la joya, pero ve al bebé dragón temblando a oscuras… y le deja su vela más pequeña. Luego se enfada consigo misma y se va | «Toma. Pero no se lo digas a nadie.» |
 | 7. Nubes | Desesperada → asustada → tranquila | El duelo, la Sombra, las lámparas y las estrellas | (abajo) |
 

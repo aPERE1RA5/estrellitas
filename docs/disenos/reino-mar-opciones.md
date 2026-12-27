@@ -1,6 +1,6 @@
-# Mar Profundo: opciones para cada parte (27 dic. 2026, por elegir)
+# Mar Profundo: opciones para cada parte (27 dic. 2026)
 
-El guion de partida es `reino-mar.md`; aquí, otras maneras de hacer cada cosa. **G** = lo que dice hoy el guion. ★ = recomendada. Nada de esto está decidido hasta que la familia conteste; entonces se pasa al guion y este archivo se queda como banco de ideas.
+El guion de partida es `reino-mar.md`; aquí, otras maneras de hacer cada cosa. **G** = lo que dice hoy el guion. ★ = recomendada. **La familia eligió todas las ★ el mismo día y ya están en el guion**; este archivo se queda como banco de ideas (en él, «G» es el guion de antes).
 
 **Lo que no se toca** (ya elegido): Luna en 3D, tiburón, zona oscura, trozos del mosaico por el camino para abrir la ciudad, faro secreto, dientes alrededor de la pantalla, el diente para el bebé dragón.
 

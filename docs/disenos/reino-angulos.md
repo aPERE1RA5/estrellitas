@@ -1,6 +1,15 @@
 # Más ángulos para los personajes de los demás episodios (valoración, 27 dic. 2026)
 
-**Aprobado: Penumbra y Tizón, pedidos en la orden AJ-110…116** (`fotos-privadas/ORDEN-AJ-110-PENUMBRA-Y-TIZON.md`). Lo demás, después.
+**Penumbra y Tizón: orden AJ-110…116 recibida entera y montada (27 dic.)**, esperando la prueba de la familia en la tablet. Recortes con `tools/reino/penumbra.py`. Lo demás, después.
+
+| Dónde | Qué ha cambiado |
+|---|---|
+| Jardín | Tras el robo se ve a Penumbra en el balcón, abrazada a las joyas. Tizón aletea de verdad (seis momentos) y ladea la cabeza en la farola |
+| Palacio, galería | Penumbra sale corriendo de un lado, salta las maletas, se da la vuelta y huye pasillo adelante con su lamparita |
+| Palacio, la llave | Tizón se cae encima de la puertecita, mareado; cuando Penumbra le riñe se pone triste; y se va volando hacia nosotros |
+| Bosque, tras el aullido | Penumbra baja de la rama, tapa su lamparita con las dos manos y, al segundo aullido, huye a pie |
+
+**Guardados para las zonas que faltan** (`dibujos/penumbra/`): de puntillas con las joyas, sentada y triste (torre), ofreciendo la vela (Volcán), sonriendo (final), las seis de tres cuartos (Mar, Volcán y duelo), y Tizón a saltitos y frenando.
 
 Pedido por la familia: hacer en el resto del Reino lo que se hizo con los piratas (varios momentos de un paso y vistas de lado, de frente y de espaldas).
 Se ha mirado **dónde se nota de verdad**: personajes que se mueven con uno o dos dibujos. Los que están quietos no lo necesitan.

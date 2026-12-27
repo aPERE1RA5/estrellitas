@@ -124,10 +124,10 @@ const PINTA = {
   // el conejito secreto: asoma por encima de una mata; si lo toca, se va con ella
   secreto: (o) => { if (s.amigo > 0 && s.amigoDe !== o) { pinta('hortensias', o.x, -0.04, o.z, 1.2); return; } if (!(s.amigo > 0)) { const v = 0.5 + 0.5 * sin(s.A * 1.5); pinta('con-asoma', o.x, 0.42 + 0.42 * su(0.2, 0.75, v), o.z, 0.78, { rot: 0.04 * sin(s.A * 5), esp: o.x > 0 ? -1 : 1 }); if (s.fase === 'paseo' && o.z - s.camara.z < 26) tocables.push([o.x, 0.95, o.z, 0.75, () => { s.amigo = s.A; s.amigoDe = o; s.ax = o.x; s.az = o.z; son.fanfarria(); chispas(o.x, 1.1, o.z, 24, { c: [0.55, 0.75, 1] }); suma(5); di('conejito'); }]); } pinta('hortensias', o.x, -0.04, o.z - 0.05, 1.2); },
   // Tizón, el cuervo de Penumbra: espía desde una farola; si lo toca, se cae del susto y suelta una estrella
-  tizon: (o) => { const { A } = s, t = A - o.toca, h = A - o.huye, ala = floor(A * 6) % 2; if (o.huye > 0 && h > 2.6) return;
-    if (o.huye > 0) { const k = h / 2.6, y0 = o.toca > 0 ? 0.1 : o.y; pinta(ala ? 'tizon-sube' : 'tizon-baja', o.x + (o.toca > 0 ? -0.9 : 0) + k * k * 4, y0 + k * 6, o.z + k * 9, 1.05, { py: 0.5, esp: ala ? 1 : -1, rot: 0.25 }); return; }
-    if (t < 9) { const k = su(0, 0.75, t) ** 1.5, x = o.x - 0.9 * k, y = mez(o.y, 0, k) + (t > 0.75 ? abs(sin((t - 0.75) * 8)) * 0.25 * max(0, 1.6 - t) : 0); sombra(x, o.z, 0.35 * k); pinta(t < 0.75 ? 'tizon-sube' : 'tizon', x, y, o.z, 0.8, { py: t < 0.75 ? 0.5 : 0, rot: t < 0.75 ? -t * 9 : 0.16 * sin(A * 6) }); if (t > 0.9) for (let i = 0; i < 3; i++) pinta('chispa', x - 0.2 + 0.32 * cos(A * 4 + i * 2.1), y + 0.85 + 0.07 * sin(A * 4 + i * 2.1), o.z - 0.05, 0.2, { py: 0.5, tin: [1, 0.85, 0.3] }); return; }
-    const b = (A * 0.45) % 1; pinta('tizon', o.x, o.y + (b < 0.12 ? sin(b / 0.12 * PI) * 0.1 : 0), o.z, 0.8, { rot: 0.07 * sin(A * 1.3) });
+  tizon: (o) => { const { A } = s, t = A - o.toca, h = A - o.huye, ala = 'tizon-v' + (1 + floor(A * 11) % 6); if (o.huye > 0 && h > 2.6) return; // las alas: seis momentos del mismo aleteo
+    if (o.huye > 0) { const k = h / 2.6, y0 = o.toca > 0 ? 0.1 : o.y; pinta(ala, o.x + (o.toca > 0 ? -0.9 : 0) + k * k * 4, y0 + k * 6, o.z + k * 9, 1.25, { py: 0.46, rot: 0.25 }); return; }
+    if (t < 9) { const k = su(0, 0.75, t) ** 1.5, x = o.x - 0.9 * k, y = mez(o.y, 0, k) + (t > 0.75 ? abs(sin((t - 0.75) * 8)) * 0.25 * max(0, 1.6 - t) : 0); sombra(x, o.z, 0.35 * k); pinta(t < 0.75 ? 'tizon-s3' : 'tizon', x, y, o.z, 0.8, { py: t < 0.75 ? 0.5 : 0, rot: t < 0.75 ? -t * 9 : 0.16 * sin(A * 6) }); if (t > 0.9) for (let i = 0; i < 3; i++) pinta('chispa', x - 0.2 + 0.32 * cos(A * 4 + i * 2.1), y + 0.85 + 0.07 * sin(A * 4 + i * 2.1), o.z - 0.05, 0.2, { py: 0.5, tin: [1, 0.85, 0.3] }); return; }
+    const b = (A * 0.45) % 1; pinta(A % 5 > 3.2 ? 'tizon-ladea' : 'tizon', o.x, o.y + (b < 0.12 ? sin(b / 0.12 * PI) * 0.1 : 0), o.z, 0.8, { rot: 0.07 * sin(A * 1.3) });
     if (s.fase === 'paseo' && o.z - s.camara.z < 26) tocables.push([o.x, o.y + 0.4, o.z, 0.75, () => { o.toca = A; son.craa(); chispas(o.x, o.y + 0.4, o.z, 14, { c: [0.35, 0.3, 0.5] }); parte({ tex: 'estrella', x: o.x - 0.3, y: o.y, z: o.z - 0.1, vx: -0.6, vy: 2.4, g: 5, vida: 1.3, tam: 0.6, c: [1, 1, 1], rot: 0 }); setTimeout(() => { if (s.cosas.includes(o)) { suma(3); son.brillo(); } }, 700 / PRISA); di('tizon'); }]); },
   mariposa: (o) => { const t = s.A - o.toca, x = o.x + 0.35 * sin(s.A * 0.9 + o.f), y = 1.5 + 0.25 * sin(s.A * 1.7 + o.f) + (t < 1.4 ? sin(t / 1.4 * PI) * 0.8 : 0); pinta(o.id, x, y, o.z, 0.34, { w: 0.42 * (0.35 + 0.65 * abs(sin(s.A * 9 + o.f))), py: 0.5, rot: 0.25 * sin(s.A + o.f) }); tocables.push([x, y, o.z, 0.5, () => { o.toca = s.A; son.brillo(); chispas(x, y, o.z, 12, { c: [0.5, 0.75, 1] }); }]); },
   arco: ({ m }) => pinta('arco', 0, -0.1, m.z + 0.35, 5.5, { w: 5.5, bri: m.abre > 0 && s.A > m.abre ? 0.12 * sin(min(1, s.A - m.abre) * PI) : 0 }),
@@ -190,7 +190,7 @@ function cuadro() {
   if (!s.cine && s.osc < 0.01) return; // lo que sigue, solo en las escenas de película
   gl.useProgram(PLANO.p); gl.uniform4f(PLANO.u('z'), 0, 0, 1, 1); if (s.osc > 0.01) tapa('liso', -1, -1, 1, 1, s.osc, [0.05, 0.05, 0.17]);
   for (const [n, x, y, t, col, al, gi] of brillos) if (n === 'gema') { gema(x, y, t / a, t, gi, col, al); usa(CUAD); } else tapa(n, x - t / 2 / a, y - t / 2, x + t / 2 / a, y + t / 2, al, col);
-  const q = (A - s.cruza) / 1.7; if (q > 0 && q < 1) { const ala = floor(A * 7) % 2, n = ala ? 'tizon-sube' : 'tizon-baja', al = 0.75, an = al * T[n].a / a, x = mez(-1.6, 1.6, q), y = 0.05 + 0.25 * sin(q * 3); if (!ala) gl.uniform4f(PLANO.u('z'), 1, 0, 0, 1); tapa(n, x - an / 2, y - al / 2, x + an / 2, y + al / 2, 1, [0.55, 0.52, 0.75]); } // Tizón cruza muy cerca de la cámara
+  const q = (A - s.cruza) / 1.7; if (q > 0 && q < 1) { const n = 'tizon-v' + (1 + floor(A * 11) % 6), al = 0.95, an = al * T[n].a / a, x = mez(-1.6, 1.6, q), y = 0.05 + 0.25 * sin(q * 3); tapa(n, x - an / 2, y - al / 2, x + an / 2, y + al / 2, 1, [0.55, 0.52, 0.75]); } // Tizón cruza muy cerca de la cámara
 }
 
 // --- Cada fotograma
@@ -244,7 +244,7 @@ const desdeLoAlto = (z) => { s.focoZ = z; s.focoY = 9; s.focoP = -0.1; s.focoA =
 const elRobo = async (e, habla) => {
   await e(1.1); son.brillo(); await e(1.2); son.trueno(); mueve({ osc: 0.6 }, 1.1); mueve({ sombrota: 1 }, 1.5); await e(1.1); const risa = habla('pen-risa'); risa.catch(() => {});
   for (const [n, i] of ORDEN.entries()) { await e(0.42); s.roba[i] = s.A; son.apaga(n); } await risa; await e(0.6);
-  mueve({ sombrota: 0 }, 0.9); s.cruza = s.A; son.craa(); son.aletea(); const dice = habla('robo'); dice.catch(() => {}); await e(2); mueve({ cerca: 0 }, 1.8); s.focoA = 0; s.susto = s.A + 0.7; await dice; mueve({ osc: 0 }, 1.8); await e(0.2); await habla('cayo'); await e(0.2);
+  mueve({ sombrota: 0 }, 0.9); await e(0.7); s.pose = 'pen-joyas'; mueve({ alto: 3.6, focoP: -0.42, osc: 0.3 }, 1.3); mueve({ asoma: 1 }, 0.8); await e(3); mueve({ asoma: 0 }, 0.6); mueve({ alto: 1, focoP: -0.1 }, 1); await e(0.6); s.cruza = s.A; son.craa(); son.aletea(); const dice = habla('robo'); dice.catch(() => {}); await e(2); mueve({ cerca: 0 }, 1.8); s.focoA = 0; s.susto = s.A + 0.7; await dice; mueve({ osc: 0 }, 1.8); await e(0.2); await habla('cayo'); await e(0.2);
 };
 /** 3. Tras el escondite, los animales tiemblan: hay alguien en el castillo. */
 const elMiedo = async (e, habla) => {

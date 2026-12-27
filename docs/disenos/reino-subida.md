@@ -1,6 +1,6 @@
 # Del Volcán al Castillo de las Nubes: por qué flota y cómo se sube (propuesta)
 
-**27 dic. 2026.** Decidido: **flota por los faroles y, al apagarlos, baja y encaja en su montaña** (queda por pulir). **Por elegir: cómo se sube** (apartado 4). Va entre el Volcán (zona 6, aún sin guion) y las Nubes (`reino-final.md`).
+**27 dic. 2026.** Decidido: **flota por los faroles y, al apagarlos, baja y encaja en su montaña** (queda por pulir). **Elegido por la familia: se sube con «El farol»**, y Mamá Dragón los coge al vuelo (apartado 5). Va entre el Volcán (zona 6, aún sin guion) y las Nubes (`reino-final.md`).
 La idea de partida es de la familia: montañas que flotan, con el asombro de *Avatar*. De ahí se toma solo la sensación: ni formas, ni nombres, ni animales; tampoco se le nombra a Gemini.
 
 ## 1. Por qué flota
@@ -25,8 +25,8 @@ Así se arregla también cómo vuelven todos, y se ve sin decirlo: ya no está l
 - **Volcán**: el bebé dragón estornuda dentro de un farol de papel, y el farol sube. Ella se ríe y lo repite (sorpresa que se puede tocar).
 - **Al salir del cráter**: mil faroles bajo una montaña. Ya se entiende solo.
 
-## 4. Cómo subimos (por elegir)
-La familia aún no se decide: aquí están todas las ideas, las de antes y seis nuevas (★).
+## 4. Cómo subimos: «El farol» (elegido el 27 dic.)
+Quedan aquí todas las ideas, por si alguna sirve en otro sitio.
 
 | Opción | Cómo es | A favor | En contra |
 |---|---|---|---|
@@ -43,7 +43,7 @@ La familia aún no se decide: aquí están todas las ideas, las de antes y seis 
 | K. A pie | Raíces, cadenas e islas | Se juega mucho | Muy largo si es lo único |
 
 ### Tres maneras completas de subir
-1. **«El farol» (recomendada)**: A, y a mitad de camino un rayo de las nubes grises rasga el papel… caen… y **Mamá Dragón los coge al vuelo** y los deja en el primer saliente. El último trozo, a pie por la escalera rota. *Tranquilo → susto → alivio → aventura.* Mamá Dragón sale unos diez segundos, así que basta con dibujarla: sin 3D.
+1. **«El farol» (ELEGIDA)**: A, y a mitad de camino un rayo de las nubes grises rasga el papel… caen… y **Mamá Dragón los coge al vuelo** y los deja en el primer saliente. El último trozo, a pie por la escalera rota. *Tranquilo → susto → alivio → aventura.* Mamá Dragón se hace en 3D (prueba suelta ya montada, apartado 6).
 2. **«El arcoíris»**: B entero, saltando de nube en nube, y el último trozo a pie. La más bonita y la que más recuerda lo vivido.
 3. **«La gran volada»**: G entero, como estaba antes. La más espectacular y la que más trabajo lleva.
 
@@ -51,22 +51,27 @@ En las tres, **el barco volador llega en el final**, con todos a bordo.
 
 **Por qué la 1**: explica los faroles jugando, es distinta de Luna, y el bebé dragón (que tenía miedo de soplar) sopla por fin **para ayudar**: es el cierre de su historia.
 
-## 5. La escena, paso a paso (escrita para «La gran volada»; se rehace con la que elija la familia)
-1. 🎬 **El cráter (25 s).** Mamá Dragón abre las alas y la cueva se queda pequeña. Trepa por la chimenea del volcán, garra a garra, con la lava bajando de nivel detrás. Arriba, un redondel de noche. ¡Fuera!
-2. 🎬 **Todo el viaje, abajo (12 s).** Silencio, solo el viento. Se ve el Reino entero: el jardín, el bosque, el barco, el mar. Cada sitio que ha ayudado tiene **su luz encendida**; lo demás, a oscuras. Muy arriba, un resplandor enorme.
-3. 🎮 **Volar entre las islas (75 s).** El dedo la lleva a los lados, arriba y abajo.
-   - *Las raíces*: pasar entre ellas, como lianas gigantes. Es el paso cubierto.
-   - *Las cascadas*: atravesarlas; la cámara se moja.
-   - *El picado*: cae a plomo por la pared de una isla y sube en el último momento.
-   - *Los faroles*: pasar por en medio de los racimos, que se balancean. Estrellas por el camino.
-   - Al tocar una isla no pasa nada: Mamá Dragón se impulsa con las patas. No es una persecución y no quita estrellas.
-4. 🎬 **Hasta aquí (15 s).** Entre las islas de arriba hay tantas cadenas y rayos que ella no cabe. La deja en un saliente. El bebé le da un lametón al casco y se lo pone a ella… no, se lo queda él. «Si nos necesitas, grita.» Se quedan volando en círculos.
-5. 🎮 **La escalera rota (40 s).** Salta de escalón en escalón y de raíz en raíz; las nubes grises sueltan chispas, y la Capa las tapa. 💾
-6. 🎬 **La puerta.** Miles de ventanas encendidas. Una campana de colegio, que mueve el viento. La puerta está abierta.
+## 5. «El farol», paso a paso
+1. 🎬 **Coserlo (15 s).** Al pie del cráter, los amigos del Volcán traen papel, hilo y una cesta. Por la chimenea se ve pasar la barca de Penumbra, muy arriba, colgada de sus faroles. «¿Y si hacemos uno para nosotros?»
+2. 🎮 **¿Qué trozo va aquí? (50 s).** Faltan pedazos del farol: hay que elegir el que encaja por su forma y seguir la serie de colores. Es la prueba de juntar piezas que ya conoce, y el farol que sale es el suyo.
+3. 🎬 **¡Sopla!** El bebé se mete dentro con ella. Le daba miedo soplar… ahora sopla para ayudar. El papel se ilumina entero y la cesta se despega del suelo.
+4. 🎮 **Subir (70 s).** Dedo puesto: el bebé sopla y suben. Dedo quitado: bajan despacito. A los lados, estrellas a distinta altura. Se pasa por el agujero de una isla (el paso cubierto), entre raíces que cuelgan y por una cascada que hay que esperar a que pare. Tocar una isla no rompe nada: rebota como un globo.
+5. 🎬 **El Reino, abajo (10 s).** Silencio. Cada sitio que ha ayudado tiene su luz encendida; lo demás, a oscuras.
+6. 🎬 **El rayo, la caída y Mamá Dragón (30 s).** Las nubes grises, un rayo suave, el papel se quema desde un agujerito. La cesta cae. Una sombra delante de la luna, un rugido… y ella pasa rozando la cámara, se mete en las nubes y **sale por debajo con las alas abiertas**. La cesta se posa en su lomo. Gira la cabeza, los mira, y el bebé la reconoce: por fin su mamá.
+7. 🎮 **Sobre su lomo (30 s, si gusta).** Un vuelo corto y sin fallos posibles: el dedo la inclina a un lado y a otro entre los faroles. No repite el de Luna: aquí se sube, y ella manda.
+8. 🎬 **Hasta aquí.** Entre las islas de arriba hay tantas cadenas que ella no cabe. Los deja en un saliente. El bebé se queda con su mamá. «Si nos necesitas, grita.»
+9. 🎮 **La escalera rota (40 s).** De escalón en escalón y de raíz en raíz; las nubes grises sueltan chispas y la Capa las tapa. 💾
+10. 🎬 **La puerta.** Miles de ventanas encendidas. Una campana de colegio que mueve el viento. La puerta está abierta.
 
-**Para que parezca enorme**: niebla azul entre isla e isla, pájaros diminutos delante de las rocas, cascadas que se pierden abajo, y Mamá Dragón, que es grandísima, vista de lejos como una mota.
+**Cambia en el Volcán**: a Mamá Dragón no se la encuentra allí. El bebé la busca durante toda la zona, y aparece aquí, cuando más falta hace. Así el rescate son dos sorpresas en una. El diente del tiburón sigue siendo el mordedor del bebé.
 
-**Cómo se hace**: islas y dragona en 3D (Blender) con pintura de Gemini; el vuelo, con el motor de Luna; los faroles son puntos de luz, que pesan muy poco; el fondo, dibujado. Lo primero sería una prueba suelta de volar entre dos o tres islas, como se ha hecho con Luna.
+**Para que parezca enorme**: niebla azul entre isla e isla, cascadas que se pierden abajo, y ella siempre al lado de algo pequeño (la cesta cabe en su ojo).
+
+## 6. La prueba del rescate (27 dic., esperando que la familia la vea en la tablet)
+Escena 6 entera en 3D, unos 40 s, y luego se gira a su alrededor. Todo es provisional y sin dibujos de Gemini: modelos en `tools/reino/blender/dragona.py` y `rescate.py`, motor en `tools/reino/rescate.js`.
+Mamá Dragón mide 26 m de largo y 33 de punta a punta de las alas, tiene 51 huesos y es de la familia del bebé que ya está dibujado (verde, barriga crema, alas lilas). Falta lo mismo que a Luna: que Gemini le pinte la piel sobre una plantilla de vistas planas (orden AK, con la suya).
 
 ## Por decidir
-Cuál de las tres maneras de subir, o qué mezcla.
+- Si la prueba convence, y qué cambiarle a ella (color, cara, tamaño).
+- Si se juega el paso 7 o se queda en película.
+- Si vale que Mamá Dragón no salga en el Volcán hasta el rescate.

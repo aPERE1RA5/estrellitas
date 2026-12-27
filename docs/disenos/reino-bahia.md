@@ -38,6 +38,16 @@ Ya elegido por la familia: un capitán temible, piratas humanos de día y esquel
 5. **Penumbra, acorralada.** Ya nadie la obedece y ahora es ella la que tiene miedo (N130, P6). Con el ojo del pulpo detrás, tira la joya amarilla al mar (P3), desaparece y huye en su barca; mira el agua negra y no se atreve a bajar (P4, N132).
 6. **La bodega, en tres cuartos** separados por mamparos con un cartel: dormitorio, despensa, y cañones con el tesoro. Todo se apoya en el suelo o cuelga de una viga, y cada viga, de sus postes.
 
+## 📝 Tercera tanda de notas de la familia (27 dic.; manda sobre el resto del guion)
+- **Cena**: al ver los huesos se dice por qué (N133); luego el rayo va hacia ella y se avisa de que la van a descubrir, con latidos (N134). Se escapa **tirando del mantel** en tres tirones (N135): la comida cae encima de los piratas, y Pulgas abre la trampilla.
+- **Pasadizo** (nuevo, entre el escondite y la cocina): por dentro de las paredes del barco, con rendijas de luz por las que se oye pasar a Marrajo; al fondo, la puerta de la cocina, que huele a sopa (N136 y N137).
+- **Cocina y huesos, en la misma toma**: Tres Dientes entra en la luna, se vuelve hueso y se desmonta delante de ella; la prueba empieza con esos huesos en el suelo.
+- **Penumbra en el palo**: lo anuncia ella en la bodega (P7) y se la ve subir huyendo de lo oscuro, pegada a su farol (N121).
+- **El barril** rueda hasta donde está el dedo (N138); la rampa sale cuando ha tirado a los tres.
+- **El ancla grande** cae porque Marrajo tira la suya a la princesa, falla y le da a la palanca (N139).
+- **Tentáculos**: salen siempre del agua, por detrás de la borda; en el fondo, el pulpo baja entero a su casa. Los delfines saltan por encima del tobogán, de agua a agua.
+- **Persecución**: menos sitio ocupado, ella rodea sola lo que toca y Marrajo se para a coger aire. Con un dedo torpe (25 partidas simuladas por nivel), la pillan 0,2 veces en normal (antes 0,7) y 0,5 en difícil (antes 1,4).
+
 ## 🌞 PRIMERA PARTE: DE DÍA
 
 ## 🎬 1. Detrás del barril (15 s)

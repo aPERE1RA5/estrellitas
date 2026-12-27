@@ -355,7 +355,7 @@ El tiburón es más pequeño, va más lejos y no rompe tablas, y mientras se esc
 ## Dibujos: qué se reutiliza y qué va en cada sitio
 - **De la Bahía**: el casco del barco, el tentáculo, la casa del pulpo (AJ-45), el agua del mar, el barco hundido, cofres, cañones y redes. Del Bosque, nada que se note.
 - **El traje de buzo es una suerte**: de espaldas no se ve nada de ella, así que puede ir dentro de la app. Solo su cara en la ventana del casco va aparte, en la tablet.
-- Orden **AK**, al cerrar el guion. Antes, la **prueba suelta de Luna** (ver «Volar con Luna»); lo primero que se pide a Gemini es su pintura sobre la plantilla.
+- Orden **AK**, al cerrar el guion. Antes, la **prueba suelta de Luna** (ver «Volar con Luna»); lo primero que se pide a Gemini es su pintura sobre la plantilla. **Pintura de Luna hecha (AK-1…6, 27 dic.)**; de la AK-7 en adelante, Mamá Dragón.
 - **Penumbra de niña**: las ilustraciones del álbum del faro van con las de las demás habitaciones (`reino-final.md`).
 
 ## Eficiencia y guardado

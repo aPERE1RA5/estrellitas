@@ -1,5 +1,5 @@
 """Luna, la mantarraya, con ella de buzo encima y las cosas del arrecife: todo modelado en Blender, sin dibujos.
-Uso: <python con bpy> tools/reino/blender/manta.py <carpeta de salida>   →  manta.bin, manta.json y las texturas (piel.webp, traje.webp, luz.webp, grano.webp)
+Uso: <python con bpy> tools/reino/blender/manta.py <carpeta de salida>   →  (después hay que pasar luna_piel.py, que pone la piel pintada por Gemini) manta.bin, manta.json y las texturas (piel.webp, traje.webp, luz.webp, grano.webp)
 Metros. Aquí: x derecha, y hacia delante, z arriba (Blender); al guardar pasa a x derecha, y arriba, z delante. El aleteo lo hace la app (mantarraya.js)."""
 import bpy, bmesh, sys, json, math, random
 import numpy as np

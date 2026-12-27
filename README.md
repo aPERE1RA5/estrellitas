@@ -120,7 +120,7 @@ y la copia de seguridad (exportar, importar y borrar), con **aviso** si hace má
 
 ## Música de ambiente
 
-Melodías suaves **compuestas para la app** y tocadas con Web Audio (`core/musica.js`), como los efectos: sin archivos, sin derechos de autor
+Melodías suaves **compuestas para la app** y tocadas con instrumentos grabados (`core/musica.js`, `sonidos/musica.json`: caja de música, marimba, flauta, arpa…), sin derechos de autor
 y sin conexión. Suenan solo en la **pantalla de inicio** (y al crear el personaje), el **mapa**, el **taller** y **«Jugamos en familia»**;
 **nunca mientras aprende** (preguntas, juegos de las asignaturas, álbum, Familia). Bajan solas al 30 % cuando habla la voz, se callan si la app
 pasa a segundo plano, **descansan** tras unos minutos sonando seguidas (5 por defecto; vuelven al cambiar de sitio) y se apagan despacio al
@@ -450,8 +450,8 @@ core/                     Lógica sin interfaz
   emoji.js                Reconocer emojis y su código (para las ilustraciones)
   geometria.js            Seguir trazos, remuestrear caminos (para trazar y unir puntos)
   audio.js                Grabaciones /audio/<id>.mp3 o voz del navegador
-  sonidos.js              Efectos sintetizados con Web Audio (sin archivos)
-  musica.js               Música de ambiente compuesta (Web Audio): melodías, zonas y volumen bajo la voz
+  sonidos.js, banco.js    Efectos grabados (sonidos/efectos.json) y cómo se cargan los bancos de sonidos
+  musica.js               Música de ambiente compuesta (con instrumentos grabados): melodías, zonas y volumen bajo la voz
   (ui/efectos.js          Confeti, lluvia de estrellas, destellos: solo transform/opacity y se limpian solos)
   ajustes.js, copia.js, frases.js, contenido.js
 ui/                       Pantallas: inicio (mapa), sesión, álbum, taller, avatar/tienda, familia, mis imágenes
@@ -698,7 +698,7 @@ con la voz libre `es_ES-davefx-medium` (CC0) usando `node tools/generar-voces.mj
 
 - Las frases se reproducen desde `audio/<id>.mp3` si existe. Si no, se usa la voz del
   navegador (en Android con los datos de voz de Google en español descargados y en iPad funciona sin conexión).
-- Los efectos de sonido se sintetizan con Web Audio, así que no hay archivos que descargar.
+- Los efectos de los juegos y los instrumentos de la música son grabaciones (`sonidos/`, hechas con `tools/sones-app.py`: 190 y 330 KB); los de los cuentos también son grabaciones (`cuentos/sones/`).
 - Cómo grabar y nombrar las frases con tu voz: **[docs/GRABAR-AUDIO.md](docs/GRABAR-AUDIO.md)**.
 
 ## Publicar en GitHub Pages
@@ -788,7 +788,7 @@ licencia MIT; ver `LICENCIAS.md`, que también se muestra en Familia). Si falta 
 En «Jugamos en familia» → 🏰 Aventuras → **Cuentos**: una estantería con todos los cuentos, que se eligen por su portada (marcapáginas = empezado, ⭐ = ya leído). El primero, **Caperucita Roja**: 10 escenas que se mueven, con cosas que tocar (llenar la cesta, llamar a la puerta, contar las piedras…).
 Se puede **escuchar** 👂 o **leer** 📖 (▶ pasa la frase; cada palabra se toca para oírla), parar, repetir la página y seguir otro día. Al acabarlo salen dos juegos: ordenar las escenas y «¿quién lo dijo?».
 La primera vez necesita internet (7 MB); después funciona sin conexión. En Familia → Sonido y voz se pueden subir **vuestras grabaciones**, una por frase y con su número en el nombre del archivo: se quedan en la tablet.
-El segundo, **Los tres cerditos**: otras 10 escenas (dar las bolsas, poner la paja, clavar la madera, contar 8 ladrillos, inflar al lobo, cerrar las ventanas, huir por el camino, echar la sopa y encender los farolillos), con el mismo lobo, los mismos juegos del final y sus propias grabaciones de la familia.
+El segundo, **Los tres cerditos**: otras 10 escenas (dar las bolsas, poner la paja, clavar la madera, contar 8 ladrillos, inflar al lobo, cerrar las ventanas, huir por el camino, echar la sopa y encender los farolillos), con el mismo lobo, los mismos juegos del final y sus propias grabaciones de la familia. Sus tres casas están **en 3D**: la de ladrillos se levanta pieza a pieza (los ocho ladrillos de la niña van a su hueco), la de paja sale volando en haces y la de madera se cae tabla a tabla (`ui/cuentos/cerditos3d.js`, `casas3d.js`; si sus archivos no llegan, se cuenta la escena de siempre).
 
 El tercero, **El gato con botas**: 10 escenas (partir el pan por la mitad, vestir al gato por orden, atraer a los conejos con zanahorias, contarlos hasta seis, sacar a Juan del río, vestirlo, llevar la carroza, llamar al castillo, las transformaciones del ogro y repartir el pan en la fiesta). Habla de compartir, decir la verdad y perdonar.
 
@@ -797,7 +797,7 @@ Los tres tienen **sorpresas**: animales, flores y objetos que hacen una gracia a
 En cada escena hay además **sorpresas**: animales, luces, hojas o agua que hacen una gracia al tocarlas, sin cambiar el cuento.
 Desde la portada se puede **ir a cualquier página** (🖼️), escuchando o leyendo; el cuento cuenta como acabado cuando se han visto todas. Cada cuento regala hasta **tres pegatinas** (al acabarlo una, dos y tres veces), en la página «Mis cuentos» del álbum.
 
-Archivos: `core/cuentos.js`, `ui/cuentos/`, `styles/cuentos.css`, `cuentos/<id>/` y, para prepararlos, `tools/cuentos/`.
+Archivos: `core/cuentos.js`, `ui/cuentos/`, `styles/cuentos.css`, `cuentos/<id>/` y, para prepararlos, `tools/cuentos/`. Los sonidos, grabados, están en `cuentos/sones/` (receta: `tools/cuentos/sones.py`; créditos en `LICENCIAS.md`).
 
 ## El Reino de las Estrellas Perdidas
 
@@ -809,8 +809,11 @@ Diseño en `docs/disenos/reino-estrellas-perdidas.md`; código en `core/reino.js
 
 ## Pendiente
 
+- [ ] **Más cuentos** (pedido el 27 dic.: le encantan, sobre todo ayudar a los personajes): elegir el cuarto con la familia y escribir su guion.
+- [ ] **Mejores maneras de ayudar en los cuentos** (pedido el 27 dic.): menos «toca aquí» y más gestos que se parezcan a lo que se hace de verdad (soplar, abrochar, remover, tirar de una cuerda). Por aprobar cuáles.
+- [x] Las tres casas de Los tres cerditos, en 3D.
 - [x] Cuentos: librería por páginas de 6, borrar los cuentos descargados (Familia → Copias), paseo en carroza más corto y pegatina de la abuelita limpia.
-- [ ] Reino en profundidad (camino hacia delante): hay una prueba suelta en `tools/reino/`; falta que la familia la pruebe y decida.
+- [ ] **El Reino completo en profundidad**, zona a zona (diseño aprobado: `docs/disenos/reino-viaje.md`): el Jardín y el Palacio de las Sombras se juegan enteros en pruebas sueltas (`tools/reino/`); pasarán a la app con las demás zonas.
 - [x] **El Reino más exigente y largo** (pedido tras probarlo): 4 pruebas por parada, 12 maneras de jugar, se guarda en cada prueba.
 - [ ] **El Reino**: que la familia diga si la dificultad nueva es la justa (se elige en Familia → Ajustes: suave, normal o difícil; `dificultadReino`, `core/reino.js`).
 - [x] **Pegatinas de aventura**: página «Mis aventuras» del álbum, 12, una por aventura terminada (`PAGINA_AVENTURAS`, `core/coleccion.js`; imágenes `peg-aventura-1…12`).
@@ -850,6 +853,8 @@ Diseño en `docs/disenos/reino-estrellas-perdidas.md`; código en `core/reino.js
       `ui/avatar.js`); el avatar de dibujos y `ui/crear-avatar.js` se han retirado (los 12 personajes de «Adivina quién» se dibujan ahora con `ui/mesa/personajes.js`).
       La primera vez ella saluda y explica la tienda (`ui/saludo.js`, guardado `estado/saludoHecho`). Los guardados viejos se aceptan (`avatarValido`).
       Pendiente de la familia: subir las imágenes (zips) y probar en la tablet; pendiente de hacer: voz natural (Piper) de las frases nuevas `saludoAvatar` y `saludoTienda`.
+- [ ] **Zona de escritura en el taller** (idea de la familia, 24 dic.; empieza cuando lleguen los trazos de las letras de su clase): elige libremente una letra, en mayúscula o minúscula, y la escribe;
+      o elige una palabra por su imagen (papá, mamá, abuelito…) y salen los trazos de sus letras, una tras otra, para escribirla entera. Fin: aprender a escribir y reconocer cómo son las palabras.
 - [ ] **Trazar las letras y los números** con el orden de su clase: el juego ya existe, solo faltan los `trazos` de cada letra
       (esperando las fotos de cómo las trazan en clase).
 - [x] **Minilecciones «Aprende»** de números (1-5, 6-10, 11-20) y de sumas y restas (juntar, quitar, ¿dónde hay más?).

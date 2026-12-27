@@ -1,6 +1,7 @@
-// Efectos de sonido sintetizados con Web Audio: no necesitan archivos
-// y funcionan sin conexión. Son suaves: el sonido de "casi" no es un error estridente.
+// Efectos de sonido grabados de verdad (maderas, campanitas, arpa…; sonidos/efectos.json, hecho con tools/sones-app.py).
+// Son suaves: el sonido de «casi» no es un error estridente. Se instalan con la app: funcionan sin conexión.
 import { ajustes } from './ajustes.js';
+import { cargarBanco, notaCercana } from './banco.js';
 
 let ctx = null;
 
@@ -19,76 +20,56 @@ export function desbloquearSonido() {
   contexto();
 }
 
-function nota(c, { frec, inicio = 0, dur = 0.15, tipo = 'sine', vol = 0.3, hasta }) {
-  const t = c.currentTime + inicio;
-  const osc = c.createOscillator();
-  const g = c.createGain();
-  osc.type = tipo;
-  osc.frequency.setValueAtTime(frec, t);
-  if (hasta) osc.frequency.exponentialRampToValueAtTime(hasta, t + dur);
-  g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(vol * ajustes().volumen, t + 0.015);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  osc.connect(g).connect(c.destination);
-  osc.start(t);
-  osc.stop(t + dur + 0.05);
+let banco = null; // { nombre → grabación } cuando ya ha llegado
+const turno = {}; // «toque-1», «toque-2»…: tomas que se turnan para que lo que suena a menudo no canse
+
+/** Trae los efectos (al arrancar, en reposo). Mientras no llegan, la app va igual, en silencio. */
+export async function prepararSonidos() {
+  try { banco = await cargarBanco('efectos'); } catch (e) { console.warn('Efectos de sonido', e); }
 }
 
-const EFECTOS = {
-  toque: (c) => nota(c, { frec: 660, dur: 0.06, tipo: 'triangle', vol: 0.15 }),
-  acierto: (c) =>
-    [523, 659, 784, 1047].forEach((f, i) => nota(c, { frec: f, inicio: i * 0.08, dur: 0.18, tipo: 'triangle' })),
-  casi: (c) => {
-    nota(c, { frec: 440, dur: 0.18, tipo: 'sine', vol: 0.2 });
-    nota(c, { frec: 392, inicio: 0.16, dur: 0.25, tipo: 'sine', vol: 0.2 });
-  },
-  estrella: (c) =>
-    [1319, 1568, 2093].forEach((f, i) => nota(c, { frec: f, inicio: i * 0.05, dur: 0.12, tipo: 'sine', vol: 0.15 })),
-  fin: (c) =>
-    [523, 659, 784, 659, 784, 1047].forEach((f, i) =>
-      nota(c, { frec: f, inicio: i * 0.12, dur: i === 5 ? 0.5 : 0.14, tipo: 'triangle', vol: 0.25 })),
-  compra: (c) => nota(c, { frec: 400, hasta: 1200, dur: 0.3, tipo: 'sine', vol: 0.25 }),
-  // «Pop» de un globo: un golpecito agudo que cae rápido.
-  pop: (c) => {
-    nota(c, { frec: 900, hasta: 180, dur: 0.09, tipo: 'square', vol: 0.12 });
-    nota(c, { frec: 1500, hasta: 300, dur: 0.06, tipo: 'triangle', vol: 0.12 });
-  },
-  // Juegos en familia: un «bup» suave (ahí no es), campanita (¡una diferencia!), muelle (la ficha rebota) y «puaj» (un calcetín).
-  bup: (c) => nota(c, { frec: 220, hasta: 150, dur: 0.14, tipo: 'sine', vol: 0.25 }),
-  campana: (c) => [1568, 3136, 2349].forEach((f, i) => nota(c, { frec: f, dur: 0.7 - i * 0.2, tipo: 'sine', vol: 0.16 - i * 0.05 })),
-  muelle: (c) => [0, 0.14, 0.27, 0.38].forEach((t, i) => nota(c, { frec: 180 + i * 50, hasta: 620 + i * 70, inicio: t, dur: 0.13, tipo: 'triangle', vol: 0.24 - i * 0.04 })),
-  puaj: (c) => {
-    nota(c, { frec: 300, hasta: 120, dur: 0.28, tipo: 'sawtooth', vol: 0.1 });
-    nota(c, { frec: 160, hasta: 90, inicio: 0.2, dur: 0.3, tipo: 'sawtooth', vol: 0.1 });
-  },
-};
+function tocar(c, grabacion, { ritmo = 1, vol = 1, dur = null } = {}) {
+  const f = c.createBufferSource();
+  const g = c.createGain();
+  f.buffer = grabacion;
+  f.playbackRate.value = ritmo;
+  g.gain.value = vol * ajustes().volumen;
+  f.connect(g).connect(c.destination);
+  f.start();
+  if (dur) { // una nota más corta que su grabación: se apaga suave
+    g.gain.setTargetAtTime(0, c.currentTime + dur, 0.12);
+    f.stop(c.currentTime + dur + 0.8);
+  }
+}
+
+function efecto(nombre) {
+  const c = contexto();
+  if (!c || !(nombre in NOMBRES_EFECTOS)) return;
+  if (!banco) { // aún no han llegado: si llegan enseguida suena; un sonido tarde despistaría
+    const pedido = Date.now();
+    prepararSonidos().then(() => { if (banco && Date.now() - pedido < 400) efecto(nombre); });
+    return;
+  }
+  const tomas = banco[nombre] ? [nombre] : Object.keys(banco).filter((k) => k.startsWith(`${nombre}-`));
+  if (!tomas.length) return;
+  turno[nombre] = ((turno[nombre] ?? -1) + 1) % tomas.length;
+  try { tocar(c, banco[tomas[turno[nombre]]]); } catch (e) { console.warn('Sonido', nombre, e); }
+}
 
 export function sonar(nombre) {
-  if (!ajustes().sonidos) return;
-  const c = contexto();
-  if (!c || !EFECTOS[nombre]) return;
-  try {
-    EFECTOS[nombre](c);
-  } catch (e) {
-    console.warn('Sonido', nombre, e);
-  }
+  if (ajustes().sonidos) efecto(nombre);
 }
 
 /** Una nota suelta, como de campanita (las flores que cantan en el reino). */
 export function sonarNota(frec, dur = 0.5) {
   if (!ajustes().sonidos) return;
   const c = contexto();
-  if (!c) return;
-  nota(c, { frec, dur, tipo: 'triangle', vol: 0.3 });
-  nota(c, { frec: frec * 2, dur: dur * 0.7, tipo: 'sine', vol: 0.1 });
+  const n = c && banco && notaCercana(banco, 'nota', frec);
+  if (n) tocar(c, n.grabacion, { ritmo: n.ritmo, dur });
 }
 
 /** Efectos que se pueden oír uno a uno en Familia → Sonido y voz (nombre en la app → su clave). */
 export const NOMBRES_EFECTOS = { toque: 'Toque', acierto: 'Acierto', casi: 'Casi', estrella: 'Estrella', fin: 'Fin de sesión', compra: 'Compra', pop: 'Pop', bup: 'Bup', campana: 'Campanita', muelle: 'Muelle', puaj: '¡Puaj!' };
 
 /** Suena un efecto aunque «Efectos de sonido» esté apagado (para probarlo desde Familia). */
-export function probarEfecto(nombre) {
-  const c = contexto();
-  if (!c || !EFECTOS[nombre]) return;
-  try { EFECTOS[nombre](c); } catch (e) { console.warn('Sonido', nombre, e); }
-}
+export const probarEfecto = efecto;

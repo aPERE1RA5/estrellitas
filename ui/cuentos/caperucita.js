@@ -195,7 +195,7 @@ export const flores = {
   },
   async guion(e) {
     const s = e.est; e.camara(720, 790, 1.42, 6); await e.di(18); e.marca('nacen'); e.son.brillo(); e.camara(1060, 900, 1.42, 1.8);
-    let quieta = e.A; const quedan = () => s.fl.filter((f) => !f.t), coge = (f) => { f.t = e.A; quieta = e.A; const n = 5 - quedan().length; e.son.tono(440 * 2 ** ([0, 2, 4, 7, 9][n - 1] / 12), 440 * 2 ** ([0, 2, 4, 7, 9][n - 1] / 12) * 1.004, 0.5, 0.2, { tipo: 'triangle' }); e.son.coge(); e.chispas(f.x, f.y - 110, 12, { v: 200 }); };
+    let quieta = e.A; const quedan = () => s.fl.filter((f) => !f.t), coge = (f) => { f.t = e.A; quieta = e.A; const n = 5 - quedan().length; e.son.nota(440 * 2 ** ([0, 2, 4, 7, 9][n - 1] / 12) * 2); e.son.coge(); e.chispas(f.x, f.y - 110, 12, { v: 200 }); };
     const cerca = (x, y) => { const f = quedan().map((q) => [Math.hypot(q.x - x, q.y - 80 - y), q]).filter(([d]) => d < 112).sort((a, b) => a[0] - b[0])[0]; if (f) coge(f[1]); return f; };
     e.al = { baja: (x, y) => { if (cerca(x, y)) return true; e.chispas(x, y, 5, { v: 120, tam: 20 }); }, mueve: cerca };
     const dicho = e.di(19);
@@ -210,7 +210,7 @@ export const flores = {
       const k = lim(co / 5.2), g = co * 11, z = mez(0.5, 1.05, k), x = mez(-700, 760, k ** 1.15), y = mez(-95, 0, k), bo = Math.abs(S(g / 2)) * 34 * z;
       e.pinta('sombra', { caja: [1335 + x - 260 * z, 822 + y - 16 * z, 1335 + x + 260 * z, 822 + y + 18 * z], al: 0.7 });
       e.pinta('4-lobo', { x, y: y - bo, px: 1335, py: 830, esc: z, rot: 0.07 * S(g), j: [[1150, 790, 110, 0.34 * S(g), 1210, 660], [1340, 800, 90, 0.34 * S(g + 0.7), 1330, 670], [1480, 780, 90, -0.32 * S(g + 0.3), 1420, 660], [1600, 760, 90, -0.32 * S(g - 0.4), 1500, 660], [1110, 660, 110, 0.16 * S(g + 2), 1230, 640], [1560, 620, 120, -0.06 * S(g), 1450, 640]] });
-      if (Math.floor(g / Math.PI) !== s.p) { s.p = Math.floor(g / Math.PI); if (k < 1) { e.son.paso(); e.son.soplo(200, 1, 0.12, 0.25); e.chispas(1335 + x - 200 * z, 820 + y, 4, { tipo: 2, color: [0.35, 0.5, 0.15], v: 160 * z, tam: 26 * z }); } }
+      if (Math.floor(g / Math.PI) !== s.p) { s.p = Math.floor(g / Math.PI); if (k < 1) { e.son.paso(); e.chispas(1335 + x - 200 * z, 820 + y, 4, { tipo: 2, color: [0.35, 0.5, 0.15], v: 160 * z, tam: 26 * z }); } }
     }
     e.pinta('4-tronco');
     s.ramo = mez(s.ramo, 0, 0.08);
@@ -312,7 +312,7 @@ export const orejas = {
     const toca = async (n, sitios, cam) => { // brilla lo que toca mirar; al tocarlo, crece
       e.camara(...cam, 1.3); let ya = false; const t = e.A; e.al.baja = (x, y) => { if (sitios.some(([a, b, r]) => Math.hypot(a - x, b - y) < r)) return ya = true; };
       await e.hasta(() => { const q = sitios[Math.floor((e.A - t) / 1.8) % sitios.length]; e.mano = e.A - t > 1 ? [q[0], q[1]] : null; if (Math.floor(e.A / 1.2) !== s.l) { s.l = Math.floor(e.A / 1.2); e.son.latido(); } return ya || e.A - t > 11; });
-      e.al = {}; e.mano = null; e.marca(n); e.son.tono(180, 520, 0.5, 0.25, { tipo: 'triangle' }); sitios.forEach(([a, b]) => e.chispas(a, b, 8, { v: 220 })); await e.espera(0.6);
+      e.al = {}; e.mano = null; e.marca(n); e.son.brinca(); sitios.forEach(([a, b]) => e.chispas(a, b, 8, { v: 220 })); await e.espera(0.6);
     };
     const cape = [760, 610, 1.42], lobo = [1450, 520, 1.75];
     await toca('or', [[1392, 345, 95], [1650, 365, 95]], [1480, 480, 1.7]); e.camara(...cape, 1.1); await e.di(31); e.camara(...lobo, 1); await e.di(32);

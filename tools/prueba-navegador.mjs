@@ -261,8 +261,10 @@ await paso('música de ambiente: mapa según la temporada, taller y familia, nun
   await suena('');
   comprobar((await p.$$('.zona-musica select')).length === 4, 'faltan las 4 zonas en Familia');
   comprobar(await p.$('[data-zona="mapa"] option[value="temporada"]'), 'falta «según el tema de temporada»');
+  await p.evaluate(async () => { const c = (await import('./core/sonidos.js')).contexto(), crear = c.createBufferSource.bind(c); self.notasMusica = 0; c.createBufferSource = () => { self.notasMusica++; return crear(); }; });
   await p.click('[data-melodia="copos"]');
   await suena('copos');
+  await p.waitForFunction(() => self.notasMusica >= 4, null, { timeout: 15000 }); // los instrumentos grabados llegan y se tocan
   await p.click('[data-melodia="copos"]'); // otra vez: para
   await suena('');
   // Nota del modo prueba: cada efecto se puede oír uno a uno (aunque los efectos estén apagados).
@@ -270,15 +272,18 @@ await paso('música de ambiente: mapa según la temporada, taller y familia, nun
   const cuantosEfectos = await p.evaluate(async () => Object.keys((await import('./core/sonidos.js')).NOMBRES_EFECTOS).length);
   comprobar(efectos.length === cuantosEfectos && cuantosEfectos >= 11, `faltan botones de efectos: ${efectos.length} de ${cuantosEfectos}`);
   const sonaron = await p.evaluate(async () => {
-    const { contexto } = await import('./core/sonidos.js');
+    const { contexto, prepararSonidos } = await import('./core/sonidos.js');
     const c = contexto();
-    let osciladores = 0;
-    const crear = c.createOscillator.bind(c);
-    c.createOscillator = () => { osciladores++; return crear(); };
-    for (const b of document.querySelectorAll('[aria-label^="Escuchar el efecto"]')) b.click();
-    return osciladores;
+    await prepararSonidos();
+    let grabaciones = 0;
+    const crear = c.createBufferSource.bind(c);
+    c.createBufferSource = () => { grabaciones++; return crear(); };
+    const botones = document.querySelectorAll('[aria-label^="Escuchar el efecto"]');
+    for (const b of botones) b.click();
+    c.createBufferSource = crear;
+    return grabaciones / botones.length;
   });
-  comprobar(sonaron >= 7, `cada botón de efecto debe sonar: ${sonaron} notas`);
+  comprobar(sonaron === 1, `cada botón de efecto debe sonar: ${sonaron}`);
   // Una canción propia (un archivo de sonido corto hecho aquí): se guarda en la tablet y se elige para el taller.
   const muestras = 8000;
   const wav = Buffer.alloc(44 + muestras * 2);
@@ -3655,6 +3660,8 @@ await paso('Caperucita animada: se escucha, se para, se sale y se sigue por dond
   await p.waitForSelector('.pantalla.cuento[data-escena="0"]', { timeout: 30000 });
   await p.waitForFunction(() => /Había una vez/.test(document.querySelector('.texto-cuento').textContent) && document.querySelector('.texto-cuento .ya'), null, { timeout: 20000 });
   await captura('escuchar');
+  const sones = await p.evaluate(async () => { const { son } = document.querySelector('.pantalla.cuento').motor.e, n = await son.listo; for (const f of ['plop', 'brillo', 'rie', 'soplido', 'oink', 'chilla']) son[f](); son.nota(784); return n; });
+  comprobar(sones > 40, `los sonidos grabados del cuento llegan y se pueden tocar: ${sones}`);
   await p.click('[aria-label="Pausa"]');
   const A = () => p.evaluate(() => document.querySelector('.pantalla.cuento').motor.e.A);
   const antes = await A();
@@ -3754,16 +3761,16 @@ await paso('Los tres cerditos: sale en la librería, se cuenta entero ayudando s
   await p.waitForSelector('.sigue-cuento:not(.no)', { timeout: 30000 });
   const motor = (f, ...a) => p.evaluate(([n, x]) => document.querySelector('.pantalla.cuento').motor[n](...x), [f, a]);
   await motor('prisa', 14);
-  const vistas = new Set(), fin = Date.now() + 150000;
+  const vistas = new Set(), casas = new Set(), fin = Date.now() + 150000;
   while (Date.now() < fin) {
     // En cada vuelta pasa la frase y toca donde señala la mano (si está): así se prueban los toques de verdad y las ayudas.
-    const [escena, mano] = await p.evaluate(() => { const c = document.querySelector('.pantalla.cuento'); if (!c) return [null]; c.querySelector('.sigue-cuento:not(.no)')?.click(); const m = c.querySelector('.mano-cuento.si')?.getBoundingClientRect(); return [c.dataset.escena ?? '', m ? [m.x + m.width / 2, m.y + m.height / 2] : null]; });
+    const [escena, mano, casa] = await p.evaluate(() => { const c = document.querySelector('.pantalla.cuento'); if (!c) return [null]; c.querySelector('.sigue-cuento:not(.no)')?.click(); const m = c.querySelector('.mano-cuento.si')?.getBoundingClientRect(); return [c.dataset.escena ?? '', m ? [m.x + m.width / 2, m.y + m.height / 2] : null, c.querySelector('.lamina-cuento')?.dataset.tres]; });
     if (escena === null) break;
-    if (escena) vistas.add(escena);
+    if (escena) vistas.add(escena); if (casa) casas.add(casa);
     if (mano && mano[0] > 0 && mano[1] > 0) await p.mouse.click(...mano);
     await p.waitForTimeout(60);
   }
-  comprobar(vistas.size === 10, `se ven las 10 escenas: ${[...vistas]}`);
+  comprobar(vistas.size === 10, `se ven las 10 escenas: ${[...vistas]}`); comprobar(casas.size === 3, `las tres casas, en 3D: ${[...casas]}`);
   await p.click('.pegatina-cuento[data-pegatina="cuento-cerditos-1"]');
   await p.waitForSelector('.cuento-inicio .juego-cuento');
   // Nota de la familia (23 dic.): en la fiesta, al Mediano le faltaba el brazo. Su manga y su mano están en el dibujo.

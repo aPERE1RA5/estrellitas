@@ -7,7 +7,7 @@ import { cargarAjustes, ajustes } from './core/ajustes.js';
 import { premiarTrofeos } from './core/trofeos.js';
 import { cargarTodas, cargarCursos, cargarComun, esActiva } from './core/contenido.js';
 import { iniciarAudio, decir, callar } from './core/audio.js';
-import { desbloquearSonido, sonar } from './core/sonidos.js';
+import { desbloquearSonido, prepararSonidos, sonar } from './core/sonidos.js';
 import { vigilarMusica } from './core/musica.js';
 import { mapa, resumenAsignatura } from './core/progreso.js';
 import { dominado } from './core/repaso.js';
@@ -59,7 +59,7 @@ async function arrancar() {
   aplicarTema(); // otra vez: ya están cargadas las imágenes propias de los temas (si las hay)
   jugables = asignaturas.filter((a) => esActiva(a) && tieneJuegos(a)); // los juegos se cargan al abrir cada asignatura
   iniciarAudio();
-  vigilarMusica(raiz); // música de ambiente según la pantalla (inicio, mapa, taller y juegos en familia)
+  vigilarMusica(raiz, { antes: () => esperar(600).then(sinInstalar) }); // música de ambiente según la pantalla (inicio, mapa, taller y juegos en familia)
   pantallaBienvenida();
   comprobarGuardado(); // si la tablet no puede guardar, un aviso para los mayores
 }
@@ -98,6 +98,7 @@ async function pantallaBienvenida() {
 /** Con la portada en pantalla: los juegos que hacen falta para saber qué lugares están cerrados y los dibujos del mapa. */
 async function prepararMapa() {
   await sinInstalar();
+  prepararSonidos(); // antes de que toque: el primer toque ya suena
   await datosInicio(); // solo para dejarlo todo cargado: los datos se vuelven a leer al tocar
   await asegurarTemaYo();
   prepararDibujos(dibujosDelMapa(asignaturasDelCurso()));

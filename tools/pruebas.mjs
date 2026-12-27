@@ -1,4 +1,5 @@
 // Pruebas rápidas de la lógica (sin navegador).   node tools/pruebas.mjs
+import { existsSync, readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { registroNuevo, actualizar, dominado, elegir } from '../core/repaso.js';
 import { idAudio, rellenar, comprimirLista, leerLista } from '../core/frases.js';
@@ -1611,6 +1612,32 @@ await prueba('cuentos: la ayuda de llevar cosas llega aunque no pare de tocar en
   assert.ok(cosas.every((c) => c.en === 'dentro'));
 });
 
+await prueba('sonidos de la app: cada efecto y cada instrumento está grabado, y nada se hace por ordenador', async () => {
+  const lee = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+  const efectos = Object.keys(JSON.parse(lee('sonidos/efectos.json'))), notas = JSON.parse(lee('sonidos/musica.json'));
+  const { NOMBRES_EFECTOS } = await import('../core/sonidos.js'), { MELODIAS, leerPartitura, frecuencia } = await import('../core/musica.js'), { notaCercana } = await import('../core/banco.js');
+  for (const n of Object.keys(NOMBRES_EFECTOS)) assert.ok(efectos.some((k) => k === n || k.startsWith(`${n}-`)), `falta grabar el efecto «${n}»`);
+  assert.ok(efectos.filter((k) => k.startsWith('toque-')).length >= 3, 'el toque suena a cada momento: varias tomas');
+  for (const [id, m] of Object.entries(MELODIAS)) for (const [parte, ins] of [[m.voz, m.timbre], [m.bajo, m.timbreBajo]]) for (const n of leerPartitura(parte)) {
+    if (!n.frec) continue;
+    const c = notaCercana(notas, ins, n.frec); assert.ok(c?.grabacion, `${id}: falta el instrumento «${ins}»`);
+    assert.ok(c.ritmo > 0.78 && c.ritmo < 1.28, `${id}: ${Math.round(n.frec)} Hz queda lejos de lo grabado (${ins}, ×${c.ritmo.toFixed(2)})`); // 4 semitonos como mucho
+  }
+  assert.equal(Math.round(notaCercana({ 'x.69': 1 }, 'x', frecuencia('A5')).ritmo * 100), 200);
+  for (const f of ['core/sonidos.js', 'core/musica.js', 'core/banco.js']) assert.ok(!/createOscillator/.test(lee(f)), `${f}: un sonido hecho por ordenador`);
+});
+
+await prueba('cuentos: cada sonido que se pide está grabado, y no queda ninguno hecho por ordenador', async () => {
+  const lee = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'), motor = lee('ui/cuentos/motor.js');
+  const hay = new Set(Object.keys(JSON.parse(lee(motor.match(/const SONES = '([^']+)'/)[1]))).map((n) => n.replace(/-\d+$/, '')));
+  const sueltos = motor.match(/\[('plop'.*?)\]\.map/)[1].match(/\w+/g), propios = [...motor.matchAll(/^ {4}(\w+): /gm)].map((x) => x[1]);
+  for (const n of [...sueltos, ...[...motor.matchAll(/suena\('([^']+)'/g)].map((x) => x[1])]) assert.ok(hay.has(n), `falta grabar «${n}»`);
+  for (const f of ['caperucita', 'cerditos', 'cerditos3d', 'casas3d', 'gato', 'figuras', 'motor']) {
+    const js = lee(`ui/cuentos/${f}.js`); assert.ok(!/createOscillator|\.(tono|soplo)\(/.test(js), `${f}: un sonido hecho por ordenador`);
+    for (const [, n] of js.matchAll(/\bson\.(\w+)/g)) assert.ok(['nota', 'suena', 'listo', ...sueltos, ...propios].includes(n), `${f}: nadie sabe hacer «${n}»`);
+  }
+});
+
 await prueba('cuentos: todas las escenas tienen sorpresas, dentro de la lámina y grandes para el dedo', async () => {
   const nada = new Proxy({}, { get: () => () => {} });
   for (const id of ['caperucita', 'cerditos', 'gato']) for (const [i, [escena]] of (await import(`../ui/cuentos/${id}.js`)).ESCENAS.entries()) {
@@ -1618,6 +1645,16 @@ await prueba('cuentos: todas las escenas tienen sorpresas, dentro de la lámina 
     if (id === 'caperucita' && i === 7) continue; // el salto del lobo: las tiene después, cuando se duerme
     assert.ok(e.sor.length >= 3, `${id} ${i + 1}: pocas sorpresas`);
     for (const [x, y, r, hacer] of e.sor) { assert.ok(x >= 0 && x <= 2000 && y >= 0 && y <= 1333 && r >= 60, `${id} ${i + 1}: ${x}, ${y}, ${r}`); hacer(); }
+  }
+});
+
+await prueba('cuentos: las casas en 3D tienen sus archivos, y sin ellas queda la escena de siempre', async () => {
+  const { ESCENAS } = await import('../ui/cuentos/cerditos.js'), con = ESCENAS.filter(([e]) => e.en3d), sitio = (f) => new URL(`../cuentos/cerditos/${f}`, import.meta.url); assert.equal(con.length, 3);
+  for (const [e] of con) {
+    const o = await e.en3d(), datos = JSON.parse(readFileSync(sitio(`${o.archivo}.json`), 'utf8')); assert.ok(datos.camara && (datos.malla || datos.piezas), o.archivo);
+    for (const n of [...o.imgs, ...e.imgs, o.archivo]) assert.ok(existsSync(sitio(`${n}.webp`)), `falta ${n}`);
+    assert.ok(o !== e && o.guion !== e.guion && o.dibuja !== e.dibuja && typeof e.guion === 'function' && typeof o.fin === 'function'); assert.deepEqual(o.camara.length, 3);
+    const dice = (f) => [...String(f).matchAll(/e\.di\((\d+)\)/g)].map((x) => +x[1]); assert.deepEqual(dice(o.guion), dice(e.guion), `${o.archivo}: las mismas frases, en el mismo orden`);
   }
 });
 

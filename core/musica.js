@@ -1,11 +1,12 @@
-// Música de ambiente compuesta para la app y tocada con Web Audio (como los efectos):
-// sin archivos, sin derechos de autor y sin conexión. Suena solo en el inicio, el mapa,
+// Música de ambiente compuesta para la app y tocada con instrumentos grabados de verdad (caja de música, marimba, flauta, arpa…;
+// sonidos/musica.json, hecho con tools/sones-app.py), sin derechos de autor y sin conexión. Suena solo en el inicio, el mapa,
 // el taller y «Jugamos en familia» (nunca mientras aprende), baja sola cuando habla la voz,
 // descansa tras unos minutos sonando (ajuste `minutosMusica`) y se apaga despacio al irse a dormir.
 // En Familia → Sonido y voz se apaga o se elige por zona: una melodía, «según el tema de temporada»
 // o una canción propia de la familia (guardada en la tablet como las imágenes: claves cancion/…).
 import { ajustes } from './ajustes.js';
 import { contexto } from './sonidos.js';
+import { cargarBanco, notaCercana } from './banco.js';
 import { temaActual } from './temporadas.js';
 import { urlImagen, nombreImagen, PREFIJO_CANCION } from './imagenes.js';
 
@@ -154,32 +155,22 @@ export function zonaDePantalla(clases) {
   return null;
 }
 
-// --- Instrumentos: un oscilador (o dos) con envolvente. Suaves: nada estridente.
-export function tocarNota(c, destino, { frec, t, dur, timbre, vol }) {
-  const capas = {
-    cajita: [['sine', 1, 1, 1.4], ['sine', 4, 0.12, 0.35]],
-    campanita: [['sine', 1, 1, 1.8], ['sine', 2.76, 0.18, 0.6]],
-    marimba: [['sine', 1, 1.7, 0.55], ['sine', 4, 0.25, 0.12]],
-    pizzicato: [['triangle', 1, 1.8, 0.3]],
-    flauta: [['triangle', 1, 0.55, null]],
-    suave: [['sine', 1, 0.5, null]],
-  }[timbre];
-  for (const [tipo, mult, v, caida] of capas) {
-    const osc = c.createOscillator();
-    const g = c.createGain();
-    osc.type = tipo;
-    osc.frequency.value = frec * mult;
-    const pico = vol * v;
-    g.gain.setValueAtTime(0.0001, t);
-    // Con `caida`: golpe y se apaga solo (cajita, marimba…). Sin ella: sostenida mientras dura la nota.
-    const ataque = caida ? 0.008 : 0.06;
-    g.gain.exponentialRampToValueAtTime(pico, t + ataque);
-    const fin = caida ? t + Math.min(caida, dur * 1.6 + 0.1) : t + Math.max(dur * 0.92, ataque + 0.05);
-    if (caida) g.gain.exponentialRampToValueAtTime(0.0001, fin);
-    else { g.gain.setValueAtTime(pico, fin - 0.04); g.gain.exponentialRampToValueAtTime(0.0001, fin + 0.15); }
-    osc.connect(g).connect(destino);
-    osc.start(t);
-    osc.stop(fin + 0.2);
+// --- Instrumentos: unas pocas notas grabadas de cada uno; las demás salen de la más cercana, un poco más deprisa o más despacio.
+const FUERZA = { cajita: 4.2, campanita: 4.2, marimba: 5.5, pizzicato: 3.5, flauta: 3, suave: 5.5 }; // todos se oyen parecido
+const SE_CORTA = { flauta: 0.09, suave: 0.35 }; // al acabar la nota se apagan en estos segundos; los demás se apagan solos
+export function tocarNota(c, destino, banco, { frec, t, dur, timbre, vol }) {
+  const n = notaCercana(banco, timbre, frec);
+  if (!n) return;
+  const f = c.createBufferSource();
+  const g = c.createGain();
+  f.buffer = n.grabacion;
+  f.playbackRate.value = n.ritmo;
+  g.gain.setValueAtTime(vol * FUERZA[timbre], t);
+  f.connect(g).connect(destino);
+  f.start(t);
+  if (SE_CORTA[timbre]) {
+    g.gain.setTargetAtTime(0, t + dur * 0.95, SE_CORTA[timbre]);
+    f.stop(t + dur + SE_CORTA[timbre] * 6);
   }
 }
 
@@ -187,6 +178,7 @@ const VOLUMEN_BASE = 0.22; // melodías de la app: por debajo de los efectos y d
 const VOLUMEN_CANCION = 0.6; // las canciones grabadas suenan más fuertes: se bajan
 const ATENUADA = 0.3; // mientras habla la voz, la música baja a un 30 %
 
+let antesDeCargar = async () => {}; // lo pone app.js: nada de pedir archivos mientras se pinta la portada o se instala una versión nueva
 let actual = null; // { id, cancion, salida | audio, reloj, prueba, descanso }
 let zonaActual = null;
 let descansando = null; // zona en la que la música ya ha descansado (vuelve al cambiar de sitio)
@@ -214,36 +206,44 @@ function fundir(m, objetivo, seg) {
   m.salida.gain.exponentialRampToValueAtTime(Math.max(objetivo, 0.0001), c.currentTime + seg);
 }
 
-function empezarSintetizada(id) {
-  const c = contexto();
-  if (!c) return null;
+/** Pone en marcha una melodía: programa sus notas un poco por delante (así no se entrecorta aunque el navegador vaya cargado). */
+export function programador(c, id, destino, banco, inicio) {
   const m = MELODIAS[id];
-  const salida = c.createGain();
-  const filtro = c.createBiquadFilter(); // quita los agudos ásperos
-  filtro.type = 'lowpass';
-  filtro.frequency.value = 3200;
-  salida.gain.setValueAtTime(0.0001, c.currentTime);
-  salida.connect(filtro).connect(c.destination);
   const seg = 60 / m.bpm;
-  const inicio = c.currentTime + 0.15;
   const pistas = [
-    { notas: leerPartitura(m.voz), timbre: m.timbre, vol: 0.5, i: 0, t: inicio },
-    { notas: leerPartitura(m.bajo), timbre: m.timbreBajo, vol: 0.38, i: 0, t: inicio },
-  ];
-  // Programa las notas un poco por delante (así no se entrecorta aunque el navegador vaya cargado).
-  const programar = () => {
-    const hasta = c.currentTime + 0.5;
+    { notas: leerPartitura(m.voz), timbre: m.timbre, vol: 0.5 },
+    { notas: leerPartitura(m.bajo), timbre: m.timbreBajo, vol: 0.38 },
+  ].map((p) => ({ ...p, i: 0, t: inicio, tiempo: 0 }));
+  return (hasta) => {
     for (const p of pistas) {
       while (p.t < hasta) {
         const n = p.notas[p.i];
-        if (n.frec) tocarNota(c, salida, { frec: n.frec, t: p.t, dur: n.dur * seg, timbre: p.timbre, vol: p.vol });
+        // Como quien toca de verdad: las notas que caen a contratiempo, un poco más flojas.
+        const acento = Number.isInteger(p.tiempo) ? 1 : 0.8;
+        if (n.frec) tocarNota(c, destino, banco, { frec: n.frec, t: p.t, dur: n.dur * seg, timbre: p.timbre, vol: p.vol * acento });
         p.t += n.dur * seg;
+        p.tiempo += n.dur;
         p.i = (p.i + 1) % p.notas.length;
       }
     }
   };
-  programar();
-  return { id, salida, reloj: setInterval(programar, 120) };
+}
+
+function empezarMelodia(id) {
+  const c = contexto();
+  if (!c) return null;
+  const salida = c.createGain();
+  salida.gain.setValueAtTime(0.0001, c.currentTime);
+  salida.connect(c.destination);
+  const m = { id, salida };
+  // La primera vez hay que esperar a que lleguen los instrumentos. Si no llegan (sin conexión), no hay música: la app sigue igual.
+  antesDeCargar().then(() => cargarBanco('musica')).then((banco) => {
+    if (m.parada) return;
+    const programar = programador(c, id, salida, banco, c.currentTime + 0.15);
+    programar(c.currentTime + 0.5);
+    m.reloj = setInterval(() => programar(c.currentTime + 0.5), 120);
+  }).catch((e) => console.warn('Música', e));
+  return m;
 }
 
 function empezarCancion(id) {
@@ -257,7 +257,7 @@ function empezarCancion(id) {
 }
 
 function empezar(id, { prueba = false } = {}) {
-  const m = esCancion(id) ? empezarCancion(id) : empezarSintetizada(id);
+  const m = esCancion(id) ? empezarCancion(id) : empezarMelodia(id);
   if (!m) return;
   m.prueba = prueba;
   actual = m;
@@ -278,6 +278,7 @@ export function pararMusica(fundido = 0.8) {
   if (!actual) return;
   const m = actual;
   actual = null;
+  m.parada = true;
   clearInterval(m.reloj);
   clearTimeout(m.descanso);
   document.documentElement.dataset.musica = '';
@@ -321,7 +322,8 @@ export function atenuarMusica(si) {
 }
 
 /** Cambia la música sola según la pantalla que se ve en `raiz` (y se calla si la app pasa a segundo plano). */
-export function vigilarMusica(raiz) {
+export function vigilarMusica(raiz, { antes = antesDeCargar } = {}) {
+  antesDeCargar = antes;
   const revisar = () => {
     const pantalla = raiz.firstElementChild;
     const zona = pantalla ? zonaDePantalla(pantalla.classList) : null;

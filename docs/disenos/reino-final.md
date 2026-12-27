@@ -1,0 +1,103 @@
+# Zona 7: el Castillo de las Nubes y el final (borrador)
+
+**Borrador del 27 dic. 2026, puliéndose con la familia.** Es una escaleta: las frases se escriben cuando esté cerrada. 🎬 = no se juega. 💾 = se guarda.
+**Elegido por la familia**: un castillo que es una escuela de magia, con un sombrero que habla y da poderes; los cinco regalos del viaje son los poderes; en la lucha **se usan todos, cada uno contra el ataque que le toca**; un solo final, el mismo siempre.
+
+**Emoción**: maravilla → ilusión → tensión → susto → ternura → fiesta.
+**Lo que cuenta**: a la oscuridad no se la vence con más luz, sino atreviéndose a mirarla acompañada.
+
+**Lo nuestro, no lo de otros**: nada de casas, túnicas con escudo, andenes, lechuzas mensajeras, cicatrices ni nombres de Harry Potter. El sombrero no reparte en grupos. A Gemini no se le nombra ni se le adjunta nada de allí.
+
+## Los cinco poderes
+Son los regalos que ya lleva. Cada uno responde a **un solo ataque**, siempre el mismo, y los dos se parecen a algo que ella ya ha vivido. Cada ataque avisa con su color, su gesto y su sonido, igual que el botón del poder.
+
+| Regalo (zona) | Poder | Ataque de Penumbra | Por qué se entiende | Dónde lo aprende |
+|---|---|---|---|---|
+| **Varita** (Jardín) | Luz | Lobos de sombra que la rodean | las sombras huyen de la luz | el pasillo a oscuras |
+| **Zapatitos** (Palacio) | Supersalto | La bola de piedra, rodando hacia ella | se salta por encima | aula de los números |
+| **Arcoíris** (Bosque) | Puente | Rompe el suelo: queda un hueco, y abajo da vueltas el tiburón de sombra | se cruza por encima | aula de las formas |
+| **Espejo** (Bahía) | Devolver | Un rayo morado, recto | rebota, como en las perlas del mar | aula de las letras |
+| **Capa** (Mar) | Escudo | Lluvia de chispas desde arriba | se tapa, como con el calor del volcán | la llegada, entre rayos |
+
+---
+
+## 🎬 1. Por encima de las nubes
+Salen volando por el cráter y se ve todo el viaje abajo, a oscuras. Arriba, sobre las nubes, un castillo torcido y precioso **con todas las ventanas encendidas**: miles de luces. Es el único sitio con luz de todo el Reino.
+
+## Camino 1. Las escaleras de nubes
+Nubes que se hunden un poco al pisarlas y rayos que caen cerca. **Aprende la Capa**: cuando una nube se pone gris, la Capa la tapa.
+
+## 🎬 2. El sombrero
+Un salón enorme y vacío: pupitres con polvo, libros que duermen, escobas que barren solas. En una silla alta, un sombrero viejo, remendado con estrellas. Ronca. Se lo pone, le tapa los ojos… y le habla.
+Es gruñón y tierno. No dice cómo es ella: **se acuerda de lo que ha hecho** («Te metiste en un barril… Acariciaste a una mantarraya que tenía miedo… Le tocaste el morro a un tiburón»). Cada recuerdo enciende uno de los cinco regalos.
+Después ella elige qué **animal de estrellas** la acompaña (conejito, gato, zorro, ballena o caballito). Es solo compañía: el final no cambia.
+Queda una pregunta en el aire: «Hace mucho que no me ponía nadie. La última era una niña con el pelo revuelto».
+
+## Las tres aulas (pruebas 1 a 3)
+Cada una enseña un poder y acaba usándolo una vez contra **un muñeco de entrenamiento** que hace ese ataque: así llega al duelo sabiéndolos todos. 💾 en cada una.
+1. **Letras → Espejo.** Los libros vuelan. Se atrapan las letras de la palabra del hechizo, y al completarla sale el rayo, que se devuelve. *Palabras.*
+2. **Números → Zapatitos.** Un patio de baldosas con números: el resultado dice hasta dónde hay que saltar. *Cálculo, con piedras para contar.*
+3. **Formas → Arcoíris.** El suelo tiene huecos con forma; se elige la pieza de cada uno y se tiende el puente. *Formas y colores.*
+
+**Entre aula y aula**: pasillos que cambian, escaleras que giran y cuadros que saludan. Un pasillo está a oscuras (**la Varita**). Tizón la sigue de lejos y cada vez se esconde peor.
+
+## 🚪 La habitación secreta: el pupitre de Penumbra (opcional)
+Un dormitorio de alumnos con todas las camas vacías menos una. Al lado, un farolillo y un dibujo de una niña con un sombrero de estrellas. **El sombrero era suyo.** Se marchó una noche en que se fue la luz y nadie se dio cuenta de que tenía miedo.
+
+---
+
+## Prueba 4. El duelo
+La sala de las lámparas: miles, colgadas del techo y por el suelo. Penumbra, en lo alto. A su lado, Tizón; al lado de ella, su animal de estrellas.
+**Cómo se juega**: Penumbra hace su gesto y el ataque sale. A medio camino **el tiempo se frena** y aparecen los poderes, en botones grandes. Toca el que sirve y se ve entero, a cámara lenta. No hay prisa.
+- **Ronda 1**: los cinco ataques, de uno en uno.
+- **Ronda 2**: en otro orden, y llegan antes.
+- **Ronda 3**: dos seguidos: hay que decir qué poder va primero y cuál después.
+
+| | Botones que se ofrecen | Ronda 3 |
+|---|---|---|
+| Fácil | 2 | dos ataques, uno detrás de otro |
+| Normal | 3 | dos seguidos, se eligen los dos antes |
+| Difícil | los 5 | tres seguidos |
+
+**Si no es ese**, se ve por qué, con gracia (salta… y la lluvia la moja igual; saca el Espejo… y la bola le da un empujoncito) y prueba otra vez. Al segundo fallo se recuerda dónde lo usó y brilla el bueno. No quita estrellas: está pensando.
+**Los amigos**: en cada ronda aparece uno a echar una mano (el unicornio, Marrajo y los suyos, la mantarraya en una burbuja, el bebé dragón con su casco).
+En el último ataque el rayo vuelve, le quita a Penumbra la lamparita del cinturón… y se apaga. 💾
+
+## 🎬 3. Más luz, más sombra
+Penumbra se asusta de verdad. Enciende todas las lámparas a la vez. **Cada lámpara hace una sombra**: se juntan en la pared, crecen y se despegan. Es **la Sombra**: enorme, sin cara. Coge a Penumbra, que ya no se ríe: «¡Tizón!». Y se la lleva.
+
+## Persecución: el castillo que se deshace (50 s)
+La primera vez que **es ella la que persigue**. Corre detrás de la Sombra por pasillos, escaleras que se sueltan y tejados. Los cinco poderes salen una vez cada uno, donde hacen falta: hueco, bola, chispas, oscuridad, rayo. Tropezar quita 1 estrella. 💾
+
+## 🎬 y juego. Apagar las luces (el momento del viaje)
+La torre más alta, rodeada de lámparas. La Sombra tiene a Penumbra. Prueba a alumbrarla con la Varita… **y crece**. Pausa. ¿Qué la hace grande?
+Se deja que lo descubra: al lado hay una lámpara que se puede tocar. La apaga y **la Sombra encoge un poco**. (Si no la toca, el sombrero lo susurra a los pocos segundos.)
+Va apagando lámparas; la Sombra encoge y suelta a Penumbra, que tiembla. «No, esa no… que se queda oscuro.» Ella le da la mano. **Desde aquí las apagan juntas** (para dos: cada una un lado). Queda la última: la lamparita de Penumbra. Se sopla o se toca.
+**Negro.** Un segundo, dos. Solo se oyen dos respiraciones.
+Una estrella. Otra. Y todo el cielo: el conejito, el gato, el zorro, la ballena y el caballito, y a su alrededor, pequeñitas, **todas las que se le escaparon por el camino** («¡Estaban aquí!»). La Sombra ya no está: sin lámparas no hay sombras. Suena la nana, entera por primera vez. Penumbra mira hacia arriba.
+**Prueba de emociones**: ¿cómo está ahora Penumbra? (tres caras; antes tenía miedo, ahora está tranquila). 💾
+
+## 🎬 4. Las cinco joyas
+Penumbra ayuda a poner las cinco, **cada una en el hueco de su forma y color**. La luz baja por el Reino, zona a zona, y se ve a todos los que conocieron.
+El sombrero vuelve a su dueña. Penumbra se queda en el castillo de maestra: enseñará que la oscuridad está llena de estrellas.
+
+## 🎬 5. El baile y el sobre
+Baile en el palacio, con corona y con todos. Al acabar, Tizón trae un sobre con un sello desconocido; el mapa se despliega y aparecen tierras que no estaban. «¿Vamos?» Fundido.
+
+---
+
+## Por pulir con la familia
+1. **La joya que falta**: el Volcán da la quinta. ¿Llega ella con las cinco, o Penumbra le quita alguna al empezar el duelo? Lo escrito vale para las dos.
+2. **Nombre y carácter del sombrero.**
+3. **Cuánto asusta la Sombra**, y su versión del modo suave.
+4. **Los dos segundos de negro**: con voz baja o en silencio.
+5. **Quién ayuda en cada ronda** del duelo.
+6. **Penumbra de niña**: si se la ve en un dibujo o solo se cuenta.
+
+## Lo que hay que preparar antes
+- **Mar**: «solo se ven cuando está oscuro»; el Espejo devuelve la luz; el faro.
+- **Volcán**: la Capa protege de lo que cae.
+- **Todas**: la nana sale siempre a trozos, y las estrellas perdidas quedan en el cielo (hecho).
+
+## Coste
+Los ataques y los poderes son efectos hechos aquí (luz, tela, arcoíris) y las sombras salen de los dibujos que ya hay, pintados de negro: **no necesitan dibujos nuevos**. A Gemini, después: castillo por fuera y salón, tres aulas, torre, sombrero (dormido, hablando, contento) y Penumbra (atacando, asustada, mirando al cielo, contenta).

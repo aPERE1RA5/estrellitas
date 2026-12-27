@@ -1,6 +1,6 @@
 # Zona 5: el Mar Profundo (guion)
 
-**Borrador del 26 dic. 2026, pendiente de los cambios de la familia.** Unos 15 minutos (estimado). 🎬 = escena de película (no se juega). 💾 = se guarda.
+**Borrador, puliéndose con la familia (líneas generales elegidas el 27 dic. 2026: botas y mantarraya, tiburón, faro secreto, dientes alrededor de la pantalla, y las cuatro pruebas de abajo).** Unos 15 minutos (estimado). 🎬 = escena de película (no se juega). 💾 = se guarda.
 Ya elegido por la familia: un episodio debajo del mar en lugar de la Torre (que se parecía al Palacio), con traje de buzo del barco, montada en una **mantarraya**, animales por todas partes, un tiburón que persigue y una zona oscura.
 
 **Emoción**: asombro → curiosidad → susto → miedo de verdad → ternura. Cuanto más baja, menos luz y menos ruido.
@@ -21,20 +21,21 @@ Ya elegido por la familia: un episodio debajo del mar en lugar de la Torre (que 
 
 ## 🌊 PRIMERA PARTE: DONDE LLEGA EL SOL
 
-## 🎬 1. Bajo el agua (20 s)
-Sigue donde acaba la Bahía: el tentáculo del pulpo la baja despacio y **la cámara cruza la superficie con ella**. Arriba, gaviotas y risas; abajo, de golpe, silencio. Una respiración dentro del casco, y burbujas. Se ve el casco del barco desde abajo, cada vez más pequeño, y rayos de sol que bailan.
-El tentáculo la deja en la arena, ¡pof!, le dice adiós con la punta y sube. Muy abajo, en lo azul, parpadea una lucecita amarilla… y se apaga.
+## 🎬 1. Bajo el agua (15 s)
+El tobogán del tentáculo y la bajada a nado ya se juegan al final de la Bahía: aquí se empieza **llegando a la arena, ¡pof!, delante de la casa del pulpo**. Silencio. Una respiración dentro del casco, y burbujas. La cámara mira hacia arriba: el barco es un puntito, y bailan los rayos de sol. El pulpo la saluda desde la ventana.
+Más allá del borde, en lo azul, parpadea una lucecita amarilla… y se apaga.
 - N1 (susurro) «Escucha… Aquí abajo todo suena distinto.»
 - N2 «¿Has visto esa lucecita? ¡Es la joya! Se ha ido hacia lo hondo.»
 
 ## Camino 1. Botas de buzo (el arrecife)
-Las botas pesan. Con el dedo puesto anda; con el botón da **un salto larguísimo y lento**. Corales, anémonas y bancos de peces que se abren a su paso y se cierran detrás. Medusas grandes que hacen de trampolín: ¡boing!
-Se pasa por delante de **la casa del pulpo**, ya arreglada, con las ventanitas encendidas; el buzón de caracola suelta una burbuja si lo toca.
+Las botas pesan. Con el dedo puesto anda; con el botón da **un salto larguísimo y lento**. Corales, anémonas y bancos de peces que se abren a su paso y se cierran detrás. Medusas grandes que hacen de trampolín: ¡boing! **Almejas gigantes** que se abren y se cierran en mitad del paso (se cruza cuando están abiertas; si se cierra, la escupe con cosquillas) y **corrientes** que la empujan hacia un lado, con el agua dibujada para que se vean venir.
+Detrás queda **la casa del pulpo**, con las ventanitas encendidas; el buzón de caracola suelta una burbuja si lo toca.
 Sorpresas al tocar: almejas que aplauden, un pez globo que se hincha y sale disparado, un caballito de mar que se le agarra al dedo, un cangrejo que toca las castañuelas, una tortuga vieja que bosteza.
 **Muy cerca de la cámara**: las algas gigantes se apartan rozando la pantalla, y pasa un banco de miles de peces plateados que por un momento lo tapa todo.
 - N3 «Las botas pesan mucho. Anda por la arena, y salta con el botón.»
 - N4 «Las medusas rebotan. ¡Salta encima!»
-- N5 «Mira, la casa del pulpo. ¡Ya está arreglada!»
+- N5 «Mira, la casa del pulpo. ¡Qué bien ha quedado!»
+- N82 «Esa almeja se abre y se cierra. Pasa cuando esté abierta.»
 
 ## 🎬 2. Algo se mueve en la red (12 s)
 Una sombra enorme tapa el sol. Ella se agacha. La sombra no se va: tiembla. Es una red vieja, enganchada en las rocas, y **dentro hay algo con alas**. Se abre un ojo, grande y asustado.
@@ -124,7 +125,7 @@ Montada en la mantarraya, con el dedo para esquivar en las cuatro direcciones. S
 
 Dos notas graves que se repiten, cada vez más juntas, compuestas para la app. El destello de la varita lo hace apartarse un momento.
 **Si la alcanza**: la boca se cierra… sobre una bota vieja (o un timón, o una silla). La mastica con cara de asco, y mientras tanto ellas ya van delante. No pierde nada; a la tercera, va más lento. 💾
-**El final**: se meten por una grieta. Él va detrás, a toda velocidad, y **se queda encajado con los dientes a un palmo de la cámara**. Forcejea. Abre un ojo. Ella alarga un dedo y le toca el morro: ¡moc! Un diente se le suelta y cae dando vueltas hasta su mano. Él da marcha atrás y se va, muy digno.
+**El final**: se meten por una grieta. Él va detrás, a toda velocidad, y **se queda encajado con los dientes a un palmo de la cámara**. Forcejea. Abre un ojo. Ella alarga un dedo y le toca el morro: ¡moc! Un diente se le suelta y cae dando vueltas hasta su mano: **se lo guarda, y en el Volcán servirá**. Él da marcha atrás y se va, muy digno.
 - N41 «¡Es un tiburón! ¡Esquívalo! Mueve el dedo hacia donde quieras ir.»
 - N42 «¡Por ese agujero, dentro del barco!» · N43 «¡Está rompiendo las tablas!»
 - N44 «¡Viene por debajo!» · N45 «¡Viene por encima!»
@@ -153,9 +154,11 @@ Suena la nana, pero solo tres notas, muy lejos, como si alguien la tarareara. El
 
 ## Prueba 3. El rayo de luz (pensar el camino)
 En el fondo hay corales de cristal apagados y, entre ellos, **ostras gigantes con una perla lisa como un espejo**. Del Espejo sale un rayo recto. Al tocar una ostra se gira un cuarto de vuelta y el rayo dobla la esquina. Hay que llevarlo hasta el coral dormido. El rayo cambia al momento: probar no es fallar.
-- **Fácil**: 1, 2 y 2 ostras.
-- **Normal**: 2, 3 y 4, con rocas que tapan el paso.
-- **Difícil**: 3, 4 y 5, y una ostra de más que no sirve.
+- **Fácil**: 1, 1 y 2 ostras.
+- **Normal**: 1, 2 y 3, con rocas que tapan el paso.
+- **Difícil**: 2, 3 y 4, y una ostra de más que no sirve.
+
+(Es la prueba más difícil para ella: se empieza siempre por una sola ostra y la escala automática sube si le sale.)
 
 Antes de la primera, una muestra con una sola ostra. Si se atasca, se dice por dónde va la luz y brilla la primera ostra que hay que girar. Es pensar un recorrido antes de hacerlo, como en el juego de las flechas.
 Cada coral que se enciende contagia al de al lado y alumbra un trozo del fondo. El primero descubre un jardín de cristal. El segundo, unas costillas de ballena tan altas como una iglesia. **El tercero da en una pared gris, lisa y enorme… que parpadea.** Y vuelve a estar oscuro. 💾
@@ -211,7 +214,7 @@ Las medusas a las que ha ido despertando se juntan, dan vueltas a su alrededor y
 **La despedida.** La mantarraya la envuelve con las dos alas. Tinta la imita: la abraza con los ocho brazos, y no se suelta; ella le deja la taza bien puesta. El pez farol enciende su luz y se los lleva a casa: se ven tres lucecitas subiendo.
 Una burbuja enorme sale de la raja y se la traga, ¡blub!, con ella dentro. **Sube por la chimenea del volcán** dando vueltas, cada vez más deprisa: roca, fuego detrás de la roca, cristales. La cámara va con ella dentro de la burbuja.
 ¡Plop! Sale a un lago en una **cueva inmensa llena de cristales, con cascadas de lava** al fondo. Se arrastra a la orilla, se quita el casco y resopla. El casco rueda, rueda, y se pierde en lo oscuro. *Toc.*
-Silencio. **Un estornudo.** Una llamita. Y del fondo sale andando el casco… con dos patas, una cola y dos ojos asombrados en la ventanita: **un bebé dragón**. Se miran. Él echa a correr con el casco puesto. **El Volcán del Dragón empieza ahí mismo.** 💾
+Silencio. **Un estornudo.** Una llamita. Y del fondo sale andando el casco… con dos patas, una cola y dos ojos asombrados en la ventanita: **un bebé dragón**. Se miran. Antes de irse muerde lo que encuentra: una piedra, un cristal, el borde del casco (le están saliendo los dientes; en el Volcán, **el diente del tiburón será su mordedor** y así se harán amigos). Él echa a correr con el casco puesto. **El Volcán del Dragón empieza ahí mismo.** 💾
 - N74 «¡Tiembla todo! ¡El agua quema!»
 - N75 «Las medusas te han tejido una Capa. Con ella, el calor no te hace nada.»
 - N76 «Aquí ya no pueden seguir. Dales un abrazo.»
@@ -220,8 +223,18 @@ Silencio. **Un estornudo.** Una llamita. Y del fondo sale andando el casco… co
 - N79 «¿Dónde estamos? ¡Dentro del volcán!»
 - N80 (susurro) «¿Quién ha estornudado?»
 - N81 «¡Eh! ¡Que ese casco es mío!»
+- N83 «Lo muerde todo… ¿Le estarán saliendo los dientes?»
 
 ---
+
+## Estrellas que se pierden y se ganan
+Si el tiburón la alcanza, 2; si se da con un mástil o una tabla, 1 (reglas en `reino-viaje.md`). Las almejas y las corrientes no quitan nada: no es una persecución. Cada prueba y cada persecución acabada dan estrellas, que aquí llegan como burbujas.
+
+## Por pulir con la familia
+1. **Duración**: con todo son unos 15 minutos; el corte natural está tras la puerta de las burbujas.
+2. **El mosaico** es la prueba más quieta. Alternativa: que los trozos estén caídos por la plaza y haya que ir a cogerlos con la mantarraya.
+3. **La mantarraya**: ¿con nombre o sin él?
+4. **Cuánto asustan los dientes** alrededor de la pantalla.
 
 ## Que siempre sepa qué hacer (misiones: se repiten al tocar las joyas o si se para)
 Arena = N3 · red = N6 · mantarraya = N10 · mosaico = N13 o N14 · ciudad = N20 · puerta = N21 y lo que pide · tiburón = N41 · abismo = N53 · ostras = N56 · pez farol = N65 · punta de la caña = N70.
@@ -234,7 +247,7 @@ Arena = N3 · red = N6 · mantarraya = N10 · mosaico = N13 o N14 · ciudad = N2
 - **Aire**: el casco lleva «aire de ballena» y no se acaba nunca (lo dice Marrajo). Ni contador, ni prisa, ni agobio.
 
 ## Voces
-Narradora: 81 frases. Penumbra: 3. El pez farol: 4. Son 88.
+Narradora: 83 frases. Penumbra: 3. El pez farol: 4. Son 90.
 Además, **las 30 sílabas** de M, P, L, S, T y N con las cinco vocales (ma, me, mi, mo, mu…), para que cualquier burbuja diga cómo suena; servirán también en las Nubes.
 Voz nueva que elegir con varias muestras: **el pez farol**, lentísima, enorme y triste. La mantarraya, Tinta, Tizón y el tiburón son sonidos.
 

@@ -55,7 +55,10 @@ Jugar aquí no cambia su progreso ni sus estrellas de las asignaturas.
 - **Abierto**: con la fiesta acabada, última escena corta: Tizón trae en el pico un sobre con un sello de estrella desconocido; al abrirlo, el mapa del Reino se despliega y **aparecen tierras que no estaban**, tapadas por nubes. La princesa y Penumbra se miran: «¿Vamos?». Fundido. No se dice qué hay: así vale cualquier aventura.
 - **Por dentro**: cada aventura futura es un viaje más, con sus zonas y su propio guardado, sin tocar el de este. El motor, la princesa, Penumbra y los amigos se reutilizan.
 
-## Propuesta para el final del viaje (26 dic. 2026, sin decidir por la familia)
+## El final del viaje (líneas elegidas por la familia el 27 dic. 2026; el borrador, en `reino-final.md`, que manda sobre este apartado y sobre la fila 7 de la tabla)
+Escuela de magia en las nubes, sombrero que despierta los cinco regalos como poderes, duelo en el que cada ataque se para con el suyo, la Sombra gigante y apagar las lámparas. Un solo final.
+
+De dónde sale:
 El castillo de Penumbra no es oscuro: **está lleno de miles de lámparas**, y ella no duerme por miedo a que se apague alguna. Para curarla hay que atreverse a apagarlas todas, una a una, con ella de la mano. Un segundo de negro… y aparecen las estrellas, con todos los animales del cielo que se han encendido por el camino: **solo se ven cuando está oscuro**.
 Se prepara desde el Mar Profundo (tapar el Espejo un momento y ver encenderse el abismo). Las habitaciones secretas cuentan por qué roba: el cuarto con velas (Palacio), la noche perdida (Bosque), los tarros de miedo (barco) y el faro que se apagó (Mar).
 

@@ -5,6 +5,10 @@ const PIR = {
   marrajo: { alto: 1, cadera: 0.72, arg: [0.915, 0.655], rit: 1 }, 'marrajo-l': { alto: 1, cadera: 0.74, arg: [0.55, 0.65], rit: 1 }, 'marrajo-e': { alto: 1, cadera: 0.76, arg: [0.09, 0.655], rit: 1 }, 'marrajo-rie': { alto: 1, cadera: 0.74, arg: [0.925, 0.655] }, 'marrajo-miedo': { alto: 0.97, cadera: 0.74, arg: [0.76, 0.585] }, 'marrajo-pide': { alto: 0.74, cadera: 1, arg: [0.69, 0.765] },
   zurda: { alto: 0.93, cadera: 0.62, rit: 1.15 }, 'zurda-l': { alto: 0.93, cadera: 0.62, rit: 1.15 }, tres: { alto: 0.99, cadera: 0.8, rit: 0.8 }, 'tres-l': { alto: 0.99, cadera: 0.8, rit: 0.8 }, mecha: { alto: 0.88, cadera: 0.66, rit: 1.3 }, 'mecha-l': { alto: 0.88, cadera: 0.68, rit: 1.3 }, marea: { alto: 0.8, cadera: 0.82, rit: 0.7 }, bigotes: { alto: 0.68, cadera: 0.68, rit: 1.4 }, largo: { alto: 1.04, cadera: 0.6, rit: 0.9 },
 };
+// Los que tienen varios momentos dibujados del mismo paso (órdenes AJ-90…): al andar se ven esos, uno tras otro, y no se estira ninguna pierna. `arg`: dónde queda la argolla en cada uno
+const PASOS = { marrajo: { n: 'corre-f', alto: 0.93, arg: [[0.668, 0.53], [0.943, 0.52], [0.925, 0.52], [0.647, 0.515]] } };
+for (const k of Object.values(PASOS)) k.arg.forEach((arg, i) => { PIR[k.n + (i + 1)] = { alto: k.alto, cadera: 1, arg }; });
+const momento = (id, paso, anda) => { const k = PASOS[id], n = k && anda > 0.3 && k.n + (1 + floor((((paso / (2 * PI)) % 1 + 1) % 1) * k.arg.length)); return n && T[n] ? n : id; };
 const DE_LUNA = `uniform sampler2D t2;uniform vec4 R[4];uniform vec2 RA[4];uniform vec2 LL;uniform vec4 P4;float franja(vec2 p,vec4 r,vec2 a){vec2 d=r.zw-r.xy;float l=dot(d,d)+.001,t=dot(p-r.xy,d)/l,s=abs((p.x-r.x)*d.y-(p.y-r.y)*d.x)/sqrt(l),w=mix(a.x,a.y,t);return smoothstep(w+3.,w-3.,s)*step(-.02,t)*step(t,1.3)*step(.5,w);}
 vec2 anda(vec2 u){float k=max(0.,u.y-P4.x);if(k>0.){u.y=P4.x+k*(1.+mix(P4.y,P4.z,smoothstep(.42,.58,u.x)));u.x+=(u.x-.5)*P4.w*k/(1.-P4.x);}return u;}
 vec4 vivo(sampler2D s,vec2 u){u=anda(u);return u.y>.997||u.x<0.||u.x>1.?vec4(0.):texture2D(s,u);}`;
@@ -21,14 +25,16 @@ function ponLuna(P, n, { llena = 0, cura = 0, paso = 0, anda = 0, rayos = [] }) 
 function cuelgaAncla(H, vaiven, pon) { const L = 0.05 * H, x = (i) => i * L * 0.8 * sin(vaiven), y = (i) => -i * L * 0.8 * cos(vaiven); for (let i = 0; i < 3; i++) pon('eslabon', x(i + 0.5), y(i + 0.5), L, vaiven); pon('ancla', x(3), y(3), 0.26 * H, vaiven * 0.7); }
 /** Un pirata en una lámina: `x`, `y` = sus pies; `H` = lo que mediría Marrajo ahí. */
 function pirata(n, x, y, H, o = {}) {
+  n = momento(n, o.paso || 0, o.anda || 0);
   const p = PIR[n] || { alto: 1 }, { paso = 0, anda = 0, esp = 1, al = 1, tin = [1, 1, 1], emis = 0.12, rot = 0, luz = 0, sinAncla, sombra: so = 0.5 } = o, h = H * p.alto, w = h * T[n].a, b = anda * abs(sin(paso)) * 0.012 * h, r = rot + anda * 0.022 * sin(paso) + 0.004 * sin(s.A * 1.4 + x); if (al < 0.01) return; if (so) somb(x, y, w * 0.95, so * al);
   gl.useProgram(LUNA_CINE.p); if (volHecho !== LUNA_CINE) { camaraCine(LUNA_CINE); volHecho = LUNA_CINE; } gl.uniform1f(LUNA_CINE.u('capa'), 0.99 - 0.004 * min(capa++, 480)); ponLuna(LUNA_CINE, n, o); volumen(LUNA_CINE, CINE, camaraCine, n, [x, -(y - b), 0], w, h, 0.5, 0, { rot: r, ox: 0, oy: 0, esp, al, bri: luz, tin, lejos: 0, emis, vuelta: 0.05 * sin(s.A * 0.7 + x * 0.01) });
   if (p.arg && !sinAncla) { const ax = (p.arg[0] - 0.5) * w * esp, ay = (1 - p.arg[1]) * h, c = cos(r), q = sin(r), X = x + ax * c - ay * q, Y = y - b - (ax * q + ay * c); cuelgaAncla(h / p.alto, 0.1 * sin(s.A * 1.7) + 0.12 * anda * sin(paso + 1), (d, dx, dy, a, g) => trozo(d, X + dx, Y - dy, a, { py: d === 'ancla' ? 1 : 0.5, rot: g, al, tin, emis })); }
 }
 /** Uno que anda por el camino: { t: 'pirata', id, x, z, h, paso, anda, llena, cura, esp }. */
 function pirataEn(o) {
-  const p = PIR[o.id], { al = 1, esp = 1, paso = 0, anda = 0, emis = 0.1 } = o, h = o.h * p.alto, w = h * T[o.id].a, d = o.z - s.camara.z, b = (o.y ?? 0) + anda * abs(sin(paso)) * 0.02 * h, rot = anda * 0.025 * sin(paso) + (o.rot || 0); if (d < 0.8 || al < 0.01) return; sombra(o.x, o.z, w * 0.55, al * lim(1 - (o.y || 0) * 0.5));
-  ponLuna(LUNA_CAMINO, o.id, o); volumen(LUNA_CAMINO, DIBUJO, CAMINO_PIR, o.id, [o.x, b, o.z], w, h, 0.5, 0, { rot, ox: 0, oy: 0, esp, al: al * su(0.8, 1.8, d), bri: 0, tin: [1, 1, 1], lejos: 0, emis, vuelta: 0.06 * sin(s.A + o.z), sol: 1 }, true);
+  const id = momento(o.id, o.paso || 0, o.anda || 0);
+  const p = PIR[id], { al = 1, esp = 1, paso = 0, anda = 0, emis = 0.1 } = o, h = o.h * p.alto, w = h * T[id].a, d = o.z - s.camara.z, b = (o.y ?? 0) + anda * abs(sin(paso)) * 0.02 * h, rot = anda * 0.025 * sin(paso) + (o.rot || 0); if (d < 0.8 || al < 0.01) return; sombra(o.x, o.z, w * 0.55, al * lim(1 - (o.y || 0) * 0.5));
+  ponLuna(LUNA_CAMINO, id, o); volumen(LUNA_CAMINO, DIBUJO, CAMINO_PIR, id, [o.x, b, o.z], w, h, 0.5, 0, { rot, ox: 0, oy: 0, esp, al: al * su(0.8, 1.8, d), bri: 0, tin: [1, 1, 1], lejos: 0, emis, vuelta: 0.06 * sin(s.A + o.z), sol: 1 }, true);
   if (p.arg && !o.sinAncla) { const ax = (p.arg[0] - 0.5) * w * esp, ay = (1 - p.arg[1]) * h; cuelgaAncla(h, 0.14 * sin(s.A * 1.9) + 0.25 * anda * sin(paso + 1), (n, dx, dy, a, g) => pinta(n, o.x, b, o.z - 0.05, a, { ox: ax + dx, oy: ay + dy, py: n === 'ancla' ? 1 : 0.5, rot: g, al, emis })); }
   if (o.miedo) pinta('punto', o.x - sin(rot) * h * 0.68, b + cos(rot) * h * 0.68 + 0.012 * sin(s.A * 31), o.z - 0.06, 0.5 + 0.06 * sin(s.A * 13), { py: 0.5, emis: 1, al: 0.9 * al, tin: [1, 0.84, 0.48] }); // el miedo, de vuelta en su pecho, temblando
 }

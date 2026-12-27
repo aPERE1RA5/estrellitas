@@ -73,7 +73,7 @@ Podría marcharse. Da una vuelta por encima, lentísima, y su sombra pasa sobre 
 - N9 «¡Quiere llevarte! Tiene una luna blanca en el lomo… La llamaremos Luna. Sube, y agárrate bien.»
 
 ## 🎮 Camino 2. Volar por el agua (90 s, la maravilla de la zona)
-La primera vez que se vuela en el Reino. Luna va hacia el dedo. Empieza con mucho sitio y nada que esquivar: corales, tortugas a su lado, burbujas con estrellas dentro. Si apunta hacia arriba, llega a asomarse y un delfín le salta por encima.
+La primera vez que se vuela en el Reino. Luna va hacia el dedo. **Probado por la familia (27 dic.): el movimiento y el mar gustan mucho; llevarla costaba.** Ahora nada sola por una corriente y se coloca donde está el dedo; por libre, solo en la ciudad y con mucho sitio. Empieza con mucho sitio y nada que esquivar: corales, tortugas a su lado, burbujas con estrellas dentro. Si apunta hacia arriba, llega a asomarse y un delfín le salta por encima.
 **Cuatro trozos del mosaico**: detrás de un arco de coral, dentro de una burbuja que sube, en la boca de un pez que lo suelta con cosquillas, y el último, dentro del túnel.
 **El túnel de peces.** Una nube plateada viene de frente y lo tapa todo, rozando la cámara. Se abre por el centro: **miles de peces giran a su alrededor y hacen un túnel que se va curvando**, con el sol entrando a rayas. Dentro van más deprisa. Los peces se apartan donde pone el dedo y vuelven a cerrarse detrás. Un pez lleva el sexto trozo.
 El túnel se deshace de golpe, como una puerta que se abre… y debajo **no hay nada: el gran azul**. Silencio. Una ballena de verdad, lejísimos. Bajan.

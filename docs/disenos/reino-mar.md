@@ -3,6 +3,8 @@
 **Borrador, puliéndose con la familia (líneas generales elegidas el 27 dic. 2026: botas y mantarraya, tiburón, faro secreto, dientes alrededor de la pantalla, y las cuatro pruebas de abajo).** Unos 15 minutos (estimado). 🎬 = escena de película (no se juega). 💾 = se guarda.
 Ya elegido por la familia: un episodio debajo del mar en lugar de la Torre (que se parecía al Palacio), con traje de buzo del barco, montada en una **mantarraya**, animales por todas partes, un tiburón que persigue y una zona oscura.
 
+**Opciones para cada parte, por elegir**: `reino-mar-opciones.md`.
+
 **Emoción**: asombro → curiosidad → susto → miedo de verdad → ternura. Cuanto más baja, menos luz y menos ruido.
 **Aspecto**: la acuarela de siempre. **El color cuenta la profundidad**: turquesa con sol → azul → azul oscuro → negro con lucecitas → rojo.
 **Lo que cuenta por debajo**: hay cosas preciosas que solo se ven a oscuras. Y hasta el más grande puede tener miedo de la oscuridad.

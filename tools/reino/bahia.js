@@ -13,10 +13,10 @@ float bruma(float d){return smoothstep(nie.a,nie.a+44.,d);}`;
 // `tipo` 0: la playa (arena, y el mar a la izquierda desde `orilla`); 1: tablas (y fuera de `ancha`, el mar)
 const SUELO = prog(`precision highp float;attribute vec2 q;varying vec3 w;varying float d;${CURVA}
 void main(){d=q.y;float z=cam.z+q.y,x=q.x*(5.+1.05*max(q.y,0.));w=vec3(x,0.,z);gl_Position=mira(w,vec2(0.));}`,
-`precision highp float;varying vec3 w;varying float d;uniform sampler2D t;uniform sampler2D t2;uniform vec4 tip;uniform float A;${LUZ}${RAYA}
+`precision highp float;varying vec3 w;varying float d;uniform sampler2D t;uniform sampler2D t2;uniform vec4 tip;uniform float A;uniform float cala;${LUZ}${RAYA}
 vec3 mar(){vec2 u=vec2(w.x,w.z)/9.;return mix(texture2D(t2,u+vec2(A*.008,.01*sin(A*.5))).rgb,texture2D(t2,u.yx*.61+vec2(-A*.006,A*.004)).rgb,.45);}
 void main(){vec3 c,L=luz(d);if(tip.x<.5){float e=abs(w.x)/${TILE},m=mod(e-.47,.52);e=e<.47?e:.47-(m<.26?m:.52-m);c=texture2D(t,vec2(.5+sign(w.x)*e,-w.z/${TILE})).rgb;
-float o=w.x-tip.y+.7*sin(w.z*.31)+.3*sin(w.z*.83+1.)+.35*sin(A*.7+w.z*.05),h=smoothstep(1.1,.1,o),k=smoothstep(.12,-.12,o);vec3 g=mar()*1.12;g=mix(g,vec3(1.),smoothstep(-1.1,-.05,o)*(.55+.3*sin(w.z*5.+w.x*7.+A)));c=mix(c*mix(1.,.72,h),g,k);}
+float o=w.x-tip.y-17.*smoothstep(cala,cala+9.,w.z)+.7*sin(w.z*.31)+.3*sin(w.z*.83+1.)+.35*sin(A*.7+w.z*.05),h=smoothstep(1.1,.1,o),k=smoothstep(.12,-.12,o);vec3 g=mar()*1.12;g=mix(g,vec3(1.),smoothstep(-1.1,-.05,o)*(.55+.3*sin(w.z*5.+w.x*7.+A)));c=mix(c*mix(1.,.72,h),g,k);}
 else{c=texture2D(t,vec2(w.z/7.,w.x/5.2)).rgb*tip.w;float k=smoothstep(tip.z,tip.z+.1,abs(w.x));c=mix(c,mar()*.55,k);}
 c*=L;c+=texture2D(t,vec2(w.z/7.,w.x/5.2)).rgb*vec3(1.5,1.9,2.6)*raya(w);gl_FragColor=vec4(mix(c,nie.rgb,bruma(d)),1.);}`);
 // Una pared, un techo o la borda: de (x0, y0) a (x1, y1), a todo lo largo del camino, con sus tablas y sus costillas
@@ -79,6 +79,8 @@ const PINTA = {
     pinta(o.id, o.x + v * (o.x < 0 ? -1.6 : 1.6), (o.y ?? -0.05) + v * 1.5, o.z, o.h, { esp: o.esp, rot: (o.incl || 0) + 0.05 * k + (o.mece ? o.mece * sin(s.A * 1.3 + o.z) : 0), onda: o.onda ? o.onda * sin(s.A * 1.4 + o.z) : 0, emis: o.emis ?? 0, py: o.py ?? 0, dir: o.dir ?? [0, 0], al: lim((46 - o.z + s.camara.z) / 9) }); // lo lejano aparece poco a poco
     if (s.fase === 'paseo' && o.z - s.camara.z < 22 && abs(o.x) < 8 && !o.fijo) tocables.push([o.x, (o.y ?? 0) + (o.py ? -1 : 1) * min(2.6, o.h * 0.5), o.z, max(0.6, min(1.3, o.h * 0.4)), () => { if (s.A - o.toca < 1) return; o.toca = s.A; (GRACIAS[o.id] || son.brinco)(); chispas(o.x, min(3, o.h * 0.7), o.z, 10); if (!o.dio) { o.dio = 1; suma(1); } }]);
   },
+  /** Lo mismo, en la arena: con su montoncito delante, que lo sujeta. */
+  duna: (o) => pinta('duna', o.x, -0.04, o.z, o.h, { w: o.w ?? o.h * 3.4, esp: o.esp ?? 1 }),
   /** Un dibujo suelto que se puede mover: { t: 'adorno', id, x, y, z, h, … }. */
   adorno: (o) => { if (o.sombra) sombra(o.x, o.z, o.sombra); const h = o.h * (o.alto ?? 1); pinta(o.id, o.x, o.y + (o.bota ? abs(sin(s.A * o.bota + o.x)) * 0.12 : 0), o.z, h, { w: o.h * T[o.id].a * (o.anchoK ?? 1), esp: o.esp ?? 1, rot: (o.rot ?? 0) + (o.mece ? o.mece * sin(s.A * 1.7 + o.x) : 0), al: o.al ?? 1, emis: o.emis ?? 0, py: o.py ?? 0, onda: o.onda ?? 0, tin: o.tin, enorme: o.enorme, dir: o.dir }); },
 };
@@ -92,7 +94,7 @@ function cuadro() {
   if (s.vara) { const [vx, vy, m] = pantalla(s.x, 1 + s.y, s.z); alumbra(vx, vy, m * 2.8 * (1 + 0.03 * sin(s.A * 5)), 0.65 * s.vara, [1, 0.9, 0.78]); if (s.spot && !s.sinLuz) alumbra(s.spot.x, s.spot.y, s.spot.r, 0.8 * s.vara, [1, 0.95, 0.82]); } s.alMirar?.(); if (s.toques) tocables.push(...s.toques());
   gl.disable(gl.DEPTH_TEST); gl.depthMask(false); if (!s.paredes || s.cielo) pintaLejos(); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL); volHecho = null;
   const lista = s.cosas.filter(ve); if (!s.sinElla) lista.push({ t: 'ella', z: s.z }); lista.sort((p, q) => q.z - p.z);
-  gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 2); usa(MALLA); pon(SUELO); gl.uniform4f(SUELO.u('tip'), s.suelo === 'arena' ? 0 : 1, s.orilla, s.ancha ?? 99, s.claro ?? 1.5); gl.uniform4f(SUELO.u('per'), ...s.per); gl.uniform1f(SUELO.u('A'), s.A); gl.uniform1i(SUELO.u('t2'), 1); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, (T.mar || T[s.suelo]).t); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T[s.suelo].t); gl.drawArrays(gl.TRIANGLES, 0, tri.length / 2);
+  gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 2); usa(MALLA); pon(SUELO); gl.uniform4f(SUELO.u('tip'), s.suelo === 'arena' ? 0 : 1, s.orilla, s.ancha ?? 99, s.claro ?? 1.5); gl.uniform4f(SUELO.u('per'), ...s.per); gl.uniform1f(SUELO.u('A'), s.A); gl.uniform1f(SUELO.u('cala'), s.cala ?? 1e6); gl.uniform1i(SUELO.u('t2'), 1); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, (T.mar || T[s.suelo]).t); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T[s.suelo].t); gl.drawArrays(gl.TRIANGLES, 0, tri.length / 2);
   if (s.paredes) { pon(PARED); gl.uniform4f(PARED.u('per'), ...s.per); gl.bindTexture(gl.TEXTURE_2D, T.tablas.t); for (const [x0, y0, x1, y1, tin = [1.5, 1.4, 1.3], k = 1] of s.paredes) { gl.uniform4f(PARED.u('de'), x0, y0, x1, y1); gl.uniform4f(PARED.u('pinta'), ...tin, k); gl.drawArrays(gl.TRIANGLES, 0, tri.length / 2); } }
   gl.disable(gl.POLYGON_OFFSET_FILL); gl.depthMask(false); usa(CUAD); pon(DIBUJO);
   for (const o of lista) if (o.t === 'ella' && s.pintaElla) s.pintaElla(); else if (o.t === 'ella') { princesa(); if (E && s.vara && s.y < 0.12 && s.A - s.giro > 0.75) florida(); } else PINTA[o.t](o);

@@ -788,7 +788,7 @@ licencia MIT; ver `LICENCIAS.md`, que también se muestra en Familia). Si falta 
 En «Jugamos en familia» → 🏰 Aventuras → **Cuentos**: una estantería con todos los cuentos, que se eligen por su portada (marcapáginas = empezado, ⭐ = ya leído). El primero, **Caperucita Roja**: 10 escenas que se mueven, con cosas que tocar (llenar la cesta, llamar a la puerta, contar las piedras…).
 Se puede **escuchar** 👂 o **leer** 📖 (▶ pasa la frase; cada palabra se toca para oírla), parar, repetir la página y seguir otro día. Al acabarlo salen dos juegos: ordenar las escenas y «¿quién lo dijo?».
 La primera vez necesita internet (7 MB); después funciona sin conexión. En Familia → Sonido y voz se pueden subir **vuestras grabaciones**, una por frase y con su número en el nombre del archivo: se quedan en la tablet.
-El segundo, **Los tres cerditos**: otras 10 escenas (dar las bolsas, poner la paja, clavar la madera, contar 8 ladrillos, inflar al lobo, cerrar las ventanas, huir por el camino, echar la sopa y encender los farolillos), con el mismo lobo, los mismos juegos del final y sus propias grabaciones de la familia.
+El segundo, **Los tres cerditos**: otras 10 escenas (dar las bolsas, poner la paja, clavar la madera, contar 8 ladrillos, inflar al lobo, cerrar las ventanas, huir por el camino, echar la sopa y encender los farolillos), con el mismo lobo, los mismos juegos del final y sus propias grabaciones de la familia. Sus tres casas están **en 3D**: la de ladrillos se levanta pieza a pieza (los ocho ladrillos de la niña van a su hueco), la de paja sale volando en haces y la de madera se cae tabla a tabla (`ui/cuentos/cerditos3d.js`, `casas3d.js`; si sus archivos no llegan, se cuenta la escena de siempre).
 
 El tercero, **El gato con botas**: 10 escenas (partir el pan por la mitad, vestir al gato por orden, atraer a los conejos con zanahorias, contarlos hasta seis, sacar a Juan del río, vestirlo, llevar la carroza, llamar al castillo, las transformaciones del ogro y repartir el pan en la fiesta). Habla de compartir, decir la verdad y perdonar.
 
@@ -809,6 +809,9 @@ Diseño en `docs/disenos/reino-estrellas-perdidas.md`; código en `core/reino.js
 
 ## Pendiente
 
+- [ ] **Más cuentos** (pedido el 27 dic.: le encantan, sobre todo ayudar a los personajes): elegir el cuarto con la familia y escribir su guion.
+- [ ] **Mejores maneras de ayudar en los cuentos** (pedido el 27 dic.): menos «toca aquí» y más gestos que se parezcan a lo que se hace de verdad (soplar, abrochar, remover, tirar de una cuerda). Por aprobar cuáles.
+- [x] Las tres casas de Los tres cerditos, en 3D.
 - [x] Cuentos: librería por páginas de 6, borrar los cuentos descargados (Familia → Copias), paseo en carroza más corto y pegatina de la abuelita limpia.
 - [ ] **El Reino completo en profundidad**, zona a zona (diseño aprobado: `docs/disenos/reino-viaje.md`): el Jardín y el Palacio de las Sombras se juegan enteros en pruebas sueltas (`tools/reino/`); pasarán a la app con las demás zonas.
 - [x] **El Reino más exigente y largo** (pedido tras probarlo): 4 pruebas por parada, 12 maneras de jugar, se guarda en cada prueba.

@@ -3761,16 +3761,16 @@ await paso('Los tres cerditos: sale en la librería, se cuenta entero ayudando s
   await p.waitForSelector('.sigue-cuento:not(.no)', { timeout: 30000 });
   const motor = (f, ...a) => p.evaluate(([n, x]) => document.querySelector('.pantalla.cuento').motor[n](...x), [f, a]);
   await motor('prisa', 14);
-  const vistas = new Set(), fin = Date.now() + 150000;
+  const vistas = new Set(), casas = new Set(), fin = Date.now() + 150000;
   while (Date.now() < fin) {
     // En cada vuelta pasa la frase y toca donde señala la mano (si está): así se prueban los toques de verdad y las ayudas.
-    const [escena, mano] = await p.evaluate(() => { const c = document.querySelector('.pantalla.cuento'); if (!c) return [null]; c.querySelector('.sigue-cuento:not(.no)')?.click(); const m = c.querySelector('.mano-cuento.si')?.getBoundingClientRect(); return [c.dataset.escena ?? '', m ? [m.x + m.width / 2, m.y + m.height / 2] : null]; });
+    const [escena, mano, casa] = await p.evaluate(() => { const c = document.querySelector('.pantalla.cuento'); if (!c) return [null]; c.querySelector('.sigue-cuento:not(.no)')?.click(); const m = c.querySelector('.mano-cuento.si')?.getBoundingClientRect(); return [c.dataset.escena ?? '', m ? [m.x + m.width / 2, m.y + m.height / 2] : null, c.querySelector('.lamina-cuento')?.dataset.tres]; });
     if (escena === null) break;
-    if (escena) vistas.add(escena);
+    if (escena) vistas.add(escena); if (casa) casas.add(casa);
     if (mano && mano[0] > 0 && mano[1] > 0) await p.mouse.click(...mano);
     await p.waitForTimeout(60);
   }
-  comprobar(vistas.size === 10, `se ven las 10 escenas: ${[...vistas]}`);
+  comprobar(vistas.size === 10, `se ven las 10 escenas: ${[...vistas]}`); comprobar(casas.size === 3, `las tres casas, en 3D: ${[...casas]}`);
   await p.click('.pegatina-cuento[data-pegatina="cuento-cerditos-1"]');
   await p.waitForSelector('.cuento-inicio .juego-cuento');
   // Nota de la familia (23 dic.): en la fiesta, al Mediano le faltaba el brazo. Su manga y su mano están en el dibujo.

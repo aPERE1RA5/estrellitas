@@ -146,7 +146,7 @@ export function crearMotor({ raiz, url, cajas, frases, voz = async (n) => ({ dat
       habla = null; await e.espera(o.p * 0.6); texto.classList.add('no'); await e.espera(o.p * 0.4);
     },
     chispas: (x, y, n = 14, { v = 260, color = [1, 0.85, 0.35], tam = 34, tipo = 1, vida = 0.9, g = 300, suma = tipo === 1 ? 1 : 0 } = {}) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, r = v * (0.35 + Math.random() * 0.65); nace({ x, y, vx: S(a) * r, vy: Math.cos(a) * r - v * 0.3, g, vida: vida * (0.6 + Math.random() * 0.6), tam: tam * (0.6 + Math.random() * 0.7), color, tipo, suma }); } },
-    nace: (p) => nace(p), pinta, veladura,
+    nace: (p) => nace(p), pinta, veladura, gl, vista: () => cam,
     mundo: (ev) => { const r = c.getBoundingClientRect(); return [(ev.clientX - r.left) / r.width * cam[2] + cam[0] - cam[2] / 2, (ev.clientY - r.top) / r.height * cam[3] + cam[1] - cam[3] / 2]; },
     pantalla: (x, y) => [(x - cam[0] + cam[2] / 2) / cam[2] * c.clientWidth, (y - cam[1] + cam[3] / 2) / cam[3] * c.clientHeight],
   };
@@ -201,17 +201,26 @@ export function crearMotor({ raiz, url, cajas, frases, voz = async (n) => ({ dat
   function sorpresa(x, y) { if (pausa || !vivo) return; const s = e.sor.filter(([a, b, r]) => Math.hypot(a - x, b - y) < r).sort((p, q) => p[2] - q[2])[0]; if (s && !(e.A - s.ult < 0.9)) { s.ult = e.A; s[3](); } }
   lamina.addEventListener('pointermove', (ev) => { if (ev.pointerId === dedo) { e.dedo = ev; e.al.mueve?.(...e.mundo(ev)); } });
   const suelta = (ev) => { if (ev.pointerId !== dedo) return; dedo = null; e.dedo = null; e.al.sube?.(...e.mundo(ev)); }; lamina.addEventListener('pointerup', suelta); lamina.addEventListener('pointercancel', suelta);
+  // Una escena con otra versión en 3D (`en3d`): se usa si llega todo lo suyo; si no, la de siempre.
+  const tres = new Map(), listas3 = new Map(), en3d = (es) => { if (!tres.has(es)) tres.set(es, (async () => { const o = await es.en3d(); Object.assign(cajas, o.cajas); const [datos, hoja] = await Promise.all([bajar(url(o.archivo).replace(/\.webp$/, '.json')), foto(o.archivo)]); o.datos = JSON.parse(new TextDecoder().decode(datos)); o.hoja = hoja; await Promise.all(o.imgs.map(cargaImagen)); listas3.set(es, o); return o; })().catch((x) => { console.warn('Sin la casa en 3D:', x); return null; })); return tres.get(es); };
+  const carga = async (es, ns) => { const [o] = await Promise.all([es.en3d ? en3d(es) : null, ...(es.en3d ? [] : es.imgs.map(cargaImagen)), ...(leer ? [] : ns.map(cargaVoz))]); if (es.en3d && !o) await Promise.all(es.imgs.map(cargaImagen)); return o || es; };
   return {
     e,
-    prepara: (es, ns) => Promise.all([...es.imgs.map(cargaImagen), ...(leer ? [] : ns.map(cargaVoz))]),
+    prepara: carga,
     /** Cuenta una escena entera; se cumple cuando acaba. */
     async cuenta(es, ns) {
-      await ac.resume(); await this.prepara(es, ns); if (muerto) return new Promise(() => {}); escena = es; e.arriba(false); e.A = 0; marcas = {}; esperas = []; parts = []; e.est = {}; e.al = {}; e.sor = []; e.mano = null; e.sigue = null; e.velo = {}; desde = null; temblor = 0; es.prepara?.(e); ult = performance.now();
+      await ac.resume(); const base = es; es = await carga(es, ns); if (muerto) return new Promise(() => {}); escena = es; e.arriba(false); e.A = 0; marcas = {}; esperas = []; parts = []; e.est = {}; e.al = {}; e.sor = []; e.mano = null; e.sigue = null; e.velo = {}; desde = null; temblor = 0;
+      try { es.prepara?.(e); } catch (x) { if (es === base) throw x; console.warn('Sin la casa en 3D:', x); es = base; await Promise.all(es.imgs.map(cargaImagen)); e.est = {}; e.sor = []; es.prepara(e); escena = es; }
+      lamina.dataset.tres = es === base ? '' : es.archivo; ult = performance.now();
       if (!vivo) { vivo = true; requestAnimationFrame(cuadro); }
       await es.guion(e); e.al = {}; e.mano = null; e.marca('fin'); son.callan(); await e.espera(1);
     },
     /** Suelta los dibujos y las voces de una escena que la siguiente no usa. */
-    olvida: (es, ns = [], sigue = null) => { ns.forEach((n) => { delete voces[n]; }); es.imgs.filter((n) => !sigue?.imgs.includes(n)).forEach((n) => { if (TX[n]) { gl.deleteTexture(TX[n]); delete TX[n]; } }); },
+    olvida: (es, ns = [], sigue = null) => {
+      ns.forEach((n) => { delete voces[n]; }); const de = (x) => (x ? [...x.imgs, ...(listas3.get(x)?.imgs || [])] : []), suyas = new Set(de(es)), quedan = new Set(de(sigue)), o = listas3.get(es);
+      if (es.en3d) { if (o && escena === o) escena = { dibuja() {} }; o?.fin?.(); if (o) o.datos = o.hoja = null; listas3.delete(es); tres.delete(es); }
+      [...suyas].filter((n) => !quedan.has(n)).forEach((n) => { if (TX[n]) { gl.deleteTexture(TX[n]); delete TX[n]; } });
+    },
     fijaCamara: (x, y, z) => { mira = [x, y, z]; desde = null; },
     prisa: (n) => { prisa = n; }, // solo para las pruebas: el cuento, n veces más rápido
     pausa: (si) => { pausa = si; if (si) ac.suspend(); else ac.resume(); },

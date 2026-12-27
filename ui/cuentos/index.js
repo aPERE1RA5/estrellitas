@@ -127,7 +127,8 @@ export async function pantallaCuento(raiz, { id, volver, agotado = () => false, 
   /** Con el cuento ya empezado, el resto se va guardando en la tablet: otro día se abre sin internet. */
   async function guardarElResto(escenas, leer, sigue) {
     if (!navigator.serviceWorker?.controller) return;
-    const todo = [...new Set(escenas.flatMap(([e]) => e.imgs))].concat(Array.from({ length: cuento.escenas }, (_, k) => `pag-${k + 1}`), cuento.pegatinas.map((_, k) => archivoPeg(cuento, k))).map((n) => `${n}.webp`).concat(Object.keys(frases).map((n) => `voz/${n}.mp3`));
+    const de = async ([e]) => { const o = await e.en3d?.().catch(() => null); return o ? [...o.imgs, o.archivo, `${o.archivo}.json`] : e.imgs; }; // con la casa en 3D, sus archivos en lugar de los de siempre
+    const todo = [...new Set((await Promise.all(escenas.map(de))).flat())].concat(Array.from({ length: cuento.escenas }, (_, k) => `pag-${k + 1}`), cuento.pegatinas.map((_, k) => archivoPeg(cuento, k))).map((n) => (n.endsWith('.json') ? n : `${n}.webp`)).concat(Object.keys(frases).map((n) => `voz/${n}.mp3`));
     for (const f of todo) {
       await esperar(120);
       await sinInstalar();

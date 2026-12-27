@@ -4,7 +4,7 @@ import { TODO, n, crearFig, sombra, cosa, reparte, enSuelo, vuelan, sueltos, hoj
 const S = Math.sin;
 
 // Cada recorte: p = pies, c = cabeza [x, y, radio, ejeX, ejeY], b = boca, t = pecho, m = lo que se mueve [x, y, radio, ejeX, ejeY, cuánto, velocidad]
-const F = {
+export const F = {
   '1-peqA': { p: [300, 1190], c: [300, 760, 150, 300, 890], b: [345, 845, 26], t: [290, 960, 140], m: [[470, 935, 60, 415, 930, 0.09, 2.1]] },
   '1-medA': { p: [600, 1190], c: [600, 690, 140, 600, 810], b: [635, 772, 24], t: [590, 900, 140], m: [[630, 920, 60, 560, 900, 0.07, 1.8]] },
   '1-mayA': { p: [920, 1185], c: [900, 600, 140, 900, 700], b: [940, 650, 22], t: [920, 850, 150], m: [[1090, 815, 70, 1015, 780, 0.07, 1.6]] },
@@ -49,24 +49,24 @@ const F = {
 };
 const dibujaFig = crearFig(F);
 /** Los personajes brincan si los tocan; en la primera escena, con los pies pintados en el fondo, se estiran sin levantarlos. */
-const fig = (e, id, quien, o = {}) => dibujaFig(e, id, quien, !quien ? o : id.startsWith('1-') ? { ...o, alto: 1 + estiron(e, quien) } : { ...o, y: (o.y || 0) + salto(e, quien) });
+export const fig = (e, id, quien, o = {}) => dibujaFig(e, id, quien, !quien ? o : id.startsWith('1-') ? { ...o, alto: 1 + estiron(e, quien) } : { ...o, y: (o.y || 0) + salto(e, quien) });
 const TONO_CERDITO = { Pequeño: 1.45, Mediano: 1.2, Mayor: 1, Mamá: 0.85 }, ROJO = [0.9, 0.25, 0.15], PAJA = [0.92, 0.74, 0.28], BLANCO = [1, 0.98, 0.9], NARANJA = [1, 0.55, 0.15];
-const cerdito = (e, quien, x, y, r) => gracia(e, x, y, r, quien, () => e.son.oink(TONO_CERDITO[quien]));
-const lobo = (e, x, y, r) => gracia(e, x, y, r, 'Lobo', () => { e.son.grunye(0.35); e.tiembla(0.2); });
+export const cerdito = (e, quien, x, y, r) => gracia(e, x, y, r, quien, () => e.son.oink(TONO_CERDITO[quien]));
+export const lobo = (e, x, y, r) => gracia(e, x, y, r, 'Lobo', () => { e.son.grunye(0.35); e.tiembla(0.2); });
 /** Tocar la barriga del lobo: con cada toque coge más aire. */
-async function infla(e, veces, [x, y], alInflar = () => {}) {
+export async function infla(e, veces, [x, y], alInflar = () => {}) {
   const s = e.est; let t = e.A - 1; s.aire = 0;
   const mas = () => { if (e.A - s.ta < 0.4 || s.aire >= veces) return; s.aire++; s.ta = t = e.A; e.son.traga(s.aire); alInflar(s.aire); };
   s.ta = -9; e.al = { baja: (a, b) => { if (Math.hypot(a - x, b - y) < 270) { mas(); return true; } } };
   await e.hasta(() => { e.mano = s.aire < veces && e.A - t > 2 ? [x, y] : null; if (e.A - t > 8) mas(); return s.aire >= veces && e.A - s.ta > 0.8; }); e.al = {}; e.mano = null;
 }
 /** El aire del soplido, de derecha a izquierda, con lo que se lleve por delante. */
-function rafaga(e, x, y, { fuerza = 1, lleva = null } = {}) {
+export function rafaga(e, x, y, { fuerza = 1, lleva = null } = {}) {
   if (Math.random() < e.dt * 60 * fuerza) e.nace({ x, y: y + Math.random() * 30 - 15, vx: -700 - Math.random() * 700, vy: Math.random() * 420 - 210, vida: 0.75, tam: 26 + Math.random() * 40, crece: 2.6, tipo: 0, suma: 0, color: [0.93, 0.96, 1], fuerza: 0.34 });
   if (lleva && Math.random() < e.dt * 42 * fuerza) e.nace({ x: x - 60 - Math.random() * 700, y: y - 200 + Math.random() * 560, vx: -600 - Math.random() * 800, vy: -160 - Math.random() * 300, g: 260, vida: 1.7, tam: 24 + Math.random() * 26, tipo: 2, suma: 0, color: lleva });
 }
-const soplido = (e) => e.son.soplido();
-const VIENTO_ARBOLES = (A, k = 1) => [[150, 130, 170, 0.018 * S(A) * k, 180, 300], [480, 90, 150, 0.018 * S(A * 1.1 + 1) * k, 420, 260], [1850, 130, 170, 0.018 * S(A * 1.05 + 2) * k, 1850, 320]];
+export const soplido = (e) => e.son.soplido();
+export const VIENTO_ARBOLES = (A, k = 1) => [[150, 130, 170, 0.018 * S(A) * k, 180, 300], [480, 90, 150, 0.018 * S(A * 1.1 + 1) * k, 420, 260], [1850, 130, 170, 0.018 * S(A * 1.05 + 2) * k, 1850, 320]];
 
 // ---------------------------------------------------------------- 1. Adiós, mamá
 const BOLSAS = [{ id: 'o-bolsa3', de: 2, x: 670, y: 1190, w: 330 }, { id: 'o-bolsa1', de: 0, x: 965, y: 1235, w: 215 }, { id: 'o-bolsa2', de: 1, x: 1235, y: 1210, w: 270 }], MANOS = [[455, 940], [650, 930], [1080, 830]];
@@ -149,8 +149,9 @@ export const madera = {
 };
 
 // ---------------------------------------------------------------- 4. La casa de ladrillos
-const LADRILLOS = n(0, 7).map((i) => ({ id: 'o-ladrillo', x: 590 + (i % 4) * 158 + (i > 3 ? 50 : 0), y: i > 3 ? 1250 : 1160, w: 132 })), muro = (i) => [1072 + (i % 4) * 66 + (i > 3 ? 22 : 0), 582 - Math.floor(i / 4) * 31];
+export const LADRILLOS = n(0, 7).map((i) => ({ id: 'o-ladrillo', x: 590 + (i % 4) * 158 + (i > 3 ? 50 : 0), y: i > 3 ? 1250 : 1160, w: 132 })), muro = (i) => [1072 + (i % 4) * 66 + (i > 3 ? 22 : 0), 582 - Math.floor(i / 4) * 31];
 export const ladrillos = {
+  en3d: async () => (await import('./cerditos3d.js')).ladrillos3,
   imgs: ['L-media-fondo', 'L-fondo', 'L-mayA', 'L-mayC', 'L-peqA', 'L-medA', 'L-pelota', 'o-ladrillo', 'o-tocho'],
   camara: [900, 720, 1.05],
   prepara(e) { e.est = { la: enSuelo(LADRILLOS), pio: 1 }; e.son.cama('viento', 0.03);
@@ -180,8 +181,9 @@ export const ladrillos = {
 const VUELA = [[-1500, -160, -1.6], [-1700, -420, 1.9], [-1500, -560, -2.2], [-1800, -520, 2.4], [-1500, -900, -1.8]]; // hacia dónde se va cada trozo
 const TRONCOS = [[950, 850], [1070, 850], [1400, 800], [960, 560], [1200, 380]];
 /** El lobo que llega andando, desde fuera, hasta su sitio. */
-const llega = (e, id, vel, { x = 0, y = 0, al = 1 } = {}) => { const s = e.est; if (s.lx > 0) s.lx = Math.max(0, s.lx - vel * e.dt); const m = lim(s.lx / 60), g = e.A * 6; if (m > 0.2) pisa(e, 'pl', g); sombra(e, F[id].p[0] + x + s.lx, F[id].p[1] + y - 6, 200, 0.8 * al); fig(e, id, 'Lobo', { al, x: x + s.lx, y: y - Math.abs(S(g)) * 12 * m, rot: 0.02 * S(g) * m }); };
+export const llega = (e, id, vel, { x = 0, y = 0, al = 1 } = {}) => { const s = e.est; if (s.lx > 0) s.lx = Math.max(0, s.lx - vel * e.dt); const m = lim(s.lx / 60), g = e.A * 6; if (m > 0.2) pisa(e, 'pl', g); sombra(e, F[id].p[0] + x + s.lx, F[id].p[1] + y - 6, 200, 0.8 * al); fig(e, id, 'Lobo', { al, x: x + s.lx, y: y - Math.abs(S(g)) * 12 * m, rot: 0.02 * S(g) * m }); };
 export const soplo = {
+  en3d: async () => (await import('./cerditos3d.js')).paja3,
   imgs: ['P-fondo', 'P-prado-fondo', 'P-t1', 'P-t2', 'P-t3', 'P-t4', 'P-t5', 'P-ventana', 'P-loboA', 'P-loboC', 'P-loboD', 'P-peqD'],
   camara: [1000, 666, 1],
   prepara(e) { e.est = { lx: 760, px: 480, ai: 0, aire: 0 }; e.son.cama('viento', 0.1);
@@ -212,8 +214,9 @@ export const soplo = {
 };
 
 // ---------------------------------------------------------------- 6. ¡Cataplum!
-const VENTANAS = [[862, 742], [1255, 748]], CAE = [[-60, 210, -0.5], [20, 230, 0.12], [90, 200, 0.55], [-40, 420, -0.3], [40, 430, 0.34]];
+export const VENTANAS = [[862, 742], [1255, 748]], CAE = [[-60, 210, -0.5], [20, 230, 0.12], [90, 200, 0.55], [-40, 420, -0.3], [40, 430, 0.34]];
 export const cataplum = {
+  en3d: async () => (await import('./cerditos3d.js')).madera3,
   imgs: ['M-fondo', 'M-bosque-fondo', 'M-t1', 'M-t2', 'M-t3', 'M-t4', 'M-t5', 'M-cierraIzq', 'M-cierraDer', 'M-ventIzq', 'M-ventDer', 'M-tronco', 'P-loboA', 'M-loboC', 'M-loboD', 'M-peqD', 'M-medD'],
   camara: [1060, 720, 1.5],
   prepara(e) { e.est = { ve: [0, 0], lx: 700, px: 560, ai: 0, aire: 0 }; e.son.cama('viento', 0.08);

@@ -39,6 +39,6 @@ for (const b of document.querySelectorAll('[data-nivel]')) b.addEventListener('c
 // --- arranque
 window.paseo = { get ac() { return ac; }, get s() { return s; }, get lu() { return lu; }, get cam() { return cam; }, prisa: (n) => { PRISA = n; }, empieza, di, pantalla: (...a) => pantalla(...a), salta, cuadro, avanza, gl, toca: () => tocables, get mision() { return mision; }, get bolsa() { return bolsa; }, get tris() { return tris; }, memoria: () => MEMO / 1048576 };
 try {
-  for (const [n, rep] of [['luz', 1], ['grano', 1], ['silueta'], ['rostro'], ['piel'], ['traje'], ['casco'], ['estrella'], ['buza'], ['pulpo'], ['casa'], ['ballena'], ...(DATOS.img.cara ? [['cara']] : [])]) tex3(n, await foto(DATOS.img[n]), rep, !/luz|silueta/.test(n));
+  for (const [n, rep] of [['luz', 1], ['grano', 1], ['sillar', 1], ['tosca', 1], ['silueta'], ['rostro'], ['piel'], ['traje'], ['casco'], ['estrella'], ['buza'], ['pulpo'], ['casa'], ['ballena'], ...(DATOS.img.cara ? [['cara']] : [])]) tex3(n, await foto(DATOS.img[n]), rep, !/luz|silueta/.test(n));
   await hazMosaico(); Object.assign(lu, LU0); cam.g = lu.g; cam.p = [lu.x - sin(lu.g) * 6, lu.y + 2, lu.z - cos(lu.g) * 6]; medidas(); calienta(); document.body.dataset.listo = '1'; requestAnimationFrame(bucle);
 } catch (e) { $('fluidez').textContent = `No se ha podido abrir: ${e.message}`; throw e; }

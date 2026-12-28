@@ -113,7 +113,7 @@ async function actoRed(v) {
   await pelicula(v, async (e) => { s.alAvanzar = (dt) => { al2(dt); lu.ola = s.A * 1.8 % 4; lu.olaF = 0.9; }; await e.espera(0.6); await e.di('n9'); q.br = undefined; q.aire = 1; lleva3(q, { x: lu.x, z: lu.z, g: L.g }, 1); suena('salta', 0.6, 0.7); await lleva3(q, { sube: 1.35 }, 0.5); await lleva3(q, { sube: 0.75 }, 0.4); q.no = 1; lu.monta = true; polvo(mx, my, mz_, 14); L.fu = 1; L.rap = 5.4; suena('aleteo', 0.9, 0.6); lleva3(L, { cab: 0.35 }, 0.8); lleva3(L, { y: my + 7, z: mz_ - 7 }, 2.6); s.camF = () => [[mx - 2.7, my + 1.5, mz_ - (alto ? 7 : 5)], [lu.x, lu.y, lu.z]]; await e.espera(2.1); await tapa('agua'); });
   lu.olaF = 0; lu.ola = -9; s.claros = null;
 }
-const pintaPiedra = (r) => { con(P_COSA); const m = MA.roca1; m.i.d.set([r[0], r[1] - 0.2, r[2], 1.0, 0.3, 0.95, 0, 1.1], 0); f1('uE', m.e); f1('uVen', 0); copias(m, 1); };
+const pintaPiedra = (r) => { con(P_COSA); ponPiedra('roca1'); const m = MA.roca1; m.i.d.set([r[0], r[1] - 0.2, r[2], 1.0, 0.3, 0.95, 0, 1.1], 0); f1('uE', m.e); f1('uVen', 0); copias(m, 1); };
 /** Una vuelta grande por encima de ella, muy despacio, con su sombra pasando por la arena. */
 function mueveVuelta(L, dt) { const k = s.vira; k.t += dt; const [mx, my, mz_] = enArena(0, FIN_ARENA), a = -0.6 + k.t * 1.02, r = 3.6 * su(0, 1.6, k.t), x = mx + r * sin(a), z = mz_ - 1 + r * cos(a) - r * 0.2, y = my + 0.5 + 3.4 * su(0, 2, k.t) * su(6.9, 5, k.t) + 0.3; const g = atan2(x - L.x, z - L.z); L.incl = mez(L.incl, -0.4 * su(0, 1, k.t), 1 - exp(-dt * 2)); L.g += vuelta(g - L.g) * (1 - exp(-dt * 3)); L.x = x; L.y = y; L.z = z; L.fu = 0.6; L.rap = 3; }
 /** Los dos cabos: un aro de luz en cada punta y la flecha de hacia dónde se tira (en la página, para que se vea siempre). */

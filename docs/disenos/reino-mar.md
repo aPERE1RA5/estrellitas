@@ -40,6 +40,20 @@ En total, **unos 18 minutos, y 19 o 20 con el faro**: algo más que los 15 que s
 
 ---
 
+## Decidido el 28 dic. (manda sobre lo de abajo)
+
+1. **Chimenea**: sube dentro de la burbuja; arriba revienta, ella dibuja la media luna, se abre la Capa y baja planeando al lago del Volcán.
+2. **Abismo**: Polvera abierta = se ven las rocas; cerrada = se encienden las luces vivas, que marcan el camino, y lo que ella pintó en Luna, que alumbra un poco alrededor. Nunca todo negro.
+3. **El farolillo azul es la misma vela** que Penumbra le deja después al bebé dragón en el Volcán.
+4. **Ciudad**: toca un sitio y Luna va sola; con el dedo se la puede desviar.
+5. **Salón de belleza de Luna**: siempre (no es opcional), al final de la ciudad y antes del tiburón.
+6. **Sílabas**: está empezando y quizá aún no las junte. La prueba empieza por lo más fácil y **primero se le enseña cómo se hace**.
+7. Al salir de la ciudad, un buen sitio para parar.
+8. **Tiburón y pez farol, en 3D completo**: la forma, de Blender; la pintura, de Gemini.
+9. **Se hace en tres entregas**: A (arena, Luna, volar, túnel de peces, mosaico), B (ciudad, burbujas, salón, faro) y C (tiburón, abismo, pez farol, chimenea).
+
+**Entrega A montada el 28 dic., esperando la prueba de la familia en la tablet.** Cómo ha quedado el mosaico: en la hoja izquierda los trozos están girados (se tocan para darles la vuelta); en la derecha, cambiados de sitio (se arrastran). Se mueven 3 por hoja, y con la dificultad, hasta 8; en difícil, algunos de la derecha también están girados.
+
 ## 🌊 PRIMERA PARTE: DONDE LLEGA EL SOL
 
 ## 🎬 1. Bajo el agua (15 s)
@@ -319,7 +333,7 @@ Si el tiburón la alcanza, 2; si se da con una tabla en la carrera, 1 (reglas en
 
 ## Por pulir con la familia
 1. **Duración**: unos 18 minutos. El corte natural está al salir de la ciudad, antes del tiburón.
-2. ~~Cuánto asustan los dientes del pez farol alrededor de la pantalla~~: **se quedan así** (28 dic.); en el modo de menos miedo no salen.
+2. ~~Cuánto asustan los dientes del pez farol alrededor de la pantalla~~: **se quedan así** (28 dic.).
 3. **El farolillo azul**: si es la vela que Penumbra le deja luego al bebé dragón (yo diría que sí).
 4. ~~Las palabras de las burbujas~~: «paleta» pasa a ser «patito» (28 dic.).
 5. **Volar y el túnel de peces**: se cierran tras probar a Luna en la tablet.
@@ -353,8 +367,9 @@ Narradora: 103 frases. Penumbra: 4. El pez farol: 4. Son 111, y no se graban has
 Además, **las 30 sílabas** de M, P, L, S, T y N con las cinco vocales (ma, me, mi, mo, mu…), para que cualquier burbuja diga cómo suena; servirán también en las Nubes.
 Voz nueva que elegir con varias muestras: **el pez farol**, lentísima, enorme y triste. La mantarraya, Tinta, Tizón y el tiburón son sonidos.
 
-## Modo de menos miedo
-El tiburón es más pequeño, va más lejos y no rompe tablas, y mientras se esconden no se para encima; en el faro no se mueve nada al fondo; el abismo es azul oscuro y no negro; el pez farol se ve entero desde el principio, no hay dientes alrededor de la pantalla y habla bajito.
+## Miedo: siempre completo
+
+Decidido por la familia el 28 dic. 2026: **no hay «modo de menos miedo»** en ninguna zona. Lo único que se elige es la dificultad.
 
 ## Dibujos: qué se reutiliza y qué va en cada sitio
 - **De la Bahía**: el casco del barco, el tentáculo, la casa del pulpo (AJ-45), el agua del mar, el barco hundido, cofres, cañones y redes. Del Bosque, nada que se note.

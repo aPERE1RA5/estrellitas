@@ -328,8 +328,9 @@ Playa = N3 · bote = N8 · remos = N17 · red = N20 · disfraz = la frase de Pul
 Narradora: 56 frases. Pulgas: 36. La Zurda: 13. Tres Dientes: 12. Marrajo: 13. Penumbra: 4. Son 134 (y las que se añadieron después para el cañón, más la N60 del pulpo). Los números para contar ya están grabados del Bosque, y las del destello y el cielo, del Palacio.
 Voces nuevas que elegir, con varias muestras como la otra vez: **Marrajo** (muy grave y tranquila; da más miedo sin gritar), Pulgas (de niño), la Zurda (rasposa) y Tres Dientes (gorda y bonachona). Mecha y Clavo no hablan: humo y graznidos.
 
-## Modo de menos miedo
-Los esqueletos sonríen y no llevan fuego en los ojos; en la cena se ríen al verla; Marrajo se ve más lejos y no arrastra el ancla; el pulpo sale despacio y con cara de sueño.
+## Miedo: siempre completo
+
+Decidido por la familia el 28 dic. 2026: **no hay «modo de menos miedo»** en ninguna zona. Lo único que se elige es la dificultad.
 
 ## Lo que no se copia
 Los piratas que se vuelven esqueletos con la luna recuerdan a una película muy conocida. Aquí la causa es otra (el trato del miedo) y se curan de otra manera (asustándose). Ni Marrajo, ni el barco, ni la música, ni los nombres se parecen a los suyos, y a Gemini no se le nombra esa película ni se le adjunta ninguna imagen de ella.

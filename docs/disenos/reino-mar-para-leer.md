@@ -321,7 +321,7 @@ Una burbuja enorme se la traga, ¡blub!, y sube por la chimenea cada vez más de
 
 **En todas**: fallar no quita nada, a la segunda se le explica, no hay reloj y la dificultad se ajusta sola. Solo se pierden estrellas en la carrera del tiburón: 2 si la alcanza, 1 si choca con una tabla. No hay ningún contador de aire: el casco no se vacía nunca.
 
-**Modo de menos miedo**: tiburón más pequeño y lejano, abismo azul en vez de negro, sin dientes alrededor de la pantalla, y al pez farol se le ve entero desde el principio.
+**Miedo**: siempre completo; solo se elige la dificultad (decidido el 28 dic.).
 
 ---
 

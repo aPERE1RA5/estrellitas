@@ -40,7 +40,7 @@ La lava casi nunca es el fondo: es lo que ilumina. Así brilla mucho y no cansa.
     - **Triste**: llora gotas de lava. El bebé le seca una y le da una galleta.
     - **Asustado**: cree que nadie va a venir nunca. Ella le pone la mano en la mejilla, que es mayor que ella.
     - Con cada una, la joya le brilla más cerca de la boca. Un bostezo gigantesco… ¡y sale la **joya verde**! Se queda dormido con la nana en los cristales; el último ronquido hace música. 💾
-11. 🎬 **Penumbra duda.** Estaba allí para recoger su joya. Con el volcán dormido se apaga todo, y el bebé tiembla a oscuras. Ella tiene la escalera delante, puede irse… Vuelve, le deja **su vela más pequeña** en un farolillo azul y se enfada consigo misma: «Toma. Pero no se lo digas a nadie». Se marcha con Tizón.
+11. 🎬 **Penumbra duda.** Estaba allí para recoger su joya. Con el volcán dormido se apaga todo, y el bebé tiembla a oscuras. Ella tiene la escalera delante, puede irse… Vuelve, le deja **su vela más pequeña** en un farolillo azul (el mismo que perdió en el fondo del mar) y se enfada consigo misma: «Toma. Pero no se lo digas a nadie». Se marcha con Tizón.
 12. 🎬 **El jardín del cráter.** Salen a la noche. Todas las flores de fuego se abren a la vez. Muy arriba, la barca de Penumbra, colgada de sus faroles. «¿Y si hacemos uno para nosotros?» → **El farol** (`reino-subida.md`), y Retumbo ayuda dormido: cada ronquido es aire caliente que los empuja.
     La sombra los sigue también ahí. El rayo, la caída, ella cierra los ojos… y **el monstruo que los perseguía los coge en el aire y le quita el casco al bebé con el morro**. «¡Era su mamá! ¡Nos estaba buscando!»
 

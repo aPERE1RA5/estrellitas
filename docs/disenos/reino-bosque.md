@@ -152,8 +152,9 @@ Camino 1 = N4 · merienda = N10 y su pedido · pedido escondido = N26 · pantano
 ## Voces
 Narradora: 98 frases. Penumbra: P1 y P2. Ogro: O1 (y un ronquido). El resto (araña, lobos, unicornio, búhos) son sonidos hechos por la app. Las del destello y el cielo ya están grabadas en el Palacio.
 
-## Modo de menos miedo
-La araña se ve de lejos, más pequeña y con dos ojos; no hay pata delante de la cámara; los lobos son menos, van más lejos y sin latidos; más luz en todo el bosque.
+## Miedo: siempre completo
+
+Decidido por la familia el 28 dic. 2026: **no hay «modo de menos miedo»** en ninguna zona. Lo único que se elige es la dificultad.
 
 ## Eficiencia y guardado
 Por actos, como el Palacio: ogro y claro · pantano · animales · cueva · persecución · cielo y amanecer. Topes de `reino-viaje.md`. Se guarda tras cada prueba y la persecución: buen sitio para dejarlo a la mitad, después de la prueba 3.

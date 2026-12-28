@@ -72,7 +72,7 @@ const NEGRO = [0.015, 0.015, 0.045];
 /** Una puerta: luz detrás, las dos hojas y, por delante, el marco de piedra. Sola, la del final del pasillo: mientras juega se oscurece, para que las cosas resalten. */
 function pintaPuerta(x = 0, alto = 4.3, k = s.pt?.abre ? su(0, 1.5, s.A - s.pt.abre) : 0, n = s.pt ? 1 - 0.6 * s.foco * (1 - k) : 1) {
   const z = PARED - 0.05, u = alto / 900, y = -0.02 + 33 * u, tin = [n, n, min(1.2, n * 1.12)];
-  if (k > 0) { pinta('hueco', x, y, z, 685 * u, { emis: 1, tin: [1, 0.9, 0.62] }); pinta('punto', x, alto * 0.4, z, alto * 0.75, { py: 0.5, w: alto * 0.4, emis: 1, al: 0.8 * k, tin: [1, 0.98, 0.88] }); } else pinta('hueco', x, y, z, 685 * u, { tin: [0.1, 0.09, 0.12] }); // detrás de las hojas, oscuro: nunca se ve la pared por una rendija
+  if (k > 0) { pinta('hueco', x, y, z, 685 * u * 1.09, { emis: 1, tin: [1, 0.9, 0.62] }); pinta('punto', x, alto * 0.4, z, alto * 0.75, { py: 0.5, w: alto * 0.4, emis: 1, al: 0.8 * k, tin: [1, 0.98, 0.88] }); } else pinta('hueco', x, y, z, 685 * u * 1.09, { tin: [0.1, 0.09, 0.12] }); // detrás de las hojas, oscuro: nunca se ve la pared por una rendija (y un poco más grande: el marco tiene relieve y de lado enseña más)
   for (const [h, l] of [['hoja-i', -1], ['hoja-d', 1]]) pinta(h, x + l * 172.5 * u, y, z, 685 * u, { w: 173 * u * max(0.1, cos(k * 1.47)), px: l < 0 ? 0 : 1, bri: -0.4 * k, tin });
   pinta('puerta', x, -0.02, z, alto, { tin });
 }

@@ -193,8 +193,17 @@ con('AF-6',solo([(302,405),(287,413),(287,427),(302,437),(312,464),(325,480),(32
 pinta6((530,378,725,640),'estrella-mar',540,120,salvo=(530,580,725,640)); pinta6((765,392,928,640),'agacha',520,60,salvo=(765,585,930,640))
 # el borde de delante del cesto, aparte: la fruta va por detrás
 b=cv2.imread(f'{O}/cesto.webp',-1); h,w=b.shape[:2]; x=np.arange(w); y=190+40*np.sqrt(np.clip(1-((x-170)/152)**2,0,1)); b[...,3]=(b[...,3]*np.clip(np.arange(h)[:,None]-y+1,0,1)).astype(U); b[:,(x<14)|(x>w-16)]=0; guarda('cesto-d',b)
-# del ogro despierto solo hace falta la cara, y de la araña con los ojos encendidos, nada (los enciende la app)
-b=cv2.imread(f'{O}/ogro-ojo.webp',-1)[60:205,225:445]; h,w=b.shape[:2]; m=np.zeros((h,w),U); cv2.rectangle(m,(14,14),(w-15,h-15),255,-1); b[...,3]=(b[...,3]*(cv2.GaussianBlur(m,(0,0),5)/255.)).astype(U); guarda('ogro-cara',b)
+# las motas de papel que quedan entre los pelos y las hierbas del borde (las setas, no)
+def motas():
+    a=cv2.imread(f'{O}/ogro.webp',-1); b=a[...,:3].astype(int); q=(b.min(2)>150)&(b.max(2)-b.min(2)<48)&(cv2.erode((a[...,3]>200).astype(U),np.ones((3,3),U),iterations=5,borderValue=0)==0); q[88:130,160:200]=q[60:130,495:545]=False
+    a[...,3]=np.where(cv2.dilate(q.astype(U),np.ones((2,2),U))>0,0,a[...,3]); g,e,st,_=cv2.connectedComponentsWithStats((a[...,3]>60).astype(U)); a[(e>0)&(e!=1+st[1:,4].argmax())]=0; guarda('ogro',a,80)
+motas()
+# del ogro despierto solo hace falta la cara (y los ojos del oso), en el mismo marco que el dormido: los dos dibujos calcan (0,04 % de diferencia), y así se pinta sobre su mismo relieve
+def despierto():
+    i=lee('AF-7'); f=i.shape[1]/1000; a=cv2.imread(f'{O}/ogro.webp',-1); H,W=a.shape[:2]; X0,Y0,X1,Y1=[v*f for v in CAJA['ogro']]; M=np.float32([[1.000371,-.00077,2.31],[.00077,1.000371,-.711]]) # de la figura despierta a la dormida (medido con cv2.estimateAffinePartial2D)
+    w,h=X1-X0,Y1-Y0; q=cv2.warpAffine(i[int(65*f):int(610*f),int(525*f):int(955*f)],M,(int(430*f),int(545*f)),borderMode=cv2.BORDER_REPLICATE); x,y=int(round(X0-int(40*f))),int(round(Y0-int(65*f))); q=cv2.resize(q[y:y+int(round(h)),x:x+int(round(w))],(W,H),interpolation=cv2.INTER_AREA)
+    m=np.zeros((H,W),U); cv2.ellipse(m,(345,145),(74,88),0,0,360,255,-1); cv2.ellipse(m,(268,232),(46,36),0,0,360,255,-1); m=cv2.GaussianBlur(m,(0,0),4)/255.; guarda('ogro-cara',np.dstack([q,(a[...,3]*m).astype(U)]))
+despierto()
 import os
 for n in ('ogro-ojo','ar-ojos','u-galopa','farolillo'): os.remove(f'{O}/{n}.webp') if os.path.exists(f'{O}/{n}.webp') else None
 # siempre seis colas: a dos posturas del zorro les faltan; se les pone por detrás la cola alta de `z-espalda`, girada

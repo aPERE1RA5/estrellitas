@@ -1,7 +1,7 @@
 // El vuelo en pompa del Jardín: una pompa gigante sale de la fuente, ella la lleva con el dedo por encima de las flores y al final hace ¡plop! sobre un montón de pétalos. No es una prueba: no se puede perder ni quita estrellas.
 // Va detrás de paseo.js, que llama a `elVuelo`, `mueveVuelo` y `preparaVuelo`. Todo lo suyo está en `s.vuelo`; mientras dura, `s.y` es la altura de la pompa.
 const VU = { fuente: [2.9, 280], sube: 277.2, viento: [303, 312], fin: 326.5, cama: 330.2 }, RP = 1.16; // dónde pasa cada cosa (m) y el radio de la pompa
-Object.assign(GRUESOS, { abejorro: [0.9, 16] });
+Object.assign(GRUESOS, { 'abejorro-1': [0.5, 16], 'abejorro-2': [0.5, 16], 'abejorro-3': [0.5, 16] });
 for (let i = DECO.length - 1; i >= 0; i--) { const o = DECO[i]; if (hypot(o.x - VU.fuente[0], o.z - VU.fuente[1]) < 1.9 || (abs(o.z - 331) < 3 && o.x < -3 && o.x > -7)) DECO.splice(i, 1); }
 for (const o of DECO) if (o.h > 7 && o.z > 281 && o.z < 329) o.x = Math.sign(o.x) * 7.4; // por donde ella vuela, las ramas grandes se apartan: si no, la tapan
 DECO.push({ id: 'fuente', x: VU.fuente[0], z: VU.fuente[1], h: 2.5, vaiven: 0, sombra: 1, toca: -9 }, { id: 'cerezo', x: -4.5, z: 331.5, h: 7.4, vaiven: 0.008, sombra: 1, toca: -9 }); // de este cerezo son los pétalos del montón
@@ -28,16 +28,16 @@ function preparaVuelo() {
   VOLADORES.forEach(([z, x, y, id], i) => s.cosas.push({ t: 'volador', z, x0: x, y0: y + 0.6, x, y: y + 0.6, id, f: i * 2.3, toca: -9 }));
   s.cosas.push({ t: 'monton', z: VU.cama + 0.22, atras: 1 }, { t: 'monton', z: VU.cama - 0.2 }); s.burbujea = true; s.hueso = 0;
 }
-PINTA.abejorro = (o) => { const { A } = s, al = atras(o.z), t = A - o.toca, g = t < 1.1 ? su(0, 1.1, t) * 2 * PI : 0, h = 0.72, l = o.mira || 1, ala = 0.5 + 0.5 * abs(sin(A * 34 + o.f)), rot = 0.08 * sin(A * 2.2 + o.f) + g * l; sombra(o.x, o.z, 0.3, 0.5 * al);
-  for (const k of [0.16, -0.1]) pinta('ala-abejorro', o.x, o.y, o.z + 0.03 * (k > 0 ? 1 : -1), 0.56 * ala, { w: 0.44, py: 0, ox: k * l * h, oy: h * 0.27, rot: rot + (k > 0 ? -0.35 : 0.2) * l, al }); pinta('abejorro', o.x, o.y, o.z, h * (t < 0.4 ? 1 - 0.25 * sin(t / 0.4 * PI) : 1), { py: 0.5, rot, esp: l, al }); };
+PINTA.abejorro = (o) => { const { A } = s, al = atras(o.z), t = A - o.toca, g = t < 1.1 ? su(0, 1.1, t) * 2 * PI : 0, l = o.mira || 1, rot = 0.08 * sin(A * 2.2 + o.f) + g * l, cual = t < 1.6 ? 3 : QUIETO || sin(A * 34 + o.f) > 0 ? 1 : 2; sombra(o.x, o.z, 0.3, 0.5 * al); // 1 y 2: el mismo, con las alas arriba y abajo; 3: el susto del ¡boing!
+  pinta(`abejorro-${cual}`, o.x, o.y, o.z, 1.02 * (t < 0.4 ? 1 - 0.25 * sin(t / 0.4 * PI) : 1), { py: 0.5, rot, esp: l, al }); };
 PINTA.volador = (o) => { const { A } = s, t = A - o.toca, r = 0.62, al = atras(o.z), b = t < 1.2 ? abs(sin(t * 8)) * 0.14 : 0; sombra(o.x, o.z, 0.3, 0.45 * al); pinta(o.id, o.x, o.y - 0.4 + b, o.z, 0.78, { rot: 0.12 * sin(A * 1.4 + o.f) + (t < 1.2 ? 0.25 * sin(t * 10) : 0), esp: o.x > 0 ? -1 : 1, al }); pompa(o.x, o.y, o.z - 0.01, r, al, t < 1.4 ? 1.6 * (1 - t / 1.4) : 0.2, o.f); };
-PINTA.monton = (o) => { if (o.atras) pinta('sombra', 0, 0, o.z, 2, { w: 4.4, py: 0.5, plano: true }); const k = s.A - s.hueso, q = s.hueso && k < 0.7 ? sin(k / 0.7 * PI) : 0; pinta('monton', o.atras ? 0.1 : -0.06, -0.06, o.z, (o.atras ? 1.25 : 0.92) * (1 - 0.28 * q), { w: (o.atras ? 2.9 : 3) * (1 + 0.12 * q), esp: o.atras ? -1 : 1 }); };
+PINTA.monton = (o) => { if (o.atras) pinta('sombra', 0, 0, o.z, 2, { w: 4.4, py: 0.5, plano: true }); const k = s.A - s.hueso, q = s.hueso && k < 0.7 ? sin(k / 0.7 * PI) : 0; pinta('monton', o.atras ? 0.1 : -0.06, -0.1, o.z, (o.atras ? 1.45 : 1.08) * (1 - 0.28 * q), { w: (o.atras ? 3.5 : 3.7) * (1 + 0.12 * q), esp: o.atras ? -1 : 1 }); };
 PINTA.pompa = () => { const p = s.vuelo; pompa(p.x, p.y, p.z - (p.dentro ? 0.05 : 0), p.r, 1, 0.12 + p.w); if (p.que === 'espera') { const k = 0.5 + 0.5 * sin(s.A * 4); pinta('punto', p.x, p.y, p.z + 0.1, p.r * 3.1, { py: 0.5, al: 0.25 + 0.2 * k, tin: [1, 0.96, 0.75] }); tocables.push([p.x, p.y, p.z, p.r * 1.15, () => { p.toque = 1; }]); } };
 /** Ella dentro de la pompa: flotando de espaldas; si se lleva un golpe, se sorprende. */
 function flota() { const p = s.vuelo, { A } = s, rot = lim(-p.vx * 0.09, -0.3, 0.3) + 0.06 * sin(A * 1.7), y = s.y + 0.05 * sin(A * 2.3); sombra(s.x, s.z, 0.6, 0.6); if (!E) { princesa(); return; } const g = A - p.golpe; if (g < 0.9) { const v = min(su(0, 0.16, g), su(0.9, 0.74, g)); if (v > 0.5) { ellaEntera('sorpresa', y - 0.05, rot, v * 2 - 1); return; } ellaEntera('salta', y - 0.1, rot, 1 - v * 2); return; } ellaEntera('salta', y - 0.1, rot); }
 /** El pétalo que se le queda en el pelo. */
-const petaloEnElPelo = () => { if (s.petalo) pinta('petalo', s.x, s.y + ALTA * 0.83 + (s.A - s.celebra < 2.8 ? abs(sin((s.A - s.celebra) * 5.5)) * 0.3 : 0), s.z - 0.03, 0.17, { py: 0.5, ox: 0.2, rot: 0.6, lejos: 0 }); };
-const petalos = (x, y, z, n, o = {}) => { for (let i = 0; i < n; i++) { const a = random() * 6.28, v = 0.6 + random() * 2.4; parte({ tex: 'petalo', x: x + cos(a) * 0.4, y, z: z - random() * 0.4, vx: cos(a) * v, vy: 1.5 + random() * 3.2, vz: -random() * 0.8, g: 4.2, vida: 1.2 + random(), tam: 0.15 + random() * 0.12, c: [1, 1, 1], ...o }); } };
+const petaloEnElPelo = () => { if (s.petalo) pinta('petalo-1', s.x, s.y + ALTA * 0.83 + (s.A - s.celebra < 2.8 ? abs(sin((s.A - s.celebra) * 5.5)) * 0.3 : 0), s.z - 0.03, 0.17, { py: 0.5, ox: 0.2, rot: 0.6, lejos: 0 }); };
+const petalos = (x, y, z, n, o = {}) => { for (let i = 0; i < n; i++) { const a = random() * 6.28, v = 0.6 + random() * 2.4; parte({ tex: `petalo-${1 + i % 3}`, x: x + cos(a) * 0.4, y, z: z - random() * 0.4, vx: cos(a) * v, vy: 1.5 + random() * 3.2, vz: -random() * 0.8, g: 4.2, vida: 1.2 + random(), tam: 0.15 + random() * 0.12, c: [1, 1, 1], ...o }); } };
 
 // --- Cada fotograma
 function mueveVuelo(dt) {
@@ -56,7 +56,7 @@ function mueveVuelo(dt) {
   p.vx += ((p.tx - s.x) * 9 - p.vx * 4.4) * dt; p.vy += ((p.ty - s.y) * 9 - p.vy * 4.4) * dt; s.x += p.vx * dt; s.y = max(0, s.y + p.vy * dt); s.meta = s.quiso = s.x;
   const quiere = p.que === 'vuela' ? mez(2.35, 4.6, p.viento) * (A - p.golpe < 0.7 ? 0.35 : 1) : p.que === 'tiembla' ? min(2.4, (VU.cama - s.z) * 1.6) : 0; p.vel = mez(p.vel, quiere, va(2.4)); s.z = min(VU.cama, s.z + p.vel * dt); s.vel = p.vel; s.paso += dt * p.vel * 2.55;
   p.x = s.x; p.y = s.y + 0.78 + 0.05 * sin(A * 2.3); p.z = s.z; p.r = p.que === 'tiembla' ? RP * (1 - 0.1 * su(0, 1.6, A - p.desde) + 0.03 * sin(A * 21)) : mez(p.r, RP, va(4)); if (p.que === 'tiembla') p.w = mez(p.w, 1.5, va(1.5));
-  if (p.viento > 0.3 && random() < dt * 34 * p.viento) parte({ tex: 'petalo', x: s.x + (random() - 0.5) * 6, y: 0.6 + random() * 4.4, z: s.z + 5 + random() * 5, vz: -7, vx: (random() - 0.5) * 1.2, vida: 1.6, tam: 0.14 + random() * 0.1, c: [1, 1, 1] }); if (p.viento > 0.4 && !p.soplo) { p.soplo = 1; suena('aire', 1); p.w = 0.7; }
+  if (p.viento > 0.3 && random() < dt * 34 * p.viento) parte({ tex: `petalo-${1 + floor(random() * 3)}`, x: s.x + (random() - 0.5) * 6, y: 0.6 + random() * 4.4, z: s.z + 5 + random() * 5, vz: -7, vx: (random() - 0.5) * 1.2, vida: 1.6, tam: 0.14 + random() * 0.1, c: [1, 1, 1] }); if (p.viento > 0.4 && !p.soplo) { p.soplo = 1; suena('aire', 1); p.w = 0.7; }
   for (const o of DECO) if (o.h > 7 && abs(o.z - s.z) < 0.25 && o.roza !== s && s.y > 1.6 && o.x * s.x > 0) { o.roza = s; o.toca = A; suena('hojas', 0.6); petalos(mez(s.x, o.x, 0.3), s.y + 2, s.z, 14, o.id === 'cerezo' ? {} : { c: GRACIA[o.id][0] }); } // roza las ramas
   for (const o of s.cosas) {
     const d = o.z - s.z; if (o.t === 'estrella' && o.alto && !o.ya && abs(d) < 0.5 && hypot(o.x - p.x, o.y + 0.25 - p.y) < RP + 0.3) { o.ya = 1; suma(1); son.estrella(s.n); chispas(o.x, o.y + 0.2, o.z, 7); }

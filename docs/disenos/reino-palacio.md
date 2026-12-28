@@ -100,3 +100,7 @@ Solo se pierde alguna si la pillan o tropieza en una persecución (27 dic.; ver 
 
 ## Notas de la familia (28 dic.)
 En el tramo 2, las armaduras de cada arco bajan las lanzas y cierran el paso: hay que esperar a que las suban y pasar. Frases nuevas: tu5 «Un túnel de armaduras. Cuando bajen las lanzas, espera. Y cuando las suban, ¡pasa!» y tu6 «¡Uy, las lanzas! Espera a que las suban.»
+
+## El baile de los fantasmas (28 dic., montado; esperando la prueba de la familia)
+Entre la Armadura Gigante y la bola, `palacio-baile.js`. Los zapatitos que acaba de ganar resbalan: se desliza hacia el dedo por un salón dormido. Cada baldosa que pisa se enciende y da una nota que casa con el vals; se van encendiendo las lámparas y su vestido brilla cada vez más. El fantasma pequeño toca el arpa, salen cuatro a bailar y, si se acerca a uno, dan vueltas juntos.
+Acaba con la vuelta grande y la reverencia; a uno se le cae la sábana y debajo hay otra. Se apagan las velas y se oye la bola. No se puede perder: si no toca, patina sola, y a los 42 s se van encendiendo las que faltan.

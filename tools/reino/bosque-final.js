@@ -65,4 +65,4 @@ async function actoCala(v) {
     e.cam({ z: 1.04, y: 322 }, 2.5); son.crujido(); await e.espera(1.8); son.ola(); const lejos = W < HH ? 2.7 : 3.7; lleva3(ca, { luz: 1 }, 1.2); e.cam({ z: lejos, x: 628, y: 352 }, 2.2); await e.espera(2.4); son.crujido(); await e.va(ca, { k: 1 }, 0.9); await e.espera(0.4); son.crujido(); await e.va(ca, { gira: -0.35 }, 0.7); await e.espera(0.4); await e.va(ca, { gira: 1 }, 0.9); ca.t = s.A; son.ojos(); await e.espera(1); s.susto = s.A; pu.k = 0; el.n = 'sorpresa'; lleva3(ca, { luz: 0 }, 1.4); e.cam({ z: 1, x: 500, y: 333 }, 1.1); await e.espera(1.3); son.paso(); await e.va(el, { x: 0.47 }, 0.7); el.n = 'agacha'; el.h = 132; el.x = 0.35; await e.di('n98'); await e.espera(1.8);
   }); if (sigue(v)) { son.ola(); await tapa(); }
 }
-const ACTOS = [actoOjos, actoOgro, actoMerienda, actoPedido, actoPantano, actoRio, actoAnimales, actoHuellas, actoArana, actoLobos, actoLuz];
+const ACTOS = [actoOjos, actoOgro, actoMerienda, actoPedido, actoPantano, actoRio, actoAnimales, actoLuces, actoHuellas, actoArana, actoLobos, actoLuz];

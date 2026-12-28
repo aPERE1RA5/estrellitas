@@ -245,7 +245,7 @@ let nivelAhora = 'normal';
 /** Juega desde el acto `desde` hasta el final (o solo `cuantos` actos, en las pruebas). */
 async function empieza(desde = 0, miedo = false, nivel = nivelAhora, cuantos = 99) {
   abreAudio(); eco(); suave = miedo; const v = ++vivo; hablando?.(); empiezaMedida(); lentos = 0; s = nuevo(); s.vacio = true; llenaBolsa(PRUEBAS[desde]?.bolsa); desde = PRUEBAS[desde]?.desde ?? desde; $('portada').hidden = true; $('mandos').hidden = true; await tapa(!desde); if (!sigue(v)) return;
-  for (const acto of PRUEBAS[desde] ? [PRUEBAS[desde].acto] : desde === 10 ? [actoCuarto] : ACTOS.slice(desde, desde + cuantos)) { window.ACTO = acto.name; await acto(v, nivel); if (!sigue(v)) return; }
+  for (const acto of PRUEBAS[desde] ? [PRUEBAS[desde].acto] : desde === 20 ? [actoCuarto] : ACTOS.slice(desde, desde + cuantos)) { window.ACTO = acto.name; await acto(v, nivel); if (!sigue(v)) return; }
   s.fase = 'fin'; $('fluidez').textContent = fluidez(); $('mandos').hidden = true; $('portada').hidden = false; $('velo').className = '';
 }
 for (const b of document.querySelectorAll('[data-desde]')) b.addEventListener('click', () => empieza(+b.dataset.desde, !!b.dataset.suave));

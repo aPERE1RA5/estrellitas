@@ -392,3 +392,7 @@ Por actos: arena, Luna y vuelo · mosaico · ciudad y burbujas · faro · tibur�
 
 ## Lo que no se copia
 Hay películas muy conocidas con sirenas, con peces payaso y con tiburones. Aquí no hay sirenas, ningún pez payaso es personaje, la música del tiburón es propia, y a Gemini no se le nombra ninguna ni se le adjunta nada de ellas.
+
+## Añadido el 28 dic. (aprobado por la familia): el salón de belleza de Luna
+En la ciudad viva (tramo 6), un salón con espejos de nácar. Las gambas peluqueras peinan y cepillan; **ella pone guapa a Luna**: perlas, conchas, una corona de coral y pintura que brilla, puestas con el dedo donde quiera. No hay manera de hacerlo mal, y Luna se mira al espejo y da una voltereta.
+**Luna se queda así el resto del episodio.** Y al llegar a lo más oscuro del abismo, lo que ella le pintó es **lo que alumbra el camino**.

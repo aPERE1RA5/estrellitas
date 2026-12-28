@@ -121,3 +121,8 @@ Baile en el palacio, con corona y con todos. Al acabar, Tizón trae un sobre con
 
 ## Coste
 Los ataques y los poderes son efectos hechos aquí (luz, tela, arcoíris), y las sombras de los ataques salen de los dibujos que ya hay, pintados de negro. A Gemini: **la Sombra gigante** (cuerpo, garras y manto), los recuerdos de **Penumbra de niña**, castillo por fuera y salón, tres aulas, torre, sombrero (dormido, hablando, contento) y Penumbra (atacando, asustada, mirando al cielo, contenta).
+
+## Añadido el 28 dic. (aprobado por la familia)
+- **Modelar nubes** (Camino 1, las escaleras de nubes): con el dedo estira, aplasta y redondea una nube como si fuera plastilina; le pone ojos y la nube se va andando. Tres nubes con forma de animal la llevan hasta la puerta del castillo.
+- **Arreglarse para el baile** (antes de la fiesta): elige vestido, peinado y maquillaje delante de un espejo grande. Después **peina a Penumbra**, que nunca ha ido a ningún baile. En el baile final las dos van como ella ha elegido, y vuelven los fantasmas del salón del Palacio.
+  El vestido y el peinado de ella necesitan sus propias imágenes: se piden con la orden de esa zona y son privadas.

@@ -162,3 +162,7 @@ Por actos, como el Palacio: ogro y claro · pantano · animales · cueva · pers
 - En el camino (ogro, pantano y huellas), los árboles hacen travesuras: un tronco se columpia colgado del arco (se espera y se pasa) y otros bajan rodando (se saltan). Si le dan, se cae y se levanta.
 - **El río**, después del pantano: un tronco hueco hace de barca. Se lleva con el dedo entre piedras y troncos, las ranas se suben, hay saltos, un remolino y una cascada, y acaba en la orilla con un nenúfar en la cabeza. No se puede perder.
 - Frases nuevas: pel, pel2 y rio1…rio5 (en `VOCES-MEJORAS.md`).
+
+## Pintar con luciérnagas (28 dic., montado; esperando la prueba de la familia)
+Entre los animales y las huellas, `bosque-luces.js`: la calma antes de la araña. Las luciérnagas van detrás del dedo y dejan luz por donde pasa. Repasa una mariposa, un pez y un conejo, y cada uno cobra vida y se va. Después dibuja lo que quiera (hasta tres): le salen ojos y alas y echa a volar. Acaba con una corona de luciérnagas, que luego le enseñan el camino.
+Vale con pasar cerca; a los 16 s sin tocar, lo acaban ellas.

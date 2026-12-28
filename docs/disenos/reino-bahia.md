@@ -304,7 +304,7 @@ Suelta sus estrellas sobre el mar en calma y aparece la constelación: **una bal
 *Cambiado el 26 dic.: la zona 5 es el Mar Profundo (`reino-mar.md`) y no la Torre. Pendiente de aprobar con ese guion.*
 Primera luz. Todos ríen. El pulpo, curioso, sube el ojo hasta la cofa: **allí está Penumbra, escondida, nariz con ojo**. Chilla, pierde el equilibrio, se agarra al palo… y de la manga se le cae **la joya amarilla**. La cámara cae con ella: ¡plop! Se la ve brillar en el agua turquesa, en la azul, y después nada.
 Penumbra mira el agua negra. Aprieta su lamparita. No baja. Se marcha en un bote lleno de farolillos, remando muy tiesa.
-Marrajo se arrodilla, y aun así es más alto que ella. Del abrigo saca **el Espejo**. Pulgas arrastra desde el baúl **un traje de buzo antiguo**, de lona y latón, enorme: le sobran las mangas. Marrajo le encaja el casco: *clonc*. El pulpo tiende un tentáculo desde la cubierta hasta el mar.
+Marrajo se arrodilla, y aun así es más alto que ella. Del abrigo saca **la polvera de nácar**. Pulgas arrastra desde el baúl **un traje de buzo antiguo**, de lona y latón, enorme: le sobran las mangas. Marrajo le encaja el casco: *clonc*. El pulpo tiende un tentáculo desde la cubierta hasta el mar.
 **🎮 El tentáculo-tobogán (26 dic., idea de la familia)**: se tira por él, vestida de buzo. Con el dedo va a los lados y coge estrellas; a los lados salen del agua los otros brazos del pulpo, los delfines saltan por encima y él la mira desde el fondo. Al final salta y cae al agua.
 **🎮 Nadar hasta el fondo**: nada a brazadas hacia donde pone el dedo, entre burbujas con estrellas, bancos de peces que se apartan, un delfín, un calamar y los brazos del pulpo. El agua pasa de turquesa a azul oscuro. Abajo, la casa del pulpo encendida; y, más allá del borde, la joya amarilla, que parpadea y se apaga. **El Mar Profundo empieza ahí mismo.** 💾
 - P3 «¡Mi joya! ¡Se hunde!»
@@ -340,3 +340,7 @@ Se reutilizan el barco, el casco, el ojo de buey, el catalejo, la cala, el barri
 
 ## Qué cambia del plan aprobado del viaje (al aprobar este guion se corrige `reino-viaje.md`)
 Pruebas: peso y equilibrio, disfraz y contraseña de sílabas, huesos, y recta numérica, en lugar de Intruso, Memoria, Ruta y tentáculos en orden. El jefe es Marrajo, y el pulpo pasa a ser la sorpresa del final. El bote y la recta numérica no existen en la app: llevan una muestra antes de la primera ronda.
+
+## La Cinta y la Polvera (28 dic., montado; esperando la prueba de la familia)
+- **El ancla de la casa del pulpo**: está muy honda. Dibuja el arco, la Cinta baja, se ata a la argolla y de ella se tira (el ritmo es el de siempre).
+- **El Espejo es ahora una polvera de concha**, con el espejo dentro: la M11 vale igual. Ella la recibe con las dos manos, dibuja el rayo que rebota y guarda un trocito de sol. Voces `pc5`, `pc6` y `pp1`…`pp4`.

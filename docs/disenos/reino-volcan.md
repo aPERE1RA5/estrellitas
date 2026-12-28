@@ -78,3 +78,7 @@ Con cualquiera de ellas habría que buscar otro sitio al bebé dragón, al resca
 1. Si el escenario es este.
 2. Si la sombra que persigue es Mamá Dragón, sin que se sepa hasta el rescate.
 3. Si Retumbo es así: un gigante al que hay que acostar.
+
+## Los regalos en esta zona (aprobado el 28 dic.; `reino-objetos.md`)
+- **Se gana el Cristal de la nana**: una lágrima verde que Retumbo deja caer al dormirse. Se activa dibujando una gota muy despacio; suenan tres notas y todo va más lento. Se estrena al salir, cuando caen piedrecitas.
+- **Zapatitos** en «el suelo es lava»; **Cinta** en el puente roto de las vías; **Polvera** en el laberinto de espejos; **Capa** en los chorros de vapor.

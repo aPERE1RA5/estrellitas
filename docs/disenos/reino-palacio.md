@@ -104,3 +104,6 @@ En el tramo 2, las armaduras de cada arco bajan las lanzas y cierran el paso: ha
 ## El baile de los fantasmas (28 dic., montado; esperando la prueba de la familia)
 Entre la Armadura Gigante y la bola, `palacio-baile.js`. Los zapatitos que acaba de ganar resbalan: se desliza hacia el dedo por un salón dormido. Cada baldosa que pisa se enciende y da una nota que casa con el vals; se van encendiendo las lámparas y su vestido brilla cada vez más. El fantasma pequeño toca el arpa, salen cuatro a bailar y, si se acerca a uno, dan vueltas juntos.
 Acaba con la vuelta grande y la reverencia; a uno se le cae la sábana y debajo hay otra. Se apagan las velas y se oye la bola. No se puede perder: si no toca, patina sola, y a los 42 s se van encendiendo las que faltan.
+
+## Los Zapatitos, con su poder (28 dic., montado; esperando la prueba de la familia)
+Tras la armadura dibuja la V y salta hasta las lámparas; desde ahí lleva los zapatos dorados. A mitad de la bola hay agujeros de lado a lado: todo va más despacio, dibuja la V y los cruza volando. Si no la dibuja, salta igual.

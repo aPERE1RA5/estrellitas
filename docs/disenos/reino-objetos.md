@@ -1,9 +1,9 @@
-# Los regalos de cada episodio y sus poderes (28 dic. 2026, propuesta sin aprobar)
+# Los regalos de cada episodio y sus poderes (aprobados por la familia el 28 dic. 2026)
 
 En cada episodio alguien a quien ha ayudado le da un objeto. En el duelo final (`reino-final.md`), cada uno para un ataque de Penumbra.
-Hoy hay cinco. Con esta propuesta son seis: el Volcán no daba ninguno.
+Son seis. **Montados en los cuatro episodios hechos**; la Capa y el Cristal esperan a sus zonas.
 
-## Qué flojea ahora
+## Qué flojeaba antes
 1. **La Varita y el Espejo hacen lo mismo**: alumbrar.
 2. **El Arcoíris no se usa** desde que lo gana hasta el final: se le olvidará.
 3. **Los Zapatitos no se ven**: los del regalo son dorados, pero ella sigue con sus zapatos lila.
@@ -67,8 +67,8 @@ Hoy hay cinco. Con esta propuesta son seis: el Volcán no daba ninguno.
 |---|---|---|---|---|---|---|---|
 | Varita | **gana** | ✔ | ✔ | ✔ | | | ✔ |
 | Zapatitos | | **gana** ✔ | ✔ | | | ✔ | ✔ |
-| Cinta | | | **gana** ✔ | *nuevo* | | *nuevo* | ✔ |
-| Polvera | | | | **gana** | ✔ | *nuevo* | ✔ |
+| Cinta | | | **gana** ✔ | ✔ | | ✔ | ✔ |
+| Polvera | | | | **gana** | ✔ | ✔ | ✔ |
 | Capa | | | | | **gana** ✔ | ✔ | ✔ |
 | Cristal | | | | | | **gana** ✔ | ✔ |
 
@@ -76,12 +76,29 @@ Hoy hay cinco. Con esta propuesta son seis: el Volcán no daba ninguno.
 En la ronda 3 se combinan de dos en dos, y se ve entero a cámara lenta: **Zapatitos + Capa** (salta y planea), **Cinta + Zapatitos** (patina por el arcoíris), **Varita + Polvera** (la luz rebota y llena la sala).
 Se guardan en un **cinturón** que se ve arriba, junto a las joyas, y se toca para oír qué hace cada uno.
 
-## Lo que costaría
-- **Cambiar en lo ya montado**: la polvera en la entrega de Marrajo, el uso nuevo de la cinta en la Bahía, los zapatos dorados y los pétalos de la Varita.
-- **Voces**: hay que revisar la frase M11 («Toma, valiente. Este espejo guarda la luz, y la lleva donde haga falta»). Vale igual, porque la polvera lleva un espejo dentro.
-- **Dibujos de Gemini, una sola hoja**: cinta, polvera cerrada y abierta, capa cerrada y abierta, cristal, y la Varita con la flor cerrada. La Capa puesta sobre ella va en la hoja privada.
+## Cómo se activan (pedido por la familia, 28 dic.)
+Sale **una forma en la pantalla y ella la repasa con el dedo**. Cada poder tiene la suya, siempre la misma:
+| Poder | Forma | Por qué |
+|---|---|---|
+| Varita | círculo | la luz se abre a su alrededor |
+| Zapatitos | V, abajo y arriba | un muelle |
+| Cinta | arco | un puente |
+| Polvera | zigzag, tres tramos | un rayo que rebota |
+| Capa (Mar) | media luna hacia abajo, de lado a lado | una medusa que se abre |
+| Cristal (Volcán) | gota, muy despacio | respirar |
 
-## Por decidir
-1. Si el espejo pasa a polvera y la pulsera se desenrolla en cinta.
-2. Si se añade el Cristal de la nana.
-3. Si cada poder lleva su gesto.
+- Una bolita y una manita van enseñando el camino; se callan en cuanto ella toca y vuelven si se para.
+- Vale salirse, empezar por donde sea y levantar el dedo. Con casi toda la forma repasada, sirve. **Si no la hace, se acaba sola**: nunca se queda atascada.
+- Mientras dibuja, en los caminos y persecuciones todo va mucho más despacio.
+- Al ganarlo, la narradora lo cuenta en tres pasos: qué es, cómo se dibuja (y lo hace) y cuándo usarlo.
+- **Cinturón**: debajo de las joyas; al tocar cada regalo, la voz dice para qué sirve y cómo se hace.
+
+## Dónde está cada cosa en lo ya montado
+- **Jardín**: tras la primera melodía le dan la Varita, dibuja el círculo y todo florece.
+- **Palacio**: los ratones le dan los Zapatitos y salta hasta las lámparas; desde ahí sus zapatos son dorados. En la bola, agujeros de lado a lado: supersalto, y la bola se queda un poco atrás.
+- **Bosque**: la orilla del pantano queda lejos y hacen falta los Zapatitos. En la cala, la Cinta hace un arcoíris hasta el bote.
+- **Bahía**: el ancla hundida en la casa del pulpo se agarra con la Cinta y se tira de ella. Marrajo le da la Polvera, y con ella guarda un rayo del amanecer: es la luz que llevará al abismo.
+- La Varita, en todos: un pétalo cada cinco estrellas; con la flor abierta, se toca el botón y se dibuja el círculo.
+
+## En el código
+`tools/reino/poderes.js` (`PODER` = la forma de cada uno, `gesto`, `leccion`, `cinto`, `cintaL`). Un poder nuevo: su entrada en `PODER` y en `REGALO`, y sus voces `p?1`…`p?4`. Los zapatos dorados, `zapatitos.py`.

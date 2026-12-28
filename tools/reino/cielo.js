@@ -67,16 +67,17 @@ function pierde(n) {
 }
 
 // --- El botón de la Varita: se va llenando; cuando está lleno, brilla
-$('mandos').insertAdjacentHTML('beforeend', '<button id="destello" aria-label="Soltar la luz de la varita" hidden><svg viewBox="0 0 64 64"><path d="M40 27L15 57" stroke="#e9d3a0" stroke-width="7" stroke-linecap="round"/><path fill="#fff" d="M44 2Q47 15 61 14Q51 22 56 35Q44 28 33 36Q36 23 26 14Q40 15 44 2Z"/></svg></button>');
-document.head.insertAdjacentHTML('beforeend', '<style>#destello{position:fixed;left:26px;bottom:30px;width:118px;height:118px;border:0;border-radius:50%;padding:0;display:grid;place-items:center;touch-action:none;background:conic-gradient(#ffd45e calc(var(--k)*360deg),#ffffff38 0);box-shadow:0 12px 24px #0008}#destello::before{content:"";position:absolute;inset:9px;border-radius:50%;background:#3b2d5e}#destello svg{position:relative;width:62px;opacity:.55}#destello:active{translate:0 4px}#destello.lleno{animation:llena .7s ease-in-out infinite alternate}#destello.lleno::before{background:#f0b429}#destello.lleno svg{opacity:1}@keyframes llena{to{scale:1.14;box-shadow:0 0 44px 12px #ffd45ecc}}</style>');
-const ponCarga = () => { $('destello').style.setProperty('--k', bolsa.carga / LLENA); $('destello').classList.toggle('lleno', bolsa.carga >= LLENA); };
+$('mandos').insertAdjacentHTML('beforeend', '<button id="destello" aria-label="Soltar la luz de la varita" hidden><svg viewBox="0 0 64 64"><path d="M29 37L9 59" stroke="#c98a5a" stroke-width="6" stroke-linecap="round"/><g transform="translate(35 28)">' + [0, 72, 144, 216, 288].map((a) => `<g transform="rotate(${a})"><path class="petalo" d="M0 0Q-14 -11 0 -27Q14 -11 0 0Z" fill="#ffe3ee" stroke="#e58fb4" stroke-width="2"/></g>`).join('') + '<circle r="6" fill="#ffd45e" stroke="#e0a52a" stroke-width="1.500"/></g></svg></button>');
+document.head.insertAdjacentHTML('beforeend', '<style>#destello{position:fixed;left:26px;bottom:30px;width:118px;height:118px;border:0;border-radius:50%;padding:0;display:grid;place-items:center;touch-action:none;background:conic-gradient(#ffd45e calc(var(--k)*360deg),#ffffff38 0);box-shadow:0 12px 24px #0008}#destello::before{content:"";position:absolute;inset:9px;border-radius:50%;background:#3b2d5e}#destello svg{position:relative;width:86px}#destello .petalo{transition:scale .5s cubic-bezier(.3,1.6,.5,1)}#destello:active{translate:0 4px}#destello.lleno{animation:llena .7s ease-in-out infinite alternate}#destello.lleno::before{background:#f0b429}@keyframes llena{to{scale:1.14;box-shadow:0 0 44px 12px #ffd45ecc}}</style>');
+/** La flor abre un pétalo cada cinco estrellas: con los cinco abiertos, está llena. */
+const ponCarga = () => { $('destello').querySelectorAll('.petalo').forEach((p, i) => { p.style.scale = bolsa.carga >= (i + 1) * LLENA / 5 ? '1' : '.46'; }); $('destello').style.setProperty('--k', bolsa.carga / LLENA); $('destello').classList.toggle('lleno', bolsa.carga >= LLENA); };
 let flash = -99, onda = 0, llenaEn = 0, avisos = 0;
 const brillaTodo = () => (s.fase === 'inicio' ? 0 : su(0, 0.45, s.A - flash) * su(5, 3, s.A - flash)); // sube y baja despacio: nada de fogonazos
-function destello() {
-  if (s.fase !== 'paseo' && s.fase !== 'huye') return; if (bolsa.carga < LLENA) { son.toca(1.2); $('destello').animate?.([{ rotate: '0deg' }, { rotate: '-9deg' }, { rotate: '9deg' }, { rotate: '0deg' }], 260); return; }
-  bolsa.carga = 0; ponCarga(); guardaBolsa(); flash = s.A; onda = 0; quieta = 0; son.destello(); chispas(s.x + 0.35, 1.6 + s.y, s.z - 0.05, 40, { tam: 0.3, vida: 1.3 }); if (s.h) { s.h.dist = min(9, s.h.dist + 3); } else di('de2');
+/** `libre`: la primera vez, recién regalada, en mitad de una escena. */
+function destello(libre) {
+  if (s.fase !== 'paseo' && s.fase !== 'huye' && !libre) return; if (bolsa.carga < LLENA && !libre) { son.toca(1.2); $('destello').animate?.([{ rotate: '0deg' }, { rotate: '-9deg' }, { rotate: '9deg' }, { rotate: '0deg' }], 260); return; }
+  bolsa.carga = 0; ponCarga(); guardaBolsa(); flash = s.A; onda = 0; quieta = 0; son.destello(); chispas(s.x + 0.35, 1.6 + s.y, s.z - 0.05, 40, { tam: 0.3, vida: 1.3 }); if (s.h) { s.h.dist = min(9, s.h.dist + 3); } else if (!libre) di('de2');
 }
-$('destello').addEventListener('pointerdown', (e) => { e.preventDefault(); abreAudio(); destello(); });
 /** Cada fotograma: el botón, la ola de luz, las estrellas que vienen solas y quien la acompaña (la constelación entera). */
 function mueveEstrellas(dt) {
   const { A } = s, puede = (s.fase === 'paseo' || (s.fase === 'huye' && !s.h?.plana)) && !s.sola && (!CIELO.hayVara || CIELO.hayVara()); if ($('destello').hidden === puede) $('destello').hidden = !puede;

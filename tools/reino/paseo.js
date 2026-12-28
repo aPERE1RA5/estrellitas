@@ -324,7 +324,7 @@ async function pruebaEscondite(v) {
   for (const e of s.esconde) if (e.quien) { e.sube = 1; e.visto = true; } suma(5); son.fanfarria(); s.celebra = s.A; s.libre = s.A; for (const e of s.esconde) chispas(e.x, 1.4, ESCONDITE, 10); await di('todos'); await espera(1.2);
 }
 async function empieza(como, desde = 0) {
-  abreAudio(); modo = como; const v = ++vivo; s = nuevo(); llenaBolsa(PRUEBAS[desde]?.bolsa); desde = PRUEBAS[desde]?.desde ?? desde; s.sinVara = !desde && !bolsa.vara; s.z = DESDE[desde]; if (desde) s.mac[0].abre = 1e-3; if (desde > 4) s.mac[1].abre = 1e-3; if (desde < 4) preparaVuelo(); if (desde === 3) s.libre = 1e-3; s.camara = { x: 0, y: 2.55, z: s.z - 5.3, p: 0.17 }; empiezaMedida();
+  abreAudio(); modo = como; const v = ++vivo; s = nuevo(); llenaBolsa(PRUEBAS[desde]?.bolsa); desde = PRUEBAS[desde]?.desde ?? desde; s.sinVara = !desde && !bolsa.vara; cinto(s.sinVara ? [] : ['varita']); s.z = DESDE[desde]; if (desde) s.mac[0].abre = 1e-3; if (desde > 4) s.mac[1].abre = 1e-3; if (desde < 4) preparaVuelo(); if (desde === 3) s.libre = 1e-3; s.camara = { x: 0, y: 2.55, z: s.z - 5.3, p: 0.17 }; empiezaMedida();
   $('luz').classList.remove('va'); $('velo').classList.remove('va'); $('pasa').hidden = true; document.body.classList.remove('cine'); $('portada').hidden = true; $('mandos').hidden = false; document.body.dataset.modo = como;
   if (!desde) { Object.assign(s, { foco: 1, cerca: 1, joyas: 1 }); desdeLoAlto(3); await pelicula(v, elRobo); if (!sigue(v)) return; }
   s.fase = 'saluda'; joyasQue(0); if (desde !== 3) manda(['mision', 'm1', 'm2', '', 'm3', 'm4'][desde]); await espera(0.6);
@@ -353,4 +353,4 @@ for (const b of document.querySelectorAll('[data-desde], [data-como]')) b.addEve
   await Promise.all([...Object.entries(DATOS.img).map(async ([n, u]) => { const i = new Image(); i.src = u; await i.decode(); textura(n, i, n === 'suelo' || n === 'cielo'); }), cargaVolumenes(DATOS.vol), ...Object.entries(PIEZAS).map(([n, [w, h, d]]) => deSvg(n, w, h, d))]);
   s.camara = { x: 0, y: 2.55, z: -5.3, p: 0.17 }; medidas(); programaVol(); calienta(); document.body.dataset.listo = '1'; requestAnimationFrame(bucle);
 })().catch((e) => { $('fluidez').textContent = `No se ha podido abrir: ${e.message}`; });
-window.paseo = { FLORES, CRUCES, ESCONDITE, B,  get s() { return s; }, prisa: (n) => { PRISA = n; }, empieza, pantalla, salta, destello, get bolsa() { return bolsa; }, toca: () => tocables, coge: (x) => { dedo = x; } };
+window.paseo = { FLORES, CRUCES, ESCONDITE, B,  get s() { return s; }, prisa: (n) => { PRISA = n; }, empieza, pantalla, salta, destello, pideDestello, get bolsa() { return bolsa; }, toca: () => tocables, coge: (x) => { dedo = x; } };

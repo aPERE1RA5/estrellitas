@@ -193,6 +193,11 @@ PINTA.gigante = (o) => {
   if (s.fase === 'toca') for (const n in PARTES) for (const p of PARTES[n]) { const [x, y] = enG(p); tocables.push([x, y, o.z, n === 'costillas' ? 0.62 : n === 'mano' || n === 'antebrazo' ? 0.42 : 0.5, () => q.toca(n, x, y)]); }
 };
 PINTA.rayo = (o) => { pinta('punto', o.x, o.y, o.z, 0.7, { py: 0.5, emis: 1, al: 0.7, tin: [1, 0.92, 0.5] }); pinta('chispa', o.x, o.y, o.z - 0.01, 0.6, { py: 0.5, emis: 1, rot: s.A * 9 }); };
+/** El salto de los zapatitos: hasta las lámparas, y de paso coge las estrellas que hay por el aire. */
+async function supersalto(v, vy) {
+  const L = Array.from({ length: 8 }, (_, i) => ({ t: 'estrella', x: s.x + 0.5 * sin(i * 2.1), y: 1.7 + i * 0.6, z: s.z - 0.05 })); s.cosas.push(...L); await espera(0.45); if (!sigue(v)) return; s.vy = vy; s.y = 0.03; s.giro = -9; son.salta(); suena('silbido', 0.5, 1.5); chispas(s.x, 0.2, s.z, 24); s.marco.y = 5.2; let baja = false;
+  await hasta(() => { for (const o of L) if (!o.ya && s.y + 1.2 > o.y) { o.ya = 1; suma(1); son.estrella(s.n); chispas(o.x, o.y, o.z, 9); } if (s.vy < 0 && !baja) { baja = true; s.marco.y = 2.4; } if (s.y > 0.2) parte({ x: s.x + (random() - 0.5) * 0.5, y: s.y + 0.1, z: s.z, vida: 0.7, tam: 0.2 }); return baja && s.y === 0; }, v); if (!sigue(v)) return; s.tiembla = s.A - 0.4; chispas(s.x, 0.1, s.z, 16, { tex: 'punto', c: [0.8, 0.76, 0.66], tam: 0.2 }); s.celebra = s.A; son.risas?.(); await espera(1);
+}
 async function actoArmadura(v, nivel) {
   const rondas = ARMA[nivel], g = { t: 'gigante', pose: 'g-quieta', y: 0, z: GZ, golpe: -9, dormida: 1 };
   if (!await monta(v, /^(g-|penacho|raton|zapatos|armadura|lampara)/, { z: 98, acto: 'armadura', sala: 1.7, tinta: [0.05, 0.045, 0.05], cosas: [g, ...[-1, 1].flatMap((l) => [101, 104.5, 108].map((z) => ({ t: 'adorno', id: 'armadura', x: l * 4.7, y: 0, z, h: 1.9, esp: -l, sombra: 0.4 }))), ...[-3.6, 3.6].map((x) => ({ t: 'adorno', id: 'lampara', x, y: 8.6, z: 107, h: 2.6, py: 1, mece: 0.02 }))] })) return;
@@ -219,6 +224,7 @@ async function actoArmadura(v, nivel) {
     s.tiembla = s.A; son.temblor(); son.clonc(); g.pose = 'g-sentada'; g.golpe = s.A; chispas(0, 0.6, GZ - 0.3, 24, { tex: 'punto', c: [0.7, 0.66, 0.6], tam: 0.25 }); suma(5); s.celebra = s.A; son.fanfarria(); await e.di('ar-fin'); s.celebra = -9;
     const R = [['raton-mini', -1.45, 0.95], ['raton-gafas', 0.35, 1.25], ['raton-gorra', 2.35, 1.3]].map(([id, x, h], i) => ({ t: 'adorno', id, x: 0, y: 1.55, z: GZ - 0.3 - i * 0.02, h: 0.5, fin: [x, h], emis: 0.15 })); s.marco = { z: GZ, ancho: 3.5, alto: 2.3, y: 1.85, x: -0.1, v: 2 };
     for (const r of R) { s.cosas.push(r); son.brinco(); e.va(r, { x: r.fin[0], h: r.fin[1] }, 0.6).catch(() => {}); await e.va(r, { y: 2.3 }, 0.3); await e.va(r, { y: 0 }, 0.3); r.sombra = 0.4; } R.forEach((r) => { r.bota = 7; }); son.risas(); await e.di('ra-uy'); R.forEach((r) => { r.bota = 0; });
-    const za = { t: 'adorno', id: 'zapatos', x: -1.4, y: 0.6, z: GZ - 0.5, h: 0.4, emis: 0.8 }; s.cosas.push(za); chispas(-1.4, 0.9, GZ - 0.5, 14); di('ra-toma'); await e.va(za, { y: 1.9, h: 0.75 }, 0.9); await e.espera(1.6); await e.va(za, { x: s.x, y: 0.1, h: 0.4 }, 0.7); son.sube(); chispas(s.x, 0.3, s.z, 26); s.cosas = s.cosas.filter((o) => o !== za); s.celebra = s.A; await e.di('za1'); await e.espera(0.8);
-  }); if (!sigue(v)) return; await tapa();
+    const za = { t: 'adorno', id: 'zapatos', x: -1.4, y: 0.6, z: GZ - 0.5, h: 0.4, emis: 0.8 }; s.cosas.push(za); chispas(-1.4, 0.9, GZ - 0.5, 14); di('ra-toma'); await e.va(za, { y: 1.9, h: 0.75 }, 0.9); await e.espera(1.6); await e.va(za, { x: s.x, y: 0.1, h: 0.4 }, 0.7); son.sube(); chispas(s.x, 0.3, s.z, 26); s.cosas = s.cosas.filter((o) => o !== za); calza(true); s.celebra = s.A; await e.di('za1'); await e.espera(0.8);
+  }); if (!sigue(v)) return; await calza(true); s.cosas = s.cosas.filter((o) => o.id !== 'zapatos'); s.fase = 'saluda'; s.celebra = -9; s.clara = 1;
+  await leccion('zapatos', v, async () => { s.marco = { z: s.z, x: s.x, ancho: 2.4, alto: 2.9, y: 2.7, v: 5 }; await supersalto(v, 10.6); }); if (!sigue(v)) return; await espera(0.4); await tapa();
 }

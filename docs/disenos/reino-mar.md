@@ -19,7 +19,7 @@ Ya elegido por la familia: un episodio debajo del mar en lugar de la Torre (que 
 | 7 | 🚪 El faro (opcional) | Toca, mira el álbum y enciende la lámpara | Misterio | 1,5 |
 | — | 🌙 Buen sitio para descansar | | | |
 | 8 | 🎮 Esconderse del tiburón, y persecución | Quieta cuando pasa; luego, esquivar | **Susto** | 2 |
-| 9 | 🎮 El abismo | Destapa y tapa el Espejo para encontrar el camino | Miedo → calma | 1,5 |
+| 9 | 🎮 El abismo | Destapa y tapa la Polvera para encontrar el camino | Miedo → calma | 1,5 |
 | 10 | 🎮 Prueba 3: el rayo de luz | Gira perlas para llevar la luz | Concentración | 2 |
 | 11 | 🎬🎮 La lucecita y el pez farol (jefe) | Qué luz viene después | **Miedo de verdad** → ternura | 2,5 |
 | 12 | 🎬 El cielo de debajo del mar, y el farolillo de Penumbra | Suelta sus estrellas | Emoción | 0,7 |
@@ -31,7 +31,7 @@ En total, **unos 18 minutos, y 19 o 20 con el faro**: algo más que los 15 que s
 **Lo nuevo de esta zona: no hay camino.** Primero anda por el fondo con unas botas de buzo que pesan muchísimo y da saltos lentos, como en la Luna. Después monta en la mantarraya y **vuela por el agua hacia donde pone el dedo**: arriba, abajo, a los lados y adelante. Si levanta el dedo, se queda flotando.
 
 **Los personajes**
-- **Ella, de buzo**: traje antiguo de lona, enorme, con las mangas colgando, y un casco de latón con una ventana redonda por la que se le ve la cara. El Espejo y la varita, colgados del cinturón.
+- **Ella, de buzo**: traje antiguo de lona, enorme, con las mangas colgando, y un casco de latón con una ventana redonda por la que se le ve la cara. La Polvera y la varita, colgados del cinturón.
 - **Luna, la mantarraya**: más ancha que un coche, azul noche por arriba y blanca por abajo, con manchas como estrellas. No habla. Se la entiende por cómo mueve las alas. Es valiente, pero lo muy oscuro no le gusta nada.
 - **Tinta**, el pulpito: del tamaño de una mano, imita todo lo que ella hace y cambia de color según lo que siente. Es el hijo pequeño del pulpo gigante: se escapó a explorar y está atrapado en una burbuja. **Es el amigo escondido de esta zona.**
 - **El tiburón**: realista, enorme, lleno de cicatrices. No es un malo disfrazado ni está triste: es un tiburón, y tiene hambre.
@@ -148,10 +148,10 @@ Si sale otra sílaba, la burbujita la dice, ¡pop!, y vuelve a ser dos letras: a
 En un lado de la ciudad, tumbado entre las casas, está **el faro del mosaico**. Por una ventana sale una burbuja de vez en cuando y se oye la nana, muy apagada. La cámara va a él. Dentro, arriba del todo, ha quedado **una bolsa de aire**: ella se quita el casco, y Tinta se quita la taza.
 Es una habitación redonda, volcada, con todo caído hacia un lado. Se puede tocar: **la camita** pequeña · **la lámpara enorme del faro**, apagada · **el álbum de recuerdos**, con ilustraciones de **Penumbra de niña** (se pasan las hojas): con su cuervo pequeño saludando a los barcos; encendiendo el faro de puntillas; y la noche de la tormenta, abrazada a Tizón a oscuras · **un farolillo de hacer señales** · **las cortinas**, cosidas con estrellas · **una caja de cerillas**, vacía · **la ventana**, por la que asoma un pez que se queda a mirar · **la manivela** de la lámpara.
 
-**Encender el faro.** La lámpara ya no tiene fuego, pero ella lleva el Espejo, con sol guardado dentro. Lo pone delante del cristal enorme y gira la manivela (dedo en círculo). La nana suena más clara a cada vuelta… y **el faro se enciende otra vez**. La cámara sale fuera: el rayo barre los tejados, todos los vecinos levantan la cabeza, y sigue. Llega al borde del mundo, donde empieza lo negro.
+**Encender el faro.** La lámpara ya no tiene fuego, pero ella lleva la Polvera, con sol guardado dentro. Lo pone delante del cristal enorme y gira la manivela (dedo en círculo). La nana suena más clara a cada vuelta… y **el faro se enciende otra vez**. La cámara sale fuera: el rayo barre los tejados, todos los vecinos levantan la cabeza, y sigue. Llega al borde del mundo, donde empieza lo negro.
 **Allí se mueve algo. Enorme.** Medio segundo. El rayo pasa de largo, y cuando vuelve ya no hay nada. La luz se va apagando sola, despacio.
 Es la primera vez que se le ve, y no se dice qué es. Quien no entre en el faro no se pierde nada necesario.
-- N94 «El Espejo guarda la luz. Ponlo ahí, y dale vueltas a la manivela.»
+- N94 «La polvera guarda la luz. Ponla ahí, y dale vueltas a la manivela.»
 - N95 «¡Funciona! Hacía muchísimo que no se encendía.»
 - N96 (susurro) «Eso de allí… ¿se ha movido?»
 
@@ -204,30 +204,30 @@ En la última, cuando ya se marcha, **Tinta estornuda**: ¡achís!, una nube de 
 ## 🌑 CUARTA PARTE: EL ABISMO
 
 ## 🎬 4. Donde no llega el sol (15 s)
-La grieta acaba en un borde. Debajo, nada: negro. La mantarraya se para y no quiere seguir. Ella le acaricia la cabeza, igual que la primera vez, y descuelga el Espejo: dentro queda un poco de sol guardado. Lo levanta. Bajan muy despacio, y el último azul se cierra encima de ellas.
+La grieta acaba en un borde. Debajo, nada: negro. La mantarraya se para y no quiere seguir. Ella le acaricia la cabeza, igual que la primera vez, y descuelga la Polvera: dentro queda un poco de sol guardado. Lo levanta. Bajan muy despacio, y el último azul se cierra encima de ellas.
 - N50 (susurro) «Ahí abajo no hay ninguna luz.»
 - N51 «La mantarraya tiene miedo. Acaríciala, y bajad juntas.»
-- N52 «El Espejo guarda la luz. ¿Te acuerdas? Y la lleva donde haga falta.»
+- N52 «La polvera guarda la luz. ¿Te acuerdas? Y la lleva donde haga falta.»
 
 ## 🎮 Camino 4. Tapar la luz para ver (90 s)
-Un botón grande **tapa y destapa el Espejo**, y hacen falta las dos cosas:
+Un botón grande **tapa y abre la polvera**, y hacen falta las dos cosas:
 - **Con luz** se ve lo de cerca: las rocas, los arcos, por dónde se cabe. Lo de lejos es negro.
 - **A oscuras** se enciende lo vivo: medusas como lámparas, peces con filas de bombillas, hilos de luz. Y todos juntos **dibujan el camino**: la fila que hay que seguir.
 
-Se aprende en tres pasos. Primero, solo alumbrar. Después el Espejo no enseña nada, se paran, y la voz invita a taparlo: **se enciende todo**, miles de luces por todas partes. Es la sorpresa más bonita de la zona. Y luego, alternar: tapar para saber hacia dónde, destapar para no darse con la roca (que solo rebota, blanda).
+Se aprende en tres pasos. Primero, solo alumbrar. Después la Polvera no enseña nada, se paran, y la voz invita a taparlo: **se enciende todo**, miles de luces por todas partes. Es la sorpresa más bonita de la zona. Y luego, alternar: tapar para saber hacia dónde, destapar para no darse con la roca (que solo rebota, blanda).
 A Luna, que tenía miedo, la primera vez que ve las luces se le encienden las manchas del lomo: ya no tiembla.
 Entre las luces bonitas las hay raras: uno todo boca, uno transparente, un calamar larguísimo que pasa y pasa y no se acaba. **Muy cerca de la cámara**, una medusa enorme cuyos hilos rozan la pantalla.
 Suena la nana, pero solo tres notas, muy lejos, como si alguien la tarareara. Ella no sabe aún quién.
 **Es lo que tendrá que recordar en el final del viaje**, cuando haya que apagar las lámparas de Penumbra.
 *Ayuda*: si se para, primero late el botón; luego lo dice la voz. En ningún momento está todo negro más de un segundo.
-- N53 «Alumbra con el Espejo, y sigue bajando.»
+- N53 «Alumbra con la polvera, y sigue bajando.»
 - N54 «Con la luz no se ve el camino. ¿Te atreves a taparla?»
 - N55 (susurro) «Oh… Estaban ahí. Solo se ven cuando está oscuro.»
-- N101 «Sigue las lucecitas. Y si hay rocas, destapa el Espejo.»
+- N101 «Sigue las lucecitas. Y si hay rocas, abre la polvera.»
 - N102 «Mira a Luna. Ya no tiene miedo.»
 
 ## Prueba 3. El rayo de luz (pensar el camino)
-En el fondo hay corales de cristal apagados y, entre ellos, **ostras gigantes con una perla lisa como un espejo**. Del Espejo sale un rayo recto. Al tocar una ostra se gira un cuarto de vuelta y el rayo dobla la esquina. Hay que llevarlo hasta el coral dormido. El rayo cambia al momento: probar no es fallar.
+En el fondo hay corales de cristal apagados y, entre ellos, **ostras gigantes con una perla lisa como un espejo**. De la Polvera sale un rayo recto. Al tocar una ostra se gira un cuarto de vuelta y el rayo dobla la esquina. Hay que llevarlo hasta el coral dormido. El rayo cambia al momento: probar no es fallar.
 - **Fácil**: 1, 1 y 2 ostras.
 - **Normal**: 1, 2 y 3, con rocas que tapan el paso.
 - **Difícil**: 2, 3 y 4, y una ostra de más que no sirve.
@@ -251,7 +251,7 @@ Una voz enorme, muy lenta, que viene de todas partes:
 - N63 (susurro) «Qué raro… Se mueve.»
 - R1 (el pez farol) «No… apagues… la luz.»
 
-Se abre un ojo blanco del tamaño de una puerta. Luego, el otro. La joya cuelga de una caña que le sale de la frente. Ella levanta el Espejo con las dos manos, y no huye.
+Se abre un ojo blanco del tamaño de una puerta. Luego, el otro. La joya cuelga de una caña que le sale de la frente. Ella levanta la Polvera con las dos manos, y no huye.
 - R2 «Se llevaron la joya… y se me apagó la mía. Y aquí… está… muy oscuro.»
 
 *Por qué se le apagó*: la joya amarilla daba luz al mar. Cuando Penumbra se la llevó del castillo, se le apagó la suya, como al unicornio en el Bosque. Ahora que ha caído al fondo, se la ha colgado de la caña para no estar a oscuras.
@@ -259,20 +259,20 @@ Se abre un ojo blanco del tamaño de una puerta. Luego, el otro. La joya cuelga 
 - N64 «Es grandísimo. Y también tiene miedo de la oscuridad.»
 
 ## Prueba 4. Jefe: el pez farol (qué luz viene después)
-A lo largo del cuerpo tiene filas de lucecitas: círculos, estrellas y lunas, cada forma de su color. Se encienden en orden… y se rompe la fila: falta una. Ella elige qué luz viene después y se la acerca con el Espejo.
+A lo largo del cuerpo tiene filas de lucecitas: círculos, estrellas y lunas, cada forma de su color. Se encienden en orden… y se rompe la fila: falta una. Ella elige qué luz viene después y se la acerca con la Polvera.
 **Lo que asusta: no se le ve entero.** Cada fila acertada enciende un trozo de monstruo, y cada vez está más cerca. Ronda 1: la mandíbula. Ronda 2: el ojo y la aleta, rodeándolas. Ronda 3: **están dentro del círculo de su cuerpo, y él las mira**. Solo se mueve cuando ella acierta: no hay reloj.
 - **Fácil**: filas de dos (círculo, estrella, círculo, estrella…). Se elige entre 2.
 - **Normal**: filas de tres, y del tipo «dos iguales y otra». Se elige entre 3.
 - **Difícil**: filas de cuatro; el hueco puede estar en medio, y en la última hay dos huecos. Se elige entre 4.
 
 Si no es esa, la luz hace *pzzt*, se apaga y él suspira (una burbuja del tamaño de un autobús). Al segundo fallo, la fila se canta entera, cada luz con su nota, y se marca el trozo que se repite. Es el juego de las series.
-**El final.** Con la tercera fila se enciende todo él, de la cola a los dientes: es feísimo, y es lo más bonito que ha visto, como una ciudad de noche. Queda apagada la punta de su caña. Ella apoya el Espejo (dedo puesto, mucho rato)… y **se le enciende su propia luz**. Los corales, las medusas y todo el abismo le contestan. Entonces baja la frente hasta el suelo y le deja la joya en la mano. 💾
+**El final.** Con la tercera fila se enciende todo él, de la cola a los dientes: es feísimo, y es lo más bonito que ha visto, como una ciudad de noche. Queda apagada la punta de su caña. Ella apoya la Polvera (dedo puesto, mucho rato)… y **se le enciende su propia luz**. Los corales, las medusas y todo el abismo le contestan. Entonces baja la frente hasta el suelo y le deja la joya en la mano. 💾
 - N65 «Mira sus luces. Van en orden. ¿Cuál viene después?»
 - N66 «Esa no es. Mira la fila desde el principio.»
 - N67 «Escucha cómo suena. Se repite todo el rato lo mismo.»
 - N68 «Ahora falta una en medio.»
 - N69 (susurro) «Se está acercando. Tranquila. Sigue.»
-- N70 «Falta la suya. Pon el Espejo en la punta, y espera.»
+- N70 «Falta la suya. Pon la polvera en la punta, y espera.»
 - R3 «¡Mi luz…! ¡Es… la mía!»
 - N71 «¡La joya amarilla! ¡Ya tienes cuatro!»
 - R4 «Gracias… pequeña… luz.»
@@ -366,7 +366,7 @@ El tiburón es más pequeño, va más lejos y no rompe tablas, y mientras se esc
 Por actos: arena, Luna y vuelo · mosaico · ciudad y burbujas · faro · tiburón · abismo y rayo · pez farol y cielo · chimenea. Topes de `reino-viaje.md`. El agua ayuda: lo lejano no se ve, así que no se pinta.
 - **El túnel de peces**: miles de peces iguales en un solo dibujado, movidos por la gráfica. Es lo primero que hay que medir en la tablet.
 - **La ciudad**, al ser abierta, es lo que más dibujos tiene a la vez: los vecinos se cargan por barrios.
-- **El rayo del faro y tapar el Espejo** son luz calculada, sin dibujos nuevos.
+- **El rayo del faro y tapar la Polvera** son luz calculada, sin dibujos nuevos.
 
 ## Previsión de trabajo
 | Pieza | Cómo | De dónde sale |
@@ -396,3 +396,8 @@ Hay películas muy conocidas con sirenas, con peces payaso y con tiburones. Aqu�
 ## Añadido el 28 dic. (aprobado por la familia): el salón de belleza de Luna
 En la ciudad viva (tramo 6), un salón con espejos de nácar. Las gambas peluqueras peinan y cepillan; **ella pone guapa a Luna**: perlas, conchas, una corona de coral y pintura que brilla, puestas con el dedo donde quiera. No hay manera de hacerlo mal, y Luna se mira al espejo y da una voltereta.
 **Luna se queda así el resto del episodio.** Y al llegar a lo más oscuro del abismo, lo que ella le pintó es **lo que alumbra el camino**.
+
+## Los regalos en esta zona (aprobado el 28 dic.; `reino-objetos.md`)
+- **La Polvera** es el Espejo de antes: tapar la luz es **cerrarla**, y destaparla, **abrirla**. En el rayo de perla en perla se usa su zigzag. Dentro va el trocito de amanecer que guardó en la Bahía.
+- **La borla** suelta polvo de nácar que descubre lo invisible (el dibujo de Penumbra niña, en el faro).
+- **Se gana la Capa de medusa**: se la tejen las medusas. Se activa con una media luna de lado a lado. Se estrena enseguida: planea con ella por la chimenea del volcán.

@@ -196,7 +196,7 @@ async function montaLamina(v, usa, f, cambia = {}) { if (!await monta(v, usa, { 
 let nivelAhora = 'normal';
 /** Juega desde el acto `desde` hasta el final (o solo `cuantos` actos, en las pruebas). */
 async function empieza(desde = 0, miedo = false, nivel = nivelAhora, cuantos = 99) {
-  abreAudio(); eco(); suave = miedo; const v = ++vivo; hablando?.(); empiezaMedida(); lentos = 0; s = nuevo(); s.vacio = true; llenaBolsa(PRUEBAS[desde]?.bolsa); const p = PRUEBAS[desde]; desde = p?.desde ?? desde; tiene = desde >= JOYA_EN ? 3 : 2; recto = bal = 0; cierraMarco(); tarrosQue(null); $('portada').hidden = true; $('mandos').hidden = true; await tapa(); if (!sigue(v)) return;
+  abreAudio(); eco(); suave = miedo; const v = ++vivo; hablando?.(); empiezaMedida(); lentos = 0; s = nuevo(); s.vacio = true; llenaBolsa(PRUEBAS[desde]?.bolsa); const p = PRUEBAS[desde]; desde = p?.desde ?? desde; tiene = desde >= JOYA_EN ? 3 : 2; recto = bal = 0; cierraMarco(); tarrosQue(null); cinto(['varita', 'zapatos', 'cinta', ...(desde > 29 && desde < 32 ? ['polvera'] : [])]); $('portada').hidden = true; $('mandos').hidden = true; await tapa(); if (!sigue(v)) return;
   for (const acto of p?.acto ? [p.acto] : ACTOS.slice(desde, desde + cuantos)) { window.ACTO = acto.name; await acto(v, nivel); if (!sigue(v)) return; }
   tarrosQue(null); mision = null; s.fase = 'fin'; $('fluidez').textContent = fluidez(); $('mandos').hidden = true; $('portada').hidden = false; $('velo').className = '';
 }

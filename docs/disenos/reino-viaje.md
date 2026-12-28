@@ -87,3 +87,6 @@ Referencia, el Jardín de la prueba suelta: 4 MB de descarga (62 dibujos, voz y 
 
 ## El vuelo en pompa del Jardín (aprobado el 28 dic.)
 Tras el susto del escondite, la fuente hace pompas. Una crece hasta ser gigante, ella la toca y vuela dentro por encima de las flores, llevándola con el dedo: aros e hileras de estrellas, una rana, una ardilla y un erizo que también van en pompa, abejorros blanditos que la empujan (¡boing!) y una ráfaga de viento con pétalos. Al llegar al cerezo la pompa tiembla, hace ¡plop! y ella cae en un montón de pétalos, con uno en el pelo. No se puede perder.
+
+## Los regalos y sus poderes (aprobado el 28 dic.)
+Uno por zona, de la 1 a la 6: Varita, Zapatitos, Cinta, Polvera, Capa y Cristal de la nana. Se ganan, se usan enseguida, vuelven en otra zona y deciden el final. **Se activan repasando una forma con el dedo.** Todo, en `reino-objetos.md`; toda zona nueva lo cumple. Donde se lea «el Espejo», es la Polvera.

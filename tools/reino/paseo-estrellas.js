@@ -22,7 +22,7 @@ PINTA.regalo = (o) => { const t = s.A - o.t0, k = su(0.3, 2.4, t), y = mez(3.3, 
 /** Las flores le dan la varita (solo la primera vez: luego ya es suya). */
 async function daVarita(v) {
   if (!s.sinVara) return; const m = s.mac[0]; s.fase = 'joya'; mira(m.z - 6, 2.1, 0, 0.1); const o = { t: 'regalo', z: s.z + 1.2, t0: s.A }; s.cosas.push(o); son.arpa(); const dice = di('jva'); await espera(2.5); if (!sigue(v)) return;
-  o.ya = 1; s.sinVara = false; bolsa.vara = true; guardaBolsa(); s.celebra = s.A; son.fanfarria(); chispas(s.x + 0.38, 1.4, s.z, 30, { tam: 0.26 }); await dice; await espera(0.9); s.focoA = 0; $('destello').animate?.([{ scale: 0 }, { scale: 1.25 }, { scale: 1 }], 600);
+  o.ya = 1; s.sinVara = false; bolsa.vara = true; guardaBolsa(); s.celebra = s.A; son.fanfarria(); chispas(s.x + 0.38, 1.4, s.z, 30, { tam: 0.26 }); await dice; await espera(0.6); if (!sigue(v)) return; await leccion('varita', v, async () => { bolsa.carga = LLENA; destello(true); await espera(2.6); }); if (!sigue(v)) return; s.focoA = 0; $('destello').animate?.([{ scale: 0 }, { scale: 1.25 }, { scale: 1 }], 600);
 }
 /** El brillo de la varita, en la mano levantada: más fuerte cuanto más llena está. */
 function florida() { const { A } = s, e = A - s.susto < 1.3 || (A - s.celebra >= 0 && A - s.celebra < 2.8) || A - s.giro < 0.75 || s.y > 0.12; if (!E?.vara || s.sinVara || e || s.vuelta < 0.6) return; const k = 0.35 + 0.65 * bolsa.carga / LLENA; pinta('punto', s.x, 0, s.z - 0.01, 0.7 + 0.06 * sin(A * 4), { py: 0.5, ox: 0.377, oy: 1.35, al: 0.35 * k, tin: [1, 0.92, 0.6], lejos: 0 }); pinta('chispa', s.x, 0, s.z - 0.012, 0.42 + 0.07 * sin(A * 5), { py: 0.5, ox: 0.377, oy: 1.35, al: 0.6 * k, rot: A * 0.5, tin: [1, 0.96, 0.75], lejos: 0 }); }

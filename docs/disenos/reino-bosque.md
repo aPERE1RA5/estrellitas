@@ -166,3 +166,6 @@ Por actos, como el Palacio: ogro y claro · pantano · animales · cueva · pers
 ## Pintar con luciérnagas (28 dic., montado; esperando la prueba de la familia)
 Entre los animales y las huellas, `bosque-luces.js`: la calma antes de la araña. Las luciérnagas van detrás del dedo y dejan luz por donde pasa. Repasa una mariposa, un pez y un conejo, y cada uno cobra vida y se va. Después dibuja lo que quiera (hasta tres): le salen ojos y alas y echa a volar. Acaba con una corona de luciérnagas, que luego le enseñan el camino.
 Vale con pasar cerca; a los 16 s sin tocar, lo acaban ellas.
+
+## Los Zapatitos y la Cinta (28 dic., montado; esperando la prueba de la familia)
+El último tronco del pantano está quieto y la orilla, muy lejos: se llega con los Zapatitos. En la cala, antes del catalejo, estrena la **Cinta de arcoíris** (antes, solo una pulsera): dibuja el arco y sale de su muñeca hasta el bote.

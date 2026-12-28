@@ -77,3 +77,6 @@ Mamá Dragón mide 26 m de largo y 33 de punta a punta de las alas, tiene 51 hue
 - Si la prueba convence, y qué cambiarle a ella (color, cara, tamaño).
 - Si se juega el paso 7 o se queda en película.
 - Si vale que Mamá Dragón no salga en el Volcán hasta el rescate.
+
+## Los regalos en la subida (aprobado el 28 dic.; `reino-objetos.md`)
+La **Cinta** hace el puente de nube a nube, la **Capa** tapa las chispas y planea en la escalera rota, y los **Zapatitos** alcanzan el escalón que falta. Cada uno, con su forma.

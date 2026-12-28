@@ -25,7 +25,7 @@ Arriba, Penumbra baja un farolillo al agua, se le apaga… y el monstruo se lo e
 
 | Personaje | Cómo es | Para qué está |
 |---|---|---|
-| **La princesa** | Traje de buzo antiguo, enorme, con casco de latón | Lleva el Espejo, que guarda luz del sol, y la varita |
+| **La princesa** | Traje de buzo antiguo, enorme, con casco de latón | Lleva la Polvera, que guarda luz del sol, y la varita |
 | **Luna** | Mantarraya más ancha que un coche, con una luna blanca en el lomo. No habla | Es su manera de volar, y una valiente que teme lo oscuro |
 | **Tinta** | Pulpito como una mano; imita todo lo que ella hace | El amigo escondido y la risa |
 | **El tiburón** | Realista, enorme, con cicatrices | El peligro. No es malo: tiene hambre |
@@ -150,14 +150,14 @@ Detrás de la puerta todo está lleno de vecinos: animales de verdad entre las r
 
 Tumbado entre las casas está el faro del mosaico. Se oye una nana muy apagada. Dentro queda una bolsa de aire y puede quitarse el casco. Hay una camita, una caja de cerillas vacía, cortinas cosidas con estrellas, la lámpara enorme, apagada, y **un álbum**: una niña con un cuervo pequeño saluda a los barcos; enciende el faro de puntillas; y en la última hoja, una noche de tormenta, lo abraza a oscuras.
 
-Ella pone el Espejo delante del cristal y gira la manivela. **El faro se enciende otra vez.** El rayo barre los tejados y todos los vecinos levantan la cabeza. Llega al borde de lo negro… y allí se mueve algo enorme. Cuando vuelve la luz, ya no hay nada. Se lleva de recuerdo una estrella de tela.
+Ella pone la Polvera delante del cristal y gira la manivela. **El faro se enciende otra vez.** El rayo barre los tejados y todos los vecinos levantan la cabeza. Llega al borde de lo negro… y allí se mueve algo enorme. Cuando vuelve la luz, ya no hay nada. Se lleva de recuerdo una estrella de tela.
 
 > **Narradora**: «En ese faro vivía alguien. ¿Miramos?»
 > **Narradora**: «Puedes quitarte el casco. Toca lo que quieras.»
 > **Narradora**: «Una niña buscó el sitio con la luz más grande del mundo. Una luz que no se apagaba nunca.»
 > **Narradora**: «Pero una noche, con una tormenta, se apagó.»
 > **Narradora**: «Desde entonces, guarda todas las luces que encuentra.»
-> **Narradora**: «El Espejo guarda la luz. Ponlo ahí, y dale vueltas a la manivela.»
+> **Narradora**: «La polvera guarda la luz. Ponla ahí, y dale vueltas a la manivela.»
 > **Narradora**: «¡Funciona! Hacía muchísimo que no se encendía.»
 > **Narradora** (susurro): «Eso de allí… ¿se ha movido?»
 
@@ -204,25 +204,25 @@ Un llano con docenas de barcos hundidos. Los peces se van todos a la vez. A lo l
 
 ## 9. 🎬🎮 El abismo: tapar la luz para ver
 
-La grieta acaba en un borde. Debajo, negro. **Luna no quiere seguir.** Ella le acaricia la cabeza como el primer día y levanta el Espejo.
+La grieta acaba en un borde. Debajo, negro. **Luna no quiere seguir.** Ella le acaricia la cabeza como el primer día y levanta la Polvera.
 
 > **Narradora** (susurro): «Ahí abajo no hay ninguna luz.»
 > **Narradora**: «La mantarraya tiene miedo. Acaríciala, y bajad juntas.»
-> **Narradora**: «El Espejo guarda la luz. ¿Te acuerdas? Y la lleva donde haga falta.»
+> **Narradora**: «La Polvera guarda la luz. ¿Te acuerdas? Y la lleva donde haga falta.»
 
-Un botón destapa y tapa el Espejo. **Con luz** ve las rocas de cerca. Pero llega un momento en que la luz no enseña el camino, y la voz la anima a taparla. Lo hace… y **se encienden miles de luces vivas**, por todas partes, que dibujan por dónde ir. Desde ahí va cambiando: tapa para saber hacia dónde y destapa para no chocar. A Luna se le encienden las manchas del lomo. Muy lejos, alguien tararea tres notas de la nana.
+Un botón destapa y tapa la Polvera. **Con luz** ve las rocas de cerca. Pero llega un momento en que la luz no enseña el camino, y la voz la anima a taparla. Lo hace… y **se encienden miles de luces vivas**, por todas partes, que dibujan por dónde ir. Desde ahí va cambiando: tapa para saber hacia dónde y destapa para no chocar. A Luna se le encienden las manchas del lomo. Muy lejos, alguien tararea tres notas de la nana.
 
-> **Narradora**: «Alumbra con el Espejo, y sigue bajando.»
+> **Narradora**: «Alumbra con la Polvera, y sigue bajando.»
 > **Narradora**: «Con la luz no se ve el camino. ¿Te atreves a taparla?»
 > **Narradora** (susurro): «Oh… Estaban ahí. Solo se ven cuando está oscuro.»
-> **Narradora**: «Sigue las lucecitas. Y si hay rocas, destapa el Espejo.»
+> **Narradora**: «Sigue las lucecitas. Y si hay rocas, destapa la Polvera.»
 > **Narradora**: «Mira a Luna. Ya no tiene miedo.»
 
 **Por qué.** Es el corazón de todo el viaje: apaga la luz **ella**, porque quiere, y descubre algo precioso. En el castillo de Penumbra hará lo mismo con miles de lámparas. Además es ella quien tranquiliza a Luna: cuidar de otro quita el miedo propio. Nunca está todo negro más de un segundo.
 
 ## 10. 🧩 Prueba 3: el rayo de luz
 
-En el fondo duermen corales de cristal. Del Espejo sale un rayo recto. Hay ostras gigantes con una perla que hace de espejo: al tocarlas giran, y el rayo dobla la esquina. Hay que llevarlo hasta el coral.
+En el fondo duermen corales de cristal. De la Polvera sale un rayo recto. Hay ostras gigantes con una perla que hace de espejo: al tocarlas giran, y el rayo dobla la esquina. Hay que llevarlo hasta el coral.
 
 | Fácil | Normal | Difícil |
 |---|---|---|
@@ -260,9 +260,9 @@ A lo lejos, sola en lo negro, **la lucecita amarilla**. Se acerca y la luz se ap
 > **Narradora** (en difícil): «Ahora falta una en medio.»
 > **Narradora** (susurro): «Se está acercando. Tranquila. Sigue.»
 
-**El final.** Se ilumina entero. Es feísimo, y parece una ciudad de noche. Solo queda apagada la punta de su caña. Ella apoya el Espejo, espera… y se le enciende su propia luz. Todo el abismo le contesta. Él baja la frente y le deja la joya en la mano.
+**El final.** Se ilumina entero. Es feísimo, y parece una ciudad de noche. Solo queda apagada la punta de su caña. Ella apoya la Polvera, espera… y se le enciende su propia luz. Todo el abismo le contesta. Él baja la frente y le deja la joya en la mano.
 
-> **Narradora**: «Falta la suya. Pon el Espejo en la punta, y espera.»
+> **Narradora**: «Falta la suya. Pon la Polvera en la punta, y espera.»
 > **Pez farol**: «¡Mi luz…! ¡Es… la mía!»
 > **Narradora**: «¡La joya amarilla! ¡Ya tienes cuatro!»
 > **Pez farol**: «Gracias… pequeña… luz.»

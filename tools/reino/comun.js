@@ -3,6 +3,7 @@ const { floor, sin, cos, abs, min, max, PI, hypot, exp, random } = Math;
 const lim = (v, a = 0, b = 1) => max(a, min(b, v)), mez = (a, b, k) => a + (b - a) * k, su = (a, b, v) => { const t = lim((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 const $ = (id) => document.getElementById(id), espera = (s) => new Promise((r) => setTimeout(r, s * 1000 / PRISA));
 let PRISA = 1; // las pruebas lo suben
+let lento = 1; // mientras dibuja un poder con el dedo, todo va más despacio (poderes.js)
 
 // --- WebGL: el suelo (una malla) y los dibujos (rectángulos de pie, siempre de frente)
 const lienzo = $('lienzo'), gl = lienzo.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' });
@@ -133,7 +134,7 @@ function mide(ms) {
 }
 function bucle(t) {
   requestAnimationFrame(bucle); const ms = t - ultimo; ultimo = t; if (ms <= 0) return; mide(ms);
-  let q = min(ms / 1000, 0.05) * PRISA; while (q > 0) { avanza(min(q, 0.034)); q -= 0.034; } cuadro();
+  let q = min(ms / 1000, 0.05) * PRISA * lento; while (q > 0) { avanza(min(q, 0.034)); q -= 0.034; } cuadro();
 }
 const coma = (v, d = 1) => v.toFixed(d).replace('.', ',');
 /** El primer minuto y el último entero (si ha jugado al menos tres). */

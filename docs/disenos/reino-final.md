@@ -18,7 +18,7 @@ Son los regalos que ya lleva. Cada uno responde a **un solo ataque**, siempre el
 | **Varita** (Jardín) | Luz | Lobos de sombra que la rodean | las sombras huyen de la luz | el pasillo a oscuras |
 | **Zapatitos** (Palacio) | Supersalto | La bola de piedra, rodando hacia ella | se salta por encima | aula de los números |
 | **Arcoíris** (Bosque) | Puente | Rompe el suelo: queda un hueco, y abajo da vueltas el tiburón de sombra | se cruza por encima | aula de las formas |
-| **Espejo** (Bahía) | Devolver | Un rayo morado, recto | rebota, como en las perlas del mar | aula de las letras |
+| **Polvera** (Bahía) | Devolver | Un rayo morado, recto | rebota, como en las perlas del mar | aula de las letras |
 | **Capa** (Mar) | Escudo | Lluvia de chispas desde arriba | se tapa, como con el calor del volcán | la llegada, entre rayos |
 
 **Por qué cambia Penumbra y por qué se la ayuda**: `reino-penumbra.md` (su historia, lo que se descubre en cada zona, la conversación en la torre y cómo lo arregla).
@@ -40,7 +40,7 @@ Queda una pregunta en el aire: «Hace mucho que no me ponía nadie. La última e
 
 ## Las tres aulas (pruebas 1 a 3)
 Cada una enseña un poder y acaba usándolo una vez contra **un muñeco de entrenamiento** que hace ese ataque: así llega al duelo sabiéndolos todos. 💾 en cada una.
-1. **Letras → Espejo.** Los libros vuelan. Se atrapan las letras de la palabra del hechizo, y al completarla sale el rayo, que se devuelve. *Palabras.*
+1. **Letras → Polvera.** Los libros vuelan. Se atrapan las letras de la palabra del hechizo, y al completarla sale el rayo, que se devuelve. *Palabras.*
 2. **Números → Zapatitos.** Un patio de baldosas con números: el resultado dice hasta dónde hay que saltar. *Cálculo, con piedras para contar.*
 3. **Formas → Arcoíris.** El suelo tiene huecos con forma; se elige la pieza de cada uno y se tiende el puente. *Formas y colores.*
 
@@ -80,7 +80,7 @@ La sala de las lámparas: miles, colgadas del techo y por el suelo. Penumbra, en
 | Normal | 3 | dos seguidos, se eligen los dos antes |
 | Difícil | los 5 | tres seguidos |
 
-**Si no es ese**, se ve por qué, con gracia (salta… y la lluvia la moja igual; saca el Espejo… y la bola le da un empujoncito) y prueba otra vez. Al segundo fallo se recuerda dónde lo usó y brilla el bueno. No quita estrellas: está pensando.
+**Si no es ese**, se ve por qué, con gracia (salta… y la lluvia la moja igual; saca la Polvera… y la bola le da un empujoncito) y prueba otra vez. Al segundo fallo se recuerda dónde lo usó y brilla el bueno. No quita estrellas: está pensando.
 **Los amigos**: en cada ronda aparece uno a echar una mano (el unicornio, Marrajo y los suyos, la mantarraya en una burbuja, el bebé dragón con su casco).
 En el último ataque el rayo vuelve, le quita a Penumbra la lamparita del cinturón… y se apaga. La joya cae rodando, y ella la recoge. 💾
 
@@ -117,7 +117,7 @@ Baile en el palacio, con corona y con todos. Al acabar, Tizón trae un sobre con
 3. **Si alguien más se acuerda de Penumbra**: que en el baile aparezca un antiguo compañero.
 
 ## Lo que hay que preparar antes
-- **Mar**: «solo se ven cuando está oscuro»; el Espejo devuelve la luz; el faro.
+- **Mar**: «solo se ven cuando está oscuro»; la Polvera devuelve la luz; el faro.
 - **Volcán**: la Capa protege de lo que cae.
 - **Todas**: la nana sale siempre a trozos, y las estrellas perdidas quedan en el cielo (hecho).
 
@@ -128,3 +128,9 @@ Los ataques y los poderes son efectos hechos aquí (luz, tela, arcoíris), y las
 - **Modelar nubes** (Camino 1, las escaleras de nubes): con el dedo estira, aplasta y redondea una nube como si fuera plastilina; le pone ojos y la nube se va andando. Tres nubes con forma de animal la llevan hasta la puerta del castillo.
 - **Arreglarse para el baile** (antes de la fiesta): elige vestido, peinado y maquillaje delante de un espejo grande. Después **peina a Penumbra**, que nunca ha ido a ningún baile. En el baile final las dos van como ella ha elegido, y vuelven los fantasmas del salón del Palacio.
   El vestido y el peinado de ella necesitan sus propias imágenes: se piden con la orden de esa zona y son privadas.
+
+## Los seis poderes (aprobado por la familia el 28 dic.; manda sobre lo de arriba donde no coincida)
+Son **seis**: a los cinco se suma el **Cristal de la nana** (Volcán). Las formas y las reglas, en `reino-objetos.md`.
+- **En el duelo**: el Cristal frena el tiempo; ella toca en el cinturón el poder que cree que sirve y **dibuja su forma**. Si la forma sale regular, vale igual: lo que cuenta es elegir bien.
+- **Ronda 3, de dos en dos**: Zapatitos y Capa (salta y planea), Cinta y Zapatitos (patina por el arcoíris), Varita y Polvera (la luz rebota y llena la sala).
+- **Ante la Sombra**, los otros cinco no sirven, porque con luz crece. Cuando todo está negro, la nana sale del Cristal.

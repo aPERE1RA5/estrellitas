@@ -3,6 +3,7 @@ Uso: <python con bpy> tools/reino/blender/mar.py <carpeta de salida> [fotos]   �
 Metros; aquí x derecha, y hacia delante, z arriba. El color va en los vértices; su cuarto número dice cuánto se mueve esa parte (patas, aletas, hilos)."""
 import sys, os; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from util import *
+import lona as L_
 from PIL import Image
 SAL = sys.argv[1]; random.seed(5); np.random.seed(5); limpia(); G = Guarda(); V3 = Vector; FOTOS = []
 def caps(a, b, ra, rb, n=7, l=16): k = np.linspace(0, 1, n); o = T('t', [V3(a).lerp(V3(b), q) for q in k], [ra + (rb - ra) * q for q in k], l); return o
@@ -25,32 +26,48 @@ mz = lambda a, b, k: np.array(a) * (1 - k) + np.array(b) * k
 CAD, HOM, CO, MU, IN, RO, TO = V3((0, 0, .50)), V3((.165, 0, .80)), V3((.285, -.01, .655)), V3((.335, .045, .505)), V3((.085, 0, .47)), V3((.10, .015, .28)), V3((.105, 0, .105))
 esp = lambda p, s: V3((p.x * s, p.y, p.z)); t = [caps((0, 0, .50), (0, 0, .80), .158, .142), bola((0, -.005, .54), .172, (1.04, .92, .86)), bola((0, 0, .80), .148, (1.2, .88, .72))]
 for s in (-1, 1):
-    h, c, m, i, r, q = (esp(p, s) for p in (HOM, CO, MU, IN, RO, TO)); t += [bola(h, .080), caps(h, c, .080, .072), bola(c, .075), caps(c, m, .075, .070), caps(i, r, .112, .098), bola(r, .099), caps(r, q, .098, .088)]
-traje = funde(t, .0095, 8); traje.data.update(); nor = [v.normal.copy() for v in traje.data.vertices]
-for v, q in zip(traje.data.vertices, nor):
-    p = v.co; a = math.exp(-((p.z - .28) / .07) ** 2) + math.exp(-((p.z - .14) / .05) ** 2) * 1.2 + .5 * math.exp(-((p.z - .66) / .09) ** 2) + (abs(p.x) > .2) * .7; w = noise.noise(V3((p.x * 10, p.y * 12, p.z * 36))); w2 = noise.noise(V3((p.x * 14 + 4, p.y * 13, p.z * 12))); v.co = p + q * ((abs(w) * -.022 + .007) * min(a, 1.3) + w2 * .007)
-traje['col'] = 0; diezma(traje, 5600); X = [traje]
-for s in (-1, 1):
-    x = .105 * s; b = funde([caps((x, 0, .165), (x, 0, .07), .098, .086), bola((x, .045, .055), .088, (1.0, 1.35, .72)), bola((x, -.045, .05), .07, (1.0, .9, .8))], .010, 3)
-    for v in b.data.vertices: v.co.z = max(v.co.z, .012)
-    b['col'] = 1; X.append(diezma(b, 700)); su = funde([caps((x, .10, .014), (x, -.075, .014), .098, .080, 5)], .012, 1)
-    for v in su.data.vertices: v.co.z = min(max(v.co.z, 0), .032)
-    su['col'] = 4; X.append(diezma(su, 160))
-    m = esp(MU, s); f = [bola(m + V3((.004 * s, .012, -.045)), .046, (.72, .95, 1.1))] + [caps(m + V3((s * (.012 - .0), -.012 + .022 * i, -.07)), m + V3((-.004 * s, -.010 + .024 * i, -.125 + .010 * abs(i - 1.5))), .0155, .0125, 4, 8) for i in range(4)] + [caps(m + V3((-.02 * s, .045, -.03)), m + V3((-.045 * s, .075, -.075)), .017, .013, 4, 8)]
-    f = funde(f, .0065, 3); f['col'] = 2; X.append(diezma(f, 650)); p = T('p', [m + V3((0, 0, .02)), m + V3((0, 0, -.012))], [.079, .076], 14); p['col'] = 3; X.append(diezma(p, 60))
-g = np.linspace(0, math.tau, 33); c = T('c', [(.176 * math.cos(a), .158 * math.sin(a) - .003, .605) for a in g], [(.030, .010)] * 33, 8, lad=(0, 0, 1)); c['col'] = 3; X.append(diezma(c, 500))
+    h, c, m, i, r, q = (esp(p, s) for p in (HOM, CO, MU, IN, RO, TO)); t += [bola(h, .080), caps(h, c, .080, .072), bola(c, .075), caps(c, m, .075, .070), caps(i, r, .112, .098), bola(r, .099), caps(r, esp(V3((.105, 0, .215)), s), .098, .100), bola(esp(V3((.105, -.002, .212)), s), .113, (1, 1, .60)), caps(esp(V3((.105, 0, .19)), s), esp(V3((.105, 0, .158)), s), .102, .088)]
+traje = funde(t, .0085, 7); traje.data.update(); PV = np.array([v.co[:] for v in traje.data.vertices]); NV = np.array([v.normal[:] for v in traje.data.vertices])
+def prieta(P): x, y, z = np.abs(P[..., 0]), P[..., 1], P[..., 2]; b = np.exp(-(((x - .285) / .07) ** 2 + ((z - .65) / .07) ** 2)); return np.clip(np.exp(-((z - .29) / .06) ** 2) + np.exp(-((z - .19) / .045) ** 2) * 1.2 + .8 * np.exp(-((z - .50) / .05) ** 2) + .7 * np.exp(-((z - .655) / .04) ** 2) + b + .7 * np.exp(-(((x - .20) / .05) ** 2 + ((z - .75) / .06) ** 2)), .12, 1.2)
+q_ = PV + NV * (L_.pliegue(PV, 2) * .0125 * prieta(PV) + L_.nubes(PV, 5.5, 7) * -.004)[:, None]
+for v, q in zip(traje.data.vertices, q_): v.co = q
+traje['col'] = 0; diezma(traje, 8200); X = [traje]
+def mas(o, col, n=0): o['col'] = col; X.append(diezma(o, n) if n else o); return o
+def hebilla(c, u, w, an, al, col):  # un marco de latón y su clavillo; `u` = a lo largo de la correa, `w` = a lo ancho
+    c, u, w = V3(c), V3(u).normalized(), V3(w).normalized(); P = [c + u * an * math.copysign(abs(math.cos(a)) ** .45, math.cos(a)) + w * al * math.copysign(abs(math.sin(a)) ** .45, math.sin(a)) for a in np.linspace(math.pi / 8, math.tau + math.pi / 8, 17)]; mas(T('h', P, [.0052] * 17, 6), col); mas(T('h', [c - u * an * .1 + u.cross(w) * .002, c + u * an * 1.05 + u.cross(w) * .004], [.004, .003], 5), col)
+def correa(P, an, gr, col, lad=(0, 0, 1)): mas(T('c', P, [(an, gr)] * len(P), 8, lad=lad), col)
+g = np.linspace(0, math.tau, 33)
+for s in (-1, 1):  # las botas de plomo: caña, empeine, puntera de latón, suela con tacón y dos correas con hebilla
+    x = .105 * s; b = funde([caps((x, -.004, .190), (x, -.002, .06), .086, .082), bola((x, .055, .060), .084, (1.02, 1.32, .70)), bola((x, -.04, .055), .078, (1.0, .95, .85))], .008, 3)
+    for v in b.data.vertices: v.co.z = max(v.co.z, .024)
+    b['col'] = 1; X.append(diezma(b, 900)); mas(T('b', [(x + .088 * math.cos(a), -.004 + .088 * math.sin(a), .178) for a in g], [.0085] * 33, 6), 1); pu = bola((x, .055, .060), .0885, (1.02, 1.32, .72), 4)
+    for v in pu.data.vertices:
+        k = v.co.y - (.098 + .25 * (v.co.x - x) ** 2 * 10)
+        if k < 0: v.co = V3((x + (v.co.x - x) * .9, max(v.co.y, .085), .03 + (v.co.z - .03) * .88))
+        v.co.z = max(v.co.z, .026)
+    mas(pu, 7, 420); mas(T('b', [(x + .078 * math.cos(a), .100 + .004 * math.sin(a) + .0, .034 + .078 * math.sin(a)) for a in np.linspace(.05, math.pi - .05, 15)], [.0050] * 15, 6), 7)
+    su = funde([caps((x, .112, .014), (x, -.065, .014), .100, .086, 5)], .010, 1)
+    for v in su.data.vertices: v.co.z = min(max(v.co.z, 0), .034); v.co.z = max(v.co.z, .012) if .0 < v.co.y + .012 < .05 else v.co.z
+    mas(su, 4, 300); correa([(x + .0905 * math.cos(a), -.003 + .0905 * math.sin(a), .146) for a in g], .013, .0055, 6); hebilla((x + s * .040, .083, .146), (.90, -.42 * s, 0), (0, 0, 1), .017, .017, 8)
+    correa([(x + .094 * math.cos(a), .022 + .100 * math.sin(a), .092 - .020 * math.sin(a)) for a in g], .012, .0055, 6, (0, .3, 1)); hebilla((x + s * .045, .113, .078), (.90, -.42 * s, 0), (0, .3, 1), .016, .016, 8)
+    m = esp(MU, s); f = [bola(m + V3((.004 * s, .012, -.045)), .046, (.72, .95, 1.1))] + [caps(m + V3((s * (.012 - .0), -.012 + .022 * i, -.07)), m + V3((-.004 * s, -.010 + .024 * i, -.125 + .010 * abs(i - 1.5))), .0165, .0135, 4, 8) for i in range(4)] + [caps(m + V3((-.02 * s, .045, -.03)), m + V3((-.045 * s, .075, -.075)), .018, .014, 4, 8)]
+    f = funde(f, .006, 3); f['col'] = 2; X.append(diezma(f, 800)); p = T('p', [m + V3((0, 0, z)) for z in (.034, .026, .012, -.004, -.018, -.030)], [.078, .083, .079, .074, .078, .072], 18); p['col'] = 2; X.append(p); d_ = (CO - MU).normalized(); correa([m + V3((.0785 * math.cos(a), .0785 * math.sin(a), -.002)) for a in g], .0075, .004, 3)
+AY, AX = .162, .180; correa([(AX * math.cos(a), AY * math.sin(a) - .003, .605) for a in g], .0235, .009, 3); hebilla((0, AY + .008, .605), (1, 0, 0), (0, 0, 1), .031, .031, 9)
+for a in (.75, 1.35 + math.pi / 2 - .9 + .35, math.pi - .75, -.8, -math.pi / 2, -math.pi + .8): x_, y_ = (AX + .010) * math.cos(a), (AY + .010) * math.sin(a) - .003; mas(T('l', [(x_ * .95, y_ * .95, .570), (x_, y_, .580), (x_, y_, .632), (x_ * .95, y_ * .95, .642)], [(.011, .004)] * 4, 6, lad=(-math.sin(a), math.cos(a), 0)), 10)
+mas(T('l', [(.045, AY + .004, .605), (.075, AY - .002, .600), (.105, AY - .022, .588), (.120, AY - .034, .572)], [(.017, .005), (.017, .005), (.015, .005), (.004, .004)], 6, lad=(0, 0, 1)), 3)
 k = T('k', [(.182 * math.cos(a) * 1.02, .150 * math.sin(a), .862 - .035 * abs(math.sin(a))) for a in g], [(.034, .020)] * 33, 8, lad=(0, 0, 1)); k['col'] = 5; X.append(diezma(k, 700)); k = T('k', [(.118 * math.cos(a), .118 * math.sin(a), .885) for a in g], [.026] * 33, 8); k['col'] = 5; X.append(diezma(k, 500))
 def huesos(p, col):
     """Cuánto manda cada hueso: se reparte cerca de cada articulación."""
     s = 0 if p.x < 0 else 2; a = abs(p.x); r = np.zeros(9)
-    if col in (1, 4): r[6 + s] = 1; return r
+    if col in (1, 4, 6, 7, 8): r[6 + s] = 1; return r
     if col in (2,): r[2 + s] = 1; return r
-    if col in (3, 5): r[2 + s if a > .22 else 0] = 1; return r
+    if col in (3, 5, 9, 10): r[2 + s if a > .22 else 0] = 1; return r
     # del brazo es lo que está más cerca de su eje que del cuerpo (medido en gruesos): así la cadera no se va detrás de la mano
     P = V3((a, p.y, p.z)); lejos = lambda A, B: (P - A - (B - A) * min(1, max(0, (P - A).dot(B - A) / (B - A).length_squared))).length
     da = min(lejos(HOM, CO), lejos(CO, MU)) / .078; dt = math.hypot(a, p.y) / (.165 if p.z > .5 else .20); br = float(ss(-.1, .6, dt - da)) if p.z > .42 else 0
     d = (CO - MU).normalized(); co = float(ss(-.035, .035, (CO - V3((a, p.y, p.z))).dot(d))); r[1 + s] = br * (1 - co); r[2 + s] = br * co; q = 1 - br
     pi = float(ss(.52, .41, p.z)) if a < .26 else 0; me = float(ss(.02, .07, a)) if p.z > .40 else 1; pi *= .5 + .5 * me if me < 1 else 1; ro = float(ss(.32, .24, p.z)); r[5 + s] = q * pi * (1 - ro); r[6 + s] = q * pi * ro; r[0] = q * (1 - pi); return r
+for o in X: aplica(o, 'TRIANGULATE')
 for o in X:
     at = o.data.attributes.new('que', 'INT', 'FACE')
     for f in at.data: f.value = o['col']
@@ -70,15 +87,13 @@ for f in m.polygons:
     b1 = ((gx - A[0][0]) * (A[2][1] - A[0][1]) - (A[2][0] - A[0][0]) * (gy - A[0][1])) / d; b2 = ((A[1][0] - A[0][0]) * (gy - A[0][1]) - (gx - A[0][0]) * (A[1][1] - A[0][1])) / d; e = 1.6 / max(1, math.sqrt(abs(d))); s = (b1 > -e) & (b2 > -e) & (b1 + b2 < 1 + e); den = (b1 >= 0) & (b2 >= 0) & (b1 + b2 <= 1); Y, Xx = gy[s].astype(int), gx[s].astype(int); ok = den[s] | ~HAY[Y, Xx]
     P = sum(np.array(p)[None] * w[s][:, None] for p, w in zip(ps, (1 - b1 - b2, b1, b2))); POS[Y[ok], Xx[ok]] = P[ok]; CQ[Y[ok], Xx[ok]] = kq; HAY[Y[den[s]], Xx[den[s]]] = True
 G.pon('buza', vs, ns, us, ao, co, tri, 1.0, hu, pe)
-def ondas(p, e, sem): r = np.random.RandomState(sem); a = np.zeros(p.shape[:2]); 
-def grano(sem): r = np.random.RandomState(sem); f = np.fft.fft2(r.randn(TT, TT)); q = np.hypot(np.fft.fftfreq(TT)[:, None], np.fft.fftfreq(TT)[None]) + 1 / TT; g = np.real(np.fft.ifft2(f / q)); return np.clip((g - g.mean()) / g.std() * .2 + .5, 0, 1)
-x, y, z = POS[..., 0], POS[..., 1], POS[..., 2]; g1, g2 = grano(5), np.random.RandomState(3).rand(TT, TT); tr = np.ones((TT, TT, 3)) * [.80, .73, .58]; tr *= (.82 + .30 * g1 + .07 * g2)[..., None]
-tr[(np.abs(x) < .0035) & (np.sin(z * 420) > -.2) & (z > .42)] = [.45, .37, .27]; tr[(np.abs(z - .735 + .12 * np.abs(x)) < .0035) & (np.abs(x) > .17) & (np.sin(x * 420) > -.2)] = [.45, .37, .27]
-def parche(cx, cz, l, atras, inc=.2):
-    q1, q2 = x - cx - inc * (z - cz), z - cz + inc * (x - cx); q = (np.abs(q1) < l) & (np.abs(q2) < l) & ((y < 0) if atras else (y > 0)); bo = q & ((np.abs(q1) > l * .8) | (np.abs(q2) > l * .8)); tr[q] = np.array([.45, .20, .24]) * (.8 + .4 * g1[q])[:, None]; tr[bo & (np.sin((x + z) * 700) > .1)] = [.93, .87, .72]
-for p in ((-.075, .72, .038, 1), (.09, .55, .040, 1), (.105, .30, .038, 0), (-.27, .67, .032, 1), (-.10, .36, .036, 1), (.07, .71, .036, 0), (.30, .60, .030, 1)): parche(*p)
-bota = np.ones_like(tr) * [.30, .32, .36] * (.70 + .6 * g1)[..., None]; bota[(np.abs(z - .125) < .013) | (np.abs(z - .088 + .5 * np.maximum(y, 0)) < .010)] = [.40, .24, .14]; bota[(y > .075) & (z < .075)] = np.array([.62, .45, .20]); man = np.ones_like(tr) * [.93, .68, .55] * (.95 + .08 * g1)[..., None]; cin = np.ones_like(tr) * [.38, .21, .12] * (.75 + .5 * g1)[..., None]; cin[(np.abs(x) < .028) & (y > 0) & (z > .55) & ((np.abs(x) > .017) | (np.abs(z - .605) > .017))] = [.80, .62, .26]
-sue = np.ones_like(tr) * [.16, .17, .20]; lat = np.ones_like(tr) * [.72, .52, .22] * (.70 + .6 * g1)[..., None]; lat[g1 > .72] = [.36, .52, .44]; out = np.choose(CQ[..., None], [tr, bota, man, cin, sue, lat]); out[~np.any(POS != 0, axis=-1)] = [.62, .56, .45]; Image.fromarray((np.clip(out, 0, 1) * 255).astype('uint8')).save(SAL + '/buza.webp', quality=88)
+P = POS; x, y, z = P[..., 0], P[..., 1], P[..., 2]; a = np.abs(x); tr = L_.lona(P, 2, prieta(P)); de, at = y > 0, y <= 0; pie = z < .45
+L_.cose(tr, x, z, (z > .43) & (a < .02)); L_.cose(tr, a - .195 + (z - .74) * .35, z, (z > .67) & (z < .86), .019); L_.cose(tr, (z - .655) + (a - .285) * .9, y + a, (a > .20) & (z > .60) & (z < .70) & de, .019); L_.cose(tr, z - .243 - 0 * x, x + y, (z < .3), .030, .005)
+for cx, cz, l, d in ((.078, .725, .031, de), (-.105, .315, .036, de), (.105, .305, .038, de), (-.10, .40, .024, at), (.075, .55, .030, at), (-.075, .73, .032, at), (.27, .69, .025, de), (-.265, .70, .026, at), (.30, .60, .024, at)): L_.parche(tr, P, x - cx, z - cz, l, d)
+tr *= (1 - .45 * np.exp(-((z - .578) / .016) ** 2) * (a < .21) - .35 * np.exp(-((z - .815) / .02) ** 2) * (a < .2))[..., None]  # la sombra bajo el cinturón y bajo el cuello
+bo = L_.plomo(P); bo[(np.abs(z - .118) < .0018) | ((np.abs(a - .105) < .0018) & (z > .11) & (y > 0))] = [.13, .14, .17]; gu = L_.guante(P); gu[(np.abs(np.sin(z * 190)) < .10) & (z < .43)] = [.28, .18, .11]
+cu = L_.cuero(P); cu[(np.abs(np.abs(z - .605) - .0195) < .0016) & (np.abs(z - .605) < .024) & (np.sin((x + y) * 520) > -.3)] = [.86, .66, .42]; su_ = L_.suela(P); su_[np.abs(z - .026) < .0015] = [.12, .13, .16]; la = L_.laton(P); lz = np.minimum(la * 1.12, 1)
+out = np.choose(CQ[..., None], [tr, bo, gu, cu, su_, la, cu, la, lz, lz, tr]); out[~np.any(POS != 0, axis=-1)] = [.72, .64, .48]; Image.fromarray((np.clip(out, 0, 1) * 255).astype('uint8')).save(SAL + '/buza.webp', quality=90)
 
 # --- 🐚 La almeja gigante: dos conchas onduladas y, dentro, el manto de colores
 def valva(sg, R=.95, n=72, k=16):

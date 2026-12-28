@@ -169,6 +169,34 @@ for x in (-5.4, 5.4): s.hueco('arco', (x, -d, 5.4), *F, .95); s.hueco('verdes', 
 s.estampa('escudo', (0, -d - .07, 8.85), *F, .72); s.estampa('escudo', (0, d + .07, 8.85), (-1, 0, 0), (0, 1, 0), .72); s.farol((4.9, -d, 1.9), *F, .85); s.farol((-4.9, -d, 1.9), *F, .85); s.tuerce = .03; s.cierra('puente')
 # la fuente de la plaza
 s = Pieza(); s.torno([(3.5, -.6), (3.5, .62), (3.72, .68), (3.72, .92), (3.1, .92), (3.1, .1), (2.6, .02), (0, .02)], (0, 0, 0), MURO, 32); s.torno([(.85, 0), (.80, .30), (.42, .5), (.36, 1.5), (.50, 1.75), (1.5, 2.05), (1.75, 2.35), (1.70, 2.45), (1.45, 2.36), (.5, 2.15), (.3, 2.2)], (0, 0, 0), MURO, 24); s.torno([(.32, 2.1), (.22, 2.4), (.22, 3.0), (.35, 3.2), (.80, 3.42), (.88, 3.6), (.7, 3.55), (.2, 3.4), (.16, 3.9), (.30, 4.1), (.26, 4.35), (.0, 4.5)], (0, 0, 0), CORAL, 18); s.cierra('fuente', vida=.8)
+# la muralla: el lienzo con su adarve, el torreón redondo con almenas y la casa de la puerta. La cara de fuera mira a -y
+def almenas(s, x0, x1, y0, y1, z, paso=1.5, alto=.95):
+    """Dientes a lo largo de x, sobre un antepecho corrido, cada uno con su losa de remate."""
+    s.bloque((x0, y0, z), (x1, y1, z + .55), MURO, .8, 'b'); n = max(1, round((x1 - x0) / paso)); q = (x1 - x0) / n
+    for i in range(n): a, b = x0 + q * (i + .2), x0 + q * (i + .8); s.bloque((a, y0, z + .55), (b, y1, z + .55 + alto), MURO, .7, 'b'); s.bloque((a - .06, y0 - .06, z + .55 + alto), (b + .06, y1 + .06, z + .68 + alto), MURO, 1)
+def redonda(s, r, h, n=12, c=(0, 0), g=.42):
+    """Corona de una torre: vuela sobre ménsulas y lleva sus almenas en redondo."""
+    R = r + .42; s.torno([(r, h - 1.5), (r + .02, h - 1.05), (R, h - .75), (R, h + .55), (R - g, h + .55), (R - g, h - .1), (0, h - .1)], (*c, 0), MURO, 32); p = lambda a, q, z: (c[0] + math.cos(a) * q, c[1] + math.sin(a) * q, z)
+    for i in range(n * 2):  # ménsulas
+        a = i / n * math.pi; d = .10 / r * 1.4; q = [p(a - d, r - .1, h - 1.45), p(a + d, r - .1, h - 1.45), p(a + d, R + .04, h - .98), p(a - d, R + .04, h - .98)]; u = [p(a - d, r - .1, h - .75), p(a + d, r - .1, h - .75), p(a + d, R + .04, h - .75), p(a - d, R + .04, h - .75)]
+        s.cara(q[3], q[2], u[2], u[3], MURO, 1); s.cara(q[0], q[1], q[2], q[3], MURO, 1); s.cara(q[2], q[1], u[1], u[2], MURO, 1); s.cara(q[0], q[3], u[3], u[0], MURO, 1)
+    for i in range(n):
+        a, b = (i + .2) / n * math.tau, (i + .8) / n * math.tau
+        for A, B, z0, z1, e in ((a, b, h + .55, h + 1.5, 0), (a - .02, b + .02, h + 1.5, h + 1.63, .06)):
+            m = (A + B) / 2
+            for x, y in ((A, m), (m, B)): s.cara(p(x, R + e, z0), p(y, R + e, z0), p(y, R + e, z1), p(x, R + e, z1), MURO, .7); s.cara(p(y, R - g - e, z0), p(x, R - g - e, z0), p(x, R - g - e, z1), p(y, R - g - e, z1), MURO, .7); s.cara(p(x, R + e, z1), p(y, R + e, z1), p(y, R - g - e, z1), p(x, R - g - e, z1), MURO, .7)
+            s.cara(p(A, R - g - e, z0), p(A, R + e, z0), p(A, R + e, z1), p(A, R - g - e, z1), MURO, .7); s.cara(p(B, R + e, z0), p(B, R - g - e, z0), p(B, R - g - e, z1), p(B, R + e, z1), MURO, .7)
+s = Pieza(); w, h = 4.6, 7.4; s.cara((-w, -1.75, -2), (w, -1.75, -2), (w, -1.1, 2.2), (-w, -1.1, 2.2), MURO, .6); s.bloque((-w, -1.1, 2.0), (w, 1.1, h), MURO, .6, 'bdi'); s.cara((w, 1.1, -2), (-w, 1.1, -2), (-w, 1.1, 2.2), (w, 1.1, 2.2), MURO, .8); s.bloque((-w, -1.22, 2.1), (w, -1.0, 2.35), MURO, 1.2, 'bdit'); s.bloque((-w, -1.36, h - .45), (w, 1.2, h), MURO, .8, 'di'); almenas(s, -w, w, -1.36, -.92, h)
+for x in (-2.6, 2.6): s.bloque((x - .55, -2.0, -2), (x + .55, -1.0, 4.2), MURO, .7, 'b'); s.cara((x - .55, -2.0, 4.2), (x + .55, -2.0, 4.2), (x + .55, -1.05, 5.1), (x - .55, -1.05, 5.1), MURO, 1); s.cara((x + .55, -2.0, 4.2), (x + .55, -1.05, 4.2), (x + .55, -1.05, 5.1), (x + .55, -1.05, 5.1), MURO, 1); s.cara((x - .55, -1.05, 4.2), (x - .55, -2.0, 4.2), (x - .55, -1.05, 5.1), (x - .55, -1.05, 5.1), MURO, 1)
+s.hueco('reja', (0, -1.1, 4.1), *F, .72); s.tuerce = 0; s.cierra('muralla', vida=1.05)
+s = Pieza(); r, h = 2.5, 10.6; s.torno([(r + .75, -2), (r + .55, .4), (r + .12, 2.3), (r + .16, 2.5), (r, 2.6), (r, 4.2), (r, 6.2), (r + .10, 6.25), (r + .10, 6.5), (r, 6.55), (r, 7.8), (r, h - 1.5)], (0, 0, 0), MURO, 32); redonda(s, r, h)
+s.hueco('reja', (0, -r - .02, 3.4), *F, .72); s.hueco('arco', (0, -r - .02, 7.0), *F, .8); s.hueco('reja', (r + .02, 0, 3.6), *D, .7); s.hueco('reja', (-r - .02, 0, 3.6), *I, .7); s.tuerce = 0; s.cierra('baluarte', vida=1.05)
+# la casa de la puerta: por debajo se pasa (6 m de ancho y 7 de alto), y por encima corre el adarve
+s = Pieza(); w, a, h = 5.2, 3.7, 9.6
+for l in (-1, 1): x, y = sorted((l * a, l * w)); s.bloque((x, .1, -2), (y, 3.4, 7.3), MURO, .7, 'ba')
+s.bloque((-w, .1, 7.3), (w, 3.4, h), MURO, .6, ''); s.bloque((-w - .1, -.45, h - .5), (w + .1, 3.6, h), MURO, .8, '')
+for i in range(9): x = -w + .5 + i * (2 * w - 1) / 8; s.bloque((x - .16, -.38, h - 1.05), (x + .16, .2, h - .5), MURO, 1, 'a')
+almenas(s, -w - .1, w + .1, -.45, 0, h); almenas(s, -w - .1, w + .1, 3.2, 3.6, h); s.estampa('escudo', (0, .1, 7.75), *F, .62); s.tuerce = 0; s.cierra('porton', vida=.9)
 # el faro, caído de lado
 s = Pieza(); LF = 22; pr = [(2.75 - 1.0 * i / 22, i) for i in range(23)]; s.torno(pr, (0, 0, 0), CAL, 28, rojo=lambda z: 1 if int(z / 3.15) % 2 else 0); s.torno([(3.1, -.4), (3.1, .5), (2.75, .8)], (0, 0, 0), MURO, 28); s.torno([(1.75, LF - .3), (2.5, LF), (2.55, LF + .22), (0, LF + .24)], (0, 0, 0), MURO, 28)
 s.torno([(0, 0), (2.75, -.35)][::-1], (0, 0, 0), MURO, 28)

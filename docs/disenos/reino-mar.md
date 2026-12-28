@@ -425,3 +425,8 @@ En la ciudad viva (tramo 6), un salón con espejos de nácar. Las gambas peluque
 - **Relieve**: Poly Haven (CC0), solo donde no hay piedras ya dibujadas. Ya está en columnas, casas lejanas y torre (`relieves.py`, `PIEDRA` en `mar.js`).
 - **Lo calcula la app**: reflejos del sol, algas que se mueven, arena, azul de la distancia y ventanas encendidas.
 - **Tiburón y pez farol**: hechos en 3D (`fieras.py`, `mar-fieras.js`), con la mandíbula, las aletas y la caña que se mueven. Sus escenas llegan con la última parte.
+
+## Cambios tras la primera prueba de la familia (28 dic.)
+- **La red de Luna** son tres nudos, de uno en uno: brilla el que toca, una mano enseña el gesto y un aro dice dónde soltarlo.
+- **La ciudad es una fortaleza**: murallas, torres y portón, con la puerta del mosaico en medio.
+- **En la ciudad se vuela igual que en el mar abierto**, y hay diez faroles que encender (se cuentan en voz alta) y ventanas a las que llamar para que se asome un vecino.

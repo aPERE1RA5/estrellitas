@@ -25,11 +25,17 @@ function avanza(dt) {
 }
 /** Detrás de la portada: Luna, tranquila, por el arrecife. */
 function portada(dt) { lu.se = lu.monta = true; lu.fase = 'nada'; mueveLuna(dt); camaraLuna(dt); }
-function cuadro() { if (!lu.b) return; tocables = s.toques?.() || []; pintaMar(); }
+/** La nitidez: `mide` (comun.js) la baja cuando va justa; aquí vuelve a subir si van bien 4 s seguidos, y si subirla la hace ir mal, ese es su tope. */
+const NI = { t: 0, n: 0, malos: 0, res: 0, tope: min(devicePixelRatio || 1, 1.5), subio: -99, de: 0 };
+function subeNitidez() {
+  const t = performance.now(), ms = t - NI.t; NI.t = t; if (ms > 500 || $('velo').classList.contains('va')) { NI.n = NI.malos = 0; return; } if (res < NI.res - 0.01 && t - NI.subio < 25000) NI.tope = max(0.8, NI.de); NI.res = res;
+  NI.n++; NI.malos += ms > 21; if (NI.n < 240) return; const bien = NI.malos / NI.n < 0.05; NI.n = NI.malos = 0; if (bien && res < NI.tope - 0.02) { NI.de = res; res = NI.res = min(NI.tope, res * 1.1); NI.subio = t; medidas(); }
+}
+function cuadro() { if (!lu.b) return; subeNitidez(); tocables = s.toques?.() || []; pintaMar(); }
 const dePuntos = (n) => (e) => { abreAudio(); s.puntos?.[n]?.(e); }; for (const [t, n] of [['pointerdown', 'baja'], ['pointermove', 'mueve'], ['pointerup', 'sube'], ['pointercancel', 'sube']]) lienzo.addEventListener(t, dePuntos(n));
 const ACTOS = [actoArena, actoRed, actoVuelo, actoPuerta, actoCiudad, actoFieras], PRUEBAS = { 4: { desde: 2, salta: ENTRA_TUNEL - 26 }, 5: { desde: 5 }, 6: { desde: 4 } };
 async function empieza(desde = 0, _ = false, nivel = nivelAhora, cuantos = 99) {
-  abreAudio(); const v = ++vivo; hablando?.(); empiezaMedida(); lentos = 0; pintaDuros = pintaClaros = null; s = nuevo(); const p = PRUEBAS[desde]; llenaBolsa(desde ? {} : undefined); s.salta = p?.salta; desde = p?.desde ?? desde; cinto(['varita', 'zapatos', 'cinta', 'polvera']); joyasQue(3); vaciaTrozos(); $('cinto').hidden = false; mision = null; if (desde > 2) s.trozos = [1, 1, 1, 1, 0, 1], s.trozos.forEach((k, i) => k && marcaTrozo(i)); $('portada').hidden = true; $('mandos').hidden = true; await tapa('agua'); await texturasDe('mar'); if (!sigue(v)) return; CIU.on = false; s.solo = desde > 0;
+  abreAudio(); const v = ++vivo; hablando?.(); empiezaMedida(); lentos = 0; pintaDuros = pintaClaros = null; s = nuevo(); const p = PRUEBAS[desde]; llenaBolsa(desde ? {} : undefined); s.salta = p?.salta; desde = p?.desde ?? desde; cinto(['varita', 'zapatos', 'cinta', 'polvera']); joyasQue(3); vaciaTrozos(); $('cinto').hidden = false; mision = null; if (desde > 2) s.trozos = [1, 1, 1, 1, 0, 1], s.trozos.forEach((k, i) => k && marcaTrozo(i)); $('portada').hidden = true; $('mandos').hidden = true; await tapa('agua'); await texturasDe('mar'); ponRuta(); if (!sigue(v)) return; CIU.on = false; s.solo = desde > 0;
   for (const acto of ACTOS.slice(desde, desde > 4 ? 6 : min(5, desde + cuantos))) { s.toques = s.puntos = s.sol = null; await acto(v, nivel); if (!sigue(v)) return; }
   mision = null; s.fase = 'fin'; $('fluidez').textContent = fluidez(); $('mandos').hidden = true; $('pasa').hidden = true; document.body.classList.remove('cine'); $('portada').hidden = false; $('velo').className = ''; Object.assign(lu, { ...LU0, b: lu.b, p: lu.p }); sinSuelo = false; CIU.on = false; hondo = 0; barcoArriba = [0, 0, 0, 0]; pintaDuros = pintaClaros = null; monton.h = 0; ponMundo(ARRECIFE); cam.p = [lu.x, lu.y + 2, lu.z - 6];
 }
@@ -39,6 +45,6 @@ for (const b of document.querySelectorAll('[data-nivel]')) b.addEventListener('c
 // --- arranque
 window.paseo = { get ac() { return ac; }, get s() { return s; }, get lu() { return lu; }, get cam() { return cam; }, prisa: (n) => { PRISA = n; }, empieza, di, pantalla: (...a) => pantalla(...a), salta, cuadro, avanza, gl, toca: () => tocables, get mision() { return mision; }, get bolsa() { return bolsa; }, get tris() { return tris; }, memoria: () => MEMO / 1048576 };
 try {
-  for (const [n, rep] of [['luz', 1], ['grano', 1], ['sillar', 1], ['tosca', 1], ['silueta'], ['rostro'], ['piel'], ['traje'], ['casco'], ['estrella'], ['buza'], ['pulpo'], ['casa'], ['ballena'], ...(DATOS.img.cara ? [['cara']] : [])]) tex3(n, await foto(DATOS.img[n]), rep, !/luz|silueta/.test(n));
+  for (const [n, rep] of [['luz', 1], ['grano', 1], ['sillar', 1], ['tosca', 1], ['silueta'], ['rostro'], ['piel'], ['traje'], ['casco'], ['estrella'], ['mano'], ['buza'], ['pulpo'], ['pielp', 1], ['casa'], ['ballena'], ['ballenae'], ...(DATOS.img.cara ? [['cara']] : [])]) tex3(n, await foto(DATOS.img[n]), rep, !/luz|silueta/.test(n));
   await hazMosaico(); Object.assign(lu, LU0); cam.g = lu.g; cam.p = [lu.x - sin(lu.g) * 6, lu.y + 2, lu.z - cos(lu.g) * 6]; medidas(); calienta(); document.body.dataset.listo = '1'; requestAnimationFrame(bucle);
 } catch (e) { $('fluidez').textContent = `No se ha podido abrir: ${e.message}`; throw e; }

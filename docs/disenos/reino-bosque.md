@@ -157,3 +157,8 @@ La araña se ve de lejos, más pequeña y con dos ojos; no hay pata delante de l
 
 ## Eficiencia y guardado
 Por actos, como el Palacio: ogro y claro · pantano · animales · cueva · persecución · cielo y amanecer. Topes de `reino-viaje.md`. Se guarda tras cada prueba y la persecución: buen sitio para dejarlo a la mitad, después de la prueba 3.
+
+## Notas de la familia (28 dic.)
+- En el camino (ogro, pantano y huellas), los árboles hacen travesuras: un tronco se columpia colgado del arco (se espera y se pasa) y otros bajan rodando (se saltan). Si le dan, se cae y se levanta.
+- **El río**, después del pantano: un tronco hueco hace de barca. Se lleva con el dedo entre piedras y troncos, las ranas se suben, hay saltos, un remolino y una cascada, y acaba en la orilla con un nenúfar en la cabeza. No se puede perder.
+- Frases nuevas: pel, pel2 y rio1…rio5 (en `VOCES-MEJORAS.md`).

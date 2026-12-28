@@ -97,3 +97,6 @@ La familia pidió que conseguir muchas tenga sentido. Montado en el Palacio; ir�
 - **El gato baja** y desde entonces la acompaña y caza las estrellas que se le escapan.
 - Las que sobran quedan brillando. En el final del viaje, ese cielo es lo que cura a Penumbra.
 Solo se pierde alguna si la pillan o tropieza en una persecución (27 dic.; ver `reino-viaje.md`); nunca cierran el paso y no se mezclan con las estrellas de la app.
+
+## Notas de la familia (28 dic.)
+En el tramo 2, las armaduras de cada arco bajan las lanzas y cierran el paso: hay que esperar a que las suban y pasar. Frases nuevas: tu5 «Un túnel de armaduras. Cuando bajen las lanzas, espera. Y cuando las suban, ¡pasa!» y tu6 «¡Uy, las lanzas! Espera a que las suban.»

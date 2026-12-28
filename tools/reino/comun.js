@@ -79,7 +79,7 @@ function ellaEntera(n, y, rot, ancho = 1) { const [x0, y0, x1, y1] = E[n], k = A
 /** Hacia un lado: a `rapidez` (cuánto se acerca por segundo), pero nunca más deprisa de lo que dan sus pies. */
 const haciaLado = (dt, rapidez, tope = 3.6) => { s.x += lim((s.meta - s.x) * (1 - exp(-dt * rapidez)), -tope * dt, tope * dt); };
 /** Lo que se está moviendo de lado, sacado de dónde estaba en la imagen anterior: sirve en todas las zonas sin que ninguna tenga que decirlo. */
-function mideLado() { const { A } = s, d = A - (s.ladoA ?? A), x = s.x - (s.ladoX ?? s.x); s.ladoA = A; s.ladoX = s.x; s.lat ??= 0; s.pasoL ??= 0; s.perfil ??= 0; if (d <= 0) return; if (abs(x) < 0.5) { s.lat = mez(s.lat, x / d, 1 - exp(-d * 12)); s.pasoL += abs(x); } const quiere = T['ella-lado6'] && abs(s.lat) > 0.5 && s.vel < abs(s.lat) * 0.8; if (quiere) s.mira = s.lat > 0 ? 1 : -1; s.perfil = lim(s.perfil + (quiere ? d : -d) / 0.16); }
+function mideLado() { const { A } = s, d = A - (s.pisaA ?? A), x = s.x - (s.pisaX ?? s.x); s.pisaA = A; s.pisaX = s.x; s.lat ??= 0; s.pasoL ??= 0; s.perfil ??= 0; if (d <= 0) return; if (abs(x) < 0.2 + 4 * d) { s.lat = mez(s.lat, x / d, 1 - exp(-d * 12)); s.pasoL += abs(x); } const quiere = T['ella-lado6'] && abs(s.lat) > 0.5 && s.vel < abs(s.lat) * 0.8; if (quiere) s.mira = s.lat > 0 ? 1 : -1; s.perfil = lim(s.perfil + (quiere ? d : -d) / 0.16); }
 function ella() {
   mideLado(); const { A } = s, m = lim(max(s.vel, abs(s.lat)) / 3.2), f = s.paso + s.pasoL * 3, tg = A - s.giro, ce = A - s.celebra, su2 = A - s.susto, so = A - s.ultimo;
   if (tg < 0.75) { sombra(s.x, s.z, 0.34, 0.6); ellaEntera('salta', sin(tg / 0.75 * PI) * 0.55, -su(0, 1, tg / 0.75) * 2 * PI); return; }

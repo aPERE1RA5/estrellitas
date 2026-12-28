@@ -380,5 +380,11 @@ Por actos: arena, Luna y vuelo · mosaico · ciudad y burbujas · faro · tibur�
 
 **Orden propuesto**: probar a Luna en la tablet → cerrar este guion → orden AK (pintura de Luna y de Mamá Dragón) → prueba suelta del túnel de peces y del tiburón → resto de dibujos → montar la zona → voces.
 
+## Prueba aprobada: relieve de Poly Haven (28 dic.)
+**Lo primero al empezar a montar esta zona**: una roca y un trozo de arena, antes y después, con relieve de Poly Haven (texturas CC0: uso libre; citarlas en `LICENCIAS.md`).
+- Solo el relieve y, en Blender, la luz de sus cielos. El color sigue siendo el nuestro, el de Gemini: el suyo parece foto y no casa con los dibujos.
+- Medir lo que pesa (descarga y memoria en la gráfica) y la fluidez en la tablet. Si no se nota, se deja.
+- Su web está bloqueada en este entorno: pedir permiso entonces para `polyhaven.com`, `api.polyhaven.com` y `dl.polyhaven.org`.
+
 ## Lo que no se copia
 Hay películas muy conocidas con sirenas, con peces payaso y con tiburones. Aquí no hay sirenas, ningún pez payaso es personaje, la música del tiburón es propia, y a Gemini no se le nombra ninguna ni se le adjunta nada de ellas.

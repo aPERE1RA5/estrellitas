@@ -1,6 +1,6 @@
 # El Mar Profundo: guion para leer
 
-*Versión para leer en familia, en orden y con el porqué de cada cosa. El documento de trabajo es `reino-mar.md`. Lo marcado con ✏️ es una propuesta nueva: aún no está decidida.*
+*Versión para leer en familia, en orden y con el porqué de cada cosa. El documento de trabajo es `reino-mar.md`. Los cuatro arreglos del final están aprobados (28 dic.) y ya van puestos en su escena.*
 
 **Cómo leerlo.** 🎬 es una escena que se mira; 🎮, un trozo que se juega; 🧩, una prueba de pensar. La princesa no habla: habla la **narradora**, como si leyera el cuento a su lado. Los diálogos van completos.
 
@@ -38,7 +38,7 @@ Arriba, Penumbra baja un farolillo al agua, se le apaga… y el monstruo se lo e
 
 ## 1. 🎬 Bajo el agua
 
-Llega a la arena, ¡pof!, delante de la casa del pulpo. Silencio. Se oye su respiración dentro del casco. Arriba, el barco es un puntito y bailan los rayos de sol. El pulpo saluda desde la ventana. A lo lejos, donde empieza lo hondo, parpadea una lucecita amarilla… y se apaga.
+Llega a la arena, ¡pof!, delante de la casa del pulpo. Silencio. Se oye su respiración dentro del casco. Arriba, el barco es un puntito y bailan los rayos de sol. El pulpo saluda desde la ventana con un brazo y con los demás busca algo pequeño: levanta una piedra, mira dentro de una caracola. A lo lejos, donde empieza lo hondo, parpadea una lucecita amarilla… y se apaga.
 
 > **Narradora** (susurro): «Escucha… Aquí abajo todo suena distinto.»
 > **Narradora**: «¿Has visto esa lucecita? ¡Es la joya! Se ha ido hacia lo hondo.»
@@ -128,12 +128,12 @@ Detrás de la puerta todo está lleno de vecinos: animales de verdad entre las r
 
 | Fácil | Normal | Difícil |
 |---|---|---|
-| Falta la primera sílaba: **ma**·pa, **lu**·pa, **pa**·la | Las dos sílabas: mapa, lupa, mesa | Tres sílabas ya hechas, en orden y con otras que sobran: maleta, pelota, paleta |
+| Falta la primera sílaba: **ma**·pa, **lu**·pa, **pa**·la | Las dos sílabas: mapa, lupa, mesa | Tres sílabas ya hechas, en orden y con otras que sobran: maleta, pelota, patito |
 
 > **Narradora**: «Aquí dentro hay algo. Escribe su nombre, y la burbuja se abrirá.»
 > **Narradora**: «Junta dos burbujas pequeñas, y escucha cómo suenan.»
 > **Narradora** (en fácil): «Mapa. Empieza por… ma.» · «Lupa. Empieza por… lu.» · «Pala. Empieza por… pa.»
-> **Narradora** (normal y difícil): «Vamos a escribir mapa.» (Y lo mismo con lupa, mesa, maleta, pelota y paleta.)
+> **Narradora** (normal y difícil): «Vamos a escribir mapa.» (Y lo mismo con lupa, mesa, maleta, pelota y patito. El patito de goma sale disparado hacia arriba y asoma junto a la barca de Penumbra.)
 > **Narradora** (si sale otra): «Ha sonado otra cosa. Escucha, y prueba otra vez.»
 > **Narradora** (segunda ayuda): «Mira. Son las que brillan.»
 > **Narradora**: «¡Pop! ¡Se ha abierto!»
@@ -245,7 +245,7 @@ A lo lejos, sola en lo negro, **la lucecita amarilla**. Se acerca y la luz se ap
 > **Narradora**: «¡Ahí está! ¡La joya amarilla!»
 > **Narradora** (susurro): «Qué raro… Se mueve.»
 > **Pez farol**: «No… apagues… la luz.»
-> **Pez farol**: «Se me apagó la mía. Y aquí… está… muy oscuro.»
+> **Pez farol**: «Se llevaron la joya… y se me apagó la mía. Y aquí… está… muy oscuro.»
 > **Narradora**: «Es grandísimo. Y también tiene miedo de la oscuridad.»
 
 **La prueba.** Tiene filas de lucecitas por el cuerpo: círculos, estrellas y lunas. Se encienden en orden, pero falta una. **¿Cuál viene después?** Cada fila acertada ilumina un trozo de él: la mandíbula; luego el ojo y la aleta; y al final descubren que **están dentro del círculo de su cuerpo y las mira**. Solo se mueve cuando ella acierta: no hay prisa.
@@ -276,7 +276,7 @@ Sus estrellas suben como burbujas y se quedan prendidas en lo negro. Dibujan un 
 > **Narradora**: «Suelta tus estrellas. Aquí también puede haber un cielo.»
 > **Narradora**: «¡Un caballito de mar de estrellas!»
 
-Arriba es de noche. Penumbra, sola en una barca llena de farolillos, mira el agua negra. Ata uno a un cordel y lo baja. Azul, azul oscuro, negro. La llama tiembla y **se apaga**. Entonces se acerca una luz enorme: el pez farol. Lo mira, tan pequeño, le acerca su caña… y **se lo enciende**. Con un diente, con muchísimo cuidado, tira dos veces del cordel.
+Arriba es de noche. Muy lejos, en lo alto, brilla la lucecita del castillo, más grande que en la Bahía. Penumbra, sola en una barca llena de farolillos, mira el agua negra. Ata uno a un cordel y lo baja. Azul, azul oscuro, negro. La llama tiembla y **se apaga**. Entonces se acerca una luz enorme: el pez farol. Lo mira, tan pequeño, le acerca su caña… y **se lo enciende**. Con un diente, con muchísimo cuidado, tira dos veces del cordel.
 
 Ella lo sube. Está encendido, con una luz azulada. Por primera vez, no se ríe. Lo cuelga aparte, el primero de todos. La barca, con tantos faroles, cruje… y se despega del agua con ella chillando.
 
@@ -290,7 +290,7 @@ Ella lo sube. Está encendido, con una luz azulada. Por primera vez, no se ríe.
 
 Todo tiembla. Se abre una raja y el mar se vuelve rojo. Luna no puede seguir: el agua quema. Las medusas del abismo tejen con sus hilos **la Capa**, y el calor resbala por ella.
 
-**La despedida.** Luna la envuelve con las alas. Tinta la abraza con los ocho brazos y no la suelta. El pez farol enciende su luz y se los lleva a casa: tres lucecitas que suben.
+**La despedida.** Luna la envuelve con las alas. Tinta la abraza con los ocho brazos y no la suelta. El pez farol enciende su luz y se los lleva a casa: tres lucecitas que suben. El pulpo grande suelta la piedra que estaba levantando y abraza a Tinta.
 
 Una burbuja enorme se la traga, ¡blub!, y sube por la chimenea cada vez más deprisa. **Ella la guía con el dedo** entre roca, fuego y cristales. Si toca la roca, rebota como goma; nunca se rompe.
 
@@ -327,7 +327,7 @@ Una burbuja enorme se la traga, ¡blub!, y sube por la chimenea cada vez más de
 
 # LO QUE HE VISTO AL REPASARLO
 
-### ✏️ Cuatro arreglos que propongo
+### Cuatro arreglos, aprobados el 28 dic.
 1. **¿Por qué se le apagó la luz al pez farol?** Ahora no se explica. Propongo que la joya amarilla era la que daba luz al mar: cuando Penumbra se la llevó, se le apagó. Es lo mismo que le pasó al unicornio en el Bosque. Diría: «Se llevaron la joya… y se me apagó la mía. Y aquí está muy oscuro.»
 2. **Nadie echa de menos a Tinta.** Si es el hijo del pulpo, al empezar habría que ver al pulpo buscando algo pequeño: levanta una piedra, mira dentro de una caracola. No se explica. Al encontrar a Tinta, se entiende. Y al final, un momento del pulpo abrazándolo.
 3. **«Paleta» se presta a confusión** (¿de helado, de pintor?). La cambiaría por **«patito»**: uno de goma que, al reventar la burbuja, sale disparado hacia arriba… y le aparece a Penumbra al lado de la barca.
@@ -337,7 +337,6 @@ Una burbuja enorme se la traga, ¡blub!, y sube por la chimenea cada vez más de
 - **Es largo**: calculo entre 18 y 20 minutos, sin haberlo medido. Está pensado para dos ratos, con el corte en la ciudad. Si aun así sobra, acortaría primero el rayo de luz, con una ronda menos.
 - **El tiburón y el pez farol van bastante seguidos.** Entre los dos están el abismo y el rayo, que son tranquilos. No los acortaría tanto que se junten los dos sustos.
 
-### Lo que necesito que decidáis
-1. ¿Os valen los cuatro arreglos?
-2. Los dientes que entran alrededor de la pantalla: ¿así, o más suave? Yo los dejaría: dura poco y enseguida se entiende que tiene miedo.
-3. El farolillo azul que le enciende el pez farol: ¿es la vela que luego Penumbra le deja al bebé dragón? Yo diría que sí: lo bueno que le hicieron, lo hace ella.
+### Lo que queda por decidir
+Los cuatro arreglos, aprobados; los dientes del pez farol alrededor de la pantalla se quedan así. Falta:
+1. El farolillo azul que le enciende el pez farol: ¿es la vela que luego Penumbra le deja al bebé dragón? Yo diría que sí: lo bueno que le hicieron, lo hace ella.

@@ -1,6 +1,6 @@
 # Zona 5: el Mar Profundo (guion)
 
-**Borrador. El 27 dic. 2026 la familia eligió todas las opciones recomendadas de `reino-mar-opciones.md`; ya están puestas aquí. Falta que lea el guion entero y pulirlo.** Versión para que la lea la familia, con el porqué de cada cosa y cuatro arreglos propuestos (sin aprobar): `reino-mar-para-leer.md`; al aprobarse, se pasan aquí. 🎬 = escena de película (no se juega). 🎮 = se juega. 💾 = se guarda.
+**Borrador. El 27 dic. 2026 la familia eligió todas las opciones recomendadas de `reino-mar-opciones.md`; ya están puestas aquí. El 28 dic. aprobó los cuatro arreglos de la versión para leer (`reino-mar-para-leer.md`, con el porqué de cada cosa): ya están aquí.** Lo que queda abierto, en «Por pulir con la familia». 🎬 = escena de película (no se juega). 🎮 = se juega. 💾 = se guarda.
 Ya elegido por la familia: un episodio debajo del mar en lugar de la Torre (que se parecía al Palacio), con traje de buzo del barco, montada en una **mantarraya**, animales por todas partes, un tiburón que persigue y una zona oscura.
 
 **Emoción**: asombro → curiosidad → susto → miedo de verdad → ternura. Cuanto más baja, menos luz y menos ruido.
@@ -43,7 +43,7 @@ En total, **unos 18 minutos, y 19 o 20 con el faro**: algo más que los 15 que s
 ## 🌊 PRIMERA PARTE: DONDE LLEGA EL SOL
 
 ## 🎬 1. Bajo el agua (15 s)
-El tobogán del tentáculo y la bajada a nado ya se juegan al final de la Bahía: aquí se empieza **llegando a la arena, ¡pof!, delante de la casa del pulpo**. Silencio. Una respiración dentro del casco, y burbujas. La cámara mira hacia arriba: el barco es un puntito, y bailan los rayos de sol. El pulpo la saluda desde la ventana.
+El tobogán del tentáculo y la bajada a nado ya se juegan al final de la Bahía: aquí se empieza **llegando a la arena, ¡pof!, delante de la casa del pulpo**. Silencio. Una respiración dentro del casco, y burbujas. La cámara mira hacia arriba: el barco es un puntito, y bailan los rayos de sol. El pulpo la saluda desde la ventana con un brazo, y con los demás **busca algo pequeño**: levanta una piedra, mira dentro de una caracola, asoma un ojo debajo de la cama. No se explica (es Tinta, que se ha escapado): se entiende al encontrarlo.
 Más allá del borde, en lo azul, parpadea una lucecita amarilla… y se apaga.
 - N1 (susurro) «Escucha… Aquí abajo todo suena distinto.»
 - N2 «¿Has visto esa lucecita? ¡Es la joya! Se ha ido hacia lo hondo.»
@@ -126,7 +126,8 @@ Es el único sitio abierto de la zona. Desde cualquier punto se ven brillar **tr
 Las burbujitas nunca se acaban: suben, dan la vuelta y bajan otra vez.
 - **Fácil**: falta la primera sílaba, y la otra ya está puesta: **ma**·pa, **lu**·pa, **pa**·la.
 - **Normal**: las dos sílabas: mapa, lupa, mesa.
-- **Difícil**: tres sílabas ya hechas, en orden, con otras parecidas que sobran: maleta, pelota, paleta.
+- **Difícil**: tres sílabas ya hechas, en orden, con otras parecidas que sobran: maleta, pelota, patito.
+  **El patito** es de goma: al reventar la burbuja sale disparado hacia arriba… y asoma, ¡cuac!, al lado de la barca de Penumbra, que lo mira muy seria.
 
 **La cuarta burbuja** baja sola cuando están las tres. Dentro hay un pulpito que imita todo lo que ella hace: saluda, él saluda; se rasca el casco, él se rasca la cabeza. Para sacarlo se escribe la palabra mágica: **sa·le** (en fácil, solo «sa»). ¡Pop! Se pone una taza de casco, se le sube al hombro y ya no se baja. Es **Tinta**, y señala el otro extremo de la ciudad: por ahí se sigue.
 
@@ -135,7 +136,7 @@ Si sale otra sílaba, la burbujita la dice, ¡pop!, y vuelve a ser dos letras: a
 - N92 «Junta dos burbujas pequeñas, y escucha cómo suenan.»
 - N22 «Mapa. Empieza por… ma.» · N23 «Lupa. Empieza por… lu.» · N24 «Pala. Empieza por… pa.»
 - N25 «Vamos a escribir mapa.» · N26 «Vamos a escribir lupa.» · N27 «Vamos a escribir mesa.»
-- N28 «Vamos a escribir maleta.» · N29 «Vamos a escribir pelota.» · N30 «Vamos a escribir paleta.»
+- N28 «Vamos a escribir maleta.» · N29 «Vamos a escribir pelota.» · N30 «Vamos a escribir patito.»
 - N31 «Ha sonado otra cosa. Escucha, y prueba otra vez.»
 - N32 «Mira. Son las que brillan.»
 - N33 «¡Pop! ¡Se ha abierto!»
@@ -251,7 +252,10 @@ Una voz enorme, muy lenta, que viene de todas partes:
 - R1 (el pez farol) «No… apagues… la luz.»
 
 Se abre un ojo blanco del tamaño de una puerta. Luego, el otro. La joya cuelga de una caña que le sale de la frente. Ella levanta el Espejo con las dos manos, y no huye.
-- R2 «Se me apagó la mía. Y aquí… está… muy oscuro.»
+- R2 «Se llevaron la joya… y se me apagó la mía. Y aquí… está… muy oscuro.»
+
+*Por qué se le apagó*: la joya amarilla daba luz al mar. Cuando Penumbra se la llevó del castillo, se le apagó la suya, como al unicornio en el Bosque. Ahora que ha caído al fondo, se la ha colgado de la caña para no estar a oscuras.
+
 - N64 «Es grandísimo. Y también tiene miedo de la oscuridad.»
 
 ## Prueba 4. Jefe: el pez farol (qué luz viene después)
@@ -279,7 +283,7 @@ Aquí no hay cielo, así que sus estrellas suben como burbujas y se quedan prend
 - N73 «¡Un caballito de mar de estrellas!»
 
 ## 🎬 El farolillo de Penumbra (20 s)
-Arriba es de noche. Penumbra, sola en una barca llena de farolillos, mira el agua negra. Quiere saber si su joya sigue ahí, y no se atreve a bajar: ata **un farolillo a un cordel** y lo va soltando.
+Arriba es de noche. En el cielo, muy lejos, **la lucecita del castillo**: más alta y más grande que en la Bahía (`luzLejana` en `cielo.js`); nadie la nombra. Penumbra, sola en una barca llena de farolillos, mira el agua negra. (Si salió el patito, va sentado a su lado.) Quiere saber si su joya sigue ahí, y no se atreve a bajar: ata **un farolillo a un cordel** y lo va soltando.
 La cámara baja con él. Azul, azul oscuro, negro. La llama tiembla, y **se apaga**.
 Una luz enorme se acerca muy despacio. Es el pez farol. Mira el farolillo, tan pequeño. Le acerca la punta de su caña… y **se lo enciende**. Con un diente, con muchísimo cuidado, tira dos veces del cordel.
 Penumbra lo sube. Está encendido, con una luz nueva, azulada. Mira el farol. Mira el agua. Por primera vez, no se ríe. Lo cuelga aparte, el primero de todos.
@@ -293,7 +297,7 @@ Son ya tantos farolillos que la barca cruje… y **se despega del agua**. Sube, 
 ## 🎬🎮 6. La chimenea del volcán (70 s)
 El suelo tiembla. Se abre una raja y **todo se vuelve rojo**. El agua hierve, suben burbujas como globos. La mantarraya no puede seguir: aquí el agua quema.
 Las medusas a las que ha ido despertando se juntan, dan vueltas a su alrededor y tejen con sus hilos **la Capa**. El calor resbala por ella.
-**La despedida.** La mantarraya la envuelve con las dos alas. Tinta la imita: la abraza con los ocho brazos, y no se suelta; ella le deja la taza bien puesta. El pez farol enciende su luz y se los lleva a casa: se ven tres lucecitas subiendo.
+**La despedida.** La mantarraya la envuelve con las dos alas. Tinta la imita: la abraza con los ocho brazos, y no se suelta; ella le deja la taza bien puesta. El pez farol enciende su luz y se los lleva a casa: se ven tres lucecitas subiendo. Un momento, sin palabras: el pulpo grande suelta la piedra que estaba levantando y **abraza a Tinta con los ocho brazos**. Taza incluida.
 Una burbuja enorme sale de la raja y se la traga, ¡blub!, con ella dentro.
 **🎮 Subir por la chimenea (30 s).** La burbuja sube sola, cada vez más deprisa, y **ella la guía con el dedo**: a los lados pasan roca, fuego detrás de la roca y cristales de colores; por el centro, estrellas. Si toca la roca, la burbuja se aplasta, rebota y hace un ruido de goma; nunca se rompe. Al final hay dos agujeros, da igual cuál.
 ¡Plop! Sale a un lago en una **cueva inmensa llena de cristales, con cascadas de lava** al fondo. Se arrastra a la orilla, se quita el casco y resopla. El casco rueda, rueda, y se pierde en lo oscuro. *Toc.*
@@ -315,9 +319,9 @@ Si el tiburón la alcanza, 2; si se da con una tabla en la carrera, 1 (reglas en
 
 ## Por pulir con la familia
 1. **Duración**: unos 18 minutos. El corte natural está al salir de la ciudad, antes del tiburón.
-2. **Cuánto asustan los dientes** alrededor de la pantalla.
+2. ~~Cuánto asustan los dientes del pez farol alrededor de la pantalla~~: **se quedan así** (28 dic.); en el modo de menos miedo no salen.
 3. **El farolillo azul**: si es la vela que Penumbra le deja luego al bebé dragón (yo diría que sí).
-4. **Las palabras de las burbujas**: que sean cosas que ella conozca (paleta, ¿de helado o de pintor?).
+4. ~~Las palabras de las burbujas~~: «paleta» pasa a ser «patito» (28 dic.).
 5. **Volar y el túnel de peces**: se cierran tras probar a Luna en la tablet.
 
 ## Que siempre sepa qué hacer (misiones: se repiten al tocar las joyas o si se para)

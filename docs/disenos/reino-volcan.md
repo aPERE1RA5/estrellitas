@@ -1,6 +1,6 @@
 # El Volcán que no podía dormir (zona 6, propuesta del 28 dic. 2026)
 
-**Borrador, sin aprobar.** La duda de la familia: «no visualizo qué de impresionante y bonito puede quedar». Tenía razón: una cueva roja con lava es fea a los dos minutos. Esta propuesta cambia la idea de partida.
+**A la familia le gusta la idea (28 dic.). Se profundiza al acabar el Mar Profundo; hasta entonces no se monta ni se pide nada.** La duda de la familia: «no visualizo qué de impresionante y bonito puede quedar». Tenía razón: una cueva roja con lava es fea a los dos minutos. Esta propuesta cambia la idea de partida.
 
 ## La idea en tres frases
 1. **Por dentro, el volcán es una joya.** Como esas piedras feas que se parten y están llenas de cristales. Se sube por cinco sitios, y cada uno es de un color.

@@ -65,7 +65,7 @@ En las tres, **el barco volador llega en el final**, con todos a bordo.
 
 **Cambia en el Volcán**: a Mamá Dragón no se la encuentra allí. El bebé la busca durante toda la zona, y aparece aquí, cuando más falta hace. Así el rescate son dos sorpresas en una. El diente del tiburón sigue siendo el mordedor del bebé.
 
-**Propuesta del 28 dic. (`reino-volcan.md`, sin aprobar)**: en el Volcán sí se la nota, sin saber que es ella: es la sombra enorme que los persigue. En el paso 6, la cesta cae y quien la coge es «el monstruo».
+**Idea aprobada el 28 dic. (`reino-volcan.md`, a pulir después del Mar)**: en el Volcán sí se la nota, sin saber que es ella: es la sombra enorme que los persigue. En el paso 6, la cesta cae y quien la coge es «el monstruo».
 
 **Para que parezca enorme**: niebla azul entre isla e isla, cascadas que se pierden abajo, y ella siempre al lado de algo pequeño (la cesta cabe en su ojo).
 

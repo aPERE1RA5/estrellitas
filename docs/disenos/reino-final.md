@@ -9,6 +9,8 @@
 **Lo nuestro, no lo de otros**: nada de casas, túnicas con escudo, andenes, lechuzas mensajeras, cicatrices ni nombres de Harry Potter. El sombrero no reparte en grupos. A Gemini no se le nombra ni se le adjunta nada de allí.
 
 ## Los cinco poderes
+**Propuesta del 28 dic., sin aprobar, en `reino-objetos.md`**: un sexto regalo del Volcán, dos cambios de forma y un gesto para cada poder.
+
 Son los regalos que ya lleva. Cada uno responde a **un solo ataque**, siempre el mismo, y los dos se parecen a algo que ella ya ha vivido. Cada ataque avisa con su color, su gesto y su sonido, igual que el botón del poder.
 
 | Regalo (zona) | Poder | Ataque de Penumbra | Por qué se entiende | Dónde lo aprende |

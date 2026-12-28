@@ -84,3 +84,6 @@ Referencia, el Jardín de la prueba suelta: 4 MB de descarga (62 dibujos, voz y 
 - **Pintar**: la oscuridad y la luz de la Varita, en el shader del suelo y de los dibujos, no con capas transparentes a pantalla completa. Tope de partículas y de cosas a la vista. La nitidez baja sola si la tablet no llega.
 - **Batería**: parado del todo en segundo plano; en pausa no se pinta.
 - **Medir** cada zona antes de entregarla: peso, memoria, entrar y salir diez veces sin que crezca, y «Fluidez» en la tablet. Tras pasarla a la app, el arranque hasta el mapa y la instalación deben quedar igual.
+
+## El vuelo en pompa del Jardín (aprobado el 28 dic.)
+Tras el susto del escondite, la fuente hace pompas. Una crece hasta ser gigante, ella la toca y vuela dentro por encima de las flores, llevándola con el dedo: aros e hileras de estrellas, una rana, una ardilla y un erizo que también van en pompa, abejorros blanditos que la empujan (¡boing!) y una ráfaga de viento con pétalos. Al llegar al cerezo la pompa tiembla, hace ¡plop! y ella cae en un montón de pétalos, con uno en el pelo. No se puede perder.

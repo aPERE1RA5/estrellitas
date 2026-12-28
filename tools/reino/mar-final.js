@@ -27,10 +27,10 @@ function avanza(dt) {
 function portada(dt) { lu.se = lu.monta = true; lu.fase = 'nada'; mueveLuna(dt); camaraLuna(dt); }
 function cuadro() { if (!lu.b) return; tocables = s.toques?.() || []; pintaMar(); }
 const dePuntos = (n) => (e) => { abreAudio(); s.puntos?.[n]?.(e); }; for (const [t, n] of [['pointerdown', 'baja'], ['pointermove', 'mueve'], ['pointerup', 'sube'], ['pointercancel', 'sube']]) lienzo.addEventListener(t, dePuntos(n));
-const ACTOS = [actoArena, actoRed, actoVuelo, actoPuerta], PRUEBAS = { 4: { desde: 2, salta: ENTRA_TUNEL - 26 } };
+const ACTOS = [actoArena, actoRed, actoVuelo, actoPuerta, actoFieras], PRUEBAS = { 4: { desde: 2, salta: ENTRA_TUNEL - 26 }, 5: { desde: 4 } };
 async function empieza(desde = 0, _ = false, nivel = nivelAhora, cuantos = 99) {
   abreAudio(); const v = ++vivo; hablando?.(); empiezaMedida(); lentos = 0; s = nuevo(); const p = PRUEBAS[desde]; llenaBolsa(desde ? {} : undefined); s.salta = p?.salta; desde = p?.desde ?? desde; cinto(['varita', 'zapatos', 'cinta', 'polvera']); joyasQue(3); vaciaTrozos(); $('cinto').hidden = false; mision = null; if (desde > 2) s.trozos = [1, 1, 1, 1, 0, 1], s.trozos.forEach((k, i) => k && marcaTrozo(i)); $('portada').hidden = true; $('mandos').hidden = true; await tapa('agua'); if (!sigue(v)) return; s.solo = desde > 0;
-  for (const acto of ACTOS.slice(desde, desde + cuantos)) { s.toques = s.puntos = s.sol = null; await acto(v, nivel); if (!sigue(v)) return; }
+  for (const acto of ACTOS.slice(desde, desde > 3 ? 5 : min(4, desde + cuantos))) { s.toques = s.puntos = s.sol = null; await acto(v, nivel); if (!sigue(v)) return; }
   mision = null; s.fase = 'fin'; $('fluidez').textContent = fluidez(); $('mandos').hidden = true; $('pasa').hidden = true; document.body.classList.remove('cine'); $('portada').hidden = false; $('velo').className = ''; Object.assign(lu, { ...LU0, b: lu.b, p: lu.p }); sinSuelo = false; hondo = 0; barcoArriba = [0, 0, 0, 0]; pintaDuros = pintaClaros = null; monton.h = 0; ponMundo(ARRECIFE); cam.p = [lu.x, lu.y + 2, lu.z - 6];
 }
 const LU0 = { ...lu, y: -8, u: 10, x: enC(10)[0], z: enC(10)[2], g: rumbo(10) };

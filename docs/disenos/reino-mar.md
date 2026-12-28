@@ -416,3 +416,10 @@ En la ciudad viva (tramo 6), un salón con espejos de nácar. Las gambas peluque
 - **La Polvera** es el Espejo de antes: tapar la luz es **cerrarla**, y destaparla, **abrirla**. En el rayo de perla en perla se usa su zigzag. Dentro va el trocito de amanecer que guardó en la Bahía.
 - **La borla** suelta polvo de nácar que descubre lo invisible (el dibujo de Penumbra niña, en el faro).
 - **Se gana la Capa de medusa**: se la tejen las medusas. Se activa con una media luna de lado a lado. Se estrena enseguida: planea con ella por la chimenea del volcán.
+
+## Cómo se pintan la ciudad y el fondo (28 dic.)
+
+- **Color y dibujo**: seis láminas de materiales de Gemini (AK-11…16: sillares, pared encalada, tejas, losas, roca con coral, y puertas y ventanas). Las casas se modelan en Blender y comparten esas láminas.
+- **Relieve**: Poly Haven (CC0), solo donde no hay piedras ya dibujadas. Ya está en columnas, casas lejanas y torre (`relieves.py`, `PIEDRA` en `mar.js`).
+- **Lo calcula la app**: reflejos del sol, algas que se mueven, arena, azul de la distancia y ventanas encendidas.
+- **Tiburón y pez farol**: hechos en 3D (`fieras.py`, `mar-fieras.js`), con la mandíbula, las aletas y la caña que se mueven. Sus escenas llegan con la última parte.

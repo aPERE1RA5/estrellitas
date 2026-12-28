@@ -7,6 +7,5 @@ const DIBUJOS = {
   fila: [8, 32, '<defs><linearGradient id="h" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><rect width="8" height="32" fill="url(#h)"/>'],
   lisa: [64, 64, '<rect y="3" width="64" height="58" fill="#fff"/>'],
   arcoiris: [400, 210, ARCO.map((c, i) => `<path fill="none" stroke="${c}" stroke-opacity=".85" stroke-width="13" d="M${20 + i * 12} 210A${180 - i * 12} ${180 - i * 12} 0 0 1 ${380 - i * 12} 210"/>`).join('')],
-  pulsera: [120, 60, ARCO.map((c, i) => `<ellipse cx="60" cy="${18 + i * 4.6}" rx="52" ry="13" fill="none" stroke="${c}" stroke-width="5"/>`).join('')],
   ...Object.fromEntries(Array.from({ length: 15 }, (_, i) => [`nudo-${i + 1}`, [100, 100, `<circle cx="50" cy="50" r="44" fill="#e9eefb" stroke="#39406b" stroke-width="5"/><circle cx="50" cy="50" r="36" fill="none" stroke="#b9c4ea" stroke-width="2.5" stroke-dasharray="7 5"/><text x="50" y="${i > 8 ? 68 : 71}" font-family="Nunito,system-ui,sans-serif" font-weight="900" font-size="${i > 8 ? 50 : 60}" text-anchor="middle" fill="#2a2f5c">${i + 1}</text>`]])),
 };

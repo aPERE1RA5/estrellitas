@@ -125,7 +125,7 @@ function avanza(dt) {
   const quiere = s.sola || (s.fase === 'paseo' && (dedo || s.guia) && A - s.giro > 0.8);
   s.vel = mez(s.vel, quiere ? (s.rapidez ?? 4) * lim((s.tope - s.z) / 1.6, 0.12) : 0, 1 - exp(-dt * (quiere ? 5 : 9))); if (A - s.giro < 0.75) s.vel = max(s.vel, 2.2);
   const antes = s.paso; s.z = min(max(s.tope, s.z), s.z + s.vel * dt); s.paso += dt * s.vel * (s.rapidez < 2 ? 4 : 2.55); if (s.y <= 0.02 && s.vel > 0.6 && !s.rueda && floor(antes / PI) !== floor(s.paso / PI)) { (s.suelo === 'arena' ? () => suena('paso-hierba', 0.7) : son.paso)(); }
-  if (s.fase === 'paseo') s.meta = lim(s.quiso, -s.ancho, s.ancho); s.x += (s.meta - s.x) * (1 - exp(-dt * (s.fase === 'paseo' ? 5 * lim(s.vel / 2) : 4)));
+  if (s.fase === 'paseo') s.meta = lim(s.quiso, -s.ancho, s.ancho); haciaLado(dt, s.fase === 'paseo' ? 5 * lim(s.vel / 2) : 4);
   if (s.y > 0 || s.vy > 0) { s.vy -= 11.5 * dt; s.y = max(0, s.y + s.vy * dt); if (s.y === 0) { s.vy = 0; son.cae(); } }
   if (s.vel > 0.1 || s.fase !== 'paseo' || A - s.ultimo > 14) s.ultimo = A; mueveLuz(dt); s.pasa?.(dt); let pista = false;
   for (const o of s.cosas) {

@@ -139,7 +139,7 @@ function avanza(dt) {
   const quiere = s.sola || (s.fase === 'paseo' && (dedo || s.guia) && A - s.giro > 0.8);
   s.vel = mez(s.vel, quiere ? (s.rapidez ?? 4) * lim((s.tope - s.z) / 1.6, 0.12) : 0, 1 - exp(-dt * (quiere ? 5 : 9))); if (A - s.giro < 0.75) s.vel = max(s.vel, 2.2);
   const antes = s.paso; s.z = min(max(s.tope, s.z), s.z + s.vel * dt); s.paso += dt * s.vel * (s.rapidez < 2 ? 4 : 2.55); if (s.y <= 0.02 && s.vel > 0.6 && floor(antes / PI) !== floor(s.paso / PI)) { if (s.rapidez < 2) suena('casco', 0.25, 1.2); else son.paso(); }
-  if (s.fase === 'paseo') s.meta = lim(s.quiso, -s.ancho, s.ancho); s.x += (s.meta - s.x) * (1 - exp(-dt * (s.fase === 'paseo' ? 5 * lim(s.vel / 2) : 4)));
+  if (s.fase === 'paseo') s.meta = lim(s.quiso, -s.ancho, s.ancho); haciaLado(dt, s.fase === 'paseo' ? 5 * lim(s.vel / 2) : 4);
   if (s.y > 0 || s.vy > 0) { s.vy -= 11.5 * dt; s.y = max(0, s.y + s.vy * dt); if (s.y === 0) { s.vy = 0; son.cae(); } }
   if (s.vel > 0.1 || s.fase !== 'paseo' || A - s.ultimo > 14) s.ultimo = A; mueveLuz(dt); let pista = false;
   for (const o of s.cosas) {
@@ -173,18 +173,18 @@ const lucesDe = (n, al = 1) => { for (let i = 0; i < n; i++) { const r = (q) => 
 for (const [t, n] of [['pointerdown', 'baja'], ['pointermove', 'mueve'], ['pointerup', 'sube'], ['pointercancel', 'sube']]) lienzo.addEventListener(t, (e) => { if (s.fase === 'juego' && s.cine?.[n]) { if (n === 'baja') quieta = 0; s.cine[n](...enLamina(e), e); } });
 
 // --- La historia: actos seguidos. Cada uno prepara sus dibujos (los demás se sueltan, para no llenar la tarjeta gráfica)
-const REPITE = new Set(['suelo', 'agua', 'lejos']), ELLA = /^ella-(brazo|pierna|pelo|cuerpo|suela|salta|alegre|sorpresa|piensa|vara|varita|atras)$/, FUERA_DE_CASA = 'suelo|lejos|luna$|a-(grunon|duerme|manos|frondoso)$|helecho|setas|azules|roca|moras|rama$|raiz|caido';
-async function prepara(usa) {
+const REPITE = new Set(['suelo', 'agua', 'lejos']), ELLA = /^ella-(brazo|pierna|pelo|cuerpo|suela|salta|alegre|sorpresa|piensa|vara|varita|atras|lado\d)$/, FUERA_DE_CASA = 'suelo|lejos|luna$|a-(grunon|duerme|manos|frondoso)$|helecho|setas|azules|roca|moras|rama$|raiz|caido';
+async function prepara(usa, galope) {
   const hace = (n) => n === 'estrella' || ELLA.test(n) || (quien() ? ANIMALES[quien()].dibujos.test(n) : false) || usa.test(n);
-  for (const n of Object.keys(T)) if (DATOS.img[n] && !hace(n)) { gl.deleteTexture(T[n].t); delete T[n]; }
-  await Promise.all(Object.entries(DATOS.img).filter(([n]) => !T[n] && hace(n)).map(async ([n, u]) => { const i = new Image(); i.src = u; await i.decode(); textura(n, i, REPITE.has(n)); })); programaVol(); calienta();
+  for (const n of Object.keys(T)) if (n.includes(':') || (galope && GALOPE[n]) || (DATOS.img[n] && !hace(n))) { gl.deleteTexture(T[n].t); delete T[n]; }
+  await Promise.all(Object.entries(DATOS.img).filter(([n]) => !T[n] && hace(n)).map(async ([n, u]) => { const i = new Image(); i.src = u; await i.decode(); if (galope && GALOPE[n]) parteGalope(n, i); else textura(n, i, REPITE.has(n)); })); programaVol(); calienta();
 }
 /** Empieza un acto con la pantalla tapada: lo suyo en `cambia` y sus dibujos en `usa`. */
 /** Las partes con más cosas moviéndose deprisa (lo dijo la tablet: 11 % y 7 % de tirones) se pintan con menos nitidez: no se nota y cuesta un tercio menos. Al salir vuelve la de antes. */
 const LIGERA = { caza: 1.2, pantano: 1.25 }; let plena = 0;
 function ajustaNitidez(acto) { const q = LIGERA[acto]; if (plena) { res = max(res, plena); plena = 0; } if (q && res > q) { plena = res; res = q; } medidas(); }
 async function monta(v, usa, cambia = {}) {
-  const { n } = s; s = Object.assign(nuevo(), { n, vacio: true }); $('salta').hidden = $('destello').hidden = true; await prepara(usa); if (!sigue(v)) return false;
+  const { n } = s; s = Object.assign(nuevo(), { n, vacio: true }); $('salta').hidden = $('destello').hidden = true; await prepara(usa, cambia.galope); if (!sigue(v)) return false;
   s = Object.assign(nuevo(), { n, fase: 'saluda' }, cambia); ajustaNitidez(s.acto); s.camara = { x: 0, y: 2.25, z: s.z - 5.2, p: 0.11 }; s.tope = s.z; return true;
 }
 let tiene = 1; const tapa = async (como = '') => { $('velo').className = `va ${como}`; await espera(0.95); }, destapa = () => { document.body.classList.remove('cine'); $('pasa').hidden = true; $('mandos').hidden = false; $('velo').classList.remove('va'); joyasQue(tiene); };

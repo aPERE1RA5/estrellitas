@@ -76,17 +76,23 @@ const M = 1.45 / 270; // metros por unidad del dibujo de la princesa
 // La princesa de la familia, si vienen sus piezas (tools/reino/princesa.py): medidas en la lámina; pies en y = 1275, centro en x = 1432.
 const E = DATOS.ella, ALTA = 1.62, U = ALTA / 1217;
 function ellaEntera(n, y, rot, ancho = 1) { const [x0, y0, x1, y1] = E[n], k = ALTA / (n === 'salta' || n === 'arriba' ? 848 : 955); pinta(`ella-${n}`, s.x, y + 0.7, s.z, (y1 - y0) * k, { w: (x1 - x0) * k * max(0.04, abs(ancho)), py: 0.7 / ((y1 - y0) * k), rot, lejos: 0 }); }
+/** Hacia un lado: a `rapidez` (cuánto se acerca por segundo), pero nunca más deprisa de lo que dan sus pies. */
+const haciaLado = (dt, rapidez, tope = 3.6) => { s.x += lim((s.meta - s.x) * (1 - exp(-dt * rapidez)), -tope * dt, tope * dt); };
+/** Lo que se está moviendo de lado, sacado de dónde estaba en la imagen anterior: sirve en todas las zonas sin que ninguna tenga que decirlo. */
+function mideLado() { const { A } = s, d = A - (s.ladoA ?? A), x = s.x - (s.ladoX ?? s.x); s.ladoA = A; s.ladoX = s.x; s.lat ??= 0; s.pasoL ??= 0; s.perfil ??= 0; if (d <= 0) return; if (abs(x) < 0.5) { s.lat = mez(s.lat, x / d, 1 - exp(-d * 12)); s.pasoL += abs(x); } const quiere = T['ella-lado6'] && abs(s.lat) > 0.5 && s.vel < abs(s.lat) * 0.8; if (quiere) s.mira = s.lat > 0 ? 1 : -1; s.perfil = lim(s.perfil + (quiere ? d : -d) / 0.16); }
 function ella() {
-  const { A } = s, m = lim(s.vel / 3.2), f = s.paso, tg = A - s.giro, ce = A - s.celebra, su2 = A - s.susto, so = A - s.ultimo;
+  mideLado(); const { A } = s, m = lim(max(s.vel, abs(s.lat)) / 3.2), f = s.paso + s.pasoL * 3, tg = A - s.giro, ce = A - s.celebra, su2 = A - s.susto, so = A - s.ultimo;
   if (tg < 0.75) { sombra(s.x, s.z, 0.34, 0.6); ellaEntera('salta', sin(tg / 0.75 * PI) * 0.55, -su(0, 1, tg / 0.75) * 2 * PI); return; }
   if (s.y > 0.12) { sombra(s.x, s.z, 0.42 * (1 - lim(s.y) * 0.4), 0.55); ellaEntera('salta', s.y - 0.1, 0.05 * sin(A * 6)); return; }
   // de frente: se da la vuelta (se estrecha y se ensancha), lo celebra y vuelve a girarse
   const frente = ce >= 0 && ce < 2.8 ? ['alegre', ce, 2.8] : su2 < 1.3 ? ['sorpresa', su2, 1.3] : s.fase === 'paseo' && s.vel < 0.05 && so > 5 && so < 8 ? ['piensa', so - 5, 3] : null;
   if (frente) { const [n, t, d] = frente, v = min(su(0, 0.22, t), su(d, d - 0.22, t)); if (v > 0.5) { const b = n === 'alegre' ? abs(sin(t * 5.5)) * 0.3 : 0.01 * sin(A * 3); sombra(s.x, s.z, 0.42, 0.9 - b); ellaEntera(n, b, n === 'alegre' ? 0.06 * sin(t * 5.5) : 0, v * 2 - 1); return; } s.vuelta = 1 - v * 2; } else s.vuelta = 1;
+  // de lado: se gira y corre de perfil, un paso por cada trozo que avanza
+  if (!frente && s.perfil > 0) { if (s.perfil > 0.5) { const n = `ella-lado${1 + floor(s.pasoL / 0.26) % 6}`; sombra(s.x, s.z, 0.44, 0.95); pinta(n, s.x, 0.03 * abs(sin(s.pasoL * 4)), s.z, ALTA, { w: ALTA * T[n].a * (s.perfil * 2 - 1), esp: s.mira, lejos: 0 }); s.vuelta = 0; return; } s.vuelta = 1 - s.perfil * 2; }
   const lado = lim((s.meta - s.x) * 0.5, -0.5, 0.5) * m, bote = abs(sin(f)) * 0.075 * m + 0.006 * sin(A * 2.2), rot = -lado * 0.16 + 0.03 * sin(f) * m, eje = 0.72, c = cos(rot), q = sin(rot), an = max(0.04, s.vuelta); sombra(s.x, s.z, 0.44, 0.95);
   // (px, py): por dónde gira la pieza, en la lámina; el lado derecho es el reflejo del izquierdo
   const pon1 = (n, px, py, o = {}) => { const { l = -1, sube = 0, alto = 1, esc = 1, cx = px, cy = py, r = 0, onda = 0 } = o, [x0, y0, x1, y1] = E[n], w = (x1 - x0) * U * esc, h = (y1 - y0) * U * esc * alto, a = (l > 0 ? 1432 - cx : cx - 1432) * U * an, b = (1275 - cy + sube) * U + bote - eje, fx1 = (px - x0) / (x1 - x0); pinta(`ella-${n}`, s.x, eje, s.z, h, { w: w * an, px: l > 0 ? 1 - fx1 : fx1, py: (y1 - py) / (y1 - y0), ox: a * c - b * q, oy: a * q + b * c, rot: rot + r, esp: l > 0 ? -1 : 1, onda, lejos: 0 }); };
-  for (const l of [-1, 1]) { const g = sin(f + (l > 0 ? PI : 0)), k = max(0, g) * m; if (k > 0.3) pon1('suela', 1187, 905, { l, cx: 1338, cy: 1112 - 16 * k, esc: 1.437, alto: 0.8 + 0.12 * k, r: -l * 0.03 }); else pon1('pierna', 1343, 1277, { l, sube: 60 * k + min(0, g) * 4 * m - bote / U * (1 - k), r: 0 }); }
+  for (const l of [-1, 1]) { const g = sin(f + (l > 0 ? PI : 0)), k = max(0, g) * m, abre = l * lim(s.lat / 3, -1, 1) * 0.16 / U * cos(f + (l > 0 ? PI : 0)); if (k > 0.3) pon1('suela', 1187, 905, { l, cx: 1338 + abre, cy: 1112 - 16 * k, esc: 1.437, alto: 0.8 + 0.12 * k, r: -l * 0.03 }); else pon1('pierna', 1343, 1277, { l, cx: 1343 + abre, sube: 60 * k + min(0, g) * 4 * m - bote / U * (1 - k), r: 0 }); }
   for (const l of [-1, 1]) { const g = sin(f + (l > 0 ? 0 : PI)) * m; if (l > 0 && E.vara && !s.sinVara) { pon1('vara', 1590, 640, { r: 0.03 * sin(f) * m + 0.02 * sin(A * 1.9) + (s.apunta || 0) }); continue; } pon1('brazo', 1275, 668, { l, alto: 1 - 0.3 * max(0, g), r: -l * (-0.05 * m - 0.13 * g + 0.02 * sin(A * 2.2)) }); }
   pon1('cuerpo', 1432, 735, { onda: 0.022 * sin(f + 0.5) * m + 0.004 * sin(A * 1.7) + lado * 0.05 });
   pon1('pelo', 1432, 330, { sube: 5 * sin(f * 2 - 0.9) * m, r: 0.02 * sin(f - 0.4) * m + 0.01 * sin(A * 1.3), onda: 0.04 * sin(f - 0.9) * m + 0.007 * sin(A * 1.9) + lado * 0.12 });

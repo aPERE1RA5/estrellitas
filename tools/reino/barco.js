@@ -16,7 +16,7 @@ const MOV = `uniform mat4 uB; vec3 ondea(vec3 p,float m,vec3 n){ if(m>=2.9){ flo
 // el barco: su dibujo × la luz. Las ventanas y los faroles dan luz ellos solos
 const hazBarco = (ligero, opaco) => prog(`in vec3 p; in vec2 uv; in vec3 n; in vec4 c; uniform float uEsc; ${MOV} out vec2 vU; out vec3 vN,vP,vL; out vec4 vC;
 void main(){ vec3 q=ondea(p*uEsc,c.y*255./64.,n); vL=q; vec4 w=uB*vec4(q,1.); vP=w.xyz; vN=mat3(uB)*n; vU=uv; vC=vec4(c.x,c.y,c.z*2.55,c.w); gl_Position=uVP*w; }`, `${ligero ? '\n#define LIGERO' : ''}${opaco ? '\n#define OPACO' : ''}
-in vec2 vU; in vec3 vN,vP,vL; in vec4 vC; uniform sampler2D uTex,uMad; uniform int uTipo;  uniform vec3 uLuz[3]; ${BRUMA}
+in vec2 vU; in vec3 vN,vP,vL; in vec4 vC; uniform sampler2D uTex,uMad,uVeta; uniform mat4 uB; uniform int uTipo;  uniform vec3 uLuz[3]; ${BRUMA}
 void main(){
 #ifdef LIGERO
   if(vP.y<uClip) discard;
@@ -29,6 +29,9 @@ void main(){
 #endif
   if(uTipo==0&&dot(n,v)<-.02) t.rgb=texture(uMad,vL.xy*.22).rgb*.75; /* el costado visto desde dentro: madera, no dibujo */
   if(uTipo!=0&&uTipo!=1&&uTipo<4&&dot(n,v)<0.) n=-n; bool tela=uTipo==1&&vC.y>.01; if(tela&&dot(n,v)<0.) n=-n;
+#ifndef LIGERO
+  float ve=1.; if(uTipo==0||uTipo==3){ float m=smoothstep(13.,4.,d); if(m>0.){ /* de cerca, la veta de madera de verdad: hendiduras a lo largo de las tablas que cogen la luz */ vec3 lo=normalize(transpose(mat3(uB))*n),a=abs(lo),T,B; vec2 w; if(a.x>.75){ T=vec3(0.,1.,0.); B=vec3(0.,0.,1.); w=vL.zy; } else { T=vec3(1.,0.,0.); B=normalize(cross(lo,T)); w=vec2(a.y>.7?vL.z:vL.y,vL.x); } vec3 r=texture(uVeta,w*vec2(1.5,.42)).rgb; vec2 e=(r.rg-.5)*2.; n=normalize(n+mat3(uB)*(B*e.x+T*e.y*.5)*.55*m); ve=mix(1.,clamp(r.b*1.7,.55,1.15),m*.6); } }
+#endif
   vec3 c=t.rgb; float g=dot(c,vec3(.33));
   if(uTipo==2){ c=mix(c,vec3(1.18,.80,.55)*g,vC.z>1.3?.75:.35)*vC.z; if(vC.z<.62&&vC.w<.5) c=vec3(.17,.165,.17)*vC.z*(.7+g)*2.1; }
   else { c*=vC.z;
@@ -44,7 +47,11 @@ void main(){
 #ifndef LIGERO
   for(int i=0;i<3;i++){ vec3 l=(uB2(uLuz[i])-vP); float q=length(l); L+=vec3(1.5,.82,.34)*max(dot(n,l/q)*.7+.3,0.)*(uTipo==3?4.6:8.)/(q*q+11.)*pasa(vec3(1.),vec3(.45)); }
 #endif
-  float tit=.93+.07*sin(uT*7.+vL.x*3.)*sin(uT*4.3+vL.z); c=c*L*ao; if(uTipo==2) c*=mix(.42,1.,smoothstep(.02,.38,max(dot(n,v),0.)));
+  float tit=.93+.07*sin(uT*7.+vL.x*3.)*sin(uT*4.3+vL.z); c=c*L*ao;
+#ifndef LIGERO
+  c*=ve;
+#endif
+  if(uTipo==2) c*=mix(.42,1.,smoothstep(.02,.38,max(dot(n,v),0.)));
   c=mix(c,t.rgb*vec3(1.28,1.08,.86)*pasa(vec3(1.),vec3(.88))*tit,vent); if(vC.w>.5) c=vec3(1.35,.86,.40)*tit*(.75+.35*max(dot(n,v),0.));
   c*=mix(.55,1.,smoothstep(-.1,1.1,vP.y)); /* mojado junto al agua */ o=vec4(bruma(c,d),t.a); }`.replace(/uB2\(/g, '(').replace('uniform vec3 uLuz[3];', 'uniform vec3 uLuz[3];'), ['p', 'uv', 'n', 'c']), P_BARCO = hazBarco(false), P_REFLEJO = hazBarco(true), P_MADERA = hazBarco(false, true); // la madera no tiene huecos: sin «discard», la tarjeta se salta lo tapado
 const P_CUERDA = prog(`in vec2 q; in vec3 a; in vec3 b; in float r; uniform vec2 uPan; ${MOV} out float vA; out vec3 vP; void main(){ vec3 A=(uB*vec4(a,1.)).xyz,B=(uB*vec4(b,1.)).xyz; vec4 pa=uVP*vec4(A,1.),pb=uVP*vec4(B,1.); /* si una punta queda detrás de la cámara, se corta justo delante */ if(pa.w<.3&&pb.w>.31){ float k=(.31-pa.w)/(pb.w-pa.w); pa=mix(pa,pb,k); A=mix(A,B,k); } else if(pb.w<.3&&pa.w>.31){ float k=(.31-pb.w)/(pa.w-pb.w); pb=mix(pb,pa,k); B=mix(B,A,k); } vec4 c=q.x<.5?pa:pb; vP=q.x<.5?A:B; if(pa.w<.3||pb.w<.3){ gl_Position=vec4(2.,2.,2.,1.); return; }
@@ -110,8 +117,8 @@ function cuadro() {
   const pr = (p, cam, clip, ojo = e.ojo) => { gl.useProgram(p.p); gl.uniformMatrix4fv(p.u('uVP'), false, cam.vp); gl.uniform3fv(p.u('uOjo'), ojo); gl.uniform1f(p.u('uT'), e.t % 6283); gl.uniform1f(p.u('uDia'), e.dia); gl.uniform1f(p.u('uClip'), clip); };
   const barco = (cam, clip, cuerdas) => {
     const refl = clip > -50, fuera = e.ojo[1] < 5, ojo = refl ? [e.ojo[0], -e.ojo[1], e.ojo[2]] : e.ojo, lista = refl ? [P_REFLEJO] : [P_BARCO, P_MADERA];
-    for (const p of lista) { pr(p, cam, clip, ojo); gl.uniformMatrix4fv(p.u('uB'), false, B); gl.uniform1f(p.u('uEsc'), M.escala); gl.uniform1i(p.u('uTex'), 0); gl.uniform1i(p.u('uMad'), 1); gl.uniform3fv(p.u('uLuz'), luces); }
-    usa(1, 'madera'); gl.bindVertexArray(BARCO); for (const [n, i, k] of M.partes) {
+    for (const p of lista) { pr(p, cam, clip, ojo); gl.uniformMatrix4fv(p.u('uB'), false, B); gl.uniform1f(p.u('uEsc'), M.escala); gl.uniform1i(p.u('uTex'), 0); gl.uniform1i(p.u('uMad'), 1); if (p === P_BARCO) gl.uniform1i(p.u('uVeta'), 7); gl.uniform3fv(p.u('uLuz'), luces); }
+    usa(7, 'veta'); usa(1, 'madera'); gl.bindVertexArray(BARCO); for (const [n, i, k] of M.partes) {
       if (n === 'cosas' && refl || n === 'cubierta' && (refl || fuera)) continue; const t = { casco: 0, popa: 3, madera: 2, cubierta: 2, 'pulpo-d': 5 }[n] ?? 1, p = refl ? P_REFLEJO : t === 2 ? P_MADERA : P_BARCO; gl.useProgram(p.p); usa(0, n === 'cubierta' ? 'madera' : n); gl.uniform1i(p.u('uTipo'), t);
       if ((t === 1 || t >= 4) && cuerdas) gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); gl.drawElements(gl.TRIANGLES, k, gl.UNSIGNED_SHORT, i * 2); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
     } };
@@ -136,6 +143,6 @@ const HACE = { bordo: () => { e.sitio = e.modo === 'bordo' ? (e.sitio + 1) % 3 :
 for (const b of document.querySelectorAll('#mandos button')) b.addEventListener('click', () => HACE[b.dataset.h]());
 let id = null, px = 0, py = 0; lienzo.addEventListener('pointerdown', (v) => { if (id !== null) return; id = v.pointerId; px = v.clientX; py = v.clientY; e.toca = 1; }); lienzo.addEventListener('pointermove', (v) => { if (v.pointerId !== id) return; const dx = (v.clientX - px) / W, dy = (v.clientY - py) / H; px = v.clientX; py = v.clientY; if (e.modo === 'vuelta') { e.ang += dx * 3.2; e.alt = lim(e.alt + dy * 1.3, 0, 1.05); e.quieto = 0; } else if (e.modo === 'paseo' || e.modo === 'bordo') { const g = e.modo === 'bordo' ? 60 : 2.6; e.gx = lim(e.gx + dx * 1.7, -g, g); e.gy = lim(e.gy + dy * 1.1, -0.5, 0.9); } }); for (const t of ['pointerup', 'pointercancel']) lienzo.addEventListener(t, (v) => { if (v.pointerId === id) { id = null; e.toca = 0; } });
 addEventListener('contextmenu', (v) => v.preventDefault());
-medidas(); await Promise.all(Object.entries(DATOS).map(async ([n, u]) => { const i = new Image(); i.src = u; await i.decode(); textura(n, i, { rep: n === 'agua' || n === 'madera' || n === 'piel' ? 2 : n.startsWith('cielo') ? 1 : 0, plano: n.startsWith('cielo') }); }));
+medidas(); await Promise.all(Object.entries(DATOS).map(async ([n, u]) => { const i = new Image(); i.src = u; await i.decode(); textura(n, i, { rep: n === 'agua' || n === 'madera' || n === 'veta' || n === 'piel' ? 2 : n.startsWith('cielo') ? 1 : 0, plano: n.startsWith('cielo') }); }));
 { const r = enRuta(0); e.ojo = [r[0], 1.65, r[1]]; e.mira = [r[2], r[3], r[4]]; e.fov = r[6]; } marca(); requestAnimationFrame(bucle); document.body.dataset.listo = 1; $('empieza').addEventListener('click', () => { $('portada').remove(); HACE.paseo(); });
 window.barco = { e, HACE, avanza, cuadro, DURA, mb: () => BYTES / 1048576 };

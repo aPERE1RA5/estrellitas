@@ -54,6 +54,8 @@ En total, **unos 18 minutos, y 19 o 20 con el faro**: algo más que los 15 que s
 
 **Entrega A montada el 28 dic., esperando la prueba de la familia en la tablet.** Cómo ha quedado el mosaico: en la hoja izquierda los trozos están girados (se tocan para darles la vuelta); en la derecha, cambiados de sitio (se arrastran). Se mueven 3 por hoja, y con la dificultad, hasta 8; en difícil, algunos de la derecha también están girados.
 
+**La ciudad (primer trozo de la entrega B) montada el 28 dic., esperando la prueba de la familia en la tablet**: calle, plaza con la fuente de medusas, dos arcos que se cruzan, el faro caído y la salida. Luna va sola a donde ella pone el dedo. Se tocan los cangrejos (saltan en fila), la fuente, la tortuga y las campanas. Faltan las burbujas con sílabas, el salón y el faro por dentro.
+
 ## 🌊 PRIMERA PARTE: DONDE LLEGA EL SOL
 
 ## 🎬 1. Bajo el agua (15 s)

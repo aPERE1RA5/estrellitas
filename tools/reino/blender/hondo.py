@@ -103,7 +103,7 @@ def anillo(s, c, rx, rz, g, mat, n=56, lad=10, vida=.5, ond=0):
     s.pon(P, U, [t[::-1] for t in T_], mat, vida=vida)
 anillo(s, (ES[0], y_es - .02, ES[1]), ES[2] + .12, ES[3] + .12, .30, CORAL_, vida=1.6, ond=.10); anillo(s, (ES[0], y_es - .20, ES[1]), ES[2] - .06, ES[3] - .06, .11, NACAR, vida=0)
 s.torno([(8.2, -1.2), (8.1, -.06), (7.9, .0), (0, .0)], (0, -3.2, 0), LOSA_, 48, vida=.4); s.torno([(5.0, 0), (4.95, .20), (4.8, .24), (0, .24)], (0, -3.4, 0), LOSA_, 40, vida=.2)
-for l in (-1, 1): s.torno([(.62, 0), (.55, .2), (.34, .35), (.30, 1.9), (.42, 2.05), (.75, 2.35), (.80, 2.5), (.5, 2.42), (0, 2.38)], (l * 5.6, -4.6, 0), NACAR, 20, vida=.35)  # dos copas altas de nácar: lámparas
+for l in (-1, 1): s.torno([(.62, 0), (.55, .2), (.34, .35), (.30, 1.9), (.42, 2.05), (.75, 2.35), (.80, 2.5), (.5, 2.42), (0, 2.38)], (l * 6.3, -1.4, 0), NACAR, 20, vida=.35)  # dos copas altas de nácar: lámparas
 s.cierra('salon', lejos=2, vida=1.)
 # --- El faro por dentro, tumbado (con los materiales de la ciudad): el eje, a lo largo de x; el suelo de ahora es una pared de antes
 s = Pieza(); s.tuerce = .03; R, L = 3.7, 6.4; NS, NL = 40, 14; P, U, T_ = [], [], []
@@ -201,7 +201,7 @@ def farolillo(nom, n=6):
     l = [(T('b', [(0, 0, -.34), (0, 0, -.30), (0, 0, -.26)], [.20, .22, .16], 16), LAT), (T('t', [(0, 0, .26), (0, 0, .30), (0, 0, .42), (0, 0, .47)], [.17, .23, .08, .06], 16), LAT), (T('v', [(0, 0, -.27), (0, 0, -.1), (0, 0, .1), (0, 0, .27)], [.13, .165, .165, .13], 18), F(1., .86, .52, 1)), (T('a', [(.10 * math.cos(a), 0, .55 + .10 * math.sin(a)) for a in g], [.016] * 33, 6), LAT)] + [(T('r', [(.18 * math.cos(a), .18 * math.sin(a), -.28), (.18 * math.cos(a), .18 * math.sin(a), .28)], [.014, .014], 5), LAT) for a in np.linspace(0, math.tau, 5)[:4]]
     sale(nom, l, .2)
 farolillo('farolillo')
-q = np.array([[(x, .10 * math.sin(x * 11 + .6 * math.sin(z)) + .03 * math.sin(x * 23), z) for x in np.linspace(-.75, .75, 40)] for z in np.linspace(0, -2.5, 12)]); o = rejilla('t', q); aplica(o, 'SOLIDIFY', thickness=.02)
+q = np.array([[(x, .10 * math.sin(x * 11 + .6 * math.sin(z)) + .03 * math.sin(x * 23), z) for x in np.linspace(-.75, .75, 56)] for z in np.linspace(0, -2.5, 60)]); o = rejilla('t', q); aplica(o, 'SOLIDIFY', thickness=.02)
 def cor(p, n): i, j = round(p.x / .34), round(p.z / .42); d = V(p.x - i * .34 - (.10 if j % 2 else 0) + .05, 0, p.z - j * .42); r = np.linalg.norm(d); a = math.atan2(d[2], d[0]); e = .070 * (1 + .45 * math.cos(5 * a + 1.57)); return (*mz(col(.20, .24, .52), col(1., .84, .40), ss(e + .012, e - .012, r)), float(ss(0, -2.5, p.z)))
 sale('cortina', [(o, cor)], .3)
 sale('cerillas', [(bloq((-.20, -.13, 0), (.20, .13, .10), .012), F(.80, .30, .24)), (bloq((-.05, -.115, .015), (.33, .115, .085), .008), F(.90, .82, .62)), (bloq((.21, -.095, .05), (.32, .095, .090), .003), F(.16, .12, .10))], .2)

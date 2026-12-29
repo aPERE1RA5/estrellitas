@@ -80,3 +80,17 @@ export const humo = (e, x, y, r) => [x, y, r, () => { e.son.aire(0.6); e.son.plo
 export const luciernagas = (e, x, y, r) => [x, y, r, () => { e.son.brillo(); for (let i = 0; i < 12; i++) e.nace({ x: x + Math.random() * 160 - 80, y: y + Math.random() * 90 - 45, vx: Math.random() * 60 - 30, vy: -50 - Math.random() * 60, vida: 3, tam: 22, tipo: 0, color: [1, 0.9, 0.35], onda: 1 + Math.random() * 6 }); }];
 export const tilin = (e, x, y, r, notas = [880, 1175, 1568]) => [x, y, r, () => { notas.forEach((f, i) => e.son.nota(f, 0.7, i * 0.09)); e.chispas(x, y, 9, { v: 190 }); }];
 export const fogata = (e, x, y, r) => [x, y, r, () => { e.son.crepita(); e.chispas(x, y - 30, 26, { v: 330, color: [1, 0.6, 0.15], tam: 22, tipo: 0, suma: 1, g: -260 }); }];
+
+// --- Personajes que se mueven con una secuencia de dibujos (tools/cuentos/caperucita_larga.py): seis posturas en una imagen; en cajas.json, `<id>.tira` = [eje, suelo, ancho, alto]
+/** Una postura `f` (0-5) con los pies en (x, y). `o.espejo` mira al otro lado; lo demás, como en `pinta`. `cols`/`filas`: cómo están puestas. */
+export function postura(e, id, f, x, y, esc = 1, { espejo = false, cols = 3, filas = 2, ...o } = {}) {
+  const t = e.cajas[`${id}.tira`]; if (!t) return; const [ax, ay, w, h] = t, u = f % cols, v = Math.floor(f / cols), m = 1.5; // `m`: un punto y medio de margen, para que no asome la postura de al lado
+  const izq = espejo ? x + ax : x - ax, der = espejo ? x + ax - w : x - ax + w;
+  e.pinta(id, { px: x, py: y, esc, ...o, caja: [izq, y - ay, der, y - ay + h], trozo: [(u * w + m) / (w * cols), (v * h + m) / (h * filas), ((u + 1) * w - m) / (w * cols), ((v + 1) * h - m) / (h * filas)] });
+}
+/** Andar: `u` = lo que ha avanzado en la lámina; `ciclo` = lo que avanza en dos pasos (a tamaño 1). El pie que pisa no resbala, porque entre dibujo y dibujo las piernas se inclinan lo que avanza el cuerpo. `alReves`: el dibujo ya mira a la izquierda. */
+export function anda(e, id, u, x, y, esc, { ciclo = 360, espejo = false, alReves = false, pies = 1, onda = 0.05, j = [], ...o } = {}) {
+  const [, , , h] = e.cajas[`${id}.tira`] || [0, 0, 0, 1], k = ((u / (ciclo * esc)) * 6 % 6 + 6) % 6, f = Math.floor(k), d = (f + 0.5 - k) * ciclo / 6 * pies, s = espejo !== alReves ? -1 : 1, { A } = e;
+  postura(e, id, f, x, y, esc, { espejo, ...o, j: [[x, y - h * 0.03, h * 0.17, 0, 0, 0, d * s, 0], [x - s * h * 0.26, y - h * 0.4, h * 0.2, onda * S(A * 9) * s, x - s * h * 0.05, y - h * 0.62], [x, y - h * 0.86, h * 0.2, 0.016 * S(A * 6), x, y - h * 0.7], ...j] });
+  return f;
+}

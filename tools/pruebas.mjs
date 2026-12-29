@@ -1584,14 +1584,14 @@ await prueba('dibujos que se llaman como una imagen de ella: con «dibujo-» del
   const { readdir: leerDir, readFile: leerArchivo } = await import('node:fs/promises');
   for (const cuento of c.CUENTOS) {
     const { ESCENAS } = await cuento.modulo(), carpeta = new URL(`../cuentos/${cuento.id}/`, import.meta.url);
-    const [archivos, voces, cajas] = [await leerDir(carpeta), await leerDir(new URL('voz/', carpeta)), JSON.parse(await leerArchivo(new URL('cajas.json', carpeta), 'utf8'))];
+    const [archivos, voces, cajas] = [await leerDir(carpeta), await leerDir(new URL('voz/', carpeta)), JSON.parse(await leerArchivo(new URL(cuento.cajas || 'cajas.json', carpeta), 'utf8'))];
     await prueba(`cuento ${cuento.id}: cada escena tiene sus dibujos, sus sitios y sus voces`, () => {
       assert.equal(ESCENAS.length, cuento.escenas);
       assert.deepEqual(ESCENAS.flatMap(([, n]) => n).sort((a, b) => a - b), cuento.frases.map((_, i) => i + 1), 'cada frase, en una sola escena');
       for (const [e] of ESCENAS) for (const n of e.imgs) { assert.ok(archivos.includes(`${n}.webp`), n); assert.ok(n.endsWith('-fondo') || cajas[n], `sin sitio: ${n}`); }
       for (let n = 1; n <= cuento.frases.length; n++) assert.ok(voces.includes(`${n}.mp3`), `voz ${n}`);
       for (let n = 1; n <= cuento.minis; n++) assert.ok(archivos.includes(`mini-${n}.webp`));
-      for (let n = 1; n <= cuento.escenas; n++) assert.ok(archivos.includes(`pag-${n}.webp`), `página ${n}`);
+      for (let n = 1; n <= cuento.escenas; n++) assert.ok(archivos.includes(`${c.archivoPagina(cuento, n)}.webp`), `página ${n}`);
       cuento.pegatinas.forEach((_, i) => assert.ok(archivos.includes(`${c.archivoPeg(cuento, i)}.webp`), `pegatina ${i + 1}`));
       for (const [n, x] of Object.entries(cajas)) if (x.de) assert.ok(archivos.includes(`${x.de}.webp`) && x.caja.length === 4 && archivos.includes(`${n}.webp`), `${n}: es ${x.de} con un trozo`);
       for (const n of Object.values(cuento.caras)) assert.ok(archivos.includes(`cara-${n}.webp`));
@@ -1599,7 +1599,7 @@ await prueba('dibujos que se llaman como una imagen de ella: con «dibujo-» del
       assert.ok(!archivos.some((a) => /\.(m4a|wav|ogg)$/.test(a)));
     });
     await prueba(`cuento ${cuento.id}: dónde se quedó y juegos del final`, () => {
-      let e = { escena: 0, veces: 0, vistas: [] };
+      const total = cuento.antes ? { total: cuento.escenas } : {}; let e = { escena: 0, veces: 0, vistas: [] }; // `total` solo lo lleva el que se ha alargado
       for (let n = 0; n < cuento.escenas; n++) e = c.avanzar(cuento, e, n);
       assert.deepEqual(e, { escena: 0, veces: 1, vistas: [] }, 'al acabar vuelve al principio y cuenta uno más');
       // Ir a cualquier página: solo cuenta al haberlas visto todas, en el orden que sea.
@@ -1627,7 +1627,13 @@ await prueba('dibujos que se llaman como una imagen de ella: con «dibujo-» del
   await prueba('cuentos: pegatinas según las veces que los ha acabado, y lo guardado antes de poder ir a una página sigue valiendo', async () => {
     const bd = await import('../core/db.js'), [a, b] = c.CUENTOS, antes = await bd.leer('estado', 'cuentos');
     await bd.escribir('estado', { [a.id]: { escena: 3, veces: 5 }, [b.id]: { escena: 0, veces: 1, vistas: [9, 9, -1, 'x', 99] } }, 'cuentos');
-    assert.deepEqual(await c.leerCuento(a), { escena: 3, veces: 5, vistas: [0, 1, 2] });
+    assert.deepEqual(await c.leerCuento(a), { escena: 3, veces: 5, vistas: [0, 1, 2], total: 15 });
+    // Caperucita pasó de 10 a 15 escenas: lo de antes sigue en su sitio, las nuevas quedan por ver y las veces no se tocan.
+    const pasa = async (g) => { await bd.escribir('estado', { [a.id]: g }, 'cuentos'); return c.leerCuento(a); };
+    assert.deepEqual(await pasa({ escena: 9, veces: 2, vistas: [0, 1, 2, 3, 4, 5, 6, 7, 8] }), { escena: 14, veces: 2, vistas: [0, 1, 2, 3, 5, 6, 8, 9, 11, 13], total: 15 });
+    assert.deepEqual(await pasa({ escena: 6, veces: 0 }), { escena: 8, veces: 0, vistas: [0, 1, 2, 3, 5, 6], total: 15 });
+    const ya = await c.guardarCuento(a, (x) => ({ ...x, escena: 9 })); assert.equal(ya.escena, 9); assert.deepEqual(await c.leerCuento(a), ya, 'solo se pasa una vez');
+    await bd.escribir('estado', { [a.id]: { escena: 3, veces: 5 }, [b.id]: { escena: 0, veces: 1, vistas: [9, 9, -1, 'x', 99] } }, 'cuentos');
     assert.deepEqual((await c.leerCuento(b)).vistas, [9]);
     assert.deepEqual((await c.pegatinasDeCuentos()).map((x) => x.id), [1, 2, 3].map((n) => `cuento-${a.id}-${n}`).concat(`cuento-${b.id}-1`));
     assert.deepEqual([c.pegatinaDeCuento(a, 0), c.pegatinaDeCuento(a, 4)], [null, null]);
@@ -1663,7 +1669,7 @@ await prueba('cuentos: cada sonido que se pide está grabado, y no queda ninguno
   const hay = new Set(Object.keys(JSON.parse(lee(motor.match(/const SONES = '([^']+)'/)[1]))).map((n) => n.replace(/-\d+$/, '')));
   const sueltos = motor.match(/\[('plop'.*?)\]\.map/)[1].match(/\w+/g), propios = [...motor.matchAll(/^ {4}(\w+): /gm)].map((x) => x[1]);
   for (const n of [...sueltos, ...[...motor.matchAll(/suena\('([^']+)'/g)].map((x) => x[1])]) assert.ok(hay.has(n), `falta grabar «${n}»`);
-  for (const f of ['caperucita', 'cerditos', 'cerditos3d', 'casas3d', 'gato', 'figuras', 'motor']) {
+  for (const f of ['caperucita', 'cerditos', 'cerditos3d', 'casas3d', 'gato', 'caperucita-larga', 'puente', 'figuras', 'motor']) {
     const js = lee(`ui/cuentos/${f}.js`); assert.ok(!/createOscillator|\.(tono|soplo)\(/.test(js), `${f}: un sonido hecho por ordenador`);
     for (const [, n] of js.matchAll(/\bson\.(\w+)/g)) assert.ok(['nota', 'suena', 'listo', ...sueltos, ...propios].includes(n), `${f}: nadie sabe hacer «${n}»`);
   }
@@ -1672,10 +1678,10 @@ await prueba('cuentos: cada sonido que se pide está grabado, y no queda ninguno
 await prueba('cuentos: todas las escenas tienen sorpresas, dentro de la lámina y grandes para el dedo', async () => {
   const nada = new Proxy({}, { get: () => () => {} });
   for (const id of ['caperucita', 'cerditos', 'gato']) for (const [i, [escena]] of (await import(`../ui/cuentos/${id}.js`)).ESCENAS.entries()) {
-    const e = { A: 0, est: {}, sor: [], al: {}, son: nada, cajas: new Proxy({}, { get: () => [900, 500, 1100, 700] }), marca() {}, chispas() {}, nace() {}, tiembla() {}, de: () => -1, k: () => 0 }; escena.prepara(e);
-    if (id === 'caperucita' && i === 7) continue; // el salto del lobo: las tiene después, cuando se duerme
+    const e = { A: 0, est: {}, sor: [], al: {}, son: nada, gl: nada, textura() {}, vista: () => [1000, 666, 2000, 1333], cajas: new Proxy({}, { get: () => [900, 500, 1100, 700] }), marca() {}, chispas() {}, nace() {}, tiembla() {}, de: () => -1, k: () => 0 }; escena.prepara(e);
+    if (escena.oscura) continue; // el salto del lobo: dura un suspiro
     assert.ok(e.sor.length >= 3, `${id} ${i + 1}: pocas sorpresas`);
-    for (const [x, y, r, hacer] of e.sor) { assert.ok(x >= 0 && x <= 2000 && y >= 0 && y <= 1333 && r >= 60, `${id} ${i + 1}: ${x}, ${y}, ${r}`); hacer(); }
+    for (const [x, y, r, hacer] of e.sor) { assert.ok(x >= 0 && x <= (escena.ancho || 2000) && y >= 0 && y <= 1333 && r >= 60, `${id} ${i + 1}: ${x}, ${y}, ${r}`); hacer(); }
   }
 });
 

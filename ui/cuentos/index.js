@@ -7,7 +7,7 @@ import { hayEfectos, confeti, lluvia, mover } from '../efectos.js';
 import { decir, callar } from '../../core/audio.js';
 import { sonar } from '../../core/sonidos.js';
 import { ajustes } from '../../core/ajustes.js';
-import { cuentoPorId, frasesDe, palabraLimpia, leerCuento, guardarCuento, avanzar, vocesDe, retoOrdenar, retoQuien, pegatinaDeCuento, archivoPeg, FRASES_CUENTOS as F, TONOS } from '../../core/cuentos.js';
+import { cuentoPorId, frasesDe, palabraLimpia, leerCuento, guardarCuento, avanzar, vocesDe, retoOrdenar, retoQuien, pegatinaDeCuento, archivoPeg, archivoPagina, FRASES_CUENTOS as F, TONOS } from '../../core/cuentos.js';
 import { crearMotor } from './motor.js';
 
 export { pantallaLibreria } from './libreria.js';
@@ -58,9 +58,9 @@ export async function pantallaCuento(raiz, { id, volver, agotado = () => false, 
     marcar();
     poner(el('div.pantalla.cuento-paginas',
       el('header.barra', atras(() => portada()), el('div.modos-pagina', modos), boton('🔊', () => decir(frase), { clase: 'redondo', etiqueta: 'Escuchar otra vez' })),
-      el('main.rejilla-paginas', Array.from({ length: cuento.escenas }, (_, n) => {
+      el(`main.rejilla-paginas${cuento.escenas > 12 ? '.larga' : ''}`, Array.from({ length: cuento.escenas }, (_, n) => {
         const vista = estado.vistas.includes(n);
-        const b = boton([dibujo(`pag-${n + 1}`), el('b', String(n + 1)), vista ? el('span.vista-pagina', '✔') : null],
+        const b = boton([dibujo(archivoPagina(cuento, n + 1)), el('b', String(n + 1)), vista ? el('span.vista-pagina', '✔') : null],
           async () => { await guarda((e) => ({ ...e, escena: n })); contar(modoLeer); }, { clase: `pagina-cuento${faltan && !vista ? ' pista-cuento' : ''}`, etiqueta: `Página ${n + 1}` });
         b.dataset.pagina = n;
         return b;
@@ -88,7 +88,7 @@ export async function pantallaCuento(raiz, { id, volver, agotado = () => false, 
     document.addEventListener('visibilitychange', oculta);
     const contarDesde = async (n) => { await guarda((e) => ({ ...e, escena: n })); contar(leer); };
     try {
-      const [{ ESCENAS }, cajas] = await Promise.all([cuento.modulo(), fetch(`${base}cajas.json`).then((r) => { if (!r.ok) throw new Error('sin cuento'); return r.json(); })]);
+      const [{ ESCENAS }, cajas] = await Promise.all([cuento.modulo(), fetch(`${base}${cuento.cajas || 'cajas.json'}`).then((r) => { if (!r.ok) throw new Error('sin cuento'); return r.json(); })]);
       if (!vivo) return;
       const a = ajustes();
       motor = crearMotor({ raiz: lienzo, cajas, frases, leer, tonos: TONOS, calma: !hayEfectos(), volumen: a.volumen, efectos: a.sonidos,
@@ -128,7 +128,7 @@ export async function pantallaCuento(raiz, { id, volver, agotado = () => false, 
   async function guardarElResto(escenas, leer, sigue) {
     if (!navigator.serviceWorker?.controller) return;
     const de = async ([e]) => { const o = await e.en3d?.().catch(() => null); return o ? [...o.imgs, o.archivo, `${o.archivo}.json`] : e.imgs; }; // con la casa en 3D, sus archivos en lugar de los de siempre
-    const todo = [...new Set((await Promise.all(escenas.map(de))).flat())].concat(Array.from({ length: cuento.escenas }, (_, k) => `pag-${k + 1}`), cuento.pegatinas.map((_, k) => archivoPeg(cuento, k))).map((n) => (n.endsWith('.json') ? n : `${n}.webp`)).concat(Object.keys(frases).map((n) => `voz/${n}.mp3`));
+    const todo = [...new Set((await Promise.all(escenas.map(de))).flat())].concat(Array.from({ length: cuento.escenas }, (_, k) => archivoPagina(cuento, k + 1)), cuento.pegatinas.map((_, k) => archivoPeg(cuento, k))).map((n) => (n.endsWith('.json') ? n : `${n}.webp`)).concat(Object.keys(frases).map((n) => `voz/${n}.mp3`));
     for (const f of todo) {
       await esperar(120);
       await sinInstalar();

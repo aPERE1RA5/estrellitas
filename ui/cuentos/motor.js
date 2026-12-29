@@ -6,22 +6,23 @@ export const su = (a, b, t) => { t = lim((t - a) / (b - a)); return t * t * (3 -
 export const mez = (a, b, k) => a + (b - a) * k;
 const S = Math.sin, NJ = 8, NL = 4, W = 2000, H = 1333;
 
-const V_MALLA = `attribute vec2 q;uniform vec4 caja,cam,g;uniform vec3 gp;uniform vec4 a[${NJ}],b[${NJ}];uniform float z[${NJ}];varying vec2 uv;
-void main(){uv=q;vec2 p=mix(caja.xy,caja.zw,q),o=p;
+const V_MALLA = `attribute vec2 q;uniform vec4 caja,cam,g;uniform vec3 gp;uniform vec4 a[${NJ}],b[${NJ}];uniform float z[${NJ}];uniform vec4 tro;varying vec2 uv;
+void main(){uv=mix(tro.xy,tro.zw,q);vec2 p=mix(caja.xy,caja.zw,q),o=p;
 for(int i=0;i<${NJ};i++){if(a[i].z<1.)continue;float d=distance(o,a[i].xy)/a[i].z;float w=exp(-d*d);float s=sin(a[i].w),k=cos(a[i].w);vec2 r=o-b[i].xy;p+=w*(z[i]*vec2(k*r.x-s*r.y,s*r.x+k*r.y)-r+b[i].zw);}
 p-=gp.xy;p*=vec2(g.w,g.w*gp.z);float s=sin(g.z),k=cos(g.z);p=vec2(k*p.x-s*p.y,s*p.x+k*p.y)+gp.xy+g.xy;
 gl_Position=vec4((p-cam.xy)/cam.zw*vec2(2.,-2.),0.,1.);}`;
 const F_MALLA = 'precision mediump float;varying vec2 uv;uniform sampler2D t;uniform float al,bri;void main(){vec4 c=texture2D(t,uv);gl_FragColor=vec4(c.rgb*(1.+bri),c.a)*al;}';
 const V_VELO = 'attribute vec2 q;uniform vec4 cam;varying vec2 p;void main(){vec2 s=q*2.-1.;p=cam.xy+s*vec2(.5,-.5)*cam.zw;gl_Position=vec4(s,0.,1.);}';
-const F_VELO = `precision highp float;varying vec2 p;uniform float T,osc,fin,niebla;uniform vec4 ojos,rayo,rayoc,luz[${NL}];uniform vec3 luzc[${NL}];
+const F_VELO = `precision highp float;varying vec2 p;uniform float T,osc,fin,niebla,cx;uniform vec4 foco,ojos,rayo,rayoc,luz[${NL}];uniform vec3 luzc[${NL}];
 float h(vec2 v){return fract(sin(dot(v,vec2(12.99,78.23)))*4375.5);}
 float n(vec2 v){vec2 i=floor(v),f=fract(v);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 void main(){vec3 c=vec3(0);float a=0.;
 if(niebla>0.){float nb=n(p/vec2(420.,120.)+vec2(T*.09,0.))*.6+n(p/vec2(190.,70.)-vec2(T*.12,0.))*.4;float f=smoothstep(.42,.85,nb)*smoothstep(520.,760.,p.y)*(1.-smoothstep(800.,1080.,p.y))*.42*niebla;c+=vec3(.62,.80,.84)*f;a+=f;}
 if(rayoc.w>0.){vec2 r=p-rayo.xy;float an=atan(r.x,r.y);float m=(rayo.w-rayo.z)*.35;float ra=smoothstep(rayo.z,rayo.z+m,an)*(1.-smoothstep(rayo.w-m,rayo.w,an));ra*=(.3+.7*n(vec2(an*22.+T*.13,T*.17)))*(1.-smoothstep(500.,1150.,length(r)));c+=rayoc.rgb*ra*rayoc.w;}
-vec2 v=(p-vec2(1000.,680.))/vec2(1150.,800.);float d=clamp(osc*(.45+.5*dot(v,v)),0.,1.);c=mix(c,vec3(.015,.04,.07),d);a=mix(a,1.,d);
+vec2 v=(p-vec2(cx,680.))/vec2(1150.,800.);float d=clamp(osc*(.45+.5*dot(v,v)),0.,1.);c=mix(c,vec3(.015,.04,.07),d);a=mix(a,1.,d);
 for(int i=0;i<${NL};i++){if(luz[i].w<=0.)continue;vec2 e=p-luz[i].xy;c+=luzc[i]*exp(-dot(e,e)/(luz[i].z*luz[i].z))*luz[i].w;}
 if(ojos.w>0.)for(int i=0;i<2;i++){vec2 e=(p-ojos.xy-vec2(float(i)*2.-1.,.1*float(i))*1.75*ojos.z)/ojos.z;float o=1.-smoothstep(.8,1.,length(e*vec2(1.,1.9))),pu=1.-smoothstep(.16,.29,abs(e.x));c+=ojos.w*(vec3(1.,.82,.12)*o*(1.-pu*.95)+vec3(1.,.7,.1)*exp(-dot(e,e)/4.2)*.4);}
+if(foco.w>0.){float q=foco.w*smoothstep(foco.z*.4,foco.z,length((p-foco.xy)*vec2(1.,1.08)));c=mix(c,vec3(.03,.008,.03),q);a=mix(a,1.,q);}
 c=mix(c,vec3(.03,.05,.07),fin);a=mix(a,1.,fin);gl_FragColor=vec4(c,a);}`;
 const V_PUNTO = 'attribute vec4 q,c;uniform vec4 cam;uniform float esc;varying vec4 co;varying float k;void main(){co=c;k=q.w;gl_Position=vec4((q.xy-cam.xy)/cam.zw*vec2(2.,-2.),0.,1.);gl_PointSize=q.z*esc;}';
 const F_PUNTO = `precision mediump float;varying vec4 co;varying float k;void main(){vec2 v=gl_PointCoord*2.-1.;float a;
@@ -31,7 +32,7 @@ else{float s=sin(k),c=cos(k);v=vec2(c*v.x-s*v.y,s*v.x+c*v.y);v.y*=2.4;float b=1.
 gl_FragColor=co*a;}`; // color ya multiplicado; con alfa 0 suma luz
 
 /** Los sonidos de los cuentos: grabaciones de verdad (tools/cuentos/sones.py). Si se cambia una ya publicada, sube el número. */
-const SONES = 'cuentos/sones/sones-1.json';
+const SONES = 'cuentos/sones/sones-2.json';
 /** Un nombre con varias tomas (paso-1, paso-2…) las va turnando. Hasta que llegan (o si no llegan), el cuento sigue sin efectos. */
 function crearSonidos(ac, salida, archivo) {
   const tomas = {}, arpa = {}, ultima = {};
@@ -57,7 +58,7 @@ function crearSonidos(ac, salida, archivo) {
   const de = (n, vol = 1) => () => suena(n, vol);
   return {
     listo, suena, nota,
-    ...Object.fromEntries(['plop', 'coge', 'brillo', 'paso', 'aleteo', 'golpe', 'hojas', 'toc', 'chirria', 'bocado', 'latido', 'campana', 'ronca', 'clonc', 'puntada', 'chasca', 'ronronea', 'relincha', 'chof', 'achis', 'tiron', 'ulula', 'croa', 'cuco', 'brinca', 'ruge', 'barrita', 'cohete', 'estalla', 'crepita', 'raja'].map((n) => [n, de(n)])),
+    ...Object.fromEntries(['plop', 'coge', 'brillo', 'paso', 'aleteo', 'golpe', 'hojas', 'toc', 'chirria', 'bocado', 'latido', 'campana', 'ronca', 'clonc', 'puntada', 'chasca', 'ronronea', 'relincha', 'chof', 'achis', 'tiron', 'ulula', 'croa', 'cuco', 'brinca', 'ruge', 'barrita', 'cohete', 'estalla', 'crepita', 'raja', 'cruje', 'parte', 'bellota', 'latigazo', 'barro', 'resbala', 'hipo', 'cazuela', 'tambor', 'trompeta', 'despierta', 'tictac', 'huele'].map((n) => [n, de(n)])),
     pio: (alto = 1) => suena('pio', 1, Math.max(0.7, alto)),
     grunye: (vol = 1) => suena('grunye', vol),
     maulla: (alto = 1) => suena('maulla', 1, alto),
@@ -146,20 +147,21 @@ export function crearMotor({ raiz, url, cajas, frases, voz = async (n) => ({ dat
       habla = null; await e.espera(o.p * 0.6); texto.classList.add('no'); await e.espera(o.p * 0.4);
     },
     chispas: (x, y, n = 14, { v = 260, color = [1, 0.85, 0.35], tam = 34, tipo = 1, vida = 0.9, g = 300, suma = tipo === 1 ? 1 : 0 } = {}) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, r = v * (0.35 + Math.random() * 0.65); nace({ x, y, vx: S(a) * r, vy: Math.cos(a) * r - v * 0.3, g, vida: vida * (0.6 + Math.random() * 0.6), tam: tam * (0.6 + Math.random() * 0.7), color, tipo, suma }); } },
-    nace: (p) => nace(p), pinta, veladura, gl, vista: () => cam,
+    nace: (p) => nace(p), pinta, veladura, gl, vista: () => cam, textura: (n) => TX[n],
     mundo: (ev) => { const r = c.getBoundingClientRect(); return [(ev.clientX - r.left) / r.width * cam[2] + cam[0] - cam[2] / 2, (ev.clientY - r.top) / r.height * cam[3] + cam[1] - cam[3] / 2]; },
     pantalla: (x, y) => [(x - cam[0] + cam[2] / 2) / cam[2] * c.clientWidth, (y - cam[1] + cam[3] / 2) / cam[3] * c.clientHeight],
   };
   const nace = (p) => { if (!calma && parts.length < MAX - 2) parts.push({ t: 0, vx: 0, vy: 0, g: 0, suma: 1, ...p }); };
 
-  function pinta(n, { caja = cajas[n], j = [], x = 0, y = 0, rot = 0, esc = 1, alto = 1, px = 0, py = 0, al = 1, bri = 0 } = {}) {
+  const ENTERO = [0, 0, 1, 1];
+  function pinta(n, { caja = cajas[n], j = [], x = 0, y = 0, rot = 0, esc = 1, alto = 1, px = 0, py = 0, al = 1, bri = 0, trozo = ENTERO } = {}) {
     if (al < 0.004 || !TX[n]) return; gl.useProgram(P.p); gl.uniform4fv(P.u('cam'), cam); gl.uniform4fv(P.u('caja'), caja); gl.uniform4f(P.u('g'), x, y, rot, esc); gl.uniform3f(P.u('gp'), px, py, alto);
     const a = new Float32Array(NJ * 4), b = new Float32Array(NJ * 4), z = new Float32Array(NJ).fill(1); j.forEach(([cx, cy, r, an = 0, qx = cx, qy = cy, tx = 0, ty = 0, ez = 1], i) => { z[i] = ez; a.set([cx, cy, r, an], i * 4); b.set([qx, qy, tx, ty], i * 4); });
-    gl.uniform4fv(P.u('a'), a); gl.uniform4fv(P.u('b'), b); gl.uniform1fv(P.u('z'), z); gl.uniform1f(P.u('al'), al); gl.uniform1f(P.u('bri'), bri); gl.bindTexture(gl.TEXTURE_2D, TX[n]); malla();
+    gl.uniform4fv(P.u('a'), a); gl.uniform4fv(P.u('b'), b); gl.uniform1fv(P.u('z'), z); gl.uniform1f(P.u('al'), al); gl.uniform1f(P.u('bri'), bri); gl.uniform4fv(P.u('tro'), trozo); gl.bindTexture(gl.TEXTURE_2D, TX[n]); malla();
   }
   function malla() { gl.bindBuffer(gl.ARRAY_BUFFER, VB); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, IB); gl.drawElements(gl.TRIANGLES, ix.length, gl.UNSIGNED_SHORT, 0); }
-  function veladura({ osc = 0, fin = 0, niebla = 0, rayo = [0, 0, 0, 1], rayoc = [0, 0, 0, 0], ojos = [0, 0, 1, 0], luces = [] } = {}) {
-    gl.useProgram(F.p); gl.uniform4fv(F.u('cam'), cam); for (const [n, v] of Object.entries({ T: e.A, osc, fin, niebla })) gl.uniform1f(F.u(n), v); gl.uniform4fv(F.u('rayo'), rayo); gl.uniform4fv(F.u('rayoc'), rayoc); gl.uniform4fv(F.u('ojos'), ojos);
+  function veladura({ osc = 0, fin = 0, niebla = 0, foco = [0, 0, 1, 0], rayo = [0, 0, 0, 1], rayoc = [0, 0, 0, 0], ojos = [0, 0, 1, 0], luces = [] } = {}) {
+    gl.useProgram(F.p); gl.uniform4fv(F.u('cam'), cam); for (const [n, v] of Object.entries({ T: e.A, osc, fin, niebla, cx: ancho() / 2 })) gl.uniform1f(F.u(n), v); gl.uniform4fv(F.u('rayo'), rayo); gl.uniform4fv(F.u('foco'), foco); gl.uniform4fv(F.u('rayoc'), rayoc); gl.uniform4fv(F.u('ojos'), ojos);
     const l = new Float32Array(NL * 4), k = new Float32Array(NL * 3); luces.forEach(([x, y, r, i, co], q) => { l.set([x, y, r, i], q * 4); k.set(co, q * 3); }); gl.uniform4fv(F.u('luz'), l); gl.uniform3fv(F.u('luzc'), k); malla();
   }
   function puntos(esc) {
@@ -168,11 +170,12 @@ export function crearMotor({ raiz, url, cajas, frases, voz = async (n) => ({ dat
     gl.useProgram(G.p); gl.uniform4fv(G.u('cam'), cam); gl.uniform1f(G.u('esc'), esc); gl.bindBuffer(gl.ARRAY_BUFFER, PB); gl.bufferSubData(gl.ARRAY_BUFFER, 0, pun.subarray(0, parts.length * 8));
     gl.enableVertexAttribArray(1); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 32, 0); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 32, 16); gl.drawArrays(gl.POINTS, 0, parts.length); gl.disableVertexAttribArray(1);
   }
+  const ancho = () => escena?.ancho || W; // las láminas anchas (2370 × 1333) se recorren de lado a lado
   function encuadra(w, h) {
     if (e.sigue) { const o = e.sigue(), k = 1 - Math.exp(-e.dt * 2.6); mira = mira.map((v, i) => mez(v, o[i], k)); } else if (desde) { const k = su(0, desde.dur, e.A - desde.t); mira = desde.a.map((v, i) => mez(v, desde.b[i], k)); }
     let [x, y, z] = mira; temblor *= Math.exp(-e.dt * 4); x += S(e.A * 47) * 9 * temblor + S(e.A * 0.31) * 7; y += S(e.A * 53) * 7 * temblor + S(e.A * 0.23) * 5; z *= 1.012;
-    const r = w / h; let a, b; if (r > 1.5) { a = W / z; b = a / r; } else { b = H / z; a = b * r; }
-    return [Math.max(a / 2, Math.min(W - a / 2, x)), Math.max(b / 2, Math.min(H - b / 2, y + (r > 1.55 ? b * 0.05 : 0))), a, b];
+    const r = w / h; let a, b; const L = ancho(); if (r > L / H) { a = L / z; b = a / r; } else { b = H / z; a = b * r; }
+    return [Math.max(a / 2, Math.min(L - a / 2, x)), Math.max(b / 2, Math.min(H - b / 2, y + (r > 1.55 ? b * 0.05 : 0))), a, b];
   }
   let prisa = 1, nitidez = 1, lento = 0.016; // si la tablet no llega a unos 30 dibujos por segundo, se pinta con menos puntos
   function cuadro(ahora) {

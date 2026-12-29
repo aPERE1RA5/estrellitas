@@ -73,6 +73,38 @@ const CAPERUCITA = [
   ['Narradora', '¡Cuatro!', 0.2],
   ['Narradora', '¡Cinco!', 0.2],
   ['Narradora', '¡Y seis!', 0.2],
+  // Las escenas añadidas al alargarlo (29 dic.): suenan en medio, pero su número va detrás para no mover las ya grabadas
+  ['Narradora', 'Pero los animales del bosque lo habían visto todo.', 0.6],
+  ['Narradora', '¡Rápido! Ayúdalos a parar al lobo.', 0.6],
+  ['Lobo', '¡Ay, ay, ay! ¿Quién ha sido?', 0.6],
+  ['Lobo', '¡Puaj! ¡Cuánto barro!', 0.6],
+  ['Narradora', 'El lobo se resbaló, se cayó y se llenó de barro. Pero se sacudió, y siguió corriendo.', 0.9],
+  ['Narradora', 'Caperucita se había alejado mucho del camino. Y se hizo de noche.', 0.7],
+  ['Narradora', 'Para llegar, había que cruzar el puente viejo. ¡Cómo crujía!', 0.8],
+  ['Narradora', 'Toca las tablas fuertes, una a una. ¡Cuidado con las rotas!', 0.6],
+  ['Caperucita', 'Despacito. Un pie, y luego el otro.', 0.6],
+  ['Narradora', 'De pronto, dos ojos brillaron en la oscuridad...', 0.7],
+  ['Caperucita', '¡Uf! ¡Si solo es un búho!', 0.7],
+  ['Narradora', '¡Crac! ¡El puente se rompe! ¡Corre, Caperucita, corre!', 0.4],
+  ['Caperucita', '¡Ay! ¡Por los pelos!', 1.0],
+  ['Narradora', 'Pero Caperucita se agachó, y el lobo pasó por encima. ¡Pumba!', 0.6],
+  ['Narradora', '¡Corre, escóndete! ¡Que no te vea!', 0.5],
+  ['Lobo', '¿Dónde estás, bonita? Sal, que no te haré nada.', 0.6],
+  ['Narradora', 'Cuando el lobo no mire, toca otro escondite. Y si se gira, ¡quieta!', 0.5],
+  ['Lobo', 'Mmm... Huelo a pan. Y a miel.', 0.7],
+  ['Narradora', 'La puerta ya estaba muy cerca. Pero una pluma bajaba, y bajaba, y bajaba...', 0.6],
+  ['Caperucita', 'A... a... ¡achís!', 0.4],
+  ['Lobo', '¡Te encontré!', 0.6],
+  ['Narradora', 'Dentro de la barriga estaba todo muy, muy oscuro.', 0.7],
+  ['Caperucita', '¿Hola? ¿Hay alguien?', 0.7],
+  ['Narradora', 'En la cesta se había colado una luciérnaga. Llévala con el dedo, y busca a la abuelita.', 0.6],
+  ['Abuela', '¡Caperucita! ¡Estoy aquí!', 0.6],
+  ['Abuela', '¡Mira cuántas cosas se ha comido este lobo!', 0.7],
+  ['Caperucita', '¡Vamos a hacer mucho ruido, para que nos oigan!', 0.6],
+  ['Narradora', 'Escucha a la abuelita. Y ahora, toca tú igual.', 0.5],
+  ['Lobo', '¡Hip! ¡Hip!', 0.5],
+  ['Narradora', 'Al lobo le entró hipo. ¡Y dentro, todo daba botes!', 0.7],
+  ['Narradora', 'Y fuera, en el bosque, alguien oyó los golpes...', 1.1],
 ];
 
 const CERDITOS = [
@@ -202,8 +234,10 @@ const GATO = [
 ];
 
 export const CUENTOS = [
-  { id: 'caperucita', nombre: 'Caperucita Roja', frases: CAPERUCITA, escenas: 10, minis: 8, modulo: () => import('../ui/cuentos/caperucita.js'),
-    solas: [55, 56, 57, 58, 59, 60], // las que siguen solas aunque lea ella: se dicen mientras juega (contar las piedras)
+  { id: 'caperucita', nombre: 'Caperucita Roja', frases: CAPERUCITA, escenas: 15, minis: 8, modulo: () => import('../ui/cuentos/caperucita.js'),
+    solas: [55, 56, 57, 58, 59, 60, 69, 72, 80, 81, 89, 90], // las que siguen solas aunque lea ella: se dicen mientras juega (contar las piedras, correr por el puente…)
+    cajas: 'cajas-2.json', pagina: 'pagina-', // se alargó ya publicado: en la tablet siguen guardados los de antes, con el otro nombre
+    antes: { escenas: 10, ahora: [[0], [1], [2], [3], [5], [6], [8], [9, 11], [13], [14]] }, // dónde ha quedado cada escena de cuando tenía diez
     iconos: ['mini-1', 'mini-6', 'mini-8', 'cara-lobo', 'cara-abuela', 'cara-caperucita'], // los de los dos juegos del final
     caras: { Caperucita: 'caperucita', Mamá: 'mama', Abuela: 'abuela', Lobo: 'lobo', Cazador: 'cazador' },
     pegatinas: ['Caperucita Roja', 'Caperucita y la abuelita', 'el cazador valiente'], dibujosPeg: ['peg-1', 'peg-2b', 'peg-3'] },
@@ -218,6 +252,8 @@ export const CUENTOS = [
     caras: { Gato: 'gato', Juan: 'juan', Princesa: 'princesa', Campesina: 'campesina', Ogro: 'ogro' },
     pegatinas: ['el gato con botas', 'Juan y la princesa', 'el ratoncito'] },
 ];
+/** Miniatura de la página `n` (desde 1). */
+export const archivoPagina = (cuento, n) => `${cuento.pagina || 'pag-'}${n}`;
 /** Archivo de la pegatina `i` (desde 0). Si se corrige una ya publicada, cambia de nombre: la vieja sigue guardada en la tablet. */
 export const archivoPeg = (cuento, i) => cuento.dibujosPeg?.[i] ?? `peg-${i + 1}`;
 /**
@@ -262,10 +298,15 @@ export const frasesCuentos = () => [...CUENTOS.map((c) => c.nombre), ...Object.v
 // --- Dónde se quedó: { <id>: { escena (la que toca, desde 0), veces (entero), vistas (las ya contadas de esta vez) } }
 // Se puede ir a cualquier página; el cuento cuenta como acabado cuando se han visto todas, en el orden que sea.
 function limpio(cuento, g) {
+  const { antes } = cuento, total = antes ? { total: cuento.escenas } : {}; // un cuento que se ha alargado apunta con cuántas escenas se guardó
+  if (antes && g && g.total !== cuento.escenas) {
+    const vistas = (Array.isArray(g.vistas) ? g.vistas : Array.from({ length: Math.min(antes.escenas, Number(g.escena) || 0) }, (_, n) => n)).flatMap((n) => antes.ahora[n] || []);
+    g = { ...g, escena: antes.ahora[g.escena]?.[0], vistas };
+  }
   const escena = Math.min(cuento.escenas - 1, Math.max(0, Math.floor(Number(g?.escena)) || 0));
   const vistas = Array.isArray(g?.vistas) ? [...new Set(g.vistas)].filter((n) => Number.isInteger(n) && n >= 0 && n < cuento.escenas).sort((a, b) => a - b)
     : Array.from({ length: escena }, (_, n) => n); // guardado antes de poder ir a una página: vio las anteriores
-  return { escena, veces: Math.max(0, Math.floor(Number(g?.veces)) || 0), vistas };
+  return { escena, veces: Math.max(0, Math.floor(Number(g?.veces)) || 0), vistas, ...total };
 }
 export const leerCuento = async (cuento) => limpio(cuento, (await bd.leer('estado', 'cuentos'))?.[cuento.id]);
 /** Apunta que la escena `n` (desde 0) ha acabado: toca la siguiente y, si ya las ha visto todas, un cuento entero más. Devuelve cómo queda. */

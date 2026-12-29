@@ -3744,7 +3744,7 @@ await paso('Caperucita animada: se escucha, se para, se sale y se sigue por dond
   await p.click('[aria-label="Salir del cuento"]');
   await p.waitForSelector('.cuento-inicio');
   // Se quedó en la escena 7: se sigue por ella, y se puede volver al principio.
-  await escribirEstado('cuentos', { caperucita: { escena: 6, veces: 0 } });
+  await escribirEstado('cuentos', { caperucita: { escena: 6, veces: 0, total: 15 } });
   await entrar();
   await p.waitForSelector('[aria-label="Seguir escuchando"]');
   await p.click('[aria-label="Seguir leyendo"]');
@@ -3764,22 +3764,22 @@ await paso('Caperucita animada: se escucha, se para, se sale y se sigue por dond
   await p.click('.texto-cuento span:text-is("niña")');
   comprobar((await pedida).ok(), 'la palabra tocada se oye con la voz de la app');
   // El cuento entero, deprisa y sin tocar nada más que ▶: si ella no toca, el cuento la ayuda y sigue.
-  await motor('prisa', 14);
+  await motor('prisa', 20);
   const vistas = new Set();
-  const fin = Date.now() + 150000;
+  const fin = Date.now() + 300000;
   while (Date.now() < fin) {
     const escena = await p.evaluate(() => { const c = document.querySelector('.pantalla.cuento'); if (!c) return null; c.querySelector('.sigue-cuento:not(.no)')?.click(); return c.dataset.escena ?? ''; });
     if (escena === null) break;
     if (escena) vistas.add(escena);
     await p.waitForTimeout(60);
   }
-  comprobar(vistas.size === 10, `se ven las 10 escenas: ${[...vistas]}`);
+  comprobar(vistas.size === 15, `se ven las 15 escenas: ${[...vistas]}`);
   // Al acabarlo entero, su primera pegatina; al tocarla sigue, y se queda en el álbum.
   await p.waitForSelector('.pegatina-cuento[data-pegatina="cuento-caperucita-1"]');
   await captura('pegatina');
   await p.click('.pegatina-cuento');
   await p.waitForSelector('.cuento-inicio .juego-cuento');
-  comprobar(JSON.stringify(await guardado()) === JSON.stringify({ escena: 0, veces: 1, vistas: [] }), 'cuenta como leído una vez');
+  comprobar(JSON.stringify(await guardado()) === JSON.stringify({ escena: 0, veces: 1, vistas: [], total: 15 }), 'cuenta como leído una vez');
   await captura('final');
   // Ordenar: fallar no quita nada y al segundo fallo brilla la que toca.
   await p.click('[aria-label="Ordenar el cuento"]');
@@ -3912,27 +3912,27 @@ await paso('elegir página de un cuento: todas a la vista, se abre la que toca, 
   await tocarJuegoMesa('cuentos');
   await p.click('[data-cuento="caperucita"]');
   await p.click('[aria-label="Elegir página"]');
-  await p.waitForFunction(() => { const l = [...document.querySelectorAll('.pagina-cuento img')]; return l.length === 10 && l.every((i) => i.complete && i.naturalWidth); });
+  await p.waitForFunction(() => { const l = [...document.querySelectorAll('.pagina-cuento img')]; return l.length === 15 && l.every((i) => i.complete && i.naturalWidth); });
   await captura('paginas');
   const mal = await p.$$eval('.pagina-cuento', (l) => l.filter((b) => { const r = b.getBoundingClientRect(); return r.width < 100 || r.height < 64 || r.left < 0 || r.right > innerWidth || r.bottom > innerHeight; }).length);
-  comprobar(mal === 0, 'las 10 páginas caben enteras y se tocan bien');
+  comprobar(mal === 0, 'las 15 páginas caben enteras y se tocan bien');
   // La última, leyendo: al acabar no hay pegatina (no lo ha visto entero) y brillan las que le quedan.
   await p.click('.elige-modo.leer');
   comprobar(await p.getAttribute('.elige-modo.leer', 'aria-pressed') === 'true' && await p.getAttribute('.elige-modo.escuchar', 'aria-pressed') === 'false', 'se ve si va a escuchar o a leer');
-  await p.click('.pagina-cuento[data-pagina="9"]');
-  await p.waitForSelector('.pantalla.cuento.leyendo[data-escena="9"]', { timeout: 30000 });
+  await p.click('.pagina-cuento[data-pagina="14"]');
+  await p.waitForSelector('.pantalla.cuento.leyendo[data-escena="14"]', { timeout: 30000 });
   await deprisa('.cuento-paginas');
-  comprobar(await p.$$eval('.pagina-cuento.pista-cuento', (l) => l.length) === 9 && await p.$('.pagina-cuento[data-pagina="9"] .vista-pagina'), 'brillan las nueve que faltan y la vista lleva su marca');
+  comprobar(await p.$$eval('.pagina-cuento.pista-cuento', (l) => l.length) === 14 && await p.$('.pagina-cuento[data-pagina="14"] .vista-pagina'), 'brillan las catorce que faltan y la vista lleva su marca');
   await captura('paginas-faltan');
   // Con todas vistas menos una, contar esa (la que sea) acaba el cuento: sigue hasta el final y le dan la pegatina.
-  await escribirEstado('cuentos', { caperucita: { escena: 9, veces: 1, vistas: [0, 1, 2, 3, 4, 5, 6, 7, 8] } });
+  await escribirEstado('cuentos', { caperucita: { escena: 14, veces: 1, vistas: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13], total: 15 } });
   await p.goto(`${URL_APP}?sw`);
   await p.click('.empezar');
   await p.click('[aria-label="Jugamos en familia"]');
   await tocarJuegoMesa('cuentos');
   await p.click('[data-cuento="caperucita"]');
   await p.click('[aria-label="Seguir escuchando"]');
-  await p.waitForSelector('.pantalla.cuento[data-escena="9"]', { timeout: 30000 });
+  await p.waitForSelector('.pantalla.cuento[data-escena="14"]', { timeout: 30000 });
   await deprisa('.pegatina-cuento[data-pegatina="cuento-caperucita-2"]');
   await p.waitForTimeout(2500);
   comprobar(await p.$('.pegatina-cuento'), 'la pegatina se queda un rato aunque la voz no suene');
@@ -3996,7 +3996,7 @@ await paso('la voz de la familia en los cuentos: se sube por su número, suena e
 await paso('cuentos descargados: Familia dice lo que ocupan y borra uno sin tocar por dónde iba ni sus pegatinas', async () => {
   await escribirEstado('cuentos', { cerditos: { escena: 4, veces: 1, vistas: [0, 1, 2, 3] } });
   await p.goto(`${URL_APP}?sw`);
-  await p.evaluate(async () => { for (const f of ['caperucita/cajas.json', 'caperucita/tapa.webp', 'cerditos/cajas.json', 'cerditos/1-fondo.webp', 'cerditos/peg-1.webp']) await (await fetch(`cuentos/${f}`)).arrayBuffer(); });
+  await p.evaluate(async () => { for (const f of ['caperucita/cajas-2.json', 'caperucita/tapa.webp', 'cerditos/cajas.json', 'cerditos/1-fondo.webp', 'cerditos/peg-1.webp']) await (await fetch(`cuentos/${f}`)).arrayBuffer(); });
   await p.click('.empezar');
   await entrarFamilia('copias');
   await p.waitForSelector('[data-descarga="cerditos"]');

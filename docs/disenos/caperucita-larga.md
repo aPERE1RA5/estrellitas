@@ -1,5 +1,7 @@
 # Caperucita Roja, más larga (diseño y guion)
 
+**Montada entera el 29 dic.** (código en `ui/cuentos/caperucita-larga.js` y `puente.js`); esperando la prueba de la familia en la tablet y su voz para las frases 61-91.
+
 Pedido por la familia (29 dic. 2026): los cuentos le encantan, pero los acaba enseguida. Casi 5 años, sin miedo, le gusta la tensión. Alargar los tres que hay y hacer dos nuevos (Hansel y Gretel, y después El sastrecillo valiente). **Caperucita es la primera**: aquí se prueban las maneras nuevas de jugar y de animar.
 De unos 4 minutos a unos 8, y de 10 escenas a 15. Dibujos: orden AL (`fotos-privadas/ORDEN-AL-CAPERUCITA-LARGA.md`).
 

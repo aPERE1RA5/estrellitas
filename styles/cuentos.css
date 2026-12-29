@@ -101,6 +101,7 @@ body[data-fondo="cuentos"] .pantalla.cuentos-libreria { background: none; } /* s
 .elige-modo[aria-pressed="true"] { opacity: 1; background: #ffd45e; box-shadow: 0 0 0 5px #fff8e8, 0 0 0 9px #e8a32e; }
 .elige-modo.leer[aria-pressed="true"] { background: #9fd8ef; box-shadow: 0 0 0 5px #fff8e8, 0 0 0 9px #3d8fb0; }
 .rejilla-paginas { --cols: 4; --filas: 3; flex: 1; min-height: 0; container-type: size; display: grid; place-content: center; justify-items: center; gap: 14px; grid-template-columns: repeat(var(--cols), auto); }
+.rejilla-paginas.larga { --cols: 5; }
 .pagina-cuento { position: relative; padding: 0; overflow: hidden; width: min(calc((100cqw - 14px * var(--cols)) / var(--cols)), calc(((100cqh - 14px * var(--filas)) / var(--filas)) * 1.5)); aspect-ratio: 3 / 2; border: 5px solid #fff; border-radius: 18px; background: #fff; box-shadow: var(--sombra); }
 .pagina-cuento.pista-cuento { box-shadow: 0 0 0 6px #ffc83d, 0 0 20px 8px #ffc83dbf; }
 .pagina-cuento img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
@@ -114,6 +115,7 @@ body[data-fondo="cuentos"] .pantalla.cuentos-libreria { background: none; } /* s
 
 @media (orientation: portrait) {
   .rejilla-paginas { --cols: 2; --filas: 5; }
+  .rejilla-paginas.larga { --cols: 3; }
   .cuento { background: #fff8e8; }
   .lienzo-cuento { justify-content: center; gap: 4vh; }
   .lamina-cuento { flex: none; height: 82vw; }

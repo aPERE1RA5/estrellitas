@@ -1,39 +1,19 @@
-# Dos dibujos sacados de los que ya hay: el montoncito de arena que sujeta las cosas de la playa y el espejo de mano (el mismo de pie, sin su soporte).
-# Uso: python3 tools/reino/bahia_notas.py   (una sola vez, después de bahia.py y bahia_arreglos.py: parte de sus dibujos)
-import os
-import cv2, numpy as np
-D = os.path.join(os.path.dirname(__file__), 'dibujos/bahia/')
-lee = lambda n: cv2.imread(D + n, cv2.IMREAD_UNCHANGED)
-def guarda(n, im, q=88): cv2.imwrite(D + n, im, [cv2.IMWRITE_WEBP_QUALITY, q])
-
-# --- la arena: un trozo de la textura con forma de duna baja, clara arriba y fundida por abajo con el suelo
-a = lee('arena.webp')[:, :, :3]; h, w = 150, 520; H, W = a.shape[:2]
-t = cv2.resize(a[H // 2 - 200:H // 2 + 200, W // 2 - 260:W // 2 + 260], (w, h), interpolation=cv2.INTER_AREA).astype(np.float32)
-x = np.linspace(-1, 1, w)[None, :]; y = np.linspace(1, 0, h)[:, None]; r = np.random.default_rng(4)
-borde = np.cos(np.clip(x, -1, 1) * np.pi / 2) ** .8 * (.74 + .1 * np.sin(x * 5 + 1) + .05 * np.sin(x * 13))
-alto = np.clip((borde - y) / .1, 0, 1); pie = np.clip(y / .42, 0, 1); lado = np.clip((1 - np.abs(x)) / .22, 0, 1)
-luz = 1.0 + .13 * np.clip(1 - (borde - y) / .3, 0, 1) - .1 * np.clip(x, 0, 1) * np.clip((borde - y) / .5, 0, 1)
-t = np.clip(t * luz[..., None] if luz.ndim == 2 else t * luz, 0, 255)
-grano = r.random((h, w)) < .012; t[grano] *= .72
-al = (alto * (pie * pie * (3 - 2 * pie)) * lado * 255)
-guarda('duna.webp', np.dstack([t, np.broadcast_to(al, (h, w))]).astype(np.uint8))
-
-# --- el espejo: solo el marco dorado con su luna
-e = lee('espejo.webp'); print('espejo', e.shape)
-hh, ww = e.shape[:2]; m = np.zeros((hh, ww), np.uint8)
-P = (np.array([[133, 0], [180, 26], [236, 52], [239, 95], [236, 130], [241, 190], [247, 260], [255, 330], [264, 380], [264, 408], [185, 436], [85, 436], [72, 402], [70, 330], [65, 250], [61, 200], [56, 155], [40, 98], [34, 62], [82, 34]]) / 1.35).astype(np.int32)
-cv2.fillPoly(m, [P], 255, cv2.LINE_AA); e[:, :, 3] = np.minimum(e[:, :, 3], m); ys, xs = np.where(e[:, :, 3] > 20)
-guarda('espejo-m.webp', e[ys.min():ys.max() + 1, xs.min():xs.max() + 1], 92)
-
-# --- la arena pintada al pie de cada cosa era más clara que la de la playa y acababa en un borde blanco: por eso parecían pegatinas. Se pasa al color del suelo y se funde
-suelo = a.reshape(-1, 3).mean(0) * 1.0
-for n in 'anclote barca-v roca resto charca totem hoguera pal-rota pal-baja picacho mata helecho arbol palmera cocotero pal-incl pal-tres'.split():
-    im = lee(n + '.webp').astype(np.float32); H, W = im.shape[:2]; b, g, r_, al = im[..., 0], im[..., 1], im[..., 2], im[..., 3]
-    mx = im[..., :3].max(2); mn = im[..., :3].min(2); sat = (mx - mn) / np.maximum(mx, 1); fila = np.arange(H)[:, None] / H
-    arena = (mx > 165) & (r_ >= g - 3) & (g >= b - 3) & (sat < .5) & (al > 8) & (fila > {'roca': .86, 'resto': .84}.get(n, .35 if W > H * 1.2 else .8))
-    fuera = cv2.dilate((al < 20).astype(np.uint8), np.ones((5, 5), np.uint8)); fuera[-3:] = 1; fuera[H // 2:, :3] = 1; fuera[H // 2:, -3:] = 1
-    ar = cv2.morphologyEx(arena.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8)); k, lab = cv2.connectedComponents(ar); toca = np.unique(lab[(fuera > 0) & (ar > 0)]); ar = np.isin(lab, toca[toca > 0]).astype(np.uint8)
-    if ar.sum() < 60: continue
-    med = np.median(im[..., :3][(ar > 0) & (mx < 246)], 0); d = cv2.distanceTransform(1 - fuera, cv2.DIST_L2, 5); f = np.clip(d / (H * .055), 0, 1); f = f * f * (3 - 2 * f); s = cv2.GaussianBlur(ar.astype(np.float32), (0, 0), 1.2)
-    # solo cambia el tono; el grano y las sombras del dibujo se quedan
-    im[..., :3] = im[..., :3] * (1 - s[..., None]) + np.clip(np.minimum(im[..., :3], med * 1.06) * suelo / med, 0, 255) * s[..., None]; im[..., 3] = al * (1 - s * (1 - f)); guarda(n + '.webp', im.astype(np.uint8), 88); print(n, end=' ')
+# Arreglos de las notas del 27 de diciembre. Uso: python3 bahia_notas.py <originales> <copia privada/ella>. Se pasa UNA vez, siempre desde los dibujos de antes (`originales`), no desde los ya arreglados.
+# - `cubi-f`: la cubierta de noche sin el cielo, de la borda para abajo: por detrás suben los tentáculos (como `proa-f` al amanecer).
+# - casa, anclote y barca-v: la arena pintada debajo se funde poco a poco (antes acababa en un borde claro, como una pegatina).
+# - Ella vestida (privado): sin el borde claro del recorte; y los pañuelos, sin el trocito de cuello que traían pegado.
+import sys, numpy as np, cv2
+from PIL import Image
+O, E = sys.argv[1] + '/', sys.argv[2] + '/'; D = __file__.rsplit('/', 1)[0] + '/dibujos/bahia/'
+abre = lambda f: np.array(Image.open(f).convert('RGBA')).astype(np.float32); guarda = lambda f, m, q=88: Image.fromarray(np.clip(m, 0, 255).astype(np.uint8)).save(f, quality=q, method=6)
+m = abre(D + 'cubierta.webp'); K = m.shape[1] / 1000; borda = [(0, 344.5), (45, 349.5), (52, 347.5), (62, 349.5), (68, 353), (120, 360.5), (170, 367.5), (243, 376), (246, 380), (245, 384), (243.5, 397), (247, 408), (263, 407), (268, 379.5), (300, 378)]
+pol = borda + [(700, 378), (738, 377.5), (739.5, 384), (743, 407), (757, 407), (764, 384), (761, 377), (768, 375.5), (830, 368), (900, 359), (936, 354), (939, 349), (946, 346.5), (960, 348), (1000, 342), (1000, 667), (0, 667)]
+a = np.zeros(m.shape[:2], np.uint8); cv2.fillPoly(a, [np.array([(x * K, y * K) for x, y in pol], np.int32)], 255); m[..., 3] = cv2.GaussianBlur(a, (0, 0), 1.1); guarda(D + 'cubi-f.webp', m, 86)
+for n, y0, px in [('casa', .80, 34), ('anclote', .62, 40), ('barca-v', .52, 40)]:
+    m = abre(O + n + '.webp'); h, w = m.shape[:2]; c = m[..., :3]; ar = (c[..., 0] > c[..., 2] + 22) & (c.min(2) > 105) & (c[..., 0] > 168); firme = np.pad((m[..., 3] > 128).astype(np.uint8), 1); d = cv2.distanceTransform(firme, cv2.DIST_L2, 5)[1:-1, 1:-1]
+    ar = cv2.GaussianBlur(cv2.morphologyEx(ar.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8)).astype(np.float32), (0, 0), 3); y = np.arange(h)[:, None] / h; k = np.clip((y - y0) / .08, 0, 1) * np.clip(ar * 1.6, 0, 1); fu = np.clip((d - 3) / px, 0, 1) ** 1.3; m[..., 3] *= 1 - k * (1 - fu); guarda(D + n + '.webp', m)
+for n in ['viste', 'viste-arriba']:
+    m = abre(O + f'ella-{n}.webp'); a = m[..., 3]; h, w = a.shape; b = np.pad(a, ((0, 0), (3, 3)), mode='constant'); b = np.pad(b, ((3, 3), (0, 0)), mode='edge') # por arriba y por abajo se junta con el otro trozo: ahí no se come nada
+    den = cv2.GaussianBlur(cv2.erode(b, np.ones((5, 5), np.uint8)), (0, 0), .9)[3:-3, 3:-3]; m[..., 3] = np.minimum(a, den); guarda(E + f'ella-{n}.webp', m, 92)
+for n in ['p-pan-r', 'p-pan-l']:
+    m = abre(O + f'ella-{n}.webp'); c = m[..., :3]; piel = (c[..., 0] > c[..., 2] + 30).astype(np.uint8); piel = cv2.dilate(cv2.morphologyEx(piel, cv2.MORPH_OPEN, np.ones((2, 2), np.uint8)), np.ones((3, 3), np.uint8)); m[..., 3] *= 1 - cv2.GaussianBlur(piel.astype(np.float32), (0, 0), .6); guarda(E + f'ella-{n}.webp', m, 92)

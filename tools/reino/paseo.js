@@ -30,7 +30,7 @@ const NOTAS = [523, 659, 784, 1047, 880];
 const son = hazSon('hierba');
 
 // --- El mundo
-const FLORES = [86, 336], ESCONDITE = 272, JOYA_Z = 358, PUERTA_Z = 392, FIN = 393, TUNEL = [100, 114], DESDE = [0, 117, 250, 314, 354]; // el tunel de flores: arcos seguidos
+const FLORES = [86, 336], ESCONDITE = 272, JOYA_Z = 358, PUERTA_Z = 392, FIN = 393, TUNEL = [100, 114], DESDE = [0, 117, 250, 273, 330.5, 354]; // el tunel de flores: arcos seguidos
 // Del mediodía al anochecer, camino del castillo (0 a 1): la luz que multiplica a todo; lo que brilla solo (`emis`), no
 let hora = [1, 1, 1], tarde = 0; const HORAS = [[1, 1, 1], [1, 0.8, 0.66], [0.4, 0.43, 0.76]], ponHora = (k) => { tarde = k; const i = k < 0.5 ? 0 : 1, q = k * 2 - i; hora = HORAS[i].map((a, j) => mez(a, HORAS[i + 1][j], q)); };
 const BRILLA = new Set(['punto', 'chispa', 'estrella', 'joya-1']);
@@ -111,7 +111,7 @@ const sombra = (x, z, r, al = 1) => pinta('sombra', x, 0, z, r * 1.1, { w: r * 2
 const TUNELES = []; for (let z = TUNEL[0]; z <= TUNEL[1]; z += 2) TUNELES.push({ t: 'tunel', z });
 const PINTA = {
   tunel: (o) => pinta('arco', 0, -0.1, o.z, 5, { w: 5.7, esp: o.z % 4 ? 1 : -1, bri: -0.05 }),
-  estrella: (o) => { if (o.ya) return; sombra(o.x, o.z, 0.2, 0.6); pinta('estrella', o.x, o.y + 0.07 * sin(s.A * 3 + o.z), o.z, 0.5, { w: 0.5 * T.estrella.a * (0.75 + 0.25 * cos(s.A * 2.4 + o.z)), bri: 0.08 + 0.08 * sin(s.A * 5) }); },
+  estrella: (o) => { if (o.ya) return; const al = o.alto ? atras(o.z) : 1; if (al < 0.01) return; sombra(o.x, o.z, 0.2, 0.6 * al); pinta('estrella', o.x, o.y + 0.07 * sin(s.A * 3 + o.z), o.z, 0.5, { w: 0.5 * T.estrella.a * (0.75 + 0.25 * cos(s.A * 2.4 + o.z)), al, bri: 0.08 + 0.08 * sin(s.A * 5) }); },
   // lo que hay que saltar: siempre de lado a lado del camino
   tronco: ({ id, z }) => { pinta('sombra', 0, 0, z - 0.05, 0.75, { w: 4.8, py: 0.5, plano: true }); if (id === 'tronco') { pinta('c-piedra', -1.55, -0.05, z, 0.5); pinta('c-piedra', 1.5, -0.05, z + 0.05, 0.56, { esp: -1 }); pinta('tronco', 0, -0.06, z - 0.05, 1.08); } else for (const l of [-1, 1]) pinta(id, l * 0.92, -0.05, z, id === 'tiestos' ? 0.98 : 0.86, { esp: l }); },
   // la seta trampolín: se aplasta y la lanza hacia arriba
@@ -124,10 +124,10 @@ const PINTA = {
   // el conejito secreto: asoma por encima de una mata; si lo toca, se va con ella
   secreto: (o) => { if (s.amigo > 0 && s.amigoDe !== o) { pinta('hortensias', o.x, -0.04, o.z, 1.2); return; } if (!(s.amigo > 0)) { const v = 0.5 + 0.5 * sin(s.A * 1.5); pinta('con-asoma', o.x, 0.42 + 0.42 * su(0.2, 0.75, v), o.z, 0.78, { rot: 0.04 * sin(s.A * 5), esp: o.x > 0 ? -1 : 1 }); if (s.fase === 'paseo' && o.z - s.camara.z < 26) tocables.push([o.x, 0.95, o.z, 0.75, () => { s.amigo = s.A; s.amigoDe = o; s.ax = o.x; s.az = o.z; son.fanfarria(); chispas(o.x, 1.1, o.z, 24, { c: [0.55, 0.75, 1] }); suma(5); di('conejito'); }]); } pinta('hortensias', o.x, -0.04, o.z - 0.05, 1.2); },
   // Tizón, el cuervo de Penumbra: espía desde una farola; si lo toca, se cae del susto y suelta una estrella
-  tizon: (o) => { const { A } = s, t = A - o.toca, h = A - o.huye, ala = floor(A * 6) % 2; if (o.huye > 0 && h > 2.6) return;
-    if (o.huye > 0) { const k = h / 2.6, y0 = o.toca > 0 ? 0.1 : o.y; pinta(ala ? 'tizon-sube' : 'tizon-baja', o.x + (o.toca > 0 ? -0.9 : 0) + k * k * 4, y0 + k * 6, o.z + k * 9, 1.05, { py: 0.5, esp: ala ? 1 : -1, rot: 0.25 }); return; }
-    if (t < 9) { const k = su(0, 0.75, t) ** 1.5, x = o.x - 0.9 * k, y = mez(o.y, 0, k) + (t > 0.75 ? abs(sin((t - 0.75) * 8)) * 0.25 * max(0, 1.6 - t) : 0); sombra(x, o.z, 0.35 * k); pinta(t < 0.75 ? 'tizon-sube' : 'tizon', x, y, o.z, 0.8, { py: t < 0.75 ? 0.5 : 0, rot: t < 0.75 ? -t * 9 : 0.16 * sin(A * 6) }); if (t > 0.9) for (let i = 0; i < 3; i++) pinta('chispa', x - 0.2 + 0.32 * cos(A * 4 + i * 2.1), y + 0.85 + 0.07 * sin(A * 4 + i * 2.1), o.z - 0.05, 0.2, { py: 0.5, tin: [1, 0.85, 0.3] }); return; }
-    const b = (A * 0.45) % 1; pinta('tizon', o.x, o.y + (b < 0.12 ? sin(b / 0.12 * PI) * 0.1 : 0), o.z, 0.8, { rot: 0.07 * sin(A * 1.3) });
+  tizon: (o) => { const { A } = s, t = A - o.toca, h = A - o.huye, ala = 'tizon-v' + (1 + floor(A * 11) % 6); if (o.huye > 0 && h > 2.6) return; // las alas: seis momentos del mismo aleteo
+    if (o.huye > 0) { const k = h / 2.6, y0 = o.toca > 0 ? 0.1 : o.y; pinta(ala, o.x + (o.toca > 0 ? -0.9 : 0) + k * k * 4, y0 + k * 6, o.z + k * 9, 1.25, { py: 0.46, rot: 0.25 }); return; }
+    if (t < 9) { const k = su(0, 0.75, t) ** 1.5, x = o.x - 0.9 * k, y = mez(o.y, 0, k) + (t > 0.75 ? abs(sin((t - 0.75) * 8)) * 0.25 * max(0, 1.6 - t) : 0); sombra(x, o.z, 0.35 * k); pinta(t < 0.75 ? 'tizon-s3' : 'tizon', x, y, o.z, 0.8, { py: t < 0.75 ? 0.5 : 0, rot: t < 0.75 ? -t * 9 : 0.16 * sin(A * 6) }); if (t > 0.9) for (let i = 0; i < 3; i++) pinta('chispa', x - 0.2 + 0.32 * cos(A * 4 + i * 2.1), y + 0.85 + 0.07 * sin(A * 4 + i * 2.1), o.z - 0.05, 0.2, { py: 0.5, tin: [1, 0.85, 0.3] }); return; }
+    const b = (A * 0.45) % 1; pinta(A % 5 > 3.2 ? 'tizon-ladea' : 'tizon', o.x, o.y + (b < 0.12 ? sin(b / 0.12 * PI) * 0.1 : 0), o.z, 0.8, { rot: 0.07 * sin(A * 1.3) });
     if (s.fase === 'paseo' && o.z - s.camara.z < 26) tocables.push([o.x, o.y + 0.4, o.z, 0.75, () => { o.toca = A; son.craa(); chispas(o.x, o.y + 0.4, o.z, 14, { c: [0.35, 0.3, 0.5] }); parte({ tex: 'estrella', x: o.x - 0.3, y: o.y, z: o.z - 0.1, vx: -0.6, vy: 2.4, g: 5, vida: 1.3, tam: 0.6, c: [1, 1, 1], rot: 0 }); setTimeout(() => { if (s.cosas.includes(o)) { suma(3); son.brillo(); } }, 700 / PRISA); di('tizon'); }]); },
   mariposa: (o) => { const t = s.A - o.toca, x = o.x + 0.35 * sin(s.A * 0.9 + o.f), y = 1.5 + 0.25 * sin(s.A * 1.7 + o.f) + (t < 1.4 ? sin(t / 1.4 * PI) * 0.8 : 0); pinta(o.id, x, y, o.z, 0.34, { w: 0.42 * (0.35 + 0.65 * abs(sin(s.A * 9 + o.f))), py: 0.5, rot: 0.25 * sin(s.A + o.f) }); tocables.push([x, y, o.z, 0.5, () => { o.toca = s.A; son.brillo(); chispas(x, y, o.z, 12, { c: [0.5, 0.75, 1] }); }]); },
   arco: ({ m }) => pinta('arco', 0, -0.1, m.z + 0.35, 5.5, { w: 5.5, bri: m.abre > 0 && s.A > m.abre ? 0.12 * sin(min(1, s.A - m.abre) * PI) : 0 }),
@@ -142,7 +142,7 @@ const PINTA = {
   // el escondite: el animal sube por detrás de su mata y se vuelve a esconder
   sitio: ({ e, z }) => { const t = s.A - e.toca, r = t < 0.7 ? 0.07 * sin(t * 22) * (1 - t / 0.7) : e.pista ? 0.03 * sin(s.A * 9) : 0, miedo = s.asustados > 0 && e.quien ? 0.025 * sin(s.A * 42 + e.h * 9) : 0, aparta = e.x ? 0 : su(0, 2, s.A - s.libre) * (s.libre > 0) * 5.4, x = e.x - aparta; if (e.quien && e.p > 0.02) pinta(e.quien, x + miedo, mez(0.1, e.h * 0.66, e.p) + (e.visto && !miedo ? abs(sin(s.A * 5)) * 0.12 : 0), z + 0.12, 0.95, { al: su(0.02, 0.25, e.p) }); sombra(x, z, 0.8); pinta(e.id, x + miedo * 0.6, -0.04, z, e.h, { rot: r, bri: e.pista ? 0.08 + 0.08 * sin(s.A * 5) : 0 }); if (s.fase === 'busca') tocables.push([x, e.h * 0.55, z, 0.85, () => s.tocaSitio?.(e)]); },
   // el conejito amigo: va a su lado, de espaldas como ella
-  amigo: () => { if (s.aguarda) { const { x, z } = s.aguarda, m = 0.012 * sin(s.A * 40); sombra(x, z, 0.4); pinta('con-asoma', x + m, 0, z, 0.86, { rot: 0.03 * sin(s.A * 2), lejos: 0 }); return; } const t = s.A - s.amigo, k = su(0, 1.1, t), ce = s.A - s.celebra, m = lim(s.vel / 3.2), x = mez(s.amigoDe.x, s.ax, k), z = s.z + 0.2, y = k < 1 ? sin(k * PI) * 1 : ce >= 0 && ce < 2.8 ? abs(sin(ce * 6)) * 0.35 : abs(sin(s.paso * 0.8)) * 0.22 * m + s.y * 0.8, n = k < 1 || (ce >= 0 && ce < 2.8) ? 'con-salta' : m > 0.3 ? 'con-corre' : 'con-espalda'; sombra(x, z, 0.3, 0.8 - 0.4 * lim(y)); pinta(n, x, y, z, 0.86, { esp: n === 'con-corre' && floor(s.paso * 0.8 / PI) % 2 ? -1 : 1, rot: 0.03 * sin(s.A * 2), lejos: 0 }); },
+  amigo: () => { if (s.aguarda) { const { x, z } = s.aguarda, m = 0.012 * sin(s.A * 40); sombra(x, z, 0.4); pinta('con-asoma', x + m, 0, z, 0.86, { rot: 0.03 * sin(s.A * 2), lejos: 0 }); return; } const t = s.A - s.amigo, k = su(0, 1.1, t), ce = s.A - s.celebra, m = lim(s.vel / 3.2), x = mez(s.amigoDe.x, s.ax, k), z = s.z + 0.2, y = k < 1 ? sin(k * PI) * 1 : ce >= 0 && ce < 2.8 ? abs(sin(ce * 6)) * 0.35 : abs(sin(s.paso * 0.8)) * 0.22 * m + (s.vuelo ? 0 : s.y * 0.8), n = k < 1 || (ce >= 0 && ce < 2.8) ? 'con-salta' : m > 0.3 ? 'con-corre' : 'con-espalda'; sombra(x, z, 0.3, 0.8 - 0.4 * lim(y)); pinta(n, x, y, z, 0.86, { esp: n === 'con-corre' && floor(s.paso * 0.8 / PI) % 2 ? -1 : 1, rot: 0.03 * sin(s.A * 2), lejos: 0 }); },
   joya: () => { if (s.cogida) return; const t = s.A - s.joya.t, k = s.joya.t > 0 ? su(0, 0.9, t) : 0, y = mez(1.1, 2.55, k) + 0.08 * sin(s.A * 2.2), h = mez(0.8, 1.15, k); sombra(0, JOYA_Z, 0.4, 0.7); for (let i = 0; i < 2; i++) pinta('chispa', 0, y, JOYA_Z + 0.02, 2.4 + 0.3 * sin(s.A * 3 + i), { py: 0.5, rot: s.A * (i ? -0.5 : 0.4) + i, al: 0.3 + 0.35 * k, tin: [1, 0.93, 0.6] }); const [gx, gy, e] = pantalla(0, y, JOYA_Z), g = h * 0.5 * e * 2; gema(gx / W * 2 - 1, 1 - gy / HH * 2, g / W, g / HH, s.A * 1.3, COLOR_GEMA['joya-1']); usa(CUAD); },
 };
 // El castillo: de lejos va pegado al horizonte y crece poco a poco; al llegar a la joya ya está en su sitio, al final del camino. k = altura en metros.
@@ -176,7 +176,7 @@ function cuadro() {
   // cielo y castillo, pegados al horizonte
   const c = s.camara, [, hy] = pantalla(0, 0, c.z + 88), ny = 1 - 2 * hy / HH, giro = dC(c.z) * 0.55, a = W / HH, alto = max(1.02 - ny, 0.5, 1.64 * a / T.cielo.a) + 0.08, ancho = alto * HH / 2 * T.cielo.a / W;
   gl.useProgram(PLANO.p); gl.uniform1f(PLANO.u('al'), 1); gl.uniform3f(PLANO.u('tin'), ...hora); gl.bindTexture(gl.TEXTURE_2D, T.cielo.t); gl.uniform4f(PLANO.u('r'), -1, ny - 0.08, 1, ny - 0.08 + alto); gl.uniform4f(PLANO.u('z'), 0.5 - 0.5 / ancho + giro * 0.25, 0, 0.5 + 0.5 / ancho + giro * 0.25, 1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  if (tarde > 0.5) { gl.uniform4f(PLANO.u('z'), 0, 0, 1, 1); for (let i = 0; i < 34; i++) { const [x, y, q] = suelta(i), X = ((x / 500 + giro) % 2 + 2) % 2 - 1, Y = mez(ny + 0.1, 1.02, 1 - y / 500), t = q * 0.0042 * (1 + 0.25 * sin(s.A * 2 + i)); tapa('chispa', X - t / a, Y - t, X + t / a, Y + t, su(0.55, 1, tarde) * 0.9, [1, 0.96, 0.8]); } } // las primeras estrellas
+  if (tarde > 0.5) { gl.uniform4f(PLANO.u('z'), 0, 0, 1, 1); for (let i = 0; i < 34; i++) { const [x, y, q] = suelta(i), X = ((x / 500 + giro) % 2 + 2) % 2 - 1, Y = mez(ny + 0.1, 1.02, 1 - y / 500), t = q * 0.0042 * (1 + 0.25 * sin(s.A * 2 + i)); tapa('chispa', X - t / a, Y - t, X + t / a, Y + t, su(0.55, 1, tarde) * 0.9, [1, 0.96, 0.8]); } const X = -0.62, Y = ny + 0.44, k = su(0.6, 1, tarde), t = 0.0085; for (const [m, al, c] of [[7, 0.3, [1, 0.66, 0.24]], [2.4, 0.75, [1, 0.76, 0.34]], [1, 1, [1, 0.95, 0.75]]]) tapa('punto', X - t * m / a, Y - t * m, X + t * m / a, Y + t * m, al * k, c); } // las primeras estrellas
   pon(SUELO); gl.bindTexture(gl.TEXTURE_2D, T.suelo.t); usa(MALLA); gl.drawArrays(gl.TRIANGLES, 0, tri.length / 2);
   usa(CUAD); pon(DIBUJO); for (const o of DECO.filter((q) => q.z > PUERTA_Z - 1 && q.z < c.z + 97).sort((p, q) => q.z - p.z)) deco(o); // lo de detrás del castillo, antes que él
   castillo(ny, giro, a);
@@ -184,13 +184,14 @@ function cuadro() {
   const ve = (o) => o.z > c.z + 0.7 && o.z < c.z + 97, lista = DECO.filter((o) => ve(o) && o.z <= PUERTA_Z - 1);
   for (const o of s.cosas) if (ve(o)) lista.push(o);
   for (const o of [{ t: 'joya', z: JOYA_Z }, ...TUNELES, ...s.mac.map((m) => ({ t: 'macizo', z: m.z, m })), ...s.mac.map((m) => ({ t: 'arco', z: m.z + 0.35, m })), ...CRUCES.map((q, i) => ({ t: 'cartel', z: q + 6, i })), ...s.esconde.map((e) => ({ t: 'sitio', z: ESCONDITE + (e.x ? 0 : su(0, 2, s.A - s.libre) * (s.libre > 0) * 2.5), e }))]) if (ve(o)) lista.push(o);
-  lista.push({ t: 'ella', z: s.z }); if (s.amigo > 0) lista.push({ t: 'amigo', z: s.aguarda?.z ?? s.z + 0.2 }); lista.sort((p, q) => (q.t === 'charco') - (p.t === 'charco') || q.z - p.z);
-  for (const o of lista) { if (o.t === 'ella') { princesa(); florida(); } else if (o.t) PINTA[o.t](o); else deco(o); }
+  lista.push({ t: 'ella', z: s.z }); if (s.vuelo?.r > 0.01) lista.push({ t: 'pompa', z: s.vuelo.z - 0.02 }); for (const b of s.pompitas || []) if (ve(b)) lista.push({ t: 'pompita', z: b.z, b }); if (s.amigo > 0) lista.push({ t: 'amigo', z: s.aguarda?.z ?? s.z + 0.2 }); lista.sort((p, q) => (q.t === 'charco') - (p.t === 'charco') || q.z - p.z);
+  for (const o of lista) { if (o.t === 'ella') { if (s.vuelo?.dentro) flota(); else { princesa(); florida(); petaloEnElPelo(); } } else if (o.t) PINTA[o.t](o); else deco(o); }
+  if (s.fase === 'vuela') tocables = []; // volando, el dedo solo lleva la pompa
   for (const p of s.parts) { const k = p.t / p.vida; pinta(p.tex, p.x, p.y, p.z, p.tam * (1 - 0.5 * k), { py: 0.5, al: 1 - k * k, tin: p.c, rot: p.rot, lejos: 0, emis: p.tex === 'punto' ? 0 : 1 }); }
   if (!s.cine && s.osc < 0.01) return; // lo que sigue, solo en las escenas de película
   gl.useProgram(PLANO.p); gl.uniform4f(PLANO.u('z'), 0, 0, 1, 1); if (s.osc > 0.01) tapa('liso', -1, -1, 1, 1, s.osc, [0.05, 0.05, 0.17]);
   for (const [n, x, y, t, col, al, gi] of brillos) if (n === 'gema') { gema(x, y, t / a, t, gi, col, al); usa(CUAD); } else tapa(n, x - t / 2 / a, y - t / 2, x + t / 2 / a, y + t / 2, al, col);
-  const q = (A - s.cruza) / 1.7; if (q > 0 && q < 1) { const ala = floor(A * 7) % 2, n = ala ? 'tizon-sube' : 'tizon-baja', al = 0.75, an = al * T[n].a / a, x = mez(-1.6, 1.6, q), y = 0.05 + 0.25 * sin(q * 3); if (!ala) gl.uniform4f(PLANO.u('z'), 1, 0, 0, 1); tapa(n, x - an / 2, y - al / 2, x + an / 2, y + al / 2, 1, [0.55, 0.52, 0.75]); } // Tizón cruza muy cerca de la cámara
+  const q = (A - s.cruza) / 1.7; if (q > 0 && q < 1) { const n = 'tizon-v' + (1 + floor(A * 11) % 6), al = 0.95, an = al * T[n].a / a, x = mez(-1.6, 1.6, q), y = 0.05 + 0.25 * sin(q * 3); tapa(n, x - an / 2, y - al / 2, x + an / 2, y + al / 2, 1, [0.55, 0.52, 0.75]); } // Tizón cruza muy cerca de la cámara
 }
 
 // --- Cada fotograma
@@ -204,8 +205,8 @@ function avanza(dt) {
   s.vel = mez(s.vel, quiere ? 4.3 * lim((tope - s.z) / 1.6, 0.12) : 0, 1 - exp(-dt * (quiere ? 5 : 9)));
   if (A - s.giro < 0.75) s.vel = max(s.vel, 2.2);
   const antes = s.paso; s.z = min(tope, s.z + s.vel * dt); s.paso += dt * s.vel * 2.55; if (s.y <= 0.02 && s.vel > 0.6 && Math.floor(antes / PI) !== Math.floor(s.paso / PI)) { son.paso(); if (random() < 0.7) parte({ tex: 'punto', x: s.x + (random() - 0.5) * 0.3, y: 0.05, z: s.z - 0.2, vy: 0.35, vida: 0.5, tam: 0.28, c: [0.88, 0.8, 0.64] }); }
-  s.x += (s.meta - s.x) * (1 - exp(-dt * (s.fase === 'paseo' ? 5 * lim(s.vel / 2) : 4)));
-  if (s.y > 0 || s.vy > 0) { s.vy -= 11.5 * dt; s.y = max(0, s.y + s.vy * dt); if (s.y === 0) { s.vy = 0; son.cae(); chispas(s.x, 0.05, s.z, 5, { tex: 'punto', c: [0.88, 0.8, 0.64], g: 1, tam: 0.2 }); } }
+  burbujea(dt); const vuela = s.vuelo && s.vuelo.que !== 'fin' && (s.vuelo.dentro || s.vuelo.que === 'cae'); if (s.vuelo) mueveVuelo(dt); if (!vuela) haciaLado(dt, s.fase === 'paseo' ? 5 * lim(s.vel / 2) : 4);
+  if (!vuela && (s.y > 0 || s.vy > 0)) { s.vy -= 11.5 * dt; s.y = max(0, s.y + s.vy * dt); if (s.y === 0) { s.vy = 0; son.cae(); chispas(s.x, 0.05, s.z, 5, { tex: 'punto', c: [0.88, 0.8, 0.64], g: 1, tam: 0.2 }); } }
   s.moja = max(0, s.moja - dt); if (s.vel > 0.1 || s.fase !== 'paseo' || A - s.ultimo > 14) s.ultimo = A;
   // hasta dónde puede ir a los lados: en un cruce, por la rama que ha elegido
   if (s.fase === 'paseo') { const b = s.rama * B(s.z), a = dentro() ? 0.8 : mez(1.65, 1.1, B(s.z) / ANCHO); s.meta = lim(s.quiso + (s.rama && abs(s.quiso - b) > 2.2 ? b - s.quiso : 0), b - a, b + a); if (s.rama && s.z > CRUCES[s.cual] + 24) { s.rama = 0; s.quiso = s.x; } } else s.quiso = s.meta;
@@ -215,7 +216,7 @@ function avanza(dt) {
   let pista = false;
   for (const o of s.cosas) {
     const d = o.z - s.z;
-    if (o.t === 'estrella' && !o.ya && !o.iman && abs(d) < 0.5 && abs(o.x - s.x) < 0.75 && abs(o.y - s.y - 0.55) < 0.75) { o.ya = 1; suma(1); son.estrella(s.n); chispas(o.x, o.y + 0.2, o.z, 9); }
+    if (o.t === 'estrella' && !o.alto && !o.ya && !o.iman && abs(d) < 0.5 && abs(o.x - s.x) < 0.75 && abs(o.y - s.y - 0.55) < 0.75) { o.ya = 1; suma(1); son.estrella(s.n); chispas(o.x, o.y + 0.2, o.z, 9); }
     if (o.t === 'tronco' && !o.ya) { if (d > 0 && d < 6.5) { pista = true; if (!s.avisada && d < 5.5) { s.avisada = true; di('salta'); } } if (d < 0.35 && d > -0.6) { o.ya = 1; if (s.y < 0.3) { s.giro = A; son.tropiezo(); chispas(s.x, 0.7, s.z, 12); } } }
     if (o.t === 'seta' && abs(d) < 0.45 && abs(o.x - s.x) < 0.8 && s.y < 0.7 && s.vy <= 0 && A - o.toca > 0.6) { o.toca = A; s.y = 0.55; s.vy = 6.6; son.salta(); son.brillo(); chispas(o.x, 0.8, o.z, 16, { c: [1, 0.6, 0.75] }); }
     if (o.t === 'charco' && !o.ya && abs(d) < 0.45) { if (abs(o.x - s.x) < 0.85 && s.y < 0.1) { o.ya = 1; s.moja = 1; son.chof(); chispas(s.x, 0.1, s.z, 22, { tex: 'punto', c: [0.62, 0.83, 0.97], tam: 0.17, g: 7, vy: 3 + random() }); s.vy = 1.6; } }
@@ -228,7 +229,8 @@ function avanza(dt) {
   // la cámara: detrás de ella, o mirando lo que corta el paso
   s.focoX = C(s.focoZ + 5) - C(s.focoZ) - dC(s.focoZ) * 5; const f = s.foco = mez(s.foco, s.focoA, 1 - exp(-dt * 2.6)), k = s.cam, corre = lim(s.vel / 4.3);
   k.d = mez(k.d, 5.3 + 0.5 * corre, 1 - exp(-dt * 2)); k.x = mez(k.x, s.x * 0.6, 1 - exp(-dt * 3));
-  s.camara = { x: mez(k.x, s.focoX || 0, f), y: mez(k.y + s.y * 0.15, s.focoY ?? 1.9, f), z: mez(s.z - k.d, s.focoZ, f), p: mez(k.p, s.focoP ?? 0.06, f) };
+  const al = s.vuelo?.cam || 0; // volando, la cámara sube con ella y se aleja un poco
+  s.camara = { x: mez(k.x, s.focoX || 0, f), y: mez(k.y + s.y * mez(0.15, 0.62, al), s.focoY ?? 1.9, f), z: mez(s.z - k.d - 1.3 * al, s.focoZ, f), p: mez(k.p + 0.03 * al, s.focoP ?? 0.06, f) };
 }
 
 // --- Escenas de película: bandas negras, cámara que se mueve y ⏭ para pasarlas
@@ -244,7 +246,7 @@ const desdeLoAlto = (z) => { s.focoZ = z; s.focoY = 9; s.focoP = -0.1; s.focoA =
 const elRobo = async (e, habla) => {
   await e(1.1); son.brillo(); await e(1.2); son.trueno(); mueve({ osc: 0.6 }, 1.1); mueve({ sombrota: 1 }, 1.5); await e(1.1); const risa = habla('pen-risa'); risa.catch(() => {});
   for (const [n, i] of ORDEN.entries()) { await e(0.42); s.roba[i] = s.A; son.apaga(n); } await risa; await e(0.6);
-  mueve({ sombrota: 0 }, 0.9); s.cruza = s.A; son.craa(); son.aletea(); const dice = habla('robo'); dice.catch(() => {}); await e(2); mueve({ cerca: 0 }, 1.8); s.focoA = 0; s.susto = s.A + 0.7; await dice; mueve({ osc: 0 }, 1.8); await e(0.2); await habla('cayo'); await e(0.2);
+  mueve({ sombrota: 0 }, 0.9); await e(0.7); s.pose = 'pen-joyas'; mueve({ alto: 3.6, focoP: -0.42, osc: 0.3 }, 1.3); mueve({ asoma: 1 }, 0.8); await e(3); mueve({ asoma: 0 }, 0.6); mueve({ alto: 1, focoP: -0.1 }, 1); await e(0.6); s.cruza = s.A; son.craa(); son.aletea(); const dice = habla('robo'); dice.catch(() => {}); await e(2); mueve({ cerca: 0 }, 1.8); s.focoA = 0; s.susto = s.A + 0.7; await dice; mueve({ osc: 0 }, 1.8); await e(0.2); await habla('cayo'); await e(0.2);
 };
 /** 3. Tras el escondite, los animales tiemblan: hay alguien en el castillo. */
 const elMiedo = async (e, habla) => {
@@ -275,7 +277,7 @@ async function pruebaFlores(v, n, largos, cambian) {
     while (i < largo && sigue(v)) { if (otra) { if (seguidos) { await espera(0.5); await di('casi'); } otra = false; await canta(); if (seguidos >= 2) F[mel[0]].pista = true; } if (s.fase === 'canta' && s.A - ult > 8) { F[mel[i]].pista = true; ult = s.A; } await espera(0.05); }
     s.fase = 'escucha'; s.tocaFlor = null; if (!sigue(v)) return; await espera(0.7);
   }
-  m.abre = s.A; son.fanfarria(); s.celebra = s.A; for (const f of F) chispas(f.x, 1.7, m.z, 14); await di('abre'); await espera(0.4); s.focoA = 0; return fallos;
+  m.abre = s.A; son.fanfarria(); s.celebra = s.A; suma(5); for (const f of F) chispas(f.x, 1.7, m.z, 14); await di('abre'); await espera(0.4); s.focoA = 0; return fallos;
 }
 /** Un cruce: el cartel dice qué hay en cada camino, y la voz por cuál hay que ir. */
 // Seis preguntas distintas; en cada partida salen tres, las que hace más tiempo que no ve. Cada una devuelve lo que lleva el cartel bueno (`si`) y el otro (`no`), sus frases y cómo se explica.
@@ -303,7 +305,7 @@ async function pruebaCruce(v, i) {
       s.pop = null; if (!sigue(v)) return; s.fase = 'elige'; ult = s.A;
     } await espera(0.05);
   }
-  s.tocaFlecha = null; if (!sigue(v)) return; E.apunta(fallos); son.brillo(); s.celebra = s.A; chispas(l, 2.1, CRUCES[i] + 6, 20); await di('bien'); await espera(1); s.focoA = 0; s.rama = l; s.quiso = l * ANCHO;
+  s.tocaFlecha = null; if (!sigue(v)) return; E.apunta(fallos); suma(3); son.brillo(); s.celebra = s.A; chispas(l, 2.1, CRUCES[i] + 6, 20); await di('bien'); await espera(1); s.focoA = 0; s.rama = l; s.quiso = l * ANCHO;
 }
 /** El escondite: se asoman, se esconden, y hay que acordarse de dónde está cada uno. Luego se cambian de sitio. */
 async function pruebaEscondite(v) {
@@ -319,22 +321,23 @@ async function pruebaEscondite(v) {
       s.tocaSitio = null; if (!sigue(v)) return; e0.sube = 1; await di('visto'); await espera(0.5);
     }
   }
-  for (const e of s.esconde) if (e.quien) { e.sube = 1; e.visto = true; } son.fanfarria(); s.celebra = s.A; s.libre = s.A; for (const e of s.esconde) chispas(e.x, 1.4, ESCONDITE, 10); await di('todos'); await espera(1.2);
+  for (const e of s.esconde) if (e.quien) { e.sube = 1; e.visto = true; } suma(5); son.fanfarria(); s.celebra = s.A; s.libre = s.A; for (const e of s.esconde) chispas(e.x, 1.4, ESCONDITE, 10); await di('todos'); await espera(1.2);
 }
 async function empieza(como, desde = 0) {
-  abreAudio(); modo = como; const v = ++vivo; s = nuevo(); llenaBolsa(PRUEBAS[desde]?.bolsa); desde = PRUEBAS[desde]?.desde ?? desde; s.sinVara = !desde && !bolsa.vara; s.z = DESDE[desde]; if (desde) s.mac[0].abre = 1e-3; if (desde > 3) s.mac[1].abre = 1e-3; s.camara = { x: 0, y: 2.55, z: s.z - 5.3, p: 0.17 }; muestra = [];
+  abreAudio(); modo = como; const v = ++vivo; s = nuevo(); llenaBolsa(PRUEBAS[desde]?.bolsa); desde = PRUEBAS[desde]?.desde ?? desde; s.sinVara = !desde && !bolsa.vara; cinto(s.sinVara ? [] : ['varita']); s.z = DESDE[desde]; if (desde) s.mac[0].abre = 1e-3; if (desde > 4) s.mac[1].abre = 1e-3; if (desde < 4) preparaVuelo(); if (desde === 3) s.libre = 1e-3; s.camara = { x: 0, y: 2.55, z: s.z - 5.3, p: 0.17 }; empiezaMedida();
   $('luz').classList.remove('va'); $('velo').classList.remove('va'); $('pasa').hidden = true; document.body.classList.remove('cine'); $('portada').hidden = true; $('mandos').hidden = false; document.body.dataset.modo = como;
   if (!desde) { Object.assign(s, { foco: 1, cerca: 1, joyas: 1 }); desdeLoAlto(3); await pelicula(v, elRobo); if (!sigue(v)) return; }
-  s.fase = 'saluda'; joyasQue(0); manda(['mision', 'm1', 'm2', 'm3', 'm4'][desde]); await espera(0.6);
+  s.fase = 'saluda'; joyasQue(0); if (desde !== 3) manda(['mision', 'm1', 'm2', '', 'm3', 'm4'][desde]); await espera(0.6);
   const pasos = [
     async () => { await llega(FLORES[0] - 1.5, v); if (sigue(v)) await pruebaFlores(v, 0, [3, 4], false); if (sigue(v)) await daVarita(v); if (sigue(v)) manda('m1'); },
     async () => { s.preguntas = baraja(distintas('cruces', Object.keys(PREGUNTAS), 3)); for (let i = 0; i < 3 && sigue(v); i++) { await llega(CRUCES[i] + 2.5, v); if (sigue(v)) await pruebaCruce(v, i); } if (sigue(v)) manda('m2'); },
-    async () => { await llega(ESCONDITE - 4.4, v); if (sigue(v)) await pruebaEscondite(v); if (sigue(v)) { await pelicula(v, elMiedo); if (sigue(v)) manda('m3'); } for (const e of s.esconde) if (e.quien && sigue(v)) e.sube = 0.45; },
+    async () => { await llega(ESCONDITE - 4.4, v); if (sigue(v)) await pruebaEscondite(v); if (sigue(v)) await pelicula(v, elMiedo); for (const e of s.esconde) if (e.quien && sigue(v)) e.sube = 0.45; },
+    async () => { await elVuelo(v); if (sigue(v)) manda('m3'); },
     async () => { await llega(FLORES[1] - 1.5, v); if (sigue(v)) await pruebaFlores(v, 1, [3, 4], true); if (sigue(v)) manda('m4'); },
   ];
   for (const f of pasos.slice(desde)) { if (!sigue(v)) return; await f(); }
   if (!sigue(v)) return; await llega(JOYA_Z - 1.7, v); if (!sigue(v)) return;
-  s.fase = 'joya'; mira(JOYA_Z - 6, 2.2); s.joya.t = s.celebra = s.A; son.fanfarria(); for (let i = 0; i < 4; i++) setTimeout(() => sigue(v) && chispas((random() - 0.5) * 2, 1.8, JOYA_Z, 16), i * 350);
+  s.fase = 'joya'; mira(JOYA_Z - 6, 2.2); s.joya.t = s.celebra = s.A; suma(5); son.fanfarria(); for (let i = 0; i < 4; i++) setTimeout(() => sigue(v) && chispas((random() - 0.5) * 2, 1.8, JOYA_Z, 16), i * 350);
   await di('joya'); await espera(0.8); if (!sigue(v)) return;
   s.cogida = true; joyasQue(1); await pelicula(v, elBalcon); if (!sigue(v)) return; manda('m5'); await llega(PUERTA_Z - 6, v); if (!sigue(v)) return; s.fase = 'puerta'; await aLoAlto(v); if (!sigue(v)) return;
   // la puerta se abre, la cámara baja y entra detrás de ella
@@ -348,6 +351,6 @@ for (const b of document.querySelectorAll('[data-desde], [data-como]')) b.addEve
 
 (async () => {
   await Promise.all([...Object.entries(DATOS.img).map(async ([n, u]) => { const i = new Image(); i.src = u; await i.decode(); textura(n, i, n === 'suelo' || n === 'cielo'); }), cargaVolumenes(DATOS.vol), ...Object.entries(PIEZAS).map(([n, [w, h, d]]) => deSvg(n, w, h, d))]);
-  s.camara = { x: 0, y: 2.55, z: -5.3, p: 0.17 }; medidas(); document.body.dataset.listo = '1'; requestAnimationFrame(bucle);
+  s.camara = { x: 0, y: 2.55, z: -5.3, p: 0.17 }; medidas(); programaVol(); calienta(); document.body.dataset.listo = '1'; requestAnimationFrame(bucle);
 })().catch((e) => { $('fluidez').textContent = `No se ha podido abrir: ${e.message}`; });
-window.paseo = { FLORES, CRUCES, ESCONDITE, B,  get s() { return s; }, prisa: (n) => { PRISA = n; }, empieza, pantalla, salta, destello, get bolsa() { return bolsa; }, toca: () => tocables, coge: (x) => { dedo = x; } };
+window.paseo = { FLORES, CRUCES, ESCONDITE, B,  get s() { return s; }, prisa: (n) => { PRISA = n; }, empieza, pantalla, salta, destello, pideDestello, get bolsa() { return bolsa; }, toca: () => tocables, coge: (x) => { dedo = x; } };

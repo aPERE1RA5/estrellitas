@@ -1,5 +1,5 @@
 // Punto de entrada: carga datos y navega entre pantallas.
-import { el, boton, azar, esperar } from './ui/dom.js';
+import { el, boton, esperar } from './ui/dom.js';
 import { crearMascota, alegrar } from './ui/mascota.js';
 import { pedirPersistencia, contar, MODO_PRUEBA } from './core/db.js';
 import { diasDesdeUltimaCopia, DIAS_AVISO_COPIA } from './core/copia.js';
@@ -18,7 +18,7 @@ import { avatarGuardado, saludoHecho, marcarSaludoHecho, proximoPremio } from '.
 import { dibujarAvatar, tieneImagen } from './ui/yo.js';
 import { imagenesDeOpcion } from './core/avatar.js';
 import { PAGINAS } from './core/coleccion.js';
-import { cargarImagenes, asegurarFondos, asegurarPegatinas, asegurarYo, asegurarTemaYo, cargarTodoYo, favoritos, clavesFavoritos, urlImagen, urlIcono } from './core/imagenes.js';
+import { cargarImagenes, asegurarFondos, asegurarPegatinas, asegurarYo, asegurarTemaYo, cargarTodoYo, clavesFavoritos, urlImagen, urlIcono } from './core/imagenes.js';
 import { fraseCerrado } from './core/frases.js';
 import { juegosDe, cargarJuegosDe, tieneJuegos, sePuedePreguntar, INFO_JUEGOS } from './games/indice.js';
 import { pantallaInicio, pantallaElegirJuego, dibujosDelMapa } from './ui/inicio.js';
@@ -439,7 +439,7 @@ async function jugarSesion(opciones, otraVez) {
   // Pegatinas para el álbum: por los temas que ha llegado a dominar y por practicar (ver core/coleccion.js).
   const regs = await mapa();
   const dominados = jugables.reduce((n, a) => n + a.items.filter((it) => dominado(regs.get(`${a.id}/${it.id}`))).length, 0);
-  const { pegatinas, personaje } = await premiarSesion({ dominados, favoritos: clavesFavoritos() }).catch((e) => { console.error(e); return { pegatinas: [], personaje: null }; });
+  const { pegatinas, personaje, personajeNuevo } = await premiarSesion({ dominados, favoritos: clavesFavoritos() }).catch((e) => { console.error(e); return { pegatinas: [], personaje: null, personajeNuevo: false }; });
   // Progreso de la asignatura que se ha jugado: nivel (de 1 a 3), estrellitas de lo dominado y juego siguiente.
   let progreso = null;
   let siguiente = null;
@@ -486,8 +486,8 @@ async function jugarSesion(opciones, otraVez) {
     pegatinas,
     abrirAlbum: irAlbum,
     avatarSVG: dibujarAvatar(avatar, { pose: 'celebra' }),
-    favorito: personaje ? urlImagen(personaje) : favoritos().length ? azar(favoritos()) : null,
-    personajeNuevo: !!personaje,
+    favorito: personaje ? urlImagen(personaje) : null, // solo los que son suyos: el que sale aquí tiene que estar en su álbum
+    personajeNuevo,
     progreso,
     trofeos,
     siguiente: agotado() ? null : siguiente,

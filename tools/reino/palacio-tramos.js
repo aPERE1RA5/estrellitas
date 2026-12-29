@@ -2,7 +2,7 @@
 // Los tramos y las pruebas acaban siempre en la pared del fondo (z = PARED), cada uno con lo suyo delante.
 const FUERA = Symbol('fuera');
 /** Lleva los valores `d` de `o` a su sitio en `t` segundos (hasta que cambie la escena). */
-const lleva3 = (o, d, t, lineal) => new Promise((r) => { s.tw = s.tw.filter((w) => w.o !== o || !Object.keys(d).some((k) => k in w.d)); s.tw.push({ o, d, de: Object.fromEntries(Object.keys(d).map((k) => [k, o[k]])), t: 0, dura: QUIETO ? 0.01 : t, lineal, r }); });
+const lleva3 = (o, d, t, lineal) => new Promise((r) => { s.tw = s.tw.filter((w) => w.o !== o || !Object.keys(d).some((k) => k in w.d)); s.tw.push({ o, d, de: Object.fromEntries(Object.keys(d).map((k) => [k, o[k] ?? (/^(al|alto|anchoK|esp)$/.test(k) ? 1 : 0)])), t: 0, dura: QUIETO ? 0.01 : t, lineal, r }); });
 /** Una escena de película con lo que ya hay en pantalla: bandas negras y ⏭. Si la pasa, se deja a medias y sigue lo de después. */
 async function escena(v, guion) {
   const de = s, f = {}; let fuera = false; const ok = () => { if (fuera || !sigue(v) || s !== de) throw FUERA; }; s.fase = 'cine'; document.body.classList.add('cine'); $('pasa').hidden = false; $('mandos').hidden = true;
@@ -17,8 +17,12 @@ const caben = (n, w, h) => min(h, w / T[n].a);
 /** Un dibujo suelto que se puede mover: { t: 'adorno', id, x, y, z, h, … }. */
 Object.assign(PINTA, {
   adorno: (o) => { if (o.sombra) sombra(o.x, o.z, o.sombra); const h = o.h * (o.alto ?? 1); pinta(o.id, o.x, o.y + (o.bota ? abs(sin(s.A * o.bota + o.x)) * 0.12 : 0), o.z, h, { w: o.h * T[o.id].a * (o.anchoK ?? 1), esp: o.esp ?? 1, rot: (o.rot ?? 0) + (o.mece ? o.mece * sin(s.A * 1.7 + o.x) : 0), al: o.al ?? 1, emis: o.emis ?? 0, py: o.py ?? 0, onda: o.onda ?? 0 }); },
-  arco: (o) => { pinta('sombra', 0, 0, o.z, 0.9, { w: 5, py: 0.5, plano: true }); pinta('arco', 0, -0.03, o.z, 5.1); },
-  armadura: (o) => { sombra(o.x, o.z, 0.55); pinta('armadura', o.x, 0.03 * abs(sin(o.paso * 6)), o.z, 2.5, { esp: o.x < 0 ? 1 : -1, rot: 0.05 * sin(o.paso * 6) }); if (o.anda && !suave) for (const l of [-1, 1]) pinta('punto', o.x + l * 0.07 + (o.x < 0 ? 0.08 : -0.08), 2.03, o.z - 0.01, 0.1, { py: 0.5, emis: 1, tin: [1, 0.85, 0.3] }); },
+  // El arco con sus dos armaduras: `o.k` = 0 las lanzas arriba, 1 cruzadas en aspa cerrando el paso. Al bajar, el mango pasa por detrás de la armadura; el puño, siempre por delante
+  arco: (o) => { const h = 5.1, k = o.k || 0, y = 2.605, tiembla = o.avisa ? 0.02 * sin(s.A * 55) : 0; pinta('sombra', 0, 0, o.z, 0.9, { w: 5, py: 0.5, plano: true }); pinta('arco-sin', 0, -0.03, o.z, h); for (const l of [-1, 1]) {
+    pinta('arco-lanza', 0, 0, o.z + (k > 0.25 ? 0.12 - 0.02 * l : -0.08 - 0.02 * l), 5.02, { py: 0.433, ox: l * 0.87, oy: y, rot: l * (0.515 + 1.9 * k) + tiembla, emis: 0.12 * k + (o.avisa ? 0.15 : 0) });
+    if ((o.avisa || k > 0.02) && !suave) for (const q of [-0.045, 0.045]) pinta('punto', l * 1.28 + q * 1.6, 3.18, o.z - 0.16, 0.12, { py: 0.5, emis: 1, al: 0.95, tin: [1, 0.8, 0.25] }); }
+    pinta('arco-mano', 0, -0.03, o.z - 0.2, h); },
+  armadura: (o) => { sombra(o.x, o.z, 0.55); pinta('armadura', o.x, 0, o.z, 2.5, { esp: o.x < 0 ? 1 : -1 }); },
   achis: (o) => { const t = s.A - (o.sale || 1e9), k = t > 0 && t < 1.6; sombra(o.x, o.z, 0.6); pinta(k ? 'achis' : 'armadura', o.x, 0, o.z, 2.5, { esp: -1, rot: k ? -0.08 * sin(t * 9) * (1.6 - t) : 0 }); },
   tela2: (o) => { const k = o.quema ? su(0, 1.1, s.A - o.quema) : 0; for (const [x, y, h, r] of [[0, 2, 3.7, 0], [-0.4, 1.4, 2.6, 0.5], [0.5, 2.6, 2.5, -0.4]]) pinta('telarana', x, y, o.z, h * (1 + 0.15 * k), { py: 0.5, w: h, rot: r + 0.02 * sin(s.A + x), al: 0.95 * (1 - k), emis: 0.45 + 0.5 * k, tin: [1, 1 - 0.35 * k, 1 - 0.7 * k] }); },
   gemela: (o) => { const h = 2.2; pinta('punto', o.x, 1.2, o.z, 2.8, { w: 1.6, py: 0.5, emis: 1, al: o.on || s.fase !== 'velas' ? 0 : 0.28 + 0.12 * sin(s.A * 4), tin: [1, 0.85, 0.5] }); PINTA.vela(o); if (s.fase === 'velas') tocables.push([o.x, h * 0.6, o.z, 0.9, () => { if (o.on) return; o.on = s.A; son.llama(); chispas(o.x, 2.1, o.z, 14, { c: [1, 0.75, 0.3] }); suma(1); }]); },
@@ -26,28 +30,39 @@ Object.assign(PINTA, {
 const hileras = (z0, z1, xs, salta = () => false) => { const r = []; let n = 0; for (let z = z0; z < z1; z += 1.8) { const k = n++ % 7, c = floor(n / 7) % xs.length; if (k < 4 && !salta(z)) r.push({ t: 'estrella', x: xs[c], z, y: 0.55 }); } return r; };
 
 // --- Tramo 2: el túnel de las armaduras
-async function actoTunel(v) {
-  const arcos = [57, 65, 73, 82, 90, 98], vivas = [[61, -1], [69, 1], [77, -1], [86, 1], [94, -1]];
-  if (!await monta(v, /^(arco|armadura|achis|agujero)/, { z: 51, acto: 'tunel', ancho: 0.5, tinta: [0.015, 0.03, 0.04], cosas: [...arcos.map((z) => ({ t: 'arco', z })), ...vivas.map(([z, l]) => ({ t: 'armadura', x: l * 2.75, z, z0: z, l, paso: 0 })), { t: 'achis', x: 2.1, z: 102 }, { t: 'tela2', z: 81.8 }, { t: 'gemela', x: -1.75, z: 80.6, on: 0 }, { t: 'gemela', x: 1.75, z: 80.6, on: 0 }, ...hileras(54, 100, [-0.4, 0, 0.4], (z) => abs(z - 81) < 3.5)] })) return;
-  const una = s; let toc = 0; s.alAvanzar = (dt) => { // si no las alumbra, andan; si las mira, se quedan quietas… pero más cerca
-    for (const o of s.cosas) {
-      const d = o.z - s.z;
-      if (o.t === 'armadura') { const luz = ledan(o.x, 1.3, o.z); o.anda = !suave && d > 2.6 && d < 14 && luz < 0.25 && s.fase === 'paseo'; if (o.anda) { const p = o.paso; o.paso += dt; o.x = mez(o.x, o.l * 1.85, 1 - exp(-dt * 0.55)); o.z = max(o.z0 - 2.6, o.z - dt * 0.7); if (floor(p / 0.52) !== floor(o.paso / 0.52)) son.pisada(); } if (luz > 0.6 && !o.vio && o.paso > 0.8) { o.vio = 1; son.clonc(); suma(1); } }
-      if (o.t === 'achis' && !o.sale && d < 5) { o.sale = s.A; s.susto = s.A; son.achis(); son.clonc(); chispas(o.x - 0.4, 2, o.z - 0.2, 16, { tex: 'punto', c: [0.8, 0.85, 0.95], tam: 0.16 }); setTimeout(() => s === una && di('tu4'), 1500 / PRISA); }
+// Cada pareja cruza las lanzas cuando ella se acerca y las sube al rato. Hay que esperar y pasar cuando están arriba; si va contra ellas, la echan para atrás. Nunca bajan con ella debajo.
+const LANZAS = { facil: { abajo: 1.7, arriba: 3.4 }, normal: { abajo: 2, arriba: 2.5 }, dificil: { abajo: 2.2, arriba: 1.8 } };
+async function actoTunel(v, nivel) {
+  const N = LANZAS[nivel], G = [57, 65, 73, 82, 90, 98].map((z) => ({ t: 'arco', z, k: 0, avisa: 0, t0: 0, ve: 0 }));
+  if (!await monta(v, /^(arco-|armadura|achis|agujero|mesa|cortina|c-puerta)/, { z: 51, acto: 'tunel', ancho: 0.5, tinta: [0.015, 0.03, 0.04], cosas: [...G, ...[[61, -1], [69, 1], [77, -1], [86, 1], [94, -1]].map(([z, l]) => ({ t: 'armadura', x: l * 2.75, z })), ...fondoFalta(), { t: 'achis', x: 2.1, z: 102 }, { t: 'tela2', z: 81.8 }, { t: 'gemela', x: -1.75, z: 80.6, on: 0 }, { t: 'gemela', x: 1.75, z: 80.6, on: 0 }, ...hileras(54, 100, [-0.4, 0, 0.4], (z) => abs(z - 81) < 3.5)] })) return;
+  const una = s; let toc = 0, golpes = 0;
+  const baja = (o) => { o.t0 = s.A; o.va = 1; lleva3(o, { k: 1 }, 0.24, true); son.clonc(); chispas(0, 1.5, o.z - 0.2, 10, { c: [1, 0.85, 0.5] }); }, sube = (o) => { o.t0 = s.A; o.va = 0; lleva3(o, { k: 0 }, 0.45); son.crujido(); };
+  s.alAvanzar = (dt) => {
+    const { A } = s; for (const o of G) {
+      const d = o.z - s.z; if (o.pasada || (o.z === 82 && s.cosas.some((c) => c.t === 'tela2'))) continue; // la de la telaraña, cuando ya no está
+      if (d < -1.3) { o.pasada = 1; o.avisa = 0; suma(o.dado ? 1 : 2); son.brillo(); setTimeout(() => s === una && baja(o), 350 / PRISA); continue; } // ha pasado: las cruzan detrás de ella
+      if (!o.ve) { if (d < 4.6) { o.ve = 1; baja(o); } continue; }
+      if (o.va) { if (A - o.t0 > N.abajo) sube(o); } else { const t = A - o.t0, bajo = d < 1 && d > -1.3; o.avisa = t > N.arriba - 0.7 && !bajo ? 1 : 0; if (t > N.arriba && !bajo) { o.avisa = 0; baja(o); } }
+      if (o.k > 0.45 && d > -0.2 && d < 0.62 && s.fase === 'paseo') { // contra las lanzas: ¡clonc!, y un par de pasos atrás
+        o.dado = 1; s.fase = 'susto'; s.susto = A; s.vel = 0; s.tiembla = A; son.clonc(); son.tropiezo(); chispas(s.x, 1.2, s.z + 0.3, 16, { c: [1, 0.85, 0.5] }); lleva3(s, { z: o.z - 1.9 }, 0.35); if (golpes++ < 3) di('tu6'); setTimeout(() => { if (s === una && s.fase === 'susto') s.fase = 'paseo'; }, 1300 / PRISA); }
     }
-    if (s.fase === 'paseo' && s.z < 78 && s.vel > 1 && s.A > toc + 9) { toc = s.A; son.crujido(); }
+    const ac = s.cosas.find((o) => o.t === 'achis'); if (ac && !ac.sale && ac.z - s.z < 5) { ac.sale = A; s.susto = A; son.achis(); son.clonc(); chispas(ac.x - 0.4, 2, ac.z - 0.2, 16, { tex: 'punto', c: [0.8, 0.85, 0.95], tam: 0.16 }); setTimeout(() => s === una && di('tu4'), 1500 / PRISA); }
+    if (s.fase === 'paseo' && s.z < 78 && s.vel > 1 && A > toc + 9) { toc = A; son.crujido(); }
   };
-  destapa(); manda('tu1'); await espera(0.4); await llega(77.6, v); if (!sigue(v)) return;
+  destapa(); manda('tu5'); await espera(0.4); await llega(77.6, v); if (!sigue(v)) return;
   s.fase = 'velas'; s.meta = 0; s.marco = { z: 81, ancho: 2.7, alto: 2.2, y: 2 }; s.clara = 0.35; manda('tu2'); const velas = s.cosas.filter((o) => o.t === 'gemela'), t0 = s.A; let avisa = 0;
   await hasta(() => { if (s.A > t0 + 16 + 14 * avisa && !velas.every((o) => o.on)) { avisa++; const o = velas.find((q) => !q.on); if (avisa > 1) { o.on = s.A; son.llama(); } else di('tu2'); } return velas.every((o) => o.on); }, v); if (!sigue(v)) return;
   await espera(0.5); if (!sigue(v)) return; const w = s.cosas.find((o) => o.t === 'tela2'); w.quema = s.A; son.llama(); son.sube(); for (let i = 0; i < 4; i++) chispas((i - 1.5) * 0.7, 1 + random() * 2.4, 81.6, 12, { c: [1, 0.7, 0.3] }); suma(3); s.celebra = s.A; await espera(1.3); if (!sigue(v)) return;
-  s.cosas = s.cosas.filter((o) => o !== w); s.marco = null; s.focoA = 0; s.clara = 0; s.celebra = -9; manda('tu3').then(() => { if (sigue(v) && mision === 'tu3' && s.fase === 'paseo') di('pen-apagad'); }); await llega(105, v); if (!sigue(v)) return; await espera(0.4); await tapa();
+  s.cosas = s.cosas.filter((o) => o !== w); s.marco = null; s.focoA = 0; s.clara = 0; s.celebra = -9; manda('tu3').then(() => { if (sigue(v) && mision === 'tu3' && s.fase === 'paseo') di('pen-apagad'); }); await llega(104.6, v); if (!sigue(v)) return; await espera(0.4); await tapa();
 }
 
 // --- Prueba 2: ¿qué se han llevado? (el juego «¿Qué falta?»). Tizón hace tres trastadas: se lleva una cosa, deja una de más y cambia dos de sitio
 const MESA_COSAS = ['tetera', 'paraguas', 'violin', 'copa', 'farol', 'regadera', 'sombrero', 'jarron', 'candelabro', 'arpa'], FALTA = [[4, 3], [4, 3], [5, 3], [6, 3], [6, 4, 1], [7, 4, 1], [7, 4, 1]]; // por medio nivel: cuántas en la mesa, cuántas para elegir y si además cambian de sitio
 const sitioMesa = (i, n) => 0.45 + (i - (n - 1) / 2) * min(0.86, 4.7 / n), MESA_Z = PARED - 1;
+/** Lo que hay delante de la pared del fondo: ya se ve desde el túnel, así que no aparece de repente. */
+const fondoFalta = () => [{ t: 'mesa', z: MESA_Z }, { t: 'puertecita', x: 2.3, z: PARED - 0.2, h: 1.95 }, { t: 'adorno', id: 'cortina', x: 2.45, y: 0, z: PARED - 0.35, h: 3.5, anchoK: 1.1, cortina: 1, onda: 0.03 }];
 PINTA.mesa = (o) => {
+  if (!s.pt) { pinta('sombra', 0.45, 0, o.z, 1.2, { w: 6, py: 0.5, plano: true }); pinta('mesa', 0.45, -0.03, o.z, 1.45, { w: 5.3 }); return; }
   const q = s.pt, { A } = s, k = 1 - s.apagon, n = q.mesa.length, toca = s.fase === 'toca' && q.modo !== 'falta'; pinta('sombra', 0.45, 0, o.z, 1.2, { w: 6, py: 0.5, plano: true }); pinta('mesa', 0.45, -0.03, o.z, 1.45, { w: 5.3 });
   q.mesa.forEach((c, i) => { if (!c) return; const d = dibujoDe(c.id), h = caben(d, min(0.8, 4.4 / n), 0.92), x = c.x ??= sitioMesa(i, n), t = A - c.sale; if (t < 0) return; const e = su(0, 0.35, t); const no = A - (c.no ?? -9), z = no < 0.7 ? sin(no * 26) * 0.08 * (1 - no / 0.7) : 0, luz = c.ok || (q.pista && q.son?.includes(c.id));
     if (luz || toca) pinta('punto', x, 1.22 + h * 0.5, o.z - 0.01, luz ? 1.5 : 1.05, { py: 0.5, emis: 1, al: (luz ? 0.65 + 0.15 * sin(A * 5) : 0.2) * k, tin: luz ? [1, 0.86, 0.5] : [0.8, 0.75, 1] }); pinta(d, x + z, 1.22 + (c.y ?? 0), o.z - 0.02, h * e, { emis: 0.45 * k, bri: 0.08 * k, al: c.al ?? 1, rot: 0.02 * sin(A * 1.1 + i) }); if (toca) tocables.push([x, 1.22 + h * 0.5, o.z, min(0.5, 2.4 / n), () => q.elige(c)]); });
@@ -59,8 +74,8 @@ PINTA.opciones = (o) => { const q = s.pt; q.ops.forEach((c, i) => {
   if (s.fase === 'toca') tocables.push([x, y, o.z, 0.62, () => q.elige(c)]);
 }); };
 async function actoFalta(v, nivel) {
-  const E = escala('mesa', nivel), modos = ['falta', ...baraja(['sobra', 'cambio'])]; if (!await monta(v, /^(mesa|jarron|arpa|cortina|tizon|c-puerta)/, { z: 101, acto: 'falta', tinta: [0.02, 0.015, 0.03] })) return;
-  const q = s.pt = { total: 3, modo: 'falta', son: [], velas: [], abre: 0, mesa: [], ops: [], hueco: null, hx: 0, era: '', pista: false, elige: () => {} }; s.cosas = [{ t: 'mesa', z: MESA_Z }, { t: 'opciones', z: PARED - 1.9 }, { t: 'puertecita', x: 2.6, z: PARED - 0.2, h: 1.6 }, { t: 'adorno', id: 'cortina', x: 2.95, y: 0, z: PARED - 0.35, h: 3.5, cortina: 1, onda: 0.03 }];
+  const E = escala('mesa', nivel), modos = ['falta', ...baraja(['sobra', 'cambio'])]; if (!await monta(v, /^(mesa|jarron|arpa|cortina|tizon|c-puerta)/, { z: 104.6, acto: 'falta', tinta: [0.02, 0.015, 0.03] })) return;
+  const q = s.pt = { total: 3, modo: 'falta', son: [], velas: [], abre: 0, mesa: [], ops: [], hueco: null, hx: 0, era: '', pista: false, elige: () => {} }; s.cosas = [...fondoFalta(), { t: 'opciones', z: PARED - 1.9 }];
   destapa(); s.marco = { ancho: 3.7, alto: 2.78, y: 2.6 }; s.clara = 1; s.tope = PARED - 1.2; s.sola = true; s.meta = -2.55; di('fl1'); await hasta(() => s.z > s.tope - 0.15, v); if (!sigue(v)) return; s.sola = false;
   let ojos = null;
   for (const [i, modo] of modos.entries()) {
@@ -84,14 +99,19 @@ async function actoFalta(v, nivel) {
     await espera(0.65); if (!sigue(v)) return; q.velas.push(s.A); son.llama(); suma(2); chispas(q.hx, 1.7, MESA_Z, 16); q.pista = false; await espera(1.2); if (!sigue(v)) return;
   }
   // 🎬 El cuervo: era Tizón, y se le cae la llave de la puerta
-  q.ops = []; q.hueco = null; son.fanfarria(); s.celebra = s.A; suma(5); await di('fl5'); if (!sigue(v)) return; const cu = { t: 'adorno', id: 'tizon-baja', x: -4.4, y: 3.9, z: PARED - 2.6, h: 0.95, esp: -1, emis: 0.25 }, ll = { t: 'adorno', id: 'o-llave', x: -4, y: 3.4, z: PARED - 2.65, h: 0.75, rot: 1.2, emis: 0.7 }, co = s.cosas.find((o) => o.cortina); s.celebra = -9;
+  q.ops = []; q.hueco = null; son.fanfarria(); s.celebra = s.A; suma(5); await di('fl5'); if (!sigue(v)) return; const cu = { t: 'adorno', modo: 'vuela', get id() { return this.modo === 'vuela' ? 'tizon-v' + (1 + floor(s.A * 11) % 6) : this.modo === 'viene' ? 'tizon-f' + (1 + floor(s.A * 8) % 4) : this.modo; }, x: -4.4, y: 3.6, z: PARED - 2.6, h: 1.2, rot: 0, emis: 0.25 }, ll = { t: 'adorno', id: 'o-llave', x: -4, y: 3.4, z: PARED - 2.65, h: 0.75, rot: 1.2, emis: 0.7 }, co = s.cosas.find((o) => o.cortina); s.celebra = -9;
   await escena(v, async (e) => {
     s.cosas.push(cu, ll); s.marco = { ancho: 2.6, alto: 1.9, y: 3, x: -0.6, v: 2.6 }; son.aleteo(); e.va(ll, { x: 2.2, y: 2.4 }, 1.9).catch(() => {}); di('ti-mio'); s.marco = { ancho: 2.4, alto: 1.7, y: 2.7, x: 1.5, v: 2 }; await e.va(cu, { x: 2.5, y: 2.6 }, 1.9);
-    son.plof(); s.tiembla = s.A; di('ti-uf'); chispas(2.6, 2.8, PARED - 2.7, 14, { tex: 'punto', c: [0.2, 0.18, 0.25], tam: 0.2 }); cu.id = 'tizon'; e.va(cu, { y: 0.02, rot: 0.9 }, 0.7).catch(() => {}); e.va(co, { alto: 0.12, anchoK: 1.5 }, 0.8).catch(() => {}); await e.va(ll, { y: 0.55, x: 1.2, rot: 5.4 }, 0.7); son.brillo(); await e.espera(0.5); await e.di('tz1'); await e.di('pen-tizon');
-    son.aleteo(); cu.id = 'tizon-sube'; e.va(cu, { x: 4.6, y: 4.6, rot: 0 }, 1.3).catch(() => {}); s.marco = { ancho: 3.5, alto: 2.78, y: 2.6 }; await e.va(ll, { x: s.x + 0.3, y: 1.4, h: 0.6, rot: 6.28 }, 1); son.sube(); await e.espera(0.5);
+    son.plof(); s.tiembla = s.A; di('ti-uf'); chispas(2.6, 2.8, PARED - 2.7, 14, { tex: 'punto', c: [0.2, 0.18, 0.25], tam: 0.2 }); cu.modo = 'tizon'; cu.h = 0.95; cu.z = PARED - 0.45; s.marco = { ancho: 2.2, alto: 1.5, y: 2.45, x: 2, v: 2.4 }; e.va(cu, { x: 2.5, y: 1.85, rot: 0.22 }, 0.6).catch(() => {}); tira(co); await e.va(ll, { y: 0.55, x: 1.2, rot: 5.4 }, 0.7); son.brillo(); await e.espera(0.5); await e.di('tz1'); cu.modo = 'tizon-pena'; cu.rot = 0; cu.h = 0.85; await e.di('pen-tizon');
+    son.aleteo(); { const pl = { t: 'pluma', x: 2.4, y: 2.5, z: PARED - 0.5, t0: s.A, h: 0.2 }; s.cosas.push(pl); } cu.modo = 'viene'; cu.h = 1.5; cu.y = 1.5; e.va(cu, { x: 1.1, y: 4.4, z: s.z - 2.4 }, 1.5).catch(() => {}); s.marco = { ancho: 3.5, alto: 2.78, y: 2.6 }; await e.va(ll, { x: s.x + 0.3, y: 1.4, h: 0.6, rot: 6.28 }, 1); son.sube(); await e.espera(0.5);
   }); if (!sigue(v)) return; s.cosas = s.cosas.filter((o) => o !== cu && o !== ll && o.t !== 'opciones'); chispas(s.x + 0.3, 1.4, s.z, 14); s.marco = { ancho: 3.5, alto: 2.78, y: 2.6 };
   const me = s.cosas.find((o) => o.t === 'mesa'); if (me) { son.crujido(); s.cosas = s.cosas.filter((o) => o !== me); chispas(0.4, 1, MESA_Z, 24, { tam: 0.25 }); } await secreta(v); if (!sigue(v)) return; await cruzaPuerta(v, null);
 }
+/** La cortina se descuelga: cae entera, cada vez más deprisa, y queda tendida en el suelo a un lado, sin tapar la puertecita. */
+const tira = (o) => { o.t = 'cae'; o.t0 = s.A; };
+PINTA.cae = (o) => { const t = s.A - o.t0, y = -4.2 * t * t, k = lim((t - 0.75) / 0.25); if (k < 1) pinta('cortina', o.x, y, o.z, o.h, { w: o.h * T.cortina.a * o.anchoK, rot: -0.25 * t, onda: 0.12 }); if (k > 0) pinta('cortina', 0.55, 0, PARED - 1.05, 2.7, { w: 1.5, py: 0.5, plano: true, rot: 1.45, al: k }); };
+/** La pluma de Tizón: se le cae al irse y se queda enganchada en la puertecita, como si la señalara. */
+PINTA.pluma = (o) => { const t = s.A - o.t0, k = lim(t / 2.8), m = (1 - k) * sin(t * 2.6), x = mez(o.x, 2.12, k) + 0.4 * m, y = mez(o.y, 1.2, k); pinta('punto', x, y, o.z, 0.7, { py: 0.5, emis: 1, al: 0.16 + 0.08 * sin(s.A * 3), tin: [0.7, 0.75, 1] }); pinta('pluma', x, y, o.z - 0.02, o.h, { py: 0.5, emis: 0.45, rot: mez(0.1, 0.85, k) + 0.7 * m + 0.05 * k * sin(s.A * 1.7) }); };
 PINTA.ojos2 = (o) => ojitos((l) => { const y = o.y + 0.2 * sin(s.A * 9); pinta('punto', o.x + l, y, o.z, 0.5, { py: 0.5, emis: 1, tin: [1, 0.9, 0.35] }); pinta('punto', o.x + l, y, o.z - 0.01, 0.16, { py: 0.5, tin: [0, 0, 0.02] }); }, 1, 0.24);
 
 // --- Tramo 3: la sala de los fantasmas
@@ -173,6 +193,11 @@ PINTA.gigante = (o) => {
   if (s.fase === 'toca') for (const n in PARTES) for (const p of PARTES[n]) { const [x, y] = enG(p); tocables.push([x, y, o.z, n === 'costillas' ? 0.62 : n === 'mano' || n === 'antebrazo' ? 0.42 : 0.5, () => q.toca(n, x, y)]); }
 };
 PINTA.rayo = (o) => { pinta('punto', o.x, o.y, o.z, 0.7, { py: 0.5, emis: 1, al: 0.7, tin: [1, 0.92, 0.5] }); pinta('chispa', o.x, o.y, o.z - 0.01, 0.6, { py: 0.5, emis: 1, rot: s.A * 9 }); };
+/** El salto de los zapatitos: hasta las lámparas, y de paso coge las estrellas que hay por el aire. */
+async function supersalto(v, vy) {
+  const L = Array.from({ length: 8 }, (_, i) => ({ t: 'estrella', x: s.x + 0.5 * sin(i * 2.1), y: 1.7 + i * 0.6, z: s.z - 0.05 })); s.cosas.push(...L); await espera(0.45); if (!sigue(v)) return; s.vy = vy; s.y = 0.03; s.giro = -9; son.salta(); suena('silbido', 0.5, 1.5); chispas(s.x, 0.2, s.z, 24); s.marco.y = 5.2; let baja = false;
+  await hasta(() => { for (const o of L) if (!o.ya && s.y + 1.2 > o.y) { o.ya = 1; suma(1); son.estrella(s.n); chispas(o.x, o.y, o.z, 9); } if (s.vy < 0 && !baja) { baja = true; s.marco.y = 2.4; } if (s.y > 0.2) parte({ x: s.x + (random() - 0.5) * 0.5, y: s.y + 0.1, z: s.z, vida: 0.7, tam: 0.2 }); return baja && s.y === 0; }, v); if (!sigue(v)) return; s.tiembla = s.A - 0.4; chispas(s.x, 0.1, s.z, 16, { tex: 'punto', c: [0.8, 0.76, 0.66], tam: 0.2 }); s.celebra = s.A; son.risas?.(); await espera(1);
+}
 async function actoArmadura(v, nivel) {
   const rondas = ARMA[nivel], g = { t: 'gigante', pose: 'g-quieta', y: 0, z: GZ, golpe: -9, dormida: 1 };
   if (!await monta(v, /^(g-|penacho|raton|zapatos|armadura|lampara)/, { z: 98, acto: 'armadura', sala: 1.7, tinta: [0.05, 0.045, 0.05], cosas: [g, ...[-1, 1].flatMap((l) => [101, 104.5, 108].map((z) => ({ t: 'adorno', id: 'armadura', x: l * 4.7, y: 0, z, h: 1.9, esp: -l, sombra: 0.4 }))), ...[-3.6, 3.6].map((x) => ({ t: 'adorno', id: 'lampara', x, y: 8.6, z: 107, h: 2.6, py: 1, mece: 0.02 }))] })) return;
@@ -199,6 +224,7 @@ async function actoArmadura(v, nivel) {
     s.tiembla = s.A; son.temblor(); son.clonc(); g.pose = 'g-sentada'; g.golpe = s.A; chispas(0, 0.6, GZ - 0.3, 24, { tex: 'punto', c: [0.7, 0.66, 0.6], tam: 0.25 }); suma(5); s.celebra = s.A; son.fanfarria(); await e.di('ar-fin'); s.celebra = -9;
     const R = [['raton-mini', -1.45, 0.95], ['raton-gafas', 0.35, 1.25], ['raton-gorra', 2.35, 1.3]].map(([id, x, h], i) => ({ t: 'adorno', id, x: 0, y: 1.55, z: GZ - 0.3 - i * 0.02, h: 0.5, fin: [x, h], emis: 0.15 })); s.marco = { z: GZ, ancho: 3.5, alto: 2.3, y: 1.85, x: -0.1, v: 2 };
     for (const r of R) { s.cosas.push(r); son.brinco(); e.va(r, { x: r.fin[0], h: r.fin[1] }, 0.6).catch(() => {}); await e.va(r, { y: 2.3 }, 0.3); await e.va(r, { y: 0 }, 0.3); r.sombra = 0.4; } R.forEach((r) => { r.bota = 7; }); son.risas(); await e.di('ra-uy'); R.forEach((r) => { r.bota = 0; });
-    const za = { t: 'adorno', id: 'zapatos', x: -1.4, y: 0.6, z: GZ - 0.5, h: 0.4, emis: 0.8 }; s.cosas.push(za); chispas(-1.4, 0.9, GZ - 0.5, 14); di('ra-toma'); await e.va(za, { y: 1.9, h: 0.75 }, 0.9); await e.espera(1.6); await e.va(za, { x: s.x, y: 0.1, h: 0.4 }, 0.7); son.sube(); chispas(s.x, 0.3, s.z, 26); s.cosas = s.cosas.filter((o) => o !== za); s.celebra = s.A; await e.di('za1'); await e.espera(0.8);
-  }); if (!sigue(v)) return; await tapa();
+    const za = { t: 'adorno', id: 'zapatos', x: -1.4, y: 0.6, z: GZ - 0.5, h: 0.4, emis: 0.8 }; s.cosas.push(za); chispas(-1.4, 0.9, GZ - 0.5, 14); di('ra-toma'); await e.va(za, { y: 1.9, h: 0.75 }, 0.9); await e.espera(1.6); await e.va(za, { x: s.x, y: 0.1, h: 0.4 }, 0.7); son.sube(); chispas(s.x, 0.3, s.z, 26); s.cosas = s.cosas.filter((o) => o !== za); calza(true); s.celebra = s.A; await e.di('za1'); await e.espera(0.8);
+  }); if (!sigue(v)) return; await calza(true); s.cosas = s.cosas.filter((o) => o.id !== 'zapatos'); s.fase = 'saluda'; s.celebra = -9; s.clara = 1;
+  await leccion('zapatos', v, async () => { s.marco = { z: s.z, x: s.x, ancho: 2.4, alto: 2.9, y: 2.7, v: 5 }; await supersalto(v, 10.6); }); if (!sigue(v)) return; await espera(0.4); await tapa();
 }

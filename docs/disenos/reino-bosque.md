@@ -17,7 +17,7 @@ Sigue donde acaba el Palacio: el montón de hojas y muchos ojos amarillos. Silen
 Al irse, detrás, entre la niebla, él. Enorme, quieto, gris. La mira. Al dar ella un paso, se marcha.
 - N1 «¡Eran búhos! Solo eran búhos.»
 - N2 «Mira… Un unicornio. Pero su cuerno no brilla.»
-- N3 «Penumbra le ha quitado su joya. Y sin ella, el bosque se ha quedado a oscuras.»
+- N3 «Su cuerno brillaba con la luz de una joya. Desde que Penumbra se la llevó, el bosque está a oscuras.» (cambiada el 27 dic.; sin grabar)
 
 ## Camino 1. El ogro dormido
 Su luz sigue al dedo y despierta setas y luciérnagas. El gato (o el conejito) va a su lado. El camino pasa entre las piernas de un ogro que duerme sentado: es el **paso cubierto**.
@@ -57,6 +57,7 @@ Tres rondas. Fácil: del 2 al 5. Normal: del 4 al 8. Difícil: del 6 al 10. Al s
 Baja la cabeza y ella le toca el morro. Por un instante el cuerno da una chispa y el claro se ilumina entero. Entonces, lejos, un aullido. Él levanta la cabeza, da un golpe con el casco y mira hacia el fondo del bosque. Arriba, en una rama, Penumbra con su lamparita, que tiembla.
 - P1 «¿Buscáis la joya? ¡La tiene la araña! Y de su cueva… no vuelve nadie. ¡Ja, ja, ja!»
 - P2 (la llama parpadea; bajito) «¡Ay! No te apagues, no te apagues…»
+- Entre P1 y P2 vuelve a oírse el aullido, más cerca, y da un bote (27 dic.). Al desaparecer: «¿Has visto? Ella también se ha asustado.» (`q-susto`)
 - N30 «Hay que ir a la cueva de la araña. Él viene con nosotras.»
 
 ## Camino 2. El pantano
@@ -151,8 +152,21 @@ Camino 1 = N4 · merienda = N10 y su pedido · pedido escondido = N26 · pantano
 ## Voces
 Narradora: 98 frases. Penumbra: P1 y P2. Ogro: O1 (y un ronquido). El resto (araña, lobos, unicornio, búhos) son sonidos hechos por la app. Las del destello y el cielo ya están grabadas en el Palacio.
 
-## Modo de menos miedo
-La araña se ve de lejos, más pequeña y con dos ojos; no hay pata delante de la cámara; los lobos son menos, van más lejos y sin latidos; más luz en todo el bosque.
+## Miedo: siempre completo
+
+Decidido por la familia el 28 dic. 2026: **no hay «modo de menos miedo»** en ninguna zona. Lo único que se elige es la dificultad.
 
 ## Eficiencia y guardado
 Por actos, como el Palacio: ogro y claro · pantano · animales · cueva · persecución · cielo y amanecer. Topes de `reino-viaje.md`. Se guarda tras cada prueba y la persecución: buen sitio para dejarlo a la mitad, después de la prueba 3.
+
+## Notas de la familia (28 dic.)
+- En el camino (ogro, pantano y huellas), los árboles hacen travesuras: un tronco se columpia colgado del arco (se espera y se pasa) y otros bajan rodando (se saltan). Si le dan, se cae y se levanta.
+- **El río**, después del pantano: un tronco hueco hace de barca. Se lleva con el dedo entre piedras y troncos, las ranas se suben, hay saltos, un remolino y una cascada, y acaba en la orilla con un nenúfar en la cabeza. No se puede perder.
+- Frases nuevas: pel, pel2 y rio1…rio5 (en `VOCES-MEJORAS.md`).
+
+## Pintar con luciérnagas (28 dic., montado; esperando la prueba de la familia)
+Entre los animales y las huellas, `bosque-luces.js`: la calma antes de la araña. Las luciérnagas van detrás del dedo y dejan luz por donde pasa. Repasa una mariposa, un pez y un conejo, y cada uno cobra vida y se va. Después dibuja lo que quiera (hasta tres): le salen ojos y alas y echa a volar. Acaba con una corona de luciérnagas, que luego le enseñan el camino.
+Vale con pasar cerca; a los 16 s sin tocar, lo acaban ellas.
+
+## Los Zapatitos y la Cinta (28 dic., montado; esperando la prueba de la familia)
+El último tronco del pantano está quieto y la orilla, muy lejos: se llega con los Zapatitos. En la cala, antes del catalejo, estrena la **Cinta de arcoíris** (antes, solo una pulsera): dibuja el arco y sale de su muñeca hasta el bote.

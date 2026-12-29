@@ -1,5 +1,5 @@
 // Pruebas rápidas de la lógica (sin navegador).   node tools/pruebas.mjs
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { registroNuevo, actualizar, dominado, elegir } from '../core/repaso.js';
 import { idAudio, rellenar, comprimirLista, leerLista } from '../core/frases.js';
@@ -18,7 +18,7 @@ import { ABECEDARIO, nombreDeLetra, nombreNumero } from '../core/numeros.js';
 import { laberintoJusto, colocarObjetos } from '../ui/mesa/carrera.js';
 import { claveEmoji, emojisDe } from '../core/emoji.js';
 import memoria, { cartasImagenes, cartasDe, PAREJAS_POR_NIVEL, modosDe } from '../games/memoria.js';
-import { calcularPremios, elegirPegatinas, elegirPersonaje, personajesGanados, TODAS, PAGINAS, MAX_POR_SESION } from '../core/coleccion.js';
+import { calcularPremios, elegirPegatinas, elegirPersonaje, premioPersonaje, personajesGanados, TODAS, PAGINAS, MAX_POR_SESION } from '../core/coleccion.js';
 import { lugarSugerido, posicionesMapa } from '../ui/inicio.js';
 import colorear from '../games/colorear.js';
 import construir from '../games/construir.js';
@@ -397,6 +397,37 @@ await prueba('colección: los personajes (favoritos) se ganan uno a uno y no se 
   assert.equal(elegirPersonaje(estado, favs), null, 'ya están todos');
   assert.deepEqual(personajesGanados({ personajes: ['favoritos/a', 'favoritos/borrado'] }, favs), ['favoritos/a'], 'un favorito borrado no cuenta');
   assert.equal(elegirPersonaje({}, []), null, 'sin favoritos no hay personajes');
+});
+
+await prueba('colección: cada sesión terminada da un personaje, y el que se enseña siempre es suyo', () => {
+  const favs = ['favoritos/a', 'favoritos/b', 'favoritos/c'];
+  let estado = { personajes: [] };
+  for (let i = 1; i <= 3; i++) {
+    const p = premioPersonaje(estado, favs);
+    estado = p.estado;
+    assert.equal(p.nuevo, true, 'mientras falten, cada sesión da uno nuevo');
+    assert.equal(estado.personajes.length, i);
+    assert.ok(estado.personajes.includes(p.clave), 'el que sale en el final tiene que estar guardado');
+  }
+  const despues = premioPersonaje(estado, favs);
+  assert.equal(despues.nuevo, false, 'con todos ganados, sale uno de los suyos');
+  assert.ok(estado.personajes.includes(despues.clave));
+  assert.deepEqual(despues.estado.personajes, estado.personajes);
+  assert.equal(premioPersonaje({ personajes: ['favoritos/borrado'] }, []).clave, null, 'sin imágenes no sale nadie');
+  assert.equal(premioPersonaje({}, ['favoritos/a']).clave, 'favoritos/a', 'vale con el registro de versiones antiguas');
+});
+
+await prueba('mesa: la frase del final nunca dice «empate» si hay una sola corona', () => {
+  const j = (ficha, maquina = false) => ({ ficha, maquina });
+  const jugadores = [j({ tipo: 'avatar', nombre: '' }), j({ tipo: 'imagen', nombre: '' }), j({ tipo: 'emoji', nombre: 'el panda' }), j({ tipo: 'imagen', nombre: '' }, true)];
+  const de = (ganadores, equipo) => mesa.fraseFinal({ jugadores, ganadores, equipo });
+  assert.equal(de([0]), 'mesaGanasTu');
+  assert.equal(de([1]), 'mesaGanaCorona', 'ficha sin nombre: ha ganado, no es empate');
+  assert.equal(de([2]), 'mesaGana');
+  assert.equal(de([3]), 'mesaGanaTablet');
+  assert.equal(de([]), 'mesaEmpate');
+  assert.equal(de([0, 1]), 'mesaEmpate');
+  assert.equal(de([], true), 'mesaEquipo');
 });
 
 await prueba('mapa: sugiere el primer sitio sin visitar o el que menos domina, y coloca todo dentro', () => {
@@ -1656,6 +1687,11 @@ await prueba('cuentos: las casas en 3D tienen sus archivos, y sin ellas queda la
     assert.ok(o !== e && o.guion !== e.guion && o.dibuja !== e.dibuja && typeof e.guion === 'function' && typeof o.fin === 'function'); assert.deepEqual(o.camara.length, 3);
     const dice = (f) => [...String(f).matchAll(/e\.di\((\d+)\)/g)].map((x) => +x[1]); assert.deepEqual(dice(o.guion), dice(e.guion), `${o.archivo}: las mismas frases, en el mismo orden`);
   }
+});
+
+await prueba('Reino: cada sonido está medido (sonoro.py), para que ninguno tape una frase', () => {
+  const dir = new URL('./reino/sones/', import.meta.url), m = JSON.parse(readFileSync(new URL('./reino/sones-sonoro.json', import.meta.url), 'utf8')), l = readdirSync(dir).filter((f) => f.endsWith('.ogg'));
+  assert.ok(l.length > 100); for (const f of l) { assert.equal(m[f]?.[1], readFileSync(new URL(f, dir)).length, `sin medir: ${f}`); assert.ok(m[f][0] > -40 && m[f][0] < -5, f); }
 });
 
 console.log(`\n${ok} pruebas correctas.`);

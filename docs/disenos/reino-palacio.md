@@ -4,7 +4,7 @@ Unos 10 minutos. 🎬 = escena de película (no se juega). 💾 = se guarda. Gui
 
 ## 🎬 1. La puerta (25 s)
 Pantalla blanca de la luz del Jardín; se apaga poco a poco y aparece el vestíbulo, enorme, desde arriba. La cámara baja hasta la princesa, muy pequeña, de espaldas. Detrás, la puerta se cierra: ¡POM! Tiembla la lámpara.
-Las velas se apagan de una en una, de lejos a cerca. Oscuridad y dos ojos morados. Un relámpago: Penumbra, en lo alto de la escalera. Su sombra es mucho más grande que ella.
+Las velas se apagan de una en una, de lejos a cerca, y **cada llama vuela a la lamparita de una silueta negra** en lo alto de la escalera (27 dic.). Oscuridad y dos ojos morados. Un relámpago: Penumbra, en lo alto de la escalera. Su sombra es mucho más grande que ella.
 - Narradora: «El palacio estaba vacío. O eso parecía.»
 - Penumbra: «¡Ja, ja, ja! ¿Quién ha encendido una luz en mi palacio?»
 - Penumbra: «Las joyas son mías. ¡Y de aquí no sale nadie!»
@@ -27,13 +27,13 @@ Un pasillo de armaduras con lanzas cruzadas (es el paso cubierto). Cuando ella n
 
 ## 🎬 2. El cuervo (8 s)
 Tizón cruza volando muy cerca de la cámara con lo que faltaba en el pico, tropieza con una cortina y se le cae.
-Al caerse la cortina se ve, abajo del todo, **una puertecita torcida** con una línea de luz por debajo.
+Al caerse la cortina se ve, abajo del todo, **una puertecita torcida** con una línea de luz por debajo. La pluma que se le ha caído a Tizón está enganchada en ella (27 dic.).
 
 ## La habitación secreta: el cuarto de jugar de una niña (opcional, sin prueba)
 **Montada (24 dic.)** en `tools/reino/palacio-cuarto.js`, con las cuatro láminas de la orden AC. En vertical, la cámara la sigue por el cuarto; en la portada hay un botón para ir directo.
 Aprobada por la familia (24 dic.). Se entra tocando la puertecita; si no la toca, no pasa nada: la historia sigue y la puerta se puede encontrar otro día. **No hay prisa, ni fallos, ni nada que ganar para poder seguir**; la cámara está quieta y ella anda por el cuarto tocando lo que quiere. Para salir, la misma puertecita (siempre a la vista) o ⬅️.
 Es una lámina entera, a oscuras, con los objetos puestos encima: su varita alumbra donde toca. Lo que se puede tocar:
-1. **La lamparita de la mesilla**: se enciende y se ve el cuarto. Es igual que la que lleva Penumbra en el cinturón.
+1. **La lamparita de la mesilla**: se enciende y se ve el cuarto. Es igual que la que lleva Penumbra en el cinturón. «Esta lamparita… ¿Dónde la hemos visto antes?» (27 dic.)
 2. **La caja de música**: hay que darle a la manivela tres veces; suena la nana y gira una estrella. (Es la canción del final del viaje: en las Nubes, al oírla, Penumbra se calma.)
 3. **El cajón de la cómoda**: dentro, seis cabos de vela muy gastados. «Cuántas velas… Alguien dormía siempre con luz.»
 4. **El baúl**: salen un trompo, una pelota y un sombrerito de tela. El trompo baila.
@@ -96,4 +96,14 @@ La familia pidió que conseguir muchas tenga sentido. Montado en el Palacio; ir�
 - **Vuelven al cielo**: al final de la zona ella las suelta tocando el cielo, y cada puñado enciende una estrella grande con una nota de la nana. Con todas sale una constelación: en el Palacio, el gato del sillón.
 - **El gato baja** y desde entonces la acompaña y caza las estrellas que se le escapan.
 - Las que sobran quedan brillando. En el final del viaje, ese cielo es lo que cura a Penumbra.
-Nunca se pierden, nunca cierran el paso y no se mezclan con las estrellas de la app.
+Solo se pierde alguna si la pillan o tropieza en una persecución (27 dic.; ver `reino-viaje.md`); nunca cierran el paso y no se mezclan con las estrellas de la app.
+
+## Notas de la familia (28 dic.)
+En el tramo 2, las armaduras de cada arco bajan las lanzas y cierran el paso: hay que esperar a que las suban y pasar. Frases nuevas: tu5 «Un túnel de armaduras. Cuando bajen las lanzas, espera. Y cuando las suban, ¡pasa!» y tu6 «¡Uy, las lanzas! Espera a que las suban.»
+
+## El baile de los fantasmas (28 dic., montado; esperando la prueba de la familia)
+Entre la Armadura Gigante y la bola, `palacio-baile.js`. Los zapatitos que acaba de ganar resbalan: se desliza hacia el dedo por un salón dormido. Cada baldosa que pisa se enciende y da una nota que casa con el vals; se van encendiendo las lámparas y su vestido brilla cada vez más. El fantasma pequeño toca el arpa, salen cuatro a bailar y, si se acerca a uno, dan vueltas juntos.
+Acaba con la vuelta grande y la reverencia; a uno se le cae la sábana y debajo hay otra. Se apagan las velas y se oye la bola. No se puede perder: si no toca, patina sola, y a los 42 s se van encendiendo las que faltan.
+
+## Los Zapatitos, con su poder (28 dic., montado; esperando la prueba de la familia)
+Tras la armadura dibuja la V y salta hasta las lámparas; desde ahí lleva los zapatos dorados. A mitad de la bola hay agujeros de lado a lado: todo va más despacio, dibuja la V y los cruza volando. Si no la dibuja, salta igual.

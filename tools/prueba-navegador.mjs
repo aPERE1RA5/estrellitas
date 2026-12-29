@@ -636,6 +636,29 @@ await paso('cuatro en línea: la ficha cae y cuatro seguidas ganan (corona en el
   await volverAlMenuMesa();
 });
 
+await paso('uno contra uno: si gana una ficha sin nombre, la voz no dice «empate»', async () => {
+  // Nota de la familia (29 dic.): la corona salía bien, pero con una foto o un personaje sin nombre la voz decía «¡Empate!».
+  await p.evaluate(async () => {
+    const im = await import('./core/imagenes.js');
+    const c = Object.assign(document.createElement('canvas'), { width: 32, height: 32 });
+    c.getContext('2d').fillRect(4, 4, 24, 24);
+    await im.guardarImagen('favoritos/sin-nombre', await new Promise((r) => c.toBlob(r, 'image/png')));
+  });
+  const frases = {};
+  for (const [quien, columnas] of [['gana', [0, 1, 0, 1, 2, 1, 2, 1]], ['yo', [0, 1, 0, 1, 0, 1, 0]]]) {
+    await abrirMesa('cuatro', [YO, { ficha: 'favoritos/sin-nombre', maquina: false }]);
+    for (const [k, col] of columnas.entries()) {
+      await tocarHasta(`.columna-cuatro[data-columna="${col}"]`, async () => (await p.$$('.ficha-cuatro')).length > k);
+    }
+    await p.waitForSelector('.mesa-fin');
+    comprobar((await p.$$('.corona-mesa')).length === 1, 'una sola corona');
+    frases[quien] = await p.getAttribute('.fin-mesa', 'data-frase');
+    await volverAlMenuMesa();
+  }
+  await p.evaluate(async () => (await import('./core/imagenes.js')).borrarImagen('favoritos/sin-nombre'));
+  comprobar(/Ha ganado/.test(frases.gana) && /Has ganado/.test(frases.yo), `con una corona, la voz dice que hay ganador: ${JSON.stringify(frases)}`);
+});
+
 await paso('memoria por turnos: pareja = sigue jugando; al acabar, gana quien tiene más', async () => {
   // Sin elegir nada, se empieza con 15 parejas (en casa juega con 15).
   await abrirMesa('memoria-turnos', [YO, PERSONA], { opciones: { cartas: 'dibujos' } });
@@ -3305,6 +3328,53 @@ await paso('colorear mis personajes: dibujo de líneas con el original al lado, 
   await p.click('[aria-label="Volver"]');
   await p.click('[aria-label="Inicio"]');
   await p.waitForSelector('.mapa');
+});
+
+await paso('el personaje que sale al terminar un juego es suyo: está en el álbum y en el taller', async () => {
+  // Nota de la familia (29 dic.): salía uno al azar en cada final, pero casi nunca se guardaba y luego no estaba en ningún sitio.
+  if (!(await p.$('.mapa'))) await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.mapa');
+  const im = "import('./core/imagenes.js')";
+  await escribirEstado('coleccion', { pegatinas: [], sesiones: 0, dominadosPremiados: 999, pendientes: 0, personajes: [] }); // esta sesión no da pegatinas
+  const total = await p.evaluate(`(async () => {
+    const { clavesFavoritos, guardarImagen } = await ${im};
+    for (let i = clavesFavoritos().length; i < 2; i++) { // si se ejecuta este paso suelto, aún no hay ninguno subido
+      const c = Object.assign(document.createElement('canvas'), { width: 64, height: 64 });
+      c.getContext('2d').fillRect(8 + i * 8, 8, 30, 40);
+      await guardarImagen('favoritos/suelto-' + i, await new Promise((r) => c.toBlob(r, 'image/png')));
+    }
+    return clavesFavoritos().length;
+  })()`);
+  for (let k = 1; k <= total + 1; k++) { // cada sesión gana uno; la última, con todos ganados, enseña uno de los suyos
+    await p.click('[aria-label="Vocales"]');
+    await p.waitForSelector('.elegir-juego');
+    await p.click('.elegir-juego .baldosa:not(.aprende) >> nth=0');
+    while (!(await p.$('.fin'))) await responderPregunta();
+    const visto = await p.evaluate(`(async () => {
+      const { clavesFavoritos, urlImagen } = await ${im};
+      const src = document.querySelector('.favorito-premio img')?.src;
+      return { clave: clavesFavoritos().find((c) => urlImagen(c) === src), nuevo: !!document.querySelector('.favorito-premio.nuevo') };
+    })()`);
+    const suyos = (await p.evaluate(async () => (await import('./core/db.js')).leer('estado', 'coleccion'))).personajes;
+    comprobar(visto.clave && suyos.includes(visto.clave), `sesión ${k}: el que sale (${visto.clave}) no está entre los suyos (${suyos})`);
+    comprobar(suyos.length === Math.min(k, total) && visto.nuevo === (k <= total), `sesión ${k}: ${suyos.length} ganados, nuevo ${visto.nuevo}`);
+    await p.click('.fin [aria-label="Inicio"]');
+    await p.waitForSelector('.mapa');
+    if (k > 1) continue;
+    await p.click('[aria-label="Mi álbum"]');
+    await p.click('.pestana[data-pagina="personajes"]');
+    await p.waitForSelector(`[data-personaje="${visto.clave}"]`);
+    await p.click('[aria-label="Inicio"]');
+    await p.waitForSelector('.mapa');
+    await p.click('[aria-label="Taller de pintar y construir"]');
+    await p.click('[aria-label="Colorear mis personajes"]');
+    await p.click(`.personaje-elegir[data-personaje="${visto.clave}"]`);
+    await p.waitForSelector('.capa-lineas');
+    await p.click('[aria-label="Volver"]');
+    await p.click('[aria-label="Volver"]');
+    await p.click('[aria-label="Inicio"]');
+    await p.waitForSelector('.mapa');
+  }
 });
 
 await paso('modo prueba: datos aparte, notas y salida sin tocar los datos reales', async () => {

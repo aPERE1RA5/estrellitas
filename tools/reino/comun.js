@@ -3,9 +3,11 @@ const { floor, sin, cos, abs, min, max, PI, hypot, exp, random } = Math;
 const lim = (v, a = 0, b = 1) => max(a, min(b, v)), mez = (a, b, k) => a + (b - a) * k, su = (a, b, v) => { const t = lim((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 const $ = (id) => document.getElementById(id), espera = (s) => new Promise((r) => setTimeout(r, s * 1000 / PRISA));
 let PRISA = 1; // las pruebas lo suben
+let lento = 1; // mientras dibuja un poder con el dedo, todo va más despacio (poderes.js)
 
 // --- WebGL: el suelo (una malla) y los dibujos (rectángulos de pie, siempre de frente)
 const lienzo = $('lienzo'), gl = lienzo.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' });
+const calienta = calor(gl); // calor.js: con la pantalla tapada, prepara los dibujos nuevos para que no den un tirón al salir
 const prog = (v, f) => {
   const p = gl.createProgram();
   for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(x)); gl.attachShader(p, x); }
@@ -53,10 +55,11 @@ let ac = null, bus = null; const salida = () => bus || altoTotal(); // `bus`: po
 const abreAudio = () => { ac ??= new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); cargaSones(); };
 // La voz sale por el reproductor del navegador, no por la mesa de efectos (`ac`): en la tablet, calcular una sala en directo no llega a tiempo y suena a interferencia. Su sala ya viene grabada en cada frase (masteriza.py).
 // Dos reproductores que se turnan: la frase que se interrumpe se apaga en un momento en vez de cortarse.
+window.VOZ_SUENA = () => !!hablando; // los sonidos (también los de los marcos) bajan mientras se habla
 const altavoces = [new Audio(), new Audio()]; let turnoVoz = 0, hablando = null;
-const calla = () => { const a = altavoces[turnoVoz]; a.onended = a.onerror = null; if (a.paused) return; const yo = a.de = {}; let v = 1; const baja = () => { if (a.de !== yo) return; v -= 0.2; if (v <= 0) a.pause(); else { a.volume = v; setTimeout(baja, 18); } }; baja(); };
+const calla = () => { const a = altavoces[turnoVoz]; a.onended = a.onerror = null; if (a.paused) return; const yo = a.de = {}, de = a.volume; let v = de; const baja = () => { if (a.de !== yo) return; v -= 0.2 * de; if (v <= 0.01) a.pause(); else { a.volume = v; setTimeout(baja, 18); } }; baja(); };
 const di = (n) => new Promise((ok) => { hablando?.(); calla(); const fin = () => { clearTimeout(tope); if (hablando === fin) hablando = null; ok(); }; hablando = fin; const tope = setTimeout(fin, 14000 / PRISA); if (PRISA > 1) { fin(); return; }
-  const a = altavoces[turnoVoz = 1 - turnoVoz]; a.de = null; a.volume = 1; a.src = DATOS.voz[n]; a.onended = a.onerror = fin; a.play().catch((e) => { if (e.name !== 'AbortError') fin(); }); });
+  const a = altavoces[turnoVoz = 1 - turnoVoz]; a.de = null; a.volume = DATOS.alto?.[n] ?? 1; /* todas las voces, igual de altas (sones.mjs) */ a.src = DATOS.voz[n]; a.onended = a.onerror = fin; a.play().catch((e) => { if (e.name !== 'AbortError') fin(); }); });
 
 // --- La misión: las cinco joyas (las que ya tiene, encendidas) y qué toca ahora. Al tocarlas se repite en voz; si se queda parada, se repite sola
 const COLORES = ['#ff8fbe', '#ffa63d', '#6fc8ff', '#ffd45e', '#7fdca6'];
@@ -74,17 +77,23 @@ const M = 1.45 / 270; // metros por unidad del dibujo de la princesa
 // La princesa de la familia, si vienen sus piezas (tools/reino/princesa.py): medidas en la lámina; pies en y = 1275, centro en x = 1432.
 const E = DATOS.ella, ALTA = 1.62, U = ALTA / 1217;
 function ellaEntera(n, y, rot, ancho = 1) { const [x0, y0, x1, y1] = E[n], k = ALTA / (n === 'salta' || n === 'arriba' ? 848 : 955); pinta(`ella-${n}`, s.x, y + 0.7, s.z, (y1 - y0) * k, { w: (x1 - x0) * k * max(0.04, abs(ancho)), py: 0.7 / ((y1 - y0) * k), rot, lejos: 0 }); }
+/** Hacia un lado: a `rapidez` (cuánto se acerca por segundo), pero nunca más deprisa de lo que dan sus pies. */
+const haciaLado = (dt, rapidez, tope = 3.6) => { s.x += lim((s.meta - s.x) * (1 - exp(-dt * rapidez)), -tope * dt, tope * dt); };
+/** Lo que se está moviendo de lado, sacado de dónde estaba en la imagen anterior: sirve en todas las zonas sin que ninguna tenga que decirlo. */
+function mideLado() { const { A } = s, d = A - (s.pisaA ?? A), x = s.x - (s.pisaX ?? s.x); s.pisaA = A; s.pisaX = s.x; s.lat ??= 0; s.pasoL ??= 0; s.perfil ??= 0; if (d <= 0) return; if (abs(x) < 0.2 + 4 * d) { s.lat = mez(s.lat, x / d, 1 - exp(-d * 12)); s.pasoL += abs(x); } const quiere = T['ella-lado6'] && abs(s.lat) > 0.5 && s.vel < abs(s.lat) * 0.8; if (quiere) s.mira = s.lat > 0 ? 1 : -1; s.perfil = lim(s.perfil + (quiere ? d : -d) / 0.16); }
 function ella() {
-  const { A } = s, m = lim(s.vel / 3.2), f = s.paso, tg = A - s.giro, ce = A - s.celebra, su2 = A - s.susto, so = A - s.ultimo;
+  mideLado(); const { A } = s, m = lim(max(s.vel, abs(s.lat)) / 3.2), f = s.paso + s.pasoL * 3, tg = A - s.giro, ce = A - s.celebra, su2 = A - s.susto, so = A - s.ultimo;
   if (tg < 0.75) { sombra(s.x, s.z, 0.34, 0.6); ellaEntera('salta', sin(tg / 0.75 * PI) * 0.55, -su(0, 1, tg / 0.75) * 2 * PI); return; }
   if (s.y > 0.12) { sombra(s.x, s.z, 0.42 * (1 - lim(s.y) * 0.4), 0.55); ellaEntera('salta', s.y - 0.1, 0.05 * sin(A * 6)); return; }
   // de frente: se da la vuelta (se estrecha y se ensancha), lo celebra y vuelve a girarse
   const frente = ce >= 0 && ce < 2.8 ? ['alegre', ce, 2.8] : su2 < 1.3 ? ['sorpresa', su2, 1.3] : s.fase === 'paseo' && s.vel < 0.05 && so > 5 && so < 8 ? ['piensa', so - 5, 3] : null;
   if (frente) { const [n, t, d] = frente, v = min(su(0, 0.22, t), su(d, d - 0.22, t)); if (v > 0.5) { const b = n === 'alegre' ? abs(sin(t * 5.5)) * 0.3 : 0.01 * sin(A * 3); sombra(s.x, s.z, 0.42, 0.9 - b); ellaEntera(n, b, n === 'alegre' ? 0.06 * sin(t * 5.5) : 0, v * 2 - 1); return; } s.vuelta = 1 - v * 2; } else s.vuelta = 1;
+  // de lado: se gira y corre de perfil, un paso por cada trozo que avanza
+  if (!frente && s.perfil > 0) { if (s.perfil > 0.5) { const n = `ella-lado${1 + floor(s.pasoL / 0.26) % 6}`; sombra(s.x, s.z, 0.44, 0.95); pinta(n, s.x, 0.03 * abs(sin(s.pasoL * 4)), s.z, ALTA, { w: ALTA * T[n].a * (s.perfil * 2 - 1), esp: s.mira, lejos: 0 }); s.vuelta = 0; return; } s.vuelta = 1 - s.perfil * 2; }
   const lado = lim((s.meta - s.x) * 0.5, -0.5, 0.5) * m, bote = abs(sin(f)) * 0.075 * m + 0.006 * sin(A * 2.2), rot = -lado * 0.16 + 0.03 * sin(f) * m, eje = 0.72, c = cos(rot), q = sin(rot), an = max(0.04, s.vuelta); sombra(s.x, s.z, 0.44, 0.95);
   // (px, py): por dónde gira la pieza, en la lámina; el lado derecho es el reflejo del izquierdo
   const pon1 = (n, px, py, o = {}) => { const { l = -1, sube = 0, alto = 1, esc = 1, cx = px, cy = py, r = 0, onda = 0 } = o, [x0, y0, x1, y1] = E[n], w = (x1 - x0) * U * esc, h = (y1 - y0) * U * esc * alto, a = (l > 0 ? 1432 - cx : cx - 1432) * U * an, b = (1275 - cy + sube) * U + bote - eje, fx1 = (px - x0) / (x1 - x0); pinta(`ella-${n}`, s.x, eje, s.z, h, { w: w * an, px: l > 0 ? 1 - fx1 : fx1, py: (y1 - py) / (y1 - y0), ox: a * c - b * q, oy: a * q + b * c, rot: rot + r, esp: l > 0 ? -1 : 1, onda, lejos: 0 }); };
-  for (const l of [-1, 1]) { const g = sin(f + (l > 0 ? PI : 0)), k = max(0, g) * m; if (k > 0.3) pon1('suela', 1187, 905, { l, cx: 1338, cy: 1112 - 16 * k, esc: 1.437, alto: 0.8 + 0.12 * k, r: -l * 0.03 }); else pon1('pierna', 1343, 1277, { l, sube: 60 * k + min(0, g) * 4 * m - bote / U * (1 - k), r: 0 }); }
+  for (const l of [-1, 1]) { const g = sin(f + (l > 0 ? PI : 0)), k = max(0, g) * m, abre = l * lim(s.lat / 3, -1, 1) * 0.16 / U * cos(f + (l > 0 ? PI : 0)); if (k > 0.3) pon1('suela', 1187, 905, { l, cx: 1338 + abre, cy: 1112 - 16 * k, esc: 1.437, alto: 0.8 + 0.12 * k, r: -l * 0.03 }); else pon1('pierna', 1343, 1277, { l, cx: 1343 + abre, sube: 60 * k + min(0, g) * 4 * m - bote / U * (1 - k), r: 0 }); }
   for (const l of [-1, 1]) { const g = sin(f + (l > 0 ? 0 : PI)) * m; if (l > 0 && E.vara && !s.sinVara) { pon1('vara', 1590, 640, { r: 0.03 * sin(f) * m + 0.02 * sin(A * 1.9) + (s.apunta || 0) }); continue; } pon1('brazo', 1275, 668, { l, alto: 1 - 0.3 * max(0, g), r: -l * (-0.05 * m - 0.13 * g + 0.02 * sin(A * 2.2)) }); }
   pon1('cuerpo', 1432, 735, { onda: 0.022 * sin(f + 0.5) * m + 0.004 * sin(A * 1.7) + lado * 0.05 });
   pon1('pelo', 1432, 330, { sube: 5 * sin(f * 2 - 0.9) * m, r: 0.02 * sin(f - 0.4) * m + 0.01 * sin(A * 1.3), onda: 0.04 * sin(f - 0.9) * m + 0.007 * sin(A * 1.9) + lado * 0.12 });
@@ -113,13 +122,24 @@ function pantalla(x, y, z, ox = 0, oy = 0) { const c = s.camara, d = z - c.z, vx
 const sigue = (v) => v === vivo;
 const hasta = (ok, v) => new Promise((r) => { const mira = () => (!sigue(v) || ok() ? r() : setTimeout(mira, 40)); mira(); });
 const baraja = (l) => { const m = [...l]; for (let i = m.length - 1; i > 0; i--) { const j = floor(random() * (i + 1)); [m[i], m[j]] = [m[j], m[i]]; } return m; };
-let muestra = [], porActo = {}, ultimo = 0, lentos = 0;
-function bucle(t) {
-  requestAnimationFrame(bucle); const ms = t - ultimo; ultimo = t; if (ms <= 0) return;
-  if (ms < 300 && s.fase !== 'inicio' && s.fase !== 'fin') { muestra.push(ms); const pa = porActo[s.acto || '?'] ||= [0, 0]; pa[0]++; pa[1] += ms > 40; lentos = lentos * 0.985 + (ms > 24 ? 0.015 : 0); if (lentos > 0.6 && res > 0.8 && muestra.length > 90) { res = max(0.75, res * 0.85); lentos = 0; medidas(); } }
-  let q = min(ms / 1000, 0.05) * PRISA; while (q > 0) { avanza(min(q, 0.034)); q -= 0.034; } cuadro();
+// --- La fluidez, medida solo con lo que ella ve (nada de lo que pasa con la pantalla tapada): en total, el primer minuto contra el último (una tablet caliente va más despacio) y los dos segundos y medio en que aparece cada parte
+let muestra = [], porActo = {}, minutos = [], alSalir = null, estaba = '', recien = 0, tapado = true, jugado = 0, ultimo = 0, lentos = 0;
+const empiezaMedida = () => { muestra = []; porActo = {}; minutos = []; alSalir = { n: 0, malos: 0, peor: 0, donde: '' }; estaba = ''; recien = jugado = lentos = 0; tapado = true; };
+function mide(ms) {
+  if (!alSalir || s.fase === 'inicio' || s.fase === 'fin' || $('velo').classList.contains('va')) { tapado = true; return; }
+  if (tapado) { tapado = false; recien = 0; return; } if (ms > 3000) return; // el primero cuenta aún lo tapado; y más de 3 s es que la tablet estaba a otra cosa
+  const a = s.acto || s.fase || '?', malo = ms > 40; if (a !== estaba) { estaba = a; recien = 0; } muestra.push(ms); jugado += ms; recien += ms; const pa = porActo[a] ||= [0, 0], m = minutos[floor(jugado / 60000)] ||= { n: 0, ms: 0, malos: 0 }; pa[0]++; pa[1] += malo; m.n++; m.ms += ms; m.malos += malo;
+  if (recien < 2500) { alSalir.n++; alSalir.malos += malo; if (ms > alSalir.peor) { alSalir.peor = ms; alSalir.donde = a; } }
+  if (s.vacio) return; /* en un marco manda su propia nitidez */ lentos = lentos * 0.985 + (ms > 24 ? 0.015 : 0); if (lentos > 0.6 && res > 0.8 && muestra.length > 90) { res = max(0.75, res * 0.85); lentos = 0; medidas(); }
 }
-const fluidez = () => { const ms = muestra.reduce((a, b) => a + b, 0) / muestra.length, malos = muestra.filter((x) => x > 40).length / muestra.length * 100; return `Fluidez: ${Math.round(1000 / ms)} imágenes por segundo · tirones: ${malos.toFixed(1).replace('.', ',')} % · nitidez ${res.toFixed(2).replace('.', ',')}${peores()}${ajustes()}`; };
+function bucle(t) {
+  requestAnimationFrame(bucle); const ms = t - ultimo; ultimo = t; if (ms <= 0) return; mide(ms);
+  let q = min(ms / 1000, 0.05) * PRISA * lento; while (q > 0) { avanza(min(q, 0.034)); q -= 0.034; } cuadro();
+}
+const coma = (v, d = 1) => v.toFixed(d).replace('.', ',');
+/** El primer minuto y el último entero (si ha jugado al menos tres). */
+const alCalentarse = () => { const l = minutos.filter((m) => m?.ms > 40000), f = (m) => `${Math.round(1000 * m.n / m.ms)} (${coma(m.malos / m.n * 100)} %)`; return l.length < 3 ? '' : ` · primer minuto ${f(l[0])} y último ${f(l.at(-1))}`; };
+const fluidez = () => { if (!muestra.length) return ''; const ms = muestra.reduce((a, b) => a + b, 0) / muestra.length, malos = muestra.filter((x) => x > 40).length / muestra.length * 100; return `Fluidez: ${Math.round(1000 / ms)} imágenes por segundo · tirones: ${coma(malos)} % · nitidez ${coma(res, 2)}${alCalentarse()}${alSalir.n ? ` · al aparecer cada parte: ${coma(alSalir.malos / alSalir.n * 100)} %, la peor espera ${Math.round(alSalir.peor)} ms (${alSalir.donde})` : ''}${peores()}${ajustes()}`; };
 /** Las tres partes con más tirones, para saber qué aligerar. */
 const peores = () => { const l = Object.entries(porActo).filter(([, [n, m]]) => n > 120 && m / n > 0.02).sort(([, a], [, b]) => b[1] / b[0] - a[1] / a[0]).slice(0, 3); return l.length ? ` · más en: ${l.map(([k, [n, m]]) => `${k} ${Math.round(m / n * 100)} %`).join(', ')}` : ''; };
 
@@ -138,4 +158,4 @@ for (const t of ['pointerup', 'pointercancel']) lienzo.addEventListener(t, (e) =
 $('salta').addEventListener('pointerdown', (e) => { e.preventDefault(); abreAudio(); salta(); });
 addEventListener('keydown', (e) => { if (e.key === ' ' || e.key === 'ArrowUp') salta(); if (e.key === 'ArrowLeft') s.quiso = max(-4, s.meta - 1.3); if (e.key === 'ArrowRight') s.quiso = min(4, s.meta + 1.3); if (e.key === 'w') s.guia = !s.guia; });
 addEventListener('contextmenu', (e) => e.preventDefault());
-document.addEventListener('visibilitychange', () => { if (document.hidden) { dedo = null; altavoces.forEach((a) => a.pause()); ac?.suspend(); } else ac?.resume(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { dedo = null; altavoces.forEach((a) => a.pause()); ac?.suspend(); } else { tapado = true; ac?.resume(); } });

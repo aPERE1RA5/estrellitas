@@ -11,7 +11,7 @@ Ya elegido por la familia: un capitán temible, piratas humanos de día y esquel
 
 **La historia de los piratas.** Penumbra les ofreció un trato: no volver a tener miedo nunca. Lo firmaron. Pero con el miedo se les fue todo lo demás, y la luna enseña lo que queda: los huesos. A cambio, guardan la joya azul.
 
-**La regla de la luna (de la familia).** La luna cambia **solo el trozo de cuerpo al que le da**: lo que está en el rayo es hueso; lo que está fuera sigue siendo persona. Si se mueven, el hueso se mueve con el rayo, no con ellos. Para ser esqueleto entero, la luna le tiene que dar de lleno. Va creciendo:
+**La regla de la luna (de la familia).** **Dentro del barco, sin luna, son personas.** La luna cambia **solo el trozo de cuerpo al que le da**: lo que está en el rayo es hueso; lo que está fuera sigue siendo persona. Si se mueven, el hueso se mueve con el rayo, no con ellos. Para ser esqueleto entero, la luna le tiene que dar de lleno. Va creciendo:
 1. **La cena**: un rayo que entra por el ojo de buey. Una mano, media cara, un pecho. Nadie entero.
 2. **La bodega**: rayas de luz entre las tablas. Piratas a rayas: hueso, carne, hueso.
 3. **Tres Dientes**: una columna de luna que cae por la escotilla. El primero que se ve entero, y es el gracioso.
@@ -29,6 +29,24 @@ Ya elegido por la familia: un capitán temible, piratas humanos de día y esquel
 - **El pulpo gigante**: más grande que el barco. Da miedo hasta que se sabe qué le pasa.
 
 ---
+
+## 🧵 El hilo de Penumbra y los siete tarros (27 dic., aprobado por la familia; manda sobre lo que diga el resto del guion)
+1. **Por qué está ahí.** Ha venido a avisar a Marrajo de que la princesa busca la joya. Se ve llegar su barca de faroles antes de trepar por la red (N113); en la cena, su farolillo está en la mesa, junto al capitán (N114); al acabar la bodega se la oye arriba (P5, M14) y él baja a mirar: por eso ella se esconde (N118) y por eso luego la espera en la cubierta (N121).
+2. **El escondite ya no es opcional.** Tras tocar lo que hay, coge los siete tarros contando (N119, N120). Cada uno lleva la cara de su dueño: 1 Marrajo, 2 la Zurda, 3 Tres Dientes, 4 Mecha, 5 doña Marea, 6 Bigotes, 7 Largo.
+3. **La persecución, en tres sitios.** *Cubierta*: corre libre hacia donde pone el dedo; al acercarse a un pirata el tiempo se frena y elige su tarro entre dos, tres o cuatro (la Zurda, Largo y Bigotes); con los tres dados brilla la reja, y al pisarla cede. *Bodega*: en el barril, arrolla a los otros tres como bolos (Tres Dientes se deshace en huesos, doña Marea acaba en una hamaca y Mecha en el barril del pescado); Marrajo corre detrás, y delante cuando el barril vuelve; con los tres, rampa y sale por la trampilla. *Vergas*: el último tarro es para él, antes de tirarse por la vela.
+4. **El miedo.** Al romperse el tarro se queda en el pecho como una lucecita que tiembla, y ellos se ríen («¡Yo no noto nada!»). Cuando sale el pulpo se encienden todas a la vez (N129) y vuelven a ser personas.
+5. **Penumbra, acorralada.** Ya nadie la obedece y ahora es ella la que tiene miedo (N130, P6). Con el ojo del pulpo detrás, tira la joya amarilla al mar (P3), desaparece y huye en su barca; mira el agua negra y no se atreve a bajar (P4, N132).
+6. **La bodega, en tres cuartos** separados por mamparos con un cartel: dormitorio, despensa, y cañones con el tesoro. Todo se apoya en el suelo o cuelga de una viga, y cada viga, de sus postes.
+
+## 📝 Tercera tanda de notas de la familia (27 dic.; manda sobre el resto del guion)
+- **Cena**: al ver los huesos se dice por qué (N133); luego el rayo va hacia ella y se avisa de que la van a descubrir, con latidos (N134). Se escapa **tirando del mantel** en tres tirones (N135): la comida cae encima de los piratas, y Pulgas abre la trampilla.
+- **Pasadizo** (nuevo, entre el escondite y la cocina): por dentro de las paredes del barco, con rendijas de luz por las que se oye pasar a Marrajo; al fondo, la puerta de la cocina, que huele a sopa (N136 y N137).
+- **Cocina y huesos, en la misma toma**: Tres Dientes entra en la luna, se vuelve hueso y se desmonta delante de ella; la prueba empieza con esos huesos en el suelo.
+- **Penumbra en el palo**: lo anuncia ella en la bodega (P7) y se la ve subir huyendo de lo oscuro, pegada a su farol (N121).
+- **El barril** rueda hasta donde está el dedo (N138); la rampa sale cuando ha tirado a los tres.
+- **El ancla grande** cae porque Marrajo tira la suya a la princesa, falla y le da a la palanca (N139).
+- **Tentáculos**: salen siempre del agua, por detrás de la borda; en el fondo, el pulpo baja entero a su casa. Los delfines saltan por encima del tobogán, de agua a agua.
+- **Persecución**: menos sitio ocupado, ella rodea sola lo que toca y Marrajo se para a coger aire. Con un dedo torpe (25 partidas simuladas por nivel), la pillan 0,2 veces en normal (antes 0,7) y 0,5 en difícil (antes 1,4).
 
 ## 🌞 PRIMERA PARTE: DE DÍA
 
@@ -174,7 +192,7 @@ Cuando ha visto el tarro roto y el farolillo, se lleva **la caracola**, el recue
 - N35 «Hay luz detrás de esa puertecita. ¿Miramos?»
 - N36 «Alguien viajó aquí, escondida. Toca lo que quieras.»
 - N37 «Son los miedos de los piratas. Los guardó en tarros.»
-- N38 «Este está roto. Intentó guardar el suyo… y no pudo.»
+- N38 «Este está roto. Quiso guardar su miedo en un tarro. Pero el miedo no cabe en un tarro.»
 - N39 «Esa caracola canta. Yo conozco esa canción.»
 
 ## 🎬 4. La cubierta (15 s)
@@ -286,7 +304,7 @@ Suelta sus estrellas sobre el mar en calma y aparece la constelación: **una bal
 *Cambiado el 26 dic.: la zona 5 es el Mar Profundo (`reino-mar.md`) y no la Torre. Pendiente de aprobar con ese guion.*
 Primera luz. Todos ríen. El pulpo, curioso, sube el ojo hasta la cofa: **allí está Penumbra, escondida, nariz con ojo**. Chilla, pierde el equilibrio, se agarra al palo… y de la manga se le cae **la joya amarilla**. La cámara cae con ella: ¡plop! Se la ve brillar en el agua turquesa, en la azul, y después nada.
 Penumbra mira el agua negra. Aprieta su lamparita. No baja. Se marcha en un bote lleno de farolillos, remando muy tiesa.
-Marrajo se arrodilla, y aun así es más alto que ella. Del abrigo saca **el Espejo**. Pulgas arrastra desde el baúl **un traje de buzo antiguo**, de lona y latón, enorme: le sobran las mangas. Marrajo le encaja el casco: *clonc*. El pulpo tiende un tentáculo desde la cubierta hasta el mar.
+Marrajo se arrodilla, y aun así es más alto que ella. Del abrigo saca **la polvera de nácar**. Pulgas arrastra desde el baúl **un traje de buzo antiguo**, de lona y latón, enorme: le sobran las mangas. Marrajo le encaja el casco: *clonc*. El pulpo tiende un tentáculo desde la cubierta hasta el mar.
 **🎮 El tentáculo-tobogán (26 dic., idea de la familia)**: se tira por él, vestida de buzo. Con el dedo va a los lados y coge estrellas; a los lados salen del agua los otros brazos del pulpo, los delfines saltan por encima y él la mira desde el fondo. Al final salta y cae al agua.
 **🎮 Nadar hasta el fondo**: nada a brazadas hacia donde pone el dedo, entre burbujas con estrellas, bancos de peces que se apartan, un delfín, un calamar y los brazos del pulpo. El agua pasa de turquesa a azul oscuro. Abajo, la casa del pulpo encendida; y, más allá del borde, la joya amarilla, que parpadea y se apaga. **El Mar Profundo empieza ahí mismo.** 💾
 - P3 «¡Mi joya! ¡Se hunde!»
@@ -310,8 +328,9 @@ Playa = N3 · bote = N8 · remos = N17 · red = N20 · disfraz = la frase de Pul
 Narradora: 56 frases. Pulgas: 36. La Zurda: 13. Tres Dientes: 12. Marrajo: 13. Penumbra: 4. Son 134 (y las que se añadieron después para el cañón, más la N60 del pulpo). Los números para contar ya están grabados del Bosque, y las del destello y el cielo, del Palacio.
 Voces nuevas que elegir, con varias muestras como la otra vez: **Marrajo** (muy grave y tranquila; da más miedo sin gritar), Pulgas (de niño), la Zurda (rasposa) y Tres Dientes (gorda y bonachona). Mecha y Clavo no hablan: humo y graznidos.
 
-## Modo de menos miedo
-Los esqueletos sonríen y no llevan fuego en los ojos; en la cena se ríen al verla; Marrajo se ve más lejos y no arrastra el ancla; el pulpo sale despacio y con cara de sueño.
+## Miedo: siempre completo
+
+Decidido por la familia el 28 dic. 2026: **no hay «modo de menos miedo»** en ninguna zona. Lo único que se elige es la dificultad.
 
 ## Lo que no se copia
 Los piratas que se vuelven esqueletos con la luna recuerdan a una película muy conocida. Aquí la causa es otra (el trato del miedo) y se curan de otra manera (asustándose). Ni Marrajo, ni el barco, ni la música, ni los nombres se parecen a los suyos, y a Gemini no se le nombra esa película ni se le adjunta ninguna imagen de ella.
@@ -322,3 +341,7 @@ Se reutilizan el barco, el casco, el ojo de buey, el catalejo, la cala, el barri
 
 ## Qué cambia del plan aprobado del viaje (al aprobar este guion se corrige `reino-viaje.md`)
 Pruebas: peso y equilibrio, disfraz y contraseña de sílabas, huesos, y recta numérica, en lugar de Intruso, Memoria, Ruta y tentáculos en orden. El jefe es Marrajo, y el pulpo pasa a ser la sorpresa del final. El bote y la recta numérica no existen en la app: llevan una muestra antes de la primera ronda.
+
+## La Cinta y la Polvera (28 dic., montado; esperando la prueba de la familia)
+- **El ancla de la casa del pulpo**: está muy honda. Dibuja el arco, la Cinta baja, se ata a la argolla y de ella se tira (el ritmo es el de siempre).
+- **El Espejo es ahora una polvera de concha**, con el espejo dentro: la M11 vale igual. Ella la recibe con las dos manos, dibuja el rayo que rebota y guarda un trocito de sol. Voces `pc5`, `pc6` y `pp1`…`pp4`.

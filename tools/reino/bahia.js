@@ -31,7 +31,7 @@ void main(){uv=vec2(giro.w<0.?1.-q.x:q.x,1.-q.y);vec2 o=(q-dim.zw)*dim.xy;float 
 `precision highp float;varying vec2 uv;varying float d;uniform sampler2D t;uniform vec4 tin;uniform vec2 brillo;uniform float onda;uniform float corte;${LUZ}void main(){vec4 c=texture2D(t,vec2(uv.x+onda*uv.y*uv.y,uv.y));if(c.a<corte)discard;vec3 k=c.rgb*tin.rgb*(1.+brillo.x)*mix(luz(d),vec3(1.),brillo.y);gl_FragColor=vec4(mix(k,nie.rgb*c.a,bruma(d)*(1.-.8*brillo.y)),c.a)*tin.a;}`);
 // lo mismo, contando hacia dónde mira cada cara (para los dibujos con volumen)
 const LUZ_N = `vec3 luzN(float d,vec3 n){vec3 v=vec3(n.xy,-n.z),s=amb*(.86+.34*v.y+.2*v.z);for(int i=0;i<5;i++){vec2 q=(gl_FragCoord.xy-L[i].xy)/L[i].z;float a=max(0.,1.-dot(q,q));a=a*a*(3.-2.*a);if(LZ[i]>0.){float e=(d-LZ[i])/6.;a*=max(0.,1.-e*e);}s+=K[i]*(a*L[i].w*(.4+.95*clamp(dot(v,vec3(-q*1.5,.62)),0.,1.)));}return min(s,vec3(1.35));}`;
-for (const [f, g, l] of [[34, 0.62, 'palmera cocotero resto boca pal-incl pal-tres pal-baja pal-rota arbol hogar-p'], [30, 0.8, 'marrajo marrajo-l marrajo-e zurda zurda-l tres tres-l mecha mecha-l marea bigotes largo marrajo-pide marrajo-rie marrajo-miedo pulgas pulgas-susto pulgas-calla pulgas-saluda pulgas-mira pulgas-susurra pulgas-corre pulgas-gorra pen-palo pen-llora pen-bote cz1 cz2 cz3 casa casa-r traje loro'], [22, 0.8, 'roca helecho picacho charca anclote barca-v totem caballito cofre-v mata coco coco-r saco cofre barril barril-c noray cangrejo cangrejo2 dedal delfin raton raton2 pez calamar canon-l toneles peces ancla eslabon bola sopa jarra candelabro cofa baul baul-b aldaba farol farolillo caracola red-c h-craneo h-costillas h-pelvis h-humero h-femur h-tibia h-columna tarro1 tarro2 tarro3 tarro4 tarro5 tarro6 tarro7 tarro-r tenta1 tenta2 tenta3 tenta4 gaviota somb-n somb-r silla ba-espalda ba-frente']]) for (const n of l.split(' ')) GRUESOS[n] = [g, f];
+for (const [f, g, l] of [[34, 0.62, 'palmera cocotero resto boca pal-incl pal-tres pal-baja pal-rota arbol hogar-p'], [30, 0.8, 'marrajo marrajo-l marrajo-e corre-f1 corre-f2 corre-f3 corre-f4 corre-e1 corre-e2 corre-e3 corre-e4 zurda zurda-l tres tres-l mecha mecha-l '+['zurda-p','tres-p','mecha-p','marea-p','bigotes-p','largo-p'].flatMap((n)=>[1,2,3,4,5,6].map((i)=>n+i)).join(' ')+' marea bigotes largo zurda-t tres-t mecha-t marea-t bigotes-t largo-t mecha-v mecha-m marea-v marea-r marrajo-pide marrajo-rie marrajo-miedo pulgas pulgas-susto pulgas-calla pulgas-saluda pulgas-mira pulgas-susurra pulgas-corre pulgas-gorra pen-palo pen-llora pen-bote cz1 cz2 cz3 casa casa-r traje loro'], [22, 0.8, 'roca helecho picacho charca anclote barca-v totem caballito cofre-v mata coco coco-r saco cofre barril barril-c noray cangrejo cangrejo2 dedal delfin raton raton2 pez calamar canon-l toneles peces ancla eslabon bola sopa jarra candelabro cofa baul baul-b aldaba farol farolillo caracola red-c h-craneo h-costillas h-pelvis h-humero h-femur h-tibia h-columna tarro1 tarro2 tarro3 tarro4 tarro5 tarro6 tarro7 tarro-r tenta1 tenta2 tenta3 tenta4 gaviota somb-n somb-r silla ba-espalda ba-frente']]) for (const n of l.split(' ')) GRUESOS[n] = [g, f];
 const VOLUMEN = progVol(`varying float d;${CURVA}`, `varying float d;${LUZ}${LUZ_N}vec3 luzVol(vec3 n,vec3 p){return mix(luzN(d,n),vec3(1.),bri.z);}`, 'c.rgb=mix(c.rgb,nie.rgb*c.a,bruma(d)*(1.-.8*bri.z));', `${PLANA}d=gl_Position.w;`);
 const camaraEn = (P) => { const c = s.camara; gl.uniform4f(P.u('cam'), c.x, c.y, c.z, c.p); gl.uniform4f(P.u('vis'), fx, fy, 0, 0); gl.uniform2f(P.u('cur'), dC(c.z), 0); gl.uniform2f(P.u('rec'), recto, bal); ponLuces(P); };
 const CINE = hazCine(LUZ, 'luz(0.)');
@@ -125,7 +125,7 @@ function avanza(dt) {
   const quiere = s.sola || (s.fase === 'paseo' && (dedo || s.guia) && A - s.giro > 0.8);
   s.vel = mez(s.vel, quiere ? (s.rapidez ?? 4) * lim((s.tope - s.z) / 1.6, 0.12) : 0, 1 - exp(-dt * (quiere ? 5 : 9))); if (A - s.giro < 0.75) s.vel = max(s.vel, 2.2);
   const antes = s.paso; s.z = min(max(s.tope, s.z), s.z + s.vel * dt); s.paso += dt * s.vel * (s.rapidez < 2 ? 4 : 2.55); if (s.y <= 0.02 && s.vel > 0.6 && !s.rueda && floor(antes / PI) !== floor(s.paso / PI)) { (s.suelo === 'arena' ? () => suena('paso-hierba', 0.7) : son.paso)(); }
-  if (s.fase === 'paseo') s.meta = lim(s.quiso, -s.ancho, s.ancho); s.x += (s.meta - s.x) * (1 - exp(-dt * (s.fase === 'paseo' ? 5 * lim(s.vel / 2) : 4)));
+  if (s.fase === 'paseo') s.meta = lim(s.quiso, -s.ancho, s.ancho); haciaLado(dt, s.fase === 'paseo' ? 5 * lim(s.vel / 2) : 4);
   if (s.y > 0 || s.vy > 0) { s.vy -= 11.5 * dt; s.y = max(0, s.y + s.vy * dt); if (s.y === 0) { s.vy = 0; son.cae(); } }
   if (s.vel > 0.1 || s.fase !== 'paseo' || A - s.ultimo > 14) s.ultimo = A; mueveLuz(dt); s.pasa?.(dt); let pista = false;
   for (const o of s.cosas) {
@@ -143,9 +143,13 @@ const enLamina = (e) => [(e.clientX - W / 2) / enc[4] + enc[0], (e.clientY - HH 
 /** Media anchura de lámina que se ve: en vertical solo cabe el centro, y ahí tiene que ir todo lo que importa. */
 const medio = () => min(500, W / 2 / enc[4]);
 const lamina = (fondo, pinta, o = {}) => ({ x: 500, y: 333, z: 1, pasa: [], humo: [], al: 1, luz: 1, base: [1, 1, 1], focos: [], fondo, pinta, cuarto: pintaLamina, ...o });
+/** Lo que sobra a los lados cuando la pantalla es más ancha que la lámina: la misma pared (o el mismo cielo) que sigue, cada vez más desenfocada y más en sombra. Ni franjas negras ni una copia que se reconozca. */
+const COSTADO = prog(`precision highp float;attribute vec2 q;varying vec2 uv;varying float d;uniform vec4 enc;uniform vec2 lado;void main(){d=q.x*lado.y;float x=lado.x>0.?1000.+d:-d;uv=vec2(lado.x>0.?1.-d/1000.:d/1000.,1.-q.y);gl_Position=vec4((x-enc.x)*enc.z,(enc.y-667.+q.y*667.)*enc.w,0.,1.);}`,
+  `precision highp float;varying vec2 uv;varying float d;uniform sampler2D t;uniform float al;${LUZ}void main(){float b=smoothstep(0.,34.,d);vec3 c=vec3(0.);for(int i=-2;i<3;i++)for(int j=-1;j<2;j++)c+=texture2D(t,uv+vec2(float(i)*.026,float(j)*.05)*b,b*6.).rgb;c/=15.;gl_FragColor=vec4(c*luz(0.)*mix(1.,.34,smoothstep(0.,190.,d)),1.)*al;}`);
+function costados(n, al = 1) { const X = W / 2 / enc[4] - 500 + abs(enc[0] - 500) + 2; if (X <= 2) return; const u = COSTADO.u; gl.useProgram(COSTADO.p); usa(CUAD); ponLuces(COSTADO); gl.uniform4f(u('enc'), ...enc.slice(0, 4)); gl.uniform1f(u('al'), al); gl.bindTexture(gl.TEXTURE_2D, T[n].t); for (const l of [-1, 1]) { gl.uniform2f(u('lado'), l, X); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); } gl.useProgram(CINE.p); }
 function pintaLamina(f, e) {
   noche = f.base.map((v) => v * f.luz); for (const [x, y, r, fu, c] of typeof f.focos === 'function' ? f.focos(f) : f.focos) { const [a, b] = aPx(x, y); alumbra(a, b, r * e, fu, c); }
-  gl.useProgram(CINE.p); usa(CUAD); ponLuces(CINE); gl.uniform4f(CINE.u('enc'), ...enc.slice(0, 4)); const pliega = !/^(hondo|mar-)/.test(f.fondo); fondoEntero(f.fondo, pliega); if (f.fondo2 && f.otro > 0.01) fondoEntero(f.fondo2, pliega, { al: f.otro }); f.pinta(f, e);
+  gl.useProgram(CINE.p); usa(CUAD); ponLuces(CINE); gl.uniform4f(CINE.u('enc'), ...enc.slice(0, 4)); const mar = /^(hondo|mar-)/.test(f.fondo), una = (n, o = {}) => { if (mar) { fondoEntero(n, false, o); return; } trozo(n, 500, 667, 667, { w: 1000, ...o }); costados(n, o.al); }; una(f.fondo); if (f.fondo2 && f.otro > 0.01) una(f.fondo2, { al: f.otro }); f.pinta(f, e);
   for (const h of f.humo) { const q = h.t / h.vida; if (h.t < 0) continue; trozo(h.tex || 'chispa', h.x, h.y, h.tam * (h.crece ? 0.6 + h.crece * q : 1 - 0.4 * q), { py: 0.5, al: (h.al ?? 1) * (1 - q * q), tin: h.c, emis: h.emis ?? 1, rot: h.x + q * (h.gira ?? 3) }); }
 }
 const brillos = (f, x, y, m, c = [1, 0.86, 0.4], k = 1) => { for (let i = 0; i < m && f.humo.length < 160; i++) { const a = random() * 6.28, q = (20 + random() * 60) * k; f.humo.push({ x, y, vx: cos(a) * q, vy: sin(a) * q - 15, t: 0, vida: 0.6 + random() * 0.7, tam: (9 + random() * 13) * k, c }); } };
@@ -160,12 +164,14 @@ for (const [t, n] of [['pointerdown', 'baja'], ['pointermove', 'mueve'], ['point
 if (window.M3D?.pulpo) DATOS.img.piel = M3D.pulpo.piel; // la piel del pulpo gigante, para el tentáculo-tobogán
 const REPITE = new Set(['piel', 'arena', 'mar', 'tablas', 'lejos-dia', 'lejos-noche']), ELLA = /^ella-(brazo|pierna|pelo|cuerpo|suela|salta|alegre|sorpresa|piensa|vara|varita|atras)$/;
 async function prepara(usa) {
-  const hace = (n) => n === 'estrella' || ELLA.test(n) || (quien() ? ANIMALES[quien()].dibujos.test(n) : false) || usa.test(n);
+  const hace = (n) => n === 'estrella' || ELLA.test(n) || (quien() ? ANIMALES[quien()].dibujos.test(n) : false) || (!PASO_P.test(n) && usa.test(n)); // los pasos de los piratas se cargan aparte (cargaPasos)
   for (const n of Object.keys(T)) if (DATOS.img[n] && !hace(n)) { gl.deleteTexture(T[n].t); delete T[n]; }
-  await Promise.all(Object.entries(DATOS.img).filter(([n]) => !T[n] && hace(n)).map(async ([n, u]) => { const i = new Image(); i.src = u; await i.decode(); textura(n, i, REPITE.has(n)); }));
+  await Promise.all(Object.entries(DATOS.img).filter(([n]) => !T[n] && hace(n)).map(async ([n, u]) => { const i = new Image(); i.src = u; await i.decode(); textura(n, i, REPITE.has(n)); })); programaVol(); calienta();
 }
 /** Empieza un acto con la pantalla tapada: lo suyo en `cambia` y sus dibujos en `usa`. */
 /** Las partes con más cosas moviéndose deprisa (lo dijo la tablet: 11 % y 7 % de tirones) se pintan con menos nitidez: no se nota y cuesta un tercio menos. Al salir vuelve la de antes. */
+/** Los siete tarros de la persecución, arriba: encendidos los que ya ha devuelto. `null` = fuera. */
+const tarrosQue = (dados) => { const t = $('tarros'); t.hidden = !dados; if (dados) t.innerHTML = [2, 7, 6, 4, 5, 3, 1].map((n) => `<img alt="" class="${dados.includes(n) ? 'si' : ''}" src="${DATOS.img[`tarro${n}`]}">`).join(''); };
 const LIGERA = { caza: 1.2, bodega: 1.3 }; let plena = 0;
 function ajustaNitidez(acto) { const q = LIGERA[acto]; if (plena) { res = max(res, plena); plena = 0; } if (q && res > q) { plena = res; res = q; } medidas(); }
 async function monta(v, usa, cambia = {}) {
@@ -176,7 +182,7 @@ let tiene = 1; const tapa = async (como = '') => { $('velo').className = `va ${c
 async function llega(z, v) { s.tope = z; s.fase = 'paseo'; await hasta(() => s.z >= z - 0.15, v); s.guia = false; }
 const FUERA = Symbol('fuera');
 /** Lleva los valores `d` de `o` a su sitio en `t` segundos (hasta que cambie la escena). */
-const lleva3 = (o, d, t, lineal) => new Promise((r) => { s.tw = s.tw.filter((w) => w.o !== o || !Object.keys(d).some((k) => k in w.d)); s.tw.push({ o, d, de: Object.fromEntries(Object.keys(d).map((k) => [k, o[k]])), t: 0, dura: QUIETO ? 0.01 : t, lineal, r }); });
+const lleva3 = (o, d, t, lineal) => new Promise((r) => { s.tw = s.tw.filter((w) => w.o !== o || !Object.keys(d).some((k) => k in w.d)); s.tw.push({ o, d, de: Object.fromEntries(Object.keys(d).map((k) => [k, o[k] ?? (/^(al|alto|anchoK|esp)$/.test(k) ? 1 : 0)])), t: 0, dura: QUIETO ? 0.01 : t, lineal, r }); });
 /** Una escena de película: bandas negras y ⏭. Si la pasa, se deja a medias y sigue lo de después. */
 async function escena(v, guion) {
   const de = s, f = {}; let fuera = false; const ok = () => { if (fuera || !sigue(v) || s !== de) throw FUERA; }; s.fase = 'cine'; document.body.classList.add('cine'); $('pasa').hidden = false; $('mandos').hidden = true;
@@ -190,9 +196,9 @@ async function montaLamina(v, usa, f, cambia = {}) { if (!await monta(v, usa, { 
 let nivelAhora = 'normal';
 /** Juega desde el acto `desde` hasta el final (o solo `cuantos` actos, en las pruebas). */
 async function empieza(desde = 0, miedo = false, nivel = nivelAhora, cuantos = 99) {
-  abreAudio(); eco(); suave = miedo; const v = ++vivo; hablando?.(); muestra = []; lentos = 0; s = nuevo(); s.vacio = true; llenaBolsa(PRUEBAS[desde]?.bolsa); const p = PRUEBAS[desde]; desde = p?.desde ?? desde; tiene = desde >= JOYA_EN ? 3 : 2; recto = bal = 0; cierraMarco(); $('portada').hidden = true; $('mandos').hidden = true; await tapa(); if (!sigue(v)) return;
+  abreAudio(); eco(); suave = miedo; const v = ++vivo; hablando?.(); empiezaMedida(); lentos = 0; s = nuevo(); s.vacio = true; llenaBolsa(PRUEBAS[desde]?.bolsa); const p = PRUEBAS[desde]; desde = p?.desde ?? desde; tiene = desde >= JOYA_EN ? 3 : 2; recto = bal = 0; cierraMarco(); tarrosQue(null); cinto(['varita', 'zapatos', 'cinta', ...(desde > 29 && desde < 32 ? ['polvera'] : [])]); $('portada').hidden = true; $('mandos').hidden = true; await tapa(); if (!sigue(v)) return;
   for (const acto of p?.acto ? [p.acto] : ACTOS.slice(desde, desde + cuantos)) { window.ACTO = acto.name; await acto(v, nivel); if (!sigue(v)) return; }
-  mision = null; s.fase = 'fin'; $('fluidez').textContent = fluidez(); $('mandos').hidden = true; $('portada').hidden = false; $('velo').className = '';
+  tarrosQue(null); mision = null; s.fase = 'fin'; $('fluidez').textContent = fluidez(); $('mandos').hidden = true; $('portada').hidden = false; $('velo').className = '';
 }
 for (const b of document.querySelectorAll('[data-desde]')) b.addEventListener('click', () => empieza(+b.dataset.desde, !!b.dataset.suave));
 for (const b of document.querySelectorAll('[data-nivel]')) b.addEventListener('click', () => { nivelAhora = b.dataset.nivel; for (const o of document.querySelectorAll('[data-nivel]')) o.classList.toggle('puesto', o === b); });

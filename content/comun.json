@@ -109,6 +109,7 @@
   "mesaTuTurno": "¡Te toca!",
   "mesaSiguiente": "¡Siguiente turno!",
   "mesaGana": "¡Ha ganado {nombre}! ¡Bravo a todos!",
+  "mesaGanaCorona": "¡Ha ganado quien lleva la corona! ¡Bravo a todos!",
   "mesaGanasTu": "¡Has ganado! ¡Bravo a todos!",
   "mesaGanaTablet": "¡Ha ganado la tablet! ¿Jugamos otra?",
   "mesaEmpate": "¡Empate! ¡Qué bien jugáis!",

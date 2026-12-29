@@ -47,8 +47,8 @@ function volumen(P, vuelve, camara, n, [x, y, z], w, h, px, py, { rot, ox, oy, e
 const MIRA_CINE = 'uniform vec4 enc;uniform float capa;vec4 mira(vec3 p,vec2 o){return vec4((p.x-enc.x)*enc.z,(enc.y+p.y)*enc.w,0.,1.+p.z*.0008);}'; let volCine = null, capa = 0;
 const empiezaCapas = () => { capa = 0; volHecho = null; gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); gl.depthMask(false); };
 const camaraCine = (P) => { gl.uniform4f(P.u('enc'), ...enc.slice(0, 4)); ponLuces(P); };
+const programaVol = () => volCine ||= progVol(MIRA_CINE, typeof LUZ_N === 'string' ? `${LUZ}${LUZ_N}vec3 luzVol(vec3 n,vec3 p){return mix(luzN(0.,n),vec3(1.)*(.8+.3*n.y-.12*n.x),bri.z);}` : 'vec3 luzVol(vec3 n,vec3 p){return mix(vec3(.72,.75,.88),vec3(1.12,1.08,1.),smoothstep(-.3,.95,dot(n,vec3(-.42,.62,-.66))));}', '', 'gl_Position.z=(capa+v.z/dim.y*.003)*gl_Position.w;'); // se hace al preparar cada parte, no la primera vez que sale
 function trozoVol(n, x, y, h, { w = h * T[n].a, px = 0.5, py = 0, rot = 0, esp = 1, al = 1, emis = 0, tin = [1, 1, 1], vuelta = 0.07 * sin(s.A * 0.8 + x * 0.01) } = {}) {
-  volCine ||= progVol(MIRA_CINE, typeof LUZ_N === 'string' ? `${LUZ}${LUZ_N}vec3 luzVol(vec3 n,vec3 p){return mix(luzN(0.,n),vec3(1.)*(.8+.3*n.y-.12*n.x),bri.z);}` : 'vec3 luzVol(vec3 n,vec3 p){return mix(vec3(.72,.75,.88),vec3(1.12,1.08,1.),smoothstep(-.3,.95,dot(n,vec3(-.42,.62,-.66))));}', '', 'gl_Position.z=(capa+v.z/dim.y*.003)*gl_Position.w;');
-  if (volHecho !== volCine) { gl.useProgram(volCine.p); camaraCine(volCine); volHecho = volCine; } gl.useProgram(volCine.p); gl.uniform1f(volCine.u('capa'), 0.99 - 0.004 * min(capa++, 480));
+  programaVol(); if (volHecho !== volCine) { gl.useProgram(volCine.p); camaraCine(volCine); volHecho = volCine; } gl.useProgram(volCine.p); gl.uniform1f(volCine.u('capa'), 0.99 - 0.004 * min(capa++, 480));
   volumen(volCine, CINE, camaraCine, n, [x, -y, 0], w, h, px, py, { rot, ox: 0, oy: 0, esp, al, bri: 0, tin, lejos: 0, emis, vuelta });
 }

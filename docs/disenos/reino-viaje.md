@@ -13,8 +13,8 @@ Al final se descubre que las robó porque **le da miedo la oscuridad** (pistas d
 | 2 | `baile` | Palacio de las Sombras (miedo) | a oscuras, la Varita alumbra; retratos, armaduras, fantasmas | sombras · ¿qué falta? · la puerta por su ruido · **Armadura Gigante** (repetir golpes) | bola de piedra | Zapatitos | trampilla y tobogán al bosque |
 | 3 | `picnic` | Bosque del Unicornio, de noche | de puntillas junto a un ogro dormido; troncos sobre el pantano | merienda contando · con números y escondida · huellas · **Araña Gigante** (completar su tela) | lobos de sombra, montada en el unicornio | joya 2, Arcoíris | amanece; baja por el Arcoíris a la cala de una islita, junto al barco |
 | 4 | `lago` | Bahía Pirata (`reino-bahia.md`) | empieza en la cala, tras un barril → cueva marina con el bote → remar → trepar por la red y colarse a bordo → cena con los piratas → bodega → cubierta | bote torcido · disfraz y contraseña · Tres Dientes se desmonta · **capitán Marrajo** (cañón de tinta) | Marrajo por la cubierta y los palos (se analiza con la prueba general) | joya 3, Espejo | a Penumbra se le cae la joya amarilla al mar; ella baja con un traje de buzo, en el tentáculo del pulpo |
-| 5 | `torre` (el id no cambia) | **Mar Profundo** (`reino-mar.md`; sustituye a la Torre de la Llave desde el 26 dic., guion pendiente de aprobar) | sin camino: botas de buzo por el arrecife → volar por el agua en la mantarraya → ciudad hundida → cementerio de barcos → abismo | mosaico roto · puerta de las burbujas · rayo de luz con el Espejo · **pez farol** (series) | un tiburón, en las cuatro direcciones | joya 4, Capa | una burbuja la sube por la chimenea del volcán |
-| 6 | `dragon` | Volcán del Dragón | sale de un lago en la cueva; el bebé dragón le quita el casco de buzo y huye (por eso luego se le busca por pistas); vagoneta; rocas sobre la lava (la Capa protege) | vías buenas · laberinto de cristales · el bebé dragón por pistas · **Mamá Dragón** (cosquillas a dos manos) | la Mamá Dragón, de frente | joya 5 | salen volando por el cráter y se ve todo lo recorrido |
+| 5 | `torre` (el id no cambia) | **Mar Profundo** (`reino-mar.md`; sustituye a la Torre de la Llave desde el 26 dic., guion pendiente de aprobar) | sin camino: botas de buzo → volar en la mantarraya por un túnel de peces → ciudad hundida, abierta y llena de animales → cementerio de barcos → abismo, tapando el Espejo para ver el camino | mosaico roto · burbujas perdidas · rayo de luz con el Espejo · **pez farol** (series) | primero esconderse del tiburón y luego correr | joya 4, Capa | una burbuja la sube por la chimenea del volcán |
+| 6 | `dragon` | Volcán del Dragón (idea aprobada el 28 dic., a pulir después del Mar: `reino-volcan.md`) | sale de un lago en la cueva; el bebé dragón le quita el casco de buzo y huye (por eso luego se le busca por pistas); vagoneta; rocas sobre la lava (la Capa protege) | vías buenas · laberinto de cristales · el bebé dragón por pistas · **Mamá Dragón** (cosquillas a dos manos) | la Mamá Dragón, de frente | joya 5 | salen volando por el cráter y se ve todo lo recorrido |
 | 7 | (castillo) | Castillo de las Nubes | nubes entre rayos, pasillos que cambian, ayudan los amigos | tres salas con lo aprendido · **Penumbra**: cada joya enciende una luz | — | corona | vuelven al palacio iluminado: baile con todos, también Penumbra |
 
 ## Reglas para todas las zonas
@@ -41,19 +41,24 @@ Cada prueba es un juego didáctico que ella **ya ha hecho en la app**, contado c
 | Palacio | cosas con su sombra · *Sombras (Lógica)* | qué se han llevado de la mesa · *¿Qué falta? (Reino actual)* | la puerta cuya cosa empieza por la letra · *Vocales y Letras* | Armadura: darle en la parte que se dice, en orden · *Cuerpo humano* |
 | Bosque | merienda del unicornio, contando · *Contar (Números)* | el pedido va con cifras y se esconde · *Números* | huellas: encima, debajo, dentro, cerca · *Nociones espaciales* | Araña: unir los nudos de su tela por orden · *Unir puntos* |
 | Bahía | el bote torcido: igualar el peso · *Números* | el disfraz igual que el del dibujo y la contraseña a golpes · *Memoria y Sílabas* | los huesos de Tres Dientes · *Cuerpo humano (huesos)* | Marrajo: apuntar en una recta del 0 al 10 · *Números* |
-| Mar | el mosaico: girar y cambiar trozos · *Torre (Reino actual)* | burbujas con letras que se juntan · *Fábrica de sílabas* | el rayo de luz, de perla en perla · *Ruta (Lógica)* | Pez farol: qué luz viene después · *Series (Lógica)* |
+| Mar | el mosaico: recoger sus trozos por el camino, girarlos y colocarlos para abrir la puerta de la ciudad · *Torre (Reino actual)* | burbujas que guardan cosas: se abren al escribir su nombre · *Fábrica de sílabas* | el rayo de luz, de perla en perla · *Ruta (Lógica)* | Pez farol: qué luz viene después · *Series (Lógica)* |
 | Volcán | la vía con el resultado, con piedras para contar · *Sumas y restas* | laberinto de cristales · *Laberinto* | el bebé dragón, por pistas · *Adivina quién* | Mamá Dragón: ¿cómo se siente?, y cosquillas a dos manos · *Emociones* |
 | Nubes | sala de las letras · *Palabras* | sala de los números · *Cálculo* | sala de las formas · *Formas y colores* | Penumbra: cada joya en su hueco por color y forma; al final, reconocer que tiene miedo · *Emociones* |
 
 Una prueba no pregunta nada que la app no le haya enseñado: si aún no ha abierto esa asignatura, sale en su nivel más fácil y con una muestra antes.
 Jugar aquí no cambia su progreso ni sus estrellas de las asignaturas.
 
+**Estrellas que se pierden y se ganan (pedido por la familia, 27 dic.)**: si la pillan pierde 2; si tropieza en una persecución, 1. Salen de ella, se ven volar al cielo y una voz la anima («No pasa nada, ahora conseguimos más»; la primera vez y luego una de cada tres). Límites, para que tenga consecuencia sin ser un castigo: nunca baja de cero, como mucho 10 en cada parte, y no se tocan las del cielo ni la carga de la varita. Tropezar paseando y fallar una respuesta **no** quitan nada. Pasar una prueba da estrellas (de 3 a 10), que le caen del cielo.
+
 ## Final cerrado y abierto (pedido por la familia el 24 dic. 2026)
 - **Cerrado**: las cinco joyas vuelven, el Reino se ilumina, Penumbra ya no tiene miedo ni está sola, y hay baile con todos. Nada queda sin resolver.
 - **Abierto**: con la fiesta acabada, última escena corta: Tizón trae en el pico un sobre con un sello de estrella desconocido; al abrirlo, el mapa del Reino se despliega y **aparecen tierras que no estaban**, tapadas por nubes. La princesa y Penumbra se miran: «¿Vamos?». Fundido. No se dice qué hay: así vale cualquier aventura.
 - **Por dentro**: cada aventura futura es un viaje más, con sus zonas y su propio guardado, sin tocar el de este. El motor, la princesa, Penumbra y los amigos se reutilizan.
 
-## Propuesta para el final del viaje (26 dic. 2026, sin decidir por la familia)
+## El final del viaje (líneas elegidas por la familia el 27 dic. 2026; el borrador, en `reino-final.md`, que manda sobre este apartado y sobre la fila 7 de la tabla)
+Escuela de magia en las nubes, sombrero que despierta los cinco regalos como poderes, duelo en el que cada ataque se para con el suyo, la Sombra gigante y apagar las lámparas. Un solo final.
+
+De dónde sale:
 El castillo de Penumbra no es oscuro: **está lleno de miles de lámparas**, y ella no duerme por miedo a que se apague alguna. Para curarla hay que atreverse a apagarlas todas, una a una, con ella de la mano. Un segundo de negro… y aparecen las estrellas, con todos los animales del cielo que se han encendido por el camino: **solo se ven cuando está oscuro**.
 Se prepara desde el Mar Profundo (tapar el Espejo un momento y ver encenderse el abismo). Las habitaciones secretas cuentan por qué roba: el cuarto con velas (Palacio), la noche perdida (Bosque), los tarros de miedo (barco) y el faro que se apagó (Mar).
 
@@ -79,3 +84,9 @@ Referencia, el Jardín de la prueba suelta: 4 MB de descarga (62 dibujos, voz y 
 - **Pintar**: la oscuridad y la luz de la Varita, en el shader del suelo y de los dibujos, no con capas transparentes a pantalla completa. Tope de partículas y de cosas a la vista. La nitidez baja sola si la tablet no llega.
 - **Batería**: parado del todo en segundo plano; en pausa no se pinta.
 - **Medir** cada zona antes de entregarla: peso, memoria, entrar y salir diez veces sin que crezca, y «Fluidez» en la tablet. Tras pasarla a la app, el arranque hasta el mapa y la instalación deben quedar igual.
+
+## El vuelo en pompa del Jardín (aprobado el 28 dic.)
+Tras el susto del escondite, la fuente hace pompas. Una crece hasta ser gigante, ella la toca y vuela dentro por encima de las flores, llevándola con el dedo: aros e hileras de estrellas, una rana, una ardilla y un erizo que también van en pompa, abejorros blanditos que la empujan (¡boing!) y una ráfaga de viento con pétalos. Al llegar al cerezo la pompa tiembla, hace ¡plop! y ella cae en un montón de pétalos, con uno en el pelo. No se puede perder.
+
+## Los regalos y sus poderes (aprobado el 28 dic.)
+Uno por zona, de la 1 a la 6: Varita, Zapatitos, Cinta, Polvera, Capa y Cristal de la nana. Se ganan, se usan enseguida, vuelven en otra zona y deciden el final. **Se activan repasando una forma con el dedo.** Todo, en `reino-objetos.md`; toda zona nueva lo cumple. Donde se lea «el Espejo», es la Polvera.

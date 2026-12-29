@@ -11,7 +11,7 @@ const SUELO = prog(`precision highp float;attribute vec2 q;varying vec3 w;varyin
 void main(){d=q.y;float z=cam.z+q.y,x=q.x*(5.+1.05*max(q.y,0.));w=vec3(x,z,0.);gl_Position=mira(vec3(x,0.,z),vec2(0.));}`,
 `precision highp float;varying vec3 w;varying float d;uniform sampler2D t;uniform sampler2D t2;uniform vec4 agua;uniform float A;${LUZ}
 void main(){float e=abs(w.x)/${TILE},m=mod(e-.47,.52);e=e<.47?e:.47-(m<.26?m:.52-m);vec3 c=texture2D(t,vec2(.5+sign(w.x)*e,-w.y/${TILE})).rgb;
-float o=.35*sin(w.x*1.7)+.2*sin(w.x*4.1+1.),a=smoothstep(-.1,.25,w.y-agua.x+o)*smoothstep(-.1,.25,agua.y-w.y+o);vec2 u=vec2(w.x,w.y)/7.;vec3 g=texture2D(t2,u+vec2(.012*sin(A*.6+w.y),A*.006)).rgb;
+float o=.35*sin(w.x*1.7)+.2*sin(w.x*4.1+1.),a=smoothstep(-.1,.25,w.y-agua.x+o)*smoothstep(-.1,.25,agua.y-w.y+o);if(agua.z>0.)a*=smoothstep(-.1,.25,agua.z+.4*sin(w.y*.55)+.25*sin(w.y*1.7)-abs(w.x));vec2 u=vec2(w.x,w.y)/7.;vec3 g=texture2D(t2,u+vec2(.012*sin(A*.6+w.y),A*.006)).rgb;
 c=mix(c,g*1.15,a)*(1.-.55*(a*(1.-a)*4.));gl_FragColor=vec4(mix(c*luz(d),nie.rgb,bruma(d)),1.);}`);
 const LEJOS = prog(`precision highp float;attribute vec2 q;varying vec2 v;uniform vec2 dim;void main(){v=q;gl_Position=vec4(q.x*2.-1.,mix(dim.x,1.,q.y),0.,1.);}`,
 `precision highp float;varying vec2 v;uniform sampler2D t;uniform vec2 dim;uniform vec4 est;uniform vec3 tono;uniform vec4 nie;void main(){float y=v.y*est.y;vec3 c=texture2D(t,vec2(v.x*est.x+est.z,.95-y)).rgb*tono;gl_FragColor=vec4(mix(nie.rgb,c,smoothstep(.0,.16,y)),1.);}`);
@@ -107,7 +107,7 @@ function cuadro() {
   gl.disable(gl.DEPTH_TEST); gl.depthMask(false); pintaLejos(); gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
   const lista = s.cosas.filter(ve); if (!s.sinElla) lista.push({ t: 'ella', z: s.z }); lista.sort((p, q) => q.z - p.z);
   gl.depthFunc(gl.LEQUAL); usa(CUAD); corte = 0.97; pon(DIBUJO); volHecho = null; for (let i = lista.length - 1; i >= 0; i--) if (lista[i].arbol) arbolito(lista[i]); corte = 0.004;
-  gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 2); usa(MALLA); pon(SUELO); gl.uniform4f(SUELO.u('agua'), ...s.agua, 0, 0); gl.uniform1f(SUELO.u('A'), s.A); gl.uniform1i(SUELO.u('t2'), 1); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, (T.agua || T.suelo).t); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T.suelo.t); gl.drawArrays(gl.TRIANGLES, 0, tri.length / 2);
+  gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1, 2); usa(MALLA); pon(SUELO); gl.uniform4f(SUELO.u('agua'), ...s.agua, s.cauce || 0, 0); gl.uniform1f(SUELO.u('A'), s.A); gl.uniform1i(SUELO.u('t2'), 1); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, (T.agua || T.suelo).t); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T.suelo.t); gl.drawArrays(gl.TRIANGLES, 0, tri.length / 2);
   gl.disable(gl.POLYGON_OFFSET_FILL); gl.depthMask(false); usa(CUAD); pon(DIBUJO);
   for (const o of lista) if (o.t === 'ella' && s.pintaElla) s.pintaElla(); else if (o.t === 'ella') { princesa(); if (E && s.y < 0.12 && s.A - s.giro > 0.75) florida(); } else PINTA[o.t](o);
   if (s.bichos > 0) for (let i = 0, k = floor(c.z / 2.2); i < 16; i++) { const n = k + i, z = n * 2.2 + 1.5, r = (q) => ((sin(n * 12.9 + q * 78.2) * 43758.5) % 1 + 1) % 1; if (r(1) < s.bichos) lucera((r(2) - 0.5) * 7 + 0.5 * sin(s.A * 0.5 + n), 0.5 + r(3) * 2 + 0.25 * sin(s.A * 0.8 + n * 2), z, 0.055 + 0.03 * r(4), n * 1.7); }
@@ -125,7 +125,7 @@ function mueveLuz(dt) {
   const q = toca ? puntero : { x: cx, y: cy }, v = 1 - exp(-dt * (toca ? 12 : 2.5)); sp.x += (q.x - sp.x) * v; sp.y += (q.y - sp.y) * v; s.apunta = lim((sp.x - W / 2) / W, -0.5, 0.5) * -0.35;
 }
 function mueveCamara(dt) {
-  mueveMarco(dt); const k = s.cam, g = s.foco = mez(s.foco, s.focoA, 1 - exp(-dt * 2.2)), t = s.A - s.tiembla, b = QUIETO ? 0 : max(0, 1 - t / 0.9) ** 2 * 0.12; k.d = mez(k.d, 5.2 + 0.4 * lim(s.vel / 4), 1 - exp(-dt * 2)); k.x = mez(k.x, s.x * 0.55, 1 - exp(-dt * 3));
+  mueveMarco(dt); const k = s.cam, g = s.foco = mez(s.foco, s.focoA, 1 - exp(-dt * 2.2)), t = s.A - s.tiembla, b = QUIETO ? 0 : max(0, 1 - t / 0.9) ** 2 * 0.12; k.d = mez(k.d, 5.2 + (s.atras || 0) + 0.4 * lim(s.vel / 4), 1 - exp(-dt * 2)); k.x = mez(k.x, s.x * 0.55, 1 - exp(-dt * 3));
   s.camara = { x: mez(k.x, s.focoX, g) + b * sin(t * 47), y: mez(k.y + s.y * 0.15, s.focoY, g) + b * sin(t * 39), z: mez(s.z - k.d, s.focoZ, g), p: mez(k.p, s.focoP, g) };
 }
 /** La cámara de las escenas: encuadra `ancho` × `alto` metros (a cada lado del centro) en el plano `z`, o se pone a `d` metros. */
@@ -139,13 +139,13 @@ function avanza(dt) {
   const quiere = s.sola || (s.fase === 'paseo' && (dedo || s.guia) && A - s.giro > 0.8);
   s.vel = mez(s.vel, quiere ? (s.rapidez ?? 4) * lim((s.tope - s.z) / 1.6, 0.12) : 0, 1 - exp(-dt * (quiere ? 5 : 9))); if (A - s.giro < 0.75) s.vel = max(s.vel, 2.2);
   const antes = s.paso; s.z = min(max(s.tope, s.z), s.z + s.vel * dt); s.paso += dt * s.vel * (s.rapidez < 2 ? 4 : 2.55); if (s.y <= 0.02 && s.vel > 0.6 && floor(antes / PI) !== floor(s.paso / PI)) { if (s.rapidez < 2) suena('casco', 0.25, 1.2); else son.paso(); }
-  if (s.fase === 'paseo') s.meta = lim(s.quiso, -s.ancho, s.ancho); s.x += (s.meta - s.x) * (1 - exp(-dt * (s.fase === 'paseo' ? 5 * lim(s.vel / 2) : 4)));
+  if (s.fase === 'paseo') s.meta = lim(s.quiso, -s.ancho, s.ancho); haciaLado(dt, s.fase === 'paseo' ? 5 * lim(s.vel / 2) : 4);
   if (s.y > 0 || s.vy > 0) { s.vy -= 11.5 * dt; s.y = max(0, s.y + s.vy * dt); if (s.y === 0) { s.vy = 0; son.cae(); } }
   if (s.vel > 0.1 || s.fase !== 'paseo' || A - s.ultimo > 14) s.ultimo = A; mueveLuz(dt); let pista = false;
   for (const o of s.cosas) {
     const d = o.z - s.z; if (d < -4 || d > 28) continue;
     if (o.t === 'estrella' && !o.ya && abs(d) < 0.5 && abs(o.x - s.x) < 0.75 && abs(o.y - s.y - 0.55) < 0.75) { o.ya = 1; suma(1); son.estrella(s.n); chispas(o.x, o.y + 0.2, o.z, 9); }
-    if (o.t === 'valla' && !o.ya) { if (d > 0 && d < 6.5) { pista = true; if (!s.avisada && d < 5.5) { s.avisada = true; di('salta'); } } if (d < 0.35 && d > -0.6) { o.ya = 1; if (s.y < 0.3) { s.giro = A; son.tropiezo(); chispas(s.x, 0.7, s.z, 12); } } }
+    if ((o.t === 'valla' || o.t === 'rodante') && !o.ya) { if (d > 0 && d < 6.5) { pista = true; if (!s.avisada && d < 5.5) { s.avisada = true; di('salta'); } } if (d < 0.35 && d > -0.6) { o.ya = 1; if (s.y < 0.3) { s.giro = A; son.tropiezo(); chispas(s.x, 0.7, s.z, 12); } } }
     if (o.id === 'setas-no' && !o.on) { o.luz = lim(o.luz + (ledan(o.x, 0.6, o.z) > 0.45 ? dt : -dt * 2)); if (o.luz > 0.3) { o.on = A; son.brillo(); chispas(o.x, 0.9, o.z, 10, { c: [0.4, 1, 0.9] }); if (!o.dio) { o.dio = 1; suma(1); } } }
     if (o.t === 'ojos' && !o.ido) { if (ledan(o.x, o.y, o.z) > 0.3 || o.va > 0 || d < 2) { if (!o.va) son.ojos(); o.va += dt * 4; if (o.va >= 1) o.ido = 1; } }
   }
@@ -173,25 +173,25 @@ const lucesDe = (n, al = 1) => { for (let i = 0; i < n; i++) { const r = (q) => 
 for (const [t, n] of [['pointerdown', 'baja'], ['pointermove', 'mueve'], ['pointerup', 'sube'], ['pointercancel', 'sube']]) lienzo.addEventListener(t, (e) => { if (s.fase === 'juego' && s.cine?.[n]) { if (n === 'baja') quieta = 0; s.cine[n](...enLamina(e), e); } });
 
 // --- La historia: actos seguidos. Cada uno prepara sus dibujos (los demás se sueltan, para no llenar la tarjeta gráfica)
-const REPITE = new Set(['suelo', 'agua', 'lejos']), ELLA = /^ella-(brazo|pierna|pelo|cuerpo|suela|salta|alegre|sorpresa|piensa|vara|varita|atras)$/, FUERA_DE_CASA = 'suelo|lejos|luna$|a-(grunon|duerme|manos|frondoso)$|helecho|setas|azules|roca|moras|rama$|raiz|caido';
-async function prepara(usa) {
+const REPITE = new Set(['suelo', 'agua', 'lejos']), ELLA = /^ella-(brazo|pierna|pelo|cuerpo|suela|salta|alegre|sorpresa|piensa|vara|varita|atras|lado\d)$/, FUERA_DE_CASA = 'suelo|lejos|luna$|a-(grunon|duerme|manos|frondoso)$|helecho|setas|azules|roca|moras|rama$|raiz|caido';
+async function prepara(usa, galope) {
   const hace = (n) => n === 'estrella' || ELLA.test(n) || (quien() ? ANIMALES[quien()].dibujos.test(n) : false) || usa.test(n);
-  for (const n of Object.keys(T)) if (DATOS.img[n] && !hace(n)) { gl.deleteTexture(T[n].t); delete T[n]; }
-  await Promise.all(Object.entries(DATOS.img).filter(([n]) => !T[n] && hace(n)).map(async ([n, u]) => { const i = new Image(); i.src = u; await i.decode(); textura(n, i, REPITE.has(n)); }));
+  for (const n of Object.keys(T)) if (n.includes(':') || (galope && GALOPE[n]) || (DATOS.img[n] && !hace(n))) { gl.deleteTexture(T[n].t); delete T[n]; }
+  await Promise.all(Object.entries(DATOS.img).filter(([n]) => !T[n] && hace(n)).map(async ([n, u]) => { const i = new Image(); i.src = u; await i.decode(); if (galope && GALOPE[n]) parteGalope(n, i); else textura(n, i, REPITE.has(n)); })); programaVol(); calienta();
 }
 /** Empieza un acto con la pantalla tapada: lo suyo en `cambia` y sus dibujos en `usa`. */
 /** Las partes con más cosas moviéndose deprisa (lo dijo la tablet: 11 % y 7 % de tirones) se pintan con menos nitidez: no se nota y cuesta un tercio menos. Al salir vuelve la de antes. */
 const LIGERA = { caza: 1.2, pantano: 1.25 }; let plena = 0;
 function ajustaNitidez(acto) { const q = LIGERA[acto]; if (plena) { res = max(res, plena); plena = 0; } if (q && res > q) { plena = res; res = q; } medidas(); }
 async function monta(v, usa, cambia = {}) {
-  const { n } = s; s = Object.assign(nuevo(), { n, vacio: true }); $('salta').hidden = $('destello').hidden = true; await prepara(usa); if (!sigue(v)) return false;
+  const { n } = s; s = Object.assign(nuevo(), { n, vacio: true }); $('salta').hidden = $('destello').hidden = true; await prepara(usa, cambia.galope); if (!sigue(v)) return false;
   s = Object.assign(nuevo(), { n, fase: 'saluda' }, cambia); ajustaNitidez(s.acto); s.camara = { x: 0, y: 2.25, z: s.z - 5.2, p: 0.11 }; s.tope = s.z; return true;
 }
 let tiene = 1; const tapa = async (como = '') => { $('velo').className = `va ${como}`; await espera(0.95); }, destapa = () => { document.body.classList.remove('cine'); $('pasa').hidden = true; $('mandos').hidden = false; $('velo').classList.remove('va'); joyasQue(tiene); };
 async function llega(z, v) { s.tope = z; s.fase = 'paseo'; await hasta(() => s.z >= z - 0.15, v); s.guia = false; }
 const FUERA = Symbol('fuera');
 /** Lleva los valores `d` de `o` a su sitio en `t` segundos (hasta que cambie la escena). */
-const lleva3 = (o, d, t, lineal) => new Promise((r) => { s.tw = s.tw.filter((w) => w.o !== o || !Object.keys(d).some((k) => k in w.d)); s.tw.push({ o, d, de: Object.fromEntries(Object.keys(d).map((k) => [k, o[k]])), t: 0, dura: QUIETO ? 0.01 : t, lineal, r }); });
+const lleva3 = (o, d, t, lineal) => new Promise((r) => { s.tw = s.tw.filter((w) => w.o !== o || !Object.keys(d).some((k) => k in w.d)); s.tw.push({ o, d, de: Object.fromEntries(Object.keys(d).map((k) => [k, o[k] ?? (/^(al|alto|anchoK|esp)$/.test(k) ? 1 : 0)])), t: 0, dura: QUIETO ? 0.01 : t, lineal, r }); });
 /** Una escena de película: bandas negras y ⏭. Si la pasa, se deja a medias y sigue lo de después. */
 async function escena(v, guion) {
   const de = s, f = {}; let fuera = false; const ok = () => { if (fuera || !sigue(v) || s !== de) throw FUERA; }; s.fase = 'cine'; document.body.classList.add('cine'); $('pasa').hidden = false; $('mandos').hidden = true;
@@ -205,7 +205,7 @@ async function montaLamina(v, usa, f, cambia = {}) { if (!await monta(v, usa, { 
 let nivelAhora = 'normal';
 /** Juega desde el acto `desde` hasta el final (o solo `cuantos` actos, en las pruebas). */
 async function empieza(desde = 0, miedo = false, nivel = nivelAhora, cuantos = 99) {
-  abreAudio(); eco(); suave = miedo; const v = ++vivo; hablando?.(); muestra = []; lentos = 0; s = nuevo(); s.vacio = true; llenaBolsa(PRUEBAS[desde]?.bolsa); const p = PRUEBAS[desde]; desde = p?.desde ?? desde; tiene = desde > 7 ? 2 : 1; $('portada').hidden = true; $('mandos').hidden = true; await tapa(); if (!sigue(v)) return;
+  abreAudio(); eco(); suave = miedo; const v = ++vivo; hablando?.(); empiezaMedida(); lentos = 0; s = nuevo(); s.vacio = true; llenaBolsa(PRUEBAS[desde]?.bolsa); const p = PRUEBAS[desde]; desde = p?.desde ?? desde; tiene = desde > 9 ? 2 : 1; $('portada').hidden = true; $('mandos').hidden = true; cinto(['varita', 'zapatos', ...(desde > 20 ? ['cinta'] : [])]); await tapa(); if (!sigue(v)) return;
   for (const acto of p?.acto ? [p.acto] : ACTOS.slice(desde, desde + cuantos)) { window.ACTO = acto.name; await acto(v, nivel); if (!sigue(v)) return; }
   mision = null; s.fase = 'fin'; $('fluidez').textContent = fluidez(); $('mandos').hidden = true; $('portada').hidden = false; $('velo').className = '';
 }

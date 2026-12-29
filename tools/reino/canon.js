@@ -3,7 +3,7 @@
 const { sin, cos, abs, min, max, PI, hypot, exp, random, sqrt, sign, floor, round } = Math, $ = (id) => document.getElementById(id);
 const lim = (v, a = 0, b = 1) => max(a, min(b, v)), mez = (a, b, k) => a + (b - a) * k, su = (a, b, v) => { const t = lim((v - a) / (b - a)); return t * t * (3 - 2 * t); }, az = (a, b) => a + random() * (b - a);
 const calma = matchMedia('(prefers-reduced-motion: reduce)').matches; let PRISA = 1;
-const lienzo = $('lienzo'), gl = lienzo.getContext('webgl2', { alpha: false, antialias: true, powerPreference: 'high-performance' });
+const lienzo = $('lienzo'), gl = lienzo.getContext('webgl2', { alpha: false, antialias: true, powerPreference: 'high-performance' }); if (typeof calor === 'function') calor(gl); // en la Bahía, calor.js
 const F = 1500, OJO = 1.47, HOR = 910, MED = 1176, L = .355, ZR = 3.85, ZB = 3.45, equis = (n) => (n - 5) * L;
 const VZ = [7.6, 6.1, 4.95], ANCHO = 4.5, ALTO = 3.5, BASE = .17, CA = .76, CH = .83; // velas; plataforma y cañón
 
@@ -180,10 +180,10 @@ function pinta() {
 let ac = null, sal, rod; const abre = () => { if (ac) { ac.resume?.(); return; } ac = new (window.AudioContext || window.webkitAudioContext)(); const cm = ac.createDynamicsCompressor(); sal = ac.createGain(); sal.gain.value = .9; sal.connect(cm).connect(ac.destination);
   cargaSones().then(() => { const o = ac.createBufferSource(); o.buffer = BUF.rodar; o.loop = true; rod = ac.createGain(); rod.gain.value = 0; o.connect(rod).connect(sal); o.start(); }); };
 const salida = () => sal;
-const SON = { rueda: (v) => { if (!rod) return; rod.gain.setTargetAtTime(min(1.6, v * .7), ac.currentTime, .05); C.chir -= v * .016; if (v > .4 && C.chir < 0) { C.chir = az(.5, 1.1); suena('crujido', .35, 1.1); } },
+const SON = { rueda: (v) => { if (!rod) return; rod.gain.setTargetAtTime(min(hayVoz() ? .22 : .85, v * .7), ac.currentTime, .05); C.chir -= v * .016; if (v > .4 && C.chir < 0) { C.chir = az(.5, 1.1); suena('crujido', .35, 1.1); } },
   clac: () => suena('clac', 1), ata: () => suena('soga', 1), tela: () => suena('velacae', 1), anilla: () => suena('anilla', .8, az(.8, 1.3)), raja: () => suena('raja', 1), tirante: () => suena('tirante', 1), corta: () => suena('corta', 1), clonc: (v = .5) => suena('ancla', min(1.1, .2 + v)),
   chispa: () => suena('chispa', 1), mecha: () => suena('mecha', 1), bum: () => suena('bum', 1.3), plof: () => suena('tinta', 1), bien: () => arpegio([523, 659, 784, 1047], .09, .8), tic: () => suena('toque', 1) };
-const BUFV = {}; let hablando = null; async function di(k, vel = 1) { if (!VOZ[k] || !ac) return; try { BUFV[k] ??= await ac.decodeAudioData(Uint8Array.from(atob(VOZ[k].split(',')[1]), (c) => c.charCodeAt(0)).buffer); } catch { return; } try { hablando?.stop(); } catch { /* ya había acabado */ } const s = ac.createBufferSource(); s.buffer = BUFV[k]; s.playbackRate.value = vel; const g = ac.createGain(); g.gain.value = 1.5; s.connect(g).connect(sal); s.start(); hablando = s; await espera(BUFV[k].duration / vel + .12); }
+const BUFV = {}; let hablando = null; window.VOZ_SUENA = () => !!hablando; async function di(k, vel = 1) { if (!VOZ[k] || !ac) return; try { BUFV[k] ??= await ac.decodeAudioData(Uint8Array.from(atob(VOZ[k].split(',')[1]), (c) => c.charCodeAt(0)).buffer); } catch { return; } try { hablando?.stop(); } catch { /* ya había acabado */ } const s = ac.createBufferSource(); s.buffer = BUFV[k]; s.playbackRate.value = vel; const g = ac.createGain(); g.gain.value = typeof ALTO_VOZ === 'undefined' ? 1.5 : 0.95 * (ALTO_VOZ[k] ?? 1); s.connect(g).connect(sal); s.start(); hablando = s; s.onended = () => { if (hablando === s) hablando = null; }; await espera(BUFV[k].duration / vel + .12); }
 const pulgas = (k) => di(k, 1.16), marrajo = (k) => di(k, .80);
 
 // --- El juego

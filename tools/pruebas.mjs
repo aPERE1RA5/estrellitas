@@ -18,7 +18,7 @@ import { ABECEDARIO, nombreDeLetra, nombreNumero } from '../core/numeros.js';
 import { laberintoJusto, colocarObjetos } from '../ui/mesa/carrera.js';
 import { claveEmoji, emojisDe } from '../core/emoji.js';
 import memoria, { cartasImagenes, cartasDe, PAREJAS_POR_NIVEL, modosDe } from '../games/memoria.js';
-import { calcularPremios, elegirPegatinas, elegirPersonaje, personajesGanados, TODAS, PAGINAS, MAX_POR_SESION } from '../core/coleccion.js';
+import { calcularPremios, elegirPegatinas, elegirPersonaje, premioPersonaje, personajesGanados, TODAS, PAGINAS, MAX_POR_SESION } from '../core/coleccion.js';
 import { lugarSugerido, posicionesMapa } from '../ui/inicio.js';
 import colorear from '../games/colorear.js';
 import construir from '../games/construir.js';
@@ -397,6 +397,37 @@ await prueba('colección: los personajes (favoritos) se ganan uno a uno y no se 
   assert.equal(elegirPersonaje(estado, favs), null, 'ya están todos');
   assert.deepEqual(personajesGanados({ personajes: ['favoritos/a', 'favoritos/borrado'] }, favs), ['favoritos/a'], 'un favorito borrado no cuenta');
   assert.equal(elegirPersonaje({}, []), null, 'sin favoritos no hay personajes');
+});
+
+await prueba('colección: cada sesión terminada da un personaje, y el que se enseña siempre es suyo', () => {
+  const favs = ['favoritos/a', 'favoritos/b', 'favoritos/c'];
+  let estado = { personajes: [] };
+  for (let i = 1; i <= 3; i++) {
+    const p = premioPersonaje(estado, favs);
+    estado = p.estado;
+    assert.equal(p.nuevo, true, 'mientras falten, cada sesión da uno nuevo');
+    assert.equal(estado.personajes.length, i);
+    assert.ok(estado.personajes.includes(p.clave), 'el que sale en el final tiene que estar guardado');
+  }
+  const despues = premioPersonaje(estado, favs);
+  assert.equal(despues.nuevo, false, 'con todos ganados, sale uno de los suyos');
+  assert.ok(estado.personajes.includes(despues.clave));
+  assert.deepEqual(despues.estado.personajes, estado.personajes);
+  assert.equal(premioPersonaje({ personajes: ['favoritos/borrado'] }, []).clave, null, 'sin imágenes no sale nadie');
+  assert.equal(premioPersonaje({}, ['favoritos/a']).clave, 'favoritos/a', 'vale con el registro de versiones antiguas');
+});
+
+await prueba('mesa: la frase del final nunca dice «empate» si hay una sola corona', () => {
+  const j = (ficha, maquina = false) => ({ ficha, maquina });
+  const jugadores = [j({ tipo: 'avatar', nombre: '' }), j({ tipo: 'imagen', nombre: '' }), j({ tipo: 'emoji', nombre: 'el panda' }), j({ tipo: 'imagen', nombre: '' }, true)];
+  const de = (ganadores, equipo) => mesa.fraseFinal({ jugadores, ganadores, equipo });
+  assert.equal(de([0]), 'mesaGanasTu');
+  assert.equal(de([1]), 'mesaGanaCorona', 'ficha sin nombre: ha ganado, no es empate');
+  assert.equal(de([2]), 'mesaGana');
+  assert.equal(de([3]), 'mesaGanaTablet');
+  assert.equal(de([]), 'mesaEmpate');
+  assert.equal(de([0, 1]), 'mesaEmpate');
+  assert.equal(de([], true), 'mesaEquipo');
 });
 
 await prueba('mapa: sugiere el primer sitio sin visitar o el que menos domina, y coloca todo dentro', () => {

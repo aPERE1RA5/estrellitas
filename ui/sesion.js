@@ -247,7 +247,7 @@ export async function pantallaFin(raiz, { ganadas, avatarSVG, favorito, personaj
   raiz.replaceChildren(el('div.pantalla.fin',
     el('div.fin-premio',
       el('div.avatar-grande.baila', { html: avatarSVG }),
-      // Si hay dibujos favoritos, uno aparece como premio junto al avatar.
+      // El personaje que acaba de ganar (o, si ya los tiene todos, uno de los suyos), junto al avatar.
       favorito ? el(`div.favorito-premio.salta${personajeNuevo ? '.nuevo' : ''}`, el('img', { src: favorito, alt: '' })) : null,
       el('div.mascota-fin', crearMascota({ estado: 'celebra', tam: 'clamp(110px, 22vmin, 220px)' }))),
     estrellasGanadas,

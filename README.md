@@ -217,7 +217,7 @@ Para un tema nuevo: su entrada en `TEMAS` (`core/temporadas.js`) y en `APARIENCI
 ## Cambios tras las notas del modo prueba (3 dic.)
 - **Cantidades con ilustraciones** (el 9 solo mostraba una manzana: las ilustraciones se estiraban al tamaño de la carta).
 - **Avatar** (versión antigua, ya retirada: ahora es su ilustración con looks, mascotas y compañeros; ver «Mi personaje»).
-- **Mis personajes**: los favoritos se ganan como pegatinas (uno cada vez que una sesión da pegatinas) y se ven en el álbum; los que faltan, en silueta.
+- **Mis personajes**: se gana uno al terminar cada sesión (el que sale junto a ella en el final) y se ven en el álbum; los que faltan, en silueta.
 - **Rótulos** con el nombre de cada asignatura en el mapa y de cada juego (con una frase de para qué sirve) al elegir juego.
 - **Final de sesión**: nivel de la asignatura (1 a 4, con aviso al subir), estrellitas de lo dominado y botón ➡️ para pasar al siguiente juego.
 - **Sumas y restas**: la explicación con los dibujos sale ya tras el primer fallo, hay un 💡 de ayuda a demanda y se pueden contar los dibujos tocándolos.

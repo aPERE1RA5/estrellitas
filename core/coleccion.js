@@ -107,7 +107,7 @@ export function calcularPremios(anterior, { dominados }) {
 
 /**
  * Personajes (los favoritos que la familia ha subido) que ya se han ganado, solo los que aún existen. Puro.
- * Se gana uno cada vez que una sesión da pegatinas; los personajes aparecen en el álbum igual que ellas.
+ * Se gana uno al terminar cada sesión (`premioPersonaje`); aparecen en el álbum y se colorean en el taller.
  */
 export function personajesGanados(estado, clavesFavoritos) {
   const hay = new Set(clavesFavoritos);
@@ -119,6 +119,17 @@ export function elegirPersonaje(estado, clavesFavoritos, azar = Math.random) {
   const ya = new Set(estado.personajes || []);
   const libres = clavesFavoritos.filter((k) => !ya.has(k));
   return libres.length ? libres[Math.floor(azar() * libres.length)] : null;
+}
+
+/**
+ * El personaje que sale al terminar una sesión (puro): uno nuevo cada vez mientras quede alguno y, después, uno de los suyos.
+ * El que se enseña está SIEMPRE entre los ganados: si sale en la fiesta, ella lo busca luego en el álbum y en el taller.
+ */
+export function premioPersonaje(estado, clavesFavoritos, azar = Math.random) {
+  const nuevo = elegirPersonaje(estado, clavesFavoritos, azar);
+  if (nuevo) return { estado: { ...estado, personajes: [...(estado.personajes || []), nuevo] }, clave: nuevo, nuevo: true };
+  const suyos = personajesGanados(estado, clavesFavoritos);
+  return { estado, clave: suyos.length ? suyos[Math.floor(azar() * suyos.length)] : null, nuevo: false };
 }
 
 /** Elige `n` pegatinas que aún no tiene, repartiendo entre páginas (puro; `azar` para probarlo). */
@@ -146,14 +157,12 @@ export async function coleccion() {
   return { ...estadoNuevo(), ...((await bd.leer('estado', 'coleccion')) || {}) };
 }
 
-/** Al terminar una sesión: guarda y devuelve las pegatinas nuevas (puede ser una lista vacía). */
+/** Al terminar una sesión: guarda y devuelve las pegatinas nuevas (puede ser una lista vacía) y el personaje que sale (`nuevo` o ya suyo). */
 export async function premiarSesion({ dominados, favoritos = [] }) {
   const { estado, nuevas } = calcularPremios(await coleccion(), { dominados });
   const elegidas = elegirPegatinas(estado.pegatinas, nuevas);
   estado.pegatinas = [...estado.pegatinas, ...elegidas.map((x) => x.id)];
-  // Cuando la sesión da pegatinas, también se gana uno de sus personajes (si ha subido favoritos).
-  const personaje = nuevas > 0 ? elegirPersonaje(estado, favoritos) : null;
-  if (personaje) estado.personajes = [...(estado.personajes || []), personaje];
-  await bd.escribir('estado', estado, 'coleccion');
-  return { pegatinas: elegidas, personaje };
+  const premio = premioPersonaje(estado, favoritos);
+  await bd.escribir('estado', premio.estado, 'coleccion');
+  return { pegatinas: elegidas, personaje: premio.clave, personajeNuevo: premio.nuevo };
 }

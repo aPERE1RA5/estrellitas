@@ -430,6 +430,19 @@ export const fondoPieza = ({ fila, col }, lado) => (lado > 1
 /** Siguiente jugador (en orden, dando la vuelta). */
 export const siguienteTurno = (actual, jugadores) => (actual + 1) % jugadores;
 
+/**
+ * Qué frase de `comun.json` se dice al acabar. Con una sola corona nunca es empate, aunque la ficha que gana no tenga nombre
+ * (una foto o un personaje subidos sin ponérselo).
+ */
+export function fraseFinal({ jugadores, ganadores = [], equipo = false }) {
+  if (equipo) return 'mesaEquipo';
+  if (ganadores.length !== 1) return 'mesaEmpate';
+  const { ficha, maquina } = jugadores[ganadores[0]];
+  if (ficha.tipo === 'avatar' && !maquina) return 'mesaGanasTu';
+  if (ficha.nombre) return 'mesaGana';
+  return maquina ? 'mesaGanaTablet' : 'mesaGanaCorona';
+}
+
 /** Índices de quienes tienen más puntos (puede haber empate). */
 export function ganadoresPorPuntos(puntos) {
   const max = Math.max(...puntos);

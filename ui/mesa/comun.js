@@ -7,6 +7,7 @@ import { el, boton, esperar, animar } from '../dom.js';
 import { dibujarAvatar } from '../yo.js';
 import { clavesFamilia, clavesFavoritos, urlImagen, nombreImagen, urlIcono, idIconoOpcionMesa } from '../../core/imagenes.js';
 import { rellenar, contraer } from '../../core/frases.js';
+import { fraseFinal } from '../../core/mesa.js';
 import { leer, escribir } from '../../core/db.js';
 import { decir, callar } from '../../core/audio.js';
 import { sonar } from '../../core/sonidos.js';
@@ -314,18 +315,14 @@ export function crearDado() {
  */
 export function finPartida(raiz, { jugadores, ganadores = [], equipo = false, comun, otraVez, menu, inicio, frase }) {
   const todos = equipo ? jugadores.map((_, i) => i) : ganadores;
-  const texto = frase || (equipo ? comun.mesaEquipo
-    : ganadores.length !== 1 ? comun.mesaEmpate
-      : jugadores[ganadores[0]].ficha.tipo === 'avatar' && !jugadores[ganadores[0]].maquina ? comun.mesaGanasTu
-        : jugadores[ganadores[0]].maquina && !jugadores[ganadores[0]].ficha.nombre ? comun.mesaGanaTablet
-          : nombreJugador(jugadores[ganadores[0]]) ? rellenar(comun.mesaGana, { nombre: nombreJugador(jugadores[ganadores[0]]) }) : comun.mesaEmpate);
+  const texto = frase || rellenar(comun[fraseFinal({ jugadores, ganadores, equipo })], { nombre: ganadores.length === 1 ? nombreJugador(jugadores[ganadores[0]]) : '' });
   const podio = el('div.podio-mesa', ...jugadores.map((j, i) => el(`div.podio-jugador${todos.includes(i) ? '.ganador' : ''}`,
     { style: { '--color': j.color } },
     todos.includes(i) ? el('span.corona-mesa', { 'aria-hidden': 'true' }, '👑') : null,
     dibujoFicha(j.ficha),
     el('span.aplauso', { 'aria-hidden': 'true' }, '👏'))));
   raiz.replaceChildren(el('div.pantalla.en-familia.mesa-fin',
-    el('main.fin-mesa', podio,
+    el('main.fin-mesa', { 'data-frase': texto }, podio, // la frase, para la prueba automática
       el('div.acciones-fin',
         boton('🔁', otraVez, { clase: 'grande verde', etiqueta: 'Otra partida' }),
         boton('🎲', menu, { clase: 'grande', etiqueta: 'Otros juegos' }),

@@ -9,7 +9,7 @@ function barajarCon(lista, azar) {
 }
 
 /** Semitonos que se le suben o bajan a la voz de quien graba, según quién habla (la narradora no se toca). */
-export const TONOS = { Narradora: 0, Caperucita: 1.5, Mamá: 0.5, Abuela: -1, Cazador: -1.8, Lobo: -2.5, Pequeño: 3, Mediano: 2, Mayor: 1, Gato: 1, Juan: 2, Princesa: 2.6, Rey: -1.6, Campesina: -0.4, Ogro: -3.4 };
+export const TONOS = { Narradora: 0, Caperucita: 1.5, Mamá: 0.5, Abuela: -1, Cazador: -1.8, Lobo: -2.5, Pequeño: 3, Mediano: 2, Mayor: 1, Gato: 1, Juan: 2, Princesa: 2.6, Rey: -1.6, Hansel: 1.6, Gretel: 2.6, Papá: -1.2, Bruja: -1.2, Niños: 3, Campesina: -0.4, Ogro: -3.4 };
 
 // [quién lo dice, qué dice, segundos de pausa después]
 const CAPERUCITA = [
@@ -233,6 +233,104 @@ const GATO = [
   ['Narradora', '¡Y seis!', 0.2],
 ];
 
+const HANSEL = [
+  ['Narradora', 'Había una vez dos hermanos que se llamaban Hansel y Gretel. Vivían con sus papás, junto a un bosque muy grande.', 0.7],
+  ['Mamá', 'Hoy vamos todos a por leña. ¡No os alejéis!', 0.7],
+  ['Hansel', 'Mira, Gretel. ¡Qué piedras tan bonitas!', 0.7],
+  ['Narradora', 'Frótalas con el dedo, y verás cómo brillan. Vamos a guardar diez.', 0.7],
+  ['Hansel', 'Iré dejando piedras. Así sabremos volver.', 0.7],
+  ['Narradora', 'Buscando leña, bajó la niebla. Y ya no se veía a papá ni a mamá.', 0.7],
+  ['Gretel', 'Hansel, ¡nos hemos perdido!', 0.7],
+  ['Narradora', 'Aparta las nubes, y deja salir a la luna.', 0.7],
+  ['Hansel', '¡Las piedras brillan! ¡Por aquí!', 0.7],
+  ['Papá', '¡Hijos míos! ¡Qué susto nos habéis dado!', 0.7],
+  ['Narradora', 'Otro día volvieron al bosque. Pero Hansel ya solo tenía una piedra.', 0.7],
+  ['Hansel', 'No importa. ¡Dejaré migas de pan!', 0.7],
+  ['Narradora', '¡Oh, no! ¡Los pájaros! ¡Espántalos!', 0.7],
+  ['Gretel', '¡Fuera! ¡Que no os comáis nuestro camino!', 0.7],
+  ['Narradora', 'Pero eran muchos, y tenían mucha hambre. No dejaron ni una miga.', 0.7],
+  ['Narradora', 'Y llegó la noche. Una noche negra, negra.', 0.7],
+  ['Gretel', 'Dame la mano, Hansel. Yo llevo el farol.', 0.7],
+  ['Narradora', 'Llévalos tú. Fíjate bien en lo que hay en cada camino.', 0.7],
+  ['Hansel', '¿Qué ha sido ese ruido?', 0.7],
+  ['Gretel', '¡Tapa el farol! ¡Chsss!', 0.7],
+  ['Papá', '¡Hansel! ¡Gretel! ¿Dónde estáis?', 0.7],
+  ['Narradora', 'Sus papás los buscaban. Pero el viento se llevaba sus voces.', 0.7],
+  ['Narradora', 'Por la mañana, un pájaro blanco se puso a cantar. Era muy, muy raro.', 0.7],
+  ['Gretel', '¡Deja caer azúcar! ¡Vamos detrás!', 0.7],
+  ['Narradora', 'Limpia la niebla con la mano. ¿Qué habrá detrás?', 0.7],
+  ['Hansel', '¡Una casa! ¡Una casa de dulce!', 0.7],
+  ['Narradora', '¡Qué hambre tenían! Arranca un trozo, y pruébalo.', 0.7],
+  ['Hansel', '¡El tejado es de galleta!', 0.7],
+  ['Gretel', '¡Y la ventana, de caramelo!', 0.7],
+  ['Gretel', 'Hansel... Este niño de galleta está llorando.', 0.7],
+  ['Bruja', 'Ñam, ñam, ñam... ¿Quién se come mi casita?', 0.7],
+  ['Bruja', '¡Pobrecitos míos! Pasad, pasad. Tengo tortitas con miel.', 0.7],
+  ['Narradora', 'Parecía una viejecita muy buena.', 0.7],
+  ['Hansel', '¡Qué ricas!', 0.7],
+  ['Gretel', 'Hansel... Mira la sombra.', 0.7],
+  ['Narradora', 'Mueve la vela. ¿Qué se ve en la pared?', 0.7],
+  ['Bruja', '¡Ja, ja, ja! ¡Ya sois míos!', 0.7],
+  ['Narradora', '¡Era una bruja! ¡Corre, busca una salida!', 0.7],
+  ['Gretel', '¡Está cerrada! ¡Por allí!', 0.7],
+  ['Hansel', '¡Gretel! ¡Ayúdame!', 0.7],
+  ['Bruja', 'A ti te daré de comer, hasta que estés bien gordito. ¡Y luego, al horno!', 0.7],
+  ['Gretel', 'No tengas miedo, Hansel. Te voy a sacar de ahí.', 0.7],
+  ['Bruja', '¡Niña! ¡A cocinar! Y no te equivoques.', 0.7],
+  ['Narradora', 'Escucha bien lo que pide, y échalo en el caldero.', 0.7],
+  ['Bruja', 'Primero, una seta. Después, un calcetín.', 0.7],
+  ['Bruja', 'Un ojo de caramelo, una seta y un moco de sapo.', 0.7],
+  ['Bruja', 'Un calcetín, un moco de sapo, una seta y un ojo de caramelo.', 0.7],
+  ['Narradora', 'Ahora remueve, remueve, dando vueltas.', 0.7],
+  ['Narradora', 'Los ratones querían ayudar. ¡Traían pimienta!', 0.7],
+  ['Bruja', '¡A... a... achís! ¡Mis gafas! ¡No veo nada!', 0.7],
+  ['Bruja', 'A ver, niño. Saca el dedo, que lo toque.', 0.7],
+  ['Gretel', 'Hansel, ¡dale el huesito!', 0.7],
+  ['Narradora', 'Cuando venga la mano, acerca el hueso. ¡Rápido!', 0.7],
+  ['Bruja', '¡Qué flaco! ¡Si es todo hueso!', 0.7],
+  ['Bruja', '¡Pues me da igual! ¡Mañana enciendo el horno!', 0.7],
+  ['Narradora', 'Aquella noche, la bruja se quedó dormida. ¡Y tenía la llave!', 0.7],
+  ['Narradora', 'Muy despacito. Si abre un ojo, ¡no te muevas!', 0.7],
+  ['Bruja', 'Mmm... Niños asados... Mmm...', 0.7],
+  ['Gretel', '¡Ya la tengo!', 0.7],
+  ['Hansel', '¡Lo has conseguido, Gretel!', 0.7],
+  ['Bruja', '¿Dónde vais, ratoncitos?', 0.7],
+  ['Bruja', '¡Al horno! ¡Mira si ya está caliente!', 0.7],
+  ['Gretel', 'Es que no sé cómo se hace. ¿Me lo enseñas?', 0.7],
+  ['Bruja', '¡Niña tonta! ¡Se hace así!', 0.7],
+  ['Narradora', 'Espera... Espera... ¡Ahora! ¡Empujad!', 0.7],
+  ['Bruja', '¡Nooo! ¡Mi hechizo!', 0.7],
+  ['Narradora', 'El horno era mágico. ¡Puf! Salió un humo morado, muy morado...', 0.7],
+  ['Hansel', '¡Gretel, la casa se mueve!', 0.7],
+  ['Narradora', 'Sin la bruja, la casa se deshacía. ¡Corred, corred!', 0.7],
+  ['Gretel', '¡Salta, Hansel!', 0.7],
+  ['Hansel', '¡Por los pelos! ¡Mira, un cofre!', 0.7],
+  ['Gretel', 'Los niños de galleta... ¡son niños de verdad!', 0.7],
+  ['Narradora', 'Sigue el dibujo con el dedo, y rompe el hechizo.', 0.7],
+  ['Niños', '¡Gracias! ¡Gracias!', 0.7],
+  ['Narradora', 'Y el pájaro de azúcar era, en realidad, un cisne grande y blanco.', 0.7],
+  ['Bruja', '¡Os vais a enterar! ¡Soy muy mala! ¡Muy mala!', 0.7],
+  ['Hansel', '¡Pero si es una galletita!', 0.7],
+  ['Narradora', 'El cisne los llevó a todos por el aire. Llévalo tú.', 0.7],
+  ['Hansel', '¡Mi piedra brilla! ¡Papá y mamá están cerca!', 0.7],
+  ['Gretel', '¡Allí! ¡Los faroles!', 0.7],
+  ['Mamá', '¡Hansel! ¡Gretel! ¡No hemos dejado de buscaros!', 0.7],
+  ['Gretel', 'Nunca más entraremos en casa de alguien que no conocemos.', 0.7],
+  ['Papá', '¡Qué valientes habéis sido los dos!', 0.7],
+  ['Narradora', 'Y con el cofre, nunca más les faltó el pan. Ni a ellos, ni a los pájaros.', 0.7],
+  ['Narradora', 'Y colorín, colorado, este cuento se ha acabado.', 0.7],
+  ['Narradora', '¡Uno!', 0.2],
+  ['Narradora', '¡Dos!', 0.2],
+  ['Narradora', '¡Tres!', 0.2],
+  ['Narradora', '¡Cuatro!', 0.2],
+  ['Narradora', '¡Cinco!', 0.2],
+  ['Narradora', '¡Seis!', 0.2],
+  ['Narradora', '¡Siete!', 0.2],
+  ['Narradora', '¡Ocho!', 0.2],
+  ['Narradora', '¡Nueve!', 0.2],
+  ['Narradora', '¡Y diez!', 0.2],
+];
+
 export const CUENTOS = [
   { id: 'caperucita', nombre: 'Caperucita Roja', frases: CAPERUCITA, escenas: 15, minis: 8, modulo: () => import('../ui/cuentos/caperucita.js'),
     solas: [55, 56, 57, 58, 59, 60, 69, 72, 80, 81, 89, 90], // las que siguen solas aunque lea ella: se dicen mientras juega (contar las piedras, correr por el puente…)
@@ -252,6 +350,11 @@ export const CUENTOS = [
     caras: { Gato: 'gato', Juan: 'juan', Princesa: 'princesa', Campesina: 'campesina', Ogro: 'ogro' },
     pegatinas: ['el gato con botas', 'Juan y la princesa', 'el ratoncito'] },
 ];
+/** Cuentos a medio montar: se pueden abrir por su id (pruebas), pero no salen en la librería, ni en el álbum, ni se publican sus archivos. Al acabar, su entrada pasa a CUENTOS. */
+export const EN_OBRAS = [
+  { id: 'hansel', nombre: 'Hansel y Gretel', frases: HANSEL, escenas: 5, minis: 0, modulo: () => import('../ui/cuentos/hansel.js'),
+    solas: [14, 20, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95], iconos: [], caras: {}, pegatinas: [] },
+];
 /** Miniatura de la página `n` (desde 1). */
 export const archivoPagina = (cuento, n) => `${cuento.pagina || 'pag-'}${n}`;
 /** Archivo de la pegatina `i` (desde 0). Si se corrige una ya publicada, cambia de nombre: la vieja sigue guardada en la tablet. */
@@ -265,7 +368,7 @@ export const PAGINA_CUENTOS = { id: 'cuentos', icono: '📚', titulo: 'Mis cuent
 /** La que se gana al acabar el cuento por vez número `veces` (null si ya las tiene todas). */
 export const pegatinaDeCuento = (cuento, veces) => (veces >= 1 && PAGINA_CUENTOS.pegatinas.find((x) => x.id === `cuento-${cuento.id}-${veces}`)) || null;
 export const pegatinasDeCuentos = async () => (await Promise.all(CUENTOS.map(async (c) => { const { veces } = await leerCuento(c); return c.pegatinas.map((_, i) => pegatinaDeCuento(c, i + 1)).slice(0, veces); }))).flat();
-export const cuentoPorId = (id) => CUENTOS.find((c) => c.id === id);
+export const cuentoPorId = (id) => [...CUENTOS, ...EN_OBRAS].find((c) => c.id === id);
 
 /** { 1: { q, t, p }, … }, como las usa el motor. */
 export const frasesDe = (cuento) => Object.fromEntries(cuento.frases.map(([q, t, p], i) => [i + 1, { q, t, p, sola: cuento.solas.includes(i + 1) }]));

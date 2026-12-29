@@ -811,7 +811,7 @@ Diseño en `docs/disenos/reino-estrellas-perdidas.md`; código en `core/reino.js
 
 - [x] **Caperucita, más larga** (29 dic.): 15 escenas y 91 frases; cuatro escenas nuevas, movimiento por secuencias de dibujos y puente de cuerdas. Falta la voz de la familia de las frases 61-91 y su prueba en la tablet.
 - [ ] **Los tres cerditos y El gato con botas, más largos**, de la misma manera. Faltan sus guiones y sus dibujos.
-- [ ] **Dos cuentos nuevos** (aprobado el 29 dic.): **Hansel y Gretel** (se pierden buscando leña; la bruja cae al horno, sale humo y se rompe el hechizo) y **El sastrecillo valiente**. Falta escribir sus guiones.
+- [ ] **Dos cuentos nuevos** (aprobado el 29 dic.): **Hansel y Gretel** (escenas 1 a 5 montadas, sin publicar hasta tener las 15; se pierden buscando leña; la bruja cae al horno, sale humo y se rompe el hechizo) y **El sastrecillo valiente**. Falta escribir sus guiones.
 - [ ] **Mejores maneras de ayudar en los cuentos** (pedido el 27 dic.): menos «toca aquí» y más gestos que se parezcan a lo que se hace de verdad (soplar, abrochar, remover, tirar de una cuerda). Por aprobar cuáles.
 - [x] Las tres casas de Los tres cerditos, en 3D.
 - [x] Cuentos: librería por páginas de 6, borrar los cuentos descargados (Familia → Copias), paseo en carroza más corto y pegatina de la abuelita limpia.

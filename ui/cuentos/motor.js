@@ -4,7 +4,7 @@
 export const lim = (v) => Math.max(0, Math.min(1, v));
 export const su = (a, b, t) => { t = lim((t - a) / (b - a)); return t * t * (3 - 2 * t); };
 export const mez = (a, b, k) => a + (b - a) * k;
-const S = Math.sin, NJ = 8, NL = 4, W = 2000, H = 1333;
+const S = Math.sin, NJ = 8, NL = 4, NT = 4, W = 2000, H = 1333;
 
 const V_MALLA = `attribute vec2 q;uniform vec4 caja,cam,g;uniform vec3 gp;uniform vec4 a[${NJ}],b[${NJ}];uniform float z[${NJ}];uniform vec4 tro;varying vec2 uv;
 void main(){uv=mix(tro.xy,tro.zw,q);vec2 p=mix(caja.xy,caja.zw,q),o=p;
@@ -13,7 +13,7 @@ p-=gp.xy;p*=vec2(g.w,g.w*gp.z);float s=sin(g.z),k=cos(g.z);p=vec2(k*p.x-s*p.y,s*
 gl_Position=vec4((p-cam.xy)/cam.zw*vec2(2.,-2.),0.,1.);}`;
 const F_MALLA = 'precision mediump float;varying vec2 uv;uniform sampler2D t;uniform float al,bri;void main(){vec4 c=texture2D(t,uv);gl_FragColor=vec4(c.rgb*(1.+bri),c.a)*al;}';
 const V_VELO = 'attribute vec2 q;uniform vec4 cam;varying vec2 p;void main(){vec2 s=q*2.-1.;p=cam.xy+s*vec2(.5,-.5)*cam.zw;gl_Position=vec4(s,0.,1.);}';
-const F_VELO = `precision highp float;varying vec2 p;uniform float T,osc,fin,niebla,cx;uniform vec4 foco,ojos,rayo,rayoc,luz[${NL}];uniform vec3 luzc[${NL}];
+const F_VELO = `precision highp float;varying vec2 p;uniform float T,osc,fin,niebla,cx;uniform vec4 foco,ojos,rayo,rayoc,luz[${NL}];uniform vec3 luzc[${NL}];uniform vec4 tras[${NT}];
 float h(vec2 v){return fract(sin(dot(v,vec2(12.99,78.23)))*4375.5);}
 float n(vec2 v){vec2 i=floor(v),f=fract(v);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 void main(){vec3 c=vec3(0);float a=0.;
@@ -23,6 +23,8 @@ vec2 v=(p-vec2(cx,680.))/vec2(1150.,800.);float d=clamp(osc*(.45+.5*dot(v,v)),0.
 for(int i=0;i<${NL};i++){if(luz[i].w<=0.)continue;vec2 e=p-luz[i].xy;c+=luzc[i]*exp(-dot(e,e)/(luz[i].z*luz[i].z))*luz[i].w;}
 if(ojos.w>0.)for(int i=0;i<2;i++){vec2 e=(p-ojos.xy-vec2(float(i)*2.-1.,.1*float(i))*1.75*ojos.z)/ojos.z;float o=1.-smoothstep(.8,1.,length(e*vec2(1.,1.9))),pu=1.-smoothstep(.16,.29,abs(e.x));c+=ojos.w*(vec3(1.,.82,.12)*o*(1.-pu*.95)+vec3(1.,.7,.1)*exp(-dot(e,e)/4.2)*.4);}
 if(foco.w>0.){float q=foco.w*smoothstep(foco.z*.4,foco.z,length((p-foco.xy)*vec2(1.,1.08)));c=mix(c,vec3(.03,.008,.03),q);a=mix(a,1.,q);}
+for(int i=0;i<${NT};i++){vec4 o=tras[i];if(o.w==0.)continue;vec2 e=p-o.xy;if(o.w>1.){c+=vec3(1.,.66,.26)*(exp(-dot(e,e)/(o.z*o.z))*.9+exp(-dot(e,e)/(o.z*o.z*9.))*.35)*(o.w-1.);continue;}
+for(int k=0;k<2;k++){vec2 d=(e-vec2(float(k)*2.-1.,0.)*1.7*o.z)/o.z;float b=1.-smoothstep(.75,1.,length(d*vec2(1.,1.5))),n2=1.-smoothstep(.17,.3,abs(d.x));c+=o.w*(vec3(1.,.8,.16)*b*(1.-n2*.95)+vec3(1.,.66,.1)*exp(-dot(d,d)/4.)*.35);}}
 c=mix(c,vec3(.03,.05,.07),fin);a=mix(a,1.,fin);gl_FragColor=vec4(c,a);}`;
 const V_PUNTO = 'attribute vec4 q,c;uniform vec4 cam;uniform float esc;varying vec4 co;varying float k;void main(){co=c;k=q.w;gl_Position=vec4((q.xy-cam.xy)/cam.zw*vec2(2.,-2.),0.,1.);gl_PointSize=q.z*esc;}';
 const F_PUNTO = `precision mediump float;varying vec4 co;varying float k;void main(){vec2 v=gl_PointCoord*2.-1.;float a;
@@ -160,9 +162,10 @@ export function crearMotor({ raiz, url, cajas, frases, voz = async (n) => ({ dat
     gl.uniform4fv(P.u('a'), a); gl.uniform4fv(P.u('b'), b); gl.uniform1fv(P.u('z'), z); gl.uniform1f(P.u('al'), al); gl.uniform1f(P.u('bri'), bri); gl.uniform4fv(P.u('tro'), trozo); gl.bindTexture(gl.TEXTURE_2D, TX[n]); malla();
   }
   function malla() { gl.bindBuffer(gl.ARRAY_BUFFER, VB); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, IB); gl.drawElements(gl.TRIANGLES, ix.length, gl.UNSIGNED_SHORT, 0); }
-  function veladura({ osc = 0, fin = 0, niebla = 0, foco = [0, 0, 1, 0], rayo = [0, 0, 0, 1], rayoc = [0, 0, 0, 0], ojos = [0, 0, 1, 0], luces = [] } = {}) {
+  function veladura({ osc = 0, fin = 0, niebla = 0, foco = [0, 0, 1, 0], rayo = [0, 0, 0, 1], rayoc = [0, 0, 0, 0], ojos = [0, 0, 1, 0], luces = [], tras = [] } = {}) {
+    // `tras`: lo que brilla en la oscuridad de `foco` = [x, y, radio, fuerza]: de 0 a 1, un par de ojos; de 1 a 2, un farol lejano
     gl.useProgram(F.p); gl.uniform4fv(F.u('cam'), cam); for (const [n, v] of Object.entries({ T: e.A, osc, fin, niebla, cx: ancho() / 2 })) gl.uniform1f(F.u(n), v); gl.uniform4fv(F.u('rayo'), rayo); gl.uniform4fv(F.u('foco'), foco); gl.uniform4fv(F.u('rayoc'), rayoc); gl.uniform4fv(F.u('ojos'), ojos);
-    const l = new Float32Array(NL * 4), k = new Float32Array(NL * 3); luces.forEach(([x, y, r, i, co], q) => { l.set([x, y, r, i], q * 4); k.set(co, q * 3); }); gl.uniform4fv(F.u('luz'), l); gl.uniform3fv(F.u('luzc'), k); malla();
+    const l = new Float32Array(NL * 4), k = new Float32Array(NL * 3); luces.forEach(([x, y, r, i, co], q) => { l.set([x, y, r, i], q * 4); k.set(co, q * 3); }); gl.uniform4fv(F.u('luz'), l); gl.uniform3fv(F.u('luzc'), k); const o = new Float32Array(NT * 4); tras.slice(0, NT).forEach((q, i) => o.set(q, i * 4)); gl.uniform4fv(F.u('tras'), o); malla();
   }
   function puntos(esc) {
     parts = parts.filter((p) => (p.t += e.dt) < p.vida); if (!parts.length) return;

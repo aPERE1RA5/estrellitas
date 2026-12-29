@@ -1624,6 +1624,16 @@ await prueba('dibujos que se llaman como una imagen de ella: con «dibujo-» del
       assert.equal(c.palabraLimpia('¡Ñam!'), 'ñam');
     });
   }
+  // Los cuentos a medio montar: lo que ya está montado tiene sus dibujos y sus voces, y no se publican ni salen en la librería.
+  for (const cuento of c.EN_OBRAS) await prueba(`cuento en obras ${cuento.id}: lo montado está entero, y no se publica`, async () => {
+    const { ESCENAS } = await cuento.modulo(), carpeta = new URL(`../cuentos/${cuento.id}/`, import.meta.url), [archivos, voces, cajas] = [await leerDir(carpeta), await leerDir(new URL('voz/', carpeta)), JSON.parse(await leerArchivo(new URL('cajas.json', carpeta), 'utf8'))];
+    assert.ok(!c.CUENTOS.includes(cuento) && ESCENAS.length === cuento.escenas); const dichas = ESCENAS.flatMap(([, n]) => n); assert.equal(new Set(dichas).size, dichas.length, 'cada frase, en una sola escena');
+    for (const n of dichas) { assert.ok(voces.includes(`${n}.mp3`), `voz ${n}`); assert.ok(cuento.frases[n - 1][0] in c.TONOS); }
+    for (const [e] of ESCENAS) for (const n of e.imgs) assert.ok(archivos.includes(`${n}.webp`) && cajas[n], n);
+    assert.match(await leerArchivo(new URL('preparar-publicacion.mjs', import.meta.url), 'utf8'), /EN_OBRAS/);
+    // El laberinto: se llega a todas partes, hay caminos sin salida y no se pasa por fuera
+    const { red, lejania } = await import('../ui/cuentos/laberinto.js'), R = red(), { d } = lejania(R, R.de.entrada); assert.equal(d.size, R.p.length); assert.ok(R.v.filter((v) => v.length === 1).length >= 4, 'la entrada, la salida y dos caminos que no llevan a ningún sitio'); assert.ok(R.p.every(([x, y]) => x > 0 && x < 3110 && y > 180 && y < 1300));
+  });
   await prueba('cuentos: pegatinas según las veces que los ha acabado, y lo guardado antes de poder ir a una página sigue valiendo', async () => {
     const bd = await import('../core/db.js'), [a, b] = c.CUENTOS, antes = await bd.leer('estado', 'cuentos');
     await bd.escribir('estado', { [a.id]: { escena: 3, veces: 5 }, [b.id]: { escena: 0, veces: 1, vistas: [9, 9, -1, 'x', 99] } }, 'cuentos');
@@ -1669,7 +1679,7 @@ await prueba('cuentos: cada sonido que se pide está grabado, y no queda ninguno
   const hay = new Set(Object.keys(JSON.parse(lee(motor.match(/const SONES = '([^']+)'/)[1]))).map((n) => n.replace(/-\d+$/, '')));
   const sueltos = motor.match(/\[('plop'.*?)\]\.map/)[1].match(/\w+/g), propios = [...motor.matchAll(/^ {4}(\w+): /gm)].map((x) => x[1]);
   for (const n of [...sueltos, ...[...motor.matchAll(/suena\('([^']+)'/g)].map((x) => x[1])]) assert.ok(hay.has(n), `falta grabar «${n}»`);
-  for (const f of ['caperucita', 'cerditos', 'cerditos3d', 'casas3d', 'gato', 'caperucita-larga', 'puente', 'figuras', 'motor']) {
+  for (const f of ['caperucita', 'cerditos', 'cerditos3d', 'casas3d', 'gato', 'caperucita-larga', 'puente', 'hansel', 'laberinto', 'figuras', 'motor']) {
     const js = lee(`ui/cuentos/${f}.js`); assert.ok(!/createOscillator|\.(tono|soplo)\(/.test(js), `${f}: un sonido hecho por ordenador`);
     for (const [, n] of js.matchAll(/\bson\.(\w+)/g)) assert.ok(['nota', 'suena', 'listo', ...sueltos, ...propios].includes(n), `${f}: nadie sabe hacer «${n}»`);
   }
@@ -1677,7 +1687,7 @@ await prueba('cuentos: cada sonido que se pide está grabado, y no queda ninguno
 
 await prueba('cuentos: todas las escenas tienen sorpresas, dentro de la lámina y grandes para el dedo', async () => {
   const nada = new Proxy({}, { get: () => () => {} });
-  for (const id of ['caperucita', 'cerditos', 'gato']) for (const [i, [escena]] of (await import(`../ui/cuentos/${id}.js`)).ESCENAS.entries()) {
+  for (const id of ['caperucita', 'cerditos', 'gato', 'hansel']) for (const [i, [escena]] of (await import(`../ui/cuentos/${id}.js`)).ESCENAS.entries()) {
     const e = { A: 0, est: {}, sor: [], al: {}, son: nada, gl: nada, textura() {}, vista: () => [1000, 666, 2000, 1333], cajas: new Proxy({}, { get: () => [900, 500, 1100, 700] }), marca() {}, chispas() {}, nace() {}, tiembla() {}, de: () => -1, k: () => 0 }; escena.prepara(e);
     if (escena.oscura) continue; // el salto del lobo: dura un suspiro
     assert.ok(e.sor.length >= 3, `${id} ${i + 1}: pocas sorpresas`);

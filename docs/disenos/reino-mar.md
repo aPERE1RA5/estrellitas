@@ -430,3 +430,120 @@ En la ciudad viva (tramo 6), un salón con espejos de nácar. Las gambas peluque
 - **La red de Luna** son tres nudos, de uno en uno: brilla el que toca, una mano enseña el gesto y un aro dice dónde soltarlo.
 - **La ciudad es una fortaleza**: murallas, torres y portón, con la puerta del mosaico en medio.
 - **En la ciudad se vuela igual que en el mar abierto**, y hay diez faroles que encender (se cuentan en voz alta) y ventanas a las que llamar para que se asome un vecino.
+
+## La zona entera, montada (29 dic.; manda sobre lo de arriba, esperando la prueba de la familia)
+Dieciséis partes seguidas: arena, red, vuelo, puerta, ciudad, **sílabas, faro, salón, tiburón, barcos por dentro, abismo, rayo de luz, pez farol, cielo y farolillo, chimenea y cueva**. Lo que cambia respecto al guion:
+- **Tiburón en dos partes**: esconderse (Luna se entierra al poner el dedo en la arena) y correr por dentro de dos galeones y una grieta. Si la pilla, muerde una bota y se van dos estrellas.
+- **Abismo**: con la Polvera abierta se ven las rocas; cerrada, las luces vivas marcan el camino y brilla lo que ella pintó en Luna. Nunca queda todo negro.
+- **Pez farol**: la joya que la llama está entre sus dientes; los dientes van entrando alrededor de la pantalla antes de que se vea al pez. Cada fila acertada le enciende un trozo del cuerpo.
+- **Constelación**: un caballito de mar de 19 estrellas, a 14 cada una (266). Una partida da unas 200, así que sale entero en la segunda.
+- **Farolillo de Penumbra**: ella se ve en su barca con el dibujo de la vela (`pen-vela`). La luz azul es la misma que dejará al bebé dragón.
+- **Capa**: es tela de verdad; se abre con la media luna y planea sobre el lago de la cueva.
+- **Final**: ella se quita el casco, el casco se va rodando y vuelve andando con el bebé dragón dentro.
+
+### Las frases nuevas, tal como suenan ahora (con la voz de la app)
+Las sílabas sueltas (ma, me, mi…, con m, p, l, s, t y n) también se graban.
+- N18 «¿Quién hay ahí dentro? ¡Hace todo lo que haces tú! Mueve el dedo, y verás.»
+- N19 «¡Es un pulpito! Se llama Tinta. Es el hijo del pulpo grande. ¡Por eso levantaba todas las piedras: lo estaba buscando!»
+- N20 «¿Ves esas burbujas grandes? Se hundieron con la ciudad, y dentro guardan un tesoro.»
+- N21 «Aquí dentro hay algo. Toca una burbuja. Si escribimos su nombre, se abrirá.»
+- N22 «Mapa. Empieza por… ma. Junta las letras de ma.»
+- N23 «Lupa. Empieza por… lu. Junta las letras de lu.»
+- N24 «Pala. Empieza por… pa. Junta las letras de pa.»
+- N25 «Vamos a escribir mapa. Ma, pa.»
+- N26 «Vamos a escribir lupa. Lu, pa.»
+- N27 «Vamos a escribir mesa. Me, sa.»
+- N28 «Vamos a escribir maleta. Ma, le, ta. Toca los trozos en orden.»
+- N29 «Vamos a escribir pelota. Pe, lo, ta. Toca los trozos en orden.»
+- N30 «Vamos a escribir patito. Pa, ti, to. Toca los trozos en orden.»
+- N31 «Ha sonado otra cosa. Escucha, y prueba otra vez.»
+- N32 «Mira. Son las que brillan.»
+- N33 «¡Pop! ¡Se ha abierto!»
+- N34 «En ese faro vivía alguien. ¿Miramos?»
+- N35 «¡Aquí hay aire! Puedes quitarte el casco. Toca lo que quieras.»
+- N36 «Una niña buscó el sitio con la luz más grande del mundo. Una luz que no se apagaba nunca.»
+- N37 «Pero una noche, con una tormenta, se apagó.»
+- N38 «Desde entonces, guarda todas las luces que encuentra.»
+- N39 «¡Mira, otro delfín!»
+- N40 «No… Eso no es un delfín.»
+- N41 «¡Nos ha visto! ¡Esquívalo todo! Luna va a donde pongas el dedo.»
+- N42 «¡Por ese agujero, dentro del barco!»
+- N43 «¡Está rompiendo las tablas!»
+- N44 «¡Viene por debajo!»
+- N45 «¡Viene por el lado!»
+- N46 «¡La grieta! ¡Ahí no cabe!»
+- N47 «¡Puaj! Se ha comido una bota.»
+- N48 «Se le ha caído un diente. Le saldrá otro, como a los niños.»
+- N49 «No era malo. Era un tiburón, y tenía hambre.»
+- N50 «Ahí abajo no hay ninguna luz.»
+- N51 «Luna tiene miedo. Acaríciala con el dedo.»
+- N52 «La polvera guarda la luz. ¿Te acuerdas? Y la lleva donde haga falta.»
+- N53 «Alumbra las rocas con la polvera, y sigue bajando. Luna va a donde pongas el dedo.»
+- N54 «Con la luz no se ve el camino. ¿Te atreves a taparla? Toca la polvera.»
+- N55 «Oh… Estaban ahí. Solo se ven cuando está oscuro.»
+- N56 «Lleva la luz hasta el coral rosa. Toca las ostras para girarlas.»
+- N57 «La luz va siempre recta. Cuando toca una perla, dobla.»
+- N58 «Mira la que brilla. Gira esa.»
+- N59 «¡Se ha despertado! Falta otro.»
+- N60 «El último está muy lejos…»
+- N61 «Eso… no era una piedra.»
+- N62 «¡Ahí está! ¡La joya amarilla!»
+- N63 «Qué raro… Se mueve.»
+- N64 «Es grandísimo. Y también tiene miedo de la oscuridad.»
+- N65 «Mira sus luces. Van en orden. ¿Cuál falta?»
+- N66 «Esa no es. Mira la fila desde el principio.»
+- N67 «Escucha cómo suena. Se repite todo el rato lo mismo.»
+- N68 «Ahora falta una en medio.»
+- N69 «Se está acercando. Tranquila. Sigue.»
+- N70 «Falta la suya. Pon el dedo en la punta, y espera.»
+- N71 «¡La joya amarilla! ¡Ya tienes cuatro!»
+- N72 «Suelta tus estrellas. Aquí también puede haber un cielo.»
+- N73 «¡Un caballito de mar de estrellas!»
+- N74 «¡Tiembla todo! ¡El agua quema!»
+- N75 «Las medusas te han tejido una capa.»
+- N76 «Aquí ya no pueden seguir. Dales un abrazo.»
+- N77 «El pez farol los lleva a casa. Ya no está oscuro.»
+- N78 «¡Agárrate! Lleva la burbuja con el dedo.»
+- N79 «¿Dónde estamos? ¡Dentro del volcán!»
+- N80 «¿Quién ha estornudado?»
+- N81 «¡Eh! ¡Que ese casco es mío!»
+- N83 «Lo muerde todo. ¿Le estarán saliendo los dientes?»
+- N92 «Mira cómo se hace. Lleva una burbujita hasta la otra. Se juntan, y suenan.»
+- N93 «Quiere salir. La palabra mágica es… sale. Sa, le.»
+- N94 «La polvera guarda la luz. Da vueltas con el dedo, como a una manivela.»
+- N95 «¡Funciona! Hacía muchísimo que no se encendía.»
+- N96 «Eso de allí… ¿se ha movido?»
+- N97 «Muy despacio. Deja el dedo puesto, y avanzamos. Si viene la sombra, levanta el dedo, y Luna se esconde.»
+- N98 «¡La sombra! Levanta el dedo. Quietas.»
+- N99 «Ya se va. Pon el dedo, y sigue.»
+- N100 «¡Tinta, no! ¡Ahora no!»
+- N101 «Sigue las lucecitas. Y si hay rocas, abre la polvera.»
+- N102 «Mira a Luna. Ya no tiene miedo.»
+- N103 «Alguien le ha hecho un favor. Y ella no sabe quién.»
+- N124 «Toca otra burbuja.»
+- N125 «Una caja de cerillas. Vacía.»
+- N126 «Nos llevamos una estrella de tela, de recuerdo.»
+- N127 «¡Mira qué concha! Es un salón de belleza, y las peluqueras son dos gambas.»
+- N128 «Luna nunca se había visto en un espejo.»
+- N129 «Vamos a ponerla guapa. Elige un color, y píntala con el dedo.»
+- N130 «¿Ya está? Pues toca el botón verde.»
+- N131 «¡Está preciosa! Y esta pintura brilla en la oscuridad.»
+- N132 «Aquí acaba la ciudad. Hay que cruzar el llano de los barcos hundidos.»
+- N133 «Se ha quedado atascado. ¿Te atreves a tocarle el morro?»
+- N134 «Hay rocas delante. Abre la polvera, para verlas.»
+- N135 «Otra vez no se ve el camino. Tapa la polvera.»
+- N136 «Aquí hay corales de cristal. Pero están dormidos.»
+- N137 «¡Qué costillas tan altas! Son de una ballena muy, muy antigua.»
+- N138 «Casi está. Otro día, con más estrellas, lo terminamos.»
+- P1 «¡Tizón! ¿Ves mi joya? ¿Está muy oscuro?»
+- P2 «Pues yo no bajo. Yo aquí, con mi farolito.»
+- P3 «Hay luces… en lo más oscuro.»
+- P4 «¿Quién…? ¿Quién me lo ha encendido?»
+- PK1 «La capa de medusa. Con ella, el calor no te hace nada. Y si la abres, flotas en el aire.»
+- PK2 «Para abrirla, dibuja una media luna, de lado a lado.»
+- PK3 «¡Se abre!»
+- PK4 «La capa de medusa. Te protege del calor, y te deja planear.»
+- R1 «No… apagues… la luz.»
+- R2 «Se llevaron la joya… y se me apagó la mía. Y aquí… está… muy oscuro.»
+- R3 «¡Mi luz! ¡Es… la mía!»
+- R4 «Gracias… pequeña luz.»

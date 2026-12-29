@@ -20,10 +20,12 @@ def mono(g, cx, suelo, p, d):
     ca = sal(cue, 180 - inc, 78, d); g.ellipse([ca[0] - 66, ca[1] - 66, ca[0] + 66, ca[1] + 66], fill=GR, outline='black', width=5)
     na = (ca[0] + d * 66, ca[1] + 8); g.polygon([(na[0] - d * 6, na[1] - 16), (na[0] + d * 26, na[1]), (na[0] - d * 6, na[1] + 14)], fill=GR, outline='black')
 def cambia(p): inc, al, a, b, x, y = p; return (inc, al, b, a, y, x)
-def hoja(nombre, poses, d=1, dibuja=mono, aire=1):
+def hoja(nombre, poses, d=1, dibuja=mono, aire=1, raya=1):
     C, W, H = 800 * aire, round(2400 * aire), round(1600 * aire); im = Image.new('RGB', (W, H), 'white'); g = ImageDraw.Draw(im)
     for i, p in enumerate(poses):
-        cx, su = (i % 3) * C + C / 2, (i // 3) * C + C * 0.91; g.line([cx - 300, su, cx + 300, su], fill=(205, 205, 205), width=5); dibuja(g, cx, su, p, d)
+        cx, su = (i % 3) * C + C / 2, (i // 3) * C + C * 0.91
+        if raya: g.line([cx - 300, su, cx + 300, su], fill=(205, 205, 205), width=5)
+        dibuja(g, cx, su, p, d)
     if aire != 1: im = im.resize((2400, 1600), 3)
     im.save(os.path.join(sys.argv[1], nombre), quality=93)
 def seis(a, b, c): return [a, b, c, cambia(a), cambia(b), cambia(c)]
@@ -46,6 +48,27 @@ def lobo(g, cx, suelo, p, d):
     g.polygon([(cu[0] - d * 24, cu[1] - 24), (cu[0] - d * 20, cu[1] - 86), (cu[0] + d * 18, cu[1] - 30)], fill=GR, outline='black'); pata(ca, pt[2], AM, 0); pata(ho, pt[0], AM, 1)
 galope = [(250, 4, -10, [(68, 8), (54, 10), (-66, -8), (-52, -6)]), (195, -10, 0, [(12, 0), (34, 0), (-48, 40), (-30, 60)]), (190, -8, 45, [(-34, 0), (-14, 0), (18, 40), (34, 40)]),
           (235, 0, 75, [(-58, 20), (-42, 10), (58, 10), (42, 20)]), (195, 8, 40, [(16, 60), (34, 70), (28, 20), (8, 8)]), (190, 14, 0, [(48, 30), (62, 24), (-22, 0), (-38, 6)])]
+def vuelto(giro, picado=.3):
+    """El mismo muñeco, girado para alejarse por el camino: 0 = de perfil, 90 = de espaldas del todo. `s` es su derecha (la pierna amarilla y la cesta)."""
+    co, se = math.cos(math.radians(giro)), math.sin(math.radians(giro))
+    def dibuja(g, cx, suelo, p, d):
+        inc, alto, ce, le, bc, bl = p; k = 1.05; f = lambda q, a, l: (q[0] + math.sin(math.radians(a)) * l, q[1] + math.cos(math.radians(a)) * l, q[2])
+        def pata(q, m): r = f(q, m[0], 105 * k); to = f(r, m[0] - m[1], 105 * k); return [q, r, to, f(to, 90 + m[2], 52 * k)]
+        baja = max(max(pata((0, 0, 0), m)[j][1] for j in (2, 3)) for m in (ce, le)); y = suelo - 24 - baja; c = (0, y, 0); cu = f(c, 180 - inc, 170); ho = f(c, 180 - inc, 150); ca = f(cu, 180 - inc, 78)
+        hon = lambda q: q[0] * se - q[2] * co; P = lambda q: (cx + q[0] * co + q[2] * se, q[1] - hon(q) * picado); L = []
+        def tramo(a, b, w, col): L.append(((hon(a) + hon(b)) / 2, lambda: pal(g, P(a), P(b), w, col)))
+        for m, s, col in ((le, -34, AZ), (ce, 34, AM)):
+            q = pata((0, y, s), m)
+            for j, w in ((0, 34), (1, 30), (2, 26)): tramo(q[j], q[j + 1], w, col)
+        L.append((0, lambda: g.polygon([P((c[0], c[1], -34)), P((c[0], c[1], 34)), P((cu[0], cu[1], 52)), P((cu[0], cu[1], -52))], fill=GR, outline='black'))); tramo(c, cu, 74, GR)
+        for b, s, col in ((bl, -62, GL), (bc, 62, (150, 150, 150))):
+            a0 = (ho[0], ho[1], s); a1 = f(a0, b[0], 75); a2 = f(a1, b[0] + b[1], 75); tramo(a0, a1, 24, col); tramo(a1, a2, 22, col)
+            if s > 0: # la cesta, colgada del codo
+                ce_ = P((a1[0] + 38, a1[1] + 62, s + 12)); L.append((hon((a1[0] + 38, 0, s + 12)) - 20, lambda: (g.arc([ce_[0] - 40, ce_[1] - 78, ce_[0] + 40, ce_[1] + 30], 180, 360, fill=(120, 75, 30), width=8), g.ellipse([ce_[0] - 52, ce_[1] - 30, ce_[0] + 52, ce_[1] + 38], fill=(190, 130, 70), outline='black', width=4))))
+        z = P(ca); na = P((ca[0] + 66, ca[1] + 8, 0)); n2 = P((ca[0] + 92, ca[1] + 12, 0)); L.append((hon((ca[0] + 66, 0, 0)), lambda: g.line([na, n2], fill='black', width=20))); L.append((hon(ca) + .1, lambda: g.ellipse([z[0] - 66, z[1] - 66, z[0] + 66, z[1] + 66], fill=GR, outline='black', width=5)))
+        for _, h in sorted(L, key=lambda q: -q[0]): h()
+    return dibuja
 os.makedirs(sys.argv[1], exist_ok=True)
 hoja('I-guia-andar.jpg', con_cesta(anda)); hoja('J-guia-galope.jpg', galope, 1, lobo, 1.25); hoja('K-guia-puente.jpg', puente); hoja('L-guia-puntillas.jpg', con_cesta(punt))
 hoja('M-guia-acecho.jpg', acec); hoja('N-guia-correr.jpg', corre); hoja('O-guia-pesado.jpg', pesa, -1)
+hoja('P-guia-se-aleja.jpg', con_cesta(anda), 1, vuelto(50), 1, 0); hoja('Q-guia-de-espaldas.jpg', con_cesta(anda), 1, vuelto(90, .42), 1, 0)

@@ -48,7 +48,7 @@ def lobo(g, cx, suelo, p, d):
     g.polygon([(cu[0] - d * 24, cu[1] - 24), (cu[0] - d * 20, cu[1] - 86), (cu[0] + d * 18, cu[1] - 30)], fill=GR, outline='black'); pata(ca, pt[2], AM, 0); pata(ho, pt[0], AM, 1)
 galope = [(250, 4, -10, [(68, 8), (54, 10), (-66, -8), (-52, -6)]), (195, -10, 0, [(12, 0), (34, 0), (-48, 40), (-30, 60)]), (190, -8, 45, [(-34, 0), (-14, 0), (18, 40), (34, 40)]),
           (235, 0, 75, [(-58, 20), (-42, 10), (58, 10), (42, 20)]), (195, 8, 40, [(16, 60), (34, 70), (28, 20), (8, 8)]), (190, 14, 0, [(48, 30), (62, 24), (-22, 0), (-38, 6)])]
-def vuelto(giro, picado=.3):
+def vuelto(giro, picado=.3, cesta=1):
     """El mismo muñeco, girado para alejarse por el camino: 0 = de perfil, 90 = de espaldas del todo. `s` es su derecha (la pierna amarilla y la cesta)."""
     co, se = math.cos(math.radians(giro)), math.sin(math.radians(giro))
     def dibuja(g, cx, suelo, p, d):
@@ -63,12 +63,22 @@ def vuelto(giro, picado=.3):
         L.append((0, lambda: g.polygon([P((c[0], c[1], -34)), P((c[0], c[1], 34)), P((cu[0], cu[1], 52)), P((cu[0], cu[1], -52))], fill=GR, outline='black'))); tramo(c, cu, 74, GR)
         for b, s, col in ((bl, -62, GL), (bc, 62, (150, 150, 150))):
             a0 = (ho[0], ho[1], s); a1 = f(a0, b[0], 75); a2 = f(a1, b[0] + b[1], 75); tramo(a0, a1, 24, col); tramo(a1, a2, 22, col)
-            if s > 0: # la cesta, colgada del codo
+            if s > 0 and cesta: # la cesta, colgada del codo
                 ce_ = P((a1[0] + 38, a1[1] + 62, s + 12)); L.append((hon((a1[0] + 38, 0, s + 12)) - 20, lambda: (g.arc([ce_[0] - 40, ce_[1] - 78, ce_[0] + 40, ce_[1] + 30], 180, 360, fill=(120, 75, 30), width=8), g.ellipse([ce_[0] - 52, ce_[1] - 30, ce_[0] + 52, ce_[1] + 38], fill=(190, 130, 70), outline='black', width=4))))
         z = P(ca); na = P((ca[0] + 66, ca[1] + 8, 0)); n2 = P((ca[0] + 92, ca[1] + 12, 0)); L.append((hon((ca[0] + 66, 0, 0)), lambda: g.line([na, n2], fill='black', width=20))); L.append((hon(ca) + .1, lambda: g.ellipse([z[0] - 66, z[1] - 66, z[0] + 66, z[1] + 66], fill=GR, outline='black', width=5)))
         for _, h in sorted(L, key=lambda q: -q[0]): h()
     return dibuja
+def cisne(g, cx, suelo, p, d):
+    """p = ángulo de las alas (90 = arriba del todo, -90 = abajo)."""
+    y = suelo - 270; W = lambda r, l: (cx - 20 + math.cos(math.radians(100 - r * .25)) * 60 - l * .35 * abs(math.cos(math.radians(r))), y - math.sin(math.radians(r)) * l)
+    def ala(dx, dy, c, l): q = W(p, l); g.polygon([(cx - 95 + dx, y + dy), (cx + 75 + dx, y - 5 + dy), (q[0] + 45 + dx, q[1] + dy), (q[0] - 45 + dx, q[1] + 18 + dy)], fill=c, outline='black')
+    ala(35, -22, AZ, 210); g.polygon([(cx - 120, y - 20), (cx - 210, y - 25), (cx - 200, y + 20), (cx - 110, y + 40)], fill=GR, outline='black')
+    pal(g, (cx + 90, y), (cx + 250, y - 50), 34, GR); g.ellipse([cx - 150, y - 55, cx + 130, y + 60], fill=GR, outline='black', width=5); g.ellipse([cx + 225, y - 85, cx + 290, y - 25], fill=GR, outline='black', width=5)
+    g.polygon([(cx + 285, y - 66), (cx + 335, y - 48), (cx + 283, y - 40)], fill=GR, outline='black'); ala(0, 0, AM, 240)
 os.makedirs(sys.argv[1], exist_ok=True)
+if sys.argv[2:] == ['libre']:  # sin cesta (Hansel y Gretel) y el vuelo del cisne
+    hoja('E-guia-andar.jpg', anda); hoja('F-guia-se-aleja.jpg', anda, 1, vuelto(50, cesta=0), 1, 0); hoja('G-guia-correr.jpg', corre)
+    hoja('H-guia-puntillas.jpg', punt); hoja('I-guia-acecho.jpg', acec); hoja('J-guia-cisne.jpg', [78, 38, 4, -34, -66, -12], 1, cisne, 1, 0); sys.exit()
 hoja('I-guia-andar.jpg', con_cesta(anda)); hoja('J-guia-galope.jpg', galope, 1, lobo, 1.25); hoja('K-guia-puente.jpg', puente); hoja('L-guia-puntillas.jpg', con_cesta(punt))
 hoja('M-guia-acecho.jpg', acec); hoja('N-guia-correr.jpg', corre); hoja('O-guia-pesado.jpg', pesa, -1)
 hoja('P-guia-se-aleja.jpg', con_cesta(anda), 1, vuelto(50), 1, 0); hoja('Q-guia-de-espaldas.jpg', con_cesta(anda), 1, vuelto(90, .42), 1, 0)

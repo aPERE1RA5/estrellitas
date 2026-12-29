@@ -1,6 +1,6 @@
 # Hansel y Gretel (diseño y guion)
 
-**Estado (29 dic. 2026): borrador, esperando el visto bueno de la familia.** Después: una sola orden de Gemini (letra AM) con todas las hojas y sus adjuntos. Hasta entonces, nada de código.
+**Estado (29 dic. 2026): guion aprobado por la familia** (no cambiar el orden ni el texto de las frases). Orden **AM** de Gemini entregada entera, 57 imágenes (`fotos-privadas/ORDEN-AM-HANSEL-Y-GRETEL.md` y `adjuntas-AM.zip`; las guías, con `python3 tools/cuentos/guias-pasos.py <salida> libre`). Hasta que lleguen, nada de código.
 Cuarto cuento de la librería. Mismo sistema que los otros (`docs/disenos/cuentos.md`): escuchar o leer, algo que hacer en cada escena, sin poder perder. 15 escenas, sin descanso a la mitad.
 
 ## Lo que ha elegido la familia

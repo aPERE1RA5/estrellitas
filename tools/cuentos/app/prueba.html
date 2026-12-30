@@ -18,6 +18,7 @@ button{position:fixed;border:0;cursor:pointer;font-family:inherit}
 <div id="ir"></div>
 <script>
 const DATOS=/*DATOS*/;
+{ const f0 = window.fetch.bind(window); window.fetch = (u, ...r) => { const k = String(u).slice(String(u).lastIndexOf('#')); return DATOS.tres?.[k] ? Promise.resolve(new Response(JSON.stringify(DATOS.tres[k]))) : f0(u, ...r); }; } // los modelos 3D van aquí dentro
 /*MODULOS*/
 const $=(i)=>document.getElementById(i);let m=null,parada=false,desde=0;ESCENAS.forEach((_,i)=>{const b=document.createElement('button');b.textContent=i+1;b.onclick=()=>{desde=i;$('ini').click()};$('ir').append(b)}); // para el adulto: ir a una escena
 $('ini').onclick=async()=>{ if(parada){parada=false;m.pausa(false);$('ini').style.display='none';return}

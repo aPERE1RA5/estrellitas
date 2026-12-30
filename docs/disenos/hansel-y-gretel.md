@@ -109,13 +109,13 @@ Cuarto cuento de la librería. Mismo sistema que los otros (`docs/disenos/cuento
 
 ## 9. La cocina de la bruja
 **Se ve:** un caldero enorme, frascos con cosas asquerosas y divertidas, y unos ratones.  
-**Hace:** la bruja canta la receta y ella **recuerda el orden** (2, 3 y 4 cosas) y **remueve en círculos**; el caldero cambia de color y suelta burbujas con formas. Los ratones le acercan la pimienta: la echa a escondidas y la bruja estornuda tan fuerte que se le caen las gafas y **se rompen**.
+**Hace:** la bruja pide las cosas **de una en una**; la que toca se ilumina y ella la echa (cinco cosas) y **remueve en círculos**; el caldero cambia de color y suelta burbujas con formas. Los ratones le acercan la pimienta: la echa a escondidas y la bruja estornuda tan fuerte que se le caen las gafas y **se rompen**.
 
 43. **Bruja:** ¡Niña! ¡A cocinar! Y no te equivoques.
-44. **Narradora:** Escucha bien lo que pide, y échalo en el caldero.
-45. **Bruja:** Primero, una seta. Después, un calcetín.
-46. **Bruja:** Un ojo de caramelo, una seta y un moco de sapo.
-47. **Bruja:** Un calcetín, un moco de sapo, una seta y un ojo de caramelo.
+44. **Narradora:** Echa en el caldero lo que te pida. ¡Es lo que brilla!
+45. **Bruja:** Primero, una seta.
+46. **Bruja:** Ahora, un calcetín.
+47. **Bruja:** Ahora, un moco de sapo. *(siguen la 113 y la 114)*
 48. **Narradora:** Ahora remueve, remueve, dando vueltas.
 49. **Narradora:** Los ratones querían ayudar. ¡Traían pimienta!
 50. **Bruja:** ¡Mis gafas! ¡No veo nada!
@@ -179,8 +179,10 @@ Cuarto cuento de la librería. Mismo sistema que los otros (`docs/disenos/cuento
 108. **Gretel:** ¡Se hincha! ¡Se hincha! ¡Corre!
 109. **Narradora:** Era una casa de dulce, enterita. Y en la valla había cinco niños de galleta. *(escena 6, al llegar: la casa entera)*
 110. **Bruja:** ¡Mi horno mágico te convertirá en galleta! ¡Y luego, te comeré de un bocado! *(escena 8, detrás de la 41)*
-111. **Gretel:** ¿Y esas cinco galletas? ¿También eran niños? *(escena 9, detrás de la 43: cuelgan de una cuerda en la cocina)*
+111. **Gretel:** ¡Las galletas de la valla! ¿También eran niños? *(escena 8, detrás de la 110; las galletas están siempre en la valla)*
 112. **Narradora:** Toca a la familia, para que eche migas a los pájaros. *(escena 15, detrás de la 83)*
+113. **Bruja:** Ahora, un ojo de caramelo. *(escena 9, detrás de la 47)*
+114. **Bruja:** ¡Y otro calcetín, que huela bien mal! *(escena 9, detrás de la 113)*
 
 71. **Hansel:** ¡Por los pelos! ¡Mira, un cofre!
 

@@ -1,13 +1,16 @@
-// Hansel y Gretel (guion en docs/disenos/hansel-y-gretel.md). A medio montar: escenas 1 a 5; hasta que estén las 15 no sale en la librería (EN_OBRAS, core/cuentos.js).
+// Hansel y Gretel (guion en docs/disenos/hansel-y-gretel.md). Aquí, las escenas 1 a 5 (la 4, en laberinto.js); de la 6 a la 10, hansel-casa.js; de la 11 a la 15, hansel-fuga.js.
 // Láminas de 2370 × 1333 (el laberinto, 3110). Los niños se pintan siempre con `nino`: `alto` = lo que miden de pie en ese sitio.
 import { su, mez, lim } from './motor.js';
 import { hojarasca, buho, rana, luciernagas, petalos, tilin, humo, seta, conPajaros, sombra, cosa, medida, anda, crearCamino, pisa, reparte, enSuelo, vuelan, sueltos, n } from './figuras.js';
 import { crearLaberinto } from './laberinto.js';
+import { crearCasa } from './hansel-casa.js';
+import { crearFuga } from './hansel-fuga.js';
 const S = Math.sin, azar = Math.random, LARGA = 2370;
 
 // Lo que mide de pie quien está en cada hoja (así un gesto agachado guarda su proporción) y dónde tiene la boca (de 0 a 1 en su dibujo)
-const DE_PIE = { g: 511, h: 506, d: 595, p: 674, m: 661 };
-const BOCA = { 'g-senala': [0.43, 0.22], 'g-farol': [0.42, 0.21], 'g-nose': [0.54, 0.215], 'h-brazos': [0.53, 0.3], 'h-punos': [0.49, 0.29], 'h-suelta': [0.78, 0.29], 'm-cesta': [0.5, 0.18], 'p-lena': [0.61, 0.155], 'p-abre': [0.47, 0.25], 'm-abre': [0.48, 0.235] };
+const DE_PIE = { g: 511, h: 506, d: 595, p: 674, m: 661, a: 746, b: 650, t: 797, s: 698, k: 420, i: 655, v: 600, r: 320, j: 553 };
+const BOCA = { 'g-senala': [0.43, 0.22], 'g-farol': [0.42, 0.21], 'g-nose': [0.54, 0.215], 'h-brazos': [0.53, 0.3], 'h-punos': [0.49, 0.29], 'h-suelta': [0.78, 0.29], 'm-cesta': [0.5, 0.18], 'p-lena': [0.61, 0.155], 'p-abre': [0.47, 0.25], 'm-abre': [0.48, 0.235],
+  'a-frente': [0.5, 0.255], 'a-lado': [0.595, 0.267], 'a-tortitas': [0.5, 0.273], 't-4': [0.425, 0.165], 't-5': [0.5, 0.195], 't-6': [0.475, 0.205], 'b-rie': [0.46, 0.18], 'b-agarra': [0.56, 0.225], 'b-manda': [0.53, 0.23], 'b-picor': [0.745, 0.23], 'b-estornuda': [0.715, 0.28], 'b-ciega': [0.57, 0.24], 'b-asoma': [0.77, 0.37], 'b-cae': [0.776, 0.29], 'k-enfada': [0.53, 0.51], 'k-puno': [0.53, 0.44], 'k-patada': [0.48, 0.46] };
 const DOS = { 'd-mano': { Gretel: [0.3, 0.29], Hansel: [0.8, 0.28] }, 'd-miedo': { Gretel: [0.39, 0.3], Hansel: [0.8, 0.28] } };
 /** Alguien quieto, con los pies en (x, y): respira, mueve la cabeza y abre la boca si habla `quien` (en los dibujos de los dos, cada uno la suya). */
 function nino(e, id, x, y, alto, { quien, espejo = false, sin = false, j = [], ...o } = {}) {
@@ -209,7 +212,7 @@ const migas = {
 // ---------------------------------------------------------------- 5. El pájaro de azúcar
 const RAMAS = [[480, 545], [985, 445], [1440, 615], [1850, 455]], CLARO = [1230, 700], NB = [430, 170, 2010, 1080];
 const azucar = {
-  ancho: LARGA, imgs: ['f-escarcha', 'o-niebla', 'o-casa', 'z-canta', 'z-v1', 'z-v2', 'g-anda', 'h-anda', 'g-senala', 'h-punos', 'h-brazos', 'd-espalda', 'd-mano', 'd-salta'],
+  ancho: LARGA, imgs: ['f-escarcha', 'o-niebla', 'o-casita', 'z-canta', 'z-v1', 'z-v2', 'g-anda', 'h-anda', 'g-senala', 'h-punos', 'h-brazos', 'd-espalda', 'd-mano', 'd-salta'],
   camara: [700, 760, 1.25],
   prepara(e) {
     e.est = { ra: 0, vu: null, x: RAMAS[0][0], y: RAMAS[0][1], nx: 640, sucio: false, puesta: false, vis: new Uint8Array(20 * 12), lim: 0 };
@@ -232,7 +235,7 @@ const azucar = {
     const { A, dt } = e, s = e.est, v = S(A * 0.9) + 0.5 * S(A * 2.1), pe = RAMAS.map(([x, y], i) => (s.vu && s.ra === i + 1 ? Math.exp(-3 * (A - s.vu.t)) * S((A - s.vu.t) * 13) : 0) + (!s.vu && s.ra === i ? 0.25 * S(A * 2) : 0));
     e.pinta('f-escarcha', { caja: [0, 0, LARGA, 1333], j: [[560, 560, 120, 0.05 * pe[0], 400, 570], [1080, 440, 120, 0.05 * pe[1], 880, 480], [1400, 620, 110, -0.05 * pe[2], 1590, 630], [1750, 460, 120, -0.05 * pe[3], 1960, 480], [130, 1200, 150, 0.018 * v, 100, 1333], [2200, 1180, 150, 0.018 * S(A * 1.1), 2250, 1333], [1100, 140, 150, 0.014 * v, 900, 160]] });
     // la casa, al fondo del claro, y la niebla que la tapa
-    const cl = e.k('claro', 0, 1.2), ca = e.k('casa', 0, 1.2); if (cl > 0.9) { const w = 430, x = CLARO[0], y = 905; sombra(e, x, y - 6, w * 0.6, 0.6); const h = w * medida(e, 'o-casa')[3] / medida(e, 'o-casa')[2]; cosa(e, 'o-casa', x, y - h / 2, w, { bri: 0.05 + 0.05 * S(A * 2) }); }
+    const cl = e.k('claro', 0, 1.2), ca = e.k('casa', 0, 1.2); if (cl > 0.9) { const w = 430, x = CLARO[0], y = 905; sombra(e, x, y - 6, w * 0.6, 0.6); const h = w * medida(e, 'o-casita')[3] / medida(e, 'o-casita')[2]; cosa(e, 'o-casita', x, y - h / 2, w, { bri: 0.05 + 0.05 * S(A * 2) }); }
     if (!s.puesta || s.sucio) { if (!s.puesta) { s.c = document.createElement('canvas'); s.c.width = 632; s.c.height = 364; s.g = s.c.getContext('2d'); nublado(s); } sube(e, s.c); s.puesta = true; s.sucio = false; }
     const nb = cl * (1 - ca); if (nb > 0) e.pinta('o-niebla', { caja: NB, al: nb, j: [[800, 600, 260, 0, 0, 0, 14 * S(A * 0.6), 6 * S(A * 0.5)], [1650, 650, 260, 0, 0, 0, 14 * S(A * 0.5 + 2), 6 * S(A * 0.7)]] });
     // el pájaro
@@ -258,4 +261,5 @@ function borra(s, a, b) {
 }
 const sube = (e, c) => { const { gl } = e, t = e.textura('o-niebla'); if (!t) return; gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); };
 
-export const ESCENAS = [[lena, [...n(1, 4), ...n(86, 95)]], [luna, n(5, 10)], [migas, n(11, 15)], [crearLaberinto({ nino, camina, ave }), n(16, 22)], [azucar, n(23, 26)]];
+const H = { nino, camina, ave, raya, niebla };
+export const ESCENAS = [[lena, [...n(1, 4), ...n(86, 95)]], [luna, n(5, 10)], [migas, n(11, 15)], [crearLaberinto(H), n(16, 22)], [azucar, n(23, 26)], ...crearCasa(H), ...crearFuga(H)];

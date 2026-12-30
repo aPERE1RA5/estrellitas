@@ -9,6 +9,7 @@ import { sonar } from '../../core/sonidos.js';
 import { ajustes } from '../../core/ajustes.js';
 import { cuentoPorId, frasesDe, palabraLimpia, leerCuento, guardarCuento, avanzar, vocesDe, retoOrdenar, retoQuien, pegatinaDeCuento, archivoPeg, archivoPagina, FRASES_CUENTOS as F, TONOS } from '../../core/cuentos.js';
 import { crearMotor } from './motor.js';
+import { abreMicro, hayMicro } from './micro.js';
 
 export { pantallaLibreria } from './libreria.js';
 
@@ -91,7 +92,7 @@ export async function pantallaCuento(raiz, { id, volver, agotado = () => false, 
       const [{ ESCENAS }, cajas] = await Promise.all([cuento.modulo(), fetch(`${base}${cuento.cajas || 'cajas.json'}`).then((r) => { if (!r.ok) throw new Error('sin cuento'); return r.json(); })]);
       if (!vivo) return;
       const a = ajustes();
-      motor = crearMotor({ raiz: lienzo, cajas, frases, leer, tonos: TONOS, calma: !hayEfectos(), volumen: a.volumen, efectos: a.sonidos,
+      motor = crearMotor({ raiz: lienzo, cajas, frases, leer, tonos: TONOS, calma: !hayEfectos(), volumen: a.volumen, efectos: a.sonidos, micro: a.soplarDeVerdad && hayMicro() ? abreMicro : null,
         url: (n) => `${base}${n}.webp`,
         voz: async (n) => {
           if (!a.voz) return null;

@@ -10,19 +10,20 @@ html,body{margin:0;height:100%;background:#0d1a1c;overflow:hidden;font-family:Nu
 .mano-cuento.si{opacity:1}
 button{position:fixed;border:0;cursor:pointer;font-family:inherit}
 #ini{inset:0;width:100%;display:grid;place-items:center;background:#0d1a1c88}#ini b{width:150px;height:150px;border-radius:50%;background:#ffd45e;display:grid;place-items:center;font-size:76px;color:#4a3526;padding-left:14px;box-sizing:border-box;box-shadow:0 8px 24px #0008}
+#mic{left:14px;top:14px;height:64px;padding:0 22px;border-radius:32px;background:#fff8e8;color:#4a3526;font-size:20px;font-weight:700;z-index:2;display:none}#mic[hidden]{display:none!important}
 #pau{right:14px;top:14px;width:68px;height:68px;border-radius:50%;background:#fff8e8dd;font-size:30px;color:#4a3526;display:none}
 #ir{position:fixed;left:0;right:0;bottom:16px;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;z-index:2}#ir button{position:static;width:56px;height:56px;border-radius:50%;background:#fff8e8;color:#4a3526;font-size:22px;font-weight:700}
 @media(orientation:portrait){.lamina-cuento{flex:none;height:82vw}#caja{background:#fff8e8;justify-content:center;gap:4vh}.texto-cuento{position:static;translate:none;margin:0 auto;box-shadow:none;font-size:5.4vw;min-height:24vw}#pau{background:#ffd45e}}
 </style>
 <div id="caja"></div><button id="pau" aria-label="Pausa">❚❚</button><button id="ini" aria-label="Empezar"><b>▶</b></button>
-<div id="ir"></div>
+<div id="ir"></div><button id="mic">🎤 No</button>
 <script>
 const DATOS=/*DATOS*/;
 { const f0 = window.fetch.bind(window); window.fetch = (u, ...r) => { const k = String(u).slice(String(u).lastIndexOf('#')); return DATOS.tres?.[k] ? Promise.resolve(new Response(JSON.stringify(DATOS.tres[k]))) : f0(u, ...r); }; } // los modelos 3D van aquí dentro
 /*MODULOS*/
-const $=(i)=>document.getElementById(i);let m=null,parada=false,desde=0;ESCENAS.forEach((_,i)=>{const b=document.createElement('button');b.textContent=i+1;b.onclick=()=>{desde=i;$('ini').click()};$('ir').append(b)}); // para el adulto: ir a una escena
+const $=(i)=>document.getElementById(i);document.title=DATOS.titulo;let oye=false;if(hayMicro()&&/soplaTu/.test(String(MODS.cerditos||''))){const b=$('mic');b.style.display='block';b.onclick=async()=>{oye=!oye&&await pidePermiso();b.textContent=oye?'🎤 Sopla de verdad':'🎤 No'}}let m=null,parada=false,desde=0;ESCENAS.forEach((_,i)=>{const b=document.createElement('button');b.textContent=i+1;b.onclick=()=>{desde=i;$('ini').click()};$('ir').append(b)}); // para el adulto: ir a una escena
 $('ini').onclick=async()=>{ if(parada){parada=false;m.pausa(false);$('ini').style.display='none';return}
-$('ir').style.display='none';$('ini').style.display='none';$('pau').style.display='block';m??=crearMotor({raiz:$('caja'),sones:async()=>DATOS.sones,url:(n)=>DATOS.f[n],cajas:DATOS.cajas,frases:DATOS.frases,...(DATOS.tonos?{tonos:DATOS.tonos,voz:async(n)=>({datos:await(await fetch(DATOS.f['voz-'+n])).arrayBuffer(),propia:true})}:{})});window.motor=m;
-for(const[i,[es,ns]]of ESCENAS.entries()){if(i<desde)continue;m.prepara(...ESCENAS[(i+1)%ESCENAS.length]);m.fijaCamara(...es.camara);window.escena=i+1;await m.cuenta(es,ns)}window.escena=0;desde=0;$('ir').style.display='';$('ini').style.display='';$('pau').style.display='none'};
+$('ir').style.display='none';$('mic').hidden=true;$('ini').style.display='none';$('pau').style.display='block';m??=crearMotor({raiz:$('caja'),sones:async()=>DATOS.sones,url:(n)=>DATOS.f[n],cajas:DATOS.cajas,frases:DATOS.frases,tonos:DATOS.tonos,voz:async(n)=>({datos:await(await fetch(DATOS.f['voz-'+n])).arrayBuffer(),...(DATOS.suyas.includes(+n)?{propia:true}:{})}),micro:(ac)=>oye?abreMicro(ac):null});window.motor=m;
+for(const[i,[es,ns]]of ESCENAS.entries()){if(i<desde)continue;m.prepara(...ESCENAS[(i+1)%ESCENAS.length]);m.fijaCamara(...es.camara);window.escena=i+1;await m.cuenta(es,ns)}window.escena=0;desde=0;$('ir').style.display='';$('mic').hidden=false;$('ini').style.display='';$('pau').style.display='none'};
 $('pau').onclick=()=>{parada=true;m.pausa(true);$('ini').style.display=''};
 </script></html>

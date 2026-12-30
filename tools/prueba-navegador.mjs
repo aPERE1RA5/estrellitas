@@ -3831,7 +3831,7 @@ await paso('Los tres cerditos: sale en la librería, se cuenta entero ayudando s
   await p.waitForSelector('.sigue-cuento:not(.no)', { timeout: 30000 });
   const motor = (f, ...a) => p.evaluate(([n, x]) => document.querySelector('.pantalla.cuento').motor[n](...x), [f, a]);
   await motor('prisa', 14);
-  const vistas = new Set(), casas = new Set(), fin = Date.now() + 150000;
+  const vistas = new Set(), casas = new Set(), fin = Date.now() + 220000;
   while (Date.now() < fin) {
     // En cada vuelta pasa la frase y toca donde señala la mano (si está): así se prueban los toques de verdad y las ayudas.
     const [escena, mano, casa] = await p.evaluate(() => { const c = document.querySelector('.pantalla.cuento'); if (!c) return [null]; c.querySelector('.sigue-cuento:not(.no)')?.click(); const m = c.querySelector('.mano-cuento.si')?.getBoundingClientRect(); return [c.dataset.escena ?? '', m ? [m.x + m.width / 2, m.y + m.height / 2] : null, c.querySelector('.lamina-cuento')?.dataset.tres]; });
@@ -3840,12 +3840,12 @@ await paso('Los tres cerditos: sale en la librería, se cuenta entero ayudando s
     if (mano && mano[0] > 0 && mano[1] > 0) await p.mouse.click(...mano);
     await p.waitForTimeout(60);
   }
-  comprobar(vistas.size === 10, `se ven las 10 escenas: ${[...vistas]}`); comprobar(casas.size === 3, `las tres casas, en 3D: ${[...casas]}`);
+  comprobar(vistas.size === 15, `se ven las 15 escenas: ${[...vistas]}`); comprobar(casas.size === 3, `las tres casas, en 3D: ${[...casas]}`);
   await p.click('.pegatina-cuento[data-pegatina="cuento-cerditos-1"]');
   await p.waitForSelector('.cuento-inicio .juego-cuento');
   // Nota de la familia (23 dic.): en la fiesta, al Mediano le faltaba el brazo. Su manga y su mano están en el dibujo.
   const brazo = await p.evaluate(async () => {
-    const [x0, y0] = (await (await fetch('cuentos/cerditos/cajas.json')).json())['F-medA'], i = new Image(); i.src = 'cuentos/cerditos/F-medA.webp'; await i.decode();
+    const [x0, y0] = (await (await fetch('cuentos/cerditos/cajas-2.json')).json())['F-medA'], i = new Image(); i.src = 'cuentos/cerditos/F-medA.webp'; await i.decode();
     const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0);
     return [[560, 885], [527, 900]].map(([x, y]) => g.getImageData(x - x0, y - y0, 1, 1).data[3]);
   });
@@ -3995,10 +3995,32 @@ await paso('la voz de la familia en los cuentos: se sube por su número, suena e
   await p.waitForSelector('.mapa');
 });
 
+await paso('soplar de verdad: se enciende en Familia, que pide el permiso y suelta el micrófono; sin permiso, se queda apagado', async () => {
+  await p.goto(`${URL_APP}?sw`);
+  await p.evaluate(() => { window.sueltas = 0; window.permiso = false; Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { getUserMedia: async () => { if (!window.permiso) throw new DOMException('no', 'NotAllowedError'); return { getTracks: () => [{ stop: () => { window.sueltas++; } }] }; } } }); });
+  await p.click('.empezar');
+  await entrarFamilia('sonido');
+  const guardado = () => p.evaluate(async () => (await import('./core/ajustes.js')).ajustes().soplarDeVerdad);
+  comprobar(await guardado() === false && !(await p.isChecked('[data-soplar]')), 'de entrada, apagado');
+  await p.click('[data-soplar]');
+  await p.waitForFunction(() => /no ha dado permiso/.test(document.querySelector('.pantalla').textContent));
+  comprobar(!(await p.isChecked('[data-soplar]')) && await guardado() === false, 'sin permiso no se enciende');
+  await p.evaluate(() => { window.permiso = true; });
+  await p.click('[data-soplar]');
+  await p.waitForFunction(async () => window.sueltas === 1);
+  await p.waitForTimeout(150);
+  comprobar(await p.isChecked('[data-soplar]') && await guardado() === true, 'con permiso, encendido');
+  await p.click('[data-soplar]');
+  await p.waitForTimeout(150);
+  comprobar(await guardado() === false, 'y se apaga');
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.mapa');
+});
+
 await paso('cuentos descargados: Familia dice lo que ocupan y borra uno sin tocar por dónde iba ni sus pegatinas', async () => {
   await escribirEstado('cuentos', { cerditos: { escena: 4, veces: 1, vistas: [0, 1, 2, 3] } });
   await p.goto(`${URL_APP}?sw`);
-  await p.evaluate(async () => { for (const f of ['caperucita/cajas-2.json', 'caperucita/tapa.webp', 'cerditos/cajas.json', 'cerditos/1-fondo.webp', 'cerditos/peg-1.webp']) await (await fetch(`cuentos/${f}`)).arrayBuffer(); });
+  await p.evaluate(async () => { for (const f of ['caperucita/cajas-2.json', 'caperucita/tapa.webp', 'cerditos/cajas-2.json', 'cerditos/1-fondo.webp', 'cerditos/peg-1.webp']) await (await fetch(`cuentos/${f}`)).arrayBuffer(); });
   await p.click('.empezar');
   await entrarFamilia('copias');
   await p.waitForSelector('[data-descarga="cerditos"]');

@@ -83,3 +83,7 @@ Se aprovechan: el lobo entero de Caperucita (andar, galopar, de puntillas, acech
 
 ## Al montarlo
 `antes: { escenas: 10, ahora }` y archivos `cajas` y `pagina` con otro nombre, como en Caperucita. Dibujos ya publicados que cambien, con otro nombre.
+
+## Montado (30 dic.)
+Las cinco escenas nuevas están en `ui/cuentos/cerditos-largo.js` y `cerditos-barril.js`; los recortes salen de `tools/cuentos/cerditos_largo.py`. El lobo no necesitó dibujos de andar: su galope es el de Caperucita, y su andar de puntillas lleva la cabeza de la AN-17 (allí llevaba gorro y gafas).
+La frase 92 («¡Sopla tú también, muy fuerte!») se dice dos veces: en la casa de paja y en la de madera.

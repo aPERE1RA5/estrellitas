@@ -83,7 +83,7 @@ function crearSonidos(ac, salida, archivo) {
 async function bajar(u) { const r = await fetch(u); if (!r.ok) throw new Error(`No llega ${u}`); return r.arrayBuffer(); }
 
 /** `url(nombre)` da la direccion de una imagen o de una frase (`voz-<n>`); `cajas`, donde va cada recorte; `frases`, { n: { q, t, p } }. */
-export function crearMotor({ raiz, url, cajas, frases, voz = async (n) => ({ datos: await bajar(url(`voz-${n}`)) }), sones = async () => JSON.parse(new TextDecoder().decode(await bajar(SONES))), tonos = {}, leer = false, calma = false, volumen = 1, efectos = true, alPalabra = () => {} }) {
+export function crearMotor({ raiz, url, cajas, frases, voz = async (n) => ({ datos: await bajar(url(`voz-${n}`)) }), micro = null, sones = async () => JSON.parse(new TextDecoder().decode(await bajar(SONES))), tonos = {}, leer = false, calma = false, volumen = 1, efectos = true, alPalabra = () => {} }) {
   // `leer`: sin voz; cada frase espera a que se toque ▶ y las palabras se pueden tocar. `calma`: sin temblores ni partículas.
   const nuevo = (e, c) => { const n = document.createElement(e); n.className = c; return n; };
   const lamina = nuevo('div', 'lamina-cuento'), c = nuevo('canvas', ''), mano = nuevo('div', 'mano-cuento'), texto = nuevo('div', 'texto-cuento no');
@@ -127,9 +127,9 @@ export function crearMotor({ raiz, url, cajas, frases, voz = async (n) => ({ dat
     return { b, env: env.slice(ini, fin).map((x) => Math.min(1, x * gana * 7)), ini: ini / 25, dur: Math.min(b.duration, fin / 25) - ini / 25, gana, vel };
   })().catch((e) => { delete voces[n]; throw e; }));
 
-  let muerto = false, cam = [1000, 666, 2000, 1333], mira = [1000, 700, 1], desde = null, temblor = 0, esperas = [], marcas = {}, parts = [], escena = null, vivo = false, pausa = false, ult = 0, habla = null, suave = {}, palabras = [];
+  let oido = null, muerto = false, cam = [1000, 666, 2000, 1333], mira = [1000, 700, 1], desde = null, temblor = 0, esperas = [], marcas = {}, parts = [], escena = null, vivo = false, pausa = false, ult = 0, habla = null, suave = {}, palabras = [];
   const e = {
-    A: 0, dt: 0, son, cajas, velo: {}, al: {}, sor: [], mano: null, sigue: null, est: {},
+    A: 0, dt: 0, son, cajas, micro: async () => { try { oido?.cierra(); oido = micro && !leer ? await micro(ac) : null; if (muerto) oido?.cierra(); return oido; } catch { return null; } }, velo: {}, al: {}, sor: [], mano: null, sigue: null, est: {},
     marca: (n) => { marcas[n] = e.A; }, de: (n) => (n in marcas ? e.A - marcas[n] : -1), k: (n, a, b) => (n in marcas ? su(a, b, e.A - marcas[n]) : 0),
     hasta: (f) => new Promise((ok) => { esperas.push([f, ok]); }),
     espera: (s) => { const f = e.A + s; return e.hasta(() => e.A >= f); },
@@ -229,7 +229,7 @@ export function crearMotor({ raiz, url, cajas, frases, voz = async (n) => ({ dat
     },
     fijaCamara: (x, y, z) => { mira = [x, y, z]; desde = null; },
     prisa: (n) => { prisa = n; }, // solo para las pruebas: el cuento, n veces más rápido
-    pausa: (si) => { pausa = si; if (si) ac.suspend(); else ac.resume(); },
-    fin: () => { vivo = false; muerto = true; ac.close().catch(() => {}); gl.getExtension('WEBGL_lose_context')?.loseContext(); },
+    pausa: (si) => { pausa = si; if (si) oido?.cierra(); if (si) ac.suspend(); else ac.resume(); },
+    fin: () => { vivo = false; muerto = true; oido?.cierra(); ac.close().catch(() => {}); gl.getExtension('WEBGL_lose_context')?.loseContext(); },
   };
 }

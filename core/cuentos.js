@@ -9,7 +9,7 @@ function barajarCon(lista, azar) {
 }
 
 /** Semitonos que se le suben o bajan a la voz de quien graba, según quién habla (la narradora no se toca). */
-export const TONOS = { Narradora: 0, Caperucita: 1.5, Mamá: 0.5, Abuela: -1, Cazador: -1.8, Lobo: -2.5, Pequeño: 3, Mediano: 2, Mayor: 1, Gato: 1, Juan: 2, Princesa: 2.6, Rey: -1.6, Hansel: 1.6, Gretel: 2.6, Papá: -1.2, Bruja: -1.2, Niños: 3, Campesina: -0.4, Ogro: -3.4 };
+export const TONOS = { Narradora: 0, Caperucita: 1.5, Mamá: 0.5, Abuela: -1, Cazador: -1.8, Lobo: -2.5, Pequeño: 3, Mediano: 2, Mayor: 1, Gato: 1, Juan: 2, Princesa: 2.6, Rey: -1.6, Hansel: 1.6, Gretel: 2.6, Papá: -1.2, Bruja: -1.2, Niños: 3, Campesina: -0.4, Ogro: -3.4, 'Los tres': 2.4 };
 
 // [quién lo dice, qué dice, segundos de pausa después]
 const CAPERUCITA = [
@@ -166,6 +166,41 @@ const CERDITOS = [
   ['Narradora', '¡Seis!', 0.2],
   ['Narradora', '¡Siete!', 0.2],
   ['Narradora', '¡Y ocho!', 0.2],
+  // Desde aquí, las de cuando se alargó (59-92)
+  ['Mayor', '¿Habéis oído eso? Hay alguien en el bosque.', 0.6],
+  ['Narradora', 'Mueve el catalejo con el dedo, y busca entre los árboles.', 0.6],
+  ['Mediano', '¡Una oreja! Ah, no. Es un conejo.', 0.5],
+  ['Pequeño', '¡Unos ojos! Ah, no. Es un búho.', 0.5],
+  ['Narradora', 'Pero, detrás de un árbol, asomaba un rabo largo y gris...', 0.5],
+  ['Mayor', '¡Aaah! ¡Nos está mirando!', 0.6],
+  ['Narradora', 'Y cada uno corrió a esconderse en su casa.', 0.9],
+  ['Narradora', 'Pero en el camino había un río. ¡Y el lobo venía detrás!', 0.6],
+  ['Narradora', 'Toca una tortuga cuando esté arriba. ¡Deprisa, que se hunden!', 0.5],
+  ['Pequeño', '¡Perdón, señora tortuga!', 0.4],
+  ['Lobo', '¡Espera, que voy yo!', 0.5],
+  ['Narradora', 'Pero las tortugas se escondieron en el agua. ¡Chof!', 0.5],
+  ['Lobo', '¡Brrr! ¡Qué fría!', 0.8],
+  ['Lobo', '¡Da igual! ¡Ya saldréis de casa!', 0.8],
+  ['Narradora', 'A la mañana siguiente, el mayor subió al manzano, a coger manzanas.', 0.6],
+  ['Lobo', '¡Buenos días, cerdito! ¿Me das una manzana?', 0.6],
+  ['Mayor', 'Claro que sí. ¡Allá va!', 0.5],
+  ['Narradora', 'Tira de la manzana hacia atrás, apunta, ¡y suéltala!', 0.6],
+  ['Lobo', '¡Ay! ¡Mi nariz!', 0.5],
+  ['Narradora', 'Y la última la tiró tan lejos, tan lejos, que el lobo fue corriendo a buscarla.', 0.8],
+  ['Narradora', 'Otro día, los tres fueron al mercado, y compraron un barril.', 0.6],
+  ['Pequeño', '¡El lobo está en el camino! ¿Cómo volvemos a casa?', 0.6],
+  ['Mayor', '¡Dentro del barril! ¡Agarraos fuerte!', 0.5],
+  ['Narradora', 'Lleva el barril con el dedo. ¡Cuidado con las piedras!', 0.5],
+  ['Lobo', '¿Qué es ese ruido?', 0.3],
+  ['Los tres', '¡Cuidadooo!', 0.3],
+  ['Narradora', '¡Pumba! El lobo salió volando por los aires.', 0.8],
+  ['Narradora', 'Esa noche, el lobo quiso entrar sin hacer ruido.', 0.6],
+  ['Mediano', '¡Chist! ¿Habéis oído?', 0.6],
+  ['Narradora', 'Escucha muy bien, y toca donde suene.', 0.6],
+  ['Lobo', '¡Ay, mis dedos!', 0.6],
+  ['Narradora', '¡Mira, su cola! Tira fuerte de ella, ¡y suéltala!', 0.6],
+  ['Lobo', '¡Auuu!', 0.7],
+  ['Narradora', '¡Sopla tú también, muy fuerte!', 0.2],
 ];
 
 const GATO = [
@@ -354,8 +389,10 @@ export const CUENTOS = [
     iconos: ['mini-1', 'mini-6', 'mini-8', 'cara-lobo', 'cara-abuela', 'cara-caperucita'], // los de los dos juegos del final
     caras: { Caperucita: 'caperucita', Mamá: 'mama', Abuela: 'abuela', Lobo: 'lobo', Cazador: 'cazador' },
     pegatinas: ['Caperucita Roja', 'Caperucita y la abuelita', 'el cazador valiente'], dibujosPeg: ['peg-1', 'peg-2b', 'peg-3'] },
-  { id: 'cerditos', nombre: 'Los tres cerditos', frases: CERDITOS, escenas: 10, minis: 8, modulo: () => import('../ui/cuentos/cerditos.js'),
-    solas: [51, 52, 53, 54, 55, 56, 57, 58], // contar los ladrillos
+  { id: 'cerditos', nombre: 'Los tres cerditos', frases: CERDITOS, escenas: 15, minis: 8, modulo: () => import('../ui/cuentos/cerditos.js'),
+    solas: [51, 52, 53, 54, 55, 56, 57, 58, 61, 62, 68, 69, 70, 77, 83, 84, 85, 89, 91, 92], // contar los ladrillos, y las que se dicen mientras juega
+    cajas: 'cajas-2.json', pagina: 'pagina-', // se alargó ya publicado: en la tablet siguen guardados los de antes, con el otro nombre
+    antes: { escenas: 10, ahora: [[0], [1], [2], [3], [5], [7], [8], [9], [13], [14]] }, // dónde ha quedado cada escena de cuando tenía diez
     iconos: ['mini-1', 'mini-4', 'mini-8', 'cara-lobo', 'cara-pequeno', 'cara-mayor'],
     caras: { Pequeño: 'pequeno', Mediano: 'mediano', Mayor: 'mayor', Mamá: 'mama', Lobo: 'lobo' },
     pegatinas: ['el cerdito pequeño', 'el cerdito mediano', 'el cerdito mayor'] },

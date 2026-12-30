@@ -1587,7 +1587,8 @@ await prueba('dibujos que se llaman como una imagen de ella: con «dibujo-» del
     const [archivos, voces, cajas] = [await leerDir(carpeta), await leerDir(new URL('voz/', carpeta)), JSON.parse(await leerArchivo(new URL(cuento.cajas || 'cajas.json', carpeta), 'utf8'))];
     await prueba(`cuento ${cuento.id}: cada escena tiene sus dibujos, sus sitios y sus voces`, () => {
       assert.equal(ESCENAS.length, cuento.escenas);
-      assert.deepEqual(ESCENAS.flatMap(([, n]) => n).sort((a, b) => a - b), cuento.frases.map((_, i) => i + 1), 'cada frase, en una sola escena');
+      const dichas = ESCENAS.flatMap(([, n]) => n), dos = cuento.id === 'cerditos' ? [92] : []; // «sopla tú también» se dice en la casa de paja y en la de madera
+      assert.deepEqual([...dichas.filter((n) => !dos.includes(n)), ...dos].sort((a, b) => a - b), cuento.frases.map((_, i) => i + 1), 'cada frase, en una sola escena');
       for (const [e] of ESCENAS) for (const n of e.imgs) { assert.ok(archivos.includes(`${n}.webp`), n); assert.ok(n.endsWith('-fondo') || cajas[n], `sin sitio: ${n}`); }
       for (let n = 1; n <= cuento.frases.length; n++) assert.ok(voces.includes(`${n}.mp3`), `voz ${n}`);
       for (let n = 1; n <= cuento.minis; n++) assert.ok(archivos.includes(`mini-${n}.webp`));
@@ -1646,7 +1647,7 @@ await prueba('dibujos que se llaman como una imagen de ella: con «dibujo-» del
     assert.deepEqual(await pasa({ escena: 6, veces: 0 }), { escena: 8, veces: 0, vistas: [0, 1, 2, 3, 5, 6], total: 15 });
     const ya = await c.guardarCuento(a, (x) => ({ ...x, escena: 9 })); assert.equal(ya.escena, 9); assert.deepEqual(await c.leerCuento(a), ya, 'solo se pasa una vez');
     await bd.escribir('estado', { [a.id]: { escena: 3, veces: 5 }, [b.id]: { escena: 0, veces: 1, vistas: [9, 9, -1, 'x', 99] } }, 'cuentos');
-    assert.deepEqual((await c.leerCuento(b)).vistas, [9]);
+    assert.deepEqual((await c.leerCuento(b)).vistas, [14], 'Los tres cerditos también se alargó: su última escena sigue siendo la última');
     assert.deepEqual((await c.pegatinasDeCuentos()).map((x) => x.id), [1, 2, 3].map((n) => `cuento-${a.id}-${n}`).concat(`cuento-${b.id}-1`));
     assert.deepEqual([c.pegatinaDeCuento(a, 0), c.pegatinaDeCuento(a, 4)], [null, null]);
     assert.equal(new Set(c.PAGINA_CUENTOS.pegatinas.map((x) => x.id)).size, c.PAGINA_CUENTOS.pegatinas.length);
@@ -1681,7 +1682,7 @@ await prueba('cuentos: cada sonido que se pide está grabado, y no queda ninguno
   const hay = new Set(Object.keys(JSON.parse(lee(motor.match(/const SONES = '([^']+)'/)[1]))).map((n) => n.replace(/-\d+$/, '')));
   const sueltos = motor.match(/\[('plop'.*?)\]\.map/)[1].match(/\w+/g), propios = [...motor.matchAll(/^ {4}(\w+): /gm)].map((x) => x[1]);
   for (const n of [...sueltos, ...[...motor.matchAll(/suena\('([^']+)'/g)].map((x) => x[1])]) assert.ok(hay.has(n), `falta grabar «${n}»`);
-  for (const f of ['caperucita', 'cerditos', 'cerditos3d', 'casas3d', 'gato', 'caperucita-larga', 'puente', 'hansel', 'hansel-casa', 'hansel-fuga', 'laberinto', 'figuras', 'motor']) {
+  for (const f of ['caperucita', 'cerditos', 'cerditos-largo', 'cerditos-barril', 'cerditos3d', 'casas3d', 'gato', 'caperucita-larga', 'puente', 'hansel', 'hansel-casa', 'hansel-fuga', 'laberinto', 'figuras', 'motor']) {
     const js = lee(`ui/cuentos/${f}.js`); assert.ok(!/createOscillator|\.(tono|soplo)\(/.test(js), `${f}: un sonido hecho por ordenador`);
     for (const [, n] of js.matchAll(/\bson\.(\w+)/g)) assert.ok(['nota', 'suena', 'listo', ...sueltos, ...propios].includes(n), `${f}: nadie sabe hacer «${n}»`);
   }
@@ -1695,6 +1696,12 @@ await prueba('cuentos: todas las escenas tienen sorpresas, dentro de la lámina 
     assert.ok(e.sor.length >= 3, `${id} ${i + 1}: pocas sorpresas`);
     for (const [x, y, r, hacer] of e.sor) { assert.ok(x >= 0 && x <= (escena.ancho || 2000) && y >= 0 && y <= 1333 && r >= 60, `${id} ${i + 1}: ${x}, ${y}, ${r}`); hacer(); }
   }
+});
+
+await prueba('Los tres cerditos: soplar de verdad cuenta un soplido seguido, y no el silencio ni una voz bajita', async () => {
+  const { fuerzaDeSoplo } = await import('../ui/cuentos/micro.js'), n = 1024; let y = 0, x = 7; const azar = () => ((x = (x * 16807) % 2147483647) / 2147483647) * 2 - 1;
+  const soplo = Array.from({ length: n }, () => (y += (azar() - y) * 0.08) * 1.2), voz = Array.from({ length: n }, (_, i) => 0.03 * Math.sin(i * 0.12)), nada = Array.from({ length: n }, () => azar() * 0.004);
+  assert.ok(fuerzaDeSoplo(soplo) > 0.5, `soplo ${fuerzaDeSoplo(soplo)}`); assert.ok(fuerzaDeSoplo(voz) < 0.12, `voz ${fuerzaDeSoplo(voz)}`); assert.equal(fuerzaDeSoplo(nada), 0); assert.equal(fuerzaDeSoplo([]), 0);
 });
 
 await prueba('cuentos: las casas en 3D tienen sus archivos, y sin ellas queda la escena de siempre', async () => {

@@ -261,5 +261,5 @@ function borra(s, a, b) {
 }
 const sube = (e, c) => { const { gl } = e, t = e.textura('o-niebla'); if (!t) return; gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); };
 
-const H = { nino, camina, ave, raya, niebla };
-export const ESCENAS = [[lena, [...n(1, 4), ...n(86, 95)]], [luna, n(5, 10)], [migas, n(11, 15)], [crearLaberinto(H), n(16, 22)], [azucar, n(23, 26)], ...crearCasa(H), ...crearFuga(H)];
+const JUNTOS = { nino, camina, ave, raya, niebla };
+export const ESCENAS = [[lena, [...n(1, 4), ...n(86, 95)]], [luna, n(5, 10)], [migas, n(11, 15)], [crearLaberinto(JUNTOS), n(16, 22)], [azucar, n(23, 26)], ...crearCasa(JUNTOS), ...crearFuga(JUNTOS)];

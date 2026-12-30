@@ -53,6 +53,11 @@ body[data-fondo="cuentos"] .pantalla.cuentos-libreria { background: none; } /* s
 .texto-cuento[data-q=Cazador], .texto-cuento[data-q=Mediano] { border-color: #4c8a4f; }
 .texto-cuento[data-q="Pequeño"] { border-color: #e8b93a; }
 .texto-cuento[data-q=Mayor] { border-color: #b8482f; }
+.texto-cuento[data-q=Hansel] { border-color: #a83232; }
+.texto-cuento[data-q=Gretel] { border-color: #d29a1e; }
+.texto-cuento[data-q=Bruja] { border-color: #7a4a9c; }
+.texto-cuento[data-q="Papá"] { border-color: #4c8a4f; }
+.texto-cuento[data-q="Niños"] { border-color: #c9803a; }
 .texto-cuento[data-q=Gato] { border-color: #3f8a4a; }
 .texto-cuento[data-q=Juan] { border-color: #c0923f; }
 .texto-cuento[data-q=Princesa] { border-color: #a988cf; }

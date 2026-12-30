@@ -329,6 +329,11 @@ const HANSEL = [
   ['Narradora', '¡Ocho!', 0.2],
   ['Narradora', '¡Nueve!', 0.2],
   ['Narradora', '¡Y diez!', 0.2],
+  // 96-99: tras la primera prueba de la familia, para que se entienda qué hay que hacer y por qué
+  ['Narradora', 'Y se fueron todos al bosque. Ayuda a poner los troncos en el trineo.', 0.7],
+  ['Narradora', 'La mesa está vacía. Lleva las tortitas a la mesa, una para cada uno.', 0.7],
+  ['Narradora', 'La bruja quería comerse a Hansel cuando estuviera gordito. Por eso, cada noche, le tocaba un dedo.', 0.7],
+  ['Gretel', 'Sin gafas no ve nada. ¡Creerá que el hueso es tu dedo, y que sigues flaco!', 0.7],
 ];
 
 export const CUENTOS = [
@@ -350,7 +355,7 @@ export const CUENTOS = [
     caras: { Gato: 'gato', Juan: 'juan', Princesa: 'princesa', Campesina: 'campesina', Ogro: 'ogro' },
     pegatinas: ['el gato con botas', 'Juan y la princesa', 'el ratoncito'] },
   { id: 'hansel', nombre: 'Hansel y Gretel', frases: HANSEL, escenas: 15, minis: 8, modulo: () => import('../ui/cuentos/hansel.js'),
-    solas: [14, 20, 33, 36, 38, 39, 48, 50, 51, 52, 53, 57, 58, 65, 66, 69, 70, 73, 75, 78, 79, 80, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95], // las que se dicen mientras juega
+    solas: [14, 20, 33, 36, 38, 39, 48, 50, 51, 52, 53, 57, 58, 65, 66, 69, 70, 73, 75, 78, 79, 80, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 99], // las que se dicen mientras juega
     iconos: ['mini-3', 'mini-4', 'mini-8', 'cara-bruja', 'cara-hansel', 'cara-gretel'],
     caras: { Hansel: 'hansel', Gretel: 'gretel', Mamá: 'mama', Papá: 'papa', Bruja: 'bruja', Niños: 'ninos' },
     pegatinas: ['Hansel y Gretel', 'el cisne blanco', 'la brujita de galleta'] },

@@ -26,7 +26,7 @@ export async function reparte(e, cosas, { a, cerca = 230, radio = 115, ayuda = 1
     mueve: (x, y) => { if (cogida) { t = e.A; cogida.px = x + cogida.d[0]; cogida.py = y + cogida.d[1]; } },
     sube: () => { const c = cogida; cogida = null; if (!c) return; const [x, y] = a(c); if (Math.hypot(c.px - c.x, c.py - c.y) < 16 || Math.hypot(c.px - x, c.py - y) < cerca) mete(c); else { c.en = 'vuelve'; c.t = e.A; c.ini = [c.px, c.py]; } },
   };
-  await e.hasta(() => { const c = quedan()[0]; e.mano = c && !cogida && e.A - t > 3 && !e.habla('Narradora') ? [c.px, c.py, ...a(c)] : null; if (c && !cogida && e.A - t > ayuda) { t = e.A; mete(c); } return cosas.every((q) => q.en === 'dentro'); });
+  await e.hasta(() => { const c = quedan()[0]; e.mano = c && !cogida && e.A - t > 6 && !e.habla('Narradora') ? [c.px, c.py, ...a(c)] : null; if (c && !cogida && e.A - t > ayuda) { t = e.A; mete(c); } return cosas.every((q) => q.en === 'dentro'); });
   e.al = {}; e.mano = null;
 }
 export const enSuelo = (l) => l.map((c) => ({ ...c, px: c.x, py: c.y, en: 'suelo' }));
@@ -59,7 +59,7 @@ export function crearCamino(C) {
 export async function pulsa(e, veces, [x, y], alTocar, { radio = 200, pausa = 0.45, ayuda = 8, listo = () => true, ya = false } = {}) {
   let van = 0, t = e.A, ult = -9; const uno = () => { if (van >= veces || e.A - ult < pausa || !listo()) return false; ult = t = e.A; alTocar(++van); return true; };
   e.al = { baja: (a, b) => Math.hypot(a - x, b - y) < radio && uno() };
-  await e.hasta(() => { e.mano = van < veces && e.A - t > (ya ? 0.8 : 2) && (ya || !e.habla('Narradora')) ? [x, y] : null; if (e.A - t > ayuda) uno(); return van >= veces && e.A - ult > pausa; }); e.al = {}; e.mano = null;
+  await e.hasta(() => { e.mano = van < veces && e.A - t > (ya ? 2 : 5) && (ya || !e.habla('Narradora')) ? [x, y] : null; if (e.A - t > ayuda) uno(); return van >= veces && e.A - ult > pausa; }); e.al = {}; e.mano = null;
 }
 /** Sorpresas: no cambian el cuento. Al tocar a alguien hace una gracia; `salto` es el brinco que da. */
 export const gracia = (e, x, y, r, quien, suena = () => {}) => [x, y, r, () => { e.marca(`g-${quien}`); suena(); }];

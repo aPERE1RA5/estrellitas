@@ -60,8 +60,8 @@ export const crearLaberinto = ({ nino, camina, ave }) => ({
     await e.hasta(() => {
       if (e.al === manejo) {
         if (tocando && e.dedo) { const q = e.mundo(e.dedo); if (!(cerca() && Math.hypot(q[0] - TELA[0], q[1] - TELA[1]) < 175)) hacia(...q); }
-        const g = guia(22), q = g.at(-1); e.mano = !tocando && !s.ruta.length && e.A - t > 2.4 && q !== undefined ? [s.x, s.y - 40, ...R.p[q]] : null; if (cerca() && s.pegada) e.mano = tocando ? null : [TELA[0] - 90, TELA[1] - 60, TELA[0] + 90, TELA[1] + 60];
-        if (!tocando && e.A - t > 9) { if (s.pegada && cerca()) { s.tela = 1; s.tt = e.A; e.son.brillo(); } s.ruta = guia(26); t = e.A - 7; }
+        const g = guia(22), q = g.at(-1); e.mano = !tocando && !s.ruta.length && e.A - t > 5.4 && q !== undefined ? [s.x, s.y - 40, ...R.p[q]] : null; if (cerca() && s.pegada) e.mano = tocando ? null : [TELA[0] - 90, TELA[1] - 60, TELA[0] + 90, TELA[1] + 60];
+        if (!tocando && e.A - t > 21.6) { if (s.pegada && cerca()) { s.tela = 1; s.tt = e.A; e.son.brillo(); } s.ruta = guia(26); t = e.A - 16.8; }
         const falta = s.fuera.d.get(s.i); if (menos - falta > 40) { menos = falta; tb = e.A; } if (e.A - tb > 30) { if (s.pegada && cerca()) { s.tela = 1; s.tt = e.A; e.son.brillo(); } menos = falta; tb = e.A - 18; lleva = e.A + 8; s.ruta = guia(26); }
       }
       RUIDOS.forEach((r, k) => { if (!s.ruido && !s.hechos.has(`r${k}`) && Math.hypot(s.x - r.x, s.y - r.y) < r.r) { s.hechos.add(`r${k}`); s.ruido = ruido(k); } });
@@ -75,7 +75,7 @@ export const crearLaberinto = ({ nino, camina, ave }) => ({
       s.ruta = []; e.al = {}; e.mano = null; if (k === 0) await dicho; e.son.cruje(); e.son.hojas(); e.tiembla(0.4); e.marca('ruido'); if (k === 0) await e.di(19); const veinte = k === 0 ? e.di(20) : null; let tapa = false, tt = e.A, solo = false; s.pasa = 0; s.lado = k ? -1 : 1; if (k) e.son.grunye(0.4);
       e.al = { baja: () => { tapa = true; return true; }, sube: () => { tapa = false; } };
       await e.hasta(() => {
-        if (e.A - tt > 7 && !tapa) solo = true; const q = tapa || solo; s.tapado = q; e.mano = !q && e.A - tt > 0.8 ? [s.x + 20, s.y - alto(s.y) * 0.45] : null;
+        if (e.A - tt > 10 && !tapa) solo = true; const q = tapa || solo; s.tapado = q; e.mano = !q && e.A - tt > 2 ? [s.x + 20, s.y - alto(s.y) * 0.45] : null;
         if (q) s.pasa += e.dt / (k ? 4.4 : 3.6); const l = Math.floor(e.A / (q ? 0.95 : 0.7)); if (l !== s.lat) { s.lat = l; e.son.latido(); } if (q && Math.floor(s.pasa * 9) !== s.pis) { s.pis = Math.floor(s.pasa * 9); e.son.paso(); if (s.pis % 3 === 0) e.son.hojas(); } return s.pasa >= 1;
       });
       e.al = {}; e.mano = null; s.tapado = false; s.pasa = null; await veinte; e.son.brillo(); await e.espera(0.5); t = e.A; tocando = false; e.al = manejo; s.ruido = null;

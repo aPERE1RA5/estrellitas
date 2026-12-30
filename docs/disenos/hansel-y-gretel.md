@@ -22,13 +22,15 @@ Cuarto cuento de la librería. Mismo sistema que los otros (`docs/disenos/cuento
 ---
 
 ## 1. La leña
-**Se ve:** una cabaña al borde del bosque, al amanecer. Papá con el hacha al hombro, mamá con la cesta, y los dos hermanos.  
-**Hace:** carga la leña en el trineo, y junto al arroyo **frota las piedras sucias** hasta que quedan blancas. Hansel se guarda diez, contadas.
+**Se ve:** una cabaña al borde del bosque, al amanecer, y los cuatro se van juntos al bosque.  
+**Hace:** en el bosque, carga la leña en el trineo, y en el camino **frota las piedras sucias** hasta que quedan blancas. Hansel se guarda diez, contadas.
 
 1. **Narradora:** Había una vez dos hermanos que se llamaban Hansel y Gretel. Vivían con sus papás, junto a un bosque muy grande.
 2. **Mamá:** Hoy vamos todos a por leña. ¡No os alejéis!
 3. **Hansel:** Mira, Gretel. ¡Qué piedras tan bonitas!
 4. **Narradora:** Frótalas con el dedo, y verás cómo brillan. Vamos a guardar diez.
+
+(Tras la 2) 96. **Narradora:** Y se fueron todos al bosque. Ayuda a poner los troncos en el trineo.
 
 ## 2. Las piedras de luna
 **Se ve:** el bosque de día; baja la niebla y se hace de noche.  
@@ -92,6 +94,8 @@ Cuarto cuento de la librería. Mismo sistema que los otros (`docs/disenos/cuento
 35. **Gretel:** Hansel... Mira la sombra.
 36. **Narradora:** Mueve la vela. ¿Qué se ve en la pared?
 
+(Tras la 32) 97. **Narradora:** La mesa está vacía. Lleva las tortitas a la mesa, una para cada uno.
+
 ## 8. ¡Atrapados!
 **Se ve:** la viejecita se estira hasta el techo y ya es la bruja. Todo lo dulce se oscurece.  
 **Hace:** **corre a la puerta, a la ventana y a la chimenea**: se cierran las tres, siempre por los pelos. La mano de la bruja agarra a Hansel y la jaula baja de golpe.
@@ -125,6 +129,9 @@ Cuarto cuento de la librería. Mismo sistema que los otros (`docs/disenos/cuento
 53. **Narradora:** Cuando venga la mano, acerca el hueso. ¡Rápido!
 54. **Bruja:** ¡Qué flaco! ¡Si es todo hueso!
 55. **Bruja:** ¡Pues me da igual! ¡Mañana enciendo el horno!
+
+(Antes de la 51) 98. **Narradora:** La bruja quería comerse a Hansel cuando estuviera gordito. Por eso, cada noche, le tocaba un dedo.  
+(Tras la 52) 99. **Gretel:** Sin gafas no ve nada. ¡Creerá que el hueso es tu dedo, y que sigues flaco!
 
 ## 11. La llave
 **Se ve:** la bruja ronca en su mecedora, con la llave colgada del cuello. Solo la luz de la luna.  
@@ -187,7 +194,7 @@ Cuarto cuento de la librería. Mismo sistema que los otros (`docs/disenos/cuento
 ## Movimiento
 - **Secuencias de seis dibujos** (con muñeco guía) más el doblez del motor: los dos hermanos andando de la mano (de lado, de espaldas y alejándose por el camino), los dos corriendo, Gretel de puntillas, la bruja andando encorvada, la bruja estirándose al transformarse, y el vuelo del cisne.
 - **La sombra de la bruja** va aparte y se mueve con la vela.
-- **Blender**: la casa (los trozos que se arrancan y el derrumbe), la jaula que cae y se balancea, y la puerta del horno con su cerrojo. Personajes, siempre dibujados.
+- **Blender** (previsto, sin hacer: ahora se mueven por código): la casa (los trozos que se arrancan y el derrumbe), la jaula que cae y se balancea, y la puerta del horno con su cerrojo. Personajes, siempre dibujados.
 
 ## Cuidados
 - El miedo se queda en sombras, ojos, silencio y prisa: nada de sangre ni quemaduras. El horno es mágico, con fuego morado, y nunca parece el de una cocina.

@@ -15,34 +15,34 @@ const pavesas = (e, x, y, w, color = [0.75, 0.35, 1]) => { if (azar() < e.dt * 1
 export function crearCasa({ nino, camina, ave }) {
   // ---------------------------------------------------------------- 6. La casa de dulce
   // cada dulce: dónde está, su ancho, cuánto aguanta antes de soltarse y qué se ve al final
-  const DULCES = [{ id: 'x-galleta', x: 1230, y: 262, w: 215, rot: 0.1, aguanta: 130, tras: 'x-galletaB', quien: 'h' }, { id: 'x-cristal', x: 542, y: 738, w: 178, aguanta: 90, tras: 'x-cristalB', quien: 'g' }, { id: 'x-regaliz', x: 1240, y: 640, w: 330, rot: 1.57, aguanta: 330, quien: 'h' },
-    { id: 'x-nata', x: 1500, y: 292, w: 200, aguanta: 150, quien: 'g' }, { id: 'x-gelatina', x: 1590, y: 660, w: 190, aguanta: 210, quien: 'h' }, { id: 'x-choco', x: 1720, y: 950, w: 240, rot: -0.06, aguanta: 110, tras: 'x-chocoB', quien: 'g' }];
+  const DULCES = [{ id: 'y-galleta', aguanta: 130, tras: 'x-galletaB', tam: 200, quien: 'h' }, { id: 'y-nata', aguanta: 190, quien: 'g' }, { id: 'y-gelatina', aguanta: 210, quien: 'h' }, { id: 'y-cristal', aguanta: 90, tras: 'x-cristalB', tam: 170, quien: 'g' },
+    { id: 'y-regaliz', aguanta: 330, quien: 'g' }, { id: 'y-choco', aguanta: 110, tras: 'x-chocoB', tam: 190, quien: 'h' }]; // recortados de la propia pared (hansel3.py): cada uno sabe su sitio y deja su hueco (y-…H)
   const NIN = { h: [1330, 1372, 560], g: [960, 1378, 565] }, BO = { h: [1330, 990], g: [960, 980] }, VALLA = [[170, 'j-1'], [430, 'j-3'], [690, 'j-4']];
   const dulce = {
-    ancho: LARGA, imgs: ['f-pared', 'x-galleta', 'x-galletaB', 'x-choco', 'x-chocoB', 'x-regaliz', 'x-nata', 'x-cristal', 'x-cristalB', 'x-gelatina', 'j-1', 'j-3', 'j-4', 'g-senala', 'g-come', 'g-susto', 'g-nose', 'h-punos', 'h-come', 'd-miedo'],
+    ancho: LARGA, imgs: ['f-pared', ...DULCES.flatMap((d) => [d.id, `${d.id}H`, ...(d.tras ? [d.tras] : [])]), 'j-1', 'j-3', 'j-4', 'g-senala', 'g-come', 'g-susto', 'g-nose', 'h-punos', 'h-come', 'd-miedo'],
     camara: [1100, 700, 1.05],
     prepara(e) {
-      e.est = { d: DULCES.map((c) => ({ ...c, dx: 0, dy: 0, en: 'puesto', t: -9 })), com: { h: -9, g: -9 }, llora: 0 };
+      e.est = { d: DULCES.map((c) => { const [a, b, p, q] = e.cajas[c.id]; return { ...c, x: (a + p) / 2, y: (b + q) / 2, w: p - a, h: q - b }; }).map((c) => ({ ...c, dx: 0, dy: 0, en: 'puesto', t: -9 })), com: { h: -9, g: -9 }, llora: 0 };
       e.sor = [tilin(e, 2100, 900, 110, [330, 392, 494]), petalos(e, 1410, 520, 70, [1, 0.35, 0.3]), petalos(e, 1410, 700, 70, [0.4, 0.8, 0.3]), petalos(e, 1690, 930, 80, [1, 0.3, 0.35]), petalos(e, 180, 740, 90, [0.7, 0.4, 0.9]), petalos(e, 1780, 560, 80, [0.6, 0.35, 0.8])];
     },
     async guion(e) {
-      const s = e.est; let c = null, m = s.d[0]; e.sigue = () => { const [, , a, b] = e.vista(); return a > b ? [1130, 650, 1.04] : [mez(m.x, NIN[m.quien][0], 0.5), 700, 1]; }; await e.di(27); let t = e.A, van = 0, habla = Promise.resolve();
+      const s = e.est; let c = null, m = s.d[0]; e.sigue = () => { const [, , a, b] = e.vista(); return a > b ? [mez(1130, m.x, 0.42), 650, 1.04] : [mez(m.x, NIN[m.quien][0], 0.5), 700, 1]; }; await e.di(27); let t = e.A, van = 0, habla = Promise.resolve();
       const suelta = (d) => {
         d.en = 'boca'; d.t = e.A; d.ini = [d.x + d.dx, d.y + d.dy]; if (c === d) c = null; van++; const [x, y] = d.ini;
-        if (d.id === 'x-regaliz') { e.son.tiron(); e.son.chasca(); } else if (d.id === 'x-gelatina') { e.son.plop(); e.son.barro(); } else if (d.id === 'x-nata') { e.son.plop(); e.son.resbala(); } else if (d.id === 'x-cristal') { e.son.raja(); e.son.brillo(); } else { e.son.cruje(); e.son.chasca(); }
-        e.chispas(x, y, 14, { tipo: 0, suma: 0, color: { 'x-nata': [1, 0.98, 0.94], 'x-gelatina': [0.4, 0.8, 0.25], 'x-cristal': [1, 0.55, 0.15], 'x-regaliz': [0.15, 0.13, 0.15], 'x-choco': [0.35, 0.18, 0.09] }[d.id] || MIGA, v: 280, tam: 15, g: 900 });
-        if (d.id === 'x-galleta') habla = habla.then(() => e.di(28)); if (d.id === 'x-cristal') habla = habla.then(() => e.di(29));
+        if (d.id === 'y-regaliz') { e.son.tiron(); e.son.chasca(); } else if (d.id === 'y-gelatina') { e.son.plop(); e.son.barro(); } else if (d.id === 'y-nata') { e.son.plop(); e.son.resbala(); } else if (d.id === 'y-cristal') { e.son.raja(); e.son.brillo(); } else { e.son.cruje(); e.son.chasca(); }
+        e.chispas(x, y, 14, { tipo: 0, suma: 0, color: { 'y-nata': [1, 0.98, 0.94], 'y-gelatina': [0.6, 0.35, 0.75], 'y-cristal': [1, 0.55, 0.15], 'y-regaliz': [0.15, 0.13, 0.15], 'y-choco': [0.35, 0.18, 0.09] }[d.id] || MIGA, v: 280, tam: 15, g: 900 });
+        if (d.id === 'y-galleta') habla = habla.then(() => e.di(28)); if (d.id === 'y-cristal') habla = habla.then(() => e.di(29));
       };
       const quedan = () => s.d.filter((d) => d.en === 'puesto');
       e.al = {
-        baja: (x, y) => { c = quedan().map((d) => [Math.hypot(d.x - x, d.y - y), d]).filter(([q, d]) => q < d.w * 0.62 + 20).sort((a, b) => a[0] - b[0])[0]?.[1] || null; if (c) { c.g = [x, y]; c.toque = e.A; e.son.coge(); return true; } },
+        baja: (x, y) => { c = quedan().map((d) => [Math.hypot(d.x - x, d.y - y), d]).filter(([q, d]) => q < Math.max(d.w, d.h) * 0.5 + 45).sort((a, b) => a[0] - b[0])[0]?.[1] || null; if (c) { c.g = [x, y]; c.toque = e.A; e.son.coge(); return true; } },
         mueve: (x, y) => { if (!c) return; if (e.lejos(x, y)) t = e.A; c.dx = x - c.g[0]; c.dy = y - c.g[1]; if (azar() < 0.05) e.son.chasca(); if (Math.hypot(c.dx, c.dy) > c.aguanta) suelta(c); },
         sube: () => { if (c) { c.toca = (c.toca || 0) + 1; c.bota = e.A; if (c.toca >= 2) suelta(c); c = null; } },
       };
-      await e.hasta(() => { const d = quedan()[0]; e.mano = d && !c && e.A - t > 1.8 ? [d.x, d.y, ...BO[d.quien].map((v, i) => mez([d.x, d.y][i], v, 0.6))] : null; if (d && !c && e.A - t > 8) { suelta(d); t = e.A - 5.6; } m = c || d || m; return !d && e.A - Math.max(...s.d.map((q) => q.t)) > 1.5; });
+      await e.hasta(() => { const d = quedan()[0]; e.mano = d && !c && e.A - t > 4.8 ? [d.x, d.y, ...BO[d.quien].map((v, i) => mez([d.x, d.y][i], v, 0.6))] : null; if (d && !c && e.A - t > 19.2) { suelta(d); t = e.A - 13.44; } if (!c) m = d || m; return !d && e.A - Math.max(...s.d.map((q) => q.t)) > 1.5; });
       e.al = {}; e.mano = null; await habla;
       // el niño de galleta que llora
-      e.marca('valla'); e.camara(520, 960, 1.62, 1.8); await e.espera(1.2); await e.di(30); await pulsa(e, 2, [430, 1130], () => { s.llora++; e.son.nota(s.llora === 1 ? 440 : 392, 0.5); e.marca('lagrima'); }, { radio: 230, ayuda: 6, pausa: 0.9 });
+      e.marca('valla'); e.camara(520, 960, 1.62, 1.8); await e.espera(1.2); await e.di(30); await pulsa(e, 2, [430, 1130], () => { s.llora++; e.son.nota(s.llora === 1 ? 440 : 392, 0.5); e.marca('lagrima'); }, { radio: 230, ayuda: 14, pausa: 0.9 });
       // la puerta
       e.marca('miedo'); e.son.chirria(); e.son.cama('viento', 0.05); e.camara(1560, 800, 1.3, 2.6); e.tiembla(0.4); await e.espera(1.2); e.son.latido(); await e.di(31); e.son.latido(); await e.espera(0.8);
     },
@@ -52,14 +52,14 @@ export function crearCasa({ nino, camina, ave }) {
       if (e.de('lagrima') >= 0 && azar() < dt * 5) e.nace({ x: 468, y: 1092, vx: 4, vy: 30, g: 420, vida: 0.8, tam: 17, tipo: 0, suma: 0, color: [0.75, 0.9, 1] });
       // los dulces en la pared
       for (const d of s.d) {
-        const [, , a0, b0] = medida(e, d.id), h = d.w * b0 / a0; if (d.en === 'puesto') {
+        const h = d.h; e.pinta(`${d.id}H`, {}); if (d.en === 'puesto') {
           const q = Math.hypot(d.dx, d.dy); if (e.al.baja && !(e.dedo && q)) { const k = Math.exp(-dt * 9); d.dx *= k; d.dy *= k; }
-          const bo = d.bota ? Math.exp(-5 * (A - d.bota)) * S((A - d.bota) * 24) : 0, bri = 0.05 + 0.05 * S(A * 4 + d.x), goma = d.id === 'x-regaliz' || d.id === 'x-gelatina' || d.id === 'x-nata', rot = d.rot || 0;
-          if (goma) { const c = Math.cos(-rot), z = S(-rot), lx = d.dx * c - d.dy * z, ly = d.dx * z + d.dy * c, w = d.w; const J = d.id === 'x-regaliz' ? [[d.x + w * 0.5, d.y, w * 1.15, 0, 0, 0, lx, ly, 1]] : [[d.x, d.y + h * 0.1, w * 0.62, 0, 0, 0, lx * 0.92, ly * 0.92, 1 + 0.12 * bo]]; e.pinta(d.id, { caja: [d.x - w / 2, d.y - h / 2, d.x + w / 2, d.y + h / 2], px: d.x, py: d.y, rot, bri, alto: 1 + (d.id === 'x-gelatina' ? 0.05 * S(A * 7) + 0.2 * bo : 0.1 * bo), j: J }); }
-          else { const k = Math.min(1, q / d.aguanta), v = q > 4 ? S(A * 60) * 3 * k : 0; if (d.id === 'x-galleta' || d.id === 'x-choco') e.pinta('sombra', { caja: [d.x - d.w * 0.56, d.y - h * 0.5, d.x + d.w * 0.58, d.y + h * 0.62], al: 0.5 }); cosa(e, d.id, d.x + d.dx * 0.16 + v, d.y + d.dy * 0.16, d.w, { rot: rot + 0.05 * bo + 0.0012 * d.dx, bri }); }
+          const bo = d.bota ? Math.exp(-5 * (A - d.bota)) * S((A - d.bota) * 24) : 0, av = Math.max(0, S(A * 2.2 - s.d.indexOf(d) * 1.05)) ** 6, bri = 0.02 + 0.2 * av, goma = d.id === 'y-regaliz' || d.id === 'y-gelatina' || d.id === 'y-nata', rot = d.rot || 0;
+          if (goma) { const c = Math.cos(-rot), z = S(-rot), lx = d.dx * c - d.dy * z, ly = d.dx * z + d.dy * c, w = d.w; const J = d.id === 'y-regaliz' ? [[d.x + 20, d.y, h * 0.5, 0, 0, 0, lx, ly, 1]] : [[d.x, d.y + h * 0.1, w * 0.62, 0, 0, 0, lx * 0.92, ly * 0.92, 1 + 0.12 * bo]]; e.pinta(d.id, { caja: [d.x - w / 2, d.y - h / 2, d.x + w / 2, d.y + h / 2], px: d.x, py: d.y, rot, bri, alto: 1 + (d.id === 'y-gelatina' ? 0.05 * S(A * 7) + 0.2 * bo : 0.1 * bo), j: J }); }
+          else { const k = Math.min(1, q / d.aguanta), v = q > 4 ? S(A * 60) * 3 * k : 0; if (q > 4) e.pinta('sombra', { caja: [d.x - d.w * 0.5, d.y - h * 0.4, d.x + d.w * 0.62, d.y + h * 0.66], al: 0.5 * k }); cosa(e, d.id, d.x + d.dx * 0.16 + v, d.y + d.dy * 0.16, d.w, { rot: rot + 0.05 * bo + 0.0012 * d.dx + 0.02 * av * S(A * 22), bri }); }
         } else if (d.en === 'boca') {
           const k = (A - d.t) / 0.75, [x, y] = BO[d.quien], id = d.tras || d.id; if (k > 1) { if (!d.dado) { d.dado = 1; s.com[d.quien] = A; e.son.bocado(); setTimeout(() => e.son.bocado(), 260); e.chispas(x, y, 12, { tipo: 0, suma: 0, color: MIGA, v: 200, tam: 11, g: 900 }); } continue; }
-          const q = su(0, 1, k); cosa(e, id, mez(d.ini[0], x, q), mez(d.ini[1], y, q) - 90 * S(q * Math.PI), d.w * mez(1, 0.42, q), { rot: (d.rot || 0) * (1 - q) + q * 5 });
+          const q = su(0, 1, k); cosa(e, id, mez(d.ini[0], x, q), mez(d.ini[1], y, q) - 90 * S(q * Math.PI), (d.tam || d.w) * mez(1, Math.min(1, 95 / (d.tam || d.w)), q), { rot: (d.rot || 0) * (1 - q) + q * 5 });
         }
       }
       // ellos, de cara al muro
@@ -80,12 +80,12 @@ export function crearCasa({ nino, camina, ave }) {
       e.sor = [tilin(e, 420, 640, 110), petalos(e, 110, 760, 110, [1, 0.5, 0.7]), petalos(e, 130, 430, 100, [0.5, 0.7, 1]), tilin(e, 850, 400, 100, [659, 784, 988]), tilin(e, 1530, 400, 100, [587, 740, 880]), petalos(e, 1430, 1130, 200, [1, 0.6, 0.3], 22)];
     },
     async guion(e) {
-      const s = e.est; e.son.cama('fuego', 0.07); e.camara(1700, 800, 1.2, 4); await e.di(32); e.marca('sirve'); e.camara(1160, 760, 1.12, 2.4); const di33 = e.di(33); await e.espera(0.6);
-      await reparte(e, s.pl, { a: (c) => MESA[c.n ?? 1], radio: 100, ayuda: 8, cerca: 260 }); await di33; e.marca('come'); e.son.brillo(); e.camara(680, 820, 1.6, 2.2); await e.espera(1.6); e.son.bocado(); await e.di(34); e.son.bocado();
+      const s = e.est; e.son.cama('fuego', 0.07); e.camara(1700, 800, 1.2, 4); await e.di(32); e.marca('sirve'); e.camara(1160, 760, 1.12, 2.4); await e.di(97);
+      await reparte(e, s.pl, { a: (c) => MESA[c.n ?? 1], radio: 100, ayuda: 19, cerca: 260 }); await e.di(33); e.marca('come'); e.son.brillo(); e.camara(680, 820, 1.6, 2.2); await e.espera(1.6); e.son.bocado(); await e.di(34); e.son.bocado();
       // la sombra
       e.marca('oscuro'); e.son.latido(); await e.espera(0.8); await e.di(35); e.camara(930, 780, 1.18, 2); const di36 = e.di(36); let t = e.A - 1, suj = false; const va = (x) => { const v = Math.max(440, Math.min(860, x)); const d = Math.abs(v - s.vx); s.an += d; s.vx = v; if (d > 4) t = e.A; };
       e.al = { baja: (x, y) => { if (Math.hypot(x - s.vx, y - 880) < 260) { suj = true; e.son.coge(); return true; } }, mueve: (x) => { if (suj) va(x); }, sube: () => { suj = false; } };
-      let paso = 0; await e.hasta(() => { e.mano = !suj && e.A - t > 1.4 ? [s.vx, 880, s.vx > 640 ? 460 : 840, 880] : null; if (!suj && e.A - t > 7) { const v = 650 + 200 * S((e.A - t - 7) * 1.6); s.an += Math.abs(v - s.vx); s.vx = v; } const p = Math.floor(s.an / 330); if (p !== paso) { paso = p; e.son.latido(); if (p === 2) e.son.chirria(); } return s.an > 1300; });
+      let paso = 0; await e.hasta(() => { e.mano = !suj && e.A - t > 4.4 ? [s.vx, 880, s.vx > 640 ? 460 : 840, 880] : null; if (!suj && e.A - t > 16.8) { const v = 650 + 200 * S((e.A - t - 16.8) * 1.6); s.an += Math.abs(v - s.vx); s.vx = v; } const p = Math.floor(s.an / 330); if (p !== paso) { paso = p; e.son.latido(); if (p === 2) e.son.chirria(); } return s.an > 1300; });
       e.al = {}; e.mano = null; await di36; e.marca('sola'); e.son.ruge(); e.camara(1080, 720, 1.05, 1.6); e.son.latido(); await e.espera(1.2); e.son.latido(); await e.espera(1.4);
     },
     dibuja(e) {
@@ -115,9 +115,9 @@ export function crearCasa({ nino, camina, ave }) {
       let t = e.A - 1, dicho = di38; const faltan = () => SALIDAS.filter((q) => !s.ce.includes(q)), manda = (x, y) => { s.meta = [Math.max(420, Math.min(1960, x)), 1230]; const q = faltan().find((r) => Math.hypot(r.c[0] - x, r.c[1] - y) < 330); s.va = q || null; if (q) { t = e.A; s.meta = [q.x, q.y]; } };
       e.al = { baja: (x, y) => { manda(x, y); return true; }, mueve: manda };
       await e.hasta(() => {
-        const q = faltan()[0]; if (q && !s.va && e.A - t > (s.ce.length ? 3.2 : 7)) { s.va = q; s.meta = [q.x, q.y]; } e.mano = q && !s.va && e.A - t > 1.4 ? [s.x, s.y - 160, q.c[0], q.c[1]] : null;
+        const q = faltan()[0]; if (q && !s.va && e.A - t > (s.ce.length ? 8 : 16)) { s.va = q; s.meta = [q.x, q.y]; } e.mano = q && !s.va && e.A - t > 4.4 ? [s.x, s.y - 160, q.c[0], q.c[1]] : null;
         const c = faltan().find((r) => Math.hypot(r.x - s.x, (r.y - s.y) * 0.8) < 270); if (c) { s.ce.push(c); c.t = e.A; e.marca(c.id); e.son.golpe(); e.son.clonc(); e.tiembla(0.9); e.chispas(...c.c, 16, { tipo: 0, suma: 0, color: [0.6, 0.55, 0.6], v: 320, tam: 30, g: 200 }); s.va = null; s.meta = null; t = e.A; if (s.ce.length === 1) dicho = di38.then(() => e.di(39)); }
-        return !q && e.A - t > 0.5;
+        return !q && e.A - t > 3.5;
       });
       e.al = {}; e.mano = null; await dicho;
       // la mano… y la jaula
@@ -144,7 +144,7 @@ export function crearCasa({ nino, camina, ave }) {
   };
 
   // ---------------------------------------------------------------- 9. La cocina de la bruja
-  const COSAS = { seta: { id: 'o-seta', x: 742, y: 742, w: 104 }, calcetin: { id: 'o-calcetin', x: 858, y: 738, w: 92 }, ojo: { id: 'o-ojo', x: 1528, y: 746, w: 98 }, moco: { id: 'o-moco', x: 1640, y: 740, w: 76 } }, RECETA = [[45, ['seta', 'calcetin']], [46, ['ojo', 'seta', 'moco']], [47, ['calcetin', 'moco', 'seta', 'ojo']]], CAL = [1190, 1222, 480], BOCA_C = [1190, 838];
+  const COSAS = { seta: { id: 'o-seta', x: 742, y: 742, w: 104 }, calcetin: { id: 'o-calcetin', x: 858, y: 738, w: 92 }, ojo: { id: 'o-ojo', x: 1528, y: 746, w: 98 }, moco: { id: 'o-moco', x: 1640, y: 740, w: 76 } }, RECETA = [[45, ['seta', 'calcetin']], [46, ['ojo', 'seta', 'moco']], [47, ['calcetin', 'moco', 'seta', 'ojo']]], CAL = [1190, 1222, 480], BOCA_C = [1190, 817];
   const cocina = {
     ancho: LARGA, imgs: ['f-cocina', 'o-caldero', 'o-liq1', 'o-liq2', 'o-liq3', 'o-liq4', 'o-seta', 'o-calcetin', 'o-ojo', 'o-moco', 'o-cucharon', 'o-gafas', 'o-gafasB', 'r-quieto', 'r-pimienta', 'r-rie', 'b-manda', 'b-rie', 'b-picor', 'b-estornuda', 'b-ciega', 'g-nose', 'g-senala', 'g-susto', 'g-puntas'],
     camara: [1190, 760, 1.05],
@@ -162,17 +162,17 @@ export function crearCasa({ nino, camina, ave }) {
           mueve: (x, y) => { if (s.cog) { const a = x + s.cog.d[0], b = y + s.cog.d[1]; s.cog.m += Math.hypot(a - s.cog.px, b - s.cog.py); s.cog.px = a; s.cog.py = b; if (e.lejos(x, y)) t = e.A; } },
           sube: () => { const c = s.cog; if (c && (c.m < 20 || Math.hypot(c.px - BOCA_C[0], c.py - BOCA_C[1]) < 280)) prueba(c.k); s.cog = null; },
         };
-        await e.hasta(() => { const k = lista[i], c = k && COSAS[k]; s.pista = k && (mal >= 2 || e.A - t > 4) ? k : null; e.mano = c && !s.cog && e.A - t > 5 ? [c.x, c.y, ...BOCA_C] : null; if (c && !s.cog && e.A - t > 10) { prueba(k); t = e.A - 7; } return i >= lista.length; });
+        await e.hasta(() => { const k = lista[i], c = k && COSAS[k]; s.pista = k && (mal >= 2 || e.A - t > 9.6) ? k : null; e.mano = c && !s.cog && e.A - t > 12 ? [c.x, c.y, ...BOCA_C] : null; if (c && !s.cog && e.A - t > 24) { prueba(k); t = e.A - 16.8; } return i >= lista.length; });
         e.al = {}; e.mano = null; s.pista = null; await e.espera(0.9); s.col = Math.min(3, s.col + 1); s.bo = e.A; e.son.cazuela(); e.son.plop(); e.chispas(...BOCA_C, 20, { color: [[0.6, 0.9, 0.3], [0.8, 0.4, 0.9], [1, 0.6, 0.3], [0.5, 0.7, 1]][s.col], v: 330 }); if (frase < 47) { e.marca('rie'); await e.espera(0.8); }
       }
       // remover, dando vueltas
       e.marca('remueve'); e.camara(1190, 860, 1.6, 1.6); s.cu = [BOCA_C[0] + 100, BOCA_C[1]]; s.an = 0; const di48 = e.di(48); let t = e.A, suj = false; const gira = (x, y) => { const a = Math.atan2((y - BOCA_C[1]) * 2.6, x - BOCA_C[0]); let d = a - s.an; d -= Math.round(d / 6.283) * 6.283; if (Math.abs(d) < 1.6) s.gi += Math.abs(d); s.an = a; t = e.A; };
       e.al = { baja: (x, y) => { if (Math.hypot(x - BOCA_C[0], y - BOCA_C[1] + 60) < 420) { suj = true; s.an = Math.atan2((y - BOCA_C[1]) * 2.6, x - BOCA_C[0]); return true; } }, mueve: (x, y) => { if (suj) gira(x, y); }, sube: () => { suj = false; } }; let u = 0;
-      await e.hasta(() => { const c = e.A * 2.6; e.mano = !suj && e.A - t > 1 ? [BOCA_C[0] + 150 * Math.cos(c), BOCA_C[1] + 58 * S(c)] : null; if (!suj && e.A - t > 7) { s.an += e.dt * 4; s.gi += e.dt * 4; } const v = Math.floor(s.gi / 6.283); if (v !== u) { u = v; s.col = v % 4; s.bo = e.A; e.son.resbala(); e.son.nota([392, 440, 523, 587, 659][v % 5], 0.7); e.chispas(...BOCA_C, 16, { color: [[0.6, 0.9, 0.3], [0.8, 0.4, 0.9], [1, 0.6, 0.3], [0.5, 0.7, 1]][s.col], v: 300 }); } return s.gi > 26; });
+      await e.hasta(() => { const c = e.A * 2.6; e.mano = !suj && e.A - t > 4 ? [BOCA_C[0] + 150 * Math.cos(c), BOCA_C[1] + 58 * S(c)] : null; if (!suj && e.A - t > 16.8) { s.an += e.dt * 4; s.gi += e.dt * 4; } const v = Math.floor(s.gi / 6.283); if (v !== u) { u = v; s.col = v % 4; s.bo = e.A; e.son.resbala(); e.son.nota([392, 440, 523, 587, 659][v % 5], 0.7); e.chispas(...BOCA_C, 16, { color: [[0.6, 0.9, 0.3], [0.8, 0.4, 0.9], [1, 0.6, 0.3], [0.5, 0.7, 1]][s.col], v: 300 }); } return s.gi > 26; });
       e.al = {}; e.mano = null; await di48; s.cu = null;
       // los ratones, la pimienta y el estornudo
       e.marca('ratones'); e.camara(1100, 960, 1.35, 2); e.son.chilla(); await e.di(49);
-      await pulsa(e, 3, [1010, 1210], (q) => { s.pim = e.A; e.marca('pica'); e.son.chasca(); e.son.resbala(); for (let i = 0; i < 14; i++) e.nace({ x: 960 + azar() * 60, y: 1080, vx: -190 - azar() * 160, vy: -200 - azar() * 180, vida: 1.6, tam: 26, crece: 1.3, tipo: 0, suma: 0, color: [0.25, 0.2, 0.18], fuerza: 0.4, onda: 1 + azar() * 6 }); if (q === 3) e.marca('tercera'); }, { radio: 270, ayuda: 6, pausa: 0.6 });
+      await pulsa(e, 3, [1010, 1210], (q) => { s.pim = e.A; e.marca('pica'); e.son.chasca(); e.son.resbala(); for (let i = 0; i < 14; i++) e.nace({ x: 960 + azar() * 60, y: 1080, vx: -190 - azar() * 160, vy: -200 - azar() * 180, vida: 1.6, tam: 26, crece: 1.3, tipo: 0, suma: 0, color: [0.25, 0.2, 0.18], fuerza: 0.4, onda: 1 + azar() * 6 }); if (q === 3) e.marca('tercera'); }, { radio: 270, ayuda: 14, pausa: 0.6 });
       e.camara(690, 820, 1.5, 0.8); await e.espera(0.7); const di50 = e.di(50); await e.espera(1.5); e.marca('achis'); e.son.achis(); e.tiembla(1.3); e.chispas(660, 620, 26, { tipo: 0, suma: 0, color: [0.8, 0.9, 1], v: 520, tam: 20 }); await e.espera(0.75); e.son.raja(); e.chispas(930, 1250, 14, { color: [0.85, 0.95, 1], v: 240 }); await e.espera(0.7); e.marca('ciega'); await di50; e.son.chilla(); await e.espera(0.8);
     },
     dibuja(e) {
@@ -180,7 +180,7 @@ export function crearCasa({ nino, camina, ave }) {
       // las cosas de la receta, en las hornacinas
       for (const [k, c] of Object.entries(COSAS)) { if (s.cog?.k === k) continue; const q = su(0, 0.4, A - (s.sale[k] ?? -9) - 0.5), no = s.no?.k === k ? A - s.no.t : 9, pi = s.pista === k; if (q > 0) cosa(e, c.id, c.x + (no < 0.7 ? 12 * S(no * 30) * (1 - no / 0.7) : 0), c.y, c.w, { esc: q * (pi ? 1.12 + 0.06 * S(A * 7) : 1), bri: pi ? 0.2 : 0.06 + 0.04 * S(A * 3 + c.x), rot: 0.04 * S(A * 1.6 + c.x) }); }
       // el caldero, sobre el fuego
-      const [cx, cy, cw] = CAL, k = cw / 634, bo = Math.exp(-4 * (A - s.bo)) * S((A - s.bo) * 22), x0 = cx - cw / 2, y0 = cy - 623 * k, o = { px: cx, py: cy, alto: 1 + 0.03 * bo }; sombra(e, cx, cy - 26, 250, 0.7); e.pinta('o-caldero', { caja: [x0, y0, x0 + cw, cy], ...o }); const L = [55, 13, 579, 188].map((v, i) => (i % 2 ? y0 : x0) + v * k); e.pinta(`o-liq${s.col + 1}`, { caja: L, ...o, j: [[cx, BOCA_C[1], 200, s.cu ? 0.25 * S(s.an) : 0.05 * S(A * 2), cx, BOCA_C[1], 0, 3 * S(A * 5)]] });
+      const [cx, cy, cw] = CAL, k = cw / 634, bo = Math.exp(-4 * (A - s.bo)) * S((A - s.bo) * 22), x0 = cx - cw / 2, y0 = cy - 623 * k, o = { px: cx, py: cy, alto: 1 + 0.03 * bo }; sombra(e, cx, cy - 26, 250, 0.7); e.pinta('o-caldero', { caja: [x0, y0, x0 + cw, cy], ...o }); const L = e.cajas['o-liq1'].map((v, i) => (i % 2 ? y0 : x0) + v * k); e.pinta(`o-liq${s.col + 1}`, { caja: L, ...o, j: [[cx, BOCA_C[1], 150, s.cu ? 0.12 * S(s.an) : 0.03 * S(A * 2), cx, BOCA_C[1], 0, 0]] });
       const co = [[0.65, 0.95, 0.3], [0.85, 0.45, 0.95], [1, 0.6, 0.3], [0.5, 0.75, 1]][s.col]; if (azar() < dt * (s.cu ? 12 : 5)) e.nace({ x: cx - 130 + azar() * 260, y: BOCA_C[1] - 10, vx: 0, vy: -70 - azar() * 90, vida: 2, tam: 24 + azar() * 34, tipo: azar() < 0.35 ? 1 : 0, suma: 1, color: co, fuerza: 0.6, onda: 1 + azar() * 6 }); pavesas(e, cx, 1180, 620);
       for (const v of s.van) { const q = (A - v.t) / 0.7; if (q < 1) cosa(e, COSAS[v.k].id, mez(v.de[0], BOCA_C[0], q), mez(v.de[1], BOCA_C[1], q) - 230 * S(q * Math.PI), COSAS[v.k].w * mez(1.15, 0.7, q), { rot: q * 5 }); else if (!v.ya) { v.ya = 1; s.bo = A; e.son.plop(); e.chispas(...BOCA_C, 14, { tipo: 0, color: co, v: 300, tam: 20, g: 900 }); } }
       if (s.cu) { const x = BOCA_C[0] + 125 * Math.cos(s.an), y = BOCA_C[1] + 34 * S(s.an), w = 210, h = w * 334 / 248; e.pinta('o-cucharon', { caja: [x - w * 0.25, y - h * 0.82, x + w * 0.75, y + h * 0.18], px: x, py: y, rot: 0.2 * Math.cos(s.an), trozo: [0, 0, 1, 0.94] }); }
@@ -202,11 +202,11 @@ export function crearCasa({ nino, camina, ave }) {
     camara: [1700, 700, 1.3],
     prepara(e) { e.est = { no: -1, hx: HU[0], hy: HU[1], bu: 0, luna: 0 }; e.son.cama('fuego', 0.05); e.sor = [luciernagas(e, 2060, 620, 150), petalos(e, 1690, 930, 90, [0.7, 0.9, 0.3]), tilin(e, 1500, 420, 100, [494, 587, 740]), petalos(e, 640, 920, 90, [0.8, 0.5, 1]), tilin(e, 1290, 460, 90), gracia(e, 1130, 1215, 90, 'raton', () => e.son.chilla())]; },
     async guion(e) {
-      const s = e.est, di51 = (async () => { e.camara(1900, 660, 1.6, 0.1); e.son.ulula(); await e.espera(2.6); e.camara(1480, 800, 1.32, 2); })(); await di51;
+      const s = e.est, di51 = (async () => { e.camara(1900, 660, 1.6, 0.1); e.son.ulula(); await e.espera(2.6); e.camara(1480, 800, 1.32, 2); })(); await di51; await e.di(98);
       for (let i = 0; i < 3; i++) {
-        const N = NOCHES[i]; if (i) { e.marca('pasa'); e.son.ulula(); await e.espera(0.9); } s.no = i; s.N = N; s.t0 = e.A; s.hecho = null; s.hx = HU[0]; s.hy = HU[1]; const dice = i === 0 ? e.di(51).then(() => e.di(52)).then(() => e.di(53)) : Promise.resolve(); await e.espera(N.tarda); e.son.latido(); let suj = null, t = e.A; const llega = e.A, META = () => [JA[0] + N.lado * 262, 862];
+        const N = NOCHES[i]; if (i) { e.marca('pasa'); e.son.ulula(); await e.espera(0.9); } s.no = i; s.N = N; s.t0 = e.A; s.hecho = null; s.hx = HU[0]; s.hy = HU[1]; const dice = i === 0 ? e.di(51).then(() => e.di(52)).then(() => e.di(99)).then(() => { s.turno = 1; return e.di(53); }) : Promise.resolve(); await e.espera(N.tarda); e.son.latido(); if (i === 0) await e.hasta(() => s.turno); let suj = null, t = e.A; const llega = e.A, META = () => [JA[0] + N.lado * 262, 862];
         e.al = { baja: (x, y) => { if (Math.hypot(x - s.hx, y - s.hy) < 170) { suj = [s.hx - x, s.hy - y]; e.son.coge(); return true; } }, mueve: (x, y) => { if (suj) { s.hx = x + suj[0]; s.hy = y + suj[1]; if (e.lejos(x, y)) t = e.A; } }, sube: () => { suj = null; } };
-        let tarde = false; await e.hasta(() => { const [a, b] = META(); if (!suj && Math.hypot(s.hx - a, s.hy - b) > 130 && !tarde) { const k = 1 - Math.exp(-e.dt * 5); s.hx = mez(s.hx, HU[0], k); s.hy = mez(s.hy, HU[1], k); } e.mano = !suj && !tarde && e.A - t > 1 ? [...HU, a, b] : null; if (!suj && e.A - llega > N.aguanta * (i ? 1 : 1.5)) { if (!tarde) { tarde = true; e.marca('raton'); e.son.chilla(); } const k = 1 - Math.exp(-e.dt * 4); s.hx = mez(s.hx, a, k); s.hy = mez(s.hy, b, k); } return Math.hypot(s.hx - a, s.hy - b) < 125; });
+        let tarde = false; await e.hasta(() => { const [a, b] = META(); if (!suj && Math.hypot(s.hx - a, s.hy - b) > 130 && !tarde) { const k = 1 - Math.exp(-e.dt * 5); s.hx = mez(s.hx, HU[0], k); s.hy = mez(s.hy, HU[1], k); } e.mano = !suj && !tarde && e.A - t > 4 ? [...HU, a, b] : null; if (!suj && e.A - llega > N.aguanta * (i ? 1.8 : 2.6)) { if (!tarde) { tarde = true; e.marca('raton'); e.son.chilla(); } const k = 1 - Math.exp(-e.dt * 4); s.hx = mez(s.hx, a, k); s.hy = mez(s.hy, b, k); } return Math.hypot(s.hx - a, s.hy - b) < 125; });
         e.al = {}; e.mano = null; [s.hx, s.hy] = META(); s.hecho = e.A; e.son.clonc(); e.son.toc(); e.chispas(s.hx, s.hy, 12, { color: [1, 0.95, 0.8], v: 220 }); await dice; if (i === 0) await e.di(54); else { await e.espera(1.1); } if (i === 2) { e.marca('harta'); await e.di(55); e.son.golpe(); e.tiembla(0.6); await e.espera(0.6); }
       }
     },
@@ -222,5 +222,5 @@ export function crearCasa({ nino, camina, ave }) {
       const ve = N && N.lado > 0 && A - s.t0 > 0.6 ? 0 : 1, f1 = 1960 + ((A * 22) % 240), f = 0.8 + 0.2 * S(A * 8) * S(A * 5.1), pa = e.de('pasa'); e.velo = { osc: 0.24, fin: pa >= 0 && pa < 1.6 ? su(0, 0.7, pa) * (1 - su(0.9, 1.6, pa)) : 0, luces: [[1190, 1050, 330, 0.22 * f, [0.75, 0.35, 1]], [f1, 790 + 6 * S(A * 4), 34, 0.75 * f * ve, [1, 0.72, 0.3]], [f1 + 62, 800 + 6 * S(A * 4 + 1), 30, 0.65 * f * ve, [1, 0.72, 0.3]], [2060, 640, 260, 0.1, [0.4, 0.6, 1]]] };
     },
   };
-  return [[dulce, n(27, 31)], [vieja, n(32, 36)], [atrapa, n(37, 42)], [cocina, n(43, 50)], [hueso, n(51, 55)]];
+  return [[dulce, n(27, 31)], [vieja, [...n(32, 36), 97]], [atrapa, n(37, 42)], [cocina, n(43, 50)], [hueso, [...n(51, 55), 98, 99]]];
 }

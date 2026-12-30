@@ -3969,7 +3969,7 @@ await paso('la voz de la familia en los cuentos: se sube por su número, suena e
   if (process.env.CAPTURAS) { await p.click('text=Las frases y sus números'); await p.locator('[data-voz-cuento="1"]').scrollIntoViewIfNeeded(); await p.screenshot({ path: path.join(process.env.CAPTURAS, 'cuento-voces.png') }); await p.click('text=Las frases y sus números'); }
   // Cada cuento, con sus grabaciones: al cambiar de cuento, las suyas.
   await p.click('[data-voces-de="cerditos"]');
-  await p.waitForFunction(() => /^0 de 58/.test([...document.querySelectorAll('.tarjeta:has([data-subir-voces]) p span')].at(-1).textContent) && document.querySelectorAll('[data-voz-cuento]').length === 58);
+  await p.waitForFunction(() => /^0 de 92/.test([...document.querySelectorAll('.tarjeta:has([data-subir-voces]) p span')].at(-1).textContent) && document.querySelectorAll('[data-voz-cuento]').length === 92);
   comprobar(!(await p.$('[data-voz-cuento="1"][data-propia="1"]')), 'la grabación de Caperucita no pasa a Los tres cerditos');
   // En el cuento, la frase 1 dura lo que su grabación sin los silencios (medio segundo), no los ocho de la app.
   await escribirEstado('cuentos', {});

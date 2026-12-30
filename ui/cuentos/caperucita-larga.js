@@ -211,10 +211,10 @@ const ESCONDE = [{ id: 'h-baul', p: [500, 985, 0.62], c: [196, 760] }, { id: 'h-
 const VAS = [null, [[500, 985, 0.62], [640, 1085, 0.7], [930, 1100, 0.72]], [[1010, 1100, 0.72], [1260, 1040, 0.68], [1500, 965, 0.63], [1640, 930, 0.6]], [[1655, 930, 0.6], [1740, 945, 0.61], [1810, 930, 0.6]]].map((c) => c && crearCamino(c));
 const PUERTA_L = [2030, 1030, 0.68], LY = 1205, LK = 1.02;
 export const escondite = {
-  ancho: 2370, imgs: ['h-fondo', 'h-baul', 'h-mesa', 'h-reloj', 'h-cortina', 'c-puntas', 'c-pluma', 'l-acecha', 'l-busca', 'q-pluma1', 'q-pluma2'],
+  ancho: 2370, imgs: ['h-fondo', 'h-baul', 'h-mesa', 'h-reloj', 'h-cortina', 'c-puntas', 'c-pluma', 'l-acecha', 'l-busca', 'q-pluma1', 'q-pluma2', 'q-eh', 'q-oh'],
   camara: [820, 700, 1.1],
   prepara(e) {
-    e.est = { en: -1, u: 0, x: 620, y: 1085, k: 0.72, pose: 2, lx: 1300, lp: 'fuera', lt: 0, lu: 0, lm: -1, plumas: [], plazo: 0 }; e.son.cama('fuego', 0.03); e.son.cama('viento', 0.03, 2);
+    e.est = { en: -1, u: 0, x: 620, y: 1085, k: 0.72, pose: 2, lx: 1300, lp: 'fuera', lt: 0, lu: 0, lm: -1, plumas: [], plazo: 0 }; e.son.cama('viento', 0.03, 2);
     e.sor = [fogata(e, 540, 830, 110), tilin(e, 1510, 450, 130, [988, 784, 659]), tilin(e, 790, 380, 80), tilin(e, 90, 420, 130, [784, 988]), hojarasca(e, 380, 330, 100, [0.4, 0.5, 0.35]), [1190, 480, 170, () => { e.son.brillo(); e.chispas(1190, 440, 9, { v: 160, color: [0.7, 0.85, 1] }); }]];
   },
   async guion(e) {
@@ -227,22 +227,28 @@ export const escondite = {
     const lobo = () => { // su ronda: se aleja, escucha, mira y vuelta a empezar
       const t = e.A - s.lt, d = Math.sign(s.meta - s.lx) || 1;
       if (s.lp === 'anda') { const v = Math.min(Math.abs(s.meta - s.lx), 150 * e.dt); s.lm = d; if (Math.abs(s.meta - s.lx) > 8) { s.lx += d * v; s.lu += v; pisa(e, 'q', s.lu / 62); } else if (t > 1.2 && s.husmea !== s.lt) { s.husmea = s.lt; e.son.huele(); } if (t > 3.4 && Math.abs(s.meta - s.lx) < 260) { pone('oye'); e.son.cruje(); } else if (t > 6) { pone('oye'); } }
-      else if (s.lp === 'oye' && t > 1) { pone('mira'); e.son.grunye(0.5); } else if (s.lp === 'mira' && t > 2.1) { pone('anda'); s.meta = lejosDe() + (azar() * 240 - 120); s.lx += 0; }
+      else if (s.lp === 'oye' && t > 1) { pone('mira'); e.son.grunye(0.5); s.avisa = ['q-eh', e.A]; } else if (s.lp === 'mira' && t > 2.1) { pone('anda'); s.meta = lejosDe() + (azar() * 240 - 120); s.lx += 0; }
       else if (s.lp === 'huele') { const x = s.x + (s.x < 1200 ? 330 : -330), q = Math.sign(x - s.lx); if (Math.abs(x - s.lx) > 12) { { const v = Math.min(Math.abs(x - s.lx), 420 * e.dt); s.lx += q * v; s.lu += v; } // sin pasarse: a tirones, iba y volvía y no llegaba nunca
         s.lm = q; s.lt = e.A; } else { s.lm = s.x > s.lx ? 1 : -1; const l = Math.floor(e.A / 0.8); if (l !== s.late) { s.late = l; e.son.latido(); } if (t > 0.3 && t < 0.4) e.son.huele(); if (t > 0.6) HUELE(); if (t > 3.2) { pone('anda'); s.meta = lejosDe(); } } }
     };
     for (let i = 1; i < 4; i++) {
-      const via = VAS[i]; let va = false, dedo = false, tb = 0, solo = false; s.toco = e.A; s.u = s.ub = 0; s.leg = i; const frena = () => { va = false; };
+      // Cualquier toque la hace andar hacia el escondite siguiente: con el dedo puesto anda, y al levantarlo se para. Si el lobo la ve moverse, vuelve corriendo al escondite de antes y él va a olisquearlo.
+      const via = VAS[i]; let dedo = false, hasta = 0, solo = false, vistas = 0; const ini = e.A; s.toco = e.A; s.u = s.ub = 0; s.leg = i;
       e.al = {
-        baja: (x) => { if (s.lp === 'huele' || solo) return true; // el reloj de la ayuda no vuelve a cero por tocar: solo si de verdad avanza
-          const [a] = s.en >= 0 ? ESCONDE[s.en].c : [s.x]; if (va && !dedo) { frena(); return true; } if (x < a - 60) return; va = dedo = true; tb = e.A; if (s.en >= 0) { s.en = -1; e.son.coge(); } return true; },
-        sube: () => { if (dedo && e.A - tb > 0.35) frena(); dedo = false; },
+        baja: () => { if (s.corre) return true; if (s.lp === 'huele') { s.tiembla = e.A; e.son.toc(); return true; } dedo = true; hasta = e.A + (s.lp === 'anda' ? 1 : 0.4); if (s.en >= 0) { s.en = -1; e.son.coge(); } return true; }, // el reloj de la ayuda no vuelve a cero por tocar: solo si de verdad avanza
+        sube: () => { dedo = false; if (s.lp !== 'anda') hasta = 0; },
       };
       await e.hasta(() => {
-        lobo(); const mira = s.lp === 'mira', peligro = mira || s.lp === 'oye'; if (s.u - s.ub > 90) { s.ub = s.u; s.toco = e.A; } if (!solo && e.A - s.toco > 9 && !peligro && s.lp !== 'huele' && !e.habla('Narradora')) { va = solo = true; if (s.en >= 0) { s.en = -1; e.son.coge(); } }
-        if (solo && peligro) { solo = va = dedo = false; s.toco = e.A - 8.2; }
-        const anda1 = va && s.lp !== 'huele'; if (anda1) { s.u = Math.min(via.total, s.u + 175 * e.dt); if (mira && e.A - s.lt > 0.35) { va = dedo = false; pone('huele'); e.son.golpe(); } }
-        s.mueve = anda1; if (s.en < 0) [s.x, s.y, s.k] = via.donde(s.u); const c = ESCONDE[i].c, desde = s.en >= 0 ? ESCONDE[s.en].c : [s.x, s.y - 160]; e.mano = !va && s.lp === 'anda' && e.A - s.toco > 1.6 && !e.habla('Narradora') ? [...desde, ...c] : null;
+        if (s.corre) { if (e.A - s.corre.t < s.corre.d) return false; s.corre = null; s.u = s.ub = 0; s.en = i - 1; [s.x, s.y] = ESCONDE[s.en].p; s.escondida = e.A; e.son.plop(); }
+        if (e.dedo && !dedo && s.lp === 'anda' && e.A - s.lt > 0.3 && e.A - ini > 0.7) e.al.baja(); // el dedo ya estaba puesto: también cuenta
+        lobo(); const mira = s.lp === 'mira', peligro = mira || s.lp === 'oye'; if (s.u - s.ub > 90) { s.ub = s.u; s.toco = e.A; } if (!solo && !dedo && e.A - s.toco > 11 && !peligro && s.lp !== 'huele' && !e.habla('Narradora')) { solo = true; if (s.en >= 0) { s.en = -1; e.son.coge(); } }
+        if (solo && peligro) { solo = false; s.toco = e.A - 9.5; }
+        const anda1 = (dedo || solo || e.A < hasta) && s.lp !== 'huele' && s.en < 0; if (anda1) s.u = Math.min(via.total, s.u + 205 * e.dt);
+        if (anda1 && mira && e.A - s.lt > 0.6 && s.u < via.total) { // ¡la ha visto!
+          s.avisa = ['q-oh', e.A]; e.son.golpe(); e.son.grunye(1); hasta = 0; dedo = solo = false; pone('huele');
+          if (++vistas < 3) { const [x, y, k] = via.donde(s.u), a = ESCONDE[i - 1].p; s.corre = { t: e.A, d: Math.max(0.35, Math.hypot(x - a[0], y - a[1]) / 620), de: [x, y, k], a }; [s.x, s.y] = a; }
+        }
+        s.mueve = anda1; if (s.en < 0 && !s.corre) [s.x, s.y, s.k] = via.donde(s.u); const c = ESCONDE[i].c, desde = s.en >= 0 ? ESCONDE[s.en].c : [s.x, s.y - 160]; e.mano = !anda1 && s.lp === 'anda' && e.A - s.toco > 1.6 && !e.habla('Narradora') ? [...desde, ...c] : null;
         return s.u >= via.total;
       });
       e.al = {}; e.mano = null; s.mueve = false; s.en = i; [s.x, s.y] = ESCONDE[i].p; s.escondida = e.A; e.son.plop(); e.son.brillo(); e.chispas(...ESCONDE[i].c, 10, { v: 220 }); if (s.lp === 'huele') pone('anda');
@@ -267,14 +273,14 @@ export const escondite = {
     e.pinta('h-fondo', { caja: [0, 0, 2370, 1333], j: [[1510, 660, 85, 0.1 * pn, 1510, 560], [1030, 520, 130, 0.01 * S(A), 1010, 280], [1360, 520, 130, -0.01 * S(A * 1.1), 1370, 280], [795, 370, 90, 0.025 * S(A * 0.9), 795, 190], [545, 850, 70, 0.04 * S(A * 6), 545, 900, 0, 0, 1 + 0.04 * S(A * 9)]] });
     if (Math.sign(pn) !== s.tic) { s.tic = Math.sign(pn); if (e.de('pumba') > 0) e.son.tictac(0.7); }
     // ella: escondida en su sitio o de puntillas
-    const oculta = (i) => { const t = A - (s.escondida || 0), b = i === s.en ? 1 : 0; e.pinta(ESCONDE[i].id, { al: b, alto: 1 + 0.012 * S(A * 2.3), px: ESCONDE[i].c[0], py: ESCONDE[i].c[1] + 200, bri: 0.04 * Math.exp(-3 * t) }); };
+    const oculta = (i) => { const t = A - (s.escondida || 0), b = i === s.en ? 1 : 0; const miedo = (['mira', 'huele'].includes(s.lp) || A - (s.tiembla ?? -9) < 0.4) && b ? 1 : 0; e.pinta(ESCONDE[i].id, { al: b, rot: 0.006 * miedo * S(A * 38), alto: 1 + 0.012 * S(A * 2.3), px: ESCONDE[i].c[0], py: ESCONDE[i].c[1] + 200, bri: 0.04 * Math.exp(-3 * t) }); };
     if (s.en >= 0) oculta(s.en);
     const nina = () => {
       if (s.en >= 0) return; let { x, y, k } = s;
-      if (s.corre) { const q = lim((A - s.corre.t) / 1.1), [a, b, c] = s.corre.de, [a2, b2, c2] = s.corre.a; x = mez(a, a2, q); y = mez(b, b2, q); k = mez(c, c2, q); sombra(e, x, y, 105 * k, 0.6); s.pu = (s.pu || 0) + 300 * dt; pisa(e, 'n', s.pu / 45); return anda(e, 'c-puntas', s.pu, x, y, k * 1.12, { ciclo: 300, espejo: a2 < a }); }
+      if (s.corre) { const q = lim((A - s.corre.t) / (s.corre.d || 1.1)), [a, b, c] = s.corre.de, [a2, b2, c2] = s.corre.a; x = mez(a, a2, q); y = mez(b, b2, q); k = mez(c, c2, q); sombra(e, x, y, 105 * k, 0.6); s.pu = (s.pu || 0) + (s.corre.d ? 560 : 300) * dt; pisa(e, 'n', s.pu / 45); return anda(e, 'c-puntas', s.pu, x, y, k * 1.12, { ciclo: 300, espejo: a2 < a }); }
       sombra(e, x, y, 105 * k, 0.6);
       if (s.pose >= 0) { const ag = s.pose === 2 && e.de('salta') < 1.4 && !s.boca ? 0.72 : 1, es = s.pose === 2 && s.boca ? Math.exp(-4 * Math.max(0, A - (s.picor || 0) - 1.4)) : 0; return postura(e, 'c-pluma', s.pose, x, y, k * 1.02, { cols: 4, filas: 1, alto: ag * (1 + 0.006 * S(A * 2.2) + (s.pose === 1 ? 0.03 * lim((A - s.picor) / 1.2) : 0)), rot: 0.12 * es + (s.pose === 3 ? 0.008 * S(A * 23) : 0) }); }
-      s.pu = (s.pu || 0) + (s.mueve ? 175 * k * dt : 0); if (s.mueve) pisa(e, 'n', s.pu / 45); const que = s.lp === 'huele' && !s.mueve; if (que) return postura(e, 'c-pluma', 3, x, y, k * 0.98, { cols: 4, filas: 1, rot: 0.01 * S(A * 25) });
+      s.pu = (s.pu || 0) + (s.mueve ? 205 * k * dt : 0); if (s.mueve) pisa(e, 'n', s.pu / 45); const que = s.lp === 'huele' && !s.mueve; if (que) return postura(e, 'c-pluma', 3, x, y, k * 0.98, { cols: 4, filas: 1, rot: 0.01 * S(A * 25) });
       anda(e, 'c-puntas', s.pu, x, y, k * 1.1, { ciclo: 300, rot: s.mueve ? 0 : 0.008 * S(A * 2) });
     };
     nina();
@@ -289,9 +295,11 @@ export const escondite = {
       if (mv || s.lp === 'ataca') anda(e, 'l-acecha', s.lu, x, y, k * 1.08, { ciclo: 330, espejo: o.espejo, bri: s.lp === 'ataca' ? -0.05 : 0 });
       else { const p = s.lp === 'oye' ? 4 : s.lp === 'mira' ? 3 : s.lp === 'senala' ? 5 : s.lp === 'huele' ? 1 : Math.floor(t * 0.6) % 2, es = p === 3 || p === 4 ? !o.espejo : o.espejo, h = 640; postura(e, 'l-busca', p, x, y, k, { espejo: es, alto: 1 + 0.012 * S(A * 2.2) + (p === 0 || p === 1 ? 0.008 * S(A * 15) : 0), j: [[x, y - h * 0.86, 150, 0.03 * S(A * 1.3) + 0.05 * ruge * S(A * 9), x, y - h * 0.62]] }); }
     }
+    // lo que piensa: ¿? cuando mira y no la ve, ¡! cuando la ha visto
+    if (s.avisa) { const q = A - s.avisa[1], oh = s.avisa[0] === 'q-oh', d = oh ? 1.5 : 1.9; if (q < d && !['fuera', 'suelo'].includes(s.lp)) { const h = su(0, 0.18, q) * (1 + 0.25 * Math.exp(-6 * q)); cosa(e, s.avisa[0], s.lx + 40, LY - 730 - (oh ? 10 * Math.abs(S(q * 14)) : 0), 105, { esc: h, al: 1 - su(d - 0.25, d, q), rot: oh ? 0 : 0.14 * S(q * 5) }); } }
     // las plumas
     for (const q of s.plumas) { if (q.ida && A - q.t > 14) continue; const u = q === s.ultima, tx = 2042 + 60 * S(A * 1.4) * (u ? lim((640 - q.y) / 200) : 1); q.vx = mez(q.vx, (tx - q.x) * (q.ida ? 0 : 1.1), dt * 1.6); q.vy = mez(q.vy, q.ida ? 60 : 88, dt * 1.7); if (q.ida) q.vx += (q.vx > 0 ? 1 : -1) * 260 * dt; q.x += q.vx * dt; q.y = Math.min(u ? 712 : 900, q.y + q.vy * dt); cosa(e, q.id, q.x, q.y, u ? 60 : 74, { rot: q.r + 0.7 * S(A * 1.7 + q.r) }); if (!u && !q.ida && q.y > 690) { q.vy = -300; e.son.aire(0.3); } }
-    if (azar() < dt * 1.6) e.son.chasca(); if (azar() < dt * 4) e.nace({ x: 500 + azar() * 90, y: 850, vx: 6, vy: -70, vida: 1.4, tam: 12, tipo: 0, color: [1, 0.55, 0.15], onda: 1 + azar() * 6 });
+    if (azar() < dt * 4) e.nace({ x: 500 + azar() * 90, y: 850, vx: 6, vy: -70, vida: 1.4, tam: 12, tipo: 0, color: [1, 0.55, 0.15], onda: 1 + azar() * 6 });
     const al = s.lp === 'mira' || s.lp === 'huele' ? 1 : s.lp === 'oye' ? 0.5 : 0; s.al = mez(s.al || 0, al, 0.06);
     e.velo = { osc: 0.24 + 0.3 * s.al, fin: s.lp === 'ataca' ? su(0.55, 0.85, t) : 0, luces: [[545, 850, 420, 0.2 * f, [1, 0.5, 0.18]], [1190, 480, 420, 0.1, [0.5, 0.7, 1]]] };
   },

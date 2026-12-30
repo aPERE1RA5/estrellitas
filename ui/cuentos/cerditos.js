@@ -291,7 +291,8 @@ export const huida = {
     pone('H-peq', 'Pequeño', Math.max(-1, s.u - 190), 1, 1, s.u >= TOTAL - 5 ? 1 - su(0, 0.6, A - (s.fin ??= A)) : 1); pone('H-med', 'Mediano', s.u, 1, 0, entra(s.u));
     if (ci > 0) e.pinta('H-puerta', { al: ci });
     // el lobo corre detrás; nunca los alcanza, y se queda fuera
-    const tope = Math.max(-200, Math.min(TOTAL - 1000, s.u - (m > 0.3 ? 1060 : 900))); s.lu = mez(s.lu, tope, 1 - Math.exp(-dt * 1.6)); if (s.lu > -190) { const [x, y, k] = donde(Math.max(0, s.lu)), [x1] = donde(s.lu - 14), [x2] = donde(s.lu + 14), g = A * 9, [px, py] = F['H-lobo'].p; sombra(e, x, y, 330 * k, 0.7); s.cl += dt * Math.min(1.6, 0.5 + s.vel / 800 / k); anda(e, 'w-galopa', s.cl * 900 * k, x - (s.lu < 0 ? -s.lu : 0), y, k * 1.06, { ciclo: 900 / 1.06, pies: 0.4, espejo: x2 < x1 }); if (Math.floor(A * 0.45) !== s.gr) { s.gr = Math.floor(A * 0.45); if (!e.habla('Pequeño')) e.son.grunye(0.4); } }
+    const tope = Math.max(-200, Math.min(TOTAL - 1150, s.u - (m > 0.3 ? 1230 : 1090))); let va = tope; { const [px, py, pk] = donde(s.u - 190); for (let i = 0; i < 24 && va > 0; i++) { const [x, y, k] = donde(va); if (Math.abs(x - px) > 480 * k + 90 * pk || Math.abs(y - py) > 420 * k) break; va -= 40; } } // en las curvas, que no los tape
+    s.lu = mez(s.lu, va, 1 - Math.exp(-dt * 1.6)); if (s.lu > -190) { const [x, y, k] = donde(Math.max(0, s.lu)), [x1] = donde(s.lu - 14), [x2] = donde(s.lu + 14), g = A * 9, [px, py] = F['H-lobo'].p; sombra(e, x, y, 540 * k, 0.75); s.cl += dt * Math.min(1.6, 0.5 + s.vel / 800 / k); anda(e, 'w-galopa', s.cl * 900 * k, x - (s.lu < 0 ? -s.lu : 0), y, k * 1.6, { ciclo: 900 / 1.6, pies: 0.4, espejo: x2 < x1 }); if (Math.floor(A * 0.45) !== s.gr) { s.gr = Math.floor(A * 0.45); if (!e.habla('Pequeño')) e.son.grunye(0.4); } }
     if (Math.random() < dt * 5) e.nace({ x: 200 + Math.random() * 1600, y: 560 + Math.random() * 600, vx: 10, vy: -8, vida: 3, tam: 15, tipo: 0, color: [0.95, 0.85, 0.35], onda: 1 + Math.random() * 6 }); hojas(e, 0.8);
     e.velo = { osc: 0.5, niebla: 0.4, luces: [[1676, 560, 110, 0.4 * (1 - ci), [1, 0.75, 0.3]], [1290, 190, 240, 0.16, [0.7, 0.8, 1]]] };
   },
@@ -327,7 +328,7 @@ const VERDURAS = [{ id: 'o-zanahoria', x: 1180, y: 1165, w: 210 }, { id: 'o-pata
 export const sopa = {
   imgs: ['I-fondo', 'I-peqA', 'I-medA', 'I-mayA', 'I-mesaB', 'I-mesaC', 'I-patas', 'I-loboC', 'I-loboD', 'I-olla', 'o-zanahoria', 'o-patata', 'o-calabaza'],
   camara: [900, 700, 1.15],
-  prepara(e) { e.est = { ve: enSuelo(VERDURAS), rx: 520 }; e.son.cama('fuego', 0.06);
+  prepara(e) { e.est = { ve: enSuelo(VERDURAS), rx: 520 }; 
     e.sor = [cerdito(e, 'Pequeño', 360, 930, 150), cerdito(e, 'Mediano', 600, 880, 150), cerdito(e, 'Mayor', 900, 790, 170), fogata(e, 1450, 1070, 130), tilin(e, 200, 400, 200), tilin(e, 230, 700, 110, [523, 440, 659]), tilin(e, 800, 530, 170, [1047, 1319, 1568, 2093]), [1452, 860, 130, () => { for (let i = 0; i < 4; i++) setTimeout(() => e.son.plop(), i * 170); e.chispas(1452, 805, 14, { v: 260, tipo: 0, color: [0.92, 0.7, 0.3], suma: 0, tam: 22, g: 900 }); }]];
   },
   async guion(e) {
@@ -349,7 +350,7 @@ export const sopa = {
     if (sa > 0) { s.rx -= 620 * dt; const g = A * 12; pisa(e, 'pl', g); const x = s.rx; sombra(e, 860 + x, 1228, 210, 0.7); fig(e, 'I-loboD', null, { x, y: -Math.abs(S(g)) * 60, rot: 0.06 * S(g), al: sa }); if (Math.random() < dt * 24) e.nace({ x: 1160 + x, y: 830, vx: 60, vy: -60, vida: 1.3, tam: 38, crece: 2, tipo: 0, suma: 0, color: [0.8, 0.8, 0.82], fuerza: 0.5 }); if (Math.random() < dt * 20) e.nace({ x: 860 + x, y: 1000, vx: 100, vy: -120, g: 900, vida: 0.8, tam: 20, tipo: 0, suma: 0, color: [0.9, 0.68, 0.3] }); }
     vuelan(e, s.ve, () => { e.son.plop(); e.chispas(...OLLA, 20, { v: 420, tipo: 0, color: [0.92, 0.7, 0.3], suma: 0, tam: 26, g: 900 }); }, 260); sueltos(e, s.ve, 'coge', () => 0.62);
     if (Math.random() < dt * 5) e.nace({ x: 1360 + Math.random() * 190, y: 800, vx: 0, vy: -60, vida: 2.4, tam: 50, crece: 1.8, tipo: 0, suma: 0, color: [0.95, 0.93, 0.9], fuerza: 0.22, onda: 1 + Math.random() * 4 }); if (Math.random() < dt * 5) e.nace({ x: 1330 + Math.random() * 240, y: 1070, vx: 4, vy: -90, vida: 1.3, tam: 12, tipo: 0, color: [1, 0.55, 0.15], onda: 1 + Math.random() * 6 });
-    if (Math.random() < dt * 1.6) e.son.chasca(); e.velo = { osc: 0.26, luces: [[1450, 980, 420, 0.1 * f, [1, 0.55, 0.2]]] };
+    e.velo = { osc: 0.26, luces: [[1450, 980, 420, 0.1 * f, [1, 0.55, 0.2]]] };
   },
 };
 

@@ -379,6 +379,10 @@ const HANSEL = [
   ['Hansel', '¡Mira, Gretel! ¡Una cuerda de regaliz!', 0.7],
   ['Narradora', 'Tira de la cuerda, con todas tus fuerzas. ¡A ver qué pasa!', 0.7],
   ['Gretel', '¡Se hincha! ¡Se hincha! ¡Corre!', 0.7],
+  ['Narradora', 'Era una casa de dulce, enterita. Y en la valla había cinco niños de galleta.', 0.7],
+  ['Bruja', '¡Mi horno mágico te convertirá en galleta! ¡Y luego, te comeré de un bocado!', 0.7],
+  ['Gretel', '¿Y esas cinco galletas? ¿También eran niños?', 0.7],
+  ['Narradora', 'Toca a la familia, para que eche migas a los pájaros.', 0.7],
 ];
 
 export const CUENTOS = [

@@ -177,6 +177,10 @@ Cuarto cuento de la librería. Mismo sistema que los otros (`docs/disenos/cuento
 106. **Hansel:** ¡Mira, Gretel! ¡Una cuerda de regaliz!  
 107. **Narradora:** Tira de la cuerda, con todas tus fuerzas. ¡A ver qué pasa!  
 108. **Gretel:** ¡Se hincha! ¡Se hincha! ¡Corre!
+109. **Narradora:** Era una casa de dulce, enterita. Y en la valla había cinco niños de galleta. *(escena 6, al llegar: la casa entera)*
+110. **Bruja:** ¡Mi horno mágico te convertirá en galleta! ¡Y luego, te comeré de un bocado! *(escena 8, detrás de la 41)*
+111. **Gretel:** ¿Y esas cinco galletas? ¿También eran niños? *(escena 9, detrás de la 43: cuelgan de una cuerda en la cocina)*
+112. **Narradora:** Toca a la familia, para que eche migas a los pájaros. *(escena 15, detrás de la 83)*
 
 71. **Hansel:** ¡Por los pelos! ¡Mira, un cofre!
 

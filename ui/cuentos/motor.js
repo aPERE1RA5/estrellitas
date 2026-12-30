@@ -52,10 +52,9 @@ function crearSonidos(ac, salida, archivo) {
     const m = 69 + 12 * Math.log2(f / 440), c = Object.keys(arpa).reduce((a, b) => (a === null || Math.abs(b - m) < Math.abs(a - m) ? b : a), null);
     if (c !== null) pon(arpa[c], vol, 2 ** ((m - c) / 12), en, dura);
   };
-  const camas = {}, CAMA = { // cada uno suena una vez y dice cuantos segundos faltan para el siguiente
+  const camas = {}, CAMA = { // cada uno suena una vez y dice cuantos segundos faltan para el siguiente. Nada de golpecitos seguidos (ascuas, gotas): en la tablet parecían un teclado
     viento: (v) => { suena('rafaga', v * 9, 0.85 + Math.random() * 0.3); return 7 + Math.random() * 6; },
-    arroyo: (v) => { suena('gota', v * 14, 0.8 + Math.random() * 0.6); return 0.5 + Math.random() * 1.4; },
-    fuego: (v) => { suena('ascua', v * 14, 0.8 + Math.random() * 0.5); return 0.4 + Math.random() * 1.5; },
+    arroyo: (v) => { suena('gota', v * 11, 0.55 + Math.random() * 0.25); return 2.5 + Math.random() * 4; },
   };
   const de = (n, vol = 1) => () => suena(n, vol);
   return {

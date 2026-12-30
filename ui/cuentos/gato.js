@@ -306,7 +306,7 @@ export const castillo = {
   imgs: ['8-fondo', '8-abierta', '8-aldaba', '8-gatoA', '8-gatoC', '8-ogro'],
   camara: [900, 760, 1.2],
   prepara(e) {
-    const s = e.est = { toca: -9, an: [-9, -9] }; e.son.cama('fuego', 0.05);
+    const s = e.est = { toca: -9, an: [-9, -9] }; 
     e.sor = [s.ga = gatito(e, 510, 980, 170, 1.15), ...ANTORCHAS.map(([x, y], i) => [x, y, 120, () => { s.an[i] = e.A; e.son.crepita(); e.chispas(x, y - 30, 26, { v: 330, color: [1, 0.6, 0.15], tam: 22, tipo: 0, suma: 1, g: -260 }); }]), [230, 760, 180, () => { e.son.aleteo(); for (let i = 0; i < 4; i++) e.nace({ x: 200 + i * 45, y: 700 + Math.random() * 50, vx: 190 + i * 30, vy: -80 - Math.random() * 60, vida: 2.6, tam: 34, tipo: 2, suma: 0, color: [0.12, 0.12, 0.2], onda: 1 + i }); }]];
   },
   async guion(e) {
@@ -337,7 +337,7 @@ export const magia = {
   imgs: ['9-fondo', '9-gatoA', '9-gatoL', '9-gatoE', '9-gatoR', ...FORMAS],
   camara: [900, 760, 1.15],
   prepara(e) {
-    const s = e.est = { f: 0, t: -9 }; e.son.cama('fuego', 0.05);
+    const s = e.est = { f: 0, t: -9 }; 
     const trigo = [0.95, 0.8, 0.35];
     e.sor = [s.ga = gatito(e, 555, 960, 170), s.og = gracia(e, 1100, 760, 260, 'ogro', () => VOZ_OGRO[s.f](e)), ...TEAS.map(([x, y]) => fogata(e, x, y, 100)), petalos(e, 690, 860, 130, trigo), petalos(e, 1500, 980, 170, trigo), petalos(e, 170, 1000, 170, trigo),
       [320, 640, 170, () => { e.marca('cruje'); e.son.chirria(); }], [...AGUJERO, 110, () => { e.marca('ojitos'); e.son.chilla(); }], tilin(e, 1450, 630, 90)];

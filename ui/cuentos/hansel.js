@@ -175,7 +175,7 @@ const migas = {
   async guion(e) {
     const s = e.est; e.camara(1000, 880, 1.3, 5); await e.di(11); await e.di(12); e.marca('pan'); e.camara(750, 1080, 1.95, 1.4); e.son.coge();
     let t = e.A, ant = null; const frota = (d) => { const de = Math.floor(s.roto * 9); s.roto = Math.min(1, s.roto + d); for (let i = de; i < Math.floor(s.roto * 9 + 1e-6); i++) { const m = s.mi[i]; m.en = 'cae'; m.t = e.A; e.son.plop(); } if (azar() < 0.5) e.chispas(HOGAZA[0] + azar() * 80 - 40, HOGAZA[1] + 20, 3, { tipo: 0, suma: 0, color: [0.95, 0.8, 0.5], v: 110, tam: 9, g: 900 }); };
-    e.al = { baja: (x, y) => { if (Math.hypot(x - HOGAZA[0], y - HOGAZA[1]) < 230) { ant = [x, y]; frota(0.03); e.son.cruje(); return true; } }, mueve: (x, y) => { if (!ant) return; const d = Math.hypot(x - ant[0], y - ant[1]); ant = [x, y]; if (e.lejos(x, y)) t = e.A; s.tuerce = x - HOGAZA[0]; frota(d / 1700); if (azar() < 0.06) e.son.chasca(); }, sube: () => { ant = null; } };
+    e.al = { baja: (x, y) => { if (Math.hypot(x - HOGAZA[0], y - HOGAZA[1]) < 230) { ant = [x, y]; frota(0.03); e.son.cruje(); return true; } }, mueve: (x, y) => { if (!ant) return; const d = Math.hypot(x - ant[0], y - ant[1]); ant = [x, y]; if (e.lejos(x, y)) t = e.A; s.tuerce = x - HOGAZA[0]; frota(d / 1700); }, sube: () => { ant = null; } };
     await e.hasta(() => { e.mano = !ant && e.A - t > 4.2 ? [HOGAZA[0] - 70, HOGAZA[1], HOGAZA[0] + 70, HOGAZA[1]] : null; if (!ant && e.A - t > 19.2) frota(e.dt * 0.3); return s.roto >= 1; });
     e.al = {}; e.mano = null; e.marca('sinpan'); await e.espera(0.8);
     // los pájaros: primero uno, luego otro, y al final todos

@@ -21,7 +21,7 @@ export const cesta = {
   imgs: ['1-fondo', '1-mesa', '1-capeA', '1-capeC', '1-mamaA', '1-mamaC', 'o-pan', 'o-miel', 'o-manzana', 'o-cesta', 'o-cestaF'],
   camara: [560, 720, 1.5],
   prepara(e) {
-    e.est.cosas = COSAS.map((c) => ({ ...c, px: c.x, py: c.y, en: 'mesa' })); e.son.cama('fuego', 0.05);
+    e.est.cosas = COSAS.map((c) => ({ ...c, px: c.x, py: c.y, en: 'mesa' })); 
     e.sor = [nina(e, 600, 690, 190), gracia(e, 1450, 440, 210, 'mama', () => e.son.rie(0.95)), conPajaros(e, 260, 330, 180), petalos(e, 180, 590, 90, [0.45, 0.65, 0.35], 9), tilin(e, 700, 330, 130), tilin(e, 1140, 400, 130, [659, 988, 1319]), tilin(e, 1830, 280, 180, [1047, 1175, 1397]), fogata(e, 897, 745, 80)];
   },
   async guion(e) {
@@ -79,7 +79,7 @@ export const cesta = {
       cosa(c, { px: c.px, py: c.py + c.w * h / w / 2, esc: n + 0.25 * S(n * Math.PI), bri: 0.06 + 0.06 * S(A * 4 + i) });
     });
     if (Math.random() < e.dt * 2.2) e.nace({ x: 250 + Math.random() * 700, y: 350 + Math.random() * 550, vx: 6, vy: 9, vida: 6, tam: 9, tipo: 0, color: [0.8, 0.7, 0.4], fuerza: 0.7, onda: 1 + Math.random() * 6 });
-    if (Math.random() < e.dt * 1.6) e.son.chasca();
+   
     e.velo = { rayo: [120, 60, 0.3, 1.05], rayoc: [1, 0.86, 0.55, 0.16], osc: 0.08 };
   },
 };
@@ -285,7 +285,7 @@ const lobaCama = (e, q, m = 0) => { const { A } = e; return q ? [[1420, 410, 190
 export const abuela = {
   imgs: ['6-fondo', '6-abuelaD', '6-abuelaE', '6-sombra', '6-loboA'],
   camara: [1500, 560, 1.6],
-  prepara(e) { e.est = {}; e.son.cama('fuego', 0.02); e.sor = cuarto(e); },
+  prepara(e) { e.est = {}; e.sor = cuarto(e); },
   async guion(e) {
     e.camara(1330, 560, 1.3, 3); await e.espera(1.2); const f = e.di(26); await e.espera(0.7); e.marca('sombra'); e.son.golpe(); e.camara(1200, 520, 1.12, 2.4); await e.espera(1.3); e.marca('susto'); e.son.grunye(1.1); e.tiembla(0.5); await f;
     e.marca('nam'); e.son.bocado(); e.tiembla(1.6); await e.espera(0.25); await e.di(27);
@@ -453,7 +453,7 @@ const PLATOS = [[740, 900], [944, 872], [1196, 872], [1440, 902]];
 export const merienda = {
   imgs: ['9-fondo', '9-mamaA', '9-mamaC', '9-dosA', '9-dosC', '9-cazA', '9-cazC', 'o-tostada', 'o-tostada0', 'o-miel'],
   camara: [1060, 560, 1.7],
-  prepara(e) { e.est = { to: PLATOS.map((p, i) => ({ i, px: 0, py: 0, en: 'monton' })), sal: -9 }; e.son.cama('fuego', 0.06);
+  prepara(e) { e.est = { to: PLATOS.map((p, i) => ({ i, px: 0, py: 0, en: 'monton' })), sal: -9 }; 
     e.sor = [gracia(e, 590, 560, 140, 'mama', () => e.son.rie(0.95)), nina(e, 1010, 650, 110), gracia(e, 1170, 610, 120, 'abuela', () => e.son.rie(0.85)), gracia(e, 1610, 560, 150, 'caz', () => e.son.rie(0.6)), fogata(e, 140, 830, 130), tilin(e, 1022, 220, 90), tilin(e, 430, 310, 80), tilin(e, 1585, 310, 80), tilin(e, 1260, 460, 130, [1319, 1568, 1760]), tilin(e, 1850, 400, 150, [988, 1175]), tilin(e, 730, 420, 120, NOCHE), [310, 390, 65, () => { e.son.cuco(); e.chispas(310, 370, 8, { v: 160 }); }]];
   },
   async guion(e) {
@@ -491,7 +491,7 @@ export const merienda = {
       if (q.en === 'vuela') { const k = su(0, 0.5, A - q.t), p = PLATOS[q.pl]; q.px = mez(q.de[0], p[0], k); q.py = mez(q.de[1], p[1] - 14, k) - 120 * S(k * Math.PI); if (k >= 1) { q.en = 'plato'; e.son.plop(); e.chispas(p[0], p[1] - 20, 9, { v: 200 }); } }
       tos(q.px, q.py, q.en === 'mano' ? 1.25 : 0.95);
     });
-    if (Math.random() < e.dt * 1.6) e.son.chasca(); if (Math.random() < e.dt * 4) e.nace({ x: 100 + Math.random() * 90, y: 760, vx: 6, vy: -70, vida: 1.6, tam: 12, tipo: 0, color: [1, 0.55, 0.15], onda: 1 + Math.random() * 6 });
+    if (Math.random() < e.dt * 4) e.nace({ x: 100 + Math.random() * 90, y: 760, vx: 6, vy: -70, vida: 1.6, tam: 12, tipo: 0, color: [1, 0.55, 0.15], onda: 1 + Math.random() * 6 });
     e.velo = { osc: 0.12 + 0.45 * nn, luces: [[140, 800, 300, 0.2 * f, [1, 0.5, 0.15]], [1022, 210, 300, 0.12 + 0.1 * nn, [1, 0.75, 0.35]], [430, 320, 190, 0.1 + 0.1 * nn, [1, 0.75, 0.35]], [1585, 320, 190, 0.1 + 0.1 * nn, [1, 0.75, 0.35]]] };
   },
 };

@@ -110,11 +110,11 @@ export const rio = {
 
 // ---------------------------------------------------------------- 11. El manzano
 const RAMA = [1080, 596], CUELGA = [1240, 455], GRAV = 1500, FUERZA = 5.4, LOBO_X = 1880, LOBO_Y = 1215, ALTO_L = 590;
-const BLANCOS = [[LOBO_X - 178, 800], [LOBO_X - 168, 832], [2205, 748], [2330, 560]]; // la nariz, la boca, el sombrero del espantapájaros y muy, muy lejos
+const BLANCOS = [[LOBO_X - 178, 800], [LOBO_X - 168, 832], [2205, 748], [2130, 470]]; // la nariz, la boca, el sombrero del espantapájaros y muy, muy lejos
 /** El tiro que pasa por el blanco saliendo de `CUELGA`: la velocidad, si tarda `t` segundos. */
 const tiro = ([x, y], t) => [(x - CUELGA[0]) / t, (y - CUELGA[1] - 0.5 * GRAV * t * t) / t], TARDA = [0.78, 0.74, 0.95, 1.15];
 export const manzano = {
-  imgs: ['f-manzano', 'y-manzana', 'y-apunta', 'y-lanza', 'y-rie', 'w-pide', 'w-relame', 'w-nariz', 'w-muerde', 'w-otea', 'w-galopa', 'w-anda', 'o-manzana', 'o-mordida', 'o-espanta', 'o-espanta0', 'o-sombrero'], ancho: 2370,
+  imgs: ['f-manzano', 'y-manzana', 'y-apunta', 'y-lanza', 'y-rie', 'w-pide', 'w-relame', 'w-nariz', 'w-muerde', 'w-otea', 'w-galopa', 'w-anda', 'o-manzana', 'o-mordida', 'o-espanta', 'o-espanta0', 'o-sombrero', 'w-gorro', 'o-diana'], ancho: 2370,
   camara: [1100, 560, 1.5],
   prepara(e) { e.est = { i: -1, lx: 1000, tira: null, vuela: null, caidas: [], n: 0 }; e.son.cama('viento', 0.03);
     e.sor = [conPajaros(e, 420, 200, 260), hojarasca(e, 850, 170, 220), petalos(e, 2130, 1150, 170, [0.95, 0.25, 0.2]), petalos(e, 1850, 1190, 100, [1, 0.98, 0.9]), hojarasca(e, 170, 1200, 190), conPajaros(e, 2020, 760, 110)];
@@ -150,22 +150,25 @@ export const manzano = {
     if (vi >= 0) {
       if (s.lx > 0) { s.lx = Math.max(0, s.lx - 330 * dt); const x = LOBO_X + s.lx; pisa(e, 'pl', s.lx / 90); sombra(e, x, LOBO_Y, 190, 0.7); anda(e, 'w-anda', -s.lx, x, LOBO_Y, 1.03, { ciclo: 430, espejo: true }); }
       else if (le < 1.5) {
-        const id = le >= 0 ? 'w-otea' : na >= 0 && (bo < 0 && na < 3.4) ? 'w-nariz' : bo >= 0 && (co < 1.4) ? 'w-muerde' : na < 0 && s.i < 0 ? 'w-pide' : 'w-relame', gol = na >= 0 && na < 0.6 ? S(na * 22) * 0.12 * (1 - na / 0.6) : bo >= 0 && bo < 0.4 ? S(bo * 20) * 0.08 : 0, ma = co >= 0 && co < 1.3 ? 6 * S(A * 24) : 0, X = LOBO_X + 20;
-        sombra(e, X, LOBO_Y, 190, 0.7); pon(e, id, X, LOBO_Y, id === 'w-otea' ? ALTO_L - 10 : id === 'w-muerde' ? ALTO_L - 20 : id === 'w-nariz' ? ALTO_L - 40 : ALTO_L, { quien: 'Lobo', rot: gol, y: -Math.abs(ma) * 0.5, j: [[X + 180, LOBO_Y - 250, 100, 0.12 * S(A * 4), X + 60, LOBO_Y - 180]] });
-      } else { const u = (le - 1.5) * 520, k = lim(u / 1500), x = LOBO_X - 60 + u, y = mez(LOBO_Y, 1120, k), z = mez(1.05, 0.8, k); if (x < 2850) { pisa(e, 'pl', u / 90); sombra(e, x, y, 260 * z, 0.6); anda(e, 'w-galopa', u, x, y, z, { ciclo: 900, pies: 0.4 }); } }
+        const id = go >= 1.05 ? 'w-gorro' : le >= 0 ? 'w-otea' : na >= 0 && (bo < 0 && na < 3.4) ? 'w-nariz' : bo >= 0 && (co < 1.4) ? 'w-muerde' : na < 0 && s.i < 0 ? 'w-pide' : 'w-relame', gol = na >= 0 && na < 0.6 ? S(na * 22) * 0.12 * (1 - na / 0.6) : bo >= 0 && bo < 0.4 ? S(bo * 20) * 0.08 : 0, ma = co >= 0 && co < 1.3 ? 6 * S(A * 24) : 0, X = LOBO_X + 20;
+        sombra(e, X, LOBO_Y, 190, 0.7); pon(e, id, X, LOBO_Y, id === 'w-gorro' ? ALTO_L * 709 / 599 : id === 'w-otea' ? ALTO_L - 10 : id === 'w-muerde' ? ALTO_L - 20 : id === 'w-nariz' ? ALTO_L - 40 : ALTO_L, { quien: 'Lobo', rot: gol, y: -Math.abs(ma) * 0.5, j: [[X + 180, LOBO_Y - 250, 100, 0.12 * S(A * 4), X + 60, LOBO_Y - 180]] });
+      } else { const u = (le - 1.5) * 520, k = lim(u / 1500), x = LOBO_X - 60 + u, y = mez(LOBO_Y, 1120, k), z = mez(1.3, 0.95, k); if (x < 2850) { pisa(e, 'pl', u / 90); sombra(e, x, y, 260 * z, 0.6); anda(e, 'w-galopa', u, x, y, z, { ciclo: 900, pies: 0.4 }); } }
     }
-    if (go >= 0) { const k = lim(go / 1.05), hx = mez(2205, LOBO_X - 60, su(0, 1, k)), hy = mez(745, 668, k) - 230 * S(k * Math.PI), hu = Math.max(0, le - 1.5); if (hu <= 0) cosa(e, 'o-sombrero', hx, hy + (k >= 1 ? 3 * S(A * 3) : 0), mez(190, 250, k), { rot: mez(0, -6.42, k) + (k >= 1 ? 0.03 * S(A * 3) : 0) }); else cosa(e, 'o-sombrero', hx - 60 * hu, Math.min(1190, hy + 520 * hu * hu), 230, { rot: -0.14 - 3 * Math.min(0.9, hu) }); }
+    if (go >= 0) { const k = lim(go / 1.05), hx = mez(2205, LOBO_X - 75, su(0, 1, k)), hy = mez(745, 610, k) - 230 * S(k * Math.PI), hu = Math.max(0, le - 1.5); if (hu <= 0) { if (k < 1) cosa(e, 'o-sombrero', hx, hy, mez(190, 250, k), { rot: mez(0, 0.62 - 2 * Math.PI, k) }); } else cosa(e, 'o-sombrero', hx - 60 * hu, Math.min(1190, hy + 520 * hu * hu), 230, { rot: -0.14 - 3 * Math.min(0.9, hu) }); }
     // el Mayor, sentado en la rama; la manzana que se estira
     const [mx, my] = RAMA, ap = !!s.tira, la = s.t0 && A - s.t0 < 0.9, id = ri >= 0 || (na >= 0 && na > 0.4 && !s.lista) ? 'y-rie' : ap ? 'y-apunta' : la ? 'y-lanza' : 'y-manzana', h = 410; pon(e, id, mx, my + h * 0.285, h, { eje: { 'y-manzana': 0.4, 'y-apunta': 0.52, 'y-lanza': 0.46, 'y-rie': 0.44 }[id], quien: 'Mayor', y: ri >= 0 ? -Math.abs(S(A * 9)) * 7 : 0, j: [[mx + 60, my + 90, 60, 0.12 * S(A * 2.4), mx + 30, my + 20]] });
     if (s.lista && !s.vuela && s.i >= 0) {
-      const [x, y] = s.tira || [CUELGA[0], CUELGA[1] + 5 * S(A * 3)], b = BLANCOS[s.i]; e.veladura({ luces: [[...b, 85, 0.3 + 0.16 * S(A * 6), [1, 0.9, 0.35]], ...(s.tira ? [] : [[x, y, 90, 0.18 + 0.08 * S(A * 5), [1, 0.9, 0.5]]])] });
+      const [x, y] = s.tira || [CUELGA[0], CUELGA[1] + 5 * S(A * 3)], b = BLANCOS[s.i], lat = 0.5 + 0.5 * S(A * 5), r = 104 + 18 * lat, [ax, ay] = tiro(b, TARDA[s.i]);
+      e.veladura({ osc: 0.2, luces: [[...b, 210, 0.13 + 0.05 * lat, [1, 0.92, 0.5]], [...CUELGA, 170, 0.12, [1, 0.92, 0.6]], [1080, 520, 230, 0.1, [1, 0.95, 0.8]]] }); // aquí es donde hay que dar
+      e.pinta('o-diana', { caja: [b[0] - r, b[1] - r, b[0] + r, b[1] + r], px: b[0], py: b[1], rot: A * 0.25, al: 0.95 });
+      if (!s.tira) for (let i = 1; i < 9; i++) { const q = i / 9, t = q * TARDA[s.i], on = Math.max(0, 1 - Math.abs((A * 0.8) % 1.25 - q) * 5); e.pinta('o-diana', { caja: [-13, -13, 13, 13].map((v, w) => v * (1 + 0.7 * on) + (w % 2 ? CUELGA[1] + ay * t + 0.5 * GRAV * t * t : CUELGA[0] + ax * t)), al: 0.45 + 0.55 * on }); }
       if (s.tira) { const vx = (CUELGA[0] - x) * FUERZA, vy = (CUELGA[1] - y) * FUERZA; for (let i = 1; i < 12; i++) { const t = i * 0.085, px = CUELGA[0] + vx * t, py = CUELGA[1] + vy * t + 0.5 * GRAV * t * t; cosa(e, 'o-manzana', px, py, 34 - i * 1.6, { al: 0.75 - i * 0.05, bri: 0.25 }); } }
       cosa(e, 'o-manzana', x, y, 96, { rot: s.tira ? Math.atan2(CUELGA[1] - y, CUELGA[0] - x) * 0.4 : 0.05 * S(A * 2.4), bri: 0.06 + 0.06 * S(A * 5) });
     }
     if (s.vuela) { const v = s.vuela, q = A - v.t; cosa(e, 'o-manzana', v.x0 + v.vx * q, v.y0 + v.vy * q + 0.5 * GRAV * q * q, 90, { rot: q * 12 }); }
     if (na >= 0 && na < 0.9) { const q = na; cosa(e, 'o-manzana', BLANCOS[0][0] - 170 * q, BLANCOS[0][1] - 260 * q + 0.5 * 1500 * q * q, 84, { rot: -q * 9 }); }
     if (co >= 0 && co < 1.3 && Math.random() < dt * 26) e.nace({ x: BLANCOS[1][0], y: BLANCOS[1][1] + 20, vx: Math.random() * 240 - 120, vy: -120, g: 900, vida: 0.7, tam: 15, tipo: 0, suma: 0, color: Math.random() < 0.5 ? [0.85, 0.15, 0.1] : [1, 0.96, 0.8] });
-    if (le >= 0) { const q = le * 0.55 + 0.9; if (q < 2.4) cosa(e, 'o-manzana', 2250 + 150 * (q - 0.9), 620 - 260 * (q - 0.9) + 330 * (q - 0.9) ** 2, 60 * (1 - (q - 0.9) * 0.55), { rot: q * 9 }); }
+    if (le >= 0) { const q = le * 0.55 + 0.9; if (q < 2.4) cosa(e, 'o-manzana', 2130 + 230 * (q - 0.9), 470 - 160 * (q - 0.9) + 330 * (q - 0.9) ** 2, 60 * (1 - (q - 0.9) * 0.55), { rot: q * 9 }); }
     hojas(e, 1); if (Math.random() < dt * 0.25) e.son.pio(1); e.velo = { rayo: [1900, 0, -0.75, 0.2], rayoc: [1, 0.93, 0.65, 0.1] };
   },
 };
@@ -175,7 +178,7 @@ const SITIOS = { ranura: [1184, 688, 165], llave: [1342, 725, 105], ventana: [19
 export const entra = {
   imgs: ['f-puerta', 'q-marco', 'q-tapa', 'q-ojillo', 'q-hocico', 'q-dedos', 'q-larga', 'q-cola', 'pe-tiembla', 'me-tiembla', 'ma-tiembla', 'pe-tira', 'me-tira', 'ma-sopla', 'me-otea', 'pe-otea', 'pe-b3', 'me-b3', 'ma-otea', 'ma-b3', 'w-anda', 'w-oye'], ancho: 2370,
   camara: [1250, 700, 1.1],
-  prepara(e) { e.est = { k: -1, sx: -500, lar: 0, est: 0 }; e.son.cama('viento', 0.1); e.son.cama('fuego', 0.02);
+  prepara(e) { e.est = { k: -1, sx: -500, lar: 0, est: 0 }; e.son.cama('viento', 0.1); 
     e.sor = [tilin(e, 300, 700, 130, [659, 784, 880]), hojarasca(e, 430, 230, 150, [0.45, 0.5, 0.25]), [200, 440, 130, () => { e.son.crepita(); e.chispas(200, 440, 14, { color: [1, 0.75, 0.3], tipo: 0, suma: 1, v: 200, g: -160 }); }], [730, 600, 110, () => { e.son.hojas(); e.marca('abrigo'); }]];
   },
   async guion(e) {
@@ -202,13 +205,21 @@ export const entra = {
     const noche = (id, x, y, h, o) => { const [, , w, a] = medida(e, id), W = h * w / a; e.pinta(id, { caja: [x - W / 2, y - h, x + W / 2, y], px: x, py: y, bri: -0.86, ...o }); };
     if (e.de('ronda') >= 0 && s.sx < 2500) { s.sx += dt * (s.sx < 1300 ? 900 : 230); if (s.sx > 1300) { pisa(e, 'pn', s.sx / 40); const u = s.sx; if (u > 1500 && u < 2300) { postura(e, 'w-anda', Math.floor(u / 55) % 6, u, 960, 1.05, { bri: -0.86 }); } } }
     if (s.k === 2 && e.de('morro') < 0) { const k = su(0, 0.4, e.de('busca')); noche('w-oye', 1905 + 30 * S(A * 1.6), 1050 - 120 * k, 640, { al: k }); }
-    const mo = su1('morro', 0, 0.2) * (1 - su1('toc', 0.1, 0.35)); if (mo > 0) { const h = 330 * (0.8 + 0.2 * mo), w = h * 1.185, x = 1905, y = 590 + 160 * (1 - mo); e.pinta('q-hocico', { al: mo, caja: [x - w / 2, y - h / 2, x + w / 2, y + h / 2], px: x, py: y, esc: 1 + 0.03 * S(A * 4), j: [[x, y - 60, 90, 0, 0, 0, 0, 0, 1.12 + 0.05 * S(A * 4)], [x, y + 90, 80, 0, 0, 0, 0, 9 * S(A * 7)]] }); if (Math.random() < dt * 5) e.nace({ x: x + (Math.random() < 0.5 ? -50 : 50), y: y - 40, vida: 1, tam: 60, crece: 1.2, tipo: 0, suma: 0, color: [0.9, 0.95, 1], fuerza: 0.4 }); }
+    const mo = su1('morro', 0, 0.2) * (1 - su1('toc', 0.1, 0.35)); if (mo > 0) { const h = 640 * (0.86 + 0.14 * mo), x = 1912, y = 452 + 330 * (1 - mo); e.pinta('q-hocico', { caja: [x - h / 2, y - h / 2, x + h / 2, y + h / 2], px: x, py: y + 120, esc: 1 + 0.015 * S(A * 4), j: [[x, y + 40, 60, 0, 0, 0, 0, 0, 1.08 + 0.04 * S(A * 4)], [x, y + 170, 70, 0, 0, 0, 0, 7 * S(A * 7)]] }); if (Math.random() < dt * 5) e.nace({ x: x + (Math.random() < 0.5 ? -50 : 50), y: y + 20, vida: 1, tam: 60, crece: 1.2, tipo: 0, suma: 0, color: [0.9, 0.95, 1], fuerza: 0.4 }); }
     if (sube >= 0 && te < 0.9) noche('w-oye', 1905, 1010 - 420 * su(0.1, 1, Math.max(0, te)), 640, { al: su(0, 0.3, sube), rot: 0.02 * S(A * 3) });
     if ((s.sx > 1400 && s.sx < 2500) || s.k === 2 || sube >= 0) tapaVentana(e); if ((s.sx > 1500 && s.sx < 2300) || s.k === 2 || sube >= 0) e.pinta('q-marco', { x: s.k === 2 && e.de('morro') < 0 ? 1.6 * tem : 0 });
     // la ranura: golpea, asoman los dedos y ¡clac!
-    { const de = su1('dedos', 0, 0.4), cl = e.de('clac'), no = su1('nodedos', 0, 0.2); if (s.k === 0 && de <= 0) e.pinta('q-tapa', { px: 1184, py: 668, alto: 1 - 0.35 * Math.abs(tem), y: -4 * Math.abs(tem) }); else if (de > 0 && no < 1) { e.pinta('negro', { caja: [1132, 673, 1236, 700], al: 0.9 }); const r = cl >= 0 ? 1 : 0, h = 92; cosa(e, 'q-dedos', 1184 + (r ? 5 * S(A * 60) : 0), 688 + h * 0.35 * de - 20 * (1 - de), 118, { alto: de * (r ? 0.92 : 1), al: 1 - no, bri: r ? 0.06 : 0, j: [[1150, 730, 22, 0.16 * S(A * 7) * (1 - r), 1150, 690], [1184, 730, 22, 0.16 * S(A * 7 + 1) * (1 - r), 1184, 690], [1218, 730, 22, 0.16 * S(A * 7 + 2) * (1 - r), 1218, 690]] }); const t = cl < 0 ? 0.35 : mez(0.35, 1, su(0, 0.07, cl)); e.pinta('q-tapa', { px: 1184, py: 664, alto: t, al: 0.98 }); } }
+    { const de = su1('dedos', 0, 0.4), cl = e.de('clac'), no = su1('nodedos', 0, 0.2);
+      if (s.k === 0 && de <= 0) e.pinta('q-tapa', { px: 1184, py: 668, alto: 1 - 0.35 * Math.abs(tem), y: -4 * Math.abs(tem) });
+      else if (de > 0 && no < 1) {
+        const r = cl >= 0 ? 1 : 0, ab = cl < 0 ? 0.42 : mez(0.42, 0.62, su(0, 0.07, cl)), sale = de * (1 - no), Y = 673 - 74 * (1 - sale), x0 = 1184 + (r ? 4 * S(A * 60) : 0), dedo = (i) => 0.16 * S(A * 7 + i) * (1 - r);
+        e.pinta('sombra', { caja: [1128, 690, 1240, 770], al: 0.55 * sale }); for (let i = 0; i < 3; i++) e.pinta('negro', { caja: [1131, 673, 1237, 701] });
+        cosa(e, 'q-dedos', x0, Y + 41, 98, { j: [[1156, 725, 20, dedo(0), 1156, 695], [1184, 730, 20, dedo(1), 1184, 695], [1212, 725, 20, dedo(2), 1212, 695]] });
+        e.pinta('f-puerta', { caja: [1120, 600, 1250, 670], trozo: [1120 / 2370, 600 / 1333, 1250 / 2370, 670 / 1333] }); e.pinta('sombra', { caja: [1126, 668, 1242, 668 + 50 * ab + 16], al: 0.9 });
+        e.pinta('q-tapa', { px: 1184, py: 668, alto: ab, bri: 0.05 });
+      } }
     // el ojo de la cerradura
-    { const o = su1('ojo', 0, 0.3) * (1 - su1('noojo', 0, 0.12)); if (s.k === 1 && o <= 0 && e.de('ojo') < 0) { cosa(e, 'q-ojillo', 1343 + 1.4 * tem, 728, 40, { bri: -0.8, al: 0.8 }); } if (o > 0) { const par = A % 2.1 < 0.12 ? 0.2 : 1; cosa(e, 'q-ojillo', 1343, 728, 52, { al: o, j: [[1343 + 5 * S(A * 1.7), 724, 14, 0, 0, 0, 3 * S(A * 1.7), 0, par]] }); } }
+    { const o = su1('ojo', 0, 0.3) * (1 - su1('noojo', 0, 0.12)); if (s.k === 1 && o <= 0 && e.de('ojo') < 0) { cosa(e, 'q-ojillo', 1343 + 1.4 * tem, 728, 44, { bri: -0.8 }); } if (o > 0) { const par = A % 2.1 < 0.12 ? 0.2 : 1; cosa(e, 'q-ojillo', 1343, 728, 48, { al: o, j: [[1343 + 5 * S(A * 1.7), 724, 14, 0, 0, 0, 3 * S(A * 1.7), 0, par]] }); } }
     // los tres hermanos
     const t = 2.5 * S(A * 34), so = e.de('sopla') >= 0 && e.de('sopla') < 2.2, co = e.de('cola') >= 0 && ve < 0, ale = ve >= 0.3 && sube < 0, y0 = 1215;
     if (!co) { sombra(e, 420, y0, 120, 0.6); pon(e, ale ? 'pe-b3' : s.k >= 0 ? 'pe-otea' : 'pe-tiembla', 420 + (s.k < 0 && !ale ? t : 0), y0 - (ale ? Math.abs(S(A * 7)) * 26 : 0), 370, {}); sombra(e, 690, y0 + 20, 130, 0.6); pon(e, ale ? 'me-b3' : s.k >= 0 || e.habla('Mediano') ? 'me-otea' : 'me-tiembla', 690 + (s.k < 0 && !ale ? -t : 0), y0 + 20 - (ale ? Math.abs(S(A * 7 + 1)) * 26 : 0), 410, { quien: 'Mediano' }); }

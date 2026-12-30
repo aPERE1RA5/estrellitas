@@ -1631,6 +1631,8 @@ await prueba('dibujos que se llaman como una imagen de ella: con «dibujo-» del
     for (const n of dichas) { assert.ok(voces.includes(`${n}.mp3`), `voz ${n}`); assert.ok(cuento.frases[n - 1][0] in c.TONOS); }
     for (const [e] of ESCENAS) for (const n of e.imgs) assert.ok(archivos.includes(`${n}.webp`) && cajas[n], n);
     assert.match(await leerArchivo(new URL('preparar-publicacion.mjs', import.meta.url), 'utf8'), /EN_OBRAS/);
+  });
+  await prueba('Hansel y Gretel: por el bosque de noche se llega a todas partes', async () => {
     // El laberinto: se llega a todas partes, hay caminos sin salida y no se pasa por fuera
     const { red, lejania } = await import('../ui/cuentos/laberinto.js'), R = red(), { d } = lejania(R, R.de.entrada); assert.equal(d.size, R.p.length); assert.ok(R.v.filter((v) => v.length === 1).length >= 4, 'la entrada, la salida y dos caminos que no llevan a ningún sitio'); assert.ok(R.p.every(([x, y]) => x > 0 && x < 3110 && y > 180 && y < 1300));
   });
@@ -1679,7 +1681,7 @@ await prueba('cuentos: cada sonido que se pide está grabado, y no queda ninguno
   const hay = new Set(Object.keys(JSON.parse(lee(motor.match(/const SONES = '([^']+)'/)[1]))).map((n) => n.replace(/-\d+$/, '')));
   const sueltos = motor.match(/\[('plop'.*?)\]\.map/)[1].match(/\w+/g), propios = [...motor.matchAll(/^ {4}(\w+): /gm)].map((x) => x[1]);
   for (const n of [...sueltos, ...[...motor.matchAll(/suena\('([^']+)'/g)].map((x) => x[1])]) assert.ok(hay.has(n), `falta grabar «${n}»`);
-  for (const f of ['caperucita', 'cerditos', 'cerditos3d', 'casas3d', 'gato', 'caperucita-larga', 'puente', 'hansel', 'laberinto', 'figuras', 'motor']) {
+  for (const f of ['caperucita', 'cerditos', 'cerditos3d', 'casas3d', 'gato', 'caperucita-larga', 'puente', 'hansel', 'hansel-casa', 'hansel-fuga', 'laberinto', 'figuras', 'motor']) {
     const js = lee(`ui/cuentos/${f}.js`); assert.ok(!/createOscillator|\.(tono|soplo)\(/.test(js), `${f}: un sonido hecho por ordenador`);
     for (const [, n] of js.matchAll(/\bson\.(\w+)/g)) assert.ok(['nota', 'suena', 'listo', ...sueltos, ...propios].includes(n), `${f}: nadie sabe hacer «${n}»`);
   }

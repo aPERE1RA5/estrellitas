@@ -1,7 +1,7 @@
 """Hansel y Gretel, escenas 6 a 15 (hojas AM-12…14, 18…23, 25, 27 y 34…57). Se usa igual que hansel.py, que va antes.
 Uso: python3 hansel2.py <fotos-privadas/cuentos/hansel> <cuentos/hansel> [solo…]
 b- = la bruja, a- = la viejecita, t- = su cambio, so- = su sombra, k- = la bruja de galleta, j- = galletas de la valla, i- = los niños que eran, v- = sentados, r- = ratones, x- = dulces, q- = trozos de lámina que calcan, f- = láminas, o- = cosas."""
-import sys, cv2, numpy as np, hojas as H
+import os, sys, cv2, numpy as np, hojas as H
 from hojas import U, tira, sueltos, lamina, guarda, quiere, cajas, medias0, suave, lee
 H.abre(*sys.argv[1:3], 'AM', 'cajas.json', sys.argv[3:])
 A = dict(antes=H.agujeros(.12, 30, 238)); F = dict(lim=236, blanco=238, huecos=lambda s, c: s[4] > 30); L = 2370; K = L / 2576
@@ -123,4 +123,15 @@ if quiere('o-cadena'):  # dos eslabones, para repetirlos hacia arriba
     for cy, rx in ((19, 9), (57, 9)): cv2.ellipse(m, (w // 2, cy * S4), (rx * S4, 17 * S4), 0, 0, 360, (28, 24, 26, 255), 7 * S4); cv2.ellipse(m, (w // 2, cy * S4), (rx * S4, 17 * S4), 0, 0, 360, (92, 84, 88, 255), 4 * S4); cv2.ellipse(m, (w // 2 - S4, cy * S4 - S4), (rx * S4, 17 * S4), 0, 150, 280, (150, 142, 146, 255), S4)
     for cy in (0, 38, 76): cv2.line(m, (w // 2, (cy - 8) * S4), (w // 2, (cy + 8) * S4), (28, 24, 26, 255), 8 * S4); cv2.line(m, (w // 2, (cy - 8) * S4), (w // 2, (cy + 8) * S4), (112, 104, 108, 255), 4 * S4)
     z = cv2.resize(m.astype(np.float32) / 255, (26, 76), interpolation=cv2.INTER_AREA); guarda('o-cadena', z, [0, 0, 26, 76])
+# El blanco de unos ojos y unos dientes se fue con el papel: se vuelve a pintar (y el cristal del farol de mamá)
+for n, l in {'d-abrazo': [(247, 141)], 'd-mano': [(371, 97), (159, 109)], 'd-miedo': [(272, 110)], 'g-come': [(105, 86)], 'h-punos': [(99, 103)], 'v-3': [(134, 121)], 'v-4': [(111, 129)], 'm-busca': [(385, 219, 'luz')]}.items():
+    f = f'{H.O}/{n}.webp'; i = cv2.imread(f, -1); _, L2 = cv2.connectedComponents((i[..., 3] < 215).astype(U), connectivity=4)[:2]; t = False
+    for x, y, *q in l:
+        v = L2[y - 6:y + 7, x - 6:x + 7]; v = v[v > 0]
+        if len(v) and L2[0, 0] != v[0]: m = cv2.GaussianBlur(cv2.dilate((L2 == v[0]).astype(np.float32), np.ones((5, 5))), (0, 0), .8)[..., None]; a = i[..., 3:] / 255 + 0.; c = i[..., :3] * a + np.float32([150, 225, 252] if q else [238, 244, 247]) * (1 - a); i = np.dstack([i[..., :3] * (1 - m) + c * m, (a * (1 - m) + m) * 255]).clip(0, 255).astype(U); t = True
+    if t: cv2.imwrite(f, i, [cv2.IMWRITE_WEBP_QUALITY, 88])
+# lo que se recortó y al final no sale en el cuento
+for n in ('f-casa', 'h-hueso', 'o-baldosa', 'o-haz', 'o-panB', 'o-pimienta', 'r-queso', 'v-todos', 'x-barquillo', 'x-baston', 'x-gomi'):
+    if os.path.exists(f'{H.O}/{n}.webp'): os.remove(f'{H.O}/{n}.webp')
+    H.cajas.pop(n, None)
 H.cierra()

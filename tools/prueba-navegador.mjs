@@ -3861,19 +3861,19 @@ await paso('Los tres cerditos: sale en la librería, se cuenta entero ayudando s
   await p.waitForSelector('.mapa');
 });
 
-await paso('El gato con botas: sale en la librería, se cuenta entero ayudando si no toca, y se puede tocar', async () => {
+for (const [cual, titulo, escenas] of [['gato', 'El gato con botas', 10], ['hansel', 'Hansel y Gretel', 15]]) await paso(`${titulo}: sale en la librería, se cuenta entero ayudando si no toca, y se puede tocar`, async () => {
   await escribirEstado('cuentos', {});
   await p.goto(`${URL_APP}?sw`);
   await p.click('.empezar');
   await p.click('[aria-label="Jugamos en familia"]');
   await tocarJuegoMesa('cuentos');
-  await p.click('[data-cuento="gato"]');
+  await p.click(`[data-cuento="${cual}"]`);
   await p.waitForSelector('.cuento-inicio');
   await p.click('[aria-label="Leer el cuento"]');
   await p.waitForSelector('.sigue-cuento:not(.no)', { timeout: 30000 });
   const motor = (f, ...a) => p.evaluate(([n, x]) => document.querySelector('.pantalla.cuento').motor[n](...x), [f, a]);
   await motor('prisa', 14);
-  const vistas = new Set(), fin = Date.now() + 170000;
+  const vistas = new Set(), fin = Date.now() + 230000;
   while (Date.now() < fin) {
     // En cada vuelta pasa la frase y toca donde señala la mano (si está): así se prueban los toques de verdad y las ayudas.
     const [escena, mano] = await p.evaluate(() => { const c = document.querySelector('.pantalla.cuento'); if (!c) return [null]; c.querySelector('.sigue-cuento:not(.no)')?.click(); const m = c.querySelector('.mano-cuento.si')?.getBoundingClientRect(); return [c.dataset.escena ?? '', m ? [m.x + m.width / 2, m.y + m.height / 2] : null]; });
@@ -3882,15 +3882,15 @@ await paso('El gato con botas: sale en la librería, se cuenta entero ayudando s
     if (mano && mano[0] > 0 && mano[1] > 0) await p.mouse.click(...mano);
     await p.waitForTimeout(60);
   }
-  comprobar(vistas.size === 10, `se ven las 10 escenas: ${[...vistas]}`);
-  await p.click('.pegatina-cuento[data-pegatina="cuento-gato-1"]');
+  comprobar(vistas.size === escenas, `se ven las ${escenas} escenas: ${[...vistas]}`);
+  await p.click(`.pegatina-cuento[data-pegatina="cuento-${cual}-1"]`);
   await p.waitForSelector('.cuento-inicio .juego-cuento');
   const dibujos = await p.$$eval('.juego-cuento img', (l) => l.map((i) => [i.getAttribute('src'), i.naturalWidth > 0]));
-  comprobar(dibujos.length === 6 && dibujos.every(([s, bien]) => s.includes('gato') && bien), `los juegos llevan sus dibujos: ${JSON.stringify(dibujos)}`);
-  if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, 'gato-final.png') });
+  comprobar(dibujos.length === 6 && dibujos.every(([s, bien]) => s.includes(cual) && bien), `los juegos llevan sus dibujos: ${JSON.stringify(dibujos)}`);
+  if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, `${cual}-final.png`) });
   await p.click('.cuento-inicio [aria-label="Volver"]');
-  await p.waitForSelector('.cuentos-libreria [data-cuento="gato"] .leido-libro');
-  if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, 'gato-libreria.png') });
+  await p.waitForSelector(`.cuentos-libreria [data-cuento="${cual}"] .leido-libro`);
+  if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, `${cual}-libreria.png`) });
   await p.click('.cuentos-libreria [aria-label="Volver"]');
   await p.click('[aria-label="Inicio"]');
   await p.waitForSelector('.mapa');

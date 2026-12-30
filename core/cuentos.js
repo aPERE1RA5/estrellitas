@@ -349,12 +349,14 @@ export const CUENTOS = [
     iconos: ['mini-1', 'mini-3', 'mini-8', 'cara-ogro', 'cara-gato', 'cara-juan'],
     caras: { Gato: 'gato', Juan: 'juan', Princesa: 'princesa', Campesina: 'campesina', Ogro: 'ogro' },
     pegatinas: ['el gato con botas', 'Juan y la princesa', 'el ratoncito'] },
+  { id: 'hansel', nombre: 'Hansel y Gretel', frases: HANSEL, escenas: 15, minis: 8, modulo: () => import('../ui/cuentos/hansel.js'),
+    solas: [14, 20, 33, 36, 38, 39, 48, 50, 51, 52, 53, 57, 58, 65, 66, 69, 70, 73, 75, 78, 79, 80, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95], // las que se dicen mientras juega
+    iconos: ['mini-3', 'mini-4', 'mini-8', 'cara-bruja', 'cara-hansel', 'cara-gretel'],
+    caras: { Hansel: 'hansel', Gretel: 'gretel', Mamá: 'mama', Papá: 'papa', Bruja: 'bruja', Niños: 'ninos' },
+    pegatinas: ['Hansel y Gretel', 'el cisne blanco', 'la brujita de galleta'] },
 ];
 /** Cuentos a medio montar: se pueden abrir por su id (pruebas), pero no salen en la librería, ni en el álbum, ni se publican sus archivos. Al acabar, su entrada pasa a CUENTOS. */
-export const EN_OBRAS = [
-  { id: 'hansel', nombre: 'Hansel y Gretel', frases: HANSEL, escenas: 5, minis: 0, modulo: () => import('../ui/cuentos/hansel.js'),
-    solas: [14, 20, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95], iconos: [], caras: {}, pegatinas: [] },
-];
+export const EN_OBRAS = [];
 /** Miniatura de la página `n` (desde 1). */
 export const archivoPagina = (cuento, n) => `${cuento.pagina || 'pag-'}${n}`;
 /** Archivo de la pegatina `i` (desde 0). Si se corrige una ya publicada, cambia de nombre: la vieja sigue guardada en la tablet. */

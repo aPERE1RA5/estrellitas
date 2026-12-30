@@ -226,19 +226,21 @@ export const escondite = {
     await e.di(76); let habla = e.di(77), huele = false; const HUELE = () => { if (huele) return; huele = true; habla = habla.then(() => e.di(78)); };
     const lobo = () => { // su ronda: se aleja, escucha, mira y vuelta a empezar
       const t = e.A - s.lt, d = Math.sign(s.meta - s.lx) || 1;
-      if (s.lp === 'anda') { const v = 150 * e.dt; s.lm = d; if (Math.abs(s.meta - s.lx) > 8) { s.lx += d * v; s.lu += v; pisa(e, 'q', s.lu / 62); } else if (t > 1.2 && s.husmea !== s.lt) { s.husmea = s.lt; e.son.huele(); } if (t > 3.4 && Math.abs(s.meta - s.lx) < 260) { pone('oye'); e.son.cruje(); } else if (t > 6) { pone('oye'); } }
+      if (s.lp === 'anda') { const v = Math.min(Math.abs(s.meta - s.lx), 150 * e.dt); s.lm = d; if (Math.abs(s.meta - s.lx) > 8) { s.lx += d * v; s.lu += v; pisa(e, 'q', s.lu / 62); } else if (t > 1.2 && s.husmea !== s.lt) { s.husmea = s.lt; e.son.huele(); } if (t > 3.4 && Math.abs(s.meta - s.lx) < 260) { pone('oye'); e.son.cruje(); } else if (t > 6) { pone('oye'); } }
       else if (s.lp === 'oye' && t > 1) { pone('mira'); e.son.grunye(0.5); } else if (s.lp === 'mira' && t > 2.1) { pone('anda'); s.meta = lejosDe() + (azar() * 240 - 120); s.lx += 0; }
-      else if (s.lp === 'huele') { const x = s.x + (s.x < 1200 ? 330 : -330), q = Math.sign(x - s.lx); if (Math.abs(x - s.lx) > 12) { s.lx += q * 420 * e.dt; s.lu += 420 * e.dt; s.lm = q; s.lt = e.A; } else { s.lm = s.x > s.lx ? 1 : -1; const l = Math.floor(e.A / 0.8); if (l !== s.late) { s.late = l; e.son.latido(); } if (t > 0.3 && t < 0.4) e.son.huele(); if (t > 0.6) HUELE(); if (t > 3.2) { pone('anda'); s.meta = lejosDe(); } } }
+      else if (s.lp === 'huele') { const x = s.x + (s.x < 1200 ? 330 : -330), q = Math.sign(x - s.lx); if (Math.abs(x - s.lx) > 12) { { const v = Math.min(Math.abs(x - s.lx), 420 * e.dt); s.lx += q * v; s.lu += v; } // sin pasarse: a tirones, iba y volvía y no llegaba nunca
+        s.lm = q; s.lt = e.A; } else { s.lm = s.x > s.lx ? 1 : -1; const l = Math.floor(e.A / 0.8); if (l !== s.late) { s.late = l; e.son.latido(); } if (t > 0.3 && t < 0.4) e.son.huele(); if (t > 0.6) HUELE(); if (t > 3.2) { pone('anda'); s.meta = lejosDe(); } } }
     };
     for (let i = 1; i < 4; i++) {
-      const via = VAS[i]; let va = false, dedo = false, tb = 0, solo = false; s.toco = e.A; s.u = 0; s.leg = i; const frena = () => { va = false; };
+      const via = VAS[i]; let va = false, dedo = false, tb = 0, solo = false; s.toco = e.A; s.u = s.ub = 0; s.leg = i; const frena = () => { va = false; };
       e.al = {
-        baja: (x) => { if (s.lp === 'huele') return true; s.toco = e.A; solo = false; const [a] = s.en >= 0 ? ESCONDE[s.en].c : [s.x]; if (va && !dedo) { frena(); return true; } if (x < a - 60) return; va = dedo = true; tb = e.A; if (s.en >= 0) { s.en = -1; e.son.coge(); } return true; },
-        sube: () => { if (dedo && e.A - tb > 0.35) frena(); dedo = false; s.toco = e.A; },
+        baja: (x) => { if (s.lp === 'huele' || solo) return true; // el reloj de la ayuda no vuelve a cero por tocar: solo si de verdad avanza
+          const [a] = s.en >= 0 ? ESCONDE[s.en].c : [s.x]; if (va && !dedo) { frena(); return true; } if (x < a - 60) return; va = dedo = true; tb = e.A; if (s.en >= 0) { s.en = -1; e.son.coge(); } return true; },
+        sube: () => { if (dedo && e.A - tb > 0.35) frena(); dedo = false; },
       };
       await e.hasta(() => {
-        lobo(); const mira = s.lp === 'mira', peligro = mira || s.lp === 'oye'; if (dedo) s.toco = e.A; if (!va && e.A - s.toco > 9 && !peligro && s.lp !== 'huele' && !e.habla('Narradora')) { va = solo = true; if (s.en >= 0) { s.en = -1; e.son.coge(); } }
-        if (solo && peligro) { va = false; s.toco = e.A - 8.2; }
+        lobo(); const mira = s.lp === 'mira', peligro = mira || s.lp === 'oye'; if (s.u - s.ub > 90) { s.ub = s.u; s.toco = e.A; } if (!solo && e.A - s.toco > 9 && !peligro && s.lp !== 'huele' && !e.habla('Narradora')) { va = solo = true; if (s.en >= 0) { s.en = -1; e.son.coge(); } }
+        if (solo && peligro) { solo = va = dedo = false; s.toco = e.A - 8.2; }
         const anda1 = va && s.lp !== 'huele'; if (anda1) { s.u = Math.min(via.total, s.u + 175 * e.dt); if (mira && e.A - s.lt > 0.35) { va = dedo = false; pone('huele'); e.son.golpe(); } }
         s.mueve = anda1; if (s.en < 0) [s.x, s.y, s.k] = via.donde(s.u); const c = ESCONDE[i].c, desde = s.en >= 0 ? ESCONDE[s.en].c : [s.x, s.y - 160]; e.mano = !va && s.lp === 'anda' && e.A - s.toco > 1.6 && !e.habla('Narradora') ? [...desde, ...c] : null;
         return s.u >= via.total;

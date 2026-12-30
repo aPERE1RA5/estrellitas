@@ -124,11 +124,11 @@ export async function pantallaCuento(raiz, { id, volver, agotado = () => false, 
       falla(leer);
     }
   }
-  /** Con el cuento ya empezado, el resto se va guardando en la tablet: otro día se abre sin internet. */
+  /** Con el cuento ya empezado, el resto se va guardando en la tablet: otro día se abre sin internet. Lo que ya ha grabado la familia no se descarga. */
   async function guardarElResto(escenas, leer, sigue) {
     if (!navigator.serviceWorker?.controller) return;
     const de = async ([e]) => { const o = await e.en3d?.().catch(() => null); return o ? [...o.imgs, o.archivo, `${o.archivo}.json`] : e.imgs; }; // con la casa en 3D, sus archivos en lugar de los de siempre
-    const todo = [...new Set((await Promise.all(escenas.map(de))).flat())].concat(Array.from({ length: cuento.escenas }, (_, k) => archivoPagina(cuento, k + 1)), cuento.pegatinas.map((_, k) => archivoPeg(cuento, k))).map((n) => (n.endsWith('.json') ? n : `${n}.webp`)).concat(Object.keys(frases).map((n) => `voz/${n}.mp3`));
+    const todo = [...new Set((await Promise.all(escenas.map(de))).flat())].concat(Array.from({ length: cuento.escenas }, (_, k) => archivoPagina(cuento, k + 1)), cuento.pegatinas.map((_, k) => archivoPeg(cuento, k))).map((n) => (n.endsWith('.json') ? n : `${n}.webp`)).concat(Object.keys(frases).filter((n) => !propias.has(+n)).map((n) => `voz/${n}.mp3`));
     for (const f of todo) {
       await esperar(120);
       await sinInstalar();

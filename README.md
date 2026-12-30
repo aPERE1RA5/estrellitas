@@ -810,7 +810,7 @@ Diseño en `docs/disenos/reino-estrellas-perdidas.md`; código en `core/reino.js
 ## Pendiente
 
 - [x] **Caperucita, más larga** (29 dic.): 15 escenas y 91 frases; cuatro escenas nuevas, movimiento por secuencias de dibujos y puente de cuerdas. Falta la voz de la familia de las frases 61-91 y su prueba en la tablet.
-- [ ] **Los tres cerditos y El gato con botas, más largos**, de la misma manera. El guion de Los tres cerditos está en borrador (`docs/disenos/tres-cerditos-largo.md`), esperando el visto bueno; faltan el del gato y los dibujos de los dos.
+- [ ] **Los tres cerditos y El gato con botas, más largos**, de la misma manera. Guion de Los tres cerditos aprobado (`docs/disenos/tres-cerditos-largo.md`); esperando los dibujos; faltan el del gato y los dibujos de los dos.
 - [x] **Hansel y Gretel** (30 dic.): cuarto cuento de la librería, 15 escenas y 108 frases; la casa que revienta está calculada con Blender. Falta la voz de la familia y su prueba en la tablet.
 - [ ] **El sastrecillo valiente** (aprobado el 29 dic.). Falta su guion.
 - [ ] **Mejores maneras de ayudar en los cuentos** (pedido el 27 dic.): menos «toca aquí» y más gestos que se parezcan a lo que se hace de verdad (soplar, abrochar, remover, tirar de una cuerda). Por aprobar cuáles.

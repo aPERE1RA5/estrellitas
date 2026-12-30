@@ -1,6 +1,6 @@
 # Los tres cerditos, más largo (diseño y guion)
 
-**Borrador del 30 dic. 2026, esperando la aprobación de la familia.** Nada montado ni pedido a Gemini. El cuento de ahora está en `tres-cerditos.md`.
+**Guion aprobado por la familia (30 dic. 2026)**, con: **soplar de verdad** (micrófono con permiso, no se graba ni se envía nada; sin permiso, con el dedo) para ayudar al lobo a tirar las casas, el lobo **de golpe** en el catalejo y **los tres** en el barril. Dibujos: orden AN (`fotos-privadas/ORDEN-AN-TRES-CERDITOS.md`, 28 imágenes, esperando a la familia). Nada montado. El cuento de ahora está en `tres-cerditos.md`.
 
 - De 10 escenas a 15 y de unos 4 minutos a unos 8. Las 58 frases ya grabadas no cambian de texto ni de número; las nuevas son la 59 en adelante, aunque suenen en medio.
 - El manzano y el barril cuesta abajo son del cuento inglés antiguo (J. Jacobs, 1890), sin derechos. Nada de la película de Disney: ni lobo disfrazado de oveja, ni instrumentos.

@@ -283,7 +283,7 @@ const HANSEL = [
   ['Bruja', 'Un calcetín, un moco de sapo, una seta y un ojo de caramelo.', 0.7],
   ['Narradora', 'Ahora remueve, remueve, dando vueltas.', 0.7],
   ['Narradora', 'Los ratones querían ayudar. ¡Traían pimienta!', 0.7],
-  ['Bruja', '¡A... a... achís! ¡Mis gafas! ¡No veo nada!', 0.7],
+  ['Bruja', '¡Mis gafas! ¡No veo nada!', 0.7],
   ['Bruja', 'A ver, niño. Saca el dedo, que lo toque.', 0.7],
   ['Gretel', 'Hansel, ¡dale el huesito!', 0.7],
   ['Narradora', 'Cuando venga la mano, acerca el hueso. ¡Rápido!', 0.7],
@@ -334,6 +334,16 @@ const HANSEL = [
   ['Narradora', 'La mesa está vacía. Lleva las tortitas a la mesa, una para cada uno.', 0.7],
   ['Narradora', 'La bruja quería comerse a Hansel cuando estuviera gordito. Por eso, cada noche, le tocaba un dedo.', 0.7],
   ['Gretel', 'Sin gafas no ve nada. ¡Creerá que el hueso es tu dedo, y que sigues flaco!', 0.7],
+  // 100-108: el gran estornudo, el fuelle y la casa que revienta
+  ['Narradora', 'Pon el dedo y no lo sueltes, para que coja mucho aire. Y luego... ¡suéltalo!', 0.7],
+  ['Bruja', '¡Aaa... aaaa... aaaaa...!', 0.3],
+  ['Bruja', '¡Achís!', 0.7],
+  ['Gretel', '¡Se ha agarrado! ¡Corre, Hansel, el fuelle!', 0.7],
+  ['Narradora', 'Sube y baja el fuelle, para que el horno se la trague.', 0.7],
+  ['Bruja', '¡A mí no! ¡Que yo soy la cocinera!', 0.7],
+  ['Hansel', '¡Mira, Gretel! ¡Una cuerda de regaliz!', 0.7],
+  ['Narradora', 'Tira de la cuerda, con todas tus fuerzas. ¡A ver qué pasa!', 0.7],
+  ['Gretel', '¡Se hincha! ¡Se hincha! ¡Corre!', 0.7],
 ];
 
 export const CUENTOS = [
@@ -355,7 +365,7 @@ export const CUENTOS = [
     caras: { Gato: 'gato', Juan: 'juan', Princesa: 'princesa', Campesina: 'campesina', Ogro: 'ogro' },
     pegatinas: ['el gato con botas', 'Juan y la princesa', 'el ratoncito'] },
   { id: 'hansel', nombre: 'Hansel y Gretel', frases: HANSEL, escenas: 15, minis: 8, modulo: () => import('../ui/cuentos/hansel.js'),
-    solas: [14, 20, 33, 36, 38, 39, 48, 50, 51, 52, 53, 57, 58, 65, 66, 69, 70, 73, 75, 78, 79, 80, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 99], // las que se dicen mientras juega
+    solas: [14, 20, 33, 36, 38, 39, 48, 50, 51, 52, 53, 57, 58, 65, 66, 69, 70, 73, 75, 78, 79, 80, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 99, 101, 102, 104, 105, 107, 108], // las que se dicen mientras juega
     iconos: ['mini-3', 'mini-4', 'mini-8', 'cara-bruja', 'cara-hansel', 'cara-gretel'],
     caras: { Hansel: 'hansel', Gretel: 'gretel', Mamá: 'mama', Papá: 'papa', Bruja: 'bruja', Niños: 'ninos' },
     pegatinas: ['Hansel y Gretel', 'el cisne blanco', 'la brujita de galleta'] },

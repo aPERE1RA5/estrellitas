@@ -2,6 +2,7 @@
 import { su, mez, lim } from './motor.js';
 import { petalos, tilin, luciernagas, hojarasca, conPajaros, rana, seta, humo, sombra, cosa, medida, anda, postura, pisa, pulsa, gracia, salto, n } from './figuras.js';
 import { jaula } from './hansel-casa.js';
+import { crearCasa } from './casas3d.js';
 const S = Math.sin, azar = Math.random, LARGA = 2370, CAJA = [0, 0, LARGA, 1333], MIGA = [0.72, 0.42, 0.18];
 /** Humo o polvo que se queda un rato. */
 const nubarron = (e, x, y, tam, color, fuerza = 0.5, vy = -40) => e.nace({ x, y, vx: azar() * 120 - 60, vy, vida: 2.2 + azar() * 1.4, tam, crece: 1.4, tipo: 0, suma: 0, color, fuerza, onda: 1 + azar() * 6 });
@@ -68,9 +69,9 @@ export function crearFuga({ nino, camina, ave, raya }) {
   // ---------------------------------------------------------------- 12. El horno
   const BOCA_H = [1615, 800];
   const horno = {
-    ancho: LARGA, imgs: ['f-horno', 'q-cierra', 'so-3', 'so-2', 'b-anda', 'b-manda', 'b-rie', 'b-asoma', 'b-cae', 'b-ciega', 'g-nose', 'g-empuja', 'g-chsss', 'h-empuja', 'h-punos', 'd-miedo', 'd-abrazo', 'o-humo'],
+    ancho: LARGA, imgs: ['f-horno', 'q-cierra', 'so-3', 'so-2', 'b-anda', 'b-manda', 'b-rie', 'b-asoma', 'b-agarra', 'b-cae', 'g-nose', 'g-empuja', 'g-chsss', 'g-senala', 'h-empuja', 'h-punos', 'd-miedo', 'd-abrazo', 'o-humo', ...[1, 2, 3, 4, 5, 6, 7].map((i) => `o-fuelle${i}`)],
     camara: [900, 720, 1.1],
-    prepara(e) { e.est = { bx: -200, bu: 0, as: 0, van: 0 }; e.son.cama('fuego', 0.1); e.sor = [tilin(e, 1130, 660, 110, [392, 494, 587]), petalos(e, 1200, 960, 120, [1, 0.95, 0.85]), tilin(e, 2230, 640, 90, [440, 554, 659]), petalos(e, 2270, 1160, 130, [1, 0.95, 0.85]), petalos(e, 460, 1010, 90, [1, 0.6, 0.3]), petalos(e, 820, 970, 90, [0.8, 0.5, 1])]; },
+    prepara(e) { e.est = { bx: -200, bu: 0, as: 0, van: 0, ab: 0.42, n: 0, p: 0, so: -9 }; e.son.cama('fuego', 0.1); e.sor = [tilin(e, 1130, 660, 110, [392, 494, 587]), petalos(e, 1200, 960, 120, [1, 0.95, 0.85]), tilin(e, 2230, 640, 90, [440, 554, 659]), petalos(e, 2270, 1160, 130, [1, 0.95, 0.85]), petalos(e, 460, 1010, 90, [1, 0.6, 0.3]), petalos(e, 820, 970, 90, [0.8, 0.5, 1])]; },
     async guion(e) {
       const s = e.est; e.marca('sombra'); e.son.latido(); e.camara(880, 760, 1.18, 3); await e.espera(1.1); e.son.latido(); await e.espera(1); e.son.latido(); e.marca('entra'); await e.espera(1.5); await e.di(62); e.camara(1330, 820, 1.28, 2); e.marca('duda'); await e.di(63); e.marca('va'); const di64 = e.di(64); await e.espera(1.7); await di64;
       // espera… espera… ¡ahora!
@@ -78,49 +79,78 @@ export function crearFuga({ nino, camina, ave, raya }) {
       const empuja = () => { if (!ya) { ya = true; } };
       e.al = { baja: (x, y) => { ini = [x, y]; s.dedo = 0; return true; }, mueve: (x, y) => { if (ini) { if (e.lejos(x, y)) t = e.A; s.dedo = lim((x - ini[0]) / 260); if (x - ini[0] > 170) empuja(); } }, sube: () => { ini = null; s.dedo = 0; s.van++; e.son.golpe(); if (s.van >= 2) empuja(); } };
       await e.hasta(() => { e.mano = !ini && !ya && e.A - t > 3.9 ? [1090, 1010, 1420, 1010] : null; if (!ini && e.A - t > 16.8) empuja(); return ya; });
-      e.al = {}; e.mano = null; e.marca('empuja'); e.son.golpe(); e.son.brinca(); e.tiembla(1); await e.espera(0.3); e.marca('cae'); e.son.estalla(); const di66 = e.di(66); await e.espera(1.8); e.marca('cierra'); e.son.golpe(); e.son.clonc(); e.tiembla(1.3); await di66;
+      e.al = {}; e.mano = null; e.marca('empuja'); e.son.golpe(); e.son.brinca(); e.tiembla(1); await e.espera(0.3); await fuelle(e, s); e.marca('cae'); e.son.estalla(); const di66 = e.di(66); await e.espera(1.8); e.marca('cierra'); e.son.golpe(); e.son.clonc(); e.tiembla(1.3); await di66;
       // el cerrojo
       await pulsa(e, 1, [1720, 780], () => { e.marca('cerrojo'); e.son.clonc(); e.son.raja(); e.chispas(1860, 790, 14, { v: 240 }); }, { radio: 260, ayuda: 12 }); await e.espera(0.4);
       e.marca('humo'); e.son.cohete(); e.tiembla(0.8); e.camara(1500, 700, 1.15, 2); await e.di(67); e.marca('tiembla'); e.son.cruje(); e.tiembla(1); for (let i = 0; i < 3; i++) setTimeout(() => e.son.cruje(), 500 * i); await e.di(68); e.son.parte(); e.tiembla(1.2); await e.espera(0.4);
     },
     dibuja(e) {
-      const { A, dt } = e, s = e.est, H = 760, en = e.de('entra'), va = e.de('va'), as = e.k('asoma', 0, 1), em = e.de('empuja'), ca = e.de('cae'), ci = e.de('cierra'), te = e.k('tiembla', 0, 1), hu = e.de('humo');
-      e.pinta('f-horno', { caja: CAJA, j: [[1615, 780, 170, ci < 0 ? 0.5 * S(A * 0.8) : 0, 1615, 780, 0, 0, 1 + 0.06 * S(A * 3)], [1615, 940, 150, 0, 0, 0, 0, 10 * S(A * 5)]] });
+      const tb = e.de('traba'), { A, dt } = e, s = e.est, H = 760, so = Math.exp(-3 * (A - s.so)), en = e.de('entra'), va = e.de('va'), as = e.k('asoma', 0, 1), em = e.de('empuja'), ca = e.de('cae'), ci = e.de('cierra'), te = e.k('tiembla', 0, 1), hu = e.de('humo');
+      e.pinta('f-horno', { caja: CAJA, j: [[1615, 780, 170, ci < 0 ? 0.5 * S(A * 0.8) + 0.9 * s.p * S(A * 2.1) : 0, 1615, 780, 0, 0, 1 + 0.06 * S(A * 3) + 0.2 * so], [1615, 940, 150, 0, 0, 0, 0, 10 * S(A * 5)], [1615, 560, 190, 0, 0, 0, 0, -26 * so], [1615, 400, 230, 0, 0, 0, 0, -10 * so, 1 + 0.07 * so]] }); // al soplarle, la boca se abre y ruge
       // la sombra, que llena la pared antes de que se la vea
       { const k = e.k('sombra', 0, 3), f = 1 - e.k('duda', 0, 1.4), al = 0.62 * k * f; if (al > 0) { const h = mez(420, 1010, k), [, , a, b] = medida(e, 'so-3'), w = h * a / b, x = mez(230, 590, k); e.pinta('so-3', { caja: [x - w / 2, 1000 - h, x + w / 2, 1000], px: x, py: 1000, al, rot: 0.02 * S(A * 1.7), j: [[x + w * 0.35, 1000 - h * 0.6, h * 0.22, 0.13 * S(A * 3), x, 1000 - h * 0.6]] }); } }
       // la bruja
-      const FX = 1395; if (ca < 0) {
+      const FX = 1395; if (tb >= 0 && ca < 0) agarrada(e, s, tb, so); else if (ca < 0) {
         let m = null; if (en >= 0) { const k = va >= 0 ? su(0, 1.6, va) : 0, x = va >= 0 ? mez(700, FX - 40, k) : mez(-220, 700, su(0, 1.5, en)); m = Math.abs(x - s.bx) > 0.6 && (en < 1.5 || (va >= 0 && va < 1.6)); s.bu += Math.abs(x - s.bx); s.bx = x;
           if (m) { pisa(e, 'b', s.bu / 60); sombra(e, x, 1262, 170, 0.7); anda(e, 'b-anda', s.bu, x, 1262, H / 650, { ciclo: 400 }); }
           else if (as > 0) { const li = e.de('lista') >= 0 ? 1 : 0.8 * (0.5 + 0.5 * S(e.de('asoma') * 2.2)); s.as = mez(s.as, li, 1 - Math.exp(-dt * 4)); nino(e, 'b-asoma', FX, 1258, H, { quien: 'Bruja', rot: 0.1 * s.as + (em >= 0 ? 0.25 * su(0, 0.3, em) : 0), bri: li === 1 ? 0.04 + 0.04 * S(A * 8) : 0, j: [[FX - 90, 760, 150, 0.03 * S(A * 6), FX - 60, 900]] }); }
           else nino(e, e.de('duda') >= 0 ? 'b-rie' : 'b-manda', x, 1262, H, { quien: 'Bruja' }); }
-      } else if (ca < 1.7) { const k = lim(ca / 1.7), q = su(0, 1, k); const [, , a, b] = medida(e, 'b-cae'), h = 700, w = h * a / b, x = mez(1500, BOCA_H[0], su(0, 0.6, k)) + 90 * (1 - k) * S(k * 14), y = mez(900, BOCA_H[1], su(0, 0.6, k)) + 60 * (1 - k) * Math.cos(k * 14); e.pinta('b-cae', { caja: [x - w / 2, y - h / 2, x + w / 2, y + h / 2], px: x, py: y, esc: mez(1, 0.06, q), rot: q * 7, al: 1 - su(0.85, 1, k), bri: 0.3 * q }); if (azar() < dt * 60) e.nace({ x: BOCA_H[0], y: BOCA_H[1], vx: azar() * 500 - 250, vy: azar() * 400 - 200, vida: 0.8, tam: 30, tipo: 1, color: [0.9, 0.5, 1] }); }
+      } else if (ca < 1.7) { const k = lim(ca / 1.7), q = su(0, 1, k); const [, , a, b] = medida(e, 'b-cae'), h = 590, w = h * a / b, x = mez(1540, BOCA_H[0], su(0, 0.6, k)) + 90 * (1 - k) * S(k * 14), y = mez(840, BOCA_H[1], su(0, 0.6, k)) + 60 * (1 - k) * Math.cos(k * 14) - 60 * (1 - k); e.pinta('b-cae', { caja: [x - w / 2, y - h / 2, x + w / 2, y + h / 2], px: x, py: y, esc: mez(1, 0.06, q), rot: q * 7, al: 1 - su(0.85, 1, k), bri: 0.3 * q }); if (azar() < dt * 60) e.nace({ x: BOCA_H[0], y: BOCA_H[1], vx: azar() * 500 - 250, vy: azar() * 400 - 200, vida: 0.8, tam: 30, tipo: 1, color: [0.9, 0.5, 1] }); }
       if (ci >= 0) { const k = lim(ci / 0.12), te2 = Math.exp(-5 * ci) * S(ci * 40) * 6 + (hu >= 0 ? 2.5 * S(A * 40) * (1 - su(2, 5, hu)) : 0); e.pinta('q-cierra', { al: k, x: te2, bri: 0.05 + 0.05 * S(A * 5) }); }
       // el humo morado, con sus formas
       if (hu >= 0) { for (let i = 0; i < 4; i++) { const k = (hu - i * 0.7) / 3.4; if (k > 0 && k < 1) { const x = 1615 + (i % 2 ? 1 : -1) * 260 * k, y = 640 - 520 * k; cosa(e, 'o-humo', x, y, 330 + 420 * k, { al: 0.72 * S(k * Math.PI), rot: (i % 2 ? 1 : -1) * 0.5 * k }); } } if (azar() < dt * 40) e.nace({ x: 1450 + azar() * 330, y: 620 + azar() * 360, vx: azar() * 160 - 80, vy: -140 - azar() * 160, vida: 2.4, tam: 26 + azar() * 34, tipo: azar() < 0.5 ? 1 : 0, color: azar() < 0.5 ? [0.8, 0.4, 1] : [1, 0.6, 0.9], onda: 1 + azar() * 6 }); }
       if (te > 0 && azar() < dt * 22) e.nace({ x: azar() * LARGA, y: 100, vx: 0, vy: 60, g: 700, vida: 1.6, tam: 14 + azar() * 16, tipo: 0, suma: 0, color: MIGA });
       // los niños
-      const K = 425, em1 = em >= 0 && em < 1.1 ? su(0, 0.25, em) : 0; if (ca >= 1.3) nino(e, te > 0 || ci < 1 ? 'd-miedo' : 'd-abrazo', 1030, 1268, K, { quien: 'Hansel', y: hu >= 0 && !te ? -14 * Math.abs(S(A * 6)) : 0 });
+      const K = 425, em1 = em >= 0 && em < 1.1 ? su(0, 0.25, em) : 0; pintaFuelle(e, s, tb); if (tb >= 0 && ca < 1.3) alFuelle(e, s, tb, K); else if (ca >= 1.3) nino(e, te > 0 || ci < 1 ? 'd-miedo' : 'd-abrazo', 740, 1268, K, { quien: 'Hansel', y: hu >= 0 && !te ? -14 * Math.abs(S(A * 6)) : 0 });
       else if (as > 0) { const q = e.de('lista') >= 0 ? 1 : 0, X = 1085 + 150 * em1 + 40 * (s.dedo || 0) + 5 * S(A * 6) * q; if (q) { nino(e, 'h-empuja', X - 130, 1280, K * 0.95); nino(e, 'g-empuja', X, 1270, K); } else { nino(e, 'h-punos', 930, 1280, K * 0.95); nino(e, 'g-chsss', 1060, 1270, K, { quien: 'Gretel' }); } }
       else if (e.de('duda') >= 0 && va < 0.2) { nino(e, 'g-nose', 1080, 1268, K, { quien: 'Gretel', espejo: true }); nino(e, 'h-punos', 1230, 1280, K * 0.95, { espejo: true }); } else nino(e, 'd-miedo', va >= 0 ? mez(1100, 980, su(0, 1, va)) : 1100, 1268, K, { rot: 0.008 * S(A * 24) });
-      const f = 0.85 + 0.15 * S(A * 8) * S(A * 5.3); e.velo = { osc: 0.2 + 0.18 * e.k('sombra', 0, 2) * (1 - e.k('duda', 0, 1)), luces: [[...BOCA_H, ci >= 0 ? 380 : 520, (ci >= 0 ? 0.22 : 0.36) * f, [0.8, 0.35, 1]], [1615, 390, 260, 0.2 * f, [0.8, 0.35, 1]], ...(ca >= 0 && ca < 1.9 ? [[...BOCA_H, 900, 0.6 * S(lim(ca / 1.9) * Math.PI), [0.9, 0.5, 1]]] : [])] };
+      const f = 0.85 + 0.15 * S(A * 8) * S(A * 5.3); e.velo = { osc: 0.2 + 0.18 * e.k('sombra', 0, 2) * (1 - e.k('duda', 0, 1)), luces: [[...BOCA_H, ci >= 0 ? 380 : 520 + 260 * so, (ci >= 0 ? 0.22 : 0.36 + 0.3 * so) * f, [0.8, 0.35, 1]], [1615, 390, 260, 0.2 * f, [0.8, 0.35, 1]], ...(ca >= 0 && ca < 1.9 ? [[...BOCA_H, 900, 0.6 * S(lim(ca / 1.9) * Math.PI), [0.9, 0.5, 1]]] : [])] };
     },
   };
+
+  /** Se ha agarrado al marco: con cada soplido del fuelle, el horno tira más de ella. Subir y bajar el dedo mueve el fuelle; un toque da un soplido. */
+  const SOPLOS = 5;
+  async function fuelle(e, s) {
+    e.marca('traba'); e.son.tiron(); e.camara(1290, 830, 1.2, 1.2); e.son.resbala(); e.arriba(true); await e.di(103); let t = e.A, ini = null, m = 0, meta = 0, sola = -9, pend = false, listo = false, pica = null; const di104 = e.di(104);
+    const sopla = () => { if (s.n >= SOPLOS) return; const ay = e.A - t > 9; s.n++; s.so = e.A; t = ay ? e.A - 13.4 : e.A; listo = false; e.son.soplido(); e.son.ruge(); e.tiembla(0.5 + 0.25 * s.n); for (let i = 0; i < 16; i++) e.nace({ x: 1440 + azar() * 60, y: 1150 - azar() * 60, vx: 250 + azar() * 260, vy: -260 - azar() * 420, vida: 1, tam: 20 + azar() * 34, tipo: azar() < 0.4 ? 1 : 0, color: [0.85, 0.45, 1] }); if (s.n === 3) pica = di104.then(() => e.di(105)); };
+    e.al = { baja: (x, y) => { ini = y; m = 0; return true; }, mueve: (x, y) => { if (ini === null) return; m += Math.abs(y - ini) > 25 ? 1 : 0; if (e.lejos(x, y)) t = e.A; meta = lim((1235 - y) / 260); }, sube: () => { if (m < 2 && e.A - sola > 0.62 && !pend) { sola = e.A; pend = true; } ini = null; meta = 0; } };
+    await e.hasta(() => {
+      const q = e.A - sola, solo = q < 0.62 ? S(Math.min(1, q / 0.55) * Math.PI) ** 0.8 : 0; s.ab += (Math.max(ini === null ? 0 : meta, solo, ini === null && q > 0.62 ? 0.42 : 0) - s.ab) * (1 - Math.exp(-e.dt * 16));
+      if (s.ab > 0.55 && !listo) { listo = true; e.son.aire(0.7); } if (listo && s.ab < 0.24 && ini !== null) sopla(); if (pend && q > 0.5) { pend = false; sopla(); } // el soplido no depende de que dé tiempo a pintar el fuelle abierto
+      e.mano = ini === null && q > 1.5 && e.A - t > 4.5 ? [930, 960, 930, 1190] : null; if (ini === null && !pend && e.A - t > 15) { sola = e.A; pend = true; t = e.A - 13.4; } return s.n >= SOPLOS && e.A - s.so > 0.35;
+    }); e.al = {}; e.mano = null; await di104; await pica; e.arriba(false);
+  }
+  /** La bruja, sujeta al marco del horno y cada vez más estirada. */
+  function agarrada(e, s, tb, so) {
+    const { A, dt } = e; s.p += (s.n / SOPLOS - s.p) * (1 - Math.exp(-dt * 7)); const en = su(0, 0.35, tb), p = s.p, x = mez(1400, 1470, en) + 80 * p + 26 * so + 4 * S(A * 37) * (0.4 + p), y = 1250 - 210 * p - 50 * so, al = mez(760, 590, p);
+    if (p < 0.5) sombra(e, x - 40, 1262, 170 * (1 - p), 0.6 * (1 - p)); nino(e, 'b-agarra', x, y, al, { quien: 'Bruja', sin: true, rot: 0.06 * en + 0.42 * p + 0.1 * so + 0.02 * S(A * 23), j: [[x - 60, y - al * 0.12, al * 0.3, -0.5 * p + 0.16 * S(A * 11) * (0.3 + p), x, y - al * 0.4], [x + 30, y - al * 0.86, al * 0.26, 0.16 * p + 0.06 * S(A * 15), x, y - al * 0.7]] });
+    if (azar() < dt * (14 + 60 * so)) { const a = 2.2 + azar() * 2.6, r = 420 + azar() * 420; e.nace({ x: BOCA_H[0] + r * Math.cos(a), y: BOCA_H[1] - r * S(a) * 0.6, vx: -r * Math.cos(a) / 0.8, vy: r * S(a) * 0.6 / 0.8, vida: 0.8, tam: 14 + azar() * 24, tipo: 0, suma: 0, color: azar() < 0.5 ? [0.93, 0.86, 0.72] : [0.8, 0.5, 0.95], fuerza: 0.8 }); } // harina y azúcar, hacia dentro
+  }
+  const sitioF = (tb) => (tb < 0 ? 270 : mez(270, 880, su(0.1, 1.2, tb))); // espera en un rincón, y Hansel lo empuja hasta el horno
+  function pintaFuelle(e, s, tb) { const x = sitioF(tb), w = 580, h = w * 430 / 640, i = 1 + Math.round(6 * lim(s.ab)), hin = 1 + 0.04 * Math.exp(-6 * (e.A - s.so)) * S((e.A - s.so) * 30); sombra(e, x + w * 0.45, 1296, w * 0.52, 0.85); e.pinta(`o-fuelle${i}`, { caja: [x, 1300 - h, x + w, 1300], px: x + w * 0.9, py: 1290, alto: hin, bri: 0.35 }); }
+  function alFuelle(e, s, tb, K) {
+    const x = sitioF(tb), q = su(0.1, 1.2, tb), an = q < 1, u = x; if (an) pisa(e, 'p', u / 60); const ab = s.ab, X = x - 62;
+    nino(e, 'g-senala', X - 215, 1262, K, { quien: 'Gretel', y: -9 * Math.abs(S(e.A * 7)) * (an ? 0 : 1) }); nino(e, 'h-empuja', X, 1282 - (an ? 8 * Math.abs(S(u / 40)) : 0), K * 0.95, { quien: 'Hansel', rot: an ? 0.05 : 0.4 - 0.62 * ab, alto: an ? 1 : 0.88 + 0.14 * ab });
+  }
 
   // ---------------------------------------------------------------- 13. La casa se cae
   // lo que hay que saltar, en metros de pasillo: `cae` = viene del techo justo antes
   const TRABAS = [['o-galletas', 1700, 230], ['o-viga', 2750, 300, 1], ['o-baldosaB', 3750, 330], ['o-columna', 4700, 320, 1], ['o-helado', 5650, 230, 1], ['o-baldosaB', 6500, 340], ['o-viga', 7400, 310, 1], ['o-galletas', 8150, 240]], FINAL = 9100, VEL = 590, PX = 960, YP = 1246;
   const derrumbe = {
-    ancho: LARGA, imgs: ['f-pasillo', 'f-claro', 'f-ruinas', 'o-casa', 'o-trozos', 'o-galletas', 'o-viga', 'o-baldosaB', 'o-columna', 'o-helado', 'o-bizcocho', 'o-ola', 'o-cofre', 'o-cofreB', 'g-corre', 'h-corre', 'd-salta', 'd-vuela', 'd-espalda', 'g-senala', 'h-brazos', 'h-punos'],
+    ancho: LARGA, imgs: ['f-pasillo', 'f-claro', 'f-ruinas', 'o-casa', 'o-trozos', 'o-galletas', 'o-viga', 'o-baldosaB', 'o-columna', 'o-helado', 'o-bizcocho', 'o-ola', 'o-cofre', 'o-cofreB', 'g-corre', 'h-corre', 'd-salta', 'd-vuela', 'd-espalda', 'd-miedo', 'g-senala', 'g-empuja', 'g-susto', 'h-empuja', 'h-come', 'h-brazos', 'h-punos', 'o-cuerda', 'y-galleta'],
     camara: [1080, 760, 1.12],
-    prepara(e) { e.est = { X: 0, v: VEL, u: 0, sal: -9, ola: 0, tro: -9, tr: TRABAS.map(([id, x, w, cae]) => ({ id, x, w, cae })), toca: 0 }; e.sor = [tilin(e, 600, 400, 110), petalos(e, 1450, 700, 110, [1, 0.5, 0.6]), petalos(e, 1920, 620, 120, [1, 0.7, 0.4]), hojarasca(e, 300, 170, 200), conPajaros(e, 2150, 170, 200), petalos(e, 420, 700, 110, [1, 0.5, 0.7])]; },
+    prepara(e) { e.est = { X: 0, v: VEL, u: 0, sal: -9, ola: 0, tro: -9, tr: TRABAS.map(([id, x, w, cae]) => ({ id, x, w, cae })), toca: 0, hi: 0, hm: 0, ti: 0, tg: -9 }; e.sor = [tilin(e, 600, 400, 110), petalos(e, 1450, 700, 110, [1, 0.5, 0.6]), petalos(e, 1920, 620, 120, [1, 0.7, 0.4]), hojarasca(e, 300, 170, 200), conPajaros(e, 2150, 170, 200), petalos(e, 420, 700, 110, [1, 0.5, 0.7])]; },
     async guion(e) {
       const s = e.est; e.marca('corre'); e.tiembla(0.6); const dice = e.di(69), salta = () => { if (e.A - s.sal > 0.78) { s.sal = e.A; e.son.brinca(); } };
       e.al = { baja: () => { s.toca = e.A; salta(); return true; } };
       await e.hasta(() => { const o = s.tr.find((q) => q.x - s.X - PX > -40), d = o ? o.x - s.X - PX : 9e3; e.mano = d < 520 && d > 60 && e.A - s.sal > 0.8 && (s.cho || 0) + (s.toca ? 0 : 1) > 0 ? [PX, 1010] : null; if (d < 245 && d > 180 && (!s.toca || e.A - s.toca > 6)) salta(); return s.X >= FINAL; });
       e.al = {}; e.mano = null; await dice;
       // fuera: ¡salta!
-      e.marca('fuera'); e.camara(1190, 820, 1.32, 0.05); e.tiembla(0.8); await e.espera(0.5); e.marca('brinco'); e.son.brinca(); const di70 = e.di(70); await e.espera(1.3); e.marca('cae'); e.camara(1190, 720, 1.12, 1); e.son.parte(); e.son.golpe(); e.tiembla(1.6); for (let i = 1; i < 6; i++) { await e.espera(0.32); e.son[['cruje', 'golpe', 'parte', 'raja', 'cruje'][i - 1]](); e.tiembla(1.2 - i * 0.15); } await di70; await e.espera(0.7);
+      e.marca('fuera'); e.camara(1190, 820, 1.32, 0.05); e.tiembla(0.8); await e.espera(0.5); e.marca('brinco'); e.son.brinca(); const di70 = e.di(70); await e.espera(1.3); await di70; await cuerda(e, s);
+      // ¡PUM! Y luego llueven galletas
+      e.marca('cae'); s.t = 0; e.camara(1190, 640, 1.03, 0.35); e.son.estalla(); e.son.parte(); e.son.golpe(); e.tiembla(2.4); e.chispas(1190, 800, 40, { v: 900, color: [1, 0.9, 0.6], tam: 40 }); for (let i = 0; i < 14; i++) nubarron(e, 760 + azar() * 860, 1010 - azar() * 420, 210, [0.98, 0.93, 0.85], 0.6, -90);
+      await e.espera(0.7); e.son.cohete(); await e.espera(0.9); for (let i = 0; i < 9; i++) { e.son[['clonc', 'golpe', 'toc', 'raja', 'clonc', 'golpe', 'clonc', 'toc', 'cae'][i]](); e.tiembla(0.8 - i * 0.07); await e.espera(0.17); } await e.espera(0.9);
+      e.marca('ruinas'); e.camara(1010, 900, 1.35, 1.2); await e.espera(0.5); e.marca('coscorron'); await e.espera(0.55); e.son.toc(); e.tiembla(0.3); await e.espera(0.75); e.marca('come'); e.son.bocado(); await e.espera(0.55); e.son.bocado(); await e.espera(0.7);
       e.marca('cofre'); e.son.brillo(); e.camara(1130, 950, 1.55, 1.8); await e.di(71); await pulsa(e, 1, [1300, 1130], () => { e.marca('abre'); e.son.chirria(); e.son.brillo(); [659, 784, 988, 1319].forEach((f, i) => e.son.nota(f, 0.6, i * 0.1)); e.chispas(1300, 1100, 30, { color: [1, 0.85, 0.35], v: 420 }); }, { radio: 240, ayuda: 14 }); await e.espera(1.2);
     },
     dibuja(e) {
@@ -142,21 +172,59 @@ export function crearFuga({ nino, camina, ave, raya }) {
         e.velo = { osc: 0.08, fin: su(FINAL - 160, FINAL - 10, s.X), luces: [600, 1450, 2320].map((l) => [((l + o) % 3000 + 3000) % 3000, 420, 220, 0.18, [0.75, 0.4, 1]]) }; return;
       }
       // --- fuera
-      const c = e.de('cae'), fin = e.k('cae', 2.1, 3), te = c < 0 ? 1 : 0; e.pinta('f-claro', { caja: CAJA }); if (fin > 0) e.pinta('f-ruinas', { caja: CAJA, al: fin });
-      if (c < 0) e.pinta('o-casa', { x: 5 * S(A * 43), rot: 0.008 * S(A * 31), px: 1190, py: 1060, j: [[1190, 420, 330, 0.025 * S(A * 9), 1190, 900], [860, 640, 220, 0.02 * S(A * 11), 900, 1000], [1520, 640, 220, 0.02 * S(A * 10), 1500, 1000]] });
+      const c = e.de('cae'), fin = e.k('ruinas', -0.7, 0.4), te = c < 0 && s.hm < 1 ? 1 : 0, H3 = CASA3; e.pinta('f-claro', { caja: CAJA }); if (fin > 0 && !H3) e.pinta('f-ruinas', { caja: CAJA, al: fin }); s.hm += (s.hi - s.hm) * (1 - Math.exp(-dt * 9)); const hm = s.hm + 0.5 * Math.exp(-4 * (A - s.tg)) * S((A - s.tg) * 17);
+      if (H3) casa3(e, s, H3, c, hm, fin);
+      else if (c < 0) e.pinta('o-casa', { x: 5 * S(A * 43), rot: 0.008 * S(A * 31), px: 1190, py: 1060, esc: 1 + 0.035 * hm, j: [[1190, 420, 330, 0.025 * S(A * 9), 1190, 900], [860, 640, 220, 0.02 * S(A * 11), 900, 1000], [1520, 640, 220, 0.02 * S(A * 10), 1500, 1000]] });
       else if (fin < 1) { // cada pedazo cae por su cuenta: primero lo de abajo, y lo demás detrás
         const L = e.cajas['o-trozos.lista']; if (!s.pz) s.pz = L.map(([x0, y0, x1, y1], i) => ({ x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0, vx: ((x0 + x1) / 2 - 1190) * 0.55 + azar() * 80 - 40, vy: -60 - azar() * 90, r: 0, vr: azar() * 5 - 2.5, t: 0.05 + 0.55 * (1 - (y1 - 210) / 890) * azar() + 0.1 * azar(), so: 960 + azar() * 110, i }));
         for (const q of s.pz) { if (c > q.t && !q.ya) { q.vy += 1500 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.r += q.vr * dt; if (q.y > q.so && q.vy > 0) { q.y = q.so; if (Math.abs(q.vy) < 170) q.ya = 1; else if (azar() < 0.5) nubarron(e, q.x, q.y, 90, [0.95, 0.85, 0.7], 0.5); q.vy *= -0.32; q.vx *= 0.55; q.vr *= 0.5; } } }
         for (const q of [...s.pz].sort((a, b) => a.so - b.so)) { const [, , , , u0, v0, u1, v1] = L[q.i]; e.pinta('o-trozos', { caja: [q.x - q.w / 2, q.y - q.h / 2, q.x + q.w / 2, q.y + q.h / 2], px: q.x, py: q.y, rot: q.r, trozo: [u0, v0, u1, v1], al: 1 - fin }); }
-        if (c < 2.4 && azar() < dt * 34) nubarron(e, 780 + azar() * 820, 1010 - azar() * 160, 190 + azar() * 160, [0.97, 0.9, 0.8], 0.55);
+        if (c < 1.6 && azar() < dt * 34) nubarron(e, 780 + azar() * 820, 1010 - azar() * 160, 190 + azar() * 160, [0.97, 0.9, 0.8], 0.55);
       }
       if (te && azar() < dt * 20) e.nace({ x: 700 + azar() * 1000, y: 420 + azar() * 200, vx: 0, vy: 0, g: 800, vida: 1.1, tam: 14 + azar() * 16, tipo: 0, suma: 0, color: MIGA });
-      const co = e.de('cofre'), ab = e.de('abre'); if (co >= 0) { const k = lim(co / 0.7), y = mez(1010, 1200, su(0, 1, k)) - 150 * S(k * Math.PI), id = ab >= 0 ? 'o-cofreB' : 'o-cofre', [, , a, b] = medida(e, id), w = ab >= 0 ? 252 : 240, h = w * b / a; sombra(e, 1300, 1196, 140, 0.7 * k); e.pinta(id, { caja: [1300 - w / 2, y - h, 1300 + w / 2, y], px: 1300, py: y, rot: (1 - k) * 0.8, bri: 0.05 + 0.05 * S(A * 4), alto: 1 + (ab >= 0 ? 0.08 * Math.exp(-5 * ab) * S(ab * 24) : 0) }); if (ab >= 0 && azar() < dt * 14) e.nace({ x: 1200 + azar() * 200, y: 1080, vx: azar() * 60 - 30, vy: -90, vida: 1.4, tam: 24, tipo: 1, color: [1, 0.88, 0.4] }); }
+      if (fin > 0 && fin < 1 && azar() < dt * 60) e.nace({ x: 700 + azar() * 980, y: 1030 - azar() * 180, vx: azar() * 80 - 40, vy: -40, vida: 0.9, tam: 240, crece: 0.8, tipo: 0, suma: 0, color: [0.97, 0.9, 0.8], fuerza: 0.6 }); const co = e.de('cofre'), ab = e.de('abre'); if (co >= 0) { const k = lim(co / 0.7), y = mez(1010, 1200, su(0, 1, k)) - 150 * S(k * Math.PI), id = ab >= 0 ? 'o-cofreB' : 'o-cofre', [, , a, b] = medida(e, id), w = ab >= 0 ? 252 : 240, h = w * b / a; sombra(e, 1300, 1196, 140, 0.7 * k); e.pinta(id, { caja: [1300 - w / 2, y - h, 1300 + w / 2, y], px: 1300, py: y, rot: (1 - k) * 0.8, bri: 0.05 + 0.05 * S(A * 4), alto: 1 + (ab >= 0 ? 0.08 * Math.exp(-5 * ab) * S(ab * 24) : 0) }); if (ab >= 0 && azar() < dt * 14) e.nace({ x: 1200 + azar() * 200, y: 1080, vx: azar() * 60 - 30, vy: -90, vida: 1.4, tam: 24, tipo: 1, color: [1, 0.88, 0.4] }); }
       // salen de un salto por la puerta
-      const b = e.de('brinco'), k = b >= 0 ? lim(b / 1.05) : 0, X = mez(1190, 950, k), Y = mez(1060, 1262, k); if (e.de('fuera') >= 0 && b < 0) nino(e, 'd-vuela', 1190, 1062, 190, { sin: true, al: su(0.1, 0.4, e.de('fuera')) }); else if (k < 1) nino(e, 'd-salta', X, Y - 230 * S(k * Math.PI), mez(190, 430, k), { sin: true, quien: 'Gretel' }); else if (co < 0) nino(e, 'd-espalda', 950, 1270, 440, { y: -20 * Math.exp(-4 * (b - 1.05)) * Math.abs(S((b - 1.05) * 14)) }); else { nino(e, 'h-brazos', 1020, 1262, 400, { quien: 'Hansel', y: -10 * Math.abs(S(A * 6)) }); nino(e, 'g-senala', 860, 1255, 420, { quien: 'Gretel' }); }
+      const b = e.de('brinco'), k = b >= 0 ? lim(b / 1.05) : 0, X = mez(1190, 950, k), Y = mez(1060, 1262, k); if (e.de('fuera') >= 0 && b < 0) nino(e, 'd-vuela', 1190, 1062, 190, { sin: true, al: su(0.1, 0.4, e.de('fuera')) }); else if (k < 1) nino(e, 'd-salta', X, Y - 230 * S(k * Math.PI), mez(190, 430, k), { sin: true, quien: 'Gretel' }); else if (co < 0) fuera(e, s, b, c); else { nino(e, 'h-brazos', 1020, 1262, 400, { quien: 'Hansel', y: -10 * Math.abs(S(A * 6)) }); nino(e, 'g-senala', 860, 1255, 420, { quien: 'Gretel' }); }
       e.velo = { osc: 0.03, fin: 1 - su(0, 0.4, e.de('fuera')), rayo: [700, -100, -0.4, 0.9], rayoc: [1, 0.85, 0.55, 0.12], luces: ab >= 0 ? [[1300, 1090, 230, 0.35, [1, 0.8, 0.35]]] : [] };
     },
   };
+
+  const POMO = [1247, 902]; let CASA3 = null;
+  /** La cuerda de regaliz que cuelga de la puerta: tres tirones, y a cada uno la casa se hincha más. */
+  async function cuerda(e, s) {
+    e.marca('cuelga'); e.son.resbala(); e.camara(1080, 830, 1.24, 1.2); await e.di(106); e.marca('coge'); const di107 = e.di(107); let t = e.A, ini = null, van = 0, ult = -9, sola = -9, pend = false; e.son.coge();
+    const tiron = () => { if (e.A - ult < 0.75 || van >= 3) return; van++; t = e.A - t > 9 ? e.A - 13 : e.A; ult = s.tg = e.A; s.hi = [0, 1, 2.3, 3.8][van]; e.son.tiron(); e.son.cruje(); e.son.traga(van * 2); e.tiembla(0.5 + 0.35 * van); for (let i = 0; i < 10; i++) e.nace({ x: 760 + azar() * 860, y: 420 + azar() * 300, vx: 0, vy: 0, g: 800, vida: 1.2, tam: 14 + azar() * 18, tipo: 0, suma: 0, color: MIGA }); };
+    e.al = { baja: (x) => { ini = x; s.dedo = 0; return true; }, mueve: (x, y) => { if (ini === null) return; if (e.lejos(x, y)) t = e.A; s.dedo = lim(Math.abs(ini - x) / 260); if (s.dedo > 0.8) { tiron(); ini = x; } }, sube: () => { if ((s.dedo || 0) < 0.15 && e.A - ult > 0.75) { sola = e.A; pend = true; } ini = null; s.dedo = 0; } };
+    await e.hasta(() => { const q = e.A - sola; if (pend && q > 0.25) { pend = false; tiron(); } s.ti += (Math.max(s.dedo || 0, q < 0.3 ? 1 : 0, 0.9 * Math.exp(-3 * (e.A - s.tg))) - s.ti) * (1 - Math.exp(-e.dt * 14)); e.mano = ini === null && van < 3 && e.A - t > 4.5 ? [960, 1040, 700, 1070] : null; if (ini === null && !pend && e.A - t > 15) { sola = e.A; pend = true; t = e.A - 13; } return van >= 3 && e.A - ult > 0.5; });
+    e.al = {}; e.mano = null; await di107; e.marca('parte'); e.son.latigazo(); e.son.raja(); s.ti = 0; s.hi = 4.6; const di108 = e.di(108); e.camara(1130, 760, 1.12, 1.6); for (let i = 0; i < 4; i++) { await e.espera(0.38); s.hi += 0.55; e.son.cruje(); e.son.traga(3 + i); e.tiembla(0.7 + i * 0.25); } await di108; e.son.latido(); await e.espera(0.35);
+  }
+  /** Los dos, fuera de la casa: miran, tiran de la cuerda, se asustan y, al final, a Hansel le cae una galleta. */
+  function fuera(e, s, b, c) {
+    const { A } = e, cg = e.de('coge'), pa = e.de('parte'), cu = e.de('cuelga'), co = e.de('coscorron'), ti = s.ti, X = 905 - 95 * ti - 30 * s.hm * (pa < 0 ? 1 : 0), gi = -0.08 - 0.26 * ti, mano = [X + 178 * Math.cos(gi) + 244 * S(gi), 1268 + 178 * S(gi) - 244 * Math.cos(gi)]; // sus manos, según se echa hacia atrás
+    if (cu >= 0 && pa < 0) { // la cuerda, colgando o tirante
+      const a = POMO, z = cg >= 0 ? [mez(1205, mano[0], su(0, 0.35, cg)), mez(1150, mano[1], su(0, 0.35, cg))] : [1205 + 10 * S(A * 2.2), 1150], co2 = 70 * (1 - ti) * (cg >= 0 ? 1 : 0.2), q = su(0, 0.4, cu), N = 15; let [px, py] = a;
+      for (let i = 1; i <= N; i++) { const k = i / N * q, x = mez(a[0], z[0], k), y = mez(a[1], z[1], k) + co2 * 4 * k * (1 - k) + 5 * ti * S(A * 60 + i), l = Math.hypot(x - px, y - py) + 5, mx = (x + px) / 2, my = (y + py) / 2; e.pinta('o-cuerda', { caja: [mx - l / 2, my - 10, mx + l / 2, my + 10], px: mx, py: my, rot: Math.atan2(y - py, x - px) }); px = x; py = y; }
+    }
+    if (cg >= 0 && pa < 0) { nino(e, 'h-empuja', X - 165, 1282, 405, { quien: 'Hansel', rot: -0.1 - 0.26 * ti }); nino(e, 'g-empuja', X, 1268, 425, { quien: 'Gretel', rot: gi }); }
+    else if (pa >= 0 && co < 0) { const k = su(0, 0.5, pa), y = c >= 0 && c < 0.5 ? -70 * S(c / 0.5 * Math.PI) : 0; if (pa < 1 && c < 0) { nino(e, 'g-susto', mez(X, 860, k), 1262, 425, { quien: 'Gretel', espejo: true }); nino(e, 'h-brazos', mez(X - 165, 690, k), 1275, 405, { quien: 'Hansel' }); } else nino(e, 'd-miedo', 860, 1268, 425, { quien: 'Gretel', y, rot: 0.01 * S(A * 26) }); }
+    else if (co >= 0) { const g = e.de('come'), k = lim(co / 0.55), bo = co - 0.55, W = 150; nino(e, 'g-senala', 860, 1255, 420, { quien: 'Gretel' }); nino(e, g >= 0 ? 'h-come' : 'h-punos', 1040, 1262, 400, { quien: 'Hansel', alto: bo > 0 ? 1 - 0.14 * Math.exp(-7 * bo) * Math.cos(bo * 26) : 1 }); if (g < 0) cosa(e, 'y-galleta', 1040 + (bo > 0 ? 20 * bo : 0), k < 1 ? mez(100, 838, k * k) : 838 - 240 * S(lim(bo / 0.75) * Math.PI) + 190 * lim(bo / 0.75) ** 3, W * (bo > 0 ? 1 - 0.3 * bo : 1), { rot: co * 7 }); else if (azar() < e.dt * 20) e.nace({ x: 1070, y: 1000, vx: azar() * 80 - 40, vy: 40, g: 700, vida: 0.8, tam: 12, tipo: 0, suma: 0, color: MIGA }); }
+    else nino(e, 'd-espalda', 950, 1270, 440, { y: -20 * Math.exp(-4 * (b - 1.05)) * Math.abs(S((b - 1.05) * 14)) });
+  }
+  /** La casa de verdad, en piezas: se hincha, revienta y llueve (el vuelo lo calcula Blender: tools/cuentos/casa-dulce/). */
+  const O3 = [1.3, 0.9, 1.1];
+  function casa3(e, s, M, c, hm, fin) {
+    const { A, dt } = e, cam = e.vista(), P = M.pose, te = c < 0 ? 0.6 + 0.35 * hm : 0; if (fin >= 1) return e.pinta('f-ruinas', { caja: CAJA });
+    if (c >= 0) { s.t += dt * (s.t < 0.22 ? 1 : s.t < 1 ? 0.55 : 1); M.vuelo(casa3D.datos.cae, s.t); } else { M.casa(); if (hm > 0.05) e.pinta('c3-dentro', { px: 1190, py: 1000, esc: 1 + 0.02 * hm }); }
+    const h = Math.max(0, hm) * (c >= 0 ? 1 - su(0, 0.12, s.t) : 1); for (let i = 0; i < M.n; i++) { const q = i * 8, k = 0.03 * h * (1 + 0.25 * S(A * 7 + i)), w = 0.005 * te; P[q] += (P[q] - O3[0]) * k + w * S(A * 41 + i * 1.3); P[q + 1] += (P[q + 1] - O3[1]) * k; P[q + 2] += Math.max(0, P[q + 2] - 0.3) * k * 0.8 + w * Math.abs(S(A * 37 + i * 2.1)); P[q + 3] += 0.02 * h * S(i * 7.1) * 0.5; P[q + 5] += 0.02 * h * S(i * 3.7); P[q + 7] = 1 + 0.02 * h; }
+    if (c >= 0) { s.sal3 ??= new Set(); casa3D.datos.cae.suelta.forEach((z, i) => { if (s.t >= z && !s.sal3.has(i)) { s.sal3.add(i); M.suelta([P[i * 8], P[i * 8 + 1], P[i * 8 + 2]], 2, { f: 1.6, col: [MIGA, [0.32, 0.17, 0.09], [0.98, 0.94, 0.86], [0.9, 0.3, 0.35]], l: [0.03, 0.07], w: [0.015, 0.035] }); } }); M.sombras(cam, 0.4 * su(0.4, 1.2, s.t)); }
+    M.pinta(cam, dt); if (fin > 0) e.pinta('f-ruinas', { caja: CAJA, al: fin });
+  }
+  const casa3D = {
+    ...derrumbe, archivo: 'c3-casa', cajas: { 'c3-dentro': [640, 210, 1755, 1100] }, imgs: [...derrumbe.imgs.filter((i) => i !== 'o-trozos'), 'c3-dentro'],
+    prepara(e) { derrumbe.prepara(e); CASA3 = crearCasa(e.gl, { ...casa3D.datos, hoja: casa3D.hoja }); CASA3.casa(); CASA3.limpia(); },
+    fin() { CASA3?.fin(); CASA3 = null; },
+  };
+  derrumbe.en3d = async () => casa3D; // si no llega, se cuenta con la casa pintada
 
   // ---------------------------------------------------------------- 14. Los niños de galleta
   const FILA = [[1, 420], [2, 800], [3, 1180], [4, 1560], [5, 1940]], HJ = 400, YJ = 1262, CIS = [1250, 480];
@@ -244,5 +312,5 @@ export function crearFuga({ nino, camina, ave, raya }) {
       const f = 0.85 + 0.15 * S(A * 9) * S(A * 6.1); e.velo = { fin: 1 - su(0, 0.6, ho), osc: 0.03, luces: [[1555, 1110, 170, 0.3 * f * (1 - br), [1, 0.7, 0.3]], [620, 440, 330, 0.16 * f, [1, 0.72, 0.35]], [1220, 510, 280, 0.14 * f, [1, 0.72, 0.35]], [1870, 850, 260, 0.2 * f, [1, 0.75, 0.35]]] };
     },
   };
-  return [[llave, n(56, 61)], [horno, n(62, 68)], [derrumbe, n(69, 71)], [galletas, n(72, 77)], [cisne, n(78, 85)]];
+  return [[llave, n(56, 61)], [horno, [...n(62, 68), 103, 104, 105]], [derrumbe, [...n(69, 71), 106, 107, 108]], [galletas, n(72, 77)], [cisne, n(78, 85)]];
 }

@@ -1,5 +1,5 @@
 // Ver una escena de un cuento sin abrir la app, también de los que están a medio montar (EN_OBRAS):
-//   node tools/cuentos/mira.mjs <cuento> <escena> <ancho>x<alto> <prisa> <carpeta> [segundo…]
+//   node tools/cuentos/mira.mjs <cuento> <escena> <ancho>x<alto> <prisa> <carpeta> [segundo o marca+segundos…]   (p. ej. achis+0.3)
 // Guarda una captura en cada segundo pedido y, si no se pone FIN=0, dice cuánto tarda la escena sola, sin tocar nada (si no acaba, algo espera para siempre).
 // En vertical, la lámina de la app mide 0,82 de alto por 1 de ancho: 400x328.
 import { createServer } from 'node:http'; import { existsSync, readFileSync } from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module';
@@ -15,6 +15,6 @@ const t0 = Date.now(); let m1 = null;
 const mano = () => p.evaluate(() => { const m = document.querySelector('.mano-cuento.si')?.getBoundingClientRect(); return m ? [m.x + m.width / 2, m.y + m.height / 2] : null; }).catch(() => 0), pausa = (ms) => new Promise((o) => setTimeout(o, ms));
 // TOCA=1: toquecitos sin parar, donde la mano o donde caiga (la ayuda tiene que llegar igual). TOCA=2: hace lo que enseña la mano, sin soltar.
 if (process.env.TOCA) (async () => { try { for (let r; (r = await mano()) !== 0;) { if (process.env.TOCA === '2') { if (r) { await p.mouse.move(...r); await p.mouse.down(); let u = r; for (let i = 0; i < 14; i++) { const q = m1 ? [u[0] + m1[0], u[1] + m1[1]] : u; u = q; await p.mouse.move(...q); await pausa(25); } await p.mouse.up(); } await pausa(40); const x = await mano(); await pausa(60); const y = await mano(); m1 = x && y ? [(y[0] - x[0]) / 2.4, (y[1] - x[1]) / 2.4] : m1; } else { await p.mouse.click(...(r || [w * (0.2 + 0.6 * Math.random()), h * (0.3 + 0.5 * Math.random())])); await pausa(60); } } } catch { /* se ha cerrado la página */ } })();
-for (const t of ts) { await p.waitForFunction((s) => window.m.e.A >= s || window.fin, Number(t), { timeout: 45000, polling: 20 }); await p.screenshot({ path: `${sal}/${cu}-${es}-${w}-${String(t).padStart(3, '0')}.png` }); if (await p.evaluate(() => window.fin)) break; }
+for (const t of ts) { await p.waitForFunction((s) => { const [n, d] = s.split('+'); return (d === undefined ? window.m.e.A >= Number(n) : window.m.e.de(n) >= Number(d)) || window.fin; }, t, { timeout: 45000, polling: 20 }); await p.screenshot({ path: `${sal}/${cu}-${es}-${w}-${String(t).padStart(3, '0')}.png` }); if (await p.evaluate(() => window.fin)) break; }
 if (process.env.FIN !== '0') { await p.waitForFunction(() => window.fin, null, { timeout: 40000 }).catch(() => {}); console.log(es, vp, 'acaba en', await p.evaluate(() => [window.fin, window.m.e.A]), (Date.now() - t0) / 1000); }
 await b.close(); sv.close();

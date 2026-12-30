@@ -1698,12 +1698,14 @@ await prueba('cuentos: todas las escenas tienen sorpresas, dentro de la lámina 
 });
 
 await prueba('cuentos: las casas en 3D tienen sus archivos, y sin ellas queda la escena de siempre', async () => {
-  const { ESCENAS } = await import('../ui/cuentos/cerditos.js'), con = ESCENAS.filter(([e]) => e.en3d), sitio = (f) => new URL(`../cuentos/cerditos/${f}`, import.meta.url); assert.equal(con.length, 3);
+  for (const [cuento, cuantas] of [['cerditos', 3], ['hansel', 1]]) {
+  const { ESCENAS } = await import(`../ui/cuentos/${cuento}.js`), con = ESCENAS.filter(([e]) => e.en3d), sitio = (f) => new URL(`../cuentos/${cuento}/${f}`, import.meta.url); assert.equal(con.length, cuantas);
   for (const [e] of con) {
     const o = await e.en3d(), datos = JSON.parse(readFileSync(sitio(`${o.archivo}.json`), 'utf8')); assert.ok(datos.camara && (datos.malla || datos.piezas), o.archivo);
     for (const n of [...o.imgs, ...e.imgs, o.archivo]) assert.ok(existsSync(sitio(`${n}.webp`)), `falta ${n}`);
-    assert.ok(o !== e && o.guion !== e.guion && o.dibuja !== e.dibuja && typeof e.guion === 'function' && typeof o.fin === 'function'); assert.deepEqual(o.camara.length, 3);
+    assert.ok(o !== e && (cuento === 'hansel' || (o.guion !== e.guion && o.dibuja !== e.dibuja)) && typeof e.guion === 'function' && typeof o.fin === 'function'); assert.deepEqual(o.camara.length, 3);
     const dice = (f) => [...String(f).matchAll(/e\.di\((\d+)\)/g)].map((x) => +x[1]); assert.deepEqual(dice(o.guion), dice(e.guion), `${o.archivo}: las mismas frases, en el mismo orden`);
+  }
   }
 });
 

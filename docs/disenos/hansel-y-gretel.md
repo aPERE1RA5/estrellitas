@@ -118,7 +118,12 @@ Cuarto cuento de la librería. Mismo sistema que los otros (`docs/disenos/cuento
 47. **Bruja:** Un calcetín, un moco de sapo, una seta y un ojo de caramelo.
 48. **Narradora:** Ahora remueve, remueve, dando vueltas.
 49. **Narradora:** Los ratones querían ayudar. ¡Traían pimienta!
-50. **Bruja:** ¡A... a... achís! ¡Mis gafas! ¡No veo nada!
+50. **Bruja:** ¡Mis gafas! ¡No veo nada!
+
+**El gran estornudo** (entre la 49 y la 50): ella pone el dedo y la bruja coge aire y se hincha, y todo se va hacia su nariz; al soltarlo, vuelan los tarros, el ojo, la seta y un calcetín que se pega a la pantalla, y ella sale disparada hacia atrás.  
+100. **Narradora:** Pon el dedo y no lo sueltes, para que coja mucho aire. Y luego... ¡suéltalo!  
+101. **Bruja:** ¡Aaa... aaaa... aaaaa...!  
+102. **Bruja:** ¡Achís!
 
 ## 10. El huesito
 **Se ve:** Hansel en la jaula. Fuera, por la ventana, dos faroles muy lejos. La nariz y las uñas de la bruja, muy cerca.  
@@ -153,6 +158,11 @@ Cuarto cuento de la librería. Mismo sistema que los otros (`docs/disenos/cuento
 63. **Gretel:** Es que no sé cómo se hace. ¿Me lo enseñas?
 64. **Bruja:** ¡Niña tonta! ¡Se hace así!
 65. **Narradora:** Espera... Espera... ¡Ahora! ¡Empujad!
+(Tras el empujón, se agarra al marco: cinco soplidos del fuelle y el horno se la traga)  
+103. **Gretel:** ¡Se ha agarrado! ¡Corre, Hansel, el fuelle!  
+104. **Narradora:** Sube y baja el fuelle, para que el horno se la trague.  
+105. **Bruja:** ¡A mí no! ¡Que yo soy la cocinera!
+
 66. **Bruja:** ¡Nooo! ¡Mi hechizo!
 67. **Narradora:** El horno era mágico. ¡Puf! Salió un humo morado, muy morado...
 68. **Hansel:** ¡Gretel, la casa se mueve!
@@ -163,6 +173,11 @@ Cuarto cuento de la librería. Mismo sistema que los otros (`docs/disenos/cuento
 
 69. **Narradora:** Sin la bruja, la casa se deshacía. ¡Corred, corred!
 70. **Gretel:** ¡Salta, Hansel!
+(Ya fuera, tres tirones a la cuerda de regaliz de la puerta: la casa se hincha y revienta. La última galleta le cae a Hansel en la cabeza)  
+106. **Hansel:** ¡Mira, Gretel! ¡Una cuerda de regaliz!  
+107. **Narradora:** Tira de la cuerda, con todas tus fuerzas. ¡A ver qué pasa!  
+108. **Gretel:** ¡Se hincha! ¡Se hincha! ¡Corre!
+
 71. **Hansel:** ¡Por los pelos! ¡Mira, un cofre!
 
 ## 14. Los niños de galleta
@@ -194,7 +209,7 @@ Cuarto cuento de la librería. Mismo sistema que los otros (`docs/disenos/cuento
 ## Movimiento
 - **Secuencias de seis dibujos** (con muñeco guía) más el doblez del motor: los dos hermanos andando de la mano (de lado, de espaldas y alejándose por el camino), los dos corriendo, Gretel de puntillas, la bruja andando encorvada, la bruja estirándose al transformarse, y el vuelo del cisne.
 - **La sombra de la bruja** va aparte y se mueve con la vela.
-- **Blender** (previsto, sin hacer: ahora se mueven por código): la casa (los trozos que se arrancan y el derrumbe), la jaula que cae y se balancea, y la puerta del horno con su cerrojo. Personajes, siempre dibujados.
+- **Blender**: la casa que revienta (199 piezas macizas, `tools/cuentos/casa-dulce/`). La jaula y la puerta del horno se mueven por código. Personajes, siempre dibujados.
 
 ## Cuidados
 - El miedo se queda en sombras, ojos, silencio y prisa: nada de sangre ni quemaduras. El horno es mágico, con fuego morado, y nunca parece el de una cocina.

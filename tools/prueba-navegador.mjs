@@ -3850,6 +3850,7 @@ await paso('Los tres cerditos: sale en la librería, se cuenta entero ayudando s
     return [[560, 885], [527, 900]].map(([x, y]) => g.getImageData(x - x0, y - y0, 1, 1).data[3]);
   });
   comprobar(brazo.every((a) => a > 250), `el Mediano tiene su brazo derecho: ${brazo}`);
+  await p.waitForFunction(() => [...document.querySelectorAll('.juego-cuento img')].every((i) => i.complete)); // con la máquina cargada llegan un poco después
   const dibujos = await p.$$eval('.juego-cuento img', (l) => l.map((i) => [i.getAttribute('src'), i.naturalWidth > 0]));
   comprobar(dibujos.length === 6 && dibujos.every(([s, bien]) => s.includes('cerditos') && bien), `los juegos llevan sus dibujos: ${JSON.stringify(dibujos)}`);
   if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, 'cerditos-final.png') });
@@ -3885,6 +3886,7 @@ for (const [cual, titulo, escenas] of [['gato', 'El gato con botas', 10], ['hans
   comprobar(vistas.size === escenas, `se ven las ${escenas} escenas: ${[...vistas]}`);
   await p.click(`.pegatina-cuento[data-pegatina="cuento-${cual}-1"]`);
   await p.waitForSelector('.cuento-inicio .juego-cuento');
+  await p.waitForFunction(() => [...document.querySelectorAll('.juego-cuento img')].every((i) => i.complete)); // con la máquina cargada llegan un poco después
   const dibujos = await p.$$eval('.juego-cuento img', (l) => l.map((i) => [i.getAttribute('src'), i.naturalWidth > 0]));
   comprobar(dibujos.length === 6 && dibujos.every(([s, bien]) => s.includes(cual) && bien), `los juegos llevan sus dibujos: ${JSON.stringify(dibujos)}`);
   if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, `${cual}-final.png`) });

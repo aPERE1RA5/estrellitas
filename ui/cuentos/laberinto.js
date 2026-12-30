@@ -50,10 +50,11 @@ export const crearLaberinto = ({ nino, camina, ave }) => ({
     const s = e.est, { R } = s, Z = () => [s.x + s.dx * 50, s.y - 110, 2.05];
     e.camara(300, 1120, 2, 5); await e.di(16); e.marca('farol'); e.son.brillo(); await e.di(17); e.sigue = Z; const dicho = e.di(18); let t = e.A, tocando = false;
     /** Va hacia el dedo: al punto de los caminos más cercano al que se llega sin dar un rodeo. */
-    const hacia = (x, y) => { t = e.A; const { d, por } = lejania(R, s.i, 34); let m = s.i, c = Math.hypot(s.x - x, (s.y - y) * 1.15); for (const [q] of d) { const z = Math.hypot(R.p[q][0] - x, (R.p[q][1] - y) * 1.15) + d.get(q) * 0.5; if (z < c - 4) { c = z; m = q; } } const r = []; for (let q = m; q !== s.i; q = por.get(q)) r.unshift(q); s.ruta = r; };
+    let menos = Infinity, tb = e.A, lleva = 0; // si pasa mucho rato sin acercarse a la salida, la ayuda la lleva un trecho aunque no pare de tocar
+    const hacia = (x, y) => { if (e.A < lleva) return; const { d, por } = lejania(R, s.i, 34); let m = s.i, c = Math.hypot(s.x - x, (s.y - y) * 1.15); for (const [q] of d) { const z = Math.hypot(R.p[q][0] - x, (R.p[q][1] - y) * 1.15) + d.get(q) * 0.5; if (z < c - 4) { c = z; m = q; } } const r = []; for (let q = m; q !== s.i; q = por.get(q)) r.unshift(q); if (r.length) t = e.A; s.ruta = r; };
     /** Hacia la salida, unos pasos: la ayuda. */
     const guia = (k) => { const r = []; let q = s.i; while (r.length < k && s.fuera.por.has(q)) { q = s.fuera.por.get(q); r.push(q); } return r; };
-    const manejo = { baja: (x, y) => { tocando = true; if (tela(x, y)) return true; hacia(x, y); return true; }, mueve: (x, y) => { if (!tela(x, y)) hacia(x, y); }, sube: () => { tocando = false; s.ruta = s.ruta.slice(0, 2); } };
+    let baja = 0; const manejo = { baja: (x, y) => { tocando = true; baja = e.A; if (tela(x, y)) return true; hacia(x, y); return true; }, mueve: (x, y) => { if (!tela(x, y)) hacia(x, y); }, sube: () => { tocando = false; if (e.A > lleva && e.A - baja > 0.45) s.ruta = s.ruta.slice(0, 2); } /* un toque corto = «ve allí»; al soltar después de llevarlos, se paran */ };
     const cerca = () => s.tela < 1 && Math.hypot(s.x - 1225, s.y - 585) < 95, tela = (x, y) => { if (!cerca() || Math.hypot(x - TELA[0], y - TELA[1]) > 175) return false; const q = s.tp ? Math.hypot(x - s.tp[0], y - s.tp[1]) : 40; s.tp = [x, y]; t = e.A; s.tela = Math.min(1, s.tela + q / 620); if (azar() < 0.3) { e.son.chasca(); e.chispas(x, y, 3, { color: [0.9, 0.95, 1], v: 150, tam: 16 }); } if (s.tela >= 1) { s.tt = e.A; e.son.brillo(); e.chispas(TELA[0], TELA[1], 22, { color: [0.9, 0.95, 1], v: 320 }); } return true; };
     e.al = manejo;
     await e.hasta(() => {
@@ -61,6 +62,7 @@ export const crearLaberinto = ({ nino, camina, ave }) => ({
         if (tocando && e.dedo) { const q = e.mundo(e.dedo); if (!(cerca() && Math.hypot(q[0] - TELA[0], q[1] - TELA[1]) < 175)) hacia(...q); }
         const g = guia(22), q = g.at(-1); e.mano = !tocando && !s.ruta.length && e.A - t > 2.4 && q !== undefined ? [s.x, s.y - 40, ...R.p[q]] : null; if (cerca() && s.pegada) e.mano = tocando ? null : [TELA[0] - 90, TELA[1] - 60, TELA[0] + 90, TELA[1] + 60];
         if (!tocando && e.A - t > 9) { if (s.pegada && cerca()) { s.tela = 1; s.tt = e.A; e.son.brillo(); } s.ruta = guia(26); t = e.A - 7; }
+        const falta = s.fuera.d.get(s.i); if (menos - falta > 40) { menos = falta; tb = e.A; } if (e.A - tb > 30) { if (s.pegada && cerca()) { s.tela = 1; s.tt = e.A; e.son.brillo(); } menos = falta; tb = e.A - 18; lleva = e.A + 8; s.ruta = guia(26); }
       }
       RUIDOS.forEach((r, k) => { if (!s.ruido && !s.hechos.has(`r${k}`) && Math.hypot(s.x - r.x, s.y - r.y) < r.r) { s.hechos.add(`r${k}`); s.ruido = ruido(k); } });
       if (!s.ruido && !s.hechos.has('padres') && Math.hypot(s.x - PADRES[0][0], s.y - PADRES[0][1]) < 60) { s.hechos.add('padres'); s.ruido = padres(); }
@@ -71,7 +73,7 @@ export const crearLaberinto = ({ nino, camina, ave }) => ({
     /** Algo pasa por el bosque: con el farol tapado, sigue su camino; si lo destapa, se para a mirar. */
     async function ruido(k) {
       s.ruta = []; e.al = {}; e.mano = null; if (k === 0) await dicho; e.son.cruje(); e.son.hojas(); e.tiembla(0.4); e.marca('ruido'); if (k === 0) await e.di(19); const veinte = k === 0 ? e.di(20) : null; let tapa = false, tt = e.A, solo = false; s.pasa = 0; s.lado = k ? -1 : 1; if (k) e.son.grunye(0.4);
-      e.al = { baja: () => { tapa = true; tt = e.A; return true; }, sube: () => { tapa = false; tt = e.A; } };
+      e.al = { baja: () => { tapa = true; return true; }, sube: () => { tapa = false; } };
       await e.hasta(() => {
         if (e.A - tt > 7 && !tapa) solo = true; const q = tapa || solo; s.tapado = q; e.mano = !q && e.A - tt > 0.8 ? [s.x + 20, s.y - alto(s.y) * 0.45] : null;
         if (q) s.pasa += e.dt / (k ? 4.4 : 3.6); const l = Math.floor(e.A / (q ? 0.95 : 0.7)); if (l !== s.lat) { s.lat = l; e.son.latido(); } if (q && Math.floor(s.pasa * 9) !== s.pis) { s.pis = Math.floor(s.pasa * 9); e.son.paso(); if (s.pis % 3 === 0) e.son.hojas(); } return s.pasa >= 1;

@@ -2,7 +2,7 @@
 
 **Estado (29 dic. 2026): guion aprobado por la familia** (no cambiar el orden ni el texto de las frases). Orden **AM** de Gemini entregada entera, 57 imágenes (`fotos-privadas/ORDEN-AM-HANSEL-Y-GRETEL.md` y `adjuntas-AM.zip`; las guías, con `python3 tools/cuentos/guias-pasos.py <salida> libre`). Hasta que lleguen, nada de código.
 
-**Montadas las escenas 1 a 5 (29 dic.), esperando que la familia las pruebe; el cuento no se publica hasta tener las 15** (`EN_OBRAS` en `core/cuentos.js`). Hojas AM-1…33 recibidas y recortadas; AM-34…49 recibidas, sin recortar; con sus retoques 43 bis y 47 bis; faltan AM-50…57. Dibujos provisionales, con su nombre definitivo, hasta que lleguen las AM-34, 50 y 51: trineo, troncos, piedras, barro, pan, migas, nubes, farol y casa. Añadidas al final las frases 86-95, los números del uno al diez con los que se cuentan las piedras.
+**Montado entero (30 dic.), con la voz de la app; esperando la prueba de la familia en la tablet y su voz** (guion para grabar: `fotos-privadas/GUION-PARA-GRABAR-HANSEL-Y-GRETEL.md`). Las 57 hojas, recibidas y recortadas (`hansel.py`, luego `hansel2.py`, y `hansel-luces.mjs`).
 
 Cuarto cuento de la librería. Mismo sistema que los otros (`docs/disenos/cuentos.md`): escuchar o leer, algo que hacer en cada escena, sin poder perder. 15 escenas, sin descanso a la mitad.
 

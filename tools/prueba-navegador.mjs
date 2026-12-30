@@ -3873,7 +3873,7 @@ for (const [cual, titulo, escenas] of [['gato', 'El gato con botas', 10], ['hans
   await p.waitForSelector('.sigue-cuento:not(.no)', { timeout: 30000 });
   const motor = (f, ...a) => p.evaluate(([n, x]) => document.querySelector('.pantalla.cuento').motor[n](...x), [f, a]);
   await motor('prisa', 14);
-  const vistas = new Set(), fin = Date.now() + 230000;
+  const vistas = new Set(), fin = Date.now() + 170000;
   while (Date.now() < fin) {
     // En cada vuelta pasa la frase y toca donde señala la mano (si está): así se prueban los toques de verdad y las ayudas.
     const [escena, mano] = await p.evaluate(() => { const c = document.querySelector('.pantalla.cuento'); if (!c) return [null]; c.querySelector('.sigue-cuento:not(.no)')?.click(); const m = c.querySelector('.mano-cuento.si')?.getBoundingClientRect(); return [c.dataset.escena ?? '', m ? [m.x + m.width / 2, m.y + m.height / 2] : null]; });

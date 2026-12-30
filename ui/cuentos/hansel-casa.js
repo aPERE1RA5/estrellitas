@@ -35,8 +35,8 @@ export function crearCasa({ nino, camina, ave }) {
       };
       const quedan = () => s.d.filter((d) => d.en === 'puesto');
       e.al = {
-        baja: (x, y) => { c = quedan().map((d) => [Math.hypot(d.x - x, d.y - y), d]).filter(([q, d]) => q < d.w * 0.62 + 20).sort((a, b) => a[0] - b[0])[0]?.[1] || null; if (c) { c.g = [x, y]; c.toque = e.A; t = e.A; e.son.coge(); return true; } },
-        mueve: (x, y) => { if (!c) return; t = e.A; c.dx = x - c.g[0]; c.dy = y - c.g[1]; if (azar() < 0.05) e.son.chasca(); if (Math.hypot(c.dx, c.dy) > c.aguanta) suelta(c); },
+        baja: (x, y) => { c = quedan().map((d) => [Math.hypot(d.x - x, d.y - y), d]).filter(([q, d]) => q < d.w * 0.62 + 20).sort((a, b) => a[0] - b[0])[0]?.[1] || null; if (c) { c.g = [x, y]; c.toque = e.A; e.son.coge(); return true; } },
+        mueve: (x, y) => { if (!c) return; if (e.lejos(x, y)) t = e.A; c.dx = x - c.g[0]; c.dy = y - c.g[1]; if (azar() < 0.05) e.son.chasca(); if (Math.hypot(c.dx, c.dy) > c.aguanta) suelta(c); },
         sube: () => { if (c) { c.toca = (c.toca || 0) + 1; c.bota = e.A; if (c.toca >= 2) suelta(c); c = null; } },
       };
       await e.hasta(() => { const d = quedan()[0]; e.mano = d && !c && e.A - t > 1.8 ? [d.x, d.y, ...BO[d.quien].map((v, i) => mez([d.x, d.y][i], v, 0.6))] : null; if (d && !c && e.A - t > 8) { suelta(d); t = e.A - 5.6; } m = c || d || m; return !d && e.A - Math.max(...s.d.map((q) => q.t)) > 1.5; });
@@ -83,7 +83,7 @@ export function crearCasa({ nino, camina, ave }) {
       const s = e.est; e.son.cama('fuego', 0.07); e.camara(1700, 800, 1.2, 4); await e.di(32); e.marca('sirve'); e.camara(1160, 760, 1.12, 2.4); const di33 = e.di(33); await e.espera(0.6);
       await reparte(e, s.pl, { a: (c) => MESA[c.n ?? 1], radio: 100, ayuda: 8, cerca: 260 }); await di33; e.marca('come'); e.son.brillo(); e.camara(680, 820, 1.6, 2.2); await e.espera(1.6); e.son.bocado(); await e.di(34); e.son.bocado();
       // la sombra
-      e.marca('oscuro'); e.son.latido(); await e.espera(0.8); await e.di(35); e.camara(930, 780, 1.18, 2); const di36 = e.di(36); let t = e.A - 1, suj = false; const va = (x) => { const v = Math.max(440, Math.min(860, x)); s.an += Math.abs(v - s.vx); s.vx = v; t = e.A; };
+      e.marca('oscuro'); e.son.latido(); await e.espera(0.8); await e.di(35); e.camara(930, 780, 1.18, 2); const di36 = e.di(36); let t = e.A - 1, suj = false; const va = (x) => { const v = Math.max(440, Math.min(860, x)); const d = Math.abs(v - s.vx); s.an += d; s.vx = v; if (d > 4) t = e.A; };
       e.al = { baja: (x, y) => { if (Math.hypot(x - s.vx, y - 880) < 260) { suj = true; e.son.coge(); return true; } }, mueve: (x) => { if (suj) va(x); }, sube: () => { suj = false; } };
       let paso = 0; await e.hasta(() => { e.mano = !suj && e.A - t > 1.4 ? [s.vx, 880, s.vx > 640 ? 460 : 840, 880] : null; if (!suj && e.A - t > 7) { const v = 650 + 200 * S((e.A - t - 7) * 1.6); s.an += Math.abs(v - s.vx); s.vx = v; } const p = Math.floor(s.an / 330); if (p !== paso) { paso = p; e.son.latido(); if (p === 2) e.son.chirria(); } return s.an > 1300; });
       e.al = {}; e.mano = null; await di36; e.marca('sola'); e.son.ruge(); e.camara(1080, 720, 1.05, 1.6); e.son.latido(); await e.espera(1.2); e.son.latido(); await e.espera(1.4);
@@ -112,7 +112,7 @@ export function crearCasa({ nino, camina, ave }) {
     prepara(e) { e.est = { x: 850, y: 1262, u: 0, dir: 1, meta: null, ce: [], bx: 1430, by: 1200, bu: 0 }; e.sor = [tilin(e, 850, 420, 110, [330, 311, 294]), tilin(e, 1530, 420, 110, [294, 277, 262]), petalos(e, 110, 760, 110, [0.6, 0.4, 0.8]), petalos(e, 130, 430, 100, [0.5, 0.6, 1]), petalos(e, 1430, 1130, 130, [0.7, 0.4, 0.9])]; },
     async guion(e) {
       const s = e.est; e.camara(1330, 700, 1.35, 5); e.marca('cambia'); e.son.latido(); for (let i = 1; i < 6; i++) { await e.espera(0.85); e.son.latido(); e.son[i % 2 ? 'cruje' : 'chirria'](); e.tiembla(0.2 + i * 0.09); } e.marca('ya'); e.son.estalla(); e.tiembla(1); await e.di(37); e.camara(1200, 800, 1.1, 1.6); const di38 = e.di(38); e.marca('corre');
-      let t = e.A - 1, dicho = di38; const faltan = () => SALIDAS.filter((q) => !s.ce.includes(q)), manda = (x, y) => { t = e.A; s.meta = [Math.max(420, Math.min(1960, x)), 1230]; const q = faltan().find((r) => Math.hypot(r.c[0] - x, r.c[1] - y) < 330); s.va = q || null; if (q) s.meta = [q.x, q.y]; };
+      let t = e.A - 1, dicho = di38; const faltan = () => SALIDAS.filter((q) => !s.ce.includes(q)), manda = (x, y) => { s.meta = [Math.max(420, Math.min(1960, x)), 1230]; const q = faltan().find((r) => Math.hypot(r.c[0] - x, r.c[1] - y) < 330); s.va = q || null; if (q) { t = e.A; s.meta = [q.x, q.y]; } };
       e.al = { baja: (x, y) => { manda(x, y); return true; }, mueve: manda };
       await e.hasta(() => {
         const q = faltan()[0]; if (q && !s.va && e.A - t > (s.ce.length ? 3.2 : 7)) { s.va = q; s.meta = [q.x, q.y]; } e.mano = q && !s.va && e.A - t > 1.4 ? [s.x, s.y - 160, q.c[0], q.c[1]] : null;
@@ -158,8 +158,8 @@ export function crearCasa({ nino, camina, ave }) {
       for (const [frase, lista] of RECETA) {
         e.marca('pide'); await e.di(frase); e.marca('echa'); let i = 0, t = e.A, mal = 0; const prueba = (k) => { if (k === lista[i]) { cae(k); i++; mal = 0; e.son.brillo(); t = e.A; } else { mal++; e.son.hipo(); s.no = { k, t: e.A }; t = e.A - 1; } };
         e.al = {
-          baja: (x, y) => { const k = Object.keys(COSAS).map((q) => [Math.hypot(COSAS[q].x - x, COSAS[q].y - y), q]).filter(([d]) => d < 95).sort((a, b) => a[0] - b[0])[0]?.[1]; if (k && e.A - (s.sale[k] ?? -9) > 0.7) { s.cog = { k, px: COSAS[k].x, py: COSAS[k].y, d: [COSAS[k].x - x, COSAS[k].y - y], m: 0 }; e.son.coge(); t = e.A; return true; } },
-          mueve: (x, y) => { if (s.cog) { const a = x + s.cog.d[0], b = y + s.cog.d[1]; s.cog.m += Math.hypot(a - s.cog.px, b - s.cog.py); s.cog.px = a; s.cog.py = b; t = e.A; } },
+          baja: (x, y) => { const k = Object.keys(COSAS).map((q) => [Math.hypot(COSAS[q].x - x, COSAS[q].y - y), q]).filter(([d]) => d < 95).sort((a, b) => a[0] - b[0])[0]?.[1]; if (k && e.A - (s.sale[k] ?? -9) > 0.7) { s.cog = { k, px: COSAS[k].x, py: COSAS[k].y, d: [COSAS[k].x - x, COSAS[k].y - y], m: 0 }; e.son.coge(); return true; } },
+          mueve: (x, y) => { if (s.cog) { const a = x + s.cog.d[0], b = y + s.cog.d[1]; s.cog.m += Math.hypot(a - s.cog.px, b - s.cog.py); s.cog.px = a; s.cog.py = b; if (e.lejos(x, y)) t = e.A; } },
           sube: () => { const c = s.cog; if (c && (c.m < 20 || Math.hypot(c.px - BOCA_C[0], c.py - BOCA_C[1]) < 280)) prueba(c.k); s.cog = null; },
         };
         await e.hasta(() => { const k = lista[i], c = k && COSAS[k]; s.pista = k && (mal >= 2 || e.A - t > 4) ? k : null; e.mano = c && !s.cog && e.A - t > 5 ? [c.x, c.y, ...BOCA_C] : null; if (c && !s.cog && e.A - t > 10) { prueba(k); t = e.A - 7; } return i >= lista.length; });
@@ -167,7 +167,7 @@ export function crearCasa({ nino, camina, ave }) {
       }
       // remover, dando vueltas
       e.marca('remueve'); e.camara(1190, 860, 1.6, 1.6); s.cu = [BOCA_C[0] + 100, BOCA_C[1]]; s.an = 0; const di48 = e.di(48); let t = e.A, suj = false; const gira = (x, y) => { const a = Math.atan2((y - BOCA_C[1]) * 2.6, x - BOCA_C[0]); let d = a - s.an; d -= Math.round(d / 6.283) * 6.283; if (Math.abs(d) < 1.6) s.gi += Math.abs(d); s.an = a; t = e.A; };
-      e.al = { baja: (x, y) => { if (Math.hypot(x - BOCA_C[0], y - BOCA_C[1] + 60) < 420) { suj = true; s.an = Math.atan2((y - BOCA_C[1]) * 2.6, x - BOCA_C[0]); t = e.A; return true; } }, mueve: (x, y) => { if (suj) gira(x, y); }, sube: () => { suj = false; } }; let u = 0;
+      e.al = { baja: (x, y) => { if (Math.hypot(x - BOCA_C[0], y - BOCA_C[1] + 60) < 420) { suj = true; s.an = Math.atan2((y - BOCA_C[1]) * 2.6, x - BOCA_C[0]); return true; } }, mueve: (x, y) => { if (suj) gira(x, y); }, sube: () => { suj = false; } }; let u = 0;
       await e.hasta(() => { const c = e.A * 2.6; e.mano = !suj && e.A - t > 1 ? [BOCA_C[0] + 150 * Math.cos(c), BOCA_C[1] + 58 * S(c)] : null; if (!suj && e.A - t > 7) { s.an += e.dt * 4; s.gi += e.dt * 4; } const v = Math.floor(s.gi / 6.283); if (v !== u) { u = v; s.col = v % 4; s.bo = e.A; e.son.resbala(); e.son.nota([392, 440, 523, 587, 659][v % 5], 0.7); e.chispas(...BOCA_C, 16, { color: [[0.6, 0.9, 0.3], [0.8, 0.4, 0.9], [1, 0.6, 0.3], [0.5, 0.7, 1]][s.col], v: 300 }); } return s.gi > 26; });
       e.al = {}; e.mano = null; await di48; s.cu = null;
       // los ratones, la pimienta y el estornudo
@@ -205,7 +205,7 @@ export function crearCasa({ nino, camina, ave }) {
       const s = e.est, di51 = (async () => { e.camara(1900, 660, 1.6, 0.1); e.son.ulula(); await e.espera(2.6); e.camara(1480, 800, 1.32, 2); })(); await di51;
       for (let i = 0; i < 3; i++) {
         const N = NOCHES[i]; if (i) { e.marca('pasa'); e.son.ulula(); await e.espera(0.9); } s.no = i; s.N = N; s.t0 = e.A; s.hecho = null; s.hx = HU[0]; s.hy = HU[1]; const dice = i === 0 ? e.di(51).then(() => e.di(52)).then(() => e.di(53)) : Promise.resolve(); await e.espera(N.tarda); e.son.latido(); let suj = null, t = e.A; const llega = e.A, META = () => [JA[0] + N.lado * 262, 862];
-        e.al = { baja: (x, y) => { if (Math.hypot(x - s.hx, y - s.hy) < 170) { suj = [s.hx - x, s.hy - y]; e.son.coge(); t = e.A; return true; } }, mueve: (x, y) => { if (suj) { s.hx = x + suj[0]; s.hy = y + suj[1]; t = e.A; } }, sube: () => { suj = null; } };
+        e.al = { baja: (x, y) => { if (Math.hypot(x - s.hx, y - s.hy) < 170) { suj = [s.hx - x, s.hy - y]; e.son.coge(); return true; } }, mueve: (x, y) => { if (suj) { s.hx = x + suj[0]; s.hy = y + suj[1]; if (e.lejos(x, y)) t = e.A; } }, sube: () => { suj = null; } };
         let tarde = false; await e.hasta(() => { const [a, b] = META(); if (!suj && Math.hypot(s.hx - a, s.hy - b) > 130 && !tarde) { const k = 1 - Math.exp(-e.dt * 5); s.hx = mez(s.hx, HU[0], k); s.hy = mez(s.hy, HU[1], k); } e.mano = !suj && !tarde && e.A - t > 1 ? [...HU, a, b] : null; if (!suj && e.A - llega > N.aguanta * (i ? 1 : 1.5)) { if (!tarde) { tarde = true; e.marca('raton'); e.son.chilla(); } const k = 1 - Math.exp(-e.dt * 4); s.hx = mez(s.hx, a, k); s.hy = mez(s.hy, b, k); } return Math.hypot(s.hx - a, s.hy - b) < 125; });
         e.al = {}; e.mano = null; [s.hx, s.hy] = META(); s.hecho = e.A; e.son.clonc(); e.son.toc(); e.chispas(s.hx, s.hy, 12, { color: [1, 0.95, 0.8], v: 220 }); await dice; if (i === 0) await e.di(54); else { await e.espera(1.1); } if (i === 2) { e.marca('harta'); await e.di(55); e.son.golpe(); e.tiembla(0.6); await e.espera(0.6); }
       }

@@ -29,7 +29,7 @@ export function crearFuga({ nino, camina, ave, raya }) {
       let t = e.A - 1, suj = false, ant = null, v = 0, dicho = di57, sustos = 0; const META = 1560, ojea = () => { if (e.A - s.ojo < 2.6) return; s.ojo = e.A; sustos++; e.son.chirria(); e.son.latido(); setTimeout(() => e.son.latido(), 420); };
       const mira = () => { const q = e.A - s.ojo; return q >= 0 && q < 2.3; }; s.mira = mira;
       e.sigue = () => [mez(s.x, 1800, 0.35), 820, 1.3];
-      e.al = { baja: (x, y) => { suj = true; ant = [x, y, e.A]; v = 0; t = e.A; if (!mira()) s.meta = x; return true; }, mueve: (x, y) => { if (!suj) return; const d = Math.hypot(x - ant[0], y - ant[1]), q = Math.max(0.012, e.A - ant[2]); v = mez(v, d / q, 0.18); ant = [x, y, e.A]; t = e.A; if (mira()) { if (d > 30 && e.A - s.ojo > 1 && !s.mas) { s.mas = 1; s.ojo = e.A - 0.3; e.son.chirria(); } return; } s.mas = 0; if (v > 1500 && sustos < 5) { v = 0; ojea(); s.meta = s.x; } else s.meta = x; }, sube: () => { suj = false; s.meta = s.x; } };
+      e.al = { baja: (x, y) => { suj = true; ant = [x, y, e.A]; v = 0; if (!mira()) s.meta = x; return true; }, mueve: (x, y) => { if (!suj) return; const d = Math.hypot(x - ant[0], y - ant[1]), q = Math.max(0.012, e.A - ant[2]); v = mez(v, d / q, 0.18); ant = [x, y, e.A]; if (e.lejos(x, y)) t = e.A; if (mira()) { if (d > 30 && e.A - s.ojo > 1 && !s.mas) { s.mas = 1; s.ojo = e.A - 0.3; e.son.chirria(); } return; } s.mas = 0; if (v > 1500 && sustos < 5) { v = 0; ojea(); s.meta = s.x; } else s.meta = x; }, sube: () => { suj = false; s.meta = s.x; } };
       await e.hasta(() => {
         if (!mira()) { if (suj && ant) s.meta = Math.max(s.meta, Math.min(META, ant[0])); if (!suj && e.A - t > 7) s.meta = META; const d = Math.max(0, Math.min(META, s.meta) - s.x), p = Math.min(d, 150 * e.dt); if (p > 0) { s.x += p; s.u += p; s.anda = e.A; } } else if (!suj) t = Math.max(t, e.A - 5);
         if (s.x > 1240 && !s.mitad) { s.mitad = 1; dicho = di57.then(() => e.di(58)); s.meta = s.x; ojea(); }
@@ -38,7 +38,7 @@ export function crearFuga({ nino, camina, ave, raya }) {
       e.al = {}; e.mano = null; e.sigue = null; await dicho; await e.hasta(() => !mira());
       // la llave, despacito
       e.marca('cerca'); e.camara(1780, 860, 1.95, 1.8); await e.espera(1.2); t = e.A; suj = false; const MANO = [1668, 1010]; s.k = [...LLAVE];
-      e.al = { baja: (x, y) => { if (Math.hypot(x - s.k[0], y - s.k[1]) < 130) { suj = true; ant = [x, y, e.A]; v = 0; t = e.A; e.son.coge(); return true; } }, mueve: (x, y) => { if (!suj) return; const d = Math.hypot(x - ant[0], y - ant[1]); v = mez(v, d / Math.max(0.012, e.A - ant[2]), 0.18); ant = [x, y, e.A]; t = e.A; if (mira()) return; s.suelta = 1; s.k = [mez(s.k[0], x, 0.4), mez(s.k[1], y, 0.4)]; if (v > 1500 && sustos < 7) { v = 0; ojea(); } }, sube: () => { suj = false; } };
+      e.al = { baja: (x, y) => { if (Math.hypot(x - s.k[0], y - s.k[1]) < 130) { suj = true; ant = [x, y, e.A]; v = 0; e.son.coge(); return true; } }, mueve: (x, y) => { if (!suj) return; const d = Math.hypot(x - ant[0], y - ant[1]); v = mez(v, d / Math.max(0.012, e.A - ant[2]), 0.18); ant = [x, y, e.A]; if (e.lejos(x, y)) t = e.A; if (mira()) return; s.suelta = 1; s.k = [mez(s.k[0], x, 0.4), mez(s.k[1], y, 0.4)]; if (v > 1500 && sustos < 7) { v = 0; ojea(); } }, sube: () => { suj = false; } };
       await e.hasta(() => { e.mano = !suj && !mira() && e.A - t > 1.2 ? [...s.k, ...MANO] : null; if (!suj && e.A - t > 7) { s.suelta = 1; const k = 1 - Math.exp(-e.dt * 2.2); s.k = [mez(s.k[0], MANO[0], k), mez(s.k[1], MANO[1], k)]; } return Math.hypot(s.k[0] - MANO[0], s.k[1] - MANO[1]) < 70; });
       e.al = {}; e.mano = null; s.tiene = 1; e.son.brillo(); e.chispas(...MANO, 16, { color: [1, 0.9, 0.5], v: 220 }); await e.di(59);
       // de vuelta, a la jaula
@@ -76,7 +76,7 @@ export function crearFuga({ nino, camina, ave, raya }) {
       // espera… espera… ¡ahora!
       e.marca('asoma'); e.camara(1380, 860, 1.42, 2.4); const di65 = e.di(65); let t = e.A, ini = null, ya = false; await Promise.race([di65, e.hasta(() => e.A - t > 5.5)]); e.marca('lista'); e.son.brillo(); t = e.A;
       const empuja = () => { if (!ya) { ya = true; } };
-      e.al = { baja: (x, y) => { ini = [x, y]; t = e.A; s.dedo = 0; return true; }, mueve: (x) => { if (ini) { t = e.A; s.dedo = lim((x - ini[0]) / 260); if (x - ini[0] > 170) empuja(); } }, sube: () => { ini = null; s.dedo = 0; s.van++; e.son.golpe(); if (s.van >= 2) empuja(); } };
+      e.al = { baja: (x, y) => { ini = [x, y]; s.dedo = 0; return true; }, mueve: (x, y) => { if (ini) { if (e.lejos(x, y)) t = e.A; s.dedo = lim((x - ini[0]) / 260); if (x - ini[0] > 170) empuja(); } }, sube: () => { ini = null; s.dedo = 0; s.van++; e.son.golpe(); if (s.van >= 2) empuja(); } };
       await e.hasta(() => { e.mano = !ini && !ya && e.A - t > 0.9 ? [1090, 1010, 1420, 1010] : null; if (!ini && e.A - t > 7) empuja(); return ya; });
       e.al = {}; e.mano = null; e.marca('empuja'); e.son.golpe(); e.son.brinca(); e.tiembla(1); await e.espera(0.3); e.marca('cae'); e.son.estalla(); const di66 = e.di(66); await e.espera(1.8); e.marca('cierra'); e.son.golpe(); e.son.clonc(); e.tiembla(1.3); await di66;
       // el cerrojo
@@ -170,7 +170,7 @@ export function crearFuga({ nino, camina, ave, raya }) {
       for (let c = 0; c < 5; c++) {
         const P = s.P[c], X = FILA[c][1], N = P.length; s.va = 0; s.cual = c; e.camara(X, 1070, 2.3, 1.3); if (!c) di73 = e.di(73); let t = e.A, suj = false; const une = () => { s.va++; if (s.va % 3 === 1) e.son.nota([523, 587, 659, 698, 784, 880, 988, 1047, 1175][Math.floor(s.va / 3)], 0.5); e.chispas(...P[(s.va - 1) % N], 4, { color: [1, 0.9, 0.6], v: 110, tam: 18 }); };
         const toca = (x, y) => { let k = 0; while (s.va < N && k++ < 7) { let hay = -1; for (let q = 0; q < 3 && s.va + q < N; q++) { const [a, b] = P[s.va + q]; if (Math.hypot(a - x, b - y) < 30) hay = q; } if (hay < 0) break; for (let q = 0; q <= hay; q++) une(); t = e.A; } };
-        e.al = { baja: (x, y) => { suj = true; t = e.A; toca(x, y); return true; }, mueve: (x, y) => { t = e.A; toca(x, y); }, sube: () => { suj = false; } };
+        e.al = { baja: (x, y) => { suj = true; toca(x, y); return true; }, mueve: (x, y) => { if (e.lejos(x, y)) t = e.A; toca(x, y); }, sube: () => { suj = false; } };
         await e.hasta(() => { const a = P[s.va % N], b = P[(s.va + 4) % N]; e.mano = !suj && s.va < N && e.A - t > 1.2 ? [...a, ...b] : null; if (s.va < N && e.A - t > (suj ? 4 : 7)) { une(); t += 0.16; } return s.va >= N; });
         e.al = {}; e.mano = null; e.marca(`r${c}`); s.li[c] = e.A; e.son.raja(); e.son.cruje(); await e.espera(0.55); e.marca(`n${c}`); e.son.brillo(); e.son.rie(1.3 + c * 0.08); e.tiembla(0.3); e.chispas(X, 1060, 30, { tipo: 0, suma: 0, color: MIGA, v: 420, tam: 22, g: 800 }); e.chispas(X, 1040, 20, { v: 340 }); await e.espera(0.9);
       }
@@ -205,11 +205,11 @@ export function crearFuga({ nino, camina, ave, raya }) {
     camara: [500, 800, 1.2],
     prepara(e) { e.est = { x: 380, y: 860, vx: 60, vy: 0, dir: 1, ca: CASAS.map((c) => ({ ...c })), nu: NUBES.map(([x, y, w, id]) => ({ x, y, w, id, t: -9 })), luz: 0, meta: null, mig: [], av: 0 }; e.sor = [petalos(e, 440, 950, 110, [1, 1, 1]), petalos(e, 1470, 950, 110, [1, 0.85, 0.5]), tilin(e, 2060, 1090, 120), petalos(e, 2620, 1060, 110, [1, 0.85, 0.5]), petalos(e, 1700, 300, 180, [1, 0.8, 0.5]), hojarasca(e, 340, 720, 130)]; },
     async guion(e) {
-      const s = e.est; e.sigue = () => [s.x + 170 * s.dir, mez(s.y, 700, 0.3), 1.4]; const di78 = e.di(78); let t = e.A - 0.5, suj = false, voz = di78; s.vuela = 1; const quedan = () => s.ca.filter((c) => !c.t);
-      e.al = { baja: (x, y) => { suj = true; t = e.A; s.meta = [x, y]; return true; }, mueve: (x, y) => { if (suj) { t = e.A; s.meta = [x, y]; } }, sube: () => { suj = false; } };
+      const s = e.est; e.sigue = () => [s.x + 170 * s.dir, mez(s.y, 700, 0.3), 1.4]; const di78 = e.di(78); let t = e.A - 0.5, suj = false, voz = di78; const t0 = e.A; s.vuela = 1; const quedan = () => s.ca.filter((c) => !c.t);
+      e.al = { baja: (x, y) => { suj = true; s.meta = [x, y]; return true; }, mueve: (x, y) => { if (suj) { if (e.lejos(x, y)) t = e.A; s.meta = [x, y]; } }, sube: () => { suj = false; } };
       await e.hasta(() => {
-        if (e.dedo && suj) s.meta = e.mundo(e.dedo); const q = quedan()[0], d = q ? [q.x, q.y - 150] : HOGAR; if (!suj && e.A - t > 6.5) s.meta = d; e.mano = !suj && e.A - t > 1.5 ? [s.x, s.y, mez(s.x, d[0], Math.min(1, 420 / Math.hypot(d[0] - s.x, d[1] - s.y))), mez(s.y, d[1], Math.min(1, 420 / Math.hypot(d[0] - s.x, d[1] - s.y)))] : null;
-        for (const c of quedan()) if (Math.hypot(c.x - s.x, c.y - 110 - s.y) < 230) { c.t = e.A; c.de = [s.x, s.y]; c.k = s.k; e.son.brillo(); e.son.rie(1.4); e.son.campana(); e.chispas(c.x, c.y, 18, { color: [1, 0.85, 0.4], v: 280 }); if (!suj) t = e.A - 4.5; }
+        if (e.dedo && suj) s.meta = e.mundo(e.dedo); const q = quedan()[0], d = q ? [q.x, q.y - 150] : HOGAR; if (!suj && (e.A - t > 6.5 || e.A - (s.dejo || t0) > 45)) s.meta = d; e.mano = !suj && e.A - t > 1.5 ? [s.x, s.y, mez(s.x, d[0], Math.min(1, 420 / Math.hypot(d[0] - s.x, d[1] - s.y))), mez(s.y, d[1], Math.min(1, 420 / Math.hypot(d[0] - s.x, d[1] - s.y)))] : null;
+        for (const c of quedan()) if (Math.hypot(c.x - s.x, c.y - 110 - s.y) < 230) { s.dejo = c.t = e.A; c.de = [s.x, s.y]; c.k = s.k; e.son.brillo(); e.son.rie(1.4); e.son.campana(); e.chispas(c.x, c.y, 18, { color: [1, 0.85, 0.4], v: 280 }); if (!suj) t = e.A - 4.5; }
         const lej = Math.hypot(HOGAR[0] - s.x, HOGAR[1] - s.y); if (!s.d79 && !quedan().length) { s.d79 = 1; voz = voz.then(() => e.di(79)); } if (s.d79 && !s.d80 && lej < 620) { s.d80 = 1; voz = voz.then(() => e.di(80)); } return !quedan().length && lej < 170;
       });
       e.al = {}; e.mano = null; await voz; e.marca('baja'); await e.espera(0.9);

@@ -202,7 +202,7 @@ export function crearMotor({ raiz, url, cajas, frases, voz = async (n) => ({ dat
     palabras = ps.map((p, k) => { const s = document.createElement('span'); s.textContent = p; if (leer) s.onclick = () => { s.classList.add('ya'); setTimeout(() => s.classList.remove('ya'), 900); alPalabra(p); }; texto.append(s, k < ps.length - 1 ? ' ' : ''); const a = n; n += p.length + 1 + (/[.,?!]$/.test(p) ? 4 : 0); return [s, a]; }); palabras.forEach((p) => { p[1] /= n; }); texto.classList.remove('no');
   }
   let dedo = null;
-  lamina.addEventListener('pointerdown', (ev) => { if (dedo !== null) return; dedo = ev.pointerId; lamina.setPointerCapture?.(dedo); const p = e.mundo(ev); if (e.al.baja?.(...p) !== true) sorpresa(...p); });
+  lamina.addEventListener('pointerdown', (ev) => { if (dedo !== null) return; dedo = ev.pointerId; lamina.setPointerCapture?.(dedo); const p = e.mundo(ev); e.lejos = (x, y) => Math.hypot(x - p[0], y - p[1]) > 45; if (e.al.baja?.(...p) !== true) sorpresa(...p); });
   /** Lo que hace gracia al tocarlo sin cambiar el cuento: `e.sor` = [[x, y, radio, hacer]…]. */
   function sorpresa(x, y) { if (pausa || !vivo) return; const s = e.sor.filter(([a, b, r]) => Math.hypot(a - x, b - y) < r).sort((p, q) => p[2] - q[2])[0]; if (s && !(e.A - s.ult < 0.9)) { s.ult = e.A; s[3](); } }
   lamina.addEventListener('pointermove', (ev) => { if (ev.pointerId === dedo) { e.dedo = ev; e.al.mueve?.(...e.mundo(ev)); } });

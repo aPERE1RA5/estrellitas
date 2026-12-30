@@ -109,7 +109,7 @@ const luna = {
   },
   async guion(e) {
     const s = e.est; e.sigue = () => { const [x, y] = SENDA.donde(Math.max(0, s.u)); return [x + 260, y - 260, 1.35]; };
-    const uno = e.di(5); let t = e.A, dedo = false; const va = (x, y) => { s.meta = Math.max(s.meta, Math.min(HASTA, SENDA.apunta(x, y, Math.max(0, s.u)))); t = e.A; };
+    const uno = e.di(5); let t = e.A, dedo = false; const va = (x, y) => { const m = Math.min(HASTA, SENDA.apunta(x, y, Math.max(0, s.u))); if (m > s.meta) { s.meta = m; t = e.A; } }; // solo vuelve a esperar si ha avanzado
     e.al = { baja: (x, y) => { if (y < 640) return; dedo = true; va(x, y); return true; }, mueve: va, sube: () => { dedo = false; } };
     await e.hasta(() => { if (e.dedo) va(...e.mundo(e.dedo)); const [x, y] = SENDA.donde(Math.min(HASTA, Math.max(0, s.u) + 330)), [a, b] = SENDA.donde(Math.max(0, s.u)); e.mano = !dedo && e.A - t > 1.8 ? [a + 60, b - 40, x, y] : null; if (!dedo && e.A - t > 7) s.meta = Math.min(HASTA, s.u + 420); return s.u >= HASTA - 30; });
     e.al = {}; e.mano = null; await uno;
@@ -118,8 +118,8 @@ const luna = {
     // las nubes tapan la luna
     e.marca('nubes'); e.camara(1240, 330, 1.42, 2.2); const ocho = e.di(8); let c = null; t = e.A; const tapan = () => s.nu.filter((q) => !q.fuera);
     e.al = {
-      baja: (x, y) => { c = tapan().filter((q) => Math.hypot((q.x - x) / q.w, (q.y - y) / 230) < 0.62).at(-1) || null; if (c) { c.d = [c.x - x, c.y - y]; c.ux = x; t = e.A; e.son.aire(0.3); return true; } },
-      mueve: (x, y) => { if (!c) return; c.vx = mez(c.vx, (x - c.ux) / Math.max(0.016, e.dt), 0.4); c.ux = x; c.x = x + c.d[0]; c.y = Math.max(60, Math.min(420, y + c.d[1])); t = e.A; },
+      baja: (x, y) => { c = tapan().filter((q) => Math.hypot((q.x - x) / q.w, (q.y - y) / 230) < 0.62).at(-1) || null; if (c) { c.d = [c.x - x, c.y - y]; c.ux = x; e.son.aire(0.3); return true; } },
+      mueve: (x, y) => { if (!c) return; c.vx = mez(c.vx, (x - c.ux) / Math.max(0.016, e.dt), 0.4); c.ux = x; c.x = x + c.d[0]; c.y = Math.max(60, Math.min(420, y + c.d[1])); if (e.lejos(x, y)) t = e.A; },
       sube: () => { c = null; },
     };
     await e.hasta(() => { for (const q of tapan()) if (Math.abs(q.x - LUNA[0]) > 285) { q.fuera = Math.sign(q.x - LUNA[0]); q.t = e.A; if (q === c) c = null; e.son.aire(0.6); e.son.nota([440, 554, 659][2 - tapan().length], 0.6); } const q = tapan().at(-1); e.mano = q && !c && e.A - t > 1.8 ? [q.x, q.y, q.x + (q.x0 < LUNA[0] ? -300 : 300), q.y + 20] : null; if (q && !c && e.A - t > 9) { q.x += (q.x0 < LUNA[0] ? -1 : 1) * 260 * e.dt; if (Math.abs(q.x - LUNA[0]) > 270) t = e.A - 7.5; } return !q; });
@@ -127,7 +127,7 @@ const luna = {
     for (let i = 0; i < 10; i++) { s.brilla = i + 1; e.son.nota(NOTAS[i], 0.6); e.chispas(DIEZ[i][0], DIEZ[i][1] - 10, 7, { color: [0.75, 0.88, 1], v: 150, tam: 24 }); await e.espera(0.16); }
     const nueve = e.di(9);
     // unir las piedras
-    t = e.A; let tira = false; const toca = (x, y) => { t = e.A; while (s.unidas < 10) { const [a, b, k] = DIEZ[s.unidas]; if (Math.hypot(a - x, b - y) > 80 + 60 * k) break; une(); } }, une = () => { s.unidas++; e.son.nota(NOTAS[s.unidas - 1], 0.8); const [a, b] = DIEZ[s.unidas - 1]; e.chispas(a, b, 9, { color: [0.85, 0.94, 1], v: 200 }); if (s.unidas === 7) { e.marca('padres'); e.camara(1230, 880, 1.7, 3); } };
+    t = e.A; let tira = false; const toca = (x, y) => { while (s.unidas < 10) { const [a, b, k] = DIEZ[s.unidas]; if (Math.hypot(a - x, b - y) > 80 + 60 * k) break; une(); t = e.A; } }, une = () => { s.unidas++; e.son.nota(NOTAS[s.unidas - 1], 0.8); const [a, b] = DIEZ[s.unidas - 1]; e.chispas(a, b, 9, { color: [0.85, 0.94, 1], v: 200 }); if (s.unidas === 7) { e.marca('padres'); e.camara(1230, 880, 1.7, 3); } };
     e.al = { baja: (x, y) => { tira = true; toca(x, y); return true; }, mueve: toca, sube: () => { tira = false; } };
     await e.hasta(() => { const i = s.unidas; e.mano = i < 10 && !tira && e.A - t > 1.6 ? [...(i ? DIEZ[i - 1] : [DIEZ[0][0] - 60, DIEZ[0][1]]).slice(0, 2), ...DIEZ[Math.min(9, i + 1)].slice(0, 2)] : null; if (i < 10 && !tira && e.A - t > 8) { une(); t = e.A - 7.2; } return i >= 10; });
     e.al = {}; e.mano = null; await nueve; await e.hasta(() => s.u >= HASTA - 140); e.camara(1330, 900, 2.3, 1.6); e.marca('juntos'); e.son.brillo(); await e.di(10); e.chispas(1290, 900, 20, { color: [1, 0.8, 0.5] }); await e.espera(1);
@@ -171,7 +171,7 @@ const migas = {
   async guion(e) {
     const s = e.est; e.camara(1000, 880, 1.3, 5); await e.di(11); await e.di(12); e.marca('pan'); e.camara(750, 1080, 1.95, 1.4); e.son.coge();
     let t = e.A, ant = null; const frota = (d) => { const de = Math.floor(s.roto * 9); s.roto = Math.min(1, s.roto + d); for (let i = de; i < Math.floor(s.roto * 9 + 1e-6); i++) { const m = s.mi[i]; m.en = 'cae'; m.t = e.A; e.son.plop(); } if (azar() < 0.5) e.chispas(HOGAZA[0] + azar() * 80 - 40, HOGAZA[1] + 20, 3, { tipo: 0, suma: 0, color: [0.95, 0.8, 0.5], v: 110, tam: 9, g: 900 }); };
-    e.al = { baja: (x, y) => { if (Math.hypot(x - HOGAZA[0], y - HOGAZA[1]) < 230) { ant = [x, y]; t = e.A; frota(0.03); e.son.cruje(); return true; } }, mueve: (x, y) => { if (!ant) return; const d = Math.hypot(x - ant[0], y - ant[1]); ant = [x, y]; t = e.A; s.tuerce = x - HOGAZA[0]; frota(d / 1700); if (azar() < 0.06) e.son.chasca(); }, sube: () => { ant = null; } };
+    e.al = { baja: (x, y) => { if (Math.hypot(x - HOGAZA[0], y - HOGAZA[1]) < 230) { ant = [x, y]; frota(0.03); e.son.cruje(); return true; } }, mueve: (x, y) => { if (!ant) return; const d = Math.hypot(x - ant[0], y - ant[1]); ant = [x, y]; if (e.lejos(x, y)) t = e.A; s.tuerce = x - HOGAZA[0]; frota(d / 1700); if (azar() < 0.06) e.son.chasca(); }, sube: () => { ant = null; } };
     await e.hasta(() => { e.mano = !ant && e.A - t > 1.2 ? [HOGAZA[0] - 70, HOGAZA[1], HOGAZA[0] + 70, HOGAZA[1]] : null; if (!ant && e.A - t > 8) frota(e.dt * 0.3); return s.roto >= 1; });
     e.al = {}; e.mano = null; e.marca('sinpan'); await e.espera(0.8);
     // los pájaros: primero uno, luego otro, y al final todos
@@ -226,8 +226,8 @@ const azucar = {
     await e.hasta(() => { e.mano = !s.vu && s.ra < 4 && e.A - t > 2.2 ? [s.x, s.y - 40] : null; if (!s.vu && e.A - t > 8) vuela(); return s.ra >= 4 && !s.vu; });
     e.al = {}; e.mano = null; await dicho; e.sigue = null; e.camara(1230, 760, 1.32, 2.6); e.marca('claro'); await e.espera(0.6);
     // limpiar la niebla con la mano
-    const di25 = e.di(25); let ant = null; t = e.A; const limpia = (x, y) => { borra(s, ant || [x, y], [x, y]); ant = [x, y]; t = e.A; if (azar() < 0.4) e.nace({ x, y, vx: azar() * 200 - 100, vy: -40, vida: 1.2, tam: 70, crece: 1.4, tipo: 0, suma: 0, color: [1, 0.96, 0.98], fuerza: 0.3 }); if (e.A - (s.ss || 0) > 0.45) { s.ss = e.A; e.son.aire(0.25); } };
-    e.al = { baja: (x, y) => { ant = null; limpia(x, y); return true; }, mueve: (x, y) => { if (ant) limpia(x, y); }, sube: () => { ant = null; } };
+    const di25 = e.di(25); let ant = null; t = e.A; const limpia = (x, y) => { borra(s, ant || [x, y], [x, y]); ant = [x, y]; if (azar() < 0.4) e.nace({ x, y, vx: azar() * 200 - 100, vy: -40, vida: 1.2, tam: 70, crece: 1.4, tipo: 0, suma: 0, color: [1, 0.96, 0.98], fuerza: 0.3 }); if (e.A - (s.ss || 0) > 0.45) { s.ss = e.A; e.son.aire(0.25); } };
+    e.al = { baja: (x, y) => { ant = null; limpia(x, y); return true; }, mueve: (x, y) => { if (!ant) return; if (e.lejos(x, y)) t = e.A; limpia(x, y); }, sube: () => { ant = null; } };
     await e.hasta(() => { e.mano = !ant && e.A - t > 1.6 ? [1060, 640, 1400, 700] : null; if (!e.dedo && e.A - t > 8) { const q = (e.A - t - 8) * 1.1, y = 480 + (q % 7) * 80, x = 1230 + 420 * S(q * 5); borra(s, [s.ax || x, s.ay || y], [x, y]); s.ax = x; s.ay = y; } return s.lim > 0.5; });
     e.al = {}; e.mano = null; e.marca('casa'); e.son.brillo(); [523, 659, 784, 1047, 1319].forEach((f, i) => e.son.nota(f, 0.6, i * 0.12)); await di25; e.camara(1230, 780, 1.6, 4); await e.di(26); for (let i = 0; i < 4; i++) e.chispas(1080 + i * 110, 560 + 60 * S(i * 3), 12, { color: [1, 0.8, 0.9], v: 260 }); await e.espera(1.6);
   },

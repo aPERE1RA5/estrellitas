@@ -568,7 +568,9 @@ await paso('jugamos en familia: lugar en el mapa, 15 juegos, elegir jugadores (p
     for (const g of await p.$$eval('.grupo-mesa', (l) => l.map((b) => b.getAttribute('aria-label')))) {
       await p.click(`.grupo-mesa[aria-label="${g}"]`);
       vistos.push(...await p.$$eval('.mesa-menu .baldosa', (l) => l.map((b) => b.dataset.juegoMesa)));
-      const fuera = await p.$$eval('.mesa-menu button', (l) => l.filter((b) => { const r = b.getBoundingClientRect(); return r.left < 0 || r.top < 0 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || Math.min(r.width, r.height) < 64; }).length);
+      const mide = () => p.$$eval('.mesa-menu button', (l) => l.filter((b) => { const r = b.getBoundingClientRect(); return r.left < 0 || r.top < 0 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || Math.min(r.width, r.height) < 64; }).length);
+      let fuera = await mide();
+      for (let k = 0; fuera && k < 15; k++) { await p.waitForTimeout(200); fuera = await mide(); } // recién cambiado el tamaño, la página aún se está recolocando
       comprobar(!fuera, `${g}: ${fuera} botones no caben a ${width}×${height}`);
       if (process.env.CAPTURAS) { await p.waitForTimeout(600); await p.screenshot({ path: path.join(process.env.CAPTURAS, `mesa-menu-${vistos.length}-${width}.png`) }); }
     }
@@ -3969,7 +3971,7 @@ await paso('la voz de la familia en los cuentos: se sube por su número, suena e
   if (process.env.CAPTURAS) { await p.click('text=Las frases y sus números'); await p.locator('[data-voz-cuento="1"]').scrollIntoViewIfNeeded(); await p.screenshot({ path: path.join(process.env.CAPTURAS, 'cuento-voces.png') }); await p.click('text=Las frases y sus números'); }
   // Cada cuento, con sus grabaciones: al cambiar de cuento, las suyas.
   await p.click('[data-voces-de="cerditos"]');
-  await p.waitForFunction(() => /^0 de 92/.test([...document.querySelectorAll('.tarjeta:has([data-subir-voces]) p span')].at(-1).textContent) && document.querySelectorAll('[data-voz-cuento]').length === 92);
+  await p.waitForFunction(() => /^0 de 97/.test([...document.querySelectorAll('.tarjeta:has([data-subir-voces]) p span')].at(-1).textContent) && document.querySelectorAll('[data-voz-cuento]').length === 97);
   comprobar(!(await p.$('[data-voz-cuento="1"][data-propia="1"]')), 'la grabación de Caperucita no pasa a Los tres cerditos');
   // En el cuento, la frase 1 dura lo que su grabación sin los silencios (medio segundo), no los ocho de la app.
   await escribirEstado('cuentos', {});

@@ -334,9 +334,9 @@ Silencio. **Un estornudo.** Una llamita. Y del fondo sale andando el casco… co
 Si el tiburón la alcanza, 2; si se da con una tabla en la carrera, 1 (reglas en `reino-viaje.md`). Lo demás no quita nada: ni la almeja, ni que la vea mientras se esconde, ni las rocas del abismo o de la chimenea. Cada prueba y cada persecución acabada dan estrellas, que aquí llegan como burbujas.
 
 ## Por pulir con la familia
-1. **Duración**: unos 18 minutos. El corte natural está al salir de la ciudad, antes del tiburón.
+1. ~~Duración~~: **unos 18 minutos, sin problema** (31 dic.); no se corta.
 2. ~~Cuánto asustan los dientes del pez farol alrededor de la pantalla~~: **se quedan así** (28 dic.).
-3. **El farolillo azul**: si es la vela que Penumbra le deja luego al bebé dragón (yo diría que sí).
+3. ~~El farolillo azul~~: **es la vela que Penumbra le deja luego al bebé dragón** (31 dic.).
 4. ~~Las palabras de las burbujas~~: «paleta» pasa a ser «patito» (28 dic.).
 5. **Volar y el túnel de peces**: se cierran tras probar a Luna en la tablet.
 

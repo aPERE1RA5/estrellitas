@@ -1,6 +1,6 @@
 # Zona 6: el Volcán que no podía dormir (guion)
 
-**Borrador del 31 dic. 2026, para que la familia lo lea.** Sale de la idea que le gustó el 28 dic. No se pide ningún dibujo ni se monta nada hasta aprobarlo.
+**Aprobado el 31 dic. 2026**, con las tres decisiones recomendadas (al final). Sus dibujos: orden AQ.
 
 ## En cuatro frases
 1. **Por dentro, el volcán es una joya**: cinco sitios de cristal, cada uno de un color. La lava es lo que ilumina, casi nunca el fondo.
@@ -137,10 +137,10 @@ Miedo completo, como en todas las zonas: el ojo, la garra, el hocico y la persec
 ## Lo que hace distinta a esta zona
 El jefe no se gana: **se acuesta**. La persecución va sobre raíles y el que persigue no era malo. Respirar, mirar qué cara tiene el otro y quedarse a su lado es lo que hará después con Penumbra.
 
-## Por decidir
-1. Que la sombra sea Mamá Dragón sin que se sepa hasta las Nubes (recomendado).
-2. El animal de estrellas: fénix (recomendado) o salamandra.
-3. Que la zona acabe en el cráter y «El farol» abra las Nubes (recomendado: cada zona queda más corta).
+## Decidido (31 dic.)
+1. La sombra es Mamá Dragón, y no se sabe hasta las Nubes.
+2. El animal de estrellas es un **fénix**.
+3. La zona acaba en el cráter; «El farol» abre las Nubes.
 
 ## Frases que faltan por escribir
 Las de ánimo al fallar y las de cada poder, que ya existen en las otras zonas. Las voces no se graban hasta probar la zona.

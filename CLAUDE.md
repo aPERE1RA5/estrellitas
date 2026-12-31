@@ -951,4 +951,5 @@ La familia pidió que la app tenga **animaciones dinámicas** al usarla, ganar e
   Recortes: `tools/cuentos/gato_largo.py` y `gato_ogro.py`. El ogro revuelto (`m-<bicho>-c|b|p`) se pinta patas, barriga y cabeza, y casan las 216 mezclas.
   **Su pan** (forma y letra) vive en `mio` (`gato-horno.js`) mientras dura el cuento, y sale en la mesa de la fiesta: no se guarda. `e.lienzo(n, lona)` (motor) sube a la gráfica algo dibujado aquí. `gira()` = dar vueltas con el dedo alrededor de un punto.
   Aprendido: lo que salta se calcula a pasitos de 0,03 s (con tirones, un salto de un solo paso no llegaba a pasar la chimenea y la escena no acababa nunca); y el reloj de la ayuda solo vuelve a cero si **avanza**, no si salta.
+  **Carroza, nota de la familia (31 dic., esperando su prueba)**: los caballos parecían flotar porque el dibujo está visto desde lo alto y el suelo se pintaba desde abajo. **Regla: la altura de la cámara la manda el dibujo que no se puede cambiar.** Camino de 10 m con cuatro carriles y 13 filas que sortear (`FILAS`: oveja, charco, bala, valla).
   `aligera.py cuentos/<id> <dibujos…>` = aligerar solo los nuevos de un cuento ya publicado.

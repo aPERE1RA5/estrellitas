@@ -87,3 +87,13 @@ Se aprovechan: el lobo entero de Caperucita (andar, galopar, de puntillas, acech
 ## Montado (30 dic.)
 Las cinco escenas nuevas están en `ui/cuentos/cerditos-largo.js` y `cerditos-barril.js`; los recortes salen de `tools/cuentos/cerditos_largo.py`. El lobo no necesitó dibujos de andar: su galope es el de Caperucita, y su andar de puntillas lleva la cabeza de la AN-17 (allí llevaba gorro y gafas).
 La frase 92 («¡Sopla tú también, muy fuerte!») se dice dos veces: en la casa de paja y en la de madera.
+
+## Añadido el 31 dic. (notas de la familia)
+**10, la casa de ladrillos:** el lobo llega andando, llama tres veces y pide que salgan, antes de soplar (faltaba: en la de madera sí lo pedía).
+93. **Lobo:** ¡Cerditos, cerditos! ¡Salid de ahí, que os voy a comer!
+94. **Mayor:** ¡No, no y no! ¡De aquí no salimos!
+
+**14, la sopa:** el lobo lo pasa peor. Se cuece, sale disparado por la chimenea, se da un coscorrón, cae de cabeza, corre con la cola ardiendo, se estampa contra la puerta y rebota. Orden: 43, 95, 96, 44, 97, 45.
+95. **Lobo:** ¡Auuu! ¡Que me cuezo! ¡Que me cuezo!
+96. **Narradora:** Saltó tan alto, que se dio un coscorrón en la chimenea. ¡Y volvió a caer, de cabeza!
+97. **Lobo:** ¡Ay, ay, ay! ¡Me duele todo!

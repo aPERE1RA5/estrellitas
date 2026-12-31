@@ -201,6 +201,11 @@ const CERDITOS = [
   ['Narradora', '¡Mira, su cola! Tira fuerte de ella, ¡y suéltala!', 0.6],
   ['Lobo', '¡Auuu!', 0.7],
   ['Narradora', '¡Sopla tú también, muy fuerte!', 0.2],
+  ['Lobo', '¡Cerditos, cerditos! ¡Salid de ahí, que os voy a comer!', 0.5],
+  ['Mayor', '¡No, no y no! ¡De aquí no salimos!', 0.5],
+  ['Lobo', '¡Auuu! ¡Que me cuezo! ¡Que me cuezo!', 0.3],
+  ['Narradora', 'Saltó tan alto, que se dio un coscorrón en la chimenea. ¡Y volvió a caer, de cabeza!', 0.4],
+  ['Lobo', '¡Ay, ay, ay! ¡Me duele todo!', 0.5],
 ];
 
 const GATO = [
@@ -298,7 +303,7 @@ const HANSEL = [
   ['Narradora', '¡Qué hambre tenían! Arranca un trozo, y pruébalo.', 0.7],
   ['Hansel', '¡El tejado es de galleta!', 0.7],
   ['Gretel', '¡Y la ventana, de caramelo!', 0.7],
-  ['Gretel', 'Hansel... Este niño de galleta está llorando.', 0.7],
+  ['Gretel', 'Hansel... Esta galleta está llorando.', 0.7],
   ['Bruja', 'Ñam, ñam, ñam... ¿Quién se come mi casita?', 0.7],
   ['Bruja', '¡Pobrecitos míos! Pasad, pasad. Tengo tortitas con miel.', 0.7],
   ['Narradora', 'Parecía una viejecita muy buena.', 0.7],
@@ -379,7 +384,7 @@ const HANSEL = [
   ['Hansel', '¡Mira, Gretel! ¡Una cuerda de regaliz!', 0.7],
   ['Narradora', 'Tira de la cuerda, con todas tus fuerzas. ¡A ver qué pasa!', 0.7],
   ['Gretel', '¡Se hincha! ¡Se hincha! ¡Corre!', 0.7],
-  ['Narradora', 'Era una casa de dulce, enterita. Y en la valla había cinco niños de galleta.', 0.7],
+  ['Narradora', 'Era una casa de dulce, enterita. Y en la valla había cinco galletas.', 0.7],
   ['Bruja', '¡Mi horno mágico te convertirá en galleta! ¡Y luego, te comeré de un bocado!', 0.7],
   ['Gretel', '¡Las galletas de la valla! ¿También eran niños?', 0.7],
   ['Narradora', 'Toca a la familia, para que eche migas a los pájaros.', 0.7],
@@ -396,7 +401,7 @@ export const CUENTOS = [
     caras: { Caperucita: 'caperucita', Mamá: 'mama', Abuela: 'abuela', Lobo: 'lobo', Cazador: 'cazador' },
     pegatinas: ['Caperucita Roja', 'Caperucita y la abuelita', 'el cazador valiente'], dibujosPeg: ['peg-1', 'peg-2b', 'peg-3'] },
   { id: 'cerditos', nombre: 'Los tres cerditos', frases: CERDITOS, escenas: 15, minis: 8, modulo: () => import('../ui/cuentos/cerditos.js'),
-    solas: [51, 52, 53, 54, 55, 56, 57, 58, 61, 62, 68, 69, 70, 77, 83, 84, 85, 89, 91, 92], // contar los ladrillos, y las que se dicen mientras juega
+    solas: [51, 52, 53, 54, 55, 56, 57, 58, 61, 62, 68, 69, 70, 77, 83, 84, 85, 89, 91, 92, 95, 96, 97], // contar los ladrillos, y las que se dicen mientras juega
     cajas: 'cajas-2.json', pagina: 'pagina-', // se alargó ya publicado: en la tablet siguen guardados los de antes, con el otro nombre
     antes: { escenas: 10, ahora: [[0], [1], [2], [3], [5], [7], [8], [9], [13], [14]] }, // dónde ha quedado cada escena de cuando tenía diez
     iconos: ['mini-1', 'mini-4', 'mini-8', 'cara-lobo', 'cara-pequeno', 'cara-mayor'],

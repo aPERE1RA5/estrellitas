@@ -321,7 +321,7 @@ export const orejas = {
     e.marca('ruge'); e.son.grunye(1.3); e.son.golpe(); e.tiembla(1.2); e.camara(1330, 520, 1.5, 0.5); await e.espera(0.9);
   },
   dibuja(e) {
-    const { A, dt } = e, s = e.est, l = alcoba(e), hc = e.boca('Caperucita'), hl = e.boca('Lobo'), ru = e.k('ruge', 0, 0.1), bota = (n) => { const t = e.de(n); return t < 0 ? 0 : 1 - Math.exp(-t * 5) * Math.cos(t * 13); }, or = bota('or'), oj = bota('oj'), bo = bota('bo');
+    const { A, dt } = e, s = e.est, l = alcoba(e, 0.75), hc = e.boca('Caperucita'), hl = e.boca('Lobo'), ru = e.k('ruge', 0, 0.1), bota = (n) => { const t = e.de(n); return t < 0 ? 0 : 1 - Math.exp(-t * 5) * Math.cos(t * 13); }, or = bota('or'), oj = bota('oj'), bo = bota('bo');
     const j = lobaCama(e, 0, hl); j[1][3] += 0.1 * bo; j[1][8] = 1 + 0.45 * bo;
     j.push([1396, 340, 62, 0.05 * S(A * 2.3) * or, 1408, 392, 0, 0, 1 + 0.75 * or], [1648, 352, 62, -0.05 * S(A * 2.1) * or, 1632, 408, 0, 0, 1 + 0.75 * or], [1429, 497, 40, 0, 1429, 497, 0, 0, 1 + 0.6 * oj], [1522, 497, 40, 0, 1522, 497, 0, 0, 1 + 0.6 * oj]);
     e.pinta('6-loboA', { j, al: 1 - ru }); e.pinta('6-loboC', { j: lobaCama(e, 1), al: ru, px: 1450, py: 690, esc: 1 + 0.06 * e.k('ruge', 0, 0.5) });
@@ -329,7 +329,7 @@ export const orejas = {
     const ca = { x: s.x - 20 * ru, y: -Math.abs(Math.cos(g)) * 9 * an - 14 * S(e.k('ruge', 0, 0.35) * Math.PI) + salto(e, 'cape', 26), px: 580, py: 1235, rot: 0.02 * z * an + 0.004 * S(A) + 0.004 * S(A * 23) * (0.4 + ru), alto: 1 + 0.004 * aire(A) };
     const jc = (q) => [[580, 510, 150, 0.022 * S(A * 0.9) + 0.03 * hc * S(A * 4), 580, 620], [607, q ? 571 : 565, 22, 0, 0, 0, 0, 6 * hc], q ? [780, 620, 100, 0.09 * S(A * 7), 690, 700] : [700, 860, 100, 0.04 * S(A * 1.5) + 0.09 * z * an, 670, 740], [400, 1000, 110, 0.04 * S(A * 1.3) + 0.04 * z * an, 470, 800], [545, 1200, 70, 0.14 * z * an, 550, 1090, 0, -12 * Math.max(0, z) * an], [630, 1190, 70, -0.14 * z * an, 620, 1090, 0, -12 * Math.max(0, -z) * an], [560, 760, 150, 0, 0, 0, 0, -3 * aire(A)]];
     e.pinta('sombra', { caja: [400 + s.x, 1190, 780 + s.x, 1268], al: 0.9 }); e.pinta('6-capeA', { ...ca, j: jc(0), al: 1 - ru }); e.pinta('6-capeC', { ...ca, j: jc(1), al: ru });
-    e.velo = { luces: [...l, [1476, 500, 150, 0.16 * e.k('oj', 0, 0.4) * (0.8 + 0.2 * S(A * 5)) * (1 - ru), [0.9, 0.55, 0.2]]], osc: 0.55 - 0.15 * ru };
+    e.velo = { luces: [...l, [1476, 500, 150, 0.16 * e.k('oj', 0, 0.4) * (0.8 + 0.2 * S(A * 5)) * (1 - ru), [0.9, 0.55, 0.2]]], osc: 0.78 - 0.24 * ru };
   },
 };
 

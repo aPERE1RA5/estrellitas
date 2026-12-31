@@ -1,6 +1,6 @@
 # El gato con botas, más largo (diseño y guion)
 
-**Ideas aprobadas por la familia (31 dic. 2026): las cuatro escenas nuevas, dragón temible con hipo de fuego y pan con forma y letra. El guion, escrito y esperando su visto bueno.** Nada montado ni pedido a Gemini. El cuento de ahora está en `gato-con-botas.md`.
+**Ideas aprobadas por la familia (31 dic. 2026): las cuatro escenas nuevas, dragón temible con hipo de fuego y pan con forma y letra. Guion aprobado el mismo día.** Nada montado ni pedido a Gemini. El cuento de ahora está en `gato-con-botas.md`.
 
 ## Qué le falta hoy
 - De las 10 escenas, seis se resuelven tocando varias veces lo mismo y las otras cuatro, casi enteras arrastrando. Ningún gesto propio.

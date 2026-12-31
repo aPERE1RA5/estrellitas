@@ -81,7 +81,7 @@ Cuarto cuento de la librería. Mismo sistema que los otros (`docs/disenos/cuento
 27. **Narradora:** ¡Qué hambre tenían! Arranca un trozo, y pruébalo.
 28. **Hansel:** ¡El tejado es de galleta!
 29. **Gretel:** ¡Y la ventana, de caramelo!
-30. **Gretel:** Hansel... Este niño de galleta está llorando.
+30. **Gretel:** Hansel... Esta galleta está llorando.
 31. **Bruja:** Ñam, ñam, ñam... ¿Quién se come mi casita?
 
 ## 7. La viejecita
@@ -177,7 +177,7 @@ Cuarto cuento de la librería. Mismo sistema que los otros (`docs/disenos/cuento
 106. **Hansel:** ¡Mira, Gretel! ¡Una cuerda de regaliz!  
 107. **Narradora:** Tira de la cuerda, con todas tus fuerzas. ¡A ver qué pasa!  
 108. **Gretel:** ¡Se hincha! ¡Se hincha! ¡Corre!
-109. **Narradora:** Era una casa de dulce, enterita. Y en la valla había cinco niños de galleta. *(escena 6, al llegar: la casa entera)*
+109. **Narradora:** Era una casa de dulce, enterita. Y en la valla había cinco galletas. *(escena 6, al llegar: la casa entera)*
 110. **Bruja:** ¡Mi horno mágico te convertirá en galleta! ¡Y luego, te comeré de un bocado! *(escena 8, detrás de la 41)*
 111. **Gretel:** ¡Las galletas de la valla! ¿También eran niños? *(escena 8, detrás de la 110; las galletas están siempre en la valla)*
 112. **Narradora:** Toca a la familia, para que eche migas a los pájaros. *(escena 15, detrás de la 83)*

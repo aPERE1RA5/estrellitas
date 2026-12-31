@@ -36,12 +36,16 @@ Sale del lago donde acabó el Mar. El bebé corre con el casco puesto. A cada pa
 - V3 «¿Qué ha sido eso? Parece un trueno… o un bostezo muy grande.»
 
 ### 🎮 2. Prueba 1: el laberinto de espejos 💾
-El camino bueno es el único donde su reflejo hace lo mismo que ella. Con la **Polvera** la luz rebota y enseña un tramo. Al fondo, en un cristal oscuro, **un ojo enorme se abre detrás de su reflejo** y se cierra.
+Un laberinto visto desde arriba, con paredes de espejo. Ella lleva el dedo desde donde está hasta el bebé dragón. **El bebé se refleja en varios sitios** y solo uno es de verdad: el que se mueve y estornuda. Al llegar a un reflejo hace ¡clinc!, se deshace y sigue buscando; no se pierde nada. Al llegar al de verdad, **un ojo enorme se abre detrás de un cristal oscuro** y se cierra.
 - V4 «El bebé se ha metido entre los espejos. Lleva el dedo hasta él.»
-- V5 «Si tu reflejo hace otra cosa, ese camino no es.»
+- V5 «¡Clinc! Era un reflejo. El de verdad se mueve. Míralos bien.»
 - V6 «¿Has visto eso? Detrás de ti… en el cristal.»
 
-Según la dificultad: laberinto más grande, y con dos o tres reflejos que engañan.
+| Dificultad | Laberinto | Reflejos falsos | Ayuda |
+|---|---|---|---|
+| Fácil | 5 × 4 | 1 | si se atasca, se ilumina el camino |
+| Normal | 7 × 5 | 2 | la Polvera alumbra un trozo |
+| Difícil | 9 × 7 | 3, que copian al bebé con un poco de retraso | solo la Polvera |
 
 ### 🎮 3. El cascarón
 Resbala dentro de una cáscara de huevo de dragón y rueda cuesta abajo, **rebotando como una bola en los cristales**. Cada uno da una nota y una estrella; el dedo dice hacia dónde. Cristales de goma, un tobogán en espiral y dos saltos. Acaba girando como una peonza. El bebé se ríe por primera vez. No se puede perder.

@@ -1,5 +1,5 @@
 # Aligera un cuento SIN PUBLICAR (los ya publicados no: la caché de la tablet no mira la versión). Se pasa una sola vez, al final de todo:
-#   python3 tools/cuentos/aligera.py cuentos/<id>
+#   python3 tools/cuentos/aligera.py cuentos/<id> [dibujo…]     (con dibujos: solo esos; para alargar un cuento ya publicado, los nuevos)
 # Vuelve a guardar cada dibujo un poco más apretado y se queda con él solo si ahorra de verdad y no se nota (parecido SSIM de 0,962 o más, medido sobre un fondo verde).
 import io, os, sys; from concurrent.futures import ProcessPoolExecutor
 import cv2, numpy as np; from PIL import Image
@@ -19,6 +19,6 @@ def uno(f):
     if o.tell() > antes * .92: return antes, antes
     open(p, 'wb').write(o.getvalue()); return antes, o.tell()
 if __name__ == '__main__':
-    L = sorted(f for f in os.listdir(D) if f.endswith('.webp') and not f.startswith('tapa'))
+    L = sorted(f for f in os.listdir(D) if f.endswith('.webp') and not f.startswith('tapa') and (len(sys.argv) < 3 or f[:-5] in sys.argv[2:]))
     with ProcessPoolExecutor(4) as x: R = list(x.map(uno, L))
     print(round(sum(a for a, _ in R) / 1e6, 1), '->', round(sum(b for _, b in R) / 1e6, 1), 'MB;', sum(a != b for a, b in R), 'dibujos')

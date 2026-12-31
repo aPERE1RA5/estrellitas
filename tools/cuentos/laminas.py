@@ -8,7 +8,7 @@ CUENTO=dict(
  cerditos=dict(tapa=('T-1',None),minis=[('1-A',100,250,1500),('P-3',280,180,1450),('M-3',330,190,1450),('L-3',290,60,1500),('P-6',380,320,1500),('M-6',140,240,1700),('L-6',540,0,1150),('F-3',420,220,1300)],
   caras=dict(pequeno=('1-peqA',0,0,.92),mediano=('1-medA',.02,0,.86),mayor=('1-mayA',.04,0,.68),mama=('1-mamaA',0,0,.62),lobo=('P-loboA',.05,0,.62))),
  gato=dict(tapa=('T-1',None),minis=[('A-1',30,250,1300),('B-3',620,250,1350),('C-3',500,300,1200),('D-3',300,250,1500),('E-4',750,450,1250),('G-2',100,780,800),('I-2',300,200,1500),('J-3',150,320,1500)],
-  caras=dict(gato=('9-gatoA',.1,0,.9),juan=('1-juanA',.2,0,.6),princesa=('4-prinA',.15,0,.7),campesina=('7-campA',.2,0,.6),ogro=('8-ogro',.17,0,.5))),
+  caras=dict(gato=('9-gatoA',.1,0,.9),juan=('1-juanA',.2,0,.6),princesa=('4-prinA',.15,0,.7),campesina=('7-campA',.2,0,.6),ogro=('8-ogro',.17,0,.5),guardia=('u-firme',.0,0,1))),
  hansel=dict(tapa=('AM-57',None),minis=[], # sus miniaturas salen de las escenas montadas: paginas.mjs
   caras=dict(hansel=('h-punos',.08,0,.84),gretel=('g-nose',.24,0,.52),mama=('m-cesta',.2,0,.6),papa=('p-lena',.3,0,.55),bruja=('b-rie',.1,0,.8),ninos=('i-1',.2,0,.6))))[Q]
 def web(n,i,q): cv2.imwrite(f'{O}/{n}.webp',i,[cv2.IMWRITE_WEBP_QUALITY,q])

@@ -148,7 +148,7 @@ export function crearMotor({ raiz, url, cajas, frases, voz = async (n) => ({ dat
       habla = null; await e.espera(o.p * 0.6); texto.classList.add('no'); await e.espera(o.p * 0.4);
     },
     chispas: (x, y, n = 14, { v = 260, color = [1, 0.85, 0.35], tam = 34, tipo = 1, vida = 0.9, g = 300, suma = tipo === 1 ? 1 : 0 } = {}) => { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, r = v * (0.35 + Math.random() * 0.65); nace({ x, y, vx: S(a) * r, vy: Math.cos(a) * r - v * 0.3, g, vida: vida * (0.6 + Math.random() * 0.6), tam: tam * (0.6 + Math.random() * 0.7), color, tipo, suma }); } },
-    nace: (p) => nace(p), pinta, veladura, gl, vista: () => cam, textura: (n) => TX[n],
+    nace: (p) => nace(p), pinta, veladura, gl, vista: () => cam, textura: (n) => TX[n], lienzo: (n, l) => { if (TX[n]) gl.deleteTexture(TX[n]); textura(n, l); }, // `lienzo`: un dibujo hecho aquí (lo que ella escribe)
     mundo: (ev) => { const r = c.getBoundingClientRect(); return [(ev.clientX - r.left) / r.width * cam[2] + cam[0] - cam[2] / 2, (ev.clientY - r.top) / r.height * cam[3] + cam[1] - cam[3] / 2]; },
     pantalla: (x, y) => [(x - cam[0] + cam[2] / 2) / cam[2] * c.clientWidth, (y - cam[1] + cam[3] / 2) / cam[3] * c.clientHeight],
   };

@@ -3864,7 +3864,7 @@ await paso('Los tres cerditos: sale en la librería, se cuenta entero ayudando s
   await p.waitForSelector('.mapa');
 });
 
-for (const [cual, titulo, escenas] of [['gato', 'El gato con botas', 10], ['hansel', 'Hansel y Gretel', 15]]) await paso(`${titulo}: sale en la librería, se cuenta entero ayudando si no toca, y se puede tocar`, async () => {
+for (const [cual, titulo, escenas] of [['gato', 'El gato con botas', 15], ['hansel', 'Hansel y Gretel', 15]]) await paso(`${titulo}: sale en la librería, se cuenta entero ayudando si no toca, y se puede tocar`, async () => {
   await escribirEstado('cuentos', {});
   await p.goto(`${URL_APP}?sw`);
   await p.click('.empezar');

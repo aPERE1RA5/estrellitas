@@ -1682,7 +1682,7 @@ await prueba('cuentos: cada sonido que se pide está grabado, y no queda ninguno
   const hay = new Set(Object.keys(JSON.parse(lee(motor.match(/const SONES = '([^']+)'/)[1]))).map((n) => n.replace(/-\d+$/, '')));
   const sueltos = motor.match(/\[('plop'.*?)\]\.map/)[1].match(/\w+/g), propios = [...motor.matchAll(/^ {4}(\w+): /gm)].map((x) => x[1]);
   for (const n of [...sueltos, ...[...motor.matchAll(/suena\('([^']+)'/g)].map((x) => x[1])]) assert.ok(hay.has(n), `falta grabar «${n}»`);
-  for (const f of ['caperucita', 'cerditos', 'cerditos-largo', 'cerditos-barril', 'cerditos3d', 'casas3d', 'gato', 'caperucita-larga', 'puente', 'hansel', 'hansel-casa', 'hansel-fuga', 'laberinto', 'figuras', 'motor']) {
+  for (const f of ['caperucita', 'cerditos', 'cerditos-largo', 'cerditos-barril', 'cerditos3d', 'casas3d', 'gato', 'gato-figuras', 'gato-largo', 'gato-camino', 'gato-torre', 'gato-horno', 'caperucita-larga', 'puente', 'hansel', 'hansel-casa', 'hansel-fuga', 'laberinto', 'figuras', 'motor']) {
     const js = lee(`ui/cuentos/${f}.js`); assert.ok(!/createOscillator|\.(tono|soplo)\(/.test(js), `${f}: un sonido hecho por ordenador`);
     for (const [, n] of js.matchAll(/\bson\.(\w+)/g)) assert.ok(['nota', 'suena', 'listo', ...sueltos, ...propios].includes(n), `${f}: nadie sabe hacer «${n}»`);
   }

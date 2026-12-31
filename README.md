@@ -790,7 +790,7 @@ Se puede **escuchar** 👂 o **leer** 📖 (▶ pasa la frase; cada palabra se t
 La primera vez necesita internet (7 MB); después funciona sin conexión. En Familia → Sonido y voz se pueden subir **vuestras grabaciones**, una por frase y con su número en el nombre del archivo: se quedan en la tablet.
 El segundo, **Los tres cerditos**: 15 escenas (dar las bolsas, poner la paja, clavar la madera, contar 8 ladrillos, buscar con el catalejo, soplar con el lobo, cruzar el río saltando de tortuga en tortuga, cerrar las ventanas, huir por el camino, lanzar manzanas, bajar la cuesta dentro de un barril en 3D, averiguar por dónde quiere entrar el lobo, echar la sopa y encender los farolillos), con el mismo lobo, los mismos juegos del final y sus propias grabaciones de la familia. Sus tres casas están **en 3D**: la de ladrillos se levanta pieza a pieza (los ocho ladrillos de la niña van a su hueco), la de paja sale volando en haces y la de madera se cae tabla a tabla (`ui/cuentos/cerditos3d.js`, `casas3d.js`; si sus archivos no llegan, se cuenta la escena de siempre).
 
-El tercero, **El gato con botas**: 10 escenas (partir el pan por la mitad, vestir al gato por orden, atraer a los conejos con zanahorias, contarlos hasta seis, sacar a Juan del río, vestirlo, llevar la carroza, llamar al castillo, las transformaciones del ogro y repartir el pan en la fiesta). Habla de compartir, decir la verdad y perdonar.
+El tercero, **El gato con botas**: 15 escenas (desde el 31 de diciembre: partir el pan, vestir al gato y enseñarle a andar con las botas, atraer a los conejos y encontrar al que le quita el sombrero, saltar por los tejados, contar conejos, tirar de la cuerda para sacar a Juan del río, vestirlo, llevar la carroza entre las ovejas, llamar al castillo, saltar de lámpara en lámpara, cambiarle las piezas al ogro, girar la torre con el dragón detrás, el ratón, hacer un pan con su forma y su letra, y dibujar con cohetes). Habla de compartir, decir la verdad y perdonar.
 
 Los tres tienen **sorpresas**: animales, flores y objetos que hacen una gracia al tocarlos y no cambian el cuento.
 
@@ -811,7 +811,7 @@ Diseño en `docs/disenos/reino-estrellas-perdidas.md`; código en `core/reino.js
 
 - [x] **Caperucita, más larga** (29 dic.): 15 escenas y 91 frases; cuatro escenas nuevas, movimiento por secuencias de dibujos y puente de cuerdas. Falta la voz de la familia de las frases 61-91 y su prueba en la tablet.
 - [x] **Los tres cerditos, más largo** (30 dic.): 15 escenas y 97 frases; se puede soplar de verdad con el micrófono (se enciende en Familia → Sonido y voz; no se graba nada). Falta la voz de la familia de las frases 59-97 y su prueba en la tablet.
-- [ ] **El gato con botas, más largo**, de la misma manera. Falta su guion.
+- [x] **El gato con botas, más largo**: montado entero. Falta que lo pruebe la familia en la tablet y grabar sus 41 frases nuevas (63-103).
 - [x] **Hansel y Gretel** (30 dic.): cuarto cuento de la librería, 15 escenas y 114 frases; la casa que revienta está calculada con Blender. Falta la voz de la familia y su prueba en la tablet.
 - [ ] **El sastrecillo valiente** (aprobado el 29 dic.). Falta su guion.
 - [ ] **Mejores maneras de ayudar en los cuentos** (pedido el 27 dic.): menos «toca aquí» y más gestos que se parezcan a lo que se hace de verdad (soplar, abrochar, remover, tirar de una cuerda). Por aprobar cuáles.

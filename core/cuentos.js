@@ -9,7 +9,7 @@ function barajarCon(lista, azar) {
 }
 
 /** Semitonos que se le suben o bajan a la voz de quien graba, según quién habla (la narradora no se toca). */
-export const TONOS = { Narradora: 0, Caperucita: 1.5, Mamá: 0.5, Abuela: -1, Cazador: -1.8, Lobo: -2.5, Pequeño: 3, Mediano: 2, Mayor: 1, Gato: 1, Juan: 2, Princesa: 2.6, Rey: -1.6, Hansel: 1.6, Gretel: 2.6, Papá: -1.2, Bruja: -1.2, Niños: 3, Campesina: -0.4, Ogro: -3.4, 'Los tres': 2.4 };
+export const TONOS = { Narradora: 0, Caperucita: 1.5, Mamá: 0.5, Abuela: -1, Cazador: -1.8, Lobo: -2.5, Pequeño: 3, Mediano: 2, Mayor: 1, Gato: 1, Juan: 2, Princesa: 2.6, Rey: -1.6, Guardia: -1.4, Hansel: 1.6, Gretel: 2.6, Papá: -1.2, Bruja: -1.2, Niños: 3, Campesina: -0.4, Ogro: -3.4, 'Los tres': 2.4 };
 
 // [quién lo dice, qué dice, segundos de pausa después]
 const CAPERUCITA = [
@@ -271,6 +271,48 @@ const GATO = [
   ['Narradora', '¡Cuatro!', 0.2],
   ['Narradora', '¡Cinco!', 0.2],
   ['Narradora', '¡Y seis!', 0.2],
+  // Las del cuento largo (31 dic. 2026): van al final para no mover las que ya están grabadas
+  ['Gato', '¡Eh! ¡Que las botas andan solas!', 0.7],
+  ['Narradora', 'Toca una bota, y luego la otra. ¡Vamos a enseñarle a andar!', 0.7],
+  ['Juan', '¡Cuidado con la harina!', 0.7],
+  ['Gato', '¡Ya son mías! ¡Mirad qué salto!', 0.7],
+  ['Gato', '¡Mi sombrero! ¿Quién se lo ha llevado?', 0.7],
+  ['Narradora', 'Mira bien las madrigueras. ¡Toca el sombrero cuando asome!', 0.7],
+  ['Narradora', 'El gato caminó toda la noche, y al amanecer llegó al palacio.', 0.7],
+  ['Guardia', '¡Alto! ¡Aquí no entran gatos con sacos!', 0.7],
+  ['Gato', '¿Ah, no? ¡Pues iré por arriba!', 0.7],
+  ['Narradora', 'Desliza el dedo hacia arriba, y el gato saltará. ¡Cuidado con las chimeneas!', 0.7],
+  ['Gato', '¡Agarraos bien, conejitos!', 0.7],
+  ['Narradora', 'Y entró por la ventana, resbalando por una cortina.', 0.7],
+  ['Juan', '¡La corriente me lleva! ¡Hay una cascada!', 0.7],
+  ['Narradora', 'Pon el dedo en la cuerda, y tira hacia atrás, muy fuerte.', 0.7],
+  ['Narradora', '¡Hay ovejas en el camino! Lleva la carroza a un lado y a otro.', 0.7],
+  ['Rey', '¡Ay, ay, ay! ¡Mi corona!', 0.7],
+  ['Narradora', 'De pronto, una sombra enorme cruzó el campo. Y todos se callaron.', 0.7],
+  ['Narradora', '¡El león quiere atraparlo! Toca al gato cuando la lámpara suba, y saltará a la otra.', 0.7],
+  ['Gato', '¡No me pillas!', 0.7],
+  ['Gato', '¿Y a que no sabes hacer un león con patas de pato?', 0.7],
+  ['Ogro', '¡Yo sé hacerlo todo!', 0.7],
+  ['Narradora', '¡Qué lío! Pasa el dedo por la cabeza, por la barriga o por las patas, y cámbialas.', 0.7],
+  ['Ogro', '¡Uy! ¿Qué me está pasando?', 0.4],
+  ['Gato', '¡Ja, ja, ja! ¡Qué bicho tan raro!', 0.4],
+  ['Ogro', '¡Basta de risas! ¡Ahora vas a ver!', 0.7],
+  ['Narradora', 'Y el ogro se convirtió en un dragón.', 0.7],
+  ['Gato', '¡A la torre! ¡Corre!', 0.7],
+  ['Narradora', 'Gira la torre con el dedo, para que el gato encuentre la escalera.', 0.7],
+  ['Ogro', '¡No te vas a escapar!', 0.7],
+  ['Gato', '¡Mi cola! ¡Quema, quema!', 0.7],
+  ['Narradora', 'Arriba se acabó la escalera. El dragón abrió la boca, y...', 0.7],
+  ['Ogro', '¡Hip! ¡Hip!', 0.4],
+  ['Narradora', '¡Le había entrado hipo!', 0.7],
+  ['Narradora', 'Al ogro se le había caído una llave. ¡Es la del granero! Gírala con el dedo.', 0.7],
+  ['Gato', '¡Cuidado, que sale todo el trigo!', 0.7],
+  ['Narradora', 'Da vueltas a la piedra, para hacer harina.', 0.7],
+  ['Juan', 'Y ahora, la masa. ¡Aplástala con los dedos!', 0.7],
+  ['Narradora', 'Elige una forma para tu pan.', 0.7],
+  ['Narradora', 'Escribe encima una letra con el dedo. La que tú quieras.', 0.7],
+  ['Juan', '¡Al horno! ¡Mira cómo crece!', 0.7],
+  ['Narradora', 'Dibuja en el cielo con el dedo, ¡y el cohete hará tu dibujo!', 0.7],
 ];
 
 const HANSEL = [
@@ -407,10 +449,12 @@ export const CUENTOS = [
     iconos: ['mini-1', 'mini-4', 'mini-8', 'cara-lobo', 'cara-pequeno', 'cara-mayor'],
     caras: { Pequeño: 'pequeno', Mediano: 'mediano', Mayor: 'mayor', Mamá: 'mama', Lobo: 'lobo' },
     pegatinas: ['el cerdito pequeño', 'el cerdito mediano', 'el cerdito mayor'] },
-  { id: 'gato', nombre: 'El gato con botas', frases: GATO, escenas: 10, minis: 8, modulo: () => import('../ui/cuentos/gato.js'),
-    solas: [57, 58, 59, 60, 61, 62], // contar los conejos
+  { id: 'gato', nombre: 'El gato con botas', frases: GATO, escenas: 15, minis: 8, modulo: () => import('../ui/cuentos/gato.js'),
+    solas: [23, 31, 57, 58, 59, 60, 61, 62, 65, 73, 77, 78, 81, 85, 86, 91, 92, 97], // contar los conejos, y las que se dicen mientras juega
+    cajas: 'cajas-2.json', pagina: 'pagina-', // se alargó ya publicado, como los otros
+    antes: { escenas: 10, ahora: [[0], [1], [2], [4], [5], [6], [7], [8], [9, 12], [14]] },
     iconos: ['mini-1', 'mini-3', 'mini-8', 'cara-ogro', 'cara-gato', 'cara-juan'],
-    caras: { Gato: 'gato', Juan: 'juan', Princesa: 'princesa', Campesina: 'campesina', Ogro: 'ogro' },
+    caras: { Gato: 'gato', Juan: 'juan', Princesa: 'princesa', Campesina: 'campesina', Ogro: 'ogro', Guardia: 'guardia' },
     pegatinas: ['el gato con botas', 'Juan y la princesa', 'el ratoncito'] },
   { id: 'hansel', nombre: 'Hansel y Gretel', frases: HANSEL, escenas: 15, minis: 8, modulo: () => import('../ui/cuentos/hansel.js'),
     solas: [14, 20, 33, 36, 38, 39, 45, 46, 47, 48, 50, 51, 52, 53, 57, 58, 65, 66, 69, 70, 73, 75, 78, 79, 80, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 99, 101, 102, 104, 105, 107, 108, 113, 114], // las que se dicen mientras juega

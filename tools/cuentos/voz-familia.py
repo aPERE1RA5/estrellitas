@@ -20,7 +20,10 @@ if __name__ == '__main__':
         R = list(t.map(L.saca, [(f'{c}/{n}', corte(c,n), G[c], G[c], lim(c,n)) for c, n, *_ in K], chunksize=4)); toma = {k: f for k, q, f in R}; print('no encontradas', [r[:2] for r in R if r[2] is None], '· parecido mínimo', round(min(r[1] for r in R),2))
         for (c, n, q, x) in K:
             if len(x.split()) == 1 and os.path.exists(lim(c,n)): os.remove(lim(c,n)) # palabras sueltas: el modelo se come algún principio
-        V = dict(t.map(L.revisa, [(f'{c}/{n}', corte(c,n), lim(c,n)) for c, n, *_ in K], chunksize=4)); print('con resta', [k for k in V if V[k] == 'resta'])
+        V = dict(t.map(L.revisa, [(f'{c}/{n}', corte(c,n), lim(c,n)) for c, n, *_ in K], chunksize=4));
+        for k in os.environ.get('SUAVE','').split(): # frases que, al oírlas, el modelo había estropeado sin que la medida lo notara
+            c, n = k.split('/'); V[k] = 'resta'; L.guarda(lim(c,int(n)), L.resta(L.lee(corte(c,int(n)))))
+        print('con resta', [k for k in V if V[k] == 'resta'])
         E = list(t.map(M.mide, [lim(c,n) for c, n, *_ in K], chunksize=8)); T = {}
         for (c, n, *_), (_, e) in zip(K, E): T.setdefault((c, toma[f'{c}/{n}']), []).append(e)
         C = {k: M.enbandas(sum(v)) for k, v in T.items()}; C = {k: v-v[4:16].mean() for k, v in C.items()}; ref = np.median([v for k, v in C.items() if len(T[k]) > 2 and k[1]], axis=0); EQ = {k: np.clip(np.convolve(np.pad(ref-v,1,'edge'),[.25,.5,.25],'valid'),-7,6) for k, v in C.items()}

@@ -243,3 +243,15 @@ Recortes: `volcan_mas.py`. Mamá Dragón es todavía nuestro modelo de ordenador
 - R4 «Buenas… noches.»
 - P1 «No me miréis así.»
 - P2 «Toma. Pero no se lo digas a nadie.»
+
+## Con los dibujos de la orden AR (1 ene., esperando la prueba de la familia en la tablet)
+
+Mamá Dragón, la vagoneta y los sitios son ya los de Gemini (`tools/reino/volcan_ar.py`). No cambian las pruebas ni las frases.
+
+- **Espejos**: el ojo de detrás del cristal se abre, parpadea y se cierra; las paredes son de cristal facetado.
+- **Pastelería**: amasa ella de rodillas con el rodillo (sigue al dedo), sopla el horno y le ofrece la galleta al bebé.
+- **Debajo de la mesa**: baja la garra, asoma la cabeza, olfatea y mira de reojo; al final canta con los ojos cerrados. Ellos, encogidos; luego ella se asoma.
+- **Lava**: ella vuela en el salto grande y hace equilibrios al caer.
+- **Puente**: las piedras se ven todas por encima de la vagoneta, en filas de cinco.
+- **Vías**: vagoneta de madera y hierro con ruedas que giran; ella y el bebé, de espaldas, inclinados, con los brazos en alto o asustados; Mamá Dragón corre detrás y sopla.
+- **Retumbo**: le acaricia la nariz desde una columna de roca.

@@ -2,7 +2,7 @@
 // `lamina(fondo, pinta)` la pone y `pintaLamina` la dibuja. También, lo común a los sitios nuevos: cargar y soltar dibujos, la mano que enseña, tocar y arrastrar.
 const empiezaCapas = () => {}, VOL = {}, trozoVol = () => {}, CINE = hazCine(), COLOR_GEMA = {}, gema = () => {};
 // --- Los dibujos de cada sitio se cargan al entrar y se sueltan al salir
-const SIEMPRE = /^(ella-(?!tobogan|varita|atras|ofrece|abraza|mira|rie|duda|ruega|banco|brinca|senala)|estrella$|sombra$|punto$|mano$|lava$|bebe-(frente|atras|salta)$)/, REPITE = /^(cristal|roca|cascara|lava|tabla|losa)$/;
+const SIEMPRE = /^(ella-(?!tobogan|varita|atras|ofrece|abraza|mira|rie|duda|ruega|banco|brinca|senala|v\d|amasa|sopla|galleta|encoge|asoma|vuela|equi|toca)|estrella$|sombra$|punto$|mano$|lava$|bebe-(frente|atras|salta)$)/, REPITE = /^(cristal|roca|cascara|lava|tabla|losa|pared|muro)$/;
 const foto = async (u) => { const i = new Image(); i.src = u; await i.decode(); return createImageBitmap(i, { premultiplyAlpha: 'premultiply' }); };
 const trae = async (n) => { if (T[n] || !DATOS.img[n]) return; const im = await foto(DATOS.img[n]), rep = REPITE.test(n); if (T[n]) { im.close(); return; } gl.activeTexture(gl.TEXTURE0); textura(n, im, rep); if (rep) gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); im.close(); };
 /** Deja cargado solo lo que necesita este sitio (`vale`: los nombres), y lo prepara para que no dé un tirón al salir. */
@@ -30,7 +30,7 @@ const manoL = (x, y, px = 120) => { const h = px / enc[4]; trozo('mano', x + h *
 /** Para pintar encima de un sitio en 3D con píxeles de la pantalla. */
 const enPx = () => { enc = [W / 2, HH / 2, 2 / W, 2 / HH, 1]; ponLapiz(); };
 /** Ella en una lámina: los pies en (x, y). Cada postura guarda su proporción (`alto`: lo que mide de pie). */
-const PROP = { agacha: 0.72, ofrece: 0.96, ruega: 0.66, banco: 0.95, brinca: 0.95, duda: 1, mira: 1, rie: 1, abraza: 0.98, alegre: 1, sorpresa: 1, piensa: 1 };
+const PROP = { agacha: 0.72, ofrece: 0.96, ruega: 0.66, banco: 0.95, brinca: 0.95, duda: 1, mira: 1, rie: 1, abraza: 0.98, amasa: 0.76, sopla: 1, galleta: 1, encoge: 0.88, asoma: 0.78, toca: 1, alegre: 1, sorpresa: 1, piensa: 1 };
 function ellaL(n, x, y, alto, o = {}) { const k = `ella-${n}`; if (!T[k]) return falta(k); sombraL(x, y - 2, alto * 0.26, 0.55); trozo(k, x, y, alto * (PROP[n] ?? 1), { esp: o.esp ?? 1, ...o }); }
 /** Anda de lado por una lámina: un paso por cada trozo que avanza. */
 function ellaAnda(x, y, alto, mira_, paso) { const n = `ella-lado${1 + floor(abs(paso) / (alto * 0.16)) % 6}`; sombraL(x, y - 2, alto * 0.27, 0.55); trozo(n, x, y - abs(sin(paso / alto * 9)) * alto * 0.015, alto, { esp: mira_ }); }

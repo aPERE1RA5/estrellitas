@@ -605,3 +605,11 @@ Las sílabas sueltas (ma, me, mi…, con m, p, l, s, t y n) también se graban.
   - N151 «Allí, al fondo, hay una luz roja. ¿Qué será?»
 
 **AK-17…25 recibidas y montadas** (1 ene. 2027, esperando la prueba de la familia en la tablet): valen las nueve. Memoria: montaña, 119 MB, y pez farol, 117 (tope 120): no añadir nada ahí.
+
+## El tiburón aprieta más (1 ene., pedido por la familia; esperando su prueba)
+
+En la huida por los barcos (`actoGaleon`): se le va acercando solo, y cuanto más cerca, más entran **sus dientes por arriba y por abajo de la pantalla** (`fauces`), con el latido más rápido y mordiscos; pasar limpio lo deja atrás. Además de reventar las paredes, ahora **viene por detrás y da dentelladas a su lado**: hay que estar en el otro. Al mirar atrás llega hasta la cola de Luna. Todo va un 5 % más deprisa.
+El primer minuto (iba a 40 imágenes por segundo): lo pequeño no se pinta de lejos y crece poco a poco al acercarse (un 20 % menos de triángulos), y la nitidez empieza en 1,1.
+- N152 «¡Viene por un lado! ¡Vete al otro!»
+- N153 «¡Nos pisa la cola! ¡No te pares!»
+- N154 «¡Uy! ¡Casi!»

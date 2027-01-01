@@ -22,7 +22,7 @@ function hazLago() {
   return { piso, pared, C_, canta, vera, est, valla, cae: [] };
 }
 const LUZ_LAGO = { fondo: 'fondo-lago', hor: 0.60, niebla: 0.017, claro: 1.15, amb: [0.62, 0.72, 0.92], aba: [0.30, 0.62, 0.70], agua: true };
-const pintaLago = (G) => { solido(G.pared, 'roca', { k: [0.11, 0.05, 0.06, 0.05], tin: [0.95, 0.95, 1.1], cal: [0.30, 0.31, 0.46, 0.62] }); solido(G.piso, 'roca', { k: [0.30, 0.05, 0.05, 0.035], tin: [0.70, 0.68, 0.70], cal: [0.80, 0.68, 0.62, 0.84] }); cristales(G.C_); };
+const pintaLago = (G) => { cristales(G.C_); solido(G.piso, 'roca', { k: [0.30, 0.05, 0.05, 0.035], tin: [0.70, 0.68, 0.70], cal: [0.80, 0.68, 0.62, 0.84] }); solido(G.pared, 'roca', { k: [0.11, 0.05, 0.06, 0.05], tin: [0.95, 0.95, 1.1], cal: [0.30, 0.31, 0.46, 0.62] }); }; // de lo de delante a lo de atrás: lo tapado no se pinta
 /** El resplandor de los cristales que suenan, y la luz que dan a lo de alrededor. */
 function alumbra(l, tope = 3) { let n = 1; const v = l.filter((c) => s.A >= c.on && s.A - c.on < 1.5).sort((a, b) => b.on - a.on); for (const c of v) { const k = (1 - (s.A - c.on) / 1.5) ** 2, p = mas(c.p, c.d, c.h * 0.6); luce(p, c.h * 1.1 + 0.8, TINTES[c.c], 0.55 * k); if (n <= tope) { LUZ[n].p = p; LUZ[n].k = 0.10; LUZ[n].c = TINTES[c.c].map((q) => q * 1.5 * k); n++; } } for (; n <= tope; n++) LUZ[n].c = [0, 0, 0]; }
 async function actoLago(v, nivel) {

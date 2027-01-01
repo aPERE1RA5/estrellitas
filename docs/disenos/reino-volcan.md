@@ -255,3 +255,31 @@ Mamá Dragón, la vagoneta y los sitios son ya los de Gemini (`tools/reino/volca
 - **Puente**: las piedras se ven todas por encima de la vagoneta, en filas de cinco.
 - **Vías**: vagoneta de madera y hierro con ruedas que giran; ella y el bebé, de espaldas, inclinados, con los brazos en alto o asustados; Mamá Dragón corre detrás y sopla.
 - **Retumbo**: le acaricia la nariz desde una columna de roca.
+
+## Notas de la prueba en la tablet (1 ene., tarde), hechas y esperando otra prueba
+
+1. **De los espejos a la ciudad**: corren por el último pasillo de cristal con el ojo enorme siguiéndolos por detrás, salen a la luz, cruzan el arco y bajan a la plaza, y las salamandras vienen a ver quién es (`pasillo`, principio de `actoQuien`).
+2. **Debajo de la mesa**: al bebé se le escapan chispas y hay que **taparle la boca con el dedo puesto**. Mientras lo tiene, las chispas paran y se llena un círculo de luces; si lo quita, no pierde nada. Antes no se veía que el dedo hiciera algo.
+3. **De la lava a la mina**: al llegar a la orilla aparece la sombra al otro lado y corren a la puerta de la mina. **Para qué son las piedras**: es un ascensor de mina con una pesa al otro lado; solo baja si la vagoneta pesa lo mismo. Si falta peso, sube; si sobra, se hunde. Tres pisos, y las piedras que lleva son las del piso anterior. Abajo tiran las piedras y se suben.
+4. **De la vagoneta a la nariz**: se acaba la vía, la vagoneta se queda colgando y ellos bajan flotando con la capa hasta la nariz.
+5. **Penumbra en el cráter**: llega con dos faroles; ha venido a por fuego del volcán para encender más (enlaza con el castillo que flota por el calor de sus faroles), y oye llorar al bebé.
+6. **La vagoneta, con más tensión**: la sombra en las paredes, los pasos y el calor en los bordes de la pantalla cuando se acerca; **avisa y ataca** (fuego por una vía o zarpazo): hay que estar en la otra. Cuando se mira atrás, casi la coge. Si la pilla: pierde dos estrellas y sigue, como en las demás persecuciones.
+
+**Más ligero**: dibujos del Volcán, de 8,1 a 4,8 MB (`aligera.py`; los que no salen en ninguna parte no se meten). El lago, que iba a 32 imágenes por segundo el primer minuto: el reflejo se pinta una imagen sí y otra no, de delante a atrás, y la nitidez empieza en 1,1 y sube sola si va suelta.
+
+Frases nuevas o cambiadas (próxima libre, **V108**):
+- V24 «¡Chis! Al bebé se le escapan chispas. Tápale la boca con el dedo, y no lo sueltes.»
+- V28 «Pesa poco. ¡Se va para arriba! Faltan piedras.»
+- V29 «¡Uy! Pesa demasiado. Sobran piedras: quítalas.»
+- V84 «¡Justo! Ahora sí. ¡Bajamos!»
+- V97 «Es la ciudad de las salamandras de fuego. ¡Les encanta jugar!»
+- V98 «¡Viene otra vez! Corre, por la puerta de la mina.»
+- V99 «Los temblores vienen de ahí abajo. ¡Vamos a ver qué es! Se baja en este ascensor.»
+- V100 «Solo baja si la vagoneta pesa igual que la pesa.»
+- V101 «¡Ya estamos abajo! ¿Oyes eso? ¡Nos ha seguido! ¡Sube a la vagoneta!»
+- V102 «¡Se acaba la vía! Agárrate a la capa.»
+- V103 «Es Penumbra. Ha venido a por fuego del volcán, para encender más faroles.»
+- V104 «Pero ha oído llorar al bebé. Y a ella también le da miedo la oscuridad.»
+- V105 «¡Va a soplar! ¡Cámbiate de lado!»
+- V106 «¡La zarpa! ¡Al otro lado!»
+- V107 «¡Uy! ¡Por los pelos!»

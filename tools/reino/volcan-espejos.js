@@ -56,5 +56,19 @@ async function actoEspejos(v, nivel) {
   s.sinElla = true; ojo.p = [0.2, 2.9, 6.2]; MUNDO.claro = 0.55; MUNDO.amb = [0.42, 0.42, 0.62]; MUNDO.aba = [0.2, 0.2, 0.36]; bebes[0].i = 0; const d0 = MUNDO.dibujos; MUNDO.dibujos = () => [...d0().filter((q) => q.p !== undefined), { p: [-1.05, 0, 0.1], f: () => { pintaM('sombra', [-1.05, 0.03, 0.1], 1, { w: 1, py: 0.5, plano: { R: [1, 0, 0], F: [0, 0, 1] }, al: 0.8, tin: [0.1, 0.05, 0.2] }); pintaM(ojo.k > 0.3 ? 'ella-sorpresa' : T['ella-duda'] ? 'ella-duda' : 'ella-piensa', [-1.05, 0, 0.1], 1.5, { emis: 0.4 }); } }];
   ca.p = [0, 1.25, al ? -6.2 : -4.3]; ca.m = [0, 1.35, 2]; s.corte = true;
   await pelicula(v, async (e) => { await e.espera(1.0); suena('resopla', 0.5, 0.5); suena('retumba', 0.5, 0.5); await e.espera(0.7); ojo.abre = 0; lleva3(ojo, { k: 1 }, 1.3).then(() => lleva3(ojo, { abre: 1 }, 0.55)); suena('temblor', 0.5, 0.6); lleva3(ca.p, { 2: al ? -7.4 : -5.4 }, 3); lleva3(ca.m, { 1: 1.9 }, 3); await e.espera(2.6); suena('latido', 0.9); await lleva3(ojo, { abre: 0 }, 0.14); await e.espera(0.1); lleva3(ojo, { abre: 1 }, 0.2); await e.di('v6'); await lleva3(ojo, { abre: 0 }, 0.25); lleva3(ojo, { k: 0 }, 0.5); suena('resopla', 0.8, 0.45); await e.espera(0.7); suena('uuh', 0.5, 1.8); suena('pata', 0.7); await e.di('v55'); await e.espera(0.2); });
-  PIE = [0, 1, 0];
+  PIE = [0, 1, 0]; if (!sigue(v)) return; await tapa(); if (!sigue(v)) return; s.sinElla = false; await pasillo(v);
+}
+/** 🎬 Del bosque de espejos a la ciudad: corren por el último pasillo hacia la luz, y algo enorme va detrás del cristal, a su paso. */
+async function pasillo(v) {
+  const V = vertical(), m = { d: 0, luz: 0, ojo: 0 }, el = { x: V ? 455 : 430, h: V ? 165 : 185 }, be = { x: V ? 585 : 640 }, Y = 606; let vel = 1, paso = 0, pa = 0;
+  const f = lamina(null, () => {
+    const { A } = s, off = (m.d * 0.55) % 2024; for (let i = 0; i < 3; i++) trozo('fondo-espejos', 506 + i * 1012 - off, 671, 675, { w: 1013, esp: i % 2 ? -1 : 1, tin: [0.62 + 0.3 * m.luz, 0.62 + 0.1 * m.luz, 0.85 - 0.2 * m.luz] });
+    if (m.ojo > 0.02) { const ex = V ? 380 : 300; luzL(ex, 300, 190, [1, 0.5, 0.15], 0.22 * m.ojo); trozo(A % 2.6 > 0.16 ? 'ojo-a' : 'ojo-c', ex + 14 * sin(A * 2), 300 + 8 * sin(A * 3.1), 190, { py: 0.5, al: 0.55 * m.ojo }); }
+    for (let i = -1; i < 9; i++) { const x = i * 190 - (m.d % 380); const k = ((i + 1) % 2 + 2) % 2; trozo(k ? 'grupo-1' : 'grupo-3', x, Y - 26, k ? 150 : 200, { esp: k ? 1 : -1, tin: [0.8 + 0.3 * m.luz, 0.8, 0.95] }); }
+    luzL(V ? 690 : 1010, 400, 520 * m.luz + 40, [1, 0.62, 0.25], 0.9 * m.luz); trozo('sombra', 500, Y + 4, 90, { w: 1700, py: 0.5, al: 0.85 });
+    ellaAnda(el.x, Y, el.h, 1, paso); const n = `bebe-corre${1 + floor(A * 11) % 6}`; sombraL(be.x, Y - 2, 40, 0.55); trozo(n, be.x, Y - 7 * abs(sin(A * 16)), el.h * 0.62);
+    for (let i = -1; i < 5; i++) trozo('grupo-2', i * 470 - (m.d * 1.7) % 940, 700, 150, { esp: i % 2 ? -1 : 1, tin: [0.34, 0.30, 0.5] }); });
+  miraL(f, [480, 420, 1.12], [500, 410, 1], 4); s.alAvanzar = (dt) => { const d = 420 * vel * dt; m.d += d; paso += d; if (floor(paso / 74) !== floor(pa / 74)) { son.paso(); } pa = paso; }; $('velo').className = '';
+  await pelicula(v, async (e) => { await e.espera(0.7); lleva3(m, { ojo: 1 }, 0.8); for (let i = 0; i < 3; i++) { suena('golpe', 0.5 + 0.15 * i, 0.55); s.tiembla = s.A - 0.45 + 0.1 * i; if (i === 1) { lleva3(el, { x: el.x + 30 }, 1.6); suena('resopla', 0.8, 0.45); } await e.espera(0.62); } lleva3(m, { ojo: 0 }, 0.5); lleva3(m, { luz: 1 }, 1.5); lleva3(be, { x: V ? 760 : 1120 }, 1.6, true); await e.espera(0.5); await lleva3(el, { x: V ? 740 : 1120 }, 1.3, true); });
+  if (!sigue(v)) return; s.alAvanzar = null; await tapa('blanco');
 }

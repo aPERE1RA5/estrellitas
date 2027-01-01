@@ -547,3 +547,20 @@ Las sílabas sueltas (ma, me, mi…, con m, p, l, s, t y n) también se graban.
 - R2 «Se llevaron la joya… y se me apagó la mía. Y aquí… está… muy oscuro.»
 - R3 «¡Mi luz! ¡Es… la mía!»
 - R4 «Gracias… pequeña luz.»
+
+## Notas de la familia en la tablet (1 ene. 2027), por hacer
+
+1. La almeja debe mirar hacia quien juega, para coger la pieza de dentro.
+2. Fondo del mar más vivo: mejor vegetación y rocas.
+3. Luna tarda un poco en moverse al tocar.
+4. La ballena nada al revés.
+5. Al elegir objetos para escribir su nombre sale la imagen de una pared y no se ve nada (foto).
+6. La habitación del faro está poco decorada.
+7. En el faro faltan las imágenes nuevas de Penumbra de niña (AP, ya recibidas).
+8. Tras leer el libro no se sabe qué hacer: hay que dar a la manivela y no se dice.
+9. Los barcos hundidos parecen falsos.
+10. El tiburón atraviesa los barcos.
+11. Cuando el tiburón se atasca no se le ve.
+12. En la persecución pasa por las estrellas y no se cogen.
+13. La lava del final aparece de la nada; no se entiende el volcán bajo el mar, de dónde sale ni hacia dónde van.
+14. El bebé dragón con casco debe ser ya el de las imágenes del Volcán.

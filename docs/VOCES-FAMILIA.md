@@ -35,6 +35,7 @@ Las grabaciones, los cortes y los archivos ya preparados **nunca van al reposito
 | Cómo llega a la tablet | Familia → Sonido y voz → Vuestra voz en los cuentos (sustituye por número; no hay que publicar) | en el HTML de prueba y en la copia privada |
 
 Tonos de los cuentos, en semitonos: lobo −2,5 · ogro −3,4 · cazador −1,8 · rey −1,6 · abuela −1 · pequeño +3 · princesa +2,6 · Juan +2 · Caperucita +1,5. **El lobo grave gusta mucho: no tocarlo.** Un personaje nuevo, su línea en `TONOS`.
+**La bruja de Hansel y Gretel** (1 ene., pedido por la familia: más transformada, como Penumbra; esperando que la oiga): `tools/cuentos/bruja.py`, después de `voz-familia.py`, le pone `penumbra-4` dentro del archivo, contando con lo que la app le baja al sonar. Mientras finge ser viejecita (31, 32), más suave; de galletita (76), la misma voz, diminuta.
 Disfraces del Reino: Penumbra `penumbra-4`, Tizón `penumbra-1`, fantasmas `fantasma-2`, ratones `raton-2`, topo `topo`, ogro `ogro-1`. La narradora, sin disfraz.
 
 ## Una zona nueva del Reino (la Bahía)

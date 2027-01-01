@@ -1,0 +1,188 @@
+# Zona 7: las Nubes y el final del viaje (guion, 1 ene. 2027, por aprobar)
+
+Une `reino-subida.md` (cómo se sube), `reino-final.md` (el castillo) y `reino-penumbra.md` (por qué es así), con lo aprendido al probar las otras zonas. Donde no coincidan, manda este. 🎬 = película. 🎮 = se juega. 🚪 = opcional. 💾 = se guarda.
+Se monta en dos archivos de prueba: **7A, la subida** (unos 9 minutos) y **7B, el castillo y el final** (unos 17).
+
+**Lo que cuenta**: a la oscuridad no se la vence con más luz, sino mirándola acompañada.
+**Reglas de las últimas pruebas**: siempre se ve cómo se llega de un sitio a otro y una frase dice por qué; las cosas enseñan para qué sirven; el dedo se nota al instante; y quien persigue se acerca y ataca aunque ella no falle.
+
+## De un vistazo
+| # | Parte | Qué hace ella | Poder | Min |
+|---|---|---|---|---|
+| 1 | 🎬🎮 Coser el farol | Elige el parche que encaja y lo cose con el dedo | — | 1,5 |
+| 2 | 🎮 El farol sube | Dedo puesto sube, dedo quitado baja | — | 1,5 |
+| 3 | 🎬 El rayo y el rescate | Mira | — | 0,7 |
+| 4 | 🎮 Sobre Mamá Dragón | La lleva entre los faroles; un aletazo los apaga | — | 1 |
+| 5 | 🎬 El abrazo | Mira | — | 0,5 |
+| 6 | 🎮 Nubes de plastilina | Modela tres nubes y las cruza | Cinta | 1,5 |
+| 7 | 🎮 La escalera rota | Salta y se tapa de los rayos | Zapatitos, Capa | 1,5 |
+| 8 | 🎬🎮 Remiendos, el sombrero | Se lo pone; recuerda el viaje | todos | 1,2 |
+| 9 | 🎮 Aula de las letras | Caza letras y devuelve el rayo | Polvera | 1,5 |
+| 10 | 🎮 Aula de los números | Salta a la baldosa del resultado | Zapatitos | 1,5 |
+| 11 | 🎮 Aula de las formas | Tapa los huecos del suelo | Cinta | 1,5 |
+| 12 | 🚪 El dormitorio | Toca lo que quiera | — | 1 |
+| 13 | 🎮 El pasillo a oscuras | Avanza con su luz; algo anda detrás | Varita | 1 |
+| 14 | 🎮 El duelo | Piensa qué poder para cada ataque | los seis | 3 |
+| 15 | 🎬 La Sombra | Mira | — | 0,7 |
+| 16 | 🎮 El castillo se deshace | Persigue a la Sombra, que le lanza zarpazos | todos | 1,2 |
+| 17 | 🎮 Apagar las luces | Apaga las lámparas, con Penumbra | Cristal | 1,5 |
+| 18 | 🎮 Las cinco joyas | Cada una en su hueco; vuelve la luz | — | 1 |
+| 19 | 🎮 Arreglarse para el baile | Vestido, peinado y maquillaje; y peina a Penumbra | — | 2 |
+| 20 | 🎬🎮 El baile y el sobre | Baila con quien toque | — | 1,5 |
+
+---
+
+# 7A. La subida
+
+## 1. Coser el farol
+**Cómo se llega**: seguimos en el cráter, con las flores de fuego. Muy arriba, la barca de Penumbra se pierde en las nubes, **colgada de sus faroles**. El bebé estornuda dentro de un farolillo de papel: el farolillo sube solo. Se miran. ¡Claro!
+Las salamandras suben con papel, hilo y una cesta. Al farol grande le faltan trozos: cada hueco tiene su forma y su color sigue una serie. Se elige el parche y **se cose siguiendo las puntadas con el dedo**; si no es ese, se ve asomar el hueco. Tres, cuatro o cinco parches según el nivel. El farol sale como ella lo ha hecho y así se queda en toda la subida. 💾
+- C1 «¡Mira! Los faroles de Penumbra la llevan volando.»
+- C2 «El aire caliente sube… ¡y se lleva el farol!»
+- C3 «¿Y si hacemos uno para nosotros? ¡Uno muy grande!»
+- C4 «Busca el trozo que encaja en el hueco. Mira también su color.»
+- C5 «Ese no lo tapa: se escapa el aire. Prueba otro.»
+- C6 «Ahora cóselo. Pasa el dedo por las puntadas.»
+
+## 2. El farol sube
+Al bebé le daba miedo soplar; ahora sopla **para ayudar**. Con el dedo puesto, sopla y suben; sin él, bajan despacito. Cada pulsación enciende el papel entero. Estrellas a distintas alturas, el agujero de una isla, raíces que cuelgan, una cascada que hay que esperar y bandadas de pájaros de papel. Chocar: rebota como un globo.
+A mitad, silencio: **el Reino abajo**. Las zonas que ha ayudado tienen su luz; lo demás, a oscuras. Y arriba, la montaña: una cumbre arrancada, con la escalera rota colgando, y **miles de faroles debajo**.
+- C7 «Pon el dedo y el bebé sopla. Quítalo, y bajamos.»
+- C8 «Ahí abajo está todo lo que has ayudado.»
+- C9 «¡El castillo de Penumbra! Son sus faroles los que lo levantan.»
+
+## 3. 🎬 El rayo y el rescate (ya hay prueba en 3D)
+Las nubes se ponen grises. Un rayo quema el papel: primero un agujerito, y el borde naranja que se abre. Caen. **Una sombra enorme: la que los perseguía.** Ruge, se lanza detrás… y la cesta se posa en su lomo. El bebé deja de taparse los ojos.
+- C10 «¡El farol se quema! ¡Agárrate!»
+- C11 «¡Es la sombra! ¡Viene a por nosotros!»
+- C12 «¡Nos ha cogido! No quería hacernos daño… ¡Es su mamá!»
+
+## 4. Sobre Mamá Dragón
+Va **a donde está el dedo**, como Luna. Entre las islas, sus aletazos apagan racimos de faroles, y **cada islita que se queda sin faroles baja un poco**: así se aprende, jugando, lo que pasará al final. Los rayos avisan en la nube que se pone gris; si les da, ella protege a los dos con el ala (es persecución: pierde una estrella).
+- C13 «Lleva a la mamá con el dedo.»
+- C14 «¿Has visto? Sin faroles, la isla baja.»
+- C15 «¡Esa nube está gris! ¡Apártate!»
+
+## 5. 🎬 El abrazo
+Se posan en un saliente: entre tantas cadenas ella no cabe. Mamá y bebé, frente con frente. Le tararea la nana. Él le devuelve a la princesa el farolillo azul con la vela pequeña de Penumbra: «esto es suyo». 💾
+- C16 «Lo buscaba a él. Por eso corría tanto.»
+- C17 «El farolillo de Penumbra. Habrá que devolvérselo.»
+
+## 6. Nubes de plastilina
+Del saliente a la escalera no hay nada más que aire y nubes. La **Cinta** atrae tres. Cada una enseña en su sombra lo que quiere ser: **estirar** (un gusano que hace de puente), **aplastar** (una tortuga plana que hace de balsa) y **dar vueltas** (un caracol que hace de tobogán). Con dos toques le pone los ojos y la nube echa a andar. Toda forma vale: sale la suya, más o menos torcida.
+- C18 «No hay camino. ¡Pero hay nubes! Son como plastilina.»
+- C19 «Estírala con el dedo.» · C20 «Aplástala, aplástala…» · C21 «Dale vueltas.»
+- C22 «Ahora ponle los ojos.»
+
+## 7. La escalera rota
+Sube a pie por los escalones que cuelgan. Faltan algunos (Zapatitos), caen chispas de las nubes grises (Capa) y algún escalón se suelta al pisarlo: cruje antes. Detrás de ella, la escalera se va cayendo: **no hay vuelta atrás**. Tizón la mira desde cada farol y se esconde mal. Arriba, una campana de colegio que mueve el viento y la puerta abierta. 💾
+- C23 «La escalera del castillo. Está rota, pero llega.»
+- C24 «¡Ese escalón se mueve! ¡Corre!»
+- C25 «Una campana… Esto era una escuela.»
+
+---
+
+# 7B. El castillo
+
+## 8. Remiendos, el sombrero
+**Cómo se llega**: cruza la puerta con la cámara. Un salón enorme con luz en todas partes, pupitres con polvo y nadie. Alguien ronca. En una silla alta, un sombrero viejo con remiendos de estrellas: ella se lo pone y le tapa los ojos.
+Es gruñón y tierno. **Recuerda lo que ella ha hecho**, y con cada recuerdo se enciende uno de sus regalos: toca el que corresponde (rugió una araña, lloró un pulpo…). Después elige qué animal de estrellas la acompaña.
+- C26 «¿Quién me despierta? Hace mucho que no me ponía nadie.»
+- C27 «Soy Remiendos. Y yo sé lo que has hecho.»
+- C28…C33, un recuerdo por regalo: «Alumbraste un jardín a oscuras.» «Bailaste con los ratones.» «Te fiaste de un unicornio.» «Hiciste reír a un pirata.» «Le quitaste la red a una mantarraya.» «Acostaste a un volcán.»
+- C34 «La última que me puso era una niña con el pelo revuelto. Se marchó de noche.»
+- C35 «Arriba está la sala de las lámparas. Pero antes, ¡a clase! Te harán falta tus poderes.»
+
+**Las tres aulas** enseñan cada una un ataque de Penumbra con un **muñeco de trapo** vestido de bruja, y así llega al duelo sabiendo. Entre una y otra, las escaleras giran y la dejan en la siguiente puerta: se ve siempre el camino.
+
+## 9. Aula de las letras → Polvera
+Los libros vuelan como pájaros y sueltan letras. En la pizarra, el dibujo de una cosa: se cogen sus letras **en orden** (LUZ, SOL, LUNA, ESTRELLA según el nivel). Al completarla, la palabra se hace realidad en el aula. El muñeco lanza su rayo morado: se devuelve con la Polvera. 💾
+- C36 «Coge las letras de este dibujo. ¡Que vuelan!» · C37 «Esa también está, pero va después.» · C38 «¡El muñeco lanza un rayo! Devuélveselo.»
+
+## 10. Aula de los números → Zapatitos
+Un patio de baldosas flotantes con números. El muñeco deja piedras en dos platos: se cuentan juntas (o se quitan) y se salta a esa baldosa. Si no es, la baldosa se hunde despacito y la devuelve. La bola de trapo rueda por el patio: salto. 💾
+- C39 «¿Cuántas hay en total? Salta a ese número.» · C40 «Quita las que se lleva. ¿Cuántas quedan?» · C41 «¡La bola! Salta por encima.»
+
+## 11. Aula de las formas → Cinta
+El suelo es un cielo con huecos de formas. Las piezas flotan y giran: hay que **darles la vuelta con el dedo** hasta que encajen (triángulo, rombo, óvalo, medio círculo; en difícil, dos piezas hacen una). El muñeco parte el suelo: puente de arcoíris. 💾
+- C42 «¿Qué pieza tapa este hueco? Gírala.» · C43 «Dos piezas juntas hacen otra.» · C44 «¡Se rompe el suelo! Haz un puente.»
+
+## 12. 🚪 El dormitorio
+Una puerta con una rayita de luz, y alguien tararea la nana dentro. Camas vacías, todas hechas menos una. Debajo de la almohada, los recuerdos: **Penumbra de niña** con Remiendos puesto, con sus compañeros, y la noche en que todos salieron a ver las estrellas y ella se quedó bajo la manta. En la mesilla, el hueco redondo de un farolillo.
+- C45 «Esta cama era de Penumbra.» · C46 «Tenía miedo a la oscuridad. Y no se lo dijo a nadie.»
+
+## 13. El pasillo a oscuras (el trozo de miedo)
+El único pasillo sin lámparas del castillo. La Varita hace un círculo pequeño a su alrededor; fuera, algo anda **al mismo paso que ella**, y se para cuando se para. Dos ojos más negros que lo negro. Las puertas se cierran detrás. Si corre sin luz, una mano de sombra la agarra del vestido y la devuelve (pierde dos estrellas). Al fondo, la puerta de las lámparas. Tizón la abre… y por primera vez no se ríe. 💾
+- C47 «Aquí no hay luces. Saca la varita.» · C48 «Chis… Algo anda detrás.» · C49 «¡No te pares! ¡Corre a la puerta!»
+
+## 14. El duelo
+Miles de lámparas. Penumbra, arriba. Con un gesto le quita **las cinco joyas**, que se van a cinco lámparas. **Cada ataque que se para devuelve una**: siempre se ve cuánto falta.
+El Cristal de la nana frena el tiempo a mitad de cada ataque. Ella elige en el cinturón y dibuja la forma.
+
+| Ataque | Poder | Aviso |
+|---|---|---|
+| Lobos de sombra que la rodean | Varita | el suelo se vuelve negro |
+| Bola de piedra | Zapatitos | tiembla todo |
+| El suelo se parte | Cinta | una grieta corre hacia ella |
+| Rayo morado | Polvera | brilla su mano |
+| Lluvia de chispas | Capa | se oscurece el techo |
+
+- **Ronda 1**: los cinco, de uno en uno (fácil, 2 poderes a elegir; normal, 3; difícil, los 5). Cinco joyas.
+- **Ronda 2**: Penumbra se enfada, recupera dos y ataca **de dos en dos**: Zapatitos y Capa, Cinta y Zapatitos, Varita y Polvera. Baja de su sitio y cada vez está más cerca.
+- Si no es ese poder, se ve por qué, con gracia, y prueba otra vez; a la segunda, brilla el bueno. No quita estrellas: está pensando.
+- En cada ronda aparece un amigo a ayudar: el unicornio y Marrajo.
+El último rayo, devuelto, **rompe la lamparita del cinturón de Penumbra**. Las cinco joyas, en la mano de la princesa. 💾
+- C50 «¡Mis joyas! ¡No os las vais a llevar otra vez!» (Penumbra) · C51 «¿Qué poder te sirve? Piénsalo: el tiempo te espera.»
+- C52 «Mira: con ese, ¡te mojas igual!» · C53 «¡Una joya! Quedan cuatro.» (y las demás) · C54 «¡Ahora vienen dos a la vez!»
+- C55 «¡Mi lamparita! No… ¡mi lamparita!» (Penumbra)
+
+## 15. 🎬 La Sombra
+Penumbra, aterrada, enciende **todas** las lámparas. Cada una le hace una sombra; se juntan en la pared. Se calla todo. Penumbra está quieta… y **su sombra se vuelve a mirarla**. Se despega. No cabe en la sala: dobla el techo con los hombros. La coge y se la lleva por la ventana.
+**Por qué se la ayuda lo decide ella**: dos caminos, la escalera a casa, abierta, y la ventana rota por donde se oye «¡Tizón!… ¿Hay alguien?». Tizón le tira del vestido. Si va a la escalera, nadie la riñe: se vuelve a oír. 💾
+- C56 «Cuanta más luz… más grande es su sombra.» · C57 «¡Tizón! ¿Hay alguien?» (Penumbra) · C58 «Tienes las joyas. Puedes irte a casa… o ayudarla.»
+
+## 16. El castillo se deshace (persecución, 60 s)
+Esta vez **persigue ella**, pero la Sombra se defiende: por pasillos, tejados y escaleras que se sueltan, se da la vuelta y lanza zarpazos (el suelo se vuelve negro donde va a dar), apaga el camino por detrás y le tira lo que encuentra. Cada poder sale una vez. Si la coge: la levanta hasta su cara, la mira de cerca… y Tizón le da un picotazo (pierde dos estrellas). Dos veces se ve a Penumbra alargar la mano, y **casi** se tocan. 💾
+- C59 «¡Se la lleva! ¡Corre!» · C60 «¡La garra! ¡Al otro lado!» · C61 «¡Ya casi! ¡Dale la mano!»
+
+## 17. Apagar las luces (el momento del viaje)
+La torre más alta, rodeada de lámparas. Ella prueba con la Varita… **y la Sombra crece**. Prueba la Polvera: peor. ¿Qué la hace grande? Una lámpara al alcance de la mano: la toca y **la Sombra encoge**. (Si no cae, a los diez segundos Remiendos lo susurra.)
+Va apagándolas. El castillo baja un poco con cada una. Penumbra tiembla:
+- «¡No las apagues! Que se queda oscuro…» · «¿Te da miedo?» · «Sí. Mucho.» *(La Sombra encoge sola.)* · «A mí también, a veces. Dame la mano.»
+**Se dan la mano: el dedo puesto en sus manos juntas**, y con el otro se apagan las últimas (o las apaga Penumbra). Queda una: el farolillo azul que le devuelve la princesa. Se sopla.
+**Negro**, tres segundos, con dos respiraciones. La nana sale del Cristal. Una estrella. Otra. Los seis animales de estrellas y todas las que se le escaparon. La Sombra ya no está. *Pum*, blandito: la montaña ha vuelto a su sitio.
+- C62 «Con luz… ¡crece!» · C63 «¿Y si apagas una?» · C64 a C69, la conversación · C70 «¿Han estado ahí… siempre?» (Penumbra) · C71 «Siempre. Pero con tanta luz no se veían.»
+- C72 «¿Cómo está ahora Penumbra?» (tres caras) 💾
+
+## 18. Las cinco joyas
+Penumbra pide perdón y las coloca con ella, cada una en el hueco de su forma y su color. La luz baja por el Reino y se ve a **todos los de cada zona** al encenderse lo suyo. Las lámparas vuelven volando a sus casas.
+- C73 «Os dejé a todos sin luz. Lo siento. ¿Me ayudas a devolverla?» (Penumbra) · C74 «Pon cada joya en su sitio.»
+
+## 19. Arreglarse para el baile
+El camerino del castillo, con espejo grande. Tres vestidos, tres peinados y maquillaje de verdad: **se pinta con el dedo** sobre su cara (sombra de ojos, colorete, labios, purpurina). Luego peina a Penumbra, que nunca ha ido a un baile: se le desenreda el pelo y salen cosas de dentro (una pluma, una cuchara, un ratón).
+- C75 «¡Hay baile! Elige tu vestido.» · C76 «Nunca he ido a un baile.» (Penumbra) · C77 «Péinala. Con cuidado…»
+
+## 20. El baile y el sobre
+El salón del castillo, con todos: conejito, ratones, fantasmas, unicornio, ogro, piratas, Luna en su burbuja, salamandras, los dragones y Retumbo asomado a la ventana. Toca a cualquiera y baila con ella. Un compañero de la escuela se acerca a Penumbra: «Te buscamos. No sabíamos que tenías miedo». Corona y cielo con las siete constelaciones.
+Última escena: Tizón trae un sobre con un sello desconocido; el mapa se abre y hay tierras que no estaban. «¿Vamos?» Fundido. 💾
+
+---
+
+## Estrellas
+Unas 240 por partida. Constelación de las Nubes: **un dragoncito** (el bebé), que sale a la segunda. Se pierden solo en 4, 7, 13 y 16.
+
+## Qué cambia respecto a los borradores
+1. En el duelo, **las cinco joyas se recuperan parando ataques**; antes solo se robaba la del Volcán y no se entendía cuánto faltaba.
+2. El duelo pasa de tres rondas a dos: ocho ataques, no más de tres minutos.
+3. **Un pasillo de miedo** antes del duelo, y la Sombra lanza zarpazos mientras la persigue.
+4. Sobre Mamá Dragón se aprende que **sin faroles las islas bajan**: así el final se entiende solo.
+5. El farolillo azul que Penumbra le dejó al bebé **vuelve a ella** y es la última luz que se apaga.
+
+## Por decidir
+1. ¿Vale que sean dos archivos, 7A y 7B? *(Recomendado: sí; se prueba antes y cada uno pesa la mitad.)*
+2. ¿Constelación, el dragoncito? *(Recomendado: sí.)*
+3. ¿Los tres segundos de negro, con la nana ya sonando bajito o en silencio con las respiraciones? *(Recomendado: silencio, y luego la nana.)*
+
+## Imágenes de Gemini
+Ya hay: Penumbra (muchas posturas), Penumbra de niña (AP), Mamá Dragón (AR), el bebé, las salamandras, la princesa, los objetos, los amigos de todas las zonas.
+Faltan unas 34: orden **AS**. La tanda 1 (lo que no depende de este guion) ya se puede pedir.

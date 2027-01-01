@@ -1,5 +1,7 @@
 # Del Volcán al Castillo de las Nubes: por qué flota y cómo se sube (propuesta)
 
+**El guion completo, del 1 de enero, está en `reino-nubes.md` y manda sobre este borrador.**
+
 **27 dic. 2026.** Decidido: **flota por los faroles y, al apagarlos, baja y encaja en su montaña** (queda por pulir). **Elegido por la familia: se sube con «El farol»**, y Mamá Dragón los coge al vuelo (apartado 5). Va entre el Volcán (zona 6, aún sin guion) y las Nubes (`reino-final.md`).
 La idea de partida es de la familia: montañas que flotan, con el asombro de *Avatar*. De ahí se toma solo la sensación: ni formas, ni nombres, ni animales; tampoco se le nombra a Gemini.
 

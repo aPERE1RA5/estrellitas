@@ -1,5 +1,7 @@
 # Zona 7: el Castillo de las Nubes y el final (borrador)
 
+**El guion completo, del 1 de enero, está en `reino-nubes.md` y manda sobre este borrador.**
+
 **Borrador del 27 dic. 2026, puliéndose con la familia.** Es una escaleta: las frases se escriben cuando esté cerrada. 🎬 = no se juega. 💾 = se guarda.
 **Elegido por la familia**: un castillo que es una escuela de magia, con un sombrero que habla y da poderes; los cinco regalos del viaje son los poderes; en la lucha **se usan todos, cada uno contra el ataque que le toca**; un solo final, el mismo siempre.
 

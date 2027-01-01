@@ -1,4 +1,4 @@
-# Zona 7: las Nubes y el final del viaje (guion, 1 ene. 2027, por aprobar)
+# Zona 7: las Nubes y el final del viaje (guion aprobado por la familia el 1 ene. 2027)
 
 Une `reino-subida.md` (cómo se sube), `reino-final.md` (el castillo) y `reino-penumbra.md` (por qué es así), con lo aprendido al probar las otras zonas. Donde no coincidan, manda este. 🎬 = película. 🎮 = se juega. 🚪 = opcional. 💾 = se guarda.
 Se monta en dos archivos de prueba: **7A, la subida** (unos 9 minutos) y **7B, el castillo y el final** (unos 17).
@@ -178,11 +178,11 @@ Unas 240 por partida. Constelación de las Nubes: **un dragoncito** (el bebé), 
 4. Sobre Mamá Dragón se aprende que **sin faroles las islas bajan**: así el final se entiende solo.
 5. El farolillo azul que Penumbra le dejó al bebé **vuelve a ella** y es la última luz que se apaga.
 
-## Por decidir
-1. ¿Vale que sean dos archivos, 7A y 7B? *(Recomendado: sí; se prueba antes y cada uno pesa la mitad.)*
-2. ¿Constelación, el dragoncito? *(Recomendado: sí.)*
-3. ¿Los tres segundos de negro, con la nana ya sonando bajito o en silencio con las respiraciones? *(Recomendado: silencio, y luego la nana.)*
+## Decidido (1 ene., lo recomendado)
+1. Dos archivos de prueba, 7A y 7B; se monta primero la subida.
+2. La constelación es el dragoncito.
+3. Al apagar las luces, tres segundos en silencio con las dos respiraciones; después, la nana.
 
 ## Imágenes de Gemini
 Ya hay: Penumbra (muchas posturas), Penumbra de niña (AP), Mamá Dragón (AR), el bebé, las salamandras, la princesa, los objetos, los amigos de todas las zonas.
-Faltan unas 34: orden **AS**. La tanda 1 (lo que no depende de este guion) ya se puede pedir.
+Orden **AS** entregada entera: AS-1…7 en `ORDEN-AS-NUBES.md` y AS-8…55 en `ORDEN-AS-NUBES-2.md` (`fotos-privadas/`). Para montar la subida bastan las tandas 1 a 4. La piel de Mamá Dragón (AS-8…11) se pinta sobre plantillas de `tools/reino/gemini_dragona.py`, que guarda en `vistas.json` qué punto del modelo cae en cada píxel.

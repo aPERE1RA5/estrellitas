@@ -7,7 +7,7 @@ const enPlaza = (l, h, a) => [15 - a, CIU.y + h, CIU.cz + l], GP = -PI / 2;
 async function actoSilabas(v, nivel) {
   if (!await sitio(v, { acto: 'sílabas', tex: 'ciudad', mundo: (() => { CIU.on = true; const m = mundoCiudad(); m.cosas = m.cosas.filter((c) => hypot(c.x - 10, c.z - 6) > 9); return m; })(), plano: PLANO, agua: 1.5, ciudad: true })) return;
   for (const c of PLANO) c.luz = c.va = 1; const es = escala('mar-silabas', nivel), RO = es.de([RONDA_S[0], RONDA_S[1], RONDA_S[2], RONDA_S[2]]), alto = HH > W, SEP = alto ? 3.6 : 6.6, dC_ = alto ? -2.2 : 0;
-  const GR = RO.l.map(([p, voz, quien], i) => ({ p, sil: PALABRAS[p], voz, quien, l: (i - 1) * SEP, h: 2.5, a: 8.6, r: 1.15, f: i * 2, k: 1, gi: 0 })), L = L0({ x: enPlaza(-7.4, 0, 0)[0] - 12.6, y: CIU.y + 3.4, z: enPlaza(alto ? -3.4 : -7.6, 0, 0)[2], g: PI / 2 - 0.35 });
+  const GR = RO.l.map(([p, voz, quien], i) => ({ p, sil: PALABRAS[p], voz, quien, l: (i - 1) * SEP, l0: (i - 1) * SEP, h: 2.5, a: 8.6, a0: 8.6, r: 1.15, f: i * 2, k: 1, gi: 0 })), L = L0({ x: enPlaza(-7.4, 0, 0)[0] - 12.6, y: CIU.y + 3.4, z: enPlaza(alto ? -3.4 : -7.6, 0, 0)[2], g: PI / 2 - 0.35 });
   let actual = null, SM = [], hue = [], cae_ = [], T_ = null, marca = null, coge = null, ult = 0, dem = null; const cam_ = { l: 0, h: 3.4, a: dC_, ml: 0, mh: 2.0, ma: 9 }, vaCam = (d, t = 1.4) => lleva3(cam_, d, t);
   s.camF = () => [enPlaza(cam_.l + 0.10 * sin(s.A * 0.4), cam_.h, cam_.a), enPlaza(cam_.ml, cam_.mh, cam_.ma)]; s.camK = 5; s.corte = true;
   const cosa_ = (p, x, y, z, e, g, o = {}) => pintaBicho(p === 'mesa' ? 'mesita' : p, x, y, z, { g, e, tipo: 3, bri: 0.25, ...o }), centro = (q) => { const [x, y, z] = enPlaza(q.l, q.h + 0.05 * sin(s.A * 1.1 + q.f), q.a); return [x, y, z]; };
@@ -15,7 +15,7 @@ async function actoSilabas(v, nivel) {
   const PR = 2.6, donde = (b) => rayo3(b.x * W, b.y * HH, PR), TAM = alto ? 0.25 : 0.27, RB = () => TAM * foco() * HH / 2 / PR;
   const hueco3 = (i) => { const n = hue.length, w = 0.80, c = centro(actual); return [c[0] + 1.25, c[1] - actual.r - 0.28, c[2] + (i - (n - 1) / 2) * w]; };
   pintaDuros = () => {
-    for (const q of GR) { const [x, y, z] = centro(q); pintaPeana(...enPlaza(q.l, 0, q.a)); if (q.k > 0.02) cosa_(q.p, x, y, z, 0.95, GP + PI + 0.45 * sin(s.A * 0.6 + q.f), { cab: 0.08 * sin(s.A * 0.9 + q.f) }); }
+    for (const q of GR) { const [x, y, z] = centro(q); pintaPeana(...enPlaza(q.l0, 0, q.a0)); if (q.k > 0.02) cosa_(q.p, x, y, z, 0.95, GP + PI + 0.45 * sin(s.A * 0.6 + q.f), { cab: 0.08 * sin(s.A * 0.9 + q.f) }); }
     for (const c of cae_) c.pinta(); if (T_) T_.pinta(); if (actual) hue.forEach((h, i) => { const p = hueco3(i); pintaBicho('almeja', p[0] - 0.02, p[1] - 0.20, p[2], { g: GP, cab: -1.25, e: 0.42, bri: h.on ? 0.5 : 0.15 }); });
   };
   pintaClaros = () => {
@@ -50,7 +50,7 @@ async function actoSilabas(v, nivel) {
   Object.assign(cam_, { l: 0, h: 3.4, a: dC_, ml: 0, mh: 2, ma: 9 }); let hecha = 0, primera = true, total = 0;
   while (hecha < 3) {
     s.fase = 'juego'; manda(primera ? 'n21' : 'n124'); let el = null; const t0 = s.A; s.toques = () => GR.filter((q) => q.k > 0.5).map((q) => [...centro(q), q.r, () => { el ??= q; }]); s.sol = () => ({ toca: GR.filter((q) => q.k > 0.5).map(centro) });
-    await hasta(() => el || s.A - t0 > 22, v); if (!sigue(v)) return; el ??= GR.find((q) => q.k > 0.5); s.toques = null; s.sol = null; mision = null; suena('plof', 0.5, 1.2); el.tiembla = 1; lleva3(el, { tiembla: 0 }, 0.6); actual = el; hue = []; vaCam({ l: el.l, h: 2.35, a: el.a - (alto ? 6.6 : 4.9), ml: el.l, mh: 2.05, ma: el.a }, 1.5); await espera(1.5); if (!sigue(v)) return;
+    await hasta(() => el || s.A - t0 > 22, v); if (!sigue(v)) return; el ??= GR.find((q) => q.k > 0.5); s.toques = null; s.sol = null; mision = null; suena('plof', 0.5, 1.2); el.tiembla = 1; lleva3(el, { tiembla: 0 }, 0.6); actual = el; hue = []; const sl = sign(el.l0) * 2.2; /* se suelta y flota hacia el centro de la plaza: pegada a las casas, la cámara se metía en una */ lleva3(el, { l: sl, a: 7.5 }, 1.4); vaCam({ l: sl, h: 2.35, a: 7.5 - (alto ? 6.6 : 4.9), ml: sl, mh: 2.05, ma: 7.5 }, 1.5); await espera(1.5); if (!sigue(v)) return;
     const faltan = RO.facil ? [0] : el.sil.map((_, i) => i); hue = el.sil.map((t, i) => ({ t, on: !faltan.includes(i) }));
     if (primera) { // la muestra, con dos letras que no son las suyas
       const D = RO.hechas ? null : ['N', 'O']; if (D) { nuevas(D); await espera(0.7); s.fase = 'cine'; di('n92'); await espera(1.2); const [a, b] = SM, k = { t: 0 }; if (sigue(v)) { a.fija = b.fija = 1; dem = { x: a.x, y: a.y, al: 0 }; lleva3(dem, { al: 1 }, 0.3); await espera(0.5); const x0 = a.x, y0 = a.y; s.sigueA = [() => { a.x = mez(x0, b.x, k.t); a.y = mez(y0, b.y, k.t) - 0.10 * sin(k.t * PI); if (dem) { dem.x = a.x; dem.y = a.y; } }]; await lleva3(k, { t: 0.94 }, 1.5); s.sigueA = null; a.ido = b.ido = 1; const n = { t: 'NO', x: b.x, y: b.y, sx: b.x, sy: b.y, f: 0, e: 1.2, fija: 1 }; SM.push(n); suena('plof', 0.8); dem = null; await hasta(() => !hablando, v); await oye('NO'); await espera(0.5); n.ido = 1; suena('plof', 0.5, 1.5); burbujas(...donde(n), 10, 0.5, 0.04); } }

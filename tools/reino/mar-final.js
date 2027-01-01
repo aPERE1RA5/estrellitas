@@ -7,11 +7,13 @@ let s = nuevo(), nivelAhora = 'normal';
 pantalla = (x, y, z) => { if (x === s.x && z === s.z && s.fase !== 'inicio') { if (lu.monta) [x, y, z] = [lu.x, lu.y + 0.8, lu.z]; else { x += cx(s.z); y += suelo(x, z); } } const v = [x - cam.p[0], y - cam.p[1], z - cam.p[2]], p = (b) => v[0] * b[0] + v[1] * b[1] + v[2] * b[2], d = p(cam.F), k = foco() * HH / 2 / max(d, 0.05); return [W / 2 + p(cam.R) * k, HH / 2 - p(cam.U) * k, k, d]; };
 const suma = (n) => { s.n += n; alSumar(n); $('cuenta').textContent = s.n; $('estrellas').animate?.([{ scale: 1.25 }, { scale: 1 }], 220); };
 const lleva3 = (o, d, t, lineal) => new Promise((r) => { s.tw = s.tw.filter((w) => w.o !== o || !Object.keys(d).some((k) => k in w.d)); s.tw.push({ o, d, de: Object.fromEntries(Object.keys(d).map((k) => [k, o[k] ?? 0])), t: 0, dura: QUIETO ? 0.01 : t, lineal, r }); });
-const tapa = async (como = '') => { $('velo').className = `va ${como}`; await espera(0.95); };
+let nVelo = 0; /** Destapa la pantalla, pero después de tres imágenes pintadas debajo: los tirones de estrenar un sitio se los lleva el velo. */
+const abreVelo = () => { const n = ++nVelo; let k = 3; const f = () => { if (n !== nVelo) return; if (--k < 0) $('velo').classList.remove('va'); else requestAnimationFrame(f); }; requestAnimationFrame(f); };
+const tapa = async (como = '') => { nVelo++; $('velo').className = `va ${como}`; await espera(0.95); };
 const FUERA = Symbol('fuera');
 /** Una escena de película: bandas negras y ⏭. Si la pasa, se deja a medias y sigue lo de después. Devuelve si se sigue jugando. */
 async function pelicula(v, guion) {
-  let fuera_ = false; const ok = () => { if (fuera_ || !sigue(v)) throw FUERA; }; s.fase = 'cine'; document.body.classList.add('cine'); $('pasa').hidden = false; $('mandos').hidden = true; $('velo').classList.remove('va'); $('pasa').onclick = () => { fuera_ = true; hablando?.(); calla(); };
+  let fuera_ = false; const ok = () => { if (fuera_ || !sigue(v)) throw FUERA; }; s.fase = 'cine'; document.body.classList.add('cine'); $('pasa').hidden = false; $('mandos').hidden = true; abreVelo(); $('pasa').onclick = () => { fuera_ = true; hablando?.(); calla(); };
   try { await guion({ espera: async (t) => { const f = s.A + t; await hasta(() => fuera_ || s.A >= f, v); ok(); }, di: async (n) => { await di(n); ok(); } }); } catch (e) { if (e !== FUERA) throw e; }
   if (!sigue(v)) return false; s.tw = []; s.sigueA = null; document.body.classList.remove('cine'); $('pasa').hidden = true; $('mandos').hidden = false; return true;
 }
@@ -31,6 +33,8 @@ function subeNitidez() {
   const t = performance.now(), ms = t - NI.t; NI.t = t; if (ms > 500 || $('velo').classList.contains('va')) { NI.n = NI.malos = 0; return; } if (res < NI.res - 0.01 && t - NI.subio < 25000) NI.tope = max(0.8, NI.de); NI.res = res;
   NI.n++; NI.malos += ms > 21; if (NI.n < 240) return; const bien = NI.malos / NI.n < 0.05; NI.n = NI.malos = 0; if (bien && res < NI.tope - 0.02) { NI.de = res; res = NI.res = min(NI.tope, res * 1.1); NI.subio = t; medidas(); }
 }
+/** Lo más nítido que se pinta aquí: en lo hondo, a oscuras, menos (no se nota, y la tablet va suelta). Se cambia con la pantalla tapada. */
+function topeNitidez(k) { NI.tope = min(devicePixelRatio || 1, k); NI.n = NI.malos = 0; if (res > NI.tope) { res = NI.res = NI.tope; medidas(); } }
 function cuadro() { if (!lu.b) return; subeNitidez(); tocables = s.toques?.() || []; pintaMar(); }
 const dePuntos = (n) => (e) => { abreAudio(); s.puntos?.[n]?.(e); }; for (const [t, n] of [['pointerdown', 'baja'], ['pointermove', 'mueve'], ['pointerup', 'sube'], ['pointercancel', 'sube']]) lienzo.addEventListener(t, dePuntos(n));
 const ACTOS = [actoArena, actoRed, actoVuelo, actoPuerta, actoCiudad, actoSilabas, actoFaro, actoSalon, actoTiburon, actoGaleon, actoAbismo, actoRayo, actoFarol, actoCielo, actoChimenea, actoCueva], PRUEBAS = { 4: { desde: 2, salta: ENTRA_TUNEL - 26 }, 6: { desde: 4 } }; for (let i = 5; i < ACTOS.length; i++) PRUEBAS[15 + i] = { desde: i, ...(ACTOS[i] === actoCielo ? { bolsa: { n: 270 } } : {}) }; // los botones: 0-3 (el 4, el túnel), 6 la ciudad y, del 20 en adelante, lo que viene después

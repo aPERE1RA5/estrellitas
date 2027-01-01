@@ -564,3 +564,5 @@ Las sílabas sueltas (ma, me, mi…, con m, p, l, s, t y n) también se graban.
 12. En la persecución pasa por las estrellas y no se cogen.
 13. La lava del final aparece de la nada; no se entiende el volcán bajo el mar, de dónde sale ni hacia dónde van.
 14. El bebé dragón con casco debe ser ya el de las imágenes del Volcán.
+
+**Fluidez en la tablet (1 ene. 2027), lo primero de todo**: 31 imágenes por segundo, 29,5 % de tirones y nitidez 0,80; primer minuto 39 (7,1 %) y último 30 (36,5 %). Peor: pez farol 72 %, rayo 66 % y tiburón 64 %; al aparecer cada parte 14,7 %, con 666 ms de espera en el faro. Aligerar antes de decorar (puede explicar el retardo de Luna, nota 3).

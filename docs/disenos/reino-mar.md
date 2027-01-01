@@ -603,3 +603,5 @@ Las sílabas sueltas (ma, me, mi…, con m, p, l, s, t y n) también se graban.
   - N149 «Mira el suelo. Se abre una grieta, y la piedra se pone roja de tanto calor. ¡Eso es la lava!»
   - N150 «¿Lo has notado? El suelo ha temblado un poquito.»
   - N151 «Allí, al fondo, hay una luz roja. ¿Qué será?»
+
+**AK-17…25 recibidas y montadas** (1 ene. 2027, esperando la prueba de la familia en la tablet): valen las nueve. Memoria: montaña, 119 MB, y pez farol, 117 (tope 120): no añadir nada ahí.

@@ -5,6 +5,7 @@ const ANIMALES = {
   gato: { clave: 'reino-prueba-estrellas', pinta: pintaGato, saluda: () => son.miau(), espalda: ['ge-mira', 104], mira: ['ge-mira', 74], salta: 'ge-caza', dibujos: /^ge-/ },
   zorro: { clave: 'reino-prueba-estrellas-bosque', pinta: pintaZorro, saluda: () => son.brillo(), espalda: ['z-espalda', 104], mira: ['z-mira', 78], salta: 'z-corre', dibujos: /^z-/ },
   ballena: { clave: 'reino-prueba-estrellas-bahia', pinta: pintaBallena, saluda: () => { suena('uuh', 0.5, 0.45); son.brillo(); }, espalda: ['ba-espalda', 96], mira: ['ba-ojo', 60], salta: 'ba-salta', dibujos: /^ba-/ },
+  fenix: { clave: 'reino-prueba-estrellas-volcan', pinta: pintaFenix, saluda: () => { suena('aleteo', 0.9, 0.7); son.brillo(); }, espalda: ['fe-vuela', 96], mira: ['fe-pie', 78], salta: 'fe-sube', dibujos: /^fe-/ },
 };
 const ANOCHECE = () => { try { return tarde; } catch { return 1; } }; // `tarde` solo existe en el Jardín
 const yaEsta = (id) => { try { const b = JSON.parse(localStorage.getItem(ANIMALES[id].clave) || '{}'); return !!(b.entero || b.gato); } catch { return false; } };
@@ -45,4 +46,10 @@ function pintaBallena(o) {
   const n = o.va || t < 1.4 ? 'ba-salta' : o.quieto > 12 && t > 4 ? 'ba-duerme' : o.quieto > 0.7 ? (A % 4.3 > 4.1 ? 'ba-duerme' : 'ba-ojo') : 'ba-espalda', h = { 'ba-espalda': 0.78, 'ba-salta': 0.8 }[n] ?? 0.62;
   pinta(n, o.x, y, o.z, h, { py: 0.5, al, emis: 0.75, esp: o.va && o.va.x < s.x ? -1 : 1, rot: 0.06 * sin(A * 1.3 + 1) }); if (random() < 0.14) parte({ x: o.x + (random() - 0.5) * 0.9, y: y + (random() - 0.5) * 0.4, z: o.z - 0.02, vy: 0.15, vida: 1, tam: 0.11, c: [0.8, 0.85, 1] });
   if (s.fase === 'paseo') tocables.push([o.x, y, o.z, 0.5, () => { if (A - o.mimo < 1) return; o.mimo = s.A; suena('uuh', 0.4, 0.5); son.brillo(); chispas(o.x, y + 0.5, o.z, 16, { c: [0.8, 0.88, 1] }); }]);
+}
+/** El fénix vuela a su lado, aleteando; quieta, se posa. */
+function pintaFenix(o) {
+  const { A } = s, al = 0.96 * o.al, t = A - o.mimo, quieto = o.quieto > 2, y = quieto ? 0 : 1.1 + o.y + 0.16 * sin(A * 3) + (t < 1.4 ? sin(t / 1.4 * PI) * 0.6 : 0); if (al < 0.02) return; pinta('punto', o.x, y + 0.5, o.z + 0.01, 1.8, { py: 0.5, emis: 1, al: 0.3 * al, tin: [1, 0.6, 0.25] });
+  pinta(quieto ? (o.quieto > 12 ? 'fe-duerme' : 'fe-pie') : sin(A * 6) > 0 ? 'fe-vuela' : 'fe-abajo', o.x, y, o.z, quieto ? 0.78 : 0.95, { al, emis: 0.7, esp: o.va && o.va.x < s.x ? -1 : 1 }); if (random() < 0.16) parte({ x: o.x + (random() - 0.5) * 0.9, y: y + 0.3, z: o.z - 0.02, vy: -0.15, vida: 1, tam: 0.1, c: [1, 0.65, 0.3] });
+  if (s.fase === 'paseo') tocables.push([o.x, y + 0.4, o.z, 0.5, () => { if (A - o.mimo < 1) return; o.mimo = s.A; suena('aleteo', 0.8); son.brillo(); chispas(o.x, y + 0.5, o.z, 16, { c: [1, 0.7, 0.3] }); }]);
 }

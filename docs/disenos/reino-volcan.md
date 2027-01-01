@@ -158,3 +158,88 @@ Montado: empieza a la orilla del lago, con el traje de buzo que se acaba de quit
 - V48 «¡Ya estamos fuera del agua! Dejamos aquí el traje de buzo, que pesa mucho.»
 - V49 «Se ha metido en su nido. ¡Es una cáscara de huevo enorme!»
 - V50 «¡La cáscara resbala! ¡Corre, salta dentro!»
+
+## La zona entera, montada (1 ene. 2027, esperando la prueba de la familia en la tablet)
+
+Trece partes, con botón directo en la portada (`paseo.empieza(0…12)`):
+1. **El lago** y 2. **El cascarón** (ya probados).
+3. **Los espejos** (`volcan-espejos.js`): dos laberintos que cambian cada vez; el reflejo va al revés, es azulado y no estornuda. Al final, el ojo enorme tras el cristal.
+4. **¿Quién tiene el casco?** (`volcan-ciudad.js`): pistas («tiene manchas», «no lleva nada azul») sobre 5 o 6 salamandras; tres rondas.
+5. **Las galletas**: amasar, recortar estrellas, contar pepitas (o leer el número de cada una) y hornearlas soplando.
+6. **El taller** y el recuerdo de Penumbra, que eligió el farol más pequeño.
+7. **Debajo de la mesa**: quieta mientras Mamá Dragón olisquea.
+8. **El suelo es lava** (`volcan-lava.js`): losas que se hunden, salamandras que llevan, zapatitos y capa. Si cae, sale disparada de un salto: no pierde nada.
+9. **El puente** (`volcan-vias.js`): poner o quitar piedras hasta que sean las justas. 10. **La vagoneta**, con la sombra detrás.
+11. **Retumbo** (`volcan-retumbo.js`): qué le pasa (enfadado, triste, asustado) y ayudarle: respirar, una galleta, una mano en la mejilla. Joya verde y cristal de la nana.
+12. **El cráter**: Penumbra deja su vela; flores de fuego; la barca sube a las nubes. 13. **El cielo del fénix**.
+
+Todas acaban solas si no toca nada. Medido: 99 MB en la gráfica como mucho (Retumbo). Las láminas se juegan con `lamina()` (`volcan-laminas.js`); cada parte carga solo sus dibujos (`DE_SITIO`).
+Recortes: `volcan_mas.py`. Mamá Dragón es todavía nuestro modelo de ordenador: lo sustituye la orden **AR** (`fotos-privadas/ORDEN-AR-VOLCAN-2.md`).
+
+**Frases nuevas o cambiadas** (con la voz de la app; próxima libre, V97):
+- V4 «El bebé se ha metido entre los espejos. Lleva el dedo hasta él.»
+- V5 «¡Clinc! Era un reflejo. El de verdad estornuda. Míralos bien.»
+- V9 «Todos llevan algo en la cabeza. ¿Quién tiene tu casco?»
+- V10 «Tiene la cola larga.»
+- V11 «No tiene manchas.»
+- V12 «Lleva algo azul.»
+- V13 «¡Eres tú!»
+- V16 «Vamos a hacer galletas. Amasa.»
+- V17 «Recorta las estrellas con el dedo.»
+- V18 «Pon cinco pepitas en cada una.»
+- V20 «¡Perfectas! Huelen tanto que se huele desde lejos.»
+- V24 «¡Chis! Debajo de la mesa. Pon el dedo y no lo muevas.»
+- V26 «¡El suelo es lava! Toca una piedra y salta.»
+- V27 «¡Pssss! Casi. El pelo te huele a tostada.»
+- V30 «¡Viene! ¡Inclina la vagoneta con el dedo!»
+- V31 «¡Se rompe el puente! Haz la cinta.»
+- V35 «Está enfadado. Respira con él: pon el dedo y coge aire… quítalo, y sopla.»
+- V40 «Le ha dejado su luz.»
+- V51 «¡Quiere jugar al escondite!»
+- V52 «¡Cuidado! Aquí los reflejos también se mueven.»
+- V53 «¡Lo has encontrado! Otra vez.»
+- V54 «¡Te pillé! Se lo está pasando muy bien.»
+- V55 «¿Qué era eso? Corre, por aquí. Al fondo hay luz.»
+- V56 «Tiene la cola corta.»
+- V57 «Tiene manchas.»
+- V58 «Lleva algo rojo.»
+- V59 «Lo que lleva tiene mango.»
+- V60 «Lo que lleva no tiene mango.»
+- V61 «¡Se lo ha lanzado a otro! ¿Quién lo tiene ahora?»
+- V62 «Pon dos pepitas en cada una.»
+- V63 «Pon tres pepitas en cada una.»
+- V64 «Pon cuatro pepitas en cada una.»
+- V65 «Pon seis pepitas en cada una.»
+- V66 «Pon siete pepitas en cada una.»
+- V67 «Pon ocho pepitas en cada una.»
+- V68 «Pon nueve pepitas en cada una.»
+- V69 «A esta le faltan. Cuéntalas.»
+- V70 «Mira el número de cada galleta. Esas son sus pepitas.»
+- V71 «¡Ay! Se le ha escapado un estornudo de fuego. Se han quemado todas.»
+- V72 «Pon el dedo para soplar, y quítalo cuando estén doradas.»
+- V73 «¡Uy! Se han pasado. Vamos con otra bandeja.»
+- V74 «Había de más, y se las ha comido él.»
+- V75 «Toca las cosas. ¡Funcionan todas!»
+- V76 «Esta niña eligió el farol más pequeño de todos. ¿A quién se parece?»
+- V77 «¿Oyes eso? ¡Viene alguien muy grande! ¡Escóndete!»
+- V79 «Las salamandras también te llevan. Espera a que se acerque.»
+- V80 «¡Ese salto es muy grande! Ponte los zapatitos.»
+- V81 «¡Llueve fuego! Abre la capa.»
+- V82 «En la vagoneta hay…»
+- V83 «Hacen falta…»
+- V84 «¡Justo! Ya podemos pasar.»
+- V85 «Pon el dedo en el lado de la vía buena.»
+- V86 «¡Nos ha pillado! Solo ha soplado. ¡Seguimos!»
+- V89 «¡Ay! Estamos encima de una nariz de piedra.»
+- V90 «¿Y ahora? ¿Qué le pasa?»
+- V91 «No es eso. Mírale las cejas y la boca.»
+- V92 «Eso no lo quiere. Prueba otra cosa.»
+- V94 «Se ha apagado todo. Y al bebé le da miedo la oscuridad.»
+- V95 «¡Es un fénix! Un pájaro de fuego que nace de la ceniza.»
+- V96 «¡Ha bajado contigo!»
+- R1 «¡Uaaaaaah!»
+- R2 «No… puedo… dormir.»
+- R3 «Creí que no venía nadie.»
+- R4 «Buenas… noches.»
+- P1 «No me miréis así.»
+- P2 «Toma. Pero no se lo digas a nadie.»

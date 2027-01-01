@@ -186,3 +186,52 @@ Unas 240 por partida. Constelación de las Nubes: **un dragoncito** (el bebé), 
 ## Imágenes de Gemini
 Ya hay: Penumbra (muchas posturas), Penumbra de niña (AP), Mamá Dragón (AR), el bebé, las salamandras, la princesa, los objetos, los amigos de todas las zonas.
 Orden **AS** entregada entera: AS-1…7 en `ORDEN-AS-NUBES.md` y AS-8…55 en `ORDEN-AS-NUBES-2.md` (`fotos-privadas/`). Para montar la subida bastan las tandas 1 a 4. La piel de Mamá Dragón (AS-8…11) se pinta sobre plantillas de `tools/reino/gemini_dragona.py`, que guarda en `vistas.json` qué punto del modelo cae en cada píxel.
+
+## La subida (7A), montada (1 ene., esperando la prueba de la familia en la tablet)
+`tools/reino/nubes-farol|sube|vuelo|plastilina|escalera|final.js`, `nubes.html`, `monta-nubes.mjs`. Usa el motor y las láminas del Volcán. Seis partes, y los botones de su portada van directos: coser el farol, el farol sube, el rayo y Mamá Dragón (el rescate y el vuelo), el abrazo, las nubes de plastilina y la escalera rota.
+Todas se acaban solas si no toca nada, en los tres niveles. 9,7 MB de archivo; 97 MB en la gráfica como mucho (con Mamá Dragón).
+
+- **El farol es el suyo**: los parches que cose, con sus colores, se ven en toda la subida y en la película del rayo (`coseTela`, `papelRecto`; en la prueba se guardan en `localStorage`, `reino-prueba-farol`).
+- **El farol sube**: nunca se queda atascada: si lleva 10 s sin subir, el farol encoge para los choques (`cabe`). La cascada descansa 5 s, más de lo que se tarda en pasar.
+- **Las nubes** son 62 copos (`hazNube`); la sombra de detrás enseña la forma, vale cualquiera y al final se acerca a la suya. Los ojos, donde ella toque.
+- **La escalera**: si cae, una nube la sube. Las estrellas solo se pierden con los rayos del vuelo.
+- El rescate (`rescate.js`) va en un marco y pide la voz, los sonidos y las estrellas a la página de fuera (`window.PADRE`). Mamá Dragón ya lleva la pintura de la AS-8…11 (`dragona_piel.py`) y la cabeza nueva.
+
+Frases tal como suenan (voz de la app hasta que se graben; la próxima libre es la C37):
+
+- **C1** «¡Mira! Los faroles de Penumbra la llevan volando.»
+- **C2** «El aire caliente sube… ¡y se lleva el farol!»
+- **C3** «¿Y si hacemos uno para nosotros? ¡Uno muy grande!»
+- **C4** «Busca el trozo que encaja en el hueco. Mira también su color.»
+- **C5** «Ese no lo tapa: se escapa el aire. Prueba otro.»
+- **C6** «Ahora cóselo. Pasa el dedo por las puntadas.»
+- **C7** «Pon el dedo y el bebé sopla. Quítalo, y bajamos.»
+- **C8** «Ahí abajo está todo lo que has ayudado.»
+- **C9** «¡El castillo de Penumbra! Son sus faroles los que lo levantan.»
+- **C10** «¡El farol se quema! ¡Agárrate!»
+- **C11** «¡Es la sombra! ¡Viene a por nosotros!»
+- **C12** «¡Nos ha cogido! No quería hacernos daño… ¡Es su mamá!»
+- **C13** «Lleva a la mamá con el dedo.»
+- **C14** «¿Has visto? Sin faroles, la isla baja.»
+- **C15** «¡Esa nube está gris! ¡Apártate!»
+- **C16** «Lo buscaba a él. Por eso corría tanto.»
+- **C17** «El farolillo de Penumbra. Habrá que devolvérselo.»
+- **C18** «No hay camino. ¡Pero hay nubes! Son como plastilina.»
+- **C19** «Estírala con el dedo.»
+- **C20** «Aplástala, aplástala…»
+- **C21** «Dale vueltas.»
+- **C22** «Ahora ponle los ojos.»
+- **C23** «La escalera del castillo. Está rota, pero llega.»
+- **C24** «¡Ese escalón se mueve! ¡Corre!»
+- **C25** «Una campana… Esto era una escuela.»
+- **C26** «Encaja, pero ese color no toca. Mira los banderines.»
+- **C27** «¡Ya está! ¡Todos a la cesta!»
+- **C28** «¡Cuidado con la cascada! Espera a que pare.»
+- **C29** «¡Boing! Por ahí no cabemos.»
+- **C30** «Llama a las nubes con la Cinta.»
+- **C31** «Un gusano. ¡Es un puente!»
+- **C32** «¡Una tortuga que flota!»
+- **C33** «¡Un caracol! ¡Menudo tobogán!»
+- **C34** «Faltan muchos escalones. ¡Los Zapatitos!»
+- **C35** «¡Caen chispas! Tápate con la Capa.»
+- **C36** «¿Lo has visto? Tizón nos espía desde los faroles.»

@@ -67,7 +67,7 @@ for v, n, a, q, y in zip(cuerpo.data.vertices, nn, an, R[:, 0], p[:, 1]):
     lomo = math.exp(-(a / .20) ** 2) * (q < 1.25); v.co += n * (.05 * lomo + .030 * ruido(v.co, .8, 3))
 # colores
 def col(*c): return np.array(c, float)
-VER, OSC, CLA, CRE, TUR, LIL = col(.20, .47, .27), col(.055, .20, .155), col(.43, .66, .33), col(.90, .80, .55), col(.10, .43, .42), col(.55, .38, .66)
+VER, OSC, CLA, CRE, TUR, LIL = col(.20, .47, .27), col(.055, .20, .155), col(.43, .66, .33), col(.90, .80, .55), col(.20, .35, .47), col(.55, .42, .68)
 def mz(a, b, k): return a + (b - a) * np.asarray(k)[..., None]
 def pielde(p, an, R, nz):
     """Color de la piel y cuánto es barriga (canal a)."""
@@ -131,7 +131,7 @@ for l, s in (('d', 1), ('i', -1)):
     lona(P, W, np.sin(u * math.pi)[:, None] * np.linspace(0, .4, m_)[None], 4)
 # --- Cresta: placas en forma de hoja, del cuello a la punta de la cola, con hueco para la cesta
 def placa(b, d, al, an, nom, H_, c=TUR, gr=.10):
-    b, d = Vector(b), Vector(d).normalized(); at = Vector((0, -1, 0)) if abs(d.y) < .9 else Vector((0, 0, 1)); at = (at - d * at.dot(d)).normalized(); k = np.linspace(0, 1, 8); pts = [b + d * (al * q) + at * (al * .42 * q * q) for q in k]; an_ = an * (1.15 * (1 - k) ** .85 + .30 * np.sin(k * math.pi) + .01); o = aplica(T('placa', pts, [(a, gr * (1 - q) + .008) for a, q in zip(an_, k)], 10, lad=at), 'TRIANGULATE'); liso(o, mz(mz(np.tile(OSC, (80, 1)), c, ss(0, .4, np.repeat(k, 10))), col(.55, .80, .70), ss(.6, 1, np.repeat(k, 10)) * .6), H_(o), .35); return o
+    b, d = Vector(b), Vector(d).normalized(); at = Vector((0, -1, 0)) if abs(d.y) < .9 else Vector((0, 0, 1)); at = (at - d * at.dot(d)).normalized(); k = np.linspace(0, 1, 8); pts = [b + d * (al * q) + at * (al * .42 * q * q) for q in k]; an_ = an * (1.15 * (1 - k) ** .85 + .30 * np.sin(k * math.pi) + .01); o = aplica(T('placa', pts, [(a, gr * (1 - q) + .008) for a, q in zip(an_, k)], 10, lad=at), 'TRIANGULATE'); liso(o, mz(mz(np.tile(c * .62, (80, 1)), c, ss(0, .5, np.repeat(k, 10))), c * 1.35, ss(.6, 1, np.repeat(k, 10)) * .7), H_(o), .35); return o
 y = 8.9
 while y > -14.2:
     j = int(np.abs(E[:, 0] - y).argmin()); r = E[j, 3]; t = (y + 14.6) / 23; al = .42 + .62 * r + .16 * (random.random() - .5)
@@ -140,7 +140,7 @@ while y > -14.2:
 for g, la in ((0, 1.5), (.62, 1.1), (-.62, 1.1), (1.15, .75), (-1.15, .75)):  # el abanico de la cola
     placa((0, -14.3, .12), (math.sin(g), -math.cos(g), .10), la, .34, '', lambda o: soloHueso(o, 'cola7'), LIL * .9, .045)
 # --- Cabeza, en su propio sitio: el origen es la nuca
-N0 = np.array([0, 9.35, 2.12]); SEC = curva([(-.55, .50, .50, -.52), (-.1, .64, .60, -.54), (.35, .80, .70, -.42), (.80, .78, .68, -.20), (1.2, .60, .50, -.16), (1.6, .47, .36, -.15), (2.05, .42, .29, -.17), (2.5, .44, .30, -.20), (2.8, .38, .24, -.18), (3.02, .22, .10, -.10)], 60)
+N0 = np.array([0, 9.35, 2.12]); SEC = curva([(-.55, .52, .56, -.56), (-.1, .70, .74, -.64), (.35, .84, .86, -.52), (.80, .82, .80, -.24), (1.2, .64, .62, -.17), (1.6, .50, .49, -.16), (2.05, .43, .41, -.17), (2.5, .43, .38, -.20), (2.8, .38, .33, -.20), (3.04, .24, .16, -.12)], 60)
 def loft(nom, sec, lados=48, ex=2.4):
     v, f = [], []
     for y, w, a, b in sec:
@@ -149,15 +149,15 @@ def loft(nom, sec, lados=48, ex=2.4):
     n = len(sec); f = [(i * lados + k, i * lados + (k + 1) % lados, (i + 1) * lados + (k + 1) % lados, (i + 1) * lados + k) for i in range(n - 1) for k in range(lados)] + [tuple(range(lados)), tuple((n - 1) * lados + k for k in range(lados))]; o = malla(nom, v, f); normales(o); return o
 q = [loft('craneo', SEC)]
 for s in (-1, 1):
-    q += [T('ceja', curva([(s * .42, .25, .64), (s * .62, .68, .64), (s * .62, 1.08, .69), (s * .44, 1.46, .66)], 14), [.10, .13, .155, .17, .175, .17, .16, .15, .135, .12, .10, .08, .06, .04], 12), bola((s * .60, .55, .02), .36, (.75, 1.25, 1.0)), bola((s * .235, 2.62, .23), .17, (.9, 1.25, .85)), T('labio', curva([(s * .66, .62, -.06), (s * .54, 1.2, -.14), (s * .43, 1.9, -.13), (s * .42, 2.5, -.17), (s * .26, 2.88, -.13)], 16), [.10] * 16, 10), T('pomulo', curva([(s * .70, .10, .28), (s * .74, .60, .16), (s * .52, 1.35, .10), (s * .38, 2.1, .16)], 14), np.linspace(.17, .05, 14), 10)]
-q.append(T('puente', curva([(0, .5, .66), (0, 1.3, .47), (0, 2.1, .30), (0, 2.6, .30)], 14), np.linspace(.20, .10, 14), 12)); cab = une(q); aplica(cab, 'REMESH', mode='VOXEL', voxel_size=.022); aplica(cab, 'SMOOTH', factor=.5, iterations=5)
-OJO = np.array([.545, 1.01, .345]); RO = .235
+    q += [T('ceja', curva([(s * .52, .30, .72), (s * .70, .66, .70), (s * .665, 1.06, .655), (s * .50, 1.42, .52), (s * .40, 1.75, .44)], 14), [.08, .11, .13, .145, .15, .15, .145, .135, .12, .10, .08, .06, .05, .04], 12), bola((s * .62, .50, -.10), .40, (.75, 1.25, 1.0)), bola((s * .225, 2.66, .31), .17, (.9, 1.25, .85)), T('labio', curva([(s * .66, .62, -.06), (s * .54, 1.2, -.14), (s * .43, 1.9, -.13), (s * .42, 2.5, -.17), (s * .26, 2.88, -.13)], 16), [.10] * 16, 10), T('pomulo', curva([(s * .74, .10, .20), (s * .78, .60, .10), (s * .60, 1.25, .08), (s * .42, 2.1, .16)], 14), np.linspace(.17, .06, 14), 10)]
+q.append(T('puente', curva([(0, .5, .80), (0, 1.3, .60), (0, 2.1, .41), (0, 2.6, .38)], 14), np.linspace(.20, .10, 14), 12)); cab = une(q); aplica(cab, 'REMESH', mode='VOXEL', voxel_size=.022); aplica(cab, 'SMOOTH', factor=.5, iterations=5)
+OJO = np.array([.585, 1.08, .36]); RO = .205
 for s in (-1, 1):
-    for c, r, e in (((s * .66, 1.02, .335), .255, (1, 1.18, .98)), ((s * .335, 2.76, .27), .085, (1.0, 1.5, .8))): b = bola(c, r, e, 4); aplica(cab, 'BOOLEAN', operation='DIFFERENCE', object=b, solver='EXACT'); bpy.data.objects.remove(b)
+    for c, r, e in (((s * .70, 1.09, .355), .215, (1, 1.20, .86)), ((s * .33, 2.80, .35), .080, (1.0, 1.5, .8))): b = bola(c, r, e, 4); aplica(cab, 'BOOLEAN', operation='DIFFERENCE', object=b, solver='EXACT'); bpy.data.objects.remove(b)
 aplica(cab, 'REMESH', mode='VOXEL', voxel_size=.020); aplica(cab, 'SMOOTH', factor=.5, iterations=5)
-MS = curva([(-.02, .52, -.10, -.50), (.4, .66, -.14, -.58), (.9, .60, -.17, -.52), (1.5, .43, -.21, -.46), (2.1, .37, -.24, -.45), (2.55, .37, -.25, -.44), (2.85, .22, -.27, -.38)], 44); man = [loft('mandibula', MS, 40, 2.6)]
+MS = curva([(-.02, .56, -.10, -.66), (.4, .74, -.14, -.76), (.9, .66, -.17, -.68), (1.5, .46, -.21, -.52), (2.1, .38, -.24, -.47), (2.55, .37, -.25, -.48), (2.87, .22, -.27, -.40)], 44); man = [loft('mandibula', MS, 40, 2.6)]
 for s in (-1, 1): man.append(T('labio', curva([(s * .56, .45, -.18), (s * .53, 1.0, -.22), (s * .39, 1.7, -.25), (s * .35, 2.5, -.28), (s * .16, 2.82, -.30)], 14), [.075] * 14, 10))
-man.append(T('barbilla', curva([(0, 2.3, -.40), (0, 2.65, -.48), (0, 2.80, -.68)], 7), np.linspace(.13, .02, 7), 10)); man = une(man); aplica(man, 'REMESH', mode='VOXEL', voxel_size=.022); h_ = bola((0, 1.55, -.10), 1, (.30, 1.18, .19), 4); aplica(man, 'BOOLEAN', operation='DIFFERENCE', object=h_, solver='EXACT'); bpy.data.objects.remove(h_); aplica(man, 'REMESH', mode='VOXEL', voxel_size=.022); aplica(man, 'SMOOTH', factor=.5, iterations=5)
+man = une(man); aplica(man, 'REMESH', mode='VOXEL', voxel_size=.022); h_ = bola((0, 1.55, -.10), 1, (.30, 1.18, .19), 4); aplica(man, 'BOOLEAN', operation='DIFFERENCE', object=h_, solver='EXACT'); bpy.data.objects.remove(h_); aplica(man, 'REMESH', mode='VOXEL', voxel_size=.022); aplica(man, 'SMOOTH', factor=.5, iterations=5)
 ROJ = col(.42, .10, .13)
 def uvCab(o, S):
     r = []
@@ -168,8 +168,8 @@ def uvCab(o, S):
     return r
 for o, tr in ((cab, 9500), (man, 4200)):
     diezma(o, tr); p = verts(o); nz = np.array([v.normal.z for v in o.data.vertices]); ru = np.array([ruido(q, 1.3, 4) for q in p]); r2 = np.array([ruido(q + np.array([3, 0, 0]), 3.2, 2) for q in p]); x, y, z = np.abs(p[:, 0]), p[:, 1], p[:, 2]; c = mz(np.tile(VER * 1.05, (len(p), 1)), OSC, ss(.25, .95, nz + ru * .4) * ss(2.6, 1.3, y) * .75); c = mz(c, CLA * 1.05, ss(.25, -.4, nz + ru * .3) * .75); c = mz(c, CLA * 1.1, ss(1.7, 2.8, y) * .6); c = mz(c, OSC * .8, ss(.38, .5, r2) * (nz > .1) * ss(2.3, 1.2, y) * .8); bar = np.zeros(len(p))
-    if o is cab: c = mz(c, OSC * .55, ss(.33, .20, np.linalg.norm(np.c_[x, y, z] - OJO, axis=1)) * .85); c = mz(c, col(.05, .05, .05), ss(.13, .07, np.linalg.norm((np.c_[x, y, z] - (.335, 2.76, .27)) * (1, .7, 1.2), axis=1))); c = mz(c, ROJ, ss(-.45, -.8, nz) * ss(-.10, -.14, z) * ss(.4, .7, y) * ss(.42, .34, x)); c = mz(c, col(.80, .42, .36), np.exp(-(((y - .72) / .22) ** 2 + ((z - .02) / .16) ** 2)) * ss(.45, .6, x) * .35)
-    else: b = ss(-.36, -.46, z + ru * .03); c = mz(c, CRE, b); bar = b; dentro = ss(.36, .28, x) * ss(-.30, -.24, z) * (nz > -.2) * (y > .4) * (y < 2.72); c = mz(c, ROJ, dentro); bar = bar * (1 - dentro)
+    if o is cab: c = mz(c, OSC * .55, ss(.33, .20, np.linalg.norm(np.c_[x, y, z] - OJO, axis=1)) * .85); c = mz(c, col(.05, .05, .05), ss(.13, .07, np.linalg.norm((np.c_[x, y, z] - (.33, 2.80, .35)) * (1, .7, 1.2), axis=1))); bar = ss(-.45, -.8, nz) * ss(-.10, -.14, z) * ss(.4, .7, y) * ss(.42, .34, x); c = mz(c, ROJ, bar); c = mz(c, col(.80, .42, .36), np.exp(-(((y - .72) / .22) ** 2 + ((z - .02) / .16) ** 2)) * ss(.45, .6, x) * .35)
+    else: b = ss(-.36, -.46, z + ru * .03); c = mz(c, CRE, b); dentro = ss(.36, .28, x) * ss(-.30, -.24, z) * (nz > -.2) * (y > .4) * (y < 2.72); c = mz(c, ROJ, dentro); bar = dentro
     W = np.zeros((len(p), len(H)))
     if o is cab: k = ss(.25, -.45, y); W[:, HI['cabeza']] = 1 - k * .7; W[:, HI['cuello4']] = k * .7
     else: W[:, HI['boca']] = 1
@@ -185,8 +185,18 @@ for s in (-1, 1):
     for k in range(3):
         P = np.zeros((6, 9, 3)); t = np.linspace(0, 1, 9)
         for i in range(6): u = i / 5; q = t * (1 - .22 * math.sin(u * math.pi)); a = np.array([np.interp(q, t, R_[k][:, j]) for j in range(3)]).T; b = np.array([np.interp(q, t, R_[k + 1][:, j]) for j in range(3)]).T; P[i] = a + (b - a) * u
-        o = rejilla('lona', P); aplica(o, 'TRIANGULATE'); W = np.zeros((54, len(H))); W[:, HI['oreja' + l]] = 1; LON.append((o, W, np.full(54, .15), np.c_[np.repeat((k + np.linspace(0, 1, 6)) / 5, 9), np.tile(t, 6)]))
+        o = rejilla('lona', P); aplica(o, 'TRIANGULATE'); W = np.zeros((54, len(H))); W[:, HI['oreja' + l]] = 1; LON.append((o, W, np.full(54, .15001), np.c_[np.repeat((k + np.linspace(0, 1, 6)) / 5, 9), np.tile(t, 6)]))
 for y, al in ((.75, .30), (.38, .46), (0, .62), (-.38, .58)): z = np.interp(y, SEC[:, 0], SEC[:, 2]); placa(np.array([0, y, z - .04]) + N0, (0, -.5, 1), al, .17, '', lambda o: soloHueso(o, 'cabeza'))
+def pincho(b, d, l, r, hu, c0=CUE2): b = np.array(b, float); d = np.array(d, float); d /= np.linalg.norm(d); o = aplica(T('pincho', enCab([b - d * .05, b + d * l * .5, b + d * l + np.array([0, -l * .22, l * .10])]), [r, r * .66, .006], 8), 'TRIANGULATE'); liso(o, mz(np.tile(CUE1 * 1.25, (24, 1)), c0, np.repeat([0, .6, 1], 8)), soloHueso(o, hu), .8)
+for s in (-1, 1):
+    for (y, x, z), l in zip(((.44, .70, .76), (.64, .78, .78), (.84, .81, .775), (1.04, .785, .765), (1.24, .68, .70), (1.42, .58, .62)), (.13, .17, .20, .19, .15, .11)): pincho((s * x, y, z), (s * .55, -.35, .8), l, .045 + l * .12, 'cabeza')
+    for (y, x, z), l in zip(((.16, .80, -.06), (.34, .90, -.20), (.56, .94, -.30), (.28, .86, .16)), (.17, .22, .18, .15)): pincho((s * x, y, z), (s * .8, -.7, -.15), l, .05 + l * .1, 'cabeza')
+    for (y, x, z), l in zip(((.20, .62, -.62), (.48, .64, -.66), (.78, .60, -.62), (1.08, .52, -.56)), (.34, .32, .25, .18)): pincho((s * x, y, z), (s * .42, -.55, -.75), l, .05 + l * .12, 'boca')
+    for y, x, l in ((2.30, .22, .13), (2.52, .24, .19), (2.70, .17, .24)): pincho((s * x, y, -.44), (s * .15, -.10, -1), l, .035 + l * .08, 'boca')
+pincho((0, 2.76, -.42), (0, -.10, -1), .34, .062, 'boca')
+for s in (-1, 1):  # los parpados: un borde grueso de piel, en almendra, alrededor del ojo
+    an_ = np.linspace(0, math.tau, 30); aro = [(s * (.70 - .10 * abs(math.cos(a)) ** 2 + .03 * math.sin(a)) - s * .02, 1.09 + .255 * math.cos(a), .345 + .165 * math.sin(a) * (1 - .25 * max(0, -math.sin(a))) + .035 * math.cos(a) * -1) for a in an_]
+    o = aplica(T('parpado', enCab(aro), [.050 + .018 * max(0, math.sin(a)) for a in an_], 8), 'TRIANGULATE'); liso(o, mz(np.tile(VER * .55, (240, 1)), OSC * .7, np.repeat(.5 + .5 * np.sin(an_), 8)), soloHueso(o, 'cabeza'), .3)
 DI = []
 for s in (-1, 1):  # dientes
     for y, h, a in ((2.72, .20, .27), (2.45, .13, .36), (2.2, .10, .36), (1.95, .12, .355), (1.7, .09, .38), (1.45, .10, .42), (1.2, .08, .48)): DI.append(('cabeza', (s * a, y, -.13), (0, 0, -h - .06), .040 + h * .12))
@@ -216,7 +226,7 @@ for k in range(3):  # tres trozos: cuerpo, cabeza y lo demás, para no pasar de 
 vs, ns, us, co, tri, hu, pe = [], [], [], [], [], [], []
 for o, W, sue, uv in LON:
     b = len(vs); h, w = mejores(W)
-    for i, v in enumerate(o.data.vertices): vs.append(v.co[:]); ns.append(v.normal[:] if v.normal.z >= 0 else (-v.normal)[:]); us.append((min(uv[i][0], 1), uv[i][1])); co.append((sue[i], 0, 0, 0)); hu.append(h[i]); pe.append(w[i])
+    for i, v in enumerate(o.data.vertices): vs.append(v.co[:]); ns.append(v.normal[:] if v.normal.z >= 0 else (-v.normal)[:]); us.append((min(uv[i][0], 1), uv[i][1])); co.append((sue[i], abs(sue[i] - .15001) < 1e-7, 0, 0)); hu.append(h[i]); pe.append(w[i])
     tri += [[b + i for i in f.vertices] for f in o.data.polygons]
 G.pon('lona', vs, ns, us, [1] * len(vs), co, tri, 18, hu, pe)
 vs, ns, us, co, tri = [], [], [], [], []

@@ -19,7 +19,7 @@ const COMUN_V = `#version 300 es
 precision highp float; uniform vec3 E,R,U,F; uniform vec2 FO; uniform float A; vec4 mira(vec3 p){ vec3 v=p-E; float z=dot(v,F); return vec4(dot(v,R)*FO.x,dot(v,U)*FO.y,z*1.002-.2002,z); }
 `, COMUN_F = `#version 300 es
 precision highp float; uniform vec3 E,R,U,F; uniform vec2 FO; uniform float A,uEsp; uniform sampler2D uFon; uniform vec4 uFo; uniform vec3 uAmb,uAba; uniform vec4 uLu[5]; uniform vec3 uLc[5]; out vec4 o;
-vec3 cielo(vec3 d,float l){ float a=atan(d.x,d.z)*.31831,v=uFo.x-asin(clamp(d.y,-1.,1.))*.95,b=smoothstep(.72,1.08,v); return textureLod(uFon,vec2(abs(mod(a*2.+1.5,2.)-1.),clamp(v,.03,.95)),mix(l,6.5,b)).rgb*uFo.w*(1.-.35*b); } // mirando hacia abajo, el fondo se deshace en bruma
+vec3 cielo(vec3 d,float l){ float a=atan(d.x,d.z)*.31831,v=uFo.x-asin(clamp(d.y,-1.,1.))*.95,b=smoothstep(.72,1.08,v); v=abs(v-.03)+.03; return textureLod(uFon,vec2(abs(mod(a*2.+1.5,2.)-1.),clamp(v,.03,.95)),mix(l,6.5,b)).rgb*uFo.w*(1.-.35*b); } // mirando hacia abajo, el fondo se deshace en bruma
 vec3 suave(vec3 c){ return mix(c,.72+.28*(1.-exp(-(c-.72)/.28)),step(.72,c)); }
 vec3 bruma(vec3 c,vec3 p){ c=suave(c); vec3 v=p-E; float d=length(v); return mix(c,cielo(v/d,uFo.z)*1.05,1.-exp(-pow(d*uFo.y,1.7))); }
 vec3 luzde(vec3 n,vec3 p){ vec3 s=mix(uAba,uAmb,n.y*.5+.5); for(int i=0;i<5;i++){ vec3 w=uLu[i].xyz-p; float r=length(w); s+=uLc[i]*(max(dot(n,w/max(r,.01)),0.)*.75+.25)/(1.+r*r*uLu[i].w); } return s; }

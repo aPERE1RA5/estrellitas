@@ -173,7 +173,7 @@ Trece partes, con botón directo en la portada (`paseo.empieza(0…12)`):
 11. **Retumbo** (`volcan-retumbo.js`): qué le pasa (enfadado, triste, asustado) y ayudarle: respirar, una galleta, una mano en la mejilla. Joya verde y cristal de la nana.
 12. **El cráter**: Penumbra deja su vela; flores de fuego; la barca sube a las nubes. 13. **El cielo del fénix**.
 
-Todas acaban solas si no toca nada. Medido: 99 MB en la gráfica como mucho (Retumbo). Las láminas se juegan con `lamina()` (`volcan-laminas.js`); cada parte carga solo sus dibujos (`DE_SITIO`).
+Todas acaban solas si no toca nada. Medido: 65 MB en la gráfica como mucho; 6,8 MB de dibujos y 1,4 de voz (por encima del tope de 6). Las láminas se juegan con `lamina()` (`volcan-laminas.js`); cada parte carga solo sus dibujos (`DE_SITIO`).
 Recortes: `volcan_mas.py`. Mamá Dragón es todavía nuestro modelo de ordenador: lo sustituye la orden **AR** (`fotos-privadas/ORDEN-AR-VOLCAN-2.md`).
 
 **Frases nuevas o cambiadas** (con la voz de la app; próxima libre, V97):

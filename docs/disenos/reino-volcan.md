@@ -1,84 +1,150 @@
-# El Volcán que no podía dormir (zona 6, propuesta del 28 dic. 2026)
+# Zona 6: el Volcán que no podía dormir (guion)
 
-**A la familia le gusta la idea (28 dic.). Se profundiza al acabar el Mar Profundo; hasta entonces no se monta ni se pide nada.** La duda de la familia: «no visualizo qué de impresionante y bonito puede quedar». Tenía razón: una cueva roja con lava es fea a los dos minutos. Esta propuesta cambia la idea de partida.
+**Aprobado el 31 dic. 2026**, con las tres decisiones recomendadas (al final). Sus dibujos: orden AQ.
 
-## La idea en tres frases
-1. **Por dentro, el volcán es una joya.** Como esas piedras feas que se parten y están llenas de cristales. Se sube por cinco sitios, y cada uno es de un color.
-2. **El volcán está vivo.** Es un gigante de piedra, **Retumbo**, que no puede dormir: Penumbra escondió la joya verde en su pecho y la luz no le deja cerrar los ojos. Cada temblor es un bostezo o una rabieta. **Hay que acostar a un volcán.**
-3. **Algo enorme los sigue**, y nunca se ve entero: una sombra con alas detrás de los cristales, una garra, un ojo más grande que ella. Da mucho miedo… y es **Mamá Dragón, que busca a su hijo**. No se sabe hasta el rescate de las nubes (`reino-subida.md`).
+## En cuatro frases
+1. **Por dentro, el volcán es una joya**: cinco sitios de cristal, cada uno de un color. La lava es lo que ilumina, casi nunca el fondo.
+2. **El volcán está vivo.** Es **Retumbo**, un gigante de piedra que no puede dormir porque Penumbra le escondió la joya verde en el pecho. Cada temblor es un bostezo o una rabieta. **Hay que acostarlo.**
+3. **Un bebé dragón** se ha llevado el casco de buzo. Primero huye y después es su amigo.
+4. **Algo enorme los sigue** y nunca se ve entero. Da mucho miedo… y es **Mamá Dragón, que busca a su hijo**. No se sabe hasta las Nubes. Pista: los dos tararean las mismas tres notas.
 
-**Por qué no la reconoce el bebé**: lleva puesto el casco de buzo, así que ella ve un bicho raro con cabeza de metal y él oye su rugido deformado por el casco y por el eco. Una pista para quien se fije: el «monstruo» y el bebé tararean las mismas tres notas.
+## De un vistazo (unos 16 minutos, sin medir)
+| | Qué pasa | Qué hace ella | Sitio | Minutos |
+|---|---|---|---|---|
+| 1 | El ladrón del casco | Corre detrás; los cristales suenan | Lago de cristal (turquesa y violeta) | 1,5 |
+| 2 | **Prueba 1**: el laberinto de espejos | Laberinto | Bosque de espejos (rosa y azul) | 2 |
+| 3 | El cascarón | Rueda y rebota, con música | Bosque de espejos | 1,5 |
+| 4 | **Prueba 2**: ¿quién lleva mi casco? | Adivina quién | Ciudad de los Dragones (dorado) | 1,5 |
+| 5 | La pastelería | Amasa, recorta, cuenta y hornea | Ciudad | 2 |
+| 6 | 🚪 El taller de los faroles (opcional) | Toca lo que quiera | Ciudad | 1 |
+| 7 | El susto de la mesa | Se queda muy quieta | Ciudad | 0,5 |
+| 8 | El suelo es lava | Salta, sube, se tapa con la Capa | El río de oro | 1,5 |
+| 9 | **Prueba 3**: la vagoneta | Sumas con piedras | Las vías (naranja y negro) | 1,5 |
+| 10 | 🏃 Las vías | Persecución sobre raíles | Las vías | 1,2 |
+| 11 | **Jefe**: acostar a Retumbo | Emociones y respirar | El corazón del volcán | 2 |
+| 12 | Penumbra duda, y el jardín del cráter | Mira y toca | Cráter (noche azul y rosa) | 1,5 |
 
-## Los cinco sitios, de abajo arriba
-| | Sitio | Color | Cómo es |
+Lo primero que se acorta si se hace largo: la pastelería.
+
+## El guion, con sus frases
+Las frases van numeradas desde V1. 💾 = aquí se guarda. Los poderes llevan su gesto de siempre.
+
+### 🎬 1. El ladrón del casco
+Sale del lago donde acabó el Mar. El bebé corre con el casco puesto. A cada paso se enciende un cristal y suena. Todo tiembla: parece un trueno.
+- V1 «¡Se lleva el casco! ¡Corre!»
+- V2 «Toca los cristales. ¡Suenan!»
+- V3 «¿Qué ha sido eso? Parece un trueno… o un bostezo muy grande.»
+
+### 🎮 2. Prueba 1: el laberinto de espejos 💾
+Un laberinto visto desde arriba, con paredes de espejo. Ella lleva el dedo desde donde está hasta el bebé dragón. **El bebé se refleja en varios sitios** y solo uno es de verdad: el que se mueve y estornuda. Al llegar a un reflejo hace ¡clinc!, se deshace y sigue buscando; no se pierde nada. Al llegar al de verdad, **un ojo enorme se abre detrás de un cristal oscuro** y se cierra.
+- V4 «El bebé se ha metido entre los espejos. Lleva el dedo hasta él.»
+- V5 «¡Clinc! Era un reflejo. El de verdad se mueve. Míralos bien.»
+- V6 «¿Has visto eso? Detrás de ti… en el cristal.»
+
+| Dificultad | Laberinto | Reflejos falsos | Ayuda |
 |---|---|---|---|
-| 1 | **El lago de cristal** | turquesa y violeta | Agua como un espejo y agujas de cristal hasta el techo. Cada una se enciende y suena al tocarla: la cueva entera es un instrumento |
-| 2 | **El bosque de espejos** | rosa y azul hielo | Cristales altos como árboles, con ella reflejada muchas veces. En uno de los reflejos hay algo más |
-| 3 | **La Ciudad de los Dragones** | dorado | Abandonada y enorme: puertas de treinta metros, puentes, estatuas. La lava baja por canales, como ríos de oro |
-| 4 | **Las vías** | naranja y negro | Raíles sobre el vacío, túneles, puentes rotos |
-| 5 | **El jardín del cráter** | noche azul y rosa | Arena negra, estrellas y **flores de fuego** que se abren cuando pasa. La ceniza cae como pétalos |
+| Fácil | 5 × 4 | 1 | si se atasca, se ilumina el camino |
+| Normal | 7 × 5 | 2 | la Polvera alumbra un trozo |
+| Difícil | 9 × 7 | 3, que copian al bebé con un poco de retraso | solo la Polvera |
 
-La lava casi nunca es el fondo: es lo que ilumina. Así brilla mucho y no cansa.
+### 🎮 3. El cascarón
+Resbala dentro de una cáscara de huevo de dragón y rueda cuesta abajo, **rebotando como una bola en los cristales**. Cada uno da una nota y una estrella; el dedo dice hacia dónde. Cristales de goma, un tobogán en espiral y dos saltos. Acaba girando como una peonza. El bebé se ríe por primera vez. No se puede perder.
+- V7 «¡Al cascarón! Pon el dedo donde quieras ir.»
+- V8 «Mira, se está riendo. Ya no huye.»
 
-## El recorrido (unos 16 minutos, con punto de guardado 💾 en cada prueba)
-1. 🎬 **El ladrón del casco.** Sigue al final del Mar: el bebé sale corriendo con el casco puesto. Ella corre detrás por la orilla; los cristales se encienden a su paso y suenan. Tiembla todo: «¡UAAAH!». Parece un trueno. Es un bostezo.
-2. 🎮 **Prueba 1: el laberinto de espejos** (*Laberinto*). El camino de verdad es el único donde su reflejo hace lo mismo que ella. Al fondo, en un cristal oscuro, **un ojo se abre detrás del reflejo**. Se cierra. 💾
-3. 🎮 **El cascarón** (la diversión de esta zona, como el barril). Resbala dentro de una cáscara de huevo de dragón y rueda cuesta abajo, **rebotando entre los cristales como en una máquina de bolas**. Cada cristal da una nota y una estrella; el dedo dice hacia dónde, hay cristales de goma que la lanzan por los aires, un tobogán en espiral y dos saltos. Acaba dando vueltas como una peonza, sale mareada… y el bebé se ríe por primera vez.
-4. 🎬🎮 **Prueba 2: ¿quién lleva mi casco?** (*Adivina quién*). En la ciudad hay seis crías de salamandra jugando a los disfraces con cacerolas. Por pistas: «tiene cola larga», «no lleva manchas»… Al encontrarlo, él muerde el casco: le duelen los dientes. **Le da el diente del tiburón como mordedor** y se hacen amigos. 💾
-5. 🎮 **La pastelería del dragón** (tranquila y para reírse). Amasar con el dedo, recortar estrellas, contar pepitas (*Contar*) y hornear. El bebé tiene que soplar y no se atreve: la última vez quemó algo. Sopla flojito, bien; sopla de más y salen negras; estornuda y queda todo blanco de harina. Guardan las galletas en el casco. **El olor sube por los túneles… y algo lo huele.**
-6. 🎬 **El susto.** Silencio. Cae polvo del techo. Una garra se apoya en la puerta de treinta metros. Se esconden debajo de la mesa: dedo quieto, sin moverse. **Un hocico enorme olisquea la mesa entera.** Se come las galletas quemadas. Se va. (Pista: tararea.)
-7. 🎮 **«El suelo es lava»** (el juego de casa, de verdad). Losas que flotan en el río de oro y se hunden despacio al pisarlas; chorros de vapor que la suben a los puentes; salamandras que se asoman y sirven de escalón. Gotas de fuego desde el techo: **la Capa** las tapa. Si pisa la lava, la Capa hace ¡psss!, sale disparada a la última losa y se le ahúma el pelo.
-8. 🎮 **Prueba 3: la vagoneta** (*Sumas con piedras*). El puente solo aguanta el peso justo: «hay dos piedras y hacen falta cinco». El bebé las empuja. 💾
-9. 🏃 **LA PERSECUCIÓN: las vías** (70 s). La vagoneta sale… y detrás se enciende el túnel entero: **la sombra viene**. Alas que rozan las dos paredes, un rugido y un río de fuego por debajo.
-   - El dedo la inclina a un lado y a otro en las curvas, y elige vía cuando se parte en dos: siempre se ve antes cuál está rota.
-   - Agacharse bajo las vigas y saltar los huecos. Dos veces la cámara se da la vuelta y se la ve **venir de frente**.
-   - El puente se deshace por detrás según pasan. Un túnel estrecho, ella no cabe: mete el morro, resopla y les apaga el farol.
-   - A oscuras y en silencio, la vagoneta va cada vez más despacio. *Clinc.* Se para. Se enciende la varita: están **encima de una nariz de piedra**.
-   - Si la alcanza: sopla y salen rodando, llenos de hollín, con dos estrellas menos. A la tercera, vuela más despacio. Al acabar, +10.
-10. 🎮 **El jefe, y prueba 4: acostar a Retumbo** (*Emociones*). La pared entera es una cara. Abre los ojos: son dos lagos de fuego. Está agotado y de muy mal humor. Tres rondas; en cada una se le mira la cara y se elige **qué le pasa**:
-    - **Enfadado**: tiembla todo y caen piedras (la Capa). Se calma **respirando juntos**: dedo puesto, coge aire y la lava sube por sus venas; dedo levantado, sopla y baja. Tres veces, despacio.
-    - **Triste**: llora gotas de lava. El bebé le seca una y le da una galleta.
-    - **Asustado**: cree que nadie va a venir nunca. Ella le pone la mano en la mejilla, que es mayor que ella.
-    - Con cada una, la joya le brilla más cerca de la boca. Un bostezo gigantesco… ¡y sale la **joya verde**! Se queda dormido con la nana en los cristales; el último ronquido hace música. 💾
-11. 🎬 **Penumbra duda.** Estaba allí para recoger su joya. Con el volcán dormido se apaga todo, y el bebé tiembla a oscuras. Ella tiene la escalera delante, puede irse… Vuelve, le deja **su vela más pequeña** en un farolillo azul (el mismo que perdió en el fondo del mar) y se enfada consigo misma: «Toma. Pero no se lo digas a nadie». Se marcha con Tizón.
-12. 🎬 **El jardín del cráter.** Salen a la noche. Todas las flores de fuego se abren a la vez. Muy arriba, la barca de Penumbra, colgada de sus faroles. «¿Y si hacemos uno para nosotros?» → **El farol** (`reino-subida.md`), y Retumbo ayuda dormido: cada ronquido es aire caliente que los empuja.
-    La sombra los sigue también ahí. El rayo, la caída, ella cierra los ojos… y **el monstruo que los perseguía los coge en el aire y le quita el casco al bebé con el morro**. «¡Era su mamá! ¡Nos estaba buscando!»
+### 🎮 4. Prueba 2: ¿quién lleva mi casco? 💾
+Las crías de salamandra juegan a disfrazarse con cacerolas. Por pistas se descarta hasta dar con él. Muerde el casco y le duelen los dientes: **ella le da el diente del tiburón** como mordedor, y se hacen amigos.
+- V9 «Todos llevan algo en la cabeza. ¿Quién tiene tu casco?»
+- V10 «Tiene la cola larga.» · V11 «No tiene manchas.» · V12 «Lleva algo azul.» (las pistas cambian cada vez)
+- V13 «¡Eres tú!»
+- V14 «Le duelen los dientes. ¿Qué tienes en el bolsillo?»
+- V15 «¡El diente del tiburón! Ya sois amigos.»
 
-## 🚪 Habitación secreta: el taller de los faroles
-En la Ciudad de los Dragones, detrás de una puerta con una ranura por la que sale luz (y golpecitos, que avisan). Los dragones soplaban aquí el cristal del **primer farol de cada niño del Reino**. Todo se toca: el fuelle, moldes que hacen farolillos de animales, una caja de música y una pared de ganchos, cada uno con el dibujo de su niño.
-**El recuerdo**: Penumbra, pequeña, eligiendo entre mil faroles preciosos el más pequeño, para meter dentro la vela de su cuarto. Su gancho es el único que sigue esperando que ella vuelva.
-Si sopla en el molde de estrella, se lleva un farolillo que luego cuelga de la cesta al subir.
+### 🎮 5. La pastelería
+Amasar con el dedo, recortar estrellas, contar pepitas y hornear. El bebé no se atreve a soplar: la última vez quemó algo. Soplar con el dedo puesto: poco, crudas; justo, doradas; mucho, negras; y si estornuda, todo blanco de harina. Las galletas van en el casco. **El olor sube por los túneles.**
+- V16 «Vamos a hacer galletas. Amasa.»
+- V17 «Recorta las estrellas con el dedo.»
+- V18 «Pon cinco pepitas en cada una.» (el número cambia)
+- V19 «No se atreve a soplar. Sopla tú con él, despacito.»
+- V20 «¡Perfectas! Huelen tanto que se huele desde lejos.»
 
-## Lo que la hace distinta de las otras
-| | Zonas anteriores | Aquí |
-|---|---|---|
-| Jefe | se le gana o se le ayuda a despertar | **se le acuesta** |
-| Persecución | a pie, a caballo, por el barco, nadando | **sobre raíles**, y el que persigue no era malo |
-| Diversión | tobogán, río, barril, pompa | **rebotes** dentro de un cascarón, con música |
-| Obstáculos | se saltan o se esquivan | **«el suelo es lava»**, el juego de su casa |
+### 🚪 6. El taller de los faroles (opcional)
+Una puerta con una ranura de luz, y golpecitos que llaman. Fuelle, moldes de animales, una caja de música y una pared de ganchos, cada uno con el dibujo de su niño. **Recuerdo de Penumbra**: de pequeña, eligiendo el farol más pequeño de todos para la vela de su cuarto. Su gancho es el único vacío. Si sopla en el molde de estrella, se lleva un farolillo.
+- V21 «Alguien llama desde dentro. ¿Entramos?»
+- V22 «Aquí hacían el primer farol de cada niño.»
+- V23 «Mira: falta uno. El de ese gancho no ha vuelto.»
 
-Y prepara el final: respirar, mirar qué cara tiene el otro y quedarse a su lado es lo que hará después con Penumbra.
+### 🎬 7. El susto de la mesa
+Silencio. Cae polvo. Una garra se apoya en una puerta de treinta metros. Se esconden bajo la mesa. **Un hocico enorme olisquea la mesa entera**, se come las galletas negras y se va, tarareando.
+- V24 «Shhh… Debajo de la mesa. Pon el dedo y no lo muevas.»
+- V25 «Se ha ido. ¿Lo has oído? Iba cantando.»
+
+### 🎮 8. El suelo es lava
+Losas que se hunden despacio, chorros de vapor que la suben, salamandras de escalón. **Zapatitos** para el salto grande y **Capa** contra las gotas de fuego. Si pisa la lava, la Capa hace ¡psss!, la lanza a la última losa y se le ahúma el pelo.
+- V26 «¡El suelo es lava! Toca una piedra y salta.»
+- V27 «¡Pssss! Casi. El pelo te huele a tostada.»
+
+### 🎮 9. Prueba 3: la vagoneta 💾
+El puente aguanta el peso justo. Hay piedras a los lados; el bebé las empuja.
+- V28 «Hay dos piedras y hacen falta cinco. ¿Cuántas faltan?»
+- V29 «Sobran piedras: el puente cruje. Quita las que hagan falta.»
+
+Según la dificultad: hasta 5, hasta 10, y quitar además de poner.
+
+### 🏃 10. Las vías
+La vagoneta sale y detrás se enciende el túnel entero: **la sombra viene**. El dedo inclina en las curvas y elige vía (la rota se ve antes). Agacharse, saltar huecos, y la **Cinta** para el puente roto. Dos veces la cámara se da la vuelta y se la ve venir de frente. Un túnel estrecho: mete el morro, resopla y apaga el farol. A oscuras la vagoneta se para, *clinc*. Se enciende la varita: están **encima de una nariz de piedra**.
+- V30 «¡Viene! ¡Inclina la vagoneta con el dedo!»
+- V31 «¡Se rompe el puente! Haz la cinta.»
+- V32 «Ya no cabe. Ya no viene.»
+- V33 «¿Por qué se ha parado? Enciende la varita.»
+
+Si la alcanza, sopla y salen rodando, tiznados: dos estrellas menos. A la tercera, va más despacio. Al acabar, +10.
+
+### 🎮 11. Jefe: acostar a Retumbo 💾
+La pared entera es una cara; los ojos, dos lagos de fuego. Tres caras: se mira y se elige **qué le pasa**. Con cada acierto la joya le brilla más cerca de la boca.
+- **Enfadado** (tiembla y caen piedras, la Capa): se respira juntos. Dedo puesto, coge aire; dedo levantado, sopla. Tres veces.
+- **Triste**: llora gotas de lava; el bebé le seca una y le da una galleta.
+- **Asustado**: cree que no va a ir nadie. Ella le pone la mano en la mejilla, más grande que ella.
+
+Un bostezo gigante, sale la **joya verde**, y la nana suena en los cristales. Deja caer una lágrima: el **Cristal de la nana** (gota dibujada muy despacio; todo va más lento).
+- V34 «No puede dormir. Mírale la cara. ¿Qué le pasa?»
+- V35 «Está enfadado. Respira con él: coge aire… y sopla.»
+- V36 «Está triste. ¿Qué le podemos dar?»
+- V37 «Tiene miedo. Quédate con él.»
+- V38 «Se duerme… ¡La joya verde!»
+- V39 «Una lágrima de cristal, para ti. Dibuja una gota muy despacio.»
+- R1 «¡Uaaaah!» · R2 «No… puedo… dormir.» · R3 «Creí que no venía nadie.» · R4 «Buenas… noches.»
+
+### 🎬 12. Penumbra duda, y el jardín del cráter
+Penumbra venía por su joya. Al dormirse el volcán se apaga todo y el bebé tiembla a oscuras. Ella tiene la escalera delante… vuelve, le deja **su vela más pequeña** en el farolillo azul y se enfada consigo misma. Arriba, en la boca del volcán, se abren a la vez las flores de fuego, y la ceniza cae como pétalos. Lejos, la lucecita del castillo, ya grande. Su barca sube.
+- P1 «No me miréis así.»
+- P2 «Toma. Pero no se lo digas a nadie.»
+- V40 «Le ha dejado su luz.»
+- V41 «¡Qué flores! Tócalas.»
+- V42 «La barca de Penumbra sube hasta las nubes. ¿Cómo subimos nosotros?»
+
+Aquí empieza «El farol» (`reino-subida.md`).
+
+## Estrellas y constelación
+Como en las demás: unas 220 por partida y la constelación sale a la segunda. **Propuesta: un fénix**, un pájaro de fuego de estrellas que sale de la ceniza. Solo se pierden en la persecución.
+
+## Miedo y ayuda
+Miedo completo, como en todas las zonas: el ojo, la garra, el hocico y la persecución. La dificultad es lo único que se elige. Cada prueba dice en voz alta qué hay que hacer, lo repite si se para y acaba ayudando sola.
 
 ## Cómo se haría
-- **Ya está hecho**: Mamá Dragón en 3D con sus huesos (de cerca solo hacen falta trozos: garra, ojo, morro y sombra), el canal del tobogán (sirve para el cascarón y para los raíles) y la prueba del rescate.
-- **En 3D con Blender**: cascarón, vagoneta, cristales y la puerta grande. La cara de Retumbo, dibujo de Gemini con relieve, en cuatro caras que casan (enfadado, triste, asustado, dormido).
-- **Dibujos de Gemini**: unos 35. Los cinco sitios, Retumbo, el bebé en ocho posturas, seis salamandras, la pastelería, el taller y el recuerdo de Penumbra.
-- **Lo primero, una prueba suelta**: el lago de cristal y el cascarón (un minuto). Es lo que dirá si la zona es bonita y si divierte, antes de pedir ningún dibujo.
+- **Ya hecho**: Mamá Dragón en 3D (aquí solo garra, ojo, morro y sombra), el canal del tobogán (sirve para el cascarón y las vías) y los poderes.
+- **Nuevo en 3D**: cascarón, vagoneta, cristales y la puerta grande.
+- **Gemini**: unos 35 dibujos, en una sola orden. La cara de Retumbo, en cuatro versiones que casen.
+- **Primero, una prueba suelta**: el lago de cristal y el cascarón, sin ningún dibujo, para ver si es bonito y divierte.
+- **Tope**: 6 MB de descarga y 120 MB en la gráfica, soltando cada sitio al pasar al siguiente.
 
-## Otros escenarios que se han pensado
-| | Qué tiene de bueno | Por qué no lo elijo |
-|---|---|---|
-| **La Montaña de Hielo** | auroras, trineo delante de un alud, patinar, un yeti tímido | muy bonita, pero azul y blanca justo después del azul del Mar, y ya se patina en el baile |
-| **El Reloj Gigante** | engranajes, péndulos, muñecos de cuerda | repite el interior de madera del Palacio, y es más frío |
-| **La Ciudad de los Dulces** | le gustaría la cocina | bonita, pero sin tensión: por eso la pastelería va dentro del volcán |
+## Lo que hace distinta a esta zona
+El jefe no se gana: **se acuesta**. La persecución va sobre raíles y el que persigue no era malo. Respirar, mirar qué cara tiene el otro y quedarse a su lado es lo que hará después con Penumbra.
 
-Con cualquiera de ellas habría que buscar otro sitio al bebé dragón, al rescate y a los faroles, que ya enlazan el Mar con las Nubes. Si gusta el trineo, puede ir en otra aventura, después del final.
+## Decidido (31 dic.)
+1. La sombra es Mamá Dragón, y no se sabe hasta las Nubes.
+2. El animal de estrellas es un **fénix**.
+3. La zona acaba en el cráter; «El farol» abre las Nubes.
 
-## Por decidir
-1. Si el escenario es este.
-2. Si la sombra que persigue es Mamá Dragón, sin que se sepa hasta el rescate.
-3. Si Retumbo es así: un gigante al que hay que acostar.
-
-## Los regalos en esta zona (aprobado el 28 dic.; `reino-objetos.md`)
-- **Se gana el Cristal de la nana**: una lágrima verde que Retumbo deja caer al dormirse. Se activa dibujando una gota muy despacio; suenan tres notas y todo va más lento. Se estrena al salir, cuando caen piedrecitas.
-- **Zapatitos** en «el suelo es lava»; **Cinta** en el puente roto de las vías; **Polvera** en el laberinto de espejos; **Capa** en los chorros de vapor.
+## Frases que faltan por escribir
+Las de ánimo al fallar y las de cada poder, que ya existen en las otras zonas. Las voces no se graban hasta probar la zona.

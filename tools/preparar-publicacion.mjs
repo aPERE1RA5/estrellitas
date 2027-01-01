@@ -10,12 +10,13 @@ import { execFileSync } from 'node:child_process';
 import { RAIZ, PUBLICOS, listar, grabaciones } from './comun.mjs';
 import { comprimirLista } from '../core/frases.js';
 import { datosDeCommit } from '../core/version.js';
+import { EN_OBRAS } from '../core/cuentos.js';
 
 const destino = path.resolve(process.argv[2] || '_site');
 await rm(destino, { recursive: true, force: true });
 await mkdir(destino, { recursive: true });
 
-const archivos = (await Promise.all(PUBLICOS.map(listar))).flat().filter((f) => !f.endsWith('.md'));
+const archivos = (await Promise.all(PUBLICOS.map(listar))).flat().filter((f) => !f.endsWith('.md') && !EN_OBRAS.some((c) => f.startsWith(`cuentos/${c.id}/`))); // un cuento a medio montar no se publica
 for (const f of archivos) {
   await mkdir(path.dirname(path.join(destino, f)), { recursive: true });
   await cp(path.join(RAIZ, f), path.join(destino, f));

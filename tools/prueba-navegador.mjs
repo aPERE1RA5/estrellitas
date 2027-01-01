@@ -568,7 +568,9 @@ await paso('jugamos en familia: lugar en el mapa, 15 juegos, elegir jugadores (p
     for (const g of await p.$$eval('.grupo-mesa', (l) => l.map((b) => b.getAttribute('aria-label')))) {
       await p.click(`.grupo-mesa[aria-label="${g}"]`);
       vistos.push(...await p.$$eval('.mesa-menu .baldosa', (l) => l.map((b) => b.dataset.juegoMesa)));
-      const fuera = await p.$$eval('.mesa-menu button', (l) => l.filter((b) => { const r = b.getBoundingClientRect(); return r.left < 0 || r.top < 0 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || Math.min(r.width, r.height) < 64; }).length);
+      const mide = () => p.$$eval('.mesa-menu button', (l) => l.filter((b) => { const r = b.getBoundingClientRect(); return r.left < 0 || r.top < 0 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1 || Math.min(r.width, r.height) < 64; }).length);
+      let fuera = await mide();
+      for (let k = 0; fuera && k < 15; k++) { await p.waitForTimeout(200); fuera = await mide(); } // recién cambiado el tamaño, la página aún se está recolocando
       comprobar(!fuera, `${g}: ${fuera} botones no caben a ${width}×${height}`);
       if (process.env.CAPTURAS) { await p.waitForTimeout(600); await p.screenshot({ path: path.join(process.env.CAPTURAS, `mesa-menu-${vistos.length}-${width}.png`) }); }
     }
@@ -3744,7 +3746,7 @@ await paso('Caperucita animada: se escucha, se para, se sale y se sigue por dond
   await p.click('[aria-label="Salir del cuento"]');
   await p.waitForSelector('.cuento-inicio');
   // Se quedó en la escena 7: se sigue por ella, y se puede volver al principio.
-  await escribirEstado('cuentos', { caperucita: { escena: 6, veces: 0 } });
+  await escribirEstado('cuentos', { caperucita: { escena: 6, veces: 0, total: 15 } });
   await entrar();
   await p.waitForSelector('[aria-label="Seguir escuchando"]');
   await p.click('[aria-label="Seguir leyendo"]');
@@ -3764,22 +3766,22 @@ await paso('Caperucita animada: se escucha, se para, se sale y se sigue por dond
   await p.click('.texto-cuento span:text-is("niña")');
   comprobar((await pedida).ok(), 'la palabra tocada se oye con la voz de la app');
   // El cuento entero, deprisa y sin tocar nada más que ▶: si ella no toca, el cuento la ayuda y sigue.
-  await motor('prisa', 14);
+  await motor('prisa', 20);
   const vistas = new Set();
-  const fin = Date.now() + 150000;
+  const fin = Date.now() + 300000;
   while (Date.now() < fin) {
     const escena = await p.evaluate(() => { const c = document.querySelector('.pantalla.cuento'); if (!c) return null; c.querySelector('.sigue-cuento:not(.no)')?.click(); return c.dataset.escena ?? ''; });
     if (escena === null) break;
     if (escena) vistas.add(escena);
     await p.waitForTimeout(60);
   }
-  comprobar(vistas.size === 10, `se ven las 10 escenas: ${[...vistas]}`);
+  comprobar(vistas.size === 15, `se ven las 15 escenas: ${[...vistas]}`);
   // Al acabarlo entero, su primera pegatina; al tocarla sigue, y se queda en el álbum.
   await p.waitForSelector('.pegatina-cuento[data-pegatina="cuento-caperucita-1"]');
   await captura('pegatina');
   await p.click('.pegatina-cuento');
   await p.waitForSelector('.cuento-inicio .juego-cuento');
-  comprobar(JSON.stringify(await guardado()) === JSON.stringify({ escena: 0, veces: 1, vistas: [] }), 'cuenta como leído una vez');
+  comprobar(JSON.stringify(await guardado()) === JSON.stringify({ escena: 0, veces: 1, vistas: [], total: 15 }), 'cuenta como leído una vez');
   await captura('final');
   // Ordenar: fallar no quita nada y al segundo fallo brilla la que toca.
   await p.click('[aria-label="Ordenar el cuento"]');
@@ -3831,7 +3833,7 @@ await paso('Los tres cerditos: sale en la librería, se cuenta entero ayudando s
   await p.waitForSelector('.sigue-cuento:not(.no)', { timeout: 30000 });
   const motor = (f, ...a) => p.evaluate(([n, x]) => document.querySelector('.pantalla.cuento').motor[n](...x), [f, a]);
   await motor('prisa', 14);
-  const vistas = new Set(), casas = new Set(), fin = Date.now() + 150000;
+  const vistas = new Set(), casas = new Set(), fin = Date.now() + 220000;
   while (Date.now() < fin) {
     // En cada vuelta pasa la frase y toca donde señala la mano (si está): así se prueban los toques de verdad y las ayudas.
     const [escena, mano, casa] = await p.evaluate(() => { const c = document.querySelector('.pantalla.cuento'); if (!c) return [null]; c.querySelector('.sigue-cuento:not(.no)')?.click(); const m = c.querySelector('.mano-cuento.si')?.getBoundingClientRect(); return [c.dataset.escena ?? '', m ? [m.x + m.width / 2, m.y + m.height / 2] : null, c.querySelector('.lamina-cuento')?.dataset.tres]; });
@@ -3840,16 +3842,17 @@ await paso('Los tres cerditos: sale en la librería, se cuenta entero ayudando s
     if (mano && mano[0] > 0 && mano[1] > 0) await p.mouse.click(...mano);
     await p.waitForTimeout(60);
   }
-  comprobar(vistas.size === 10, `se ven las 10 escenas: ${[...vistas]}`); comprobar(casas.size === 3, `las tres casas, en 3D: ${[...casas]}`);
+  comprobar(vistas.size === 15, `se ven las 15 escenas: ${[...vistas]}`); comprobar(casas.size === 3, `las tres casas, en 3D: ${[...casas]}`);
   await p.click('.pegatina-cuento[data-pegatina="cuento-cerditos-1"]');
   await p.waitForSelector('.cuento-inicio .juego-cuento');
   // Nota de la familia (23 dic.): en la fiesta, al Mediano le faltaba el brazo. Su manga y su mano están en el dibujo.
   const brazo = await p.evaluate(async () => {
-    const [x0, y0] = (await (await fetch('cuentos/cerditos/cajas.json')).json())['F-medA'], i = new Image(); i.src = 'cuentos/cerditos/F-medA.webp'; await i.decode();
+    const [x0, y0] = (await (await fetch('cuentos/cerditos/cajas-2.json')).json())['F-medA'], i = new Image(); i.src = 'cuentos/cerditos/F-medA.webp'; await i.decode();
     const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const g = c.getContext('2d'); g.drawImage(i, 0, 0);
     return [[560, 885], [527, 900]].map(([x, y]) => g.getImageData(x - x0, y - y0, 1, 1).data[3]);
   });
   comprobar(brazo.every((a) => a > 250), `el Mediano tiene su brazo derecho: ${brazo}`);
+  await p.waitForFunction(() => [...document.querySelectorAll('.juego-cuento img')].every((i) => i.complete)); // con la máquina cargada llegan un poco después
   const dibujos = await p.$$eval('.juego-cuento img', (l) => l.map((i) => [i.getAttribute('src'), i.naturalWidth > 0]));
   comprobar(dibujos.length === 6 && dibujos.every(([s, bien]) => s.includes('cerditos') && bien), `los juegos llevan sus dibujos: ${JSON.stringify(dibujos)}`);
   if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, 'cerditos-final.png') });
@@ -3861,19 +3864,19 @@ await paso('Los tres cerditos: sale en la librería, se cuenta entero ayudando s
   await p.waitForSelector('.mapa');
 });
 
-await paso('El gato con botas: sale en la librería, se cuenta entero ayudando si no toca, y se puede tocar', async () => {
+for (const [cual, titulo, escenas] of [['gato', 'El gato con botas', 15], ['hansel', 'Hansel y Gretel', 15]]) await paso(`${titulo}: sale en la librería, se cuenta entero ayudando si no toca, y se puede tocar`, async () => {
   await escribirEstado('cuentos', {});
   await p.goto(`${URL_APP}?sw`);
   await p.click('.empezar');
   await p.click('[aria-label="Jugamos en familia"]');
   await tocarJuegoMesa('cuentos');
-  await p.click('[data-cuento="gato"]');
+  await p.click(`[data-cuento="${cual}"]`);
   await p.waitForSelector('.cuento-inicio');
   await p.click('[aria-label="Leer el cuento"]');
   await p.waitForSelector('.sigue-cuento:not(.no)', { timeout: 30000 });
   const motor = (f, ...a) => p.evaluate(([n, x]) => document.querySelector('.pantalla.cuento').motor[n](...x), [f, a]);
   await motor('prisa', 14);
-  const vistas = new Set(), fin = Date.now() + 170000;
+  const vistas = new Set(), fin = Date.now() + 240000;
   while (Date.now() < fin) {
     // En cada vuelta pasa la frase y toca donde señala la mano (si está): así se prueban los toques de verdad y las ayudas.
     const [escena, mano] = await p.evaluate(() => { const c = document.querySelector('.pantalla.cuento'); if (!c) return [null]; c.querySelector('.sigue-cuento:not(.no)')?.click(); const m = c.querySelector('.mano-cuento.si')?.getBoundingClientRect(); return [c.dataset.escena ?? '', m ? [m.x + m.width / 2, m.y + m.height / 2] : null]; });
@@ -3882,15 +3885,16 @@ await paso('El gato con botas: sale en la librería, se cuenta entero ayudando s
     if (mano && mano[0] > 0 && mano[1] > 0) await p.mouse.click(...mano);
     await p.waitForTimeout(60);
   }
-  comprobar(vistas.size === 10, `se ven las 10 escenas: ${[...vistas]}`);
-  await p.click('.pegatina-cuento[data-pegatina="cuento-gato-1"]');
+  comprobar(vistas.size === escenas, `se ven las ${escenas} escenas: ${[...vistas]}`);
+  await p.click(`.pegatina-cuento[data-pegatina="cuento-${cual}-1"]`);
   await p.waitForSelector('.cuento-inicio .juego-cuento');
+  await p.waitForFunction(() => [...document.querySelectorAll('.juego-cuento img')].every((i) => i.complete)); // con la máquina cargada llegan un poco después
   const dibujos = await p.$$eval('.juego-cuento img', (l) => l.map((i) => [i.getAttribute('src'), i.naturalWidth > 0]));
-  comprobar(dibujos.length === 6 && dibujos.every(([s, bien]) => s.includes('gato') && bien), `los juegos llevan sus dibujos: ${JSON.stringify(dibujos)}`);
-  if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, 'gato-final.png') });
+  comprobar(dibujos.length === 6 && dibujos.every(([s, bien]) => s.includes(cual) && bien), `los juegos llevan sus dibujos: ${JSON.stringify(dibujos)}`);
+  if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, `${cual}-final.png`) });
   await p.click('.cuento-inicio [aria-label="Volver"]');
-  await p.waitForSelector('.cuentos-libreria [data-cuento="gato"] .leido-libro');
-  if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, 'gato-libreria.png') });
+  await p.waitForSelector(`.cuentos-libreria [data-cuento="${cual}"] .leido-libro`);
+  if (process.env.CAPTURAS) await p.screenshot({ path: path.join(process.env.CAPTURAS, `${cual}-libreria.png`) });
   await p.click('.cuentos-libreria [aria-label="Volver"]');
   await p.click('[aria-label="Inicio"]');
   await p.waitForSelector('.mapa');
@@ -3912,27 +3916,27 @@ await paso('elegir página de un cuento: todas a la vista, se abre la que toca, 
   await tocarJuegoMesa('cuentos');
   await p.click('[data-cuento="caperucita"]');
   await p.click('[aria-label="Elegir página"]');
-  await p.waitForFunction(() => { const l = [...document.querySelectorAll('.pagina-cuento img')]; return l.length === 10 && l.every((i) => i.complete && i.naturalWidth); });
+  await p.waitForFunction(() => { const l = [...document.querySelectorAll('.pagina-cuento img')]; return l.length === 15 && l.every((i) => i.complete && i.naturalWidth); });
   await captura('paginas');
   const mal = await p.$$eval('.pagina-cuento', (l) => l.filter((b) => { const r = b.getBoundingClientRect(); return r.width < 100 || r.height < 64 || r.left < 0 || r.right > innerWidth || r.bottom > innerHeight; }).length);
-  comprobar(mal === 0, 'las 10 páginas caben enteras y se tocan bien');
+  comprobar(mal === 0, 'las 15 páginas caben enteras y se tocan bien');
   // La última, leyendo: al acabar no hay pegatina (no lo ha visto entero) y brillan las que le quedan.
   await p.click('.elige-modo.leer');
   comprobar(await p.getAttribute('.elige-modo.leer', 'aria-pressed') === 'true' && await p.getAttribute('.elige-modo.escuchar', 'aria-pressed') === 'false', 'se ve si va a escuchar o a leer');
-  await p.click('.pagina-cuento[data-pagina="9"]');
-  await p.waitForSelector('.pantalla.cuento.leyendo[data-escena="9"]', { timeout: 30000 });
+  await p.click('.pagina-cuento[data-pagina="14"]');
+  await p.waitForSelector('.pantalla.cuento.leyendo[data-escena="14"]', { timeout: 30000 });
   await deprisa('.cuento-paginas');
-  comprobar(await p.$$eval('.pagina-cuento.pista-cuento', (l) => l.length) === 9 && await p.$('.pagina-cuento[data-pagina="9"] .vista-pagina'), 'brillan las nueve que faltan y la vista lleva su marca');
+  comprobar(await p.$$eval('.pagina-cuento.pista-cuento', (l) => l.length) === 14 && await p.$('.pagina-cuento[data-pagina="14"] .vista-pagina'), 'brillan las catorce que faltan y la vista lleva su marca');
   await captura('paginas-faltan');
   // Con todas vistas menos una, contar esa (la que sea) acaba el cuento: sigue hasta el final y le dan la pegatina.
-  await escribirEstado('cuentos', { caperucita: { escena: 9, veces: 1, vistas: [0, 1, 2, 3, 4, 5, 6, 7, 8] } });
+  await escribirEstado('cuentos', { caperucita: { escena: 14, veces: 1, vistas: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13], total: 15 } });
   await p.goto(`${URL_APP}?sw`);
   await p.click('.empezar');
   await p.click('[aria-label="Jugamos en familia"]');
   await tocarJuegoMesa('cuentos');
   await p.click('[data-cuento="caperucita"]');
   await p.click('[aria-label="Seguir escuchando"]');
-  await p.waitForSelector('.pantalla.cuento[data-escena="9"]', { timeout: 30000 });
+  await p.waitForSelector('.pantalla.cuento[data-escena="14"]', { timeout: 30000 });
   await deprisa('.pegatina-cuento[data-pegatina="cuento-caperucita-2"]');
   await p.waitForTimeout(2500);
   comprobar(await p.$('.pegatina-cuento'), 'la pegatina se queda un rato aunque la voz no suene');
@@ -3967,7 +3971,7 @@ await paso('la voz de la familia en los cuentos: se sube por su número, suena e
   if (process.env.CAPTURAS) { await p.click('text=Las frases y sus números'); await p.locator('[data-voz-cuento="1"]').scrollIntoViewIfNeeded(); await p.screenshot({ path: path.join(process.env.CAPTURAS, 'cuento-voces.png') }); await p.click('text=Las frases y sus números'); }
   // Cada cuento, con sus grabaciones: al cambiar de cuento, las suyas.
   await p.click('[data-voces-de="cerditos"]');
-  await p.waitForFunction(() => /^0 de 58/.test([...document.querySelectorAll('.tarjeta:has([data-subir-voces]) p span')].at(-1).textContent) && document.querySelectorAll('[data-voz-cuento]').length === 58);
+  await p.waitForFunction(() => /^0 de 97/.test([...document.querySelectorAll('.tarjeta:has([data-subir-voces]) p span')].at(-1).textContent) && document.querySelectorAll('[data-voz-cuento]').length === 97);
   comprobar(!(await p.$('[data-voz-cuento="1"][data-propia="1"]')), 'la grabación de Caperucita no pasa a Los tres cerditos');
   // En el cuento, la frase 1 dura lo que su grabación sin los silencios (medio segundo), no los ocho de la app.
   await escribirEstado('cuentos', {});
@@ -3993,10 +3997,32 @@ await paso('la voz de la familia en los cuentos: se sube por su número, suena e
   await p.waitForSelector('.mapa');
 });
 
+await paso('soplar de verdad: se enciende en Familia, que pide el permiso y suelta el micrófono; sin permiso, se queda apagado', async () => {
+  await p.goto(`${URL_APP}?sw`);
+  await p.evaluate(() => { window.sueltas = 0; window.permiso = false; Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { getUserMedia: async () => { if (!window.permiso) throw new DOMException('no', 'NotAllowedError'); return { getTracks: () => [{ stop: () => { window.sueltas++; } }] }; } } }); });
+  await p.click('.empezar');
+  await entrarFamilia('sonido');
+  const guardado = () => p.evaluate(async () => (await import('./core/ajustes.js')).ajustes().soplarDeVerdad);
+  comprobar(await guardado() === false && !(await p.isChecked('[data-soplar]')), 'de entrada, apagado');
+  await p.click('[data-soplar]');
+  await p.waitForFunction(() => /no ha dado permiso/.test(document.querySelector('.pantalla').textContent));
+  comprobar(!(await p.isChecked('[data-soplar]')) && await guardado() === false, 'sin permiso no se enciende');
+  await p.evaluate(() => { window.permiso = true; });
+  await p.click('[data-soplar]');
+  await p.waitForFunction(async () => window.sueltas === 1);
+  await p.waitForTimeout(150);
+  comprobar(await p.isChecked('[data-soplar]') && await guardado() === true, 'con permiso, encendido');
+  await p.click('[data-soplar]');
+  await p.waitForTimeout(150);
+  comprobar(await guardado() === false, 'y se apaga');
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.mapa');
+});
+
 await paso('cuentos descargados: Familia dice lo que ocupan y borra uno sin tocar por dónde iba ni sus pegatinas', async () => {
   await escribirEstado('cuentos', { cerditos: { escena: 4, veces: 1, vistas: [0, 1, 2, 3] } });
   await p.goto(`${URL_APP}?sw`);
-  await p.evaluate(async () => { for (const f of ['caperucita/cajas.json', 'caperucita/tapa.webp', 'cerditos/cajas.json', 'cerditos/1-fondo.webp', 'cerditos/peg-1.webp']) await (await fetch(`cuentos/${f}`)).arrayBuffer(); });
+  await p.evaluate(async () => { for (const f of ['caperucita/cajas-2.json', 'caperucita/tapa.webp', 'cerditos/cajas-2.json', 'cerditos/1-fondo.webp', 'cerditos/peg-1.webp']) await (await fetch(`cuentos/${f}`)).arrayBuffer(); });
   await p.click('.empezar');
   await entrarFamilia('copias');
   await p.waitForSelector('[data-descarga="cerditos"]');

@@ -1,6 +1,6 @@
 # Cuentos animados (diseño)
 
-**Caperucita está entera en la app** (23 dic.): 10 escenas, porque la 5 se parte en dos («La sombra en la pared», con las láminas 6-D y 6-E). Cómo está hecha, en `CLAUDE.md`. Falta la voz de la familia. Lo que sigue es el diseño y el guion.
+**Desde el 29 dic. Caperucita tiene 15 escenas**: lo nuevo, en `caperucita-larga.md`. **Caperucita está entera en la app** (23 dic.): 10 escenas, porque la 5 se parte en dos («La sombra en la pared», con las láminas 6-D y 6-E). Cómo está hecha, en `CLAUDE.md`. Falta la voz de la familia. Lo que sigue es el diseño y el guion.
 
 Pedido por la familia: cuentos famosos para escuchar o leer, con imágenes que se mueven y cosas que tocar. Primero **Caperucita Roja**, luego **Los tres cerditos** (comparten el lobo).
 

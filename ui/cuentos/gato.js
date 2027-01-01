@@ -1,85 +1,12 @@
 // Escenas de El gato con botas. Las posiciones son las de la lámina (2000 x 1333). Un doblez es [x, y, radio, giro, ejeX, ejeY, dx, dy, escala].
 import { su, mez, lim } from './motor.js';
-import { TODO, n, crearFig, sombra, cosa, reparte, enSuelo, vuelan, sueltos, hojas, polvo, pisa, crearCamino, pulsa, gracia, salto, vuelaPajaro, fogata, petalos, tilin, hojarasca } from './figuras.js';
+import { TODO, n, sombra, cosa, reparte, enSuelo, vuelan, sueltos, hojas, polvo, pisa, pulsa, gracia, salto, vuelaPajaro, fogata, petalos, tilin, hojarasca, medida, anda } from './figuras.js';
+import { tejados, revuelto, raton, pon, soga, colgante, transforma } from './gato-largo.js';
+import { torre } from './gato-torre.js';
+import { horno, pintaPan, preparaPan, FORMAS_PAN } from './gato-horno.js';
+import { camino, conduce, estado, IMGS, sueltaSuelo } from './gato-camino.js';
+import { F, fig, pie, cambia, caja, pajaros, gatito } from './gato-figuras.js';
 const S = Math.sin;
-
-// Cada recorte: p = pies, c = cabeza [x, y, radio, ejeX, ejeY], b = boca, t = pecho, m = lo que se mueve [x, y, radio, ejeX, ejeY, cuánto, velocidad]
-const F = {
-  '1-juanA': { p: [520, 1230], c: [510, 520, 150, 500, 660], b: [545, 628, 16], t: [470, 780, 130], m: [] },
-  '1-juanC': { p: [520, 1230], c: [510, 520, 150, 500, 660], b: [545, 628, 20], t: [470, 780, 130], m: [] },
-  '1-gatoA': { p: [890, 1178], c: [800, 870, 90, 830, 960], b: [785, 885, 12], t: [830, 1000, 90], m: [[1030, 1150, 60, 960, 1130, 0.06, 1.5]] },
-  '1-gatoC': { p: [890, 1178], c: [810, 865, 90, 830, 960], b: [796, 895, 12], t: [830, 1010, 90], m: [[1030, 1150, 60, 960, 1130, 0.09, 3]] },
-  '2-gatoD': { p: [1000, 1200], c: [1010, 610, 120, 1020, 720], b: [1030, 672, 16], t: [1030, 850, 110], m: [[810, 850, 90, 890, 1010, 0.05, 1.6]] },
-  '2-gatoC': { p: [1000, 1200], c: [1010, 610, 120, 1020, 720], b: [1030, 672, 16], t: [1030, 850, 110], m: [[790, 850, 70, 850, 1000, 0.05, 1.6]] },
-  '2-gatoS': { p: [1000, 1200], c: [1010, 600, 130, 1020, 720], b: [1032, 672, 16], t: [1030, 850, 110], m: [[790, 850, 70, 850, 1000, 0.07, 2.4]] },
-  '2-juanA': { p: [1620, 1200], c: [1560, 390, 130, 1590, 510], b: [1555, 468, 18], t: [1610, 650, 130], m: [] },
-  '2-juanC': { p: [1620, 1200], c: [1560, 390, 130, 1590, 510], b: [1555, 468, 18], t: [1610, 650, 130], m: [[1485, 610, 50, 1550, 690, 0.12, 13]] },
-  '3-gatoA': { p: [1570, 1100], c: [1490, 610, 130, 1500, 730], b: [1463, 690, 14], t: [1550, 820, 110], m: [[1300, 840, 60, 1400, 820, 0.07, 2.6], [1780, 830, 70, 1760, 960, 0.08, 1.7]] },
-  '3-gatoC': { p: [1060, 1170], c: [1070, 540, 110, 1060, 660], b: [1060, 640, 10], t: [1060, 800, 90], m: [[770, 700, 110, 850, 820, 0.04, 9], [690, 1100, 60, 800, 1060, 0.1, 5]] },
-  '4-gatoA': { p: [460, 1190], c: [560, 710, 100, 520, 790], b: [556, 776, 12], t: [500, 880, 90], m: [[270, 830, 70, 300, 950, 0.07, 1.6], [730, 990, 90, 650, 900, 0.04, 2]] },
-  '4-gatoC': { p: [460, 1190], c: [470, 680, 100, 490, 770], b: [500, 735, 10], t: [490, 880, 90], m: [[250, 850, 70, 290, 950, 0.08, 2]] },
-  '4-prinA': { p: [1740, 985], c: [1700, 390, 80, 1700, 480], b: [1694, 428, 10], t: [1720, 560, 80], m: [] },
-  '4-prinC': { p: [1700, 1010], c: [1630, 650, 90, 1660, 740], b: [1622, 704, 14], t: [1690, 790, 80], m: [[1500, 890, 60, 1590, 820, 0.07, 3]] },
-  '4-reyC': { p: [1370, 990], c: [1385, 390, 60, 1385, 480], b: [1378, 440, 12], t: [1380, 640, 70], m: [] },
-  '5-juanP': { p: [620, 740], c: [630, 430, 90, 640, 530], b: [628, 470, 8], t: [610, 600, 80], m: [[900, 420, 170, 730, 600, 0.02, 1.3], [760, 860, 60, 750, 770, 0.06, 1.7], [670, 880, 50, 680, 790, -0.06, 1.7]] },
-  '5-juanS': { p: [1230, 1050], c: [1215, 920, 60, 1215, 985], b: [1205, 963, 10], t: [1230, 1010, 50], m: [[1050, 890, 50, 1110, 970, 0.2, 8], [1390, 900, 50, 1330, 980, -0.2, 8]] },
-  '5-gatoG': { p: [450, 1230], c: [480, 810, 100, 480, 910], b: [516, 856, 14], t: [500, 1000, 90], m: [] },
-  '5-juanT': { p: [830, 1090], c: [790, 930, 70, 790, 1000], b: [800, 973, 12], t: [780, 1050, 50], m: [] },
-  '5-gatoT': { p: [1150, 1235], c: [1165, 890, 80, 1160, 960], b: [1180, 935, 10], t: [1160, 1050, 80], m: [[985, 1060, 40, 1010, 1090, 0.12, 2]] },
-  '5-prinT': { p: [1400, 1225], c: [1435, 760, 70, 1430, 830], b: [1425, 800, 10], t: [1420, 870, 70], m: [] },
-  '5-reyT': { p: [1730, 1230], c: [1730, 760, 90, 1730, 850], b: [1720, 812, 10], t: [1720, 950, 90], m: [] },
-  '5-juanM': { p: [810, 1210], c: [820, 480, 110, 820, 590], b: [853, 548, 16], t: [800, 720, 110], m: [] },
-  '5-gatoR': { p: [470, 1210], c: [490, 810, 110, 490, 900], b: [505, 835, 12], t: [480, 1000, 90], m: [[610, 890, 50, 560, 940, 0.2, 5], [270, 970, 70, 310, 1070, 0.1, 1.8]] },
-  '5-prinR': { p: [1160, 1210], c: [1170, 520, 90, 1170, 610], b: [1163, 565, 10], t: [1170, 690, 80], m: [] },
-  '5-reyR': { p: [1500, 1220], c: [1480, 640, 110, 1480, 740], b: [1475, 690, 12], t: [1490, 900, 110], m: [] },
-  '6-gatoA': { p: [690, 1115], c: [690, 760, 90, 690, 830], b: [718, 805, 10], t: [700, 900, 80], m: [] },
-  '6-gatoV': { p: [690, 1115], c: [710, 760, 90, 700, 830], b: [721, 800, 10], t: [700, 900, 80], m: [] },
-  '6-juanA': { p: [1000, 1130], c: [1000, 450, 100, 1000, 550], b: [1000, 512, 12], t: [1000, 640, 100], m: [] },
-  '6-juanB': { p: [1000, 1130], c: [1000, 450, 100, 1000, 550], b: [1000, 512, 12], t: [1000, 640, 100], m: [] },
-  '6-juanC': { p: [1000, 1130], c: [1000, 450, 100, 1000, 550], b: [1000, 512, 12], t: [1000, 640, 100], m: [] },
-  '6-juanD': { p: [1000, 1130], c: [1000, 440, 120, 1000, 550], b: [997, 520, 12], t: [1000, 640, 100], m: [] },
-  '6-juanV': { p: [1000, 1130], c: [1000, 450, 100, 1000, 550], b: [1008, 512, 14], t: [1000, 640, 100], m: [[870, 900, 70, 890, 800, 0.03, 1.4]] },
-  '6-prinA': { p: [1310, 1115], c: [1300, 520, 90, 1310, 600], b: [1288, 564, 10], t: [1310, 680, 80], m: [] },
-  '6-prinV': { p: [1310, 1115], c: [1300, 520, 90, 1310, 600], b: [1287, 568, 12], t: [1310, 680, 80], m: [[1130, 760, 50, 1210, 720, 0.07, 2.4]] },
-  '6-reyA': { p: [1610, 1125], c: [1600, 640, 100, 1600, 730], b: [1587, 680, 14], t: [1600, 850, 100], m: [] },
-  '7-carroza': { p: [450, 1215], c: [640, 1030, 50, 590, 1070], b: [640, 1060, 1], t: [600, 1080, 40], m: [[700, 1040, 40, 660, 1070, 0.04, 8]] },
-  '7-gatoF': { p: [210, 430], c: [290, 90, 90, 290, 170], b: [315, 150, 8], t: [270, 230, 60], m: [[70, 300, 60, 150, 310, 0.14, 7], [80, 205, 60, 180, 190, 0.1, 9], [340, 380, 60, 300, 320, 0.22, 9], [120, 390, 60, 180, 340, -0.22, 9]] },
-  '7-campA': { p: [1150, 1180], c: [1150, 490, 100, 1170, 600], b: [1140, 570, 14], t: [1150, 690, 100], m: [] },
-  '7-campC': { p: [1150, 1180], c: [1150, 490, 100, 1170, 600], b: [1141, 567, 14], t: [1150, 690, 100], m: [] },
-  '7-prinA': { p: [340, 1080], c: [370, 450, 80, 360, 540], b: [382, 506, 10], t: [340, 620, 70], m: [] },
-  '7-prinC': { p: [820, 1130], c: [890, 460, 80, 880, 540], b: [890, 503, 12], t: [850, 640, 70], m: [[1080, 610, 40, 980, 660, 0.06, 3]] },
-  '7-juanA': { p: [600, 1080], c: [620, 420, 80, 610, 500], b: [630, 472, 8], t: [600, 620, 80], m: [] },
-  '7-juanC': { p: [600, 1080], c: [620, 420, 80, 610, 500], b: [630, 472, 8], t: [600, 620, 80], m: [] },
-  '7-gatoA': { p: [1660, 1165], c: [1640, 730, 90, 1650, 810], b: [1628, 766, 10], t: [1650, 900, 80], m: [[1840, 900, 60, 1820, 1000, 0.08, 1.6]] },
-  '7-gatoC': { p: [1660, 1165], c: [1640, 730, 90, 1650, 810], b: [1632, 783, 14], t: [1650, 920, 80], m: [[1500, 770, 50, 1580, 820, 0.1, 4], [1840, 900, 60, 1820, 1000, 0.08, 2.4]] },
-  '8-gatoC': { p: [600, 1245], c: [595, 865, 85, 610, 930], b: [628, 893, 12], t: [610, 990, 60], m: [[715, 955, 50, 670, 985, 0.1, 2.6], [445, 1030, 50, 480, 1100, 0.1, 1.6]] },
-  '8-ogro': { p: [1110, 1180], c: [1095, 435, 140, 1095, 555], b: [1080, 515, 34], t: [1090, 670, 170], v: [1070, 700, 110], m: [[1178, 880, 60, 1175, 810, 0.09, 2.2]] }, // la llave se balancea
-  '9-gatoA': { p: [555, 1212], c: [560, 830, 95, 570, 880], b: [572, 842, 12], t: [570, 980, 70], m: [[405, 980, 50, 425, 1060, 0.1, 1.6]] },
-  '9-ogro': { p: [1110, 1165], c: [1095, 450, 140, 1095, 560], b: [1090, 508, 30], t: [1100, 640, 150], v: [1080, 720, 110], m: [[800, 720, 70, 900, 690, 0.1, 2.2], [1470, 720, 70, 1360, 690, -0.1, 2.2], [1005, 890, 45, 1000, 835, 0.1, 2.3]] },
-  '9-leon': { p: [1110, 1140], c: [970, 640, 180, 1000, 780], b: [970, 735, 40], t: [1000, 850, 110], m: [[1415, 985, 50, 1330, 950, 0.12, 2.4]] },
-  '9-elefante': { p: [1100, 1105], c: [930, 520, 180, 1000, 620], b: [880, 690, 25], t: [1050, 780, 140], m: [[730, 330, 110, 760, 560, 0.08, 1.8], [1150, 560, 110, 1060, 560, 0.04, 2.6], [1365, 900, 45, 1345, 800, 0.15, 2]] },
-  '9-gatoL': { p: [390, 375], c: [460, 270, 80, 430, 310], b: [467, 322, 12], t: [370, 300, 60], m: [[290, 170, 60, 290, 250, 0.07, 9]] },
-  '9-gatoE': { p: [400, 360], c: [395, 190, 80, 405, 235], b: [408, 215, 10], t: [400, 280, 50], m: [[262, 260, 45, 285, 325, 0.1, 1.8], [490, 370, 40, 475, 335, 0.12, 3]] },
-  '9-gatoR': { p: [690, 1130], c: [750, 790, 110, 720, 870], b: [765, 850, 12], t: [720, 910, 70], m: [[500, 1130, 55, 480, 1080, 0.05, 1.7]] },
-  '9-raton': { p: [1055, 1135], c: [1040, 970, 75, 1050, 1015], b: [1023, 1014, 8], t: [1050, 1060, 40], m: [[1145, 1010, 40, 1135, 1080, 0.1, 3], [1000, 1030, 20, 1010, 1050, 0.2, 5]] },
-  '10-campA': { p: [325, 1195], c: [360, 580, 100, 360, 660], b: [385, 632, 12], t: [340, 760, 90], m: [[435, 760, 60, 430, 800, 0.04, 3]] },
-  '10-reyA': { p: [690, 1190], c: [690, 590, 130, 690, 700], b: [700, 668, 12], t: [690, 780, 120], m: [] },
-  '10-prinA': { p: [980, 1185], c: [980, 600, 100, 990, 680], b: [970, 645, 12], t: [980, 780, 80], m: [] },
-  '10-juanA': { p: [1210, 1195], c: [1205, 580, 110, 1210, 670], b: [1200, 637, 12], t: [1210, 780, 100], m: [] },
-  '10-gatoA': { p: [1455, 1210], c: [1450, 800, 110, 1455, 890], b: [1438, 856, 12], t: [1455, 980, 90], m: [[1610, 980, 55, 1590, 1060, 0.1, 1.8]] },
-  '10-raton': { p: [1820, 1250], c: [1805, 1110, 60, 1810, 1150], b: [1783, 1148, 7], t: [1805, 1190, 40], m: [[1905, 1250, 30, 1875, 1235, 0.12, 2]] },
-  '10-reyes': { p: [510, 1190], c: [360, 590, 100, 360, 680], b: [388, 630, 12], t: [610, 800, 120], m: [[675, 590, 110, 675, 700, 0.03, 2.2]] },
-  '10-novios': { p: [1090, 1170], c: [980, 590, 110, 980, 670], b: [1002, 660, 12], t: [980, 760, 90], m: [[1215, 600, 100, 1215, 690, 0.03, 2]] },
-  '10-gatoC': { p: [1515, 1210], c: [1500, 850, 100, 1500, 920], b: [1487, 881, 12], t: [1500, 990, 90], m: [[1650, 980, 50, 1640, 1050, 0.1, 3], [1515, 710, 60, 1515, 790, 0.05, 4]] },
-  '8-gatoA': { p: [510, 1230], c: [520, 850, 90, 520, 930], b: [542, 876, 10], t: [520, 1040, 80], m: [[360, 1030, 50, 385, 1100, 0.1, 1.6]] },
-};
-const fig = crearFig(F);
-const pie = (e, id, w, al = 0.7, x = 0) => sombra(e, F[id].p[0] + x, F[id].p[1], w, al);
-/** El mismo personaje en dos posturas: `k` de 0 (la primera) a 1. */
-const cambia = (e, a, b, quien, k, o = {}) => { const { al = 1 } = o; fig(e, a, quien, { ...o, al: al * (1 - su(0.5, 1, k)) }); fig(e, b, quien, { ...o, al: al * su(0, 0.5, k) }); };
-const caja = (e, id) => { const [a, b, c, d] = e.cajas[id]; return { x: (a + c) / 2, y: (b + d) / 2, w: c - a }; };
-const pajaros = (e, cada = 3) => { const s = e.est; s.pio ??= 1; if (e.A > s.pio) { s.pio = e.A + cada + Math.random() * 5; e.son.pio(0.85 + Math.random() * 0.4); } };
-const gatito = (e, x, y, r, alto = 1) => gracia(e, x, y, r, 'gato', () => e.son.maulla(alto));
 
 // ---------------------------------------------------------------- 1. Medio pan para cada uno
 const PAN = [1290, 900], ANCHO_PAN = 380, MEDIO = 0.64; // las mitades enseñan la miga: juntas son un poco más anchas que el pan entero
@@ -116,7 +43,7 @@ export const molino = {
 // ---------------------------------------------------------------- 2. Las botas
 const ROPA = [{ id: '2-botaI', x: 430, y: 1120, w: 150 }, { id: '2-botaD', x: 650, y: 1150, w: 168 }, { id: '2-capa', x: 1320, y: 1070, w: 260 }, { id: '2-sombrero', x: 290, y: 1000, w: 300 }];
 export const botas = {
-  imgs: ['2-fondo', '2-gatoD', '2-pieI', '2-pieD', '2-botaI', '2-botaD', '2-capa', '2-sombrero', '2-gatoC', '2-gatoS', '2-reflejo', '2-juanA', '2-juanC'],
+  imgs: ['2-fondo', '2-gatoD', '2-pieI', '2-pieD', '2-botaI', '2-botaD', '2-capa', '2-sombrero', '2-gatoC', '2-gatoS', '2-reflejo', '2-juanA', '2-juanC', 'r-pA', 'r-pB', 'r-volte', 'r-harina', 'r-listo'],
   camara: [1040, 760, 1.5],
   prepara(e) {
     e.est = { ropa: enSuelo(ROPA) }; e.son.cama('viento', 0.02);
@@ -125,49 +52,81 @@ export const botas = {
   async guion(e) {
     const s = e.est, sitio = (c) => { const q = caja(e, c.id); return [q.x, q.y]; }; e.camara(1030, 680, 1.7, 5); await e.di(6); e.arriba(true); e.marca('ropa'); e.camara(900, 700, 1.02, 1.4); const f = e.di(7);
     for (const c of s.ropa) await reparte(e, [c], { a: sitio, cerca: 260, radio: 150 }); await f; e.arriba(false); // primero las botas, luego la capa y después el sombrero
-    e.marca('listo'); e.son.brillo(); e.chispas(1010, 700, 34, { v: 520 }); e.camara(1130, 680, 1.5, 1.4); await e.espera(0.8); await e.di(8); e.camara(1240, 700, 1.25, 2); await e.di(9); await e.espera(0.8);
+    e.marca('listo'); e.son.brillo(); e.chispas(1010, 700, 34, { v: 520 }); e.camara(1130, 680, 1.5, 1.4); await e.espera(0.8); await e.di(8);
+    // las botas echan a andar solas: del primer tirón, la capa y el sombrero salen volando
+    s.pa = 0; s.x = 1000; s.mx = 1000; s.tp = e.A; e.marca('locas'); e.son.aire(); e.son.resbala(); e.tiembla(0.4); e.camara(1030, 770, 1.2, 0.8); await e.di(63); let t = e.A, h = e.di(64), ayuda = 12; const BOTA = () => [s.x + (s.pa % 2 ? -1 : 1) * 325, 1000];
+    const da = () => { s.pa++; s.tp = e.A; t = e.A; s.mx = 1000 + (s.pa % 2 ? 60 : -60) + 30 * S(s.pa * 2.1); e.son.golpe(); e.son.toc(); e.tiembla(0.2); e.chispas(s.x + (s.pa % 2 ? 90 : -90), 1200, 8, { v: 200, tipo: 0, suma: 0, color: [0.9, 0.85, 0.75], tam: 28 }); };
+    const anda_ = async (n_) => { const a = s.pa; t = e.A; e.al = { baja: (x, y) => { const [bx, by] = BOTA(); if (Math.hypot(x - bx, y - by) < 190 && e.A - s.tp > 0.32) { da(); return true; } } }; await e.hasta(() => { const q = e.A - t; e.mano = q > 4 && !e.habla('Narradora') ? BOTA() : null; if (q > ayuda) { da(); ayuda = 3.2; } return s.pa >= a + n_; }); e.al = {}; e.mano = null; };
+    await anda_(4); await h; await e.espera(0.4); e.marca('vuelco'); e.son.resbala(); h = e.di(65); await e.espera(0.75); e.marca('harina'); e.son.golpe(); e.tiembla(1); e.camara(640, 800, 1.35, 0.9);
+    for (let i = 0; i < 60; i++) { const a = Math.random() * 6.283, v = Math.random(); e.nace({ x: 430, y: 1000, vx: S(a) * 520 * v, vy: Math.cos(a) * 340 * v - 160, g: 160, vida: 1.6 + Math.random(), tam: 110, crece: 1.6, tipo: 0, suma: 0, color: [1, 0.99, 0.95], fuerza: 0.7 }); } await h; await e.espera(0.5);
+    e.marca('achis'); e.son.achis(); await e.espera(0.42); e.chispas(560, 950, 40, { v: 480, tipo: 0, suma: 0, color: [1, 0.99, 0.95], tam: 60, g: 100 }); await e.espera(0.7); e.marca('otra'); s.x = 620; s.mx = 1000; e.son.brinca(); e.camara(1020, 770, 1.15, 1.2); await e.espera(0.7); await anda_(4);
+    e.marca('ya'); e.son.brillo(); e.camara(1010, 640, 1.1, 0.8); h = e.di(66); await e.espera(0.9); e.marca('salta'); e.son.brinca(); e.son.aire(); await e.espera(1.15); e.marca('puesto'); e.son.golpe(); e.son.brillo(); e.tiembla(0.4); e.chispas(1010, 800, 34, { v: 560 }); await h; e.camara(1240, 700, 1.25, 2); await e.di(9); await e.espera(0.8);
   },
   dibuja(e) {
     const { A } = e, s = e.est, li = e.k('listo', 0, 0.3), [bi, bd, ca, so] = s.ropa, puesta = (c) => c.en === 'dentro', kc = puesta(ca) ? su(0, 0.3, A - ca.t) : 0, ks = puesta(so) ? su(0.05, 0.35, A - so.t) : 0;
-    e.pinta('2-fondo', { caja: TODO }); e.pinta('2-reflejo', { al: ks, rot: 0.01 * S(A * 1.6), px: 1338, py: 840 }); const y = salto(e, 'gato') + -Math.abs(S(A * 5)) * 16 * li * (A % 5 < 2.4 ? 1 : 0.2), giro = 0.02 * S(A * 2.4) * li;
-    pie(e, '2-gatoD', 190); if (kc < 1) { const al = 1 - su(0.5, 1, kc); if (!puesta(bi)) e.pinta('2-pieI', { y, al }); if (!puesta(bd)) e.pinta('2-pieD', { y, al }); fig(e, '2-gatoD', 'Gato', { y, al, alto: 1 }); if (puesta(bi)) e.pinta('2-botaI', { y, al }); if (puesta(bd)) e.pinta('2-botaD', { y, al }); }
-    if (kc > 0) cambia(e, '2-gatoC', '2-gatoS', 'Gato', ks, { y, rot: giro, al: su(0, 0.5, kc) }); if (puesta(so) && ks < 0.6) e.pinta('2-sombrero', { y });
+    e.pinta('2-fondo', { caja: TODO }); e.pinta('2-reflejo', { al: e.de('locas') >= 0 && e.de('puesto') < 0 ? 0 : ks, rot: 0.01 * S(A * 1.6), px: 1338, py: 840 }); const y = salto(e, 'gato') + -Math.abs(S(A * 5)) * 16 * li * (A % 5 < 2.4 ? 1 : 0.2), giro = 0.02 * S(A * 2.4) * li;
+    if (e.de('locas') < 0 || e.de('puesto') >= 0) pie(e, '2-gatoD', 190); if (kc < 1) { const al = 1 - su(0.5, 1, kc); if (!puesta(bi)) e.pinta('2-pieI', { y, al }); if (!puesta(bd)) e.pinta('2-pieD', { y, al }); fig(e, '2-gatoD', 'Gato', { y, al, alto: 1 }); if (puesta(bi)) e.pinta('2-botaI', { y, al }); if (puesta(bd)) e.pinta('2-botaD', { y, al }); }
+    const loco = e.de('locas') >= 0 && e.de('puesto') < 0; if (loco) descontrol(e, s); else if (kc > 0) cambia(e, '2-gatoC', '2-gatoS', 'Gato', ks, { y, rot: giro, al: su(0, 0.5, kc) }); if (puesta(so) && ks < 0.6) e.pinta('2-sombrero', { y });
     pie(e, '2-juanA', 170); cambia(e, '2-juanA', '2-juanC', 'Juan', li, { y: salto(e, 'juan') });
     vuelan(e, s.ropa, (c) => { const q = caja(e, c.id); e.son.plop(); e.chispas(q.x, q.y, 16); }, 200); sueltos(e, s.ropa, 'ropa', (c) => caja(e, c.id).w / c.w);
     polvo(e, [1, 0.9, 0.6], 4); e.velo = { osc: 0.12, rayo: [380, 380, 0.2, 1.0], rayoc: [1, 0.86, 0.5, 0.22] };
   },
 };
 
+/** El gato que no manda en sus botas. Su capa y su sombrero esperan en el suelo hasta que da el gran salto. */
+function descontrol(e, s) {
+  const { A, dt } = e, lo = e.de('locas'), vu = e.de('vuelco'), ot = e.de('otra'), ya = e.de('ya'), sa = e.de('salta'), v = su(0, 0.9, lo), r = su(0.1, 0.75, sa); s.x += Math.sign(s.mx - s.x) * Math.min(Math.abs(s.mx - s.x), 420 * dt);
+  const ropa = (id, x0, y0, x1, y1, w, g) => { const k = r > 0 ? 1 - r : v, x = mez(x0, x1, k), y = mez(y0, y1, k) - 260 * S(k * Math.PI); if (k >= 1) sombra(e, x1, y1 + w * 0.3, w * 0.45, 0.5); cosa(e, id, x, y, mez(w * 1.25, w, k), { rot: g * S(k * Math.PI) + (k < 1 ? 0 : 0.06) }); }; // salen volando, y al final vuelven solas a su sitio
+  ropa('2-capa', 980, sa >= 0 ? 560 : 850, 1370, 1130, 280, 2.4); const caido = vu >= 0 && ot < 0;
+  if (caido) { const k = lim(vu / 0.75), ac = e.de('achis'), ec = ac < 0 ? 0 : ac < 0.4 ? -0.12 * su(0, 0.4, ac) : 0.16 * Math.exp(-5 * (ac - 0.4)); if (k < 1) pon(e, 'r-volte', mez(s.x, 440, k), 1200 - 300 * S(k * Math.PI), 690, { rot: -4 * k, vivo: 0 }); else { sombra(e, 440, 1200, 220, 0.7); pon(e, 'r-harina', 440, 1205, 600, { quien: 'Gato', rot: ec, alto: 1 + ec * 0.4 }); if (Math.random() < dt * 6) e.nace({ x: 380 + Math.random() * 160, y: 760, vy: 40, vida: 1.5, tam: 26, tipo: 0, suma: 0, color: [1, 1, 0.96], fuerza: 0.6 }); } }
+  else if (ya >= 0) { const y = sa >= 0 ? -520 * S(su(0, 1.15, sa) * Math.PI) : 0; sombra(e, s.x, 1205, 190, 0.7); if (sa >= 0) pon(e, 'r-pA', s.x + (1000 - s.x) * su(0, 1, sa), 1205 + y, 715, { rot: S(sa * 6) * 0.1, vivo: 0 }); else pon(e, 'r-listo', s.x, 1205, 720, { quien: 'Gato' }); }
+  else { const q = A - s.tp, pl = q < 0.3 ? S(q / 0.3 * Math.PI) : 0, ti = 0.05 * S(A * 9), y = -Math.abs(S(A * 8)) * 26 * (1 - pl); sombra(e, s.x, 1205, 200, 0.7); pon(e, s.pa % 2 ? 'r-pB' : 'r-pA', s.x, 1205 + y, 715, { eje: s.pa % 2 ? 0.64 : 0.36, x: (s.pa % 2 ? 1 : -1) * -10, rot: ti, alto: 1 - 0.07 * pl, quien: 'Gato', vivo: 1.6 }); const t_ = Math.floor(A * 2.5); if (t_ !== s.to) { s.to = t_; e.son.toc(); } }
+  ropa('2-sombrero', 1000, sa >= 0 ? 420 : 575, 820, 1190, 280, -5);
+}
+
 // ---------------------------------------------------------------- 3. Los conejos
 const MADRIGUERAS = [[190, 660], [640, 515], [1245, 540], [1545, 640], [1810, 650], [1620, 385]], BOCA_SACO = [1140, 1010];
 const GAZAPOS = [['negro', 1], ['gris', 0], ['canela', 1], ['manchas', 2], ['blanco', 0], ['marron', 0]]; // de atrás adelante, y la madriguera de cada uno
 export const conejos = {
-  imgs: ['3-fondo', '3-gatoA', '3-gatoC', '3-saco', ...GAZAPOS.map(([c]) => `3-${c}`), 'o-zanahoria'],
+  imgs: ['3-fondo', '3-gatoA', '3-gatoC', '3-saco', ...GAZAPOS.map(([c]) => `3-${c}`), 'o-zanahoria', '2-gatoC', '2-sombrero', 'c-ladron'],
   camara: [1000, 666, 1],
   prepara(e) {
-    const s = e.est = { za: enSuelo([[330, 1080], [540, 1170], [770, 1200], [1010, 1195]].map(([x, y], i) => ({ id: 'o-zanahoria', x, y, w: 180, bajo: 0.2, rot: 0.5 + 0.2 * (i % 2) }))), oj: null }; e.son.cama('viento', 0.03);
+    const s = e.est = { lad: null, za: enSuelo([[330, 1080], [540, 1170], [770, 1200], [1010, 1195]].map(([x, y], i) => ({ id: 'o-zanahoria', x, y, w: 180, bajo: 0.2, rot: 0.5 + 0.2 * (i % 2) }))), oj: null }; e.son.cama('viento', 0.03);
     e.sor = [gatito(e, 1490, 640, 180), ...MADRIGUERAS.filter((m, i) => i !== 3).map(([x, y]) => [x, y, 85, () => { s.oj = [x, y, e.A]; e.son.brinca(); }]), [1000, 200, 300, () => vuelaPajaro(e, 1000, 260)], ...GAZAPOS.map(([c]) => { const q = caja(e, `3-${c}`); return [q.x, q.y, 105, () => { if (e.de('sale') < 5 || e.de('entran') >= 0) return; e.marca(`g-${c}`); e.son.brinca(); }]; })];
   },
   async guion(e) {
     const s = e.est; e.camara(1200, 720, 1.25, 5); await e.di(10); e.arriba(true); e.marca('zana'); e.camara(900, 760, 1.05, 1.5); const f = e.di(11); await reparte(e, s.za, { a: () => BOCA_SACO, cerca: 260 }); await f; e.arriba(false);
-    e.marca('sale'); e.camara(760, 720, 1.2, 1.6); for (let i = 0; i < 6; i++) { const t = e.A + 0.2 + i * 0.75; s[`p${i}`] = t; } const g = e.di(12); await e.espera(5.4); await g; e.camara(1250, 740, 1.3, 1.4); await e.di(13);
+    e.marca('sale'); e.camara(760, 720, 1.2, 1.6); for (let i = 0; i < 6; i++) { const t = e.A + 0.2 + i * 0.75; s[`p${i}`] = t; } const g = e.di(12); await e.espera(5.4); await g;
+    e.marca('robo'); e.son.brinca(); e.son.aire(0.6); e.camara(1250, 780, 1.25, 1); await e.espera(0.9); await e.di(67); e.camara(900, 640, 1.1, 1.4); let t = e.A, ag = 0, cogido = false; const h2 = e.di(68), HU = [1, 2, 0]; s.lad = { m: HU[0], t: e.A, va: 0 }; e.son.plop();
+    const toca = () => { t = e.A; if (ag < 2) { ag++; s.lad.va = e.A; e.son.rie(1.6); const n_ = HU[ag]; setTimeout(() => { if (e.est === s) { s.lad = { m: n_, t: e.A, va: 0 }; e.son.plop(); t = e.A; } }, 900); } else cogido = true; }; // dos veces se esconde y asoma por otra madriguera; a la tercera, se deja
+    e.al = { baja: (x, y) => { const l = s.lad, [a, b] = MADRIGUERAS[l.m]; if (!l.va && e.A - l.t > 0.3 && Math.hypot(x - a, y - b + 80) < 190) { toca(); return true; } } }; await e.hasta(() => { const l = s.lad, [a, b] = MADRIGUERAS[l.m], q = e.A - t; e.mano = !l.va && q > 5 && !e.habla('Narradora') ? [a, b - 90] : null; if (!l.va && q > (ag ? 7 : 13)) toca(); return cogido; }); e.al = {}; e.mano = null;
+    s.lad.va = e.A; e.marca('vuelve'); e.son.brillo(); e.son.rie(1.6); e.camara(1250, 740, 1.3, 1.2); await h2; await e.espera(0.9); e.son.plop(); await e.di(13);
     e.marca('entran'); e.camara(980, 800, 1.2, 1.4); const h = e.di(14); await e.espera(4.4); await h; e.son.brillo(); e.marca('anda'); e.camara(1240, 740, 1.15, 3); await e.espera(3.6);
   },
   dibuja(e) {
     const { A } = e, s = e.est, an = e.k('anda', 0, 0.35), ta = Math.max(0, e.de('anda') - 0.5);
     e.pinta('3-fondo', { caja: TODO }); if (an < 1) { sombra(e, 960, 1120, 330, 0.7); e.pinta('3-saco', { al: 1 - su(0.5, 1, an), px: 980, py: 1140, alto: 1 + 0.012 * S(A * 9) * (e.de('entran') > 0 && an <= 0 ? 1 : 0) }); }
     GAZAPOS.forEach(([c, m], i) => {
-      const t = e.de('sale') < 0 ? -1 : A - s[`p${i}`]; if (t < 0) return; const id = `3-${c}`, q = caja(e, id), b = e.cajas[id][3], [mx, my] = MADRIGUERAS[m], k = su(0, 1.1, t), te = e.de('entran') < 0 ? -1 : e.de('entran') - 0.3 - (5 - i) * 0.6, v = su(0, 0.6, te); if (te > 0.6) return;
+      const t = e.de('sale') < 0 ? -1 : A - s[`p${i}`]; if (t < 0) return; if (c === 'blanco' && e.de('robo') >= 0 && e.de('vuelve') < 1) return; const id = `3-${c}`, q = caja(e, id), b = e.cajas[id][3], [mx, my] = MADRIGUERAS[m], k = su(0, 1.1, t), te = e.de('entran') < 0 ? -1 : e.de('entran') - 0.3 - (5 - i) * 0.6, v = su(0, 0.6, te); if (te > 0.6) return;
       if (Math.floor(t / 0.36) !== s[id] && t < 1.1) { s[id] = Math.floor(t / 0.36); e.son.brinca(); } if (te > 0 && !s[`e${i}`]) { s[`e${i}`] = 1; e.son.brinca(); setTimeout(() => e.son.plop(), 480); }
       const x = mez(mez(mx, q.x, k), BOCA_SACO[0], v), y = mez(mez(my + 40, b, k), BOCA_SACO[1] + 40, v) - Math.abs(S(k * Math.PI * 3)) * 70 * (k < 1 ? 1 : 0) - 190 * S(v * Math.PI) + salto(e, c, 50); sombra(e, mez(mx, q.x, k), mez(my + 40, b, k) - 4, 90 * k, 0.6 * (1 - v));
       e.pinta(id, { px: q.x, py: b, x: x - q.x, y: y - b, esc: mez(mez(0.3, 1, k), 0.5, v), al: su(0, 0.12, t) * (1 - su(0.8, 1, v)), rot: 0.06 * S(A * 2 + i) * (k < 1 ? 1 : 0.25) + 0.5 * v, alto: 1 + 0.012 * S(A * 3 + i) });
     });
-    const x = 330 * ta, g = A * 7, m = ta > 0 ? 1 : 0; if (m) pisa(e, 'p', g); if (an < 1) { pie(e, '3-gatoA', 200, 0.7 * (1 - an)); fig(e, '3-gatoA', 'Gato', { al: 1 - su(0.5, 1, an), y: salto(e, 'gato') }); }
+    const x = 330 * ta, g = A * 7, m = ta > 0 ? 1 : 0; if (m) pisa(e, 'p', g); const rb = e.de('robo'), vv = e.de('vuelve'), sin = rb >= 0 && vv < 0.75; robo(e, s, rb, vv); if (sin) { sombra(e, 1545, 1110, 190, 0.7); pon(e, '2-gatoC', 1545, 1115 + salto(e, 'gato'), 600, { espejo: true, quien: 'Gato', b: [0.64, 0.25, 0.03] }); }
+    if (an < 1 && !sin) { pie(e, '3-gatoA', 200, 0.7 * (1 - an)); fig(e, '3-gatoA', 'Gato', { al: 1 - su(0.5, 1, an), y: salto(e, 'gato') }); }
     if (an > 0) { pie(e, '3-gatoC', 210, 0.7 * an, 330 + x); fig(e, '3-gatoC', null, { al: su(0, 0.5, an), x: 330 + x, y: -Math.abs(S(g)) * 18 * m, rot: 0.03 * S(g) * m }); }
     vuelan(e, s.za, () => { e.son.plop(); e.chispas(...BOCA_SACO, 12); }, 200); sueltos(e, s.za, 'zana', () => 0.7); pajaros(e); hojas(e); polvo(e);
     const o = s.oj, to = o ? A - o[2] : 9; e.velo = { rayo: [1000, -200, -0.5, 0.5], rayoc: [1, 0.95, 0.6, 0.16], ojos: o ? [o[0], o[1] + 8, 9, su(0, 0.2, to) * (1 - su(1.3, 1.6, to)) * (to % 0.7 < 0.1 && to > 0.3 ? 0 : 1)] : undefined };
   },
 };
+
+/** El conejo blanco, con el sombrero del gato: se lo lleva a saltos, asoma por una madriguera y, cuando lo pillan, lo devuelve volando. */
+function robo(e, s, rb, vv) {
+  if (rb < 0) return; const { A } = e, [hx, hy] = MADRIGUERAS[1];
+  if (rb < 1.5) { const k = lim(rb / 1.4), x = mez(1330, hx, k), y = mez(1130, hy + 30, k), w = mez(300, 110, k), q = Math.floor(k * 5); if (q !== s.sq) { s.sq = q; e.son.brinca(); } sombra(e, x, y, w * 0.35, 0.6); pon(e, 'c-ladron', x, y - Math.abs(S(k * Math.PI * 5)) * 90 * (1 - k * 0.6), w * 0.95, { rot: -0.08, vivo: 0, al: 1 - su(0.93, 1, k) }); }
+  if (s.lad && vv < 0.4) { const l = s.lad, [x, y] = MADRIGUERAS[l.m], k = su(0, 0.35, A - l.t) * (l.va ? 1 - su(0, 0.3, A - l.va) : 1) * (0.86 + 0.06 * S(A * 3)), w = 250, h = 238; if (k > 0.02) e.pinta('c-ladron', { caja: [x - w / 2, y + 40 - h * k, x + w / 2, y + 40], trozo: [0, 0, 1, k], px: x, py: y + 40, rot: 0.04 * S(A * 4) }); }
+  if (vv >= 0 && vv < 0.8) { const [x, y] = MADRIGUERAS[s.lad.m], k = lim(vv / 0.75); cosa(e, '2-sombrero', mez(x, 1490, k), mez(y - 110, 540, k) - 230 * S(k * Math.PI), mez(180, 300, k), { rot: 6.283 * k }); }
+}
 
 // ---------------------------------------------------------------- 4. El regalo
 const SALTAN = ['blanco', 'marron', 'gris', 'negro', 'canela', 'manchas'], BOCA_4 = [985, 975];
@@ -198,7 +157,7 @@ export const regalo = {
 // ---------------------------------------------------------------- 5. ¡Al agua!
 const AGUA = [820, 1040];
 export const rio = {
-  imgs: ['5-fondo', '5-juanP', '5-juanS', '5-onda', '5-gatoG', '5-carroza', '5-carrozaV', '5-juanT', '5-gatoT', '5-prinT', '5-reyT', '5-soga1', '5-soga2', '5-soga3', '5-juanM', '5-charco', '5-gatoR', '5-prinR', '5-reyR'],
+  imgs: ['5-fondo', '5-juanP', '5-juanS', 'f-rio', 't-soga', '5-onda', '5-gatoG', '5-carroza', '5-carrozaV', '5-juanT', '5-gatoT', '5-prinT', '5-reyT', '5-soga2', '5-soga3', '5-juanM', '5-charco', '5-gatoR', '5-prinR', '5-reyR'],
   camara: [800, 700, 1.3],
   prepara(e) {
     e.est = { tira: 0, tt: -9 }; e.son.cama('arroyo', 0.05);
@@ -207,13 +166,18 @@ export const rio = {
   async guion(e) {
     const s = e.est; e.camara(720, 660, 1.6, 4); const f = e.di(20); await e.espera(4.3); e.marca('cae'); e.son.cae(); await e.espera(0.62); e.marca('chof'); e.son.chof(); e.tiembla(0.5); e.chispas(...AGUA, 40, { v: 620, tipo: 0, suma: 0, color: [0.72, 0.88, 0.98], tam: 34, g: 1100 }); e.camara(800, 860, 1.5, 0.8); await f;
     e.marca('grita'); e.camara(620, 880, 1.45, 1.2); await e.di(21); e.marca('para'); e.camara(1640, 500, 2.1, 1.6); for (let i = 0; i < 6; i++) setTimeout(() => e.est === s && e.son.toc(), i * 190); setTimeout(() => e.est === s && e.son.relincha(), 1300); await e.di(22);
-    e.arriba(true); e.camara(1130, 900, 1.08, 1.4); const g = e.di(23); await e.espera(0.6);
-    await pulsa(e, 5, [1100, 1000], (k) => { s.tira = k; s.tt = e.A; e.son.tiron(); if (k < 4) e.son.plop(); e.tiembla(0.25); e.chispas(830, 1080, 12, { v: 300, tipo: 0, suma: 0, color: [0.72, 0.88, 0.98], tam: 24, g: 800 }); }, { radio: 420, pausa: 0.65, listo: () => e.A > 1 }); await g; e.arriba(false);
+    e.marca('corte'); await e.espera(0.45); s.rio = true; e.marca('rio'); s.p = 0; s.max = 0; s.lejos = e.sor; e.sor = [[280, 380, 260, () => vuelaPajaro(e, 300, 300)], [1690, 330, 230, () => vuelaPajaro(e, 1700, 260)], [1850, 1000, 200, () => { e.son.chof(); e.chispas(1800, 1050, 20, { tipo: 0, suma: 0, color: [0.85, 0.95, 1] }); }], [560, 820, 130, () => { e.son.plop(); s_onda(e, 560, 830); }]];
+    e.camara(1300, 800, 1.35, 0.01); e.son.chof(); await e.di(75); e.marca('lanza'); e.son.aire(); e.camara(1010, 850, 1.06, 1.2); await e.espera(0.8); s.ag = e.A; e.son.coge(); let t = e.A, ini = null, ay = 12, g = e.di(76), medio = 0;
+    const tira = (d) => { s.p = Math.min(1, s.p + d); if (s.p > s.max) s.max = s.p; if (s.p > (s.pt || 0) + 0.055) { s.pt = s.p; s.tt = e.A; e.son.tiron(); e.tiembla(0.2); e.chispas(...juanEn(s), 10, { v: 280, tipo: 0, suma: 0, color: [0.72, 0.88, 0.98], tam: 24, g: 800 }); } };
+    e.al = { baja: (x) => { ini = [x, 0]; return true; }, mueve: (x) => { if (!ini || !e.dedo) return; const d = ini[0] - x; ini[0] = x; if (d > 0 && ini[1] < 0.24) { const k = Math.min(d / 1500, 0.24 - ini[1]); ini[1] += k; tira(k); t = e.A; } }, sube: () => { ini = null; } }; // cada tirón vale hasta un cuarto: hay que volver a agarrar la cuerda
+    await e.hasta(() => { const q = e.A - t; e.mano = !ini && q > 4 && !e.habla('Narradora') ? [900, 960, 480, 960] : null; if (s.auto) { tira(0.3 * e.dt); if (e.A - s.auto > 0.7) s.auto = 0; } else if (q > ay) { s.auto = e.A; t = e.A; ay = 3.4; } else if (!(ini && q < 0.3)) s.p = Math.max(s.max - 0.1, 0, s.p - 0.035 * e.dt); // la corriente tira de él, pero nunca se lo lleva
+      if (s.p > 0.45 && !medio) { medio = 1; g = g.then(() => e.di(23)); } return s.p >= 1; }); e.al = {}; e.mano = null; await g; e.marca('corte'); await e.espera(0.4); s.rio = false; e.sor = s.lejos;
     e.marca('fuera'); e.son.chof(); e.chispas(810, 1080, 36, { v: 560, tipo: 0, suma: 0, color: [0.72, 0.88, 0.98], g: 1000 }); e.camara(900, 760, 1.3, 1.2); await e.espera(1); s.at = e.A; e.son.achis(); await e.espera(0.5); await e.di(24); e.camara(950, 700, 1.1, 1.6); await e.espera(1.4);
     e.sor.push(gatito(e, 480, 900, 170));
   },
   dibuja(e) {
-    const { A, dt } = e, s = e.est, tc = e.de('cae'), ch = e.de('chof'), fu = e.k('fuera', 0, 0.5), al = 1 - su(0.4, 1, fu), z = A - s.tt, tug = Math.exp(-5 * z) * S(Math.min(z, 0.62) * 5) * 26, hay = (k) => (s.tira >= k ? su(0, 0.3, A - (s[`h${k}`] ??= A)) : 0);
+    const { A, dt } = e, s = e.est, tc = e.de('cae'), ch = e.de('chof'), fu = e.de('fuera') >= 0 ? 1 : 0, al = 1 - fu, z = A - s.tt, tug = Math.exp(-5 * z) * S(Math.min(z, 0.62) * 5) * 26, hay = (k) => (s.tira >= k ? su(0, 0.3, A - (s[`h${k}`] ??= A)) : 0);
+    const co = e.de('corte'), ne = co < 0 ? 0 : co < 0.42 ? su(0, 0.38, co) : 1 - su(0.42, 0.9, co); if (s.rio) { corriente(e, s); e.velo = { fin: ne }; return; }
     e.pinta('5-fondo', { caja: TODO, j: [[150, 120, 200, 0.018 * S(A), 180, 330], [1370, 220, 130, 0.015 * S(A * 1.1), 1400, 480], [1840, 660, 70, 0.04 * S(A * 1.3), 1840, 800], [560, 1100, 70, 0.04 * S(A * 1.2 + 1), 560, 1190]] });
     const kp = e.k('para', 0, 1.8), [h1, h2, h3] = [hay(1), hay(2), hay(3)]; if (kp > 0) { const g = A * 9, o = { x: -230 * (1 - kp), y: 10 * (1 - kp) - Math.abs(S(g)) * 4 * (kp < 1 ? 1 : 0) + salto(e, 'caballos', 12), px: 1760, py: 530, esc: mez(0.72, 1, kp), j: [[1880, 430, 34, 0.05 * S(A * 1.6), 1850, 470]] }; e.pinta('5-carroza', { ...o, al: su(0, 0.2, kp) * (1 - h2) }); if (h2 > 0) e.pinta('5-carrozaV', { ...o, al: Math.min(1, h2 * 2) }); }
     // Juan pesca, se resbala y cae al agua
@@ -222,15 +186,32 @@ export const rio = {
       const nada = al * (1 - h1); e.pinta('5-onda', { al: su(0, 0.3, ch) * al, px: 790, py: 1085, esc: 1 + 0.03 * S(A * 3), x: 24 * (1 - h1), y: -30 * (1 - h1) }); if (Math.random() < dt * 5 * al) s_onda(e, 640 + Math.random() * 330, 1050 + Math.random() * 60);
       if (nada > 0) fig(e, '5-juanS', 'Juan', { x: -390, y: 10 + 12 * S(A * 5) + 60 * (1 - su(0, 0.35, ch)), al: nada * su(0, 0.12, ch) }); if (h1 > 0) fig(e, '5-juanT', 'Juan', { x: tug + 9 * s.tira - 9, y: 6 * S(A * 3), al: al * su(0, 0.6, h1) });
     }
-    const ka = e.k('grita', -0.3, 0.7), ag = Math.abs(S(A * 7)) * 10 * (e.habla('Gato') ? 1 : 0); if (e.de('grita') >= 0 && h1 < 1) { const x = -420 * (1 - ka); pie(e, '5-gatoG', 170, 0.6 * (1 - h1), x); fig(e, '5-gatoG', 'Gato', { x, y: -ag, al: 1 - h1 }); }
+    const ka = e.k('grita', -0.3, 0.7), ag = Math.abs(S(A * 7)) * 10 * (e.habla('Gato') ? 1 : 0); if (e.de('grita') >= 0 && al > 0) { const x = -420 * (1 - ka); pie(e, '5-gatoG', 170, 0.6 * (1 - h1), x); fig(e, '5-gatoG', 'Gato', { x, y: -ag, al: 1 - h1 }); }
     // cada tirón se suma alguien
     const quien = (id, q, k, f, w) => { if (k <= 0 || al <= 0) return; const x = tug * f + 260 * (1 - k); pie(e, id, w, 0.55 * k * al, x); fig(e, id, q, { x, al: Math.min(1, k * 1.6) * al, rot: 0.0016 * tug, y: -Math.abs(S(k * 9)) * 26 * (1 - k) }); };
     if (h1 > 0) e.pinta('5-soga1', { x: tug, al: al * h1 }); if (h2 > 0) e.pinta('5-soga2', { x: tug, al: al * h2 }); if (h3 > 0) e.pinta('5-soga3', { x: tug, al: al * h3 }); quien('5-reyT', 'Rey', h3, 0.7, 210); quien('5-prinT', 'Princesa', h2, 0.85, 140); quien('5-gatoT', 'Gato', h1, 1, 150);
     if (fu > 0) { const a = su(0, 0.6, fu), t = A - (s.at ?? 99), at = t > 0 && t < 1.2 ? (t < 0.36 ? -0.05 * su(0, 0.36, t) : 0.09 * Math.exp(-5 * (t - 0.36))) : 0, ri = S(A * 11) * 3; e.pinta('5-charco', { al: a }); pie(e, '5-reyR', 220, 0.6 * a); fig(e, '5-reyR', 'Rey', { al: a, y: ri }); pie(e, '5-prinR', 130, 0.6 * a); fig(e, '5-prinR', 'Princesa', { al: a, y: -ri }); pie(e, '5-gatoR', 160, 0.6 * a); fig(e, '5-gatoR', 'Gato', { al: a, y: ri + salto(e, 'gato') }); pie(e, '5-juanM', 130, 0.6 * a); fig(e, '5-juanM', 'Juan', { al: a, cabeza: at * 2, rot: at * 0.5, x: 2.5 * S(A * 34) });
       if (Math.random() < dt * 9) e.nace({ x: 690 + Math.random() * 230, y: 700 + Math.random() * 300, vy: 60, g: 700, vida: 0.7, tam: 14, tipo: 0, suma: 0, color: [0.7, 0.86, 0.98] }); }
-    pajaros(e, 4); polvo(e); e.velo = { rayo: [900, -100, -0.4, 0.6], rayoc: [1, 0.95, 0.7, 0.1] };
+    pajaros(e, 4); polvo(e); e.velo = { fin: ne, rayo: [900, -100, -0.4, 0.6], rayoc: [1, 0.95, 0.7, 0.1] };
   },
 };
+/** Dónde está Juan: la corriente lo lleva hacia la cascada, y los tirones, a la orilla. */
+const juanEn = (s) => { const k = s.p || 0; return [mez(1440, 1120, k), mez(850, 960, su(0.2, 1, k))]; };
+function corriente(e, s) {
+  const { A, dt } = e, la = e.de('lanza'), z = A - s.tt, tug = Math.exp(-5 * z) * S(Math.min(z, 0.62) * 5) * 30, q = e.de('rio'); e.pinta('f-rio', { caja: [0, 0, 2370, 1333], j: [[290, 200, 260, 0.014 * S(A), 280, 580], [1690, 330, 170, 0.014 * S(A * 1.1), 1700, 590]] });
+  // el agua corre: rayas claras hacia la cascada, y espuma al caer
+  if (Math.random() < dt * 26) { const y = 760 + Math.random() * 190; e.nace({ x: 100 + Math.random() * 1250, y, vx: 330, vy: 6, vida: 1, tam: 26, crece: 1.3, tipo: 0, suma: 0, color: [0.92, 0.98, 1], fuerza: 0.4 }); } if (Math.random() < dt * 22) e.nace({ x: 1620 + Math.random() * 260, y: 850 + Math.random() * 60, vx: 40, vy: 260, g: 500, vida: 1, tam: 50, crece: 1.3, tipo: 0, suma: 0, color: [0.95, 0.99, 1], fuerza: 0.45 });
+  let [jx, jy] = juanEn(s); if (!s.ag) jx = mez(1050, 1440, su(0, 5, q)); jy += 9 * S(A * 4.4); const J = 1.05, asido = s.ag ? su(0, 0.3, A - s.ag) : 0, mano = [jx - 145 * J * asido, jy - 60];
+  // los tres tiran desde la orilla (los mismos dibujos, del revés): primero el gato; luego llegan la princesa y el rey
+  const K = 0.86, AX = 985 - tug, AY = 1175, X = (x) => AX - (x - 975) * K, Y = (y) => AY + (y - 1240) * K, uno = (id, quien, k, x0, f = 1) => { if (k <= 0) return; const [a, b, c, d] = e.cajas[id], dx = -620 * (1 - k); if (quien) sombra(e, X((a + c) / 2) + dx, Y(d) - 6, (c - a) * K * 0.42, 0.6); e.pinta(id, { caja: [X(a) + dx, Y(b), X(c) + dx, Y(d)], px: X((a + c) / 2) + dx, py: Y(d), rot: -0.0022 * tug * f, y: -Math.abs(S(k * 14)) * 22 * (k < 1 ? 1 : 0), al: su(0, 0.2, k), j: quien ? [[X((a + c) / 2) + dx, Y(b + (d - b) * 0.2), (d - b) * 0.2, 0.02 * S(A * 2 + a) + (e.habla(quien) ? 0.05 * S(A * 9) : 0), X((a + c) / 2) + dx, Y(b + (d - b) * 0.4)]] : [] }); };
+  const kr = su(1.4, 2.6, la), kp = su(0.5, 1.6, la); uno('5-reyT', 'Rey', kr); uno('5-soga3', null, kr >= 1 ? 1 : 0); uno('5-prinT', 'Princesa', kp); uno('5-soga2', null, kp >= 1 ? 1 : 0);
+  // la cuerda, del gato a Juan: floja al volar y tirante después
+  if (la >= 0) { const k = lim(la / 0.75), a = [X(1140), Y(982)], b = [mez(a[0], mano[0] - tug * 0.8, k), mez(a[1], mano[1], k) - 170 * S(k * Math.PI)]; soga(e, colgante(a, b, k < 1 ? 60 : 8 + 26 * Math.max(0, 1 - Math.abs(tug) / 12) * (1 - s.p)), 13); }
+  uno('5-gatoT', 'Gato', 1);
+  e.pinta('5-onda', { caja: [jx - 230, jy - 30, jx + 230, jy + 70], px: jx, py: jy, esc: 1 + 0.03 * S(A * 3) }); if (Math.random() < dt * 5) s_onda(e, jx - 90 + Math.random() * 200, jy + 20 + Math.random() * 40);
+  const [, , w1, h1] = [0, 0, 418 * J, 222 * J]; if (asido < 1) e.pinta('5-juanS', { caja: [jx - w1 / 2, jy - h1 * 0.86, jx + w1 / 2, jy + h1 * 0.14], px: jx, py: jy, al: 1 - asido, rot: 0.05 * S(A * 5) }); if (asido > 0) e.pinta('5-juanT', { caja: [jx + 148 * J, jy - 235 * J, jx - 149 * J, jy + 19 * J], px: jx, py: jy, al: asido, x: -tug * 0.8, rot: 0.03 * S(A * 4) });
+  pajaros(e, 4);
+}
 /** Un brillo que se abre en el agua. */
 const s_onda = (e, x, y) => e.nace({ x, y, vida: 0.9, tam: 30, crece: 2.4, tipo: 0, suma: 0, color: [0.86, 0.95, 1], fuerza: 0.35 });
 
@@ -261,33 +242,26 @@ export const verdad = {
 };
 
 // ---------------------------------------------------------------- 7. El camino del valle
-const { pasos: PASOS, total: TOTAL, donde, apunta } = crearCamino([[-330, 1330, 1.1], [330, 1241, 1], [550, 1179, 0.86], [700, 1136, 0.78], [850, 1101, 0.7], [1003, 1064, 0.62], [1137, 1028, 0.55], [1203, 992, 0.5], [1218, 960, 0.46], [1190, 931, 0.43], [1110, 908, 0.4], [997, 891, 0.37], [923, 880, 0.35], [867, 863, 0.33], [855, 847, 0.32], [890, 831, 0.31], [983, 820, 0.29], [1150, 806, 0.27], [1270, 786, 0.25], [1343, 765, 0.24], [1371, 745, 0.23]]);
 const LAGRIMAS = [[1112, 585], [1172, 572], [1100, 640], [1182, 632]];
 export const valle = {
-  imgs: ['7-valle', '7-carroza', '7-gatoF', '7-campo', '7-campA', '7-campC', '7-prinA', '7-prinC', '7-juanA', '7-juanC', '7-gatoA', '7-gatoC', 'o-panuelo', 'o-lagrima'],
-  camara: [700, 900, 1.3],
+  imgs: [...IMGS, '7-valle', '7-campo', '8-ogro', '7-campA', '7-campC', '7-prinA', '7-prinC', '7-juanA', '7-juanC', '7-gatoA', '7-gatoC', 'o-panuelo', 'o-lagrima'],
+  camara: [1000, 680, 1.02],
   prepara(e) {
-    const s = e.est = { u: 60, meta: 0, vel: 0, paso: 0, la: LAGRIMAS.map(() => 0), pan: [800, 980] }; e.son.cama('viento', 0.03);
-    e.sor = [[1650, 280, 260, () => { e.son.golpe(); vuelaPajaro(e, 1600, 200); }], [430, 280, 260, () => vuelaPajaro(e, 400, 300)], [240, 1000, 190, () => { e.son.hojas(); e.chispas(240, 960, 14, { tipo: 2, suma: 0, color: [0.92, 0.76, 0.3] }); }]]; s.otras = [gatito(e, 1650, 830, 170), gracia(e, 620, 560, 150, 'juan', () => e.son.brinca()), gracia(e, 370, 560, 150, 'prin', () => e.son.brillo()), [1370, 1190, 130, () => e.son.chirria()]];
+    const s = e.est = { ...estado(), la: LAGRIMAS.map(() => 0), pan: [800, 980] }; e.son.cama('viento', 0.03); sueltaSuelo();
+    e.sor = [[1650, 250, 260, () => vuelaPajaro(e, 1600, 200)], [430, 250, 260, () => vuelaPajaro(e, 400, 300)], [1000, 200, 200, () => { e.son.golpe(); }]]; s.otras = [gatito(e, 1650, 830, 170), gracia(e, 620, 560, 150, 'juan', () => e.son.brinca()), gracia(e, 370, 560, 150, 'prin', () => e.son.brillo()), [1370, 1190, 130, () => e.son.chirria()]];
   },
   async guion(e) {
-    const s = e.est; s.meta = PASOS[1]; e.son.relincha(); const f = e.di(31); e.sigue = () => { const [x, y, k] = donde(s.u), z = Math.min(2.7, 1.25 * k ** -0.55); return [x + 90 * k, y - 170 * k, z]; };
-    let quieta = e.A, dentro = false; const lleva = (x, y) => { const [a, b, k] = donde(s.u), antes = s.meta; s.meta = Math.max(s.meta, Math.abs(x - a) < 290 * k && Math.abs(y - b + 120 * k) < 220 * k ? Math.min(TOTAL, s.u + 110) : apunta(x, y, s.u)); if (s.meta > antes) quieta = e.A; };
-    e.al = { baja: (x, y) => { dentro = true; lleva(x, y); if (e.A - (s.rel ?? -9) > 5) { s.rel = e.A; e.son.relincha(); } }, mueve: (x, y) => { if (dentro) lleva(x, y); }, sube: () => { dentro = false; s.meta = Math.min(s.meta, s.u + 700); } };
-    await e.hasta(() => { if (e.dedo && dentro) lleva(...e.mundo(e.dedo)); const solo = e.A - quieta, [x, y, k] = donde(s.u), [x2, y2] = donde(Math.min(TOTAL, s.u + 420)); e.mano = solo > 2 && s.vel < 30 && !e.habla('Narradora') ? [x, y - 60 * k, x2, y2 - 30 * k] : null; if (solo > 6) { s.meta = Math.min(TOTAL, s.u + 1000); quieta = e.A - 3; } return s.u >= TOTAL - 4; });
-    e.al = {}; e.mano = null; await f; e.marca('tapa'); await e.espera(0.8); e.sigue = null; s.campo = true; e.marca('campo'); e.sor.push(...s.otras); e.camara(1000, 700, 1.05, 0.01);
+    const s = e.est; e.son.relincha(); e.marca('arre'); let h = e.di(31); const dice = {};
+    await conduce(e, s, (u) => { if (u > 22 && !dice[77]) { dice[77] = 1; h = h.then(() => e.di(77)); } if (u > 74 && s.cor > 0 && !dice[78] || u > 150 && !dice[78]) { dice[78] = 1; h = h.then(() => e.di(78)); } }); await h; e.marca('tapa'); await e.espera(0.8); s.campo = true; e.marca('campo'); e.sor.push(...s.otras); e.camara(1000, 700, 1.05, 0.01);
     await e.espera(0.5); e.arriba(true); e.camara(1060, 720, 1.22, 2.2); const g = e.di(32); await e.espera(1.2); e.marca('pan'); e.son.coge(); let t = e.A; const seca = (i) => { if (s.la[i]) return; s.la[i] = t = e.A; e.son.nota([784, 988, 1175, 1568][i % 4], 0.8); e.chispas(...LAGRIMAS[i], 8, { v: 150, tam: 22 }); };
     const cerca = (x, y) => { s.a = [x, y]; LAGRIMAS.forEach(([a, b], i) => { if (Math.hypot(a - x, b - y) < 85) { seca(i); } }); }; e.al = { baja: cerca, mueve: (x, y) => e.dedo && cerca(x, y) };
     await e.hasta(() => { const i = s.la.findIndex((q) => !q); e.mano = i >= 0 && e.A - t > 2.6 && !e.habla('Narradora') ? [...s.pan, ...LAGRIMAS[i]] : null; if (i >= 0 && e.A - t > 8) { s.a = LAGRIMAS[i]; seca(i); } return i < 0 && e.A - Math.max(...s.la) > 0.7; }); e.al = {}; e.mano = null; await g; e.arriba(false);
-    e.marca('mejor'); e.son.brillo(); await e.espera(0.9); e.camara(960, 640, 1.6, 1.3); await e.di(33); e.camara(1150, 640, 1.7, 1.2); await e.di(34); e.marca('va'); e.camara(1600, 860, 1.6, 1.3); await e.di(35); e.camara(1300, 666, 1.05, 2); await e.espera(1.2);
+    e.marca('mejor'); e.son.brillo(); await e.espera(0.9); e.camara(960, 640, 1.6, 1.3); await e.di(33); e.camara(1150, 640, 1.7, 1.2); await e.di(34); e.camara(1000, 690, 1.05, 1.2); e.marca('sombra'); e.son.golpe(); for (const q of [0.9, 1.8, 2.7]) setTimeout(() => { if (e.est === s) { e.son.golpe(); e.tiembla(0.5); } }, q * 1000); e.son.aire(0.8); await e.di(79); e.son.latido(); await e.espera(0.5); e.marca('va'); e.camara(1600, 860, 1.6, 1.3); await e.di(35); e.camara(1300, 666, 1.05, 2); await e.espera(1.2);
   },
   dibuja(e) {
     const { A, dt } = e, s = e.est, tapa = s.campo ? 1 - e.k('campo', 0.05, 0.7) : e.k('tapa', 0, 0.7);
     if (!s.campo) {
-      e.pinta('7-valle', { caja: TODO }); s.vel = mez(s.vel, s.u < s.meta - 3 ? 430 : 0, 1 - Math.exp(-dt * 5)); s.u = Math.min(s.u + s.vel * dt, Math.max(s.meta, s.u)); const m = lim(s.vel / 240); s.paso += dt * (1 + 10 * m); if (m > 0.3) { const q = Math.floor(s.paso / 1.4); if (q !== s.q) { s.q = q; e.son.toc(); } }
-      const pone = (id, u, k0, fase, bote) => { const [x, y, k] = donde(u), [x1] = donde(u - 14), [x2] = donde(u + 14), g = s.paso + fase, [px, py] = F[id].p, k1 = k * k0; sombra(e, x, y, (id === '7-carroza' ? 270 : 110) * k1, 0.6); fig(e, id, null, { x: x - px, y: y - py - Math.abs(S(g)) * bote * k1 * (0.1 + 0.9 * m), esc: k1, rot: 0.012 * S(g) * m, espejo: x2 < x1 }); };
-      const delante = [['7-carroza', s.u, 0.92, 0, 9], ['7-gatoF', s.u + 470, 0.5, 1, 40]]; delante.sort((a, b) => donde(a[1])[1] - donde(b[1])[1]).forEach((a) => pone(...a));
-      if (m > 0.4 && Math.random() < dt * 12) { const [x, y, k] = donde(s.u - 230); e.nace({ x, y: y - 10, vy: -20, vida: 0.8, tam: 60 * k, crece: 1.6, tipo: 0, suma: 0, color: [0.86, 0.78, 0.58], fuerza: 0.5 }); }
+      camino(e, s);
     } else {
       const me = e.k('mejor', 0, 0.35), an = e.k('mejor', 0, 0.9), va = e.k('va', 0, 0.3); e.pinta('7-campo', { caja: TODO, j: [[110, 1000, 110, 0.03 * S(A * 1.2), 110, 1100], [305, 1000, 110, 0.03 * S(A * 1.2 + 1), 305, 1100]] });
       pie(e, '7-juanA', 130); cambia(e, '7-juanA', '7-juanC', 'Juan', me, { y: salto(e, 'juan') }); sombra(e, 1150, 1180, 260, 0.7); cambia(e, '7-campA', '7-campC', 'Campesina', me);
@@ -295,8 +269,9 @@ export const valle = {
       pie(e, '7-gatoA', 150); cambia(e, '7-gatoA', '7-gatoC', 'Gato', va, { y: salto(e, 'gato') });
       LAGRIMAS.forEach(([a, b], i) => { const q = s.la[i] ? 1 - su(0, 0.3, A - s.la[i]) : e.k('campo', 0.6, 1.2), c = ((A * 0.5 + i * 0.37) % 1); cosa(e, 'o-lagrima', a, b + 14 * c, 34, { al: q, esc: q * (0.8 + 0.25 * c), bri: 0.1 * S(A * 5) }); });
       const d = s.a || [800, 980]; s.pan = s.pan.map((v, i) => mez(v, d[i], 1 - Math.exp(-dt * 9))); const q = e.k('pan', 0, 0.35) * (1 - e.k('mejor', 0, 0.4)); if (q > 0) cosa(e, 'o-panuelo', s.pan[0] + 26, s.pan[1] + 34, 140, { al: q, esc: q, rot: 0.08 * S(A * (s.a ? 12 : 2.4)), bri: 0.05 + 0.05 * S(A * 4) }); polvo(e, [0.95, 0.8, 0.35], 4);
+      const so = e.de('sombra'); if (so >= 0 && so < 5) { const q = so / 4.2, x0 = mez(-900, 2700, q); e.pinta('8-ogro', { caja: [x0 - 900, 380, x0 + 900, 1900], px: x0, py: 1900, rot: 0.12 + 0.02 * S(so * 3.6), bri: -1, al: 0.42 * su(0, 0.5, so) * (1 - su(4, 4.8, so)), y: -Math.abs(S(so * 3.6)) * 26 }); } // la sombra del ogro cruza el campo a zancadas
     }
-    pajaros(e, 4); e.velo = { fin: tapa, rayo: [600, -100, -0.3, 0.7], rayoc: [1, 0.92, 0.62, 0.1] };
+    if (e.de('sombra') < 0) pajaros(e, 4); e.velo = { osc: s.campo ? 0.5 * su(0, 1, e.de('sombra')) * (1 - su(3.8, 5.4, e.de('sombra'))) : 0, fin: tapa, rayo: [600, -100, -0.3, 0.7], rayoc: [1, 0.92, 0.62, 0.1] };
   },
 };
 
@@ -306,7 +281,7 @@ export const castillo = {
   imgs: ['8-fondo', '8-abierta', '8-aldaba', '8-gatoA', '8-gatoC', '8-ogro'],
   camara: [900, 760, 1.2],
   prepara(e) {
-    const s = e.est = { toca: -9, an: [-9, -9] }; e.son.cama('fuego', 0.05);
+    const s = e.est = { toca: -9, an: [-9, -9] }; 
     e.sor = [s.ga = gatito(e, 510, 980, 170, 1.15), ...ANTORCHAS.map(([x, y], i) => [x, y, 120, () => { s.an[i] = e.A; e.son.crepita(); e.chispas(x, y - 30, 26, { v: 330, color: [1, 0.6, 0.15], tam: 22, tipo: 0, suma: 1, g: -260 }); }]), [230, 760, 180, () => { e.son.aleteo(); for (let i = 0; i < 4; i++) e.nace({ x: 200 + i * 45, y: 700 + Math.random() * 50, vx: 190 + i * 30, vy: -80 - Math.random() * 60, vida: 2.6, tam: 34, tipo: 2, suma: 0, color: [0.12, 0.12, 0.2], onda: 1 + i }); }]];
   },
   async guion(e) {
@@ -333,65 +308,86 @@ export const castillo = {
 // ---------------------------------------------------------------- 9. La magia del ogro
 const FORMAS = ['9-ogro', '9-leon', '9-elefante', '9-raton'], TEAS = [[638, 480, 200], [1040, 605, 90], [1578, 500, 150], [1778, 310, 240]], AGUJERO = [1838, 1062], ARMARIO = [400, 365];
 const VOZ_OGRO = [(e) => e.son.grunye(0.7), (e) => e.son.ruge(), (e) => e.son.barrita(), (e) => e.son.chilla()];
+const LAMP = [600, 1000, 1400], PIV = -260, RUTA = [0, 1, 2, 1, 0], CUELGA = 700; // las lámparas: dónde cuelgan, desde qué altura, por cuáles pasa el gato y lo largo de la cadena
 export const magia = {
-  imgs: ['9-fondo', '9-gatoA', '9-gatoL', '9-gatoE', '9-gatoR', ...FORMAS],
+  imgs: ['9-fondo', '9-gatoA', '9-gatoL', '9-ogro', '9-leon', 'c-lampara', 'g-colA', 'g-colB', 'g-alto', 'g-resbala', 'l-corre', 'l-alza', 'l-frena', 'l-mareo', 'e-apuro', 'e-sacude'],
   camara: [900, 760, 1.15],
   prepara(e) {
-    const s = e.est = { f: 0, t: -9 }; e.son.cama('fuego', 0.05);
-    const trigo = [0.95, 0.8, 0.35];
-    e.sor = [s.ga = gatito(e, 555, 960, 170), s.og = gracia(e, 1100, 760, 260, 'ogro', () => VOZ_OGRO[s.f](e)), ...TEAS.map(([x, y]) => fogata(e, x, y, 100)), petalos(e, 690, 860, 130, trigo), petalos(e, 1500, 980, 170, trigo), petalos(e, 170, 1000, 170, trigo),
-      [320, 640, 170, () => { e.marca('cruje'); e.son.chirria(); }], [...AGUJERO, 110, () => { e.marca('ojitos'); e.son.chilla(); }], tilin(e, 1450, 630, 90)];
+    const s = e.est = { f: 0, t: -9, r: -1, an: [0.02, -0.02, 0.02], ve: [0, 0, 0], lx: 1140, lm: 1, tl: -9, sj: -9 }, trigo = [0.95, 0.8, 0.35];
+    e.sor = [s.ga = gatito(e, 555, 960, 170), s.og = gracia(e, 1100, 760, 260, 'ogro', () => VOZ_OGRO[s.f](e)), ...TEAS.map(([x, y]) => fogata(e, x, y, 100)), petalos(e, 690, 860, 130, trigo), petalos(e, 1500, 980, 170, trigo), petalos(e, 170, 1000, 170, trigo), [320, 640, 170, () => { e.marca('cruje'); e.son.chirria(); }], [...AGUJERO, 110, () => { e.marca('ojitos'); e.son.chilla(); }]];
   },
   async guion(e) {
-    const s = e.est, [ox, oy] = [1110, 760];
-    const cambia_ = (f) => { s.f = f; s.t = e.A; e.son.golpe(); e.son.aire(); e.son.brillo(); e.tiembla(0.4); const alto = f === 3 ? 900 : oy; for (let i = 0; i < 46; i++) { const a = Math.random() * 6.283, r = Math.random(); e.nace({ x: ox + S(a) * 250 * r, y: alto + Math.cos(a) * 300 * r, vx: S(a) * 130, vy: Math.cos(a) * 80 - 50, vida: 1.1 + Math.random() * 0.8, tam: 190, crece: 1.5, tipo: 0, suma: 0, color: i % 3 ? [0.78, 0.74, 0.86] : [0.6, 0.45, 0.8], fuerza: 0.75 }); } e.chispas(ox, oy, 26, { v: 520, color: [0.85, 0.6, 1] }); };
+    const s = e.est, [ox, oy] = [1110, 760], cambia_ = (f) => { s.f = f; s.t = e.A; transforma(e, ox, oy); };
     e.camara(900, 800, 1.2, 3); await e.di(41); await pulsa(e, 1, [ox, oy], () => cambia_(1), { radio: 340 });
-    s.og[0] = 1000; await e.espera(0.4); e.son.ruge(); e.marca('sube'); s.ga[0] = 390; s.ga[1] = 270; s.ga[2] = 140; setTimeout(() => e.est === s && e.son.maulla(1.35), 250); e.camara(860, 590, 1.12, 1); await e.di(42); // el gato, de un salto, encima del armario
-    let f = e.di(43); await pulsa(e, 1, [ox, oy], () => cambia_(2), { radio: 360, ayuda: 5, ya: true }); await e.espera(0.4); e.son.barrita(); e.camara(1000, 666, 1, 1.4); await f; await e.espera(0.4);
-    e.marca('listo'); e.camara(560, 420, 1.6, 1.6); await e.di(44); e.camara(940, 600, 1.1, 1.2); await e.di(45); await pulsa(e, 1, [ox, 640], () => cambia_(3), { radio: 380 });
-    s.og[0] = 1060; s.og[1] = 1040; s.og[2] = 130; e.son.chilla(); e.camara(1020, 960, 1.8, 1.8); f = e.di(46); await e.espera(1.2); e.marca('baja'); s.ga[0] = 700; s.ga[1] = 920; s.ga[2] = 170; e.son.brinca(); await f;
-    f = e.di(47); await e.espera(0.4); for (let i = 0; i < 2; i++) { e.marca('puja'); e.son.tiron(); await e.espera(0.75); e.son.plop(); e.chispas(1060, 1010, 8, { tipo: 0, suma: 0, color: [0.7, 0.6, 0.85], v: 160, tam: 26 }); await e.espera(0.35); }
-    e.marca('huye'); s.og[2] = 0; e.son.chilla(); e.camara(1480, 980, 1.5, 1.8); await e.espera(1.8); e.marca('ojitos'); await f; await e.espera(1);
+    s.og[2] = 0; await e.espera(0.4); e.son.ruge(); e.marca('sube'); s.ga[2] = 0; setTimeout(() => e.est === s && e.son.maulla(1.35), 250); e.camara(860, 590, 1.12, 1); await e.di(42); // el gato, de un salto, encima del armario
+    // y del armario, a la lámpara: se columpia, y salta a la otra cuando sube
+    const salta = (a) => { s.de = s.r; s.r = a; s.sj = e.A; s.v0 = 0; e.son.brinca(); e.son.aire(0.5); setTimeout(() => { if (e.est !== s) return; e.son.clonc(); const i = RUTA[a], d = Math.sign((RUTA[a + 1] ?? i - 1) - i) || 1; s.ve[i] += d * 1.5; }, 500); e.camara(mez(1000, LAMP[RUTA[a]], 0.65), 700, 1.08, 0.7); };
+    s.corre = true; salta(0); const f = e.di(80); let t = e.A, h = f, pide = 0; const alto = () => { const i = RUTA[s.r], d = RUTA[s.r + 1] - i; return s.an[i] * d < -0.16; };
+    const toca = () => { if (e.A - s.sj < 0.75) return; if (alto()) { pide = 0; salta(s.r + 1); t = e.A; if (s.r === 2) h = h.then(() => e.di(81)); } else { const i = RUTA[s.r]; s.ve[i] += Math.sign(s.ve[i] || 1) * 0.55; e.son.chirria(); s.v0 = (s.v0 || 0) + 1; if (s.v0 > 2) pide = pide || e.A; } }; // si aún no está alta, el toque le da impulso
+    e.al = { baja: (x, y) => { const [a, b] = manoLamp(s, RUTA[s.r]); if (Math.hypot(x - a, y - b - 130) < 260) { toca(); return true; } } };
+    await e.hasta(() => { const i = RUTA[s.r], [a, b] = manoLamp(s, i), q = e.A - t; e.mano = q > 5 && alto() ? [a, b + 130] : null; if (q > (s.r ? 7 : 12)) pide = pide || e.A; if (pide && e.A - s.sj > 0.75 && (alto() || e.A - pide > 4)) { pide = 0; t = e.A; salta(s.r + 1); if (s.r === 2) h = h.then(() => e.di(81)); } return s.r >= RUTA.length - 1 && e.A - s.sj > 0.8; });
+    e.al = {}; e.mano = null; await h; s.corre = false; e.marca('mareo'); e.son.resbala(); s.lx = 1100; e.camara(980, 690, 1.06, 1); await e.espera(0.6); s.og[0] = 1100; s.og[1] = 900; s.og[2] = 260; e.son.grunye(0.6);
+    const g = e.di(43); await pulsa(e, 1, [1100, 880], () => { cambia_(2); e.son.barrita(); e.tiembla(0.8); }, { radio: 360, ayuda: 6, ya: true }); e.camara(1000, 666, 1, 1.2); await g; await e.espera(0.5); e.marca('sacude'); s.og[2] = 0; e.son.barrita(); await e.espera(0.4); s.ve[0] += 2.2; e.son.clonc(); await e.espera(1.1); e.marca('baja'); e.son.resbala(); e.son.rie(1.4); await e.espera(1.5); e.son.golpe(); e.son.brinca(); await e.espera(1.1);
   },
   dibuja(e) {
-    const { A, dt } = e, s = e.est, z = A - s.t, cr = e.de('cruje'), luz = cr >= 0 ? S(cr * 30) * Math.exp(-4 * cr) : 0; e.pinta('9-fondo', { caja: TODO, j: [[320, 640, 330, 0.008 * luz, 320, 1020]] });
-    // quien era se encoge dentro del humo, y quien es crece con un rebote
-    const quien = (f, k, o = {}) => { const id = FORMAS[f], p = F[id].p; sombra(e, p[0] + (o.x || 0), p[1] + (o.y || 0), [260, 300, 330, 90][f] * k, 0.7 * k); fig(e, id, 'Ogro', { ...o, y: (o.y || 0) + salto(e, 'ogro', f === 3 ? 40 : 20), esc: k * (o.esc || 1), al: su(0, 0.25, k), cabeza: e.de('g-ogro') >= 0 && e.de('g-ogro') < 1.2 ? 0.05 * S(A * 16) : 0 }); };
-    if (s.f && z < 0.3) quien(s.f - 1, 1 - su(0, 0.3, z) * 0.85); const kf = s.f ? su(0.2, 0.55, z) * (1 + 0.16 * S(lim((z - 0.2) / 0.8) * Math.PI * 2) * Math.exp(-3 * Math.max(0, z - 0.2))) : 1;
-    const hu = e.k('huye', 0, 1.7), pu = e.de('puja');
-    if (kf > 0.02 && hu < 1) { const g = A * 16, [ax, ay] = AGUJERO, corre = hu > 0 ? 1 : 0; quien(s.f, kf, s.f < 3 ? {} : { x: mez(0, ax - 1055, hu), y: mez(0, ay + 55 - 1135, hu) - 34 * Math.abs(S(g)) * corre, esc: mez(1, 0.46, hu), espejo: corre > 0, rot: 0.06 * S(g) * corre, alto: 1 + (pu >= 0 && pu < 0.75 ? 0.3 * S(pu / 0.75 * Math.PI) : 0) }); if (corre) pisa(e, 'p', g / 2); }
-    // el gato: abajo pensando, de un salto al armario, y otra vez abajo
-    const sb = e.k('sube', 0, 0.55), ba = e.k('baja', 0, 0.55), li = e.k('listo', 0, 0.4), ys = salto(e, 'gato', 26), [mx, my] = ARMARIO;
+    const { A, dt } = e, s = e.est, z = A - s.t, cr = e.de('cruje'), luz = cr >= 0 ? S(cr * 30) * Math.exp(-4 * cr) : 0, ma = e.de('mareo'), sc = e.de('sacude'), ba = e.k('baja', 0, 1.5); e.pinta('9-fondo', { caja: TODO, j: [[320, 640, 330, 0.008 * luz, 320, 1020]] });
+    // las lámparas son péndulos: se frenan solas, y la del gato nunca se para del todo
+    const col = s.r >= 0 && ba <= 0 ? RUTA[s.r] : -1; for (let i = 0; i < 3; i++) { let q = Math.min(dt, 0.05); s.ve[i] += (-7.5 * s.an[i] - 0.35 * s.ve[i]) * q; if (i === col && A - s.sj > 0.6 && Math.hypot(s.an[i], s.ve[i] / 2.74) < 0.30) s.ve[i] += Math.sign(s.ve[i] || 1) * 0.9 * q; s.ve[i] = Math.max(-1.5, Math.min(1.5, s.ve[i])); s.an[i] += s.ve[i] * q; }
+    LAMP.forEach((x, i) => { const w = 330, h = 294, y = PIV + CUELGA - h; for (let j = 1; j < 5; j++) e.pinta('c-lampara', { caja: [x - w / 2, y - 62 * j, x + w / 2, y - 62 * (j - 1) + 1], trozo: [0, 0, 1, 0.21], px: x, py: PIV, rot: s.an[i] }); e.pinta('c-lampara', { caja: [x - w / 2, y, x + w / 2, y + h], px: x, py: PIV, rot: s.an[i] }); });
+    // el ogro, el león y el elefante
+    const crece = s.f ? su(0.2, 0.55, z) * (1 + 0.16 * S(lim((z - 0.2) / 0.8) * Math.PI * 2) * Math.exp(-3 * Math.max(0, z - 0.2))) : 1, tie = salto(e, 'ogro', 20);
+    const era = (f, k) => { if (f === 0) { sombra(e, 1110, 1165, 260 * k, 0.7); fig(e, '9-ogro', 'Ogro', { esc: k, y: tie }); } else if (f === 1) leon(e, s, k, tie); else elefante(e, s, k, tie, sc, ma); };
+    if (s.f && z < 0.3) era(s.f - 1, 1 - su(0, 0.3, z) * 0.85); if (crece > 0.02) era(s.f, crece);
+    // el gato: pensando, encima del armario, de lámpara en lámpara y por la trompa abajo
+    const sb = e.k('sube', 0, 0.55), ys = salto(e, 'gato', 26), [mx, my] = ARMARIO, q = A - s.sj;
     if (sb < 1) { if (sb <= 0) pie(e, '9-gatoA', 150); fig(e, '9-gatoA', 'Gato', { x: (mx - 555) * sb, y: (my - 1212) * sb - 190 * S(sb * Math.PI) + (sb ? 0 : ys), esc: mez(1, 0.62, sb), rot: -0.3 * S(sb * Math.PI) }); }
-    else if (ba <= 0) cambia(e, '9-gatoL', '9-gatoE', 'Gato', li, { x: li ? 0 : 2.2 * S(A * 40), y: ys * 0.6 });
-    else { if (ba >= 1) pie(e, '9-gatoR', 190); fig(e, '9-gatoR', 'Gato', { x: (mx - 690) * (1 - ba), y: (my - 1130) * (1 - ba) - 150 * S(ba * Math.PI) + (ba < 1 ? 0 : ys), esc: mez(0.6, 1, ba) }); }
+    else if (s.r < 0) fig(e, '9-gatoL', 'Gato', { x: 2.2 * S(A * 40), y: ys * 0.6 });
+    else if (ba > 0) { const P = [[0.02, 0.02], [0.1, 0.16], [0.24, 0.24], [0.4, 0.1], [0.6, 0.15], [0.84, 0.2], [1.0, 0.5], [1.12, 1.02]], u = Math.min(P.length - 1.001, ba * (P.length - 1)), i = Math.floor(u), k = u - i, x = 600 + 1040 * mez(P[i][0], P[i + 1][0], k), y = 470 + 660 * mez(P[i][1], P[i + 1][1], k); if (ba >= 1) sombra(e, x, y + 40, 120, 0.7); pon(e, 'g-resbala', x, y + (ba >= 1 ? 40 - Math.abs(S(A * 6)) * 14 : 6), 290, { vivo: 1, rot: ba < 1 ? 0.15 : 0 }); }
+    else { const i = RUTA[s.r], [hx, hy] = manoLamp(s, i), d = Math.sign((RUTA[s.r + 1] ?? i - 1) - i) || 1, rot = s.an[i];
+      if (q < 0.5) { const [ax, ay] = s.r ? manoLamp(s, RUTA[s.r - 1]) : [mx, my - 260], k = q / 0.5; pon(e, 'g-alto', mez(ax, hx, k), mez(ay, hy, k) + 260 - 170 * S(k * Math.PI), 260, { espejo: hx < ax, vivo: 0 }); }
+      else { const id = s.ve[i] * d < 0 ? 'g-colA' : 'g-colB', H = 285, [, , a, b] = medida(e, id), w = H * a / b, ej = id === 'g-colA' ? 0.36 : 0.74, m = d < 0 ? -1 : 1; e.pinta(id, { caja: [hx - m * w * ej, hy - 12, hx + m * w * (1 - ej), hy - 12 + H], px: hx, py: hy, rot: rot * 1.25, j: [[hx, hy + 80, 80, 0.04 * S(A * 3) + (e.habla('Gato') ? 0.06 * S(A * 9) : 0), hx, hy + 130]] }); } }
     TEAS.forEach(([a, b, r]) => { if (Math.random() < dt * 5) e.nace({ x: a + Math.random() * 20 - 10, y: b - 30, vx: Math.random() * 20 - 10, vy: -70 - Math.random() * 60, vida: 0.8, tam: 8 + r / 22, tipo: 0, suma: 1, color: [1, 0.55, 0.15] }); }); polvo(e, [0.95, 0.8, 0.4], 3);
-    const oj = e.de('ojitos'); e.velo = { osc: 0.2, ojos: [AGUJERO[0], AGUJERO[1] + 6, 12, oj >= 0 && (hu >= 1 || oj < 1.4) && A % 2.6 > 0.14 ? su(0, 0.3, oj) : 0], luces: TEAS.map(([a, b, r], i) => [a, b - 20, r, 0.16 + 0.04 * S(A * 11 + i * 2) + 0.03 * S(A * 23 + i), [1, 0.62, 0.25]]) };
+    const oj = e.de('ojitos'); e.velo = { osc: 0.2, ojos: [AGUJERO[0], AGUJERO[1] + 6, 12, oj >= 0 && oj < 1.4 && A % 2.6 > 0.14 ? su(0, 0.3, oj) : 0], luces: TEAS.slice(0, 3).map(([a, b, r], i) => [a, b - 20, r, 0.16 + 0.04 * S(A * 11 + i * 2) + 0.03 * S(A * 23 + i), [1, 0.62, 0.25]]).concat([[1000, 380, 620, 0.12 + 0.02 * S(A * 9), [1, 0.75, 0.35]]]) };
   },
 };
+/** Dónde están las manos del gato en la lámpara `i`: en su aro, que se mueve con ella. */
+const manoLamp = (s, i) => [LAMP[i] - (CUELGA - 40) * S(s.an[i]), PIV + (CUELGA - 40) * Math.cos(s.an[i])];
+function leon(e, s, k, y) {
+  const { A, dt } = e, ma = e.de('mareo'), Y = 1150; if (ma >= 0) { sombra(e, s.lx, Y, 210 * k, 0.7); pon(e, 'l-mareo', s.lx, Y + y, 560 * k, { rot: 0.06 * S(A * 2.2) }); for (let i = 0; i < 3; i++) { const a = A * 2.6 + i * 2.1; if (Math.random() < dt * 9) e.nace({ x: s.lx - 60 + 170 * S(a), y: Y - 590 + 34 * Math.cos(a), vida: 0.6, tam: 34, tipo: 2, color: [1, 0.9, 0.4] }); } return; }
+  if (!s.corre) { sombra(e, 1110, 1140, 300 * k, 0.7); fig(e, '9-leon', 'Ogro', { esc: k, y }); return; }
+  const meta = LAMP[RUTA[Math.max(0, s.r)]] - LAMP[RUTA[Math.max(0, s.r)]] * 0.02, d = meta - s.lx, q = A - s.sj; let id, H; const ant = s.lx;
+  if (q < 0.45 && s.r > 0) { id = 'l-frena'; H = 330; s.lx += s.lm * 160 * (0.45 - q) * dt * 3; } else if (Math.abs(d) > 70) { s.lm = Math.sign(d); s.lx += Math.sign(d) * Math.min(Math.abs(d), 640 * dt); id = 'corre'; } else { id = 'l-alza'; H = 520; }
+  sombra(e, s.lx, Y, 230, 0.7); const E = s.lm < 0; if (id === 'corre') { s.lu = (s.lu || 0) + Math.abs(s.lx - ant); anda(e, 'l-corre', s.lu, s.lx, Y, 0.78, { ciclo: 760, espejo: E }); pisa(e, 'p', s.lu / 120); } else pon(e, id, s.lx, Y - (id === 'l-alza' ? Math.abs(S(A * 4)) * 40 : 0), H, { espejo: E, rot: id === 'l-alza' ? 0.03 * S(A * 6) : 0 }); if (id === 'l-alza' && Math.floor(A * 0.7) !== s.ru) { s.ru = Math.floor(A * 0.7); e.son.grunye(0.7); }
+}
+function elefante(e, s, k, y, sc) { const { A } = e; if (sc >= 0) { sombra(e, 1200, 1135, 380, 0.7); e.pinta('e-sacude', { caja: [600, 470, 1640, 1130], px: 1200, py: 1130, j: [[690, 560, 150, 0.12 * S(sc * 13) * (sc < 1.6 ? 1 : 0), 860, 640], [1080, 650, 110, 0.05 * S(A * 2.6), 1000, 650]] }); } else { sombra(e, 1130, 1160, 400 * k, 0.8); pon(e, 'e-apuro', 1130, 1165 + y, 850 * k, { rot: 0.012 * S(A * 8), j: [[1230, 700, 170, 0.05 * S(A * 2.6), 1150, 620]] }); } }
 
 // ---------------------------------------------------------------- 10. Pan para todos
 const LUCES = [[212, 160, 200], [1850, 170, 200], [455, 345, 170], [1628, 355, 170]], SOLO = [1790, 1165], COHETES = [[1, 0.45, 0.4], [1, 0.85, 0.35], [0.5, 1, 0.55], [0.5, 0.75, 1], [1, 0.55, 0.95]], NOTAS = [392, 494, 587, 659, 784], TONADA = [0, 2, 3, 2, 4, 3, 2, 1, 0, 2, 4, 2, 3, 1, 0, 0];
+const CORAZON = Array.from({ length: 41 }, (_, i) => { const a = i / 40 * 2 * Math.PI; return [S(a) ** 3, -(13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) / 16]; });
 const CONEJOS = [['10-marron', 560, 0, 1], ['10-blanco', 1140, 2, 1], ['10-manchas', 1720, 4, -1]]; // el dibujo de `manchas` mira a la izquierda
 export const banquete = {
-  imgs: ['10-fondo', '10-campA', '10-reyA', '10-prinA', '10-juanA', '10-gatoA', '10-raton', '10-reyes', '10-novios', '10-gatoC', ...CONEJOS.map((c) => c[0]), 'o-trozo'],
+  imgs: ['10-fondo', '10-campA', '10-reyA', '10-prinA', '10-juanA', '10-gatoA', '10-raton', '10-reyes', '10-novios', '10-gatoC', ...CONEJOS.map((c) => c[0]), 'o-trozo', ...FORMAS_PAN.map((f) => `p-${f}-h`)],
   camara: [960, 740, 1.1],
   prepara(e) {
-    const s = e.est = { pan: enSuelo([{ id: 'o-trozo', x: 1720, y: 800, w: 120, bajo: 0.3 }]), co: 0, ult: 0, luz: [] }; e.son.cama('viento', 0.02);
+    const s = e.est = { pan: enSuelo([{ id: 'o-trozo', x: 1720, y: 800, w: 120, bajo: 0.3 }]), co: 0, ult: 0, luz: [], tr: null, dib: 0 }; preparaPan(e); e.son.cama('viento', 0.02);
     const rie = (alto) => () => e.son.rie(alto);
     s.lejos = [gracia(e, 340, 800, 190, 'camp', rie(1.05)), gracia(e, 685, 780, 200, 'rey', rie(0.55)), gracia(e, 980, 760, 140, 'prin', rie(1.4)), gracia(e, 1210, 760, 130, 'juan', rie(1.15)), gatito(e, 1455, 960, 150), gracia(e, 1815, 1160, 130, 'raton', () => e.son.chilla())];
     s.fijas = [...LUCES.slice(0, 2).map(([x, y]) => tilin(e, x, y, 120)), ...LUCES.slice(2).map(([x, y]) => fogata(e, x, y, 90)), [1000, 150, 330, () => { e.son.brillo(); e.chispas(900 + Math.random() * 300, 130, 12, { v: 160 }); }], tilin(e, 1000, 430, 170, [1047, 1319, 1568, 2093]), hojarasca(e, 60, 780, 130)];
     e.sor = [...s.lejos, ...s.fijas];
   },
   async guion(e) {
-    const s = e.est; e.camara(980, 720, 1.7, 1.6); await e.di(48); e.camara(840, 780, 1.2, 1.6); let f = e.di(49); await e.espera(3.2); e.camara(1650, 1000, 1.65, 2.2); await f; e.camara(1700, 1060, 2, 1.4); await e.di(50);
+    const s = e.est; e.camara(980, 720, 1.7, 1.6); let f = e.di(49); await e.espera(1.6); e.camara(840, 780, 1.2, 2.2); await e.espera(2.4); e.camara(1650, 1000, 1.65, 2.2); await f; e.camara(1700, 1060, 2, 1.4); await e.di(50);
     e.arriba(true); e.marca('trozo'); e.son.coge(); e.camara(1600, 960, 1.5, 1.2); f = e.di(51); await reparte(e, s.pan, { a: () => SOLO, cerca: 230, radio: 150 }); await f; e.arriba(false);
     e.marca('come'); for (let i = 0; i < 4; i++) { e.son.chasca(); await e.espera(0.22); } e.son.brillo(); e.son.chilla(); for (let i = 0; i < 6; i++) e.nace({ x: 1760 + i * 22, y: 1050, vx: i * 8 - 20, vy: -70 - i * 6, vida: 2.2, tam: 34, tipo: 1, color: [1, 0.6, 0.7], onda: i });
     await e.di(52); e.marca('ven'); e.son.brinca(); e.camara(1500, 860, 1.6, 1); await e.espera(1.1); // de un salto, al sombrero del gato
     e.marca('fiesta'); e.son.brillo(); e.sor = [...s.fijas, gracia(e, 510, 800, 230, 'camp', () => { e.son.rie(1.05); e.son.rie(0.55); }), gracia(e, 1100, 780, 210, 'juan', () => { e.son.rie(1.15); e.son.rie(1.4); }), gatito(e, 1510, 960, 160), gracia(e, 1530, 710, 70, 'raton', () => e.son.chilla()), [1000, 1230, 230, () => { e.son.brinca(); e.marca('g-conejos'); }]]; e.camara(1000, 666, 1, 1.8);
     const cohete = (x, y) => { s.co++; s.ult = e.A; const color = COHETES[s.co % 5]; e.son.cohete(); for (let i = 0; i < 9; i++) setTimeout(() => e.est === s && e.nace({ x: x + Math.random() * 6, y: 560 - (560 - y) * i / 9, vy: 30, vida: 0.5, tam: 20, tipo: 0, color: [1, 0.85, 0.5] }), i * 50); setTimeout(() => { if (e.est !== s) return; e.son.estalla(); s.luz = [x, y, e.A, color]; e.chispas(x, y, 64, { v: 430, vida: 1.6, g: 150, color, tam: 46 }); e.chispas(x, y, 14, { v: 240, vida: 1.3, g: 120, color: [1, 1, 0.9], tam: 22 }); }, 470); };
-    e.al = { baja: (x, y) => { if (y < 560 && e.A - s.ult > 0.35) { cohete(x, Math.max(70, Math.min(y, 430))); return true; } } }; s.ult = e.A; f = e.di(53);
-    await e.hasta(() => { e.mano = e.A - s.ult > 2.4 && !e.habla('Narradora') ? [1080, 210] : null; if (e.A - s.ult > (s.co ? 5 : 8)) cohete(600 + 137 * (s.co * 3 % 7), 130 + 60 * (s.co % 3)); return s.co >= 5 && e.A - s.ult > 1.4; }); e.mano = null; await f;
+    // un toque: un cohete. Si dibuja en el cielo, el cohete estalla con su dibujo
+    const pinta_ = (pts) => { s.co++; s.dib++; s.ult = e.A; const color = COHETES[s.co % 5]; let l = 0; const L = [0]; for (let i = 1; i < pts.length; i++) L.push(l += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); const n_ = Math.min(80, Math.max(24, Math.round(l / 22))), en = (d) => { let i = 1; while (i < L.length - 1 && L[i] < d) i++; const k = lim((d - L[i - 1]) / Math.max(1, L[i] - L[i - 1])); return [mez(pts[i - 1][0], pts[i][0], k), mez(pts[i - 1][1], pts[i][1], k)]; }, [cx, cy] = en(l / 2);
+      e.son.cohete(); for (let i = 0; i < 8; i++) setTimeout(() => e.est === s && e.nace({ x: cx, y: 620 - (620 - cy) * i / 8, vy: 30, vida: 0.4, tam: 22, tipo: 0, color: [1, 0.85, 0.5] }), i * 55); setTimeout(() => { if (e.est !== s) return; e.son.estalla(); e.son.brillo(); s.luz = [cx, cy, e.A, color]; for (let i = 0; i < n_; i++) { const [x, y] = en(l * i / (n_ - 1)); e.nace({ x, y, vx: Math.random() * 14 - 7, vy: Math.random() * 14 - 7, g: 5, vida: 3.2 + Math.random() * 0.6, tam: 40, tipo: i % 2 ? 2 : 0, color }); } e.chispas(cx, cy, 20, { v: 380, vida: 1.1, color, tam: 26 }); }, 470); };
+    e.al = { baja: (x, y) => { if (y < 640 && e.A - s.ult > 0.3) { s.tr = [[x, y]]; return true; } }, mueve: (x, y) => { const t = s.tr; if (!t || !e.dedo) return; const [a, b] = t[t.length - 1]; if (Math.hypot(x - a, y - b) > 12 && t.length < 400) { t.push([x, Math.min(y, 700)]); e.nace({ x, y, vida: 1.4, tam: 26, tipo: 0, color: [1, 0.95, 0.7] }); s.ult = e.A; } }, sube: () => { const t = s.tr; s.tr = null; if (!t) return; let l = 0; for (let i = 1; i < t.length; i++) l += Math.hypot(t[i][0] - t[i - 1][0], t[i][1] - t[i - 1][1]); if (l > 140) pinta_(t); else cohete(t[0][0], Math.max(70, Math.min(t[0][1], 430))); } };
+    s.ult = e.A; f = e.di(53); await e.hasta(() => { e.mano = !s.tr && e.A - s.ult > 3 && !e.habla('Narradora') ? [1080, 210] : null; if (e.A - s.ult > (s.co ? 5 : 8)) cohete(600 + 137 * (s.co * 3 % 7), 130 + 60 * (s.co % 3)); return s.co >= 3 && e.A - s.ult > 1; }); await f;
+    f = e.di(103); s.ult = e.A; const antes = s.dib, t0 = e.A; await e.hasta(() => { const q = e.A - s.ult; e.mano = !s.tr && q > 4 && !e.habla('Narradora') ? [860, 170, 1160, 330] : null; if (q > (s.dib > antes ? 6 : 13)) { s.tr = null; pinta_(CORAZON.map(([x, y]) => [1000 + 170 * x, 260 + 170 * y])); } return s.dib >= antes + 2 && q > 3.4 || e.A - t0 > 60 && q > 3; }); e.al = {}; e.mano = null; await f;
     e.camara(1230, 780, 1.45, 2); await e.di(54); await e.di(55); e.camara(1000, 666, 1, 2.4); f = e.di(56); for (let i = 0; i < 6; i++) { cohete(520 + 190 * i, 120 + 70 * (i % 2)); await e.espera(0.6); } await f; await e.espera(1.2);
   },
   dibuja(e) {
@@ -402,6 +398,7 @@ export const banquete = {
       uno('10-campA', 'Campesina', 'camp', 0, 150); uno('10-reyA', 'Rey', 'rey', 0.8, 190); uno('10-prinA', 'Princesa', 'prin', 1.6, 120); uno('10-juanA', 'Juan', 'juan', 2.4, 110); uno('10-gatoA', 'Gato', 'gato', 3.2, 130);
       const co = e.de('come'), feliz = co >= 0 ? -Math.abs(S(A * 7)) * 14 : 0; pie(e, '10-raton', 80 * (1 - ve), 0.7 * al); fig(e, '10-raton', 'Ogro', { al, x: (1500 - 1820) * ve, y: (795 - 1250) * ve - 260 * S(ve * Math.PI) + (ve ? 0 : feliz + salto(e, 'raton', 30)), esc: mez(1, 0.62, ve), cabeza: co >= 0 && co < 1 ? 0.08 * S(co * 26) : 0 });
     }
+    pintaPan(e, 1815, 775, 190, { al: 1, base: true });
     vuelan(e, s.pan, () => { e.son.plop(); }, 130); sueltos(e, s.pan, 'trozo', () => 0.6);
     if (p.en === 'dentro' && e.k('come', 0, 1.1) < 1) cosa(e, 'o-trozo', SOLO[0] - 12, SOLO[1] + 6, 72 * (1 - e.k('come', 0, 1.1))); // se lo come a mordisquitos
     if (fi > 0) {
@@ -414,4 +411,5 @@ export const banquete = {
     e.velo = { osc: 0.2 - 0.06 * fi, luces: l };
   },
 };
-export const ESCENAS = [[molino, n(1, 5)], [botas, n(6, 9)], [conejos, n(10, 14)], [regalo, [...n(15, 19), ...n(57, 62)]], [rio, n(20, 24)], [verdad, n(25, 30)], [valle, n(31, 35)], [castillo, n(36, 40)], [magia, n(41, 47)], [banquete, n(48, 56)]];
+const N_ = (...l) => l.flat();
+export const ESCENAS = [[molino, n(1, 5)], [botas, N_(n(6, 8), n(63, 66), 9)], [conejos, N_(n(10, 12), 67, 68, 13, 14)], [tejados, n(69, 74)], [regalo, N_(n(15, 19), n(57, 62))], [rio, N_(n(20, 22), 75, 76, 23, 24)], [verdad, n(25, 30)], [valle, N_(31, 77, 78, n(32, 34), 79, 35)], [castillo, n(36, 40)], [magia, N_(41, 42, 80, 81, 43)], [revuelto, n(82, 87)], [torre, n(88, 94)], [raton, N_(95, n(44, 47))], [horno, N_(48, n(96, 102))], [banquete, N_(n(49, 53), 103, n(54, 56))]];

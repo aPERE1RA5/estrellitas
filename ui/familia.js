@@ -1,5 +1,6 @@
 // Pantalla "Familia" (para adultos): progreso, lo que más cuesta, ajustes,
 // frases para grabar y copia de seguridad. Protegida con un pequeño reto.
+import { hayMicro, pidePermiso } from './cuentos/micro.js';
 import { el, boton } from './dom.js';
 import { mapa, resumenAsignatura, masDificiles } from '../core/progreso.js';
 import * as bd from '../core/db.js';
@@ -269,6 +270,17 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
     textoTema,
     el('p.ayuda', {}, 'Para poner vuestras propias imágenes en los temas (decorados, lo que cae y el personaje de visita): Mis imágenes → 🎄 Temas de temporada.'));
 
+  // --- Soplar de verdad en los cuentos: el permiso del micrófono se pide aquí, para que a ella no le salga ningún aviso
+  const textoSoplar = el('p.ayuda', { role: 'status' });
+  const soplarUI = !hayMicro() ? null : el('section.tarjeta',
+    el('h2', {}, '🍃 Soplar de verdad'),
+    el('p.ayuda', {}, 'En Los tres cerditos, el lobo sopla cuando ella sopla delante de la tablet. El micrófono solo se enciende en ese momento, no se graba nada y nada sale de la tablet. Apagado, se sopla con el dedo.'),
+    el('label.ajuste', {}, el('input', { type: 'checkbox', 'data-soplar': '', checked: aj.soplarDeVerdad === true, onchange: async (e) => {
+      const c = e.target; const si = c.checked && await pidePermiso(); if (c.checked && !si) textoSoplar.textContent = 'La tablet no ha dado permiso para usar el micrófono. Se cambia en Chrome, en los ajustes del sitio.'; else textoSoplar.textContent = '';
+      c.checked = si; await guardarAjustes({ soplarDeVerdad: si });
+    } }), 'Usar el micrófono para soplar'),
+    textoSoplar);
+
   // --- Música de ambiente (compuesta para la app; nunca suena mientras aprende) y canciones propias
   const zonasMusica = { ...MUSICA_POR_DEFECTO, ...(aj.musicaZonas || {}) };
   const selectoresZona = [];
@@ -501,7 +513,7 @@ export async function pantallaFamilia(raiz, { asignaturas, cursos = [], comun, v
   const PESTANAS = [
     ['progreso', '📊 Progreso', [semana, progreso]],
     ['tiempo', '⏰ Tiempo', [tiempo]],
-    ['sonido', '🔊 Sonido y voz', [musicaUI, vozUI, vocesCuentoUI, detalles]],
+    ['sonido', '🔊 Sonido y voz', [musicaUI, vozUI, vocesCuentoUI, soplarUI, detalles]],
     ['imagenes', '🖼️ Imágenes y temas', [imagenes, temasUI]],
     ['copias', '💾 Copias', [copia, seccionDescargas()]],
     ['ajustes', '⚙️ Ajustes', [seccionVersion(), primeraVez, ajustesUI, enPrueba() ? null : prueba, creditos, pendientes]],

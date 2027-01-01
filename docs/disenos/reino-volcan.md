@@ -149,7 +149,12 @@ El jefe no se gana: **se acuesta**. La persecución va sobre raíles y el que pe
 ## Frases que faltan por escribir
 Las de ánimo al fallar y las de cada poder, que ya existen en las otras zonas. Las voces no se graban hasta probar la zona.
 
-## Notas de la familia, prueba 1 del lago y el cascarón (1 ene. 2027), por hacer
+## Notas de la familia, prueba 1 del lago y el cascarón (1 ene. 2027), hechas y esperando la prueba de la familia
 
 1. Unir el final del Mar Profundo con el principio del Volcán: explicar cómo aparecemos en la primera imagen. Va con la nota 13 del Mar (de dónde sale la lava y adónde van).
 2. Contar cómo se llega al cascarón desde la zona anterior (el lago).
+
+Montado: empieza a la orilla del lago, con el traje de buzo que se acaba de quitar; al otro lado, el nido es media cáscara enorme, el bebé se esconde dentro, la cáscara resbala, ella salta dentro y, del golpe, él sale volando por delante. Frases nuevas (la V47 ya no se usa):
+- V48 «¡Ya estamos fuera del agua! Dejamos aquí el traje de buzo, que pesa mucho.»
+- V49 «Se ha metido en su nido. ¡Es una cáscara de huevo enorme!»
+- V50 «¡La cáscara resbala! ¡Corre, salta dentro!»

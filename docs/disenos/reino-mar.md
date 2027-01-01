@@ -572,11 +572,34 @@ Las sílabas sueltas (ma, me, mi…, con m, p, l, s, t y n) también se graban.
 - Faro: páginas del álbum con las AP-5, 6 y 7; sus ceras, enmarcadas en la pared; estantería, sillón, alfombra, timón, salvavidas, móvil, catalejo, perchero y bombillas (todo hace algo al tocarlo). Frases nuevas N139 (qué hacer tras el libro) y N140.
 - Barcos: casco de una pieza con portas, cañones, jarcia, cofa y popa con ventanas. Por el medio queda una calle libre de 15 m para el tiburón.
 - Fondo: praderas que se mecen (`P_PASTO`), cuatro corales nuevos alrededor de cada roca (`alegra`) y costra de colores en las piedras.
-- Próxima frase libre: N141.
+- Próxima frase libre: N152 (ver el final).
 
-## Propuesta para la nota 13 y el paso al Volcán (sin aprobar)
+## El paso al Volcán (aprobado y montado el 1 ene. 2027, esperando la prueba de la familia)
 1. **Se ve venir**: desde la ciudad, de vez en cuando, un temblor pequeño y burbujas tibias; en el abismo, un resplandor rojo muy al fondo.
 2. **Se entiende qué es** (tras el farolillo, 12 s): desde arriba, una isla con humo. La cámara baja por su ladera, entra en el agua y llega hasta Luna: la isla es la punta del volcán, y ellas están en su pie. «Esa isla es un volcán dormido. Empieza aquí abajo, en el fondo del mar. ¡Y la joya verde está dentro!»
 3. **La lava no aparece de golpe**: primero se calienta la raja (negra, roja, naranja), después sale la burbuja.
 4. **La última imagen del Mar es la primera del Volcán**: la cueva del final pasa a ser la del lago de cristal (azul y lila; la lava, solo un resplandor al fondo). Sale del agua, se quita el traje de buzo, el bebé le coge el casco y echa a correr por el lago.
 5. **Del lago al cascarón** (10 s): al otro lado está el nido del bebé, con medio cascarón enorme al borde de una cuesta. Él se esconde dentro, el cascarón se mueve, ella salta detrás… y los dos se van cuesta abajo.
+
+## Segunda tanda de notas de la familia (1 ene. 2027), montada y esperando su prueba en la tablet
+- **Pantalla azul en la persecución y en el abismo**: la dificultad que se ajusta sola sube de medio en medio punto, y tres listas se leían con ese medio número. Ahora, siempre `es.de([…])`.
+- **Salón**: las conchas quedaban hundidas en la piel y no se veían; ahora se ven las cuatro formas (más grandes y de color vivo), se arrastran desde su botón o se ponen tocando, y nunca quedan debajo de ella. Cómo queda Luna se guarda (`estrellitas-reino-luna`; en la app, a `estado/reino`).
+- **Pez farol**: se dice que no ataca, que pide ayuda y cómo se le ayuda (N141, N142).
+- **El farolillo**: se ve a Penumbra y a Tizón en la barca; ella le pide que baje, él dice que no, y baja el farolillo atado a una cuerda. Luna y la princesa lo ven todo desde abajo, y el pez farol lo enciende porque a él también le ayudaron (N143-N145).
+- **La montaña** (`laMontana`, lámina `corte` de `volcan_corte.py`, provisional hasta la AK-23 y 24): la isla que echa humo es la punta de un volcán que empieza donde está Luna, y dentro está la joya verde. Después, la grieta se abre negra, se pone roja y naranja, y solo entonces sale la lava.
+- **La cueva** es ya la del lago de cristal del Volcán.
+- Orden de Gemini **AK-17…25** (`fotos-privadas/ORDEN-AK-17-MAR-Y-VOLCAN.md`): habitación del faro, Tinta con sus sombreros, Penumbra en la barca, el volcán por fuera y por dentro, y el nido. Próximo número libre: AK-26.
+- Frases nuevas o cambiadas:
+  - N141 «No nos ataca. Nos pide ayuda. Se le ha apagado su luz, y a oscuras no ve nada.»
+  - N142 «Si encendemos sus lucecitas en orden, su luz grande volverá a brillar. ¡Vamos a ayudarle!»
+  - P1 «¡Tizón! Baja tú a buscar mi joya.»
+  - P2 «¿No quieres? Pues yo tampoco. Ahí abajo está muy oscuro. Que baje mi farolito, atado a una cuerda.»
+  - N143 «Penumbra busca la joya amarilla. No sabe que ya la tienes tú.»
+  - N144 «¡Oh! Se ha apagado. Se ha quedado a oscuras, como el pez farol.»
+  - N145 «El pez farol sabe lo triste que es estar sin luz. Tú le ayudaste a él, y ahora él ayuda a Penumbra.»
+  - N146 «¿Ves esa isla que echa humo? Es un volcán: una montaña con fuego dentro.»
+  - N147 «La isla es solo la punta. La montaña empieza aquí abajo, en el fondo del mar. ¡Y Luna está justo a sus pies!»
+  - N148 «Dentro del volcán, en una cueva de cristal, está la joya verde.»
+  - N149 «Mira el suelo. Se abre una grieta, y la piedra se pone roja de tanto calor. ¡Eso es la lava!»
+  - N150 «¿Lo has notado? El suelo ha temblado un poquito.»
+  - N151 «Allí, al fondo, hay una luz roja. ¿Qué será?»

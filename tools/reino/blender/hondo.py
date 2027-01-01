@@ -55,8 +55,8 @@ def proa(s, y0, largo=8.):
             for u, w in zip(P, P[1:]): t = w - u; tabla(s, u, w, np.linalg.norm(d) * 1.0, .17, np.cross(t, V(0, d[0] * 0, 1)) * l * 1.0 if abs(d[1]) > .1 else (0, 0, -1), paso=2.2)
     tabla(s, (0, y0 + largo * .98, .2), (0, y0 + largo + 1.3, 9.9), .5, .5, (1, 0, 0), paso=1.6); tabla(s, (0, y0 + largo + .6, 9.3), (0, y0 + largo + 7, 11.6), .42, .42, (1, 0, 0), paso=2)
 def giro(cab, lado): a, b = math.radians(cab), math.radians(lado); return np.array([[1, 0, 0], [0, math.cos(a), -math.sin(a)], [0, math.sin(a), math.cos(a)]]) @ np.array([[math.cos(b), 0, math.sin(b)], [0, 1, 0], [-math.sin(b), 0, math.cos(b)]])
-s = Pieza(); s.tuerce = .14; casco(s, -5, 0, 10, .25, techo=True, piso=False); casco(s, 0, 5, 10, .2, piso=False); costilla(s, -5, g=.5); costilla(s, -2.4); proa(s, 5); palo(s, 0, 2, 1, 14); s.cierra('pecio1', gira=(giro(-7, 17), V(0, 0, -2.4)), lejos=2.4, vida=1.05)
-s = Pieza(); s.tuerce = .14; casco(s, -4, 1, 9, .3, techo=False, piso=True); costilla(s, -4, g=.5); proa(s, 1); s.cierra('pecio2', gira=(giro(52, 12), V(0, 1, 2.2)), lejos=2.4, vida=1.05)
+s = Pieza(); s.tuerce = .14; casco(s, -5, 0, 10, .25, techo=True, piso=False); casco(s, 0, 5, 10, .2, piso=False); costilla(s, -5, g=.5); costilla(s, -2.4); proa(s, 5); palo(s, 0, 2, 1, 14); pass  # este modelo está ahora en vivo.py (lo de arriba se queda: gasta el mismo azar y lo demás sale igual)
+s = Pieza(); s.tuerce = .14; casco(s, -4, 1, 9, .3, techo=False, piso=True); costilla(s, -4, g=.5); proa(s, 1); pass  # este modelo está ahora en vivo.py (lo de arriba se queda: gasta el mismo azar y lo demás sale igual)
 s = Pieza(); s.tuerce = .12; tabla(s, (0, -8, .1), (0, 8, .1), .7, .6, (0, 0, 1), vida=.9)  # solo las costillas, en la arena
 for i in range(7): costilla(s, -7 + i * 2.3, .95 - .035 * abs(i - 3) ** 1.6, az(.45, 1), .38)
 s.cierra('costillar', gira=(giro(0, 8), V(0, 0, -1.2)), lejos=2, vida=1.05)
@@ -118,7 +118,7 @@ for x, l in ((-L, 1), (L, -1)): s.cara((x, -R * l, -2), (x, R * l, -2), (x, R * 
 for i in range(11):  # la escalera de caracol, ahora de lado: los escalones salen de la pared
     a = -.35 + i * .30; x = -5.9 + i * .62; c, q = math.cos(a), math.sin(a); p = V(x, R * c, 1.9 + R * q); tabla(s, p, p - V(0, c, q) * 1.25, .46, .16, (1, 0, 0), MURO, 1, vida=.3)
 s.hueco('redonda', (.4, R - .30, 1.35), (1, 0, 0), (0, -1, 0), .95, fondo=.12); s.torno([(R + .1, 0), (R - .35, 0), (R - .35, .35), (R + .1, .35)], (0, 0, 0), MURO, 40, vida=.3) if False else None
-s.cierra('faroint', lejos=2.2, sombra_suelo=False, vida=.8)
+pass  # este modelo está ahora en vivo.py (lo de arriba se queda: gasta el mismo azar y lo demás sale igual)
 # ================= Lo de color =================
 FOTOS = []; col = lambda *a: np.array(a, float); mz = lambda a, b, k: np.array(a) * (1 - k) + np.array(b) * k; F = lambda r, g, b, a=0: (lambda p, n: (r, g, b, a))
 def sale(nom, l, lejos=.4, voltea=None):

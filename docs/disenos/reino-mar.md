@@ -548,7 +548,7 @@ Las sílabas sueltas (ma, me, mi…, con m, p, l, s, t y n) también se graban.
 - R3 «¡Mi luz! ¡Es… la mía!»
 - R4 «Gracias… pequeña luz.»
 
-## Notas de la familia en la tablet (1 ene. 2027), por hacer
+## Notas de la familia en la tablet (1 ene. 2027): hechas todas menos la 13 (esperando su prueba)
 
 1. La almeja debe mirar hacia quien juega, para coger la pieza de dentro.
 2. Fondo del mar más vivo: mejor vegetación y rocas.
@@ -566,3 +566,17 @@ Las sílabas sueltas (ma, me, mi…, con m, p, l, s, t y n) también se graban.
 14. El bebé dragón con casco debe ser ya el de las imágenes del Volcán.
 
 **Fluidez en la tablet (1 ene. 2027), lo primero de todo**: 31 imágenes por segundo, 29,5 % de tirones y nitidez 0,80; primer minuto 39 (7,1 %) y último 30 (36,5 %). Peor: pez farol 72 %, rayo 66 % y tiburón 64 %; al aparecer cada parte 14,7 %, con 666 ms de espera en el faro. Aligerar antes de decorar (puede explicar el retardo de Luna, nota 3).
+
+**Hecho el 1 ene.** (modelos nuevos en `blender/vivo.py`; láminas del álbum y del dragoncito, `penumbra_nina.py`):
+- Fluidez: paredes y barcos leen cinco dibujos por punto en vez de quince, los sitios hondos no pasan de nitidez 1,15 y el velo no se levanta hasta que todo está calentado. Falta el dato en la tablet.
+- Faro: páginas del álbum con las AP-5, 6 y 7; sus ceras, enmarcadas en la pared; estantería, sillón, alfombra, timón, salvavidas, móvil, catalejo, perchero y bombillas (todo hace algo al tocarlo). Frases nuevas N139 (qué hacer tras el libro) y N140.
+- Barcos: casco de una pieza con portas, cañones, jarcia, cofa y popa con ventanas. Por el medio queda una calle libre de 15 m para el tiburón.
+- Fondo: praderas que se mecen (`P_PASTO`), cuatro corales nuevos alrededor de cada roca (`alegra`) y costra de colores en las piedras.
+- Próxima frase libre: N141.
+
+## Propuesta para la nota 13 y el paso al Volcán (sin aprobar)
+1. **Se ve venir**: desde la ciudad, de vez en cuando, un temblor pequeño y burbujas tibias; en el abismo, un resplandor rojo muy al fondo.
+2. **Se entiende qué es** (tras el farolillo, 12 s): desde arriba, una isla con humo. La cámara baja por su ladera, entra en el agua y llega hasta Luna: la isla es la punta del volcán, y ellas están en su pie. «Esa isla es un volcán dormido. Empieza aquí abajo, en el fondo del mar. ¡Y la joya verde está dentro!»
+3. **La lava no aparece de golpe**: primero se calienta la raja (negra, roja, naranja), después sale la burbuja.
+4. **La última imagen del Mar es la primera del Volcán**: la cueva del final pasa a ser la del lago de cristal (azul y lila; la lava, solo un resplandor al fondo). Sale del agua, se quita el traje de buzo, el bebé le coge el casco y echa a correr por el lago.
+5. **Del lago al cascarón** (10 s): al otro lado está el nido del bebé, con medio cascarón enorme al borde de una cuesta. Él se esconde dentro, el cascarón se mueve, ella salta detrás… y los dos se van cuesta abajo.

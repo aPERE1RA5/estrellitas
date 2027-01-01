@@ -3,7 +3,13 @@
 const FIN_ARENA = 57, cx = (z) => 1.9 * sin(z * 0.09), enArena = (lat, z) => { const x = cx(z) + lat; return [x, suelo(x, z), z]; };
 const hazCosa = (l, t, x, z, e, hunde = 0.1, alto = 1, tono = 0) => { const g = az(2 * PI), c = { t, x, y: suelo(x, z) - hunde * e, z, e, s: sin(g), k: cos(g), tono, alto }; l.push(c); return c; };
 /** Un mundo: lo que se ve, las algas y los bancos de peces. */
-function ponMundo({ cosas, algas = [], bancos = [] }) { COSAS = cosas; ALGAS = algas; BANCOS = bancos; DUROS = COSAS.filter((c) => CAMPO[c.t]); vecinos = DUROS; }
+/** Alrededor de cada roca crecen abanicos, dedos, copas y plumeros (sin tocar lo que ya había ni el sitio por donde se pasa). */
+function alegra(cosas, libre = () => true) {
+  if (!cosas.length || cosas.some((c) => c.t === 'dedos')) return cosas; const era = sem, l = [...cosas]; sem = 808; let i = 0;
+  for (const c of cosas) { if (!/^roca/.test(c.t)) continue; for (let k = 0; k < 4; k++) { const t = ['abanico', 'dedos', 'copas', 'abanico2', 'plumeros', 'dedos', 'abanico2', 'copas', 'plumeros'][i++ % 9], a = az(2 * PI), r = c.e * az(1.0, 1.55) + 0.2, x = c.x + r * cos(a), z = c.z + r * sin(a), e = az(0.75, 1.35) * (0.7 + 0.3 * c.e); if (!libre(x, z)) continue; const o = hazCosa(l, t, x, z, e, 0.08, 1, az() < 0.3 ? az(0.2, 0.8) : 0); o.y += c.y + 0.25 * c.e - suelo(c.x, c.z); } }
+  sem = era; return l;
+}
+function ponMundo({ cosas, algas = [], bancos = [], libre }) { COSAS = alegra(cosas, libre); ALGAS = algas; BANCOS = bancos; DUROS = COSAS.filter((c) => CAMPO[c.t]); vecinos = DUROS; }
 const ARRECIFE = { cosas: COSAS, algas: ALGAS, bancos: BANCOS };
 const banco = (x, z, n, e, v, h, r = 3) => ({ x, z, r, n, e, v, h, sx: 0, p: Array.from({ length: n }, () => ({ a: az(2 * PI), r: az(0.45, 1.15), h: az(-1, 1), w: az(0.85, 1.2), x: 0, y: 0, z: 0 })) });
 function mundoArena() {
@@ -11,7 +17,7 @@ function mundoArena() {
   // el pie de la casa del pulpo: piedras y corales de verdad delante de su muro, para que nazca de la arena
   for (const [t, x, z, e] of [['roca2', -5.0, -8.3, 0.75], ['roca1', -3.6, -7.0, 0.5], ['roca1', 4.8, -8.0, 0.8], ['roca2', 3.4, -6.8, 0.45], ['ramas', -4.4, -7.0, 0.8], ['cerebro', 2.6, -6.7, 0.5], ['tubos', 4.2, -7.0, 0.7], ['anemona', -2.7, -6.6, 0.7], ['ramas', 5.8, -7.6, 1.0], ['tubos', -5.9, -8.0, 0.9]]) hazCosa(c, t, cx(-9) + x, z, e, 0.25);
   for (const [x, z] of [[-8, 8], [9, 21], [-10, 34], [11, 46], [-12, 60]]) for (let k = 0; k < 9; k++) { const q = az(2 * PI), r = sqrt(az()) * 3.5, X = cx(z) + x + r * cos(q), Z = z + r * sin(q), y = suelo(X, Z); a.push({ x: X, z: Z, y, h: min(-y - 1.2, az(4.5, 8)), a: az(), b: az(), c: az() }); }
-  return { cosas: c, algas: a, bancos: [banco(6, 14, 34, 0.28, 0.4, 4.6, 3.4), banco(-7, 30, 14, 0.44, -0.45, 2.6, 2.6), banco(5, 50, 36, 0.28, -0.4, 5, 3.6)] };
+  return { cosas: c, algas: a, libre: (x, z) => abs(x - cx(z)) > 3.3, bancos: [banco(6, 14, 34, 0.28, 0.4, 4.6, 3.4), banco(-7, 30, 14, 0.44, -0.45, 2.6, 2.6), banco(5, 50, 36, 0.28, -0.4, 5, 3.6)] };
 }
 // --- Lo que hay en la arena
 const TROZOS = [[0, 1], [1, 0], [0, 2], [1, 3], [0, 5], [1, 6]]; // los seis suyos: [hoja, casilla], en el orden en que salen

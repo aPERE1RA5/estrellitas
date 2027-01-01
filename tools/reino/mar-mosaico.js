@@ -37,7 +37,7 @@ function mundoPuerta() {
   for (let i = 0; i < 46; i++) { const z = az(-26, 34), l = az() < 0.5 ? -1 : 1, x_ = l * az(z > 0 ? 4 : 5, 15), ta = az(0.7, 1.6); if (z > -9 && z < 6 && abs(x_) < 8.5) continue; /* delante del mosaico, nada que lo tape */ hazCosa(c, ['ramas', 'mesa', 'anemona', 'tubos', 'cerebro'][floor(az(5))], x_, z, ta, 0.06, 1, az(0.8)); } for (let i = 0; i < 14; i++) hazCosa(c, i % 2 ? 'roca1' : 'roca2', (i % 4 < 2 ? -1 : 1) * az(9, 17), az(-24, 20), az(1.2, 2.4), 0.3);
   for (const x of [-13, 13]) for (let k = 0; k < 9; k++) { const X = x + az(-3, 3), Z = -8 + az(-5, 5), y = suelo(X, Z); a.push({ x: X, z: Z, y, h: az(5, 8.5), a: az(), b: az(), c: az() }); }
   for (const o of [...c, ...a]) o.y += (monton.h - o.y) * su(10, 5.5, hypot(o.x, o.z + 1.5)) * 0.97;
-  return { cosas: c, algas: a, bancos: [banco(9, -9, 34, 0.28, 0.35, 5, 3.4), banco(-10, -14, 14, 0.44, -0.4, 3, 3), banco(2, 22, 36, 0.28, 0.4, 6, 4)] };
+  return { cosas: c, algas: a, libre: (x, z) => !(z > -10 && z < 7 && abs(x) < 9), bancos: [banco(9, -9, 34, 0.28, 0.35, 5, 3.4), banco(-10, -14, 14, 0.44, -0.4, 3, 3), banco(2, 22, 36, 0.28, 0.4, 6, 4)] };
 }
 // La fortaleza: la casa de la puerta entre dos torres, y la muralla que sigue a los lados hasta perderse en el azul
 let FORTE = [], DENTRO = [];

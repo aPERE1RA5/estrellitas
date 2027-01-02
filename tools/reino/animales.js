@@ -5,6 +5,7 @@ const ANIMALES = {
   gato: { clave: 'reino-prueba-estrellas', pinta: pintaGato, saluda: () => son.miau(), espalda: ['ge-mira', 104], mira: ['ge-mira', 74], salta: 'ge-caza', dibujos: /^ge-/ },
   zorro: { clave: 'reino-prueba-estrellas-bosque', pinta: pintaZorro, saluda: () => son.brillo(), espalda: ['z-espalda', 104], mira: ['z-mira', 78], salta: 'z-corre', dibujos: /^z-/ },
   ballena: { clave: 'reino-prueba-estrellas-bahia', pinta: pintaBallena, saluda: () => { suena('uuh', 0.5, 0.45); son.brillo(); }, espalda: ['ba-espalda', 96], mira: ['ba-ojo', 60], salta: 'ba-salta', dibujos: /^ba-/ },
+  caballito: { clave: 'reino-prueba-estrellas-mar', pinta: pintaCaballito, saluda: () => { suena('salta', 0.4, 1.4); son.brillo(); }, espalda: ['cb-abre', 96], mira: ['cb-cierra', 82], salta: 'cb-juega', dibujos: /^cb-/ },
   fenix: { clave: 'reino-prueba-estrellas-volcan', pinta: pintaFenix, saluda: () => { suena('aleteo', 0.9, 0.7); son.brillo(); }, espalda: ['fe-vuela', 96], mira: ['fe-pie', 78], salta: 'fe-sube', dibujos: /^fe-/ },
   dragon: { clave: 'reino-prueba-estrellas-nubes', pinta: pintaDragon, saluda: () => { suena('aleteo', 0.9, 0.9); son.brillo(); }, espalda: ['dr-v1', 96], mira: ['dr-pie', 78], salta: 'dr-corre', dibujos: /^dr-/ },
 };
@@ -47,6 +48,13 @@ function pintaBallena(o) {
   const n = o.va || t < 1.4 ? 'ba-salta' : o.quieto > 12 && t > 4 ? 'ba-duerme' : o.quieto > 0.7 ? (A % 4.3 > 4.1 ? 'ba-duerme' : 'ba-ojo') : 'ba-espalda', h = { 'ba-espalda': 0.78, 'ba-salta': 0.8 }[n] ?? 0.62;
   pinta(n, o.x, y, o.z, h, { py: 0.5, al, emis: 0.75, esp: o.va && o.va.x < s.x ? -1 : 1, rot: 0.06 * sin(A * 1.3 + 1) }); if (random() < 0.14) parte({ x: o.x + (random() - 0.5) * 0.9, y: y + (random() - 0.5) * 0.4, z: o.z - 0.02, vy: 0.15, vida: 1, tam: 0.11, c: [0.8, 0.85, 1] });
   if (s.fase === 'paseo') tocables.push([o.x, y, o.z, 0.5, () => { if (A - o.mimo < 1) return; o.mimo = s.A; suena('uuh', 0.4, 0.5); son.brillo(); chispas(o.x, y + 0.5, o.z, 16, { c: [0.8, 0.88, 1] }); }]);
+}
+/** El caballito de mar de estrellas (orden AT): nada por el aire a su lado, aleteando; si lo acaricia da una voltereta, y si ella se queda quieta se duerme hecho un ovillo. */
+function pintaCaballito(o) {
+  const { A } = s, al = 0.96 * o.al, t = A - o.mimo, duerme = o.quieto > 12 && t > 4, y = (duerme ? 0.35 : 0.72) + o.y + 0.12 * sin(A * 1.9) + s.y * 0.5 + (t < 1.4 ? sin(t / 1.4 * PI) * 0.5 : 0); if (al < 0.02) return; pinta('punto', o.x, y + 0.45, o.z + 0.01, 1.3, { w: 1.3, py: 0.5, al: 0.3 * al, tin: [0.6, 0.68, 1] });
+  const n = t < 1.4 ? 'cb-juega' : duerme ? 'cb-duerme' : o.quieto > 0.7 && A % 5 > 4.2 ? 'cb-alegre' : sin(A * 7) > 0 ? 'cb-abre' : 'cb-cierra'; pinta(n, o.x, y, o.z, { 'cb-juega': 0.72, 'cb-duerme': 0.66 }[n] ?? 0.9, { al, emis: 0.7, esp: (o.va ? o.va.x < s.x : o.x > s.x) ? -1 : 1, rot: 0.05 * sin(A * 1.3) });
+  if (random() < 0.14) parte({ x: o.x + (random() - 0.5) * 0.6, y: y + random() * 0.8, z: o.z - 0.02, vy: 0.25, vida: 0.9, tam: 0.1, c: [0.8, 0.88, 1] });
+  if (s.fase === 'paseo') tocables.push([o.x, y + 0.4, o.z, 0.5, () => { if (A - o.mimo < 1) return; o.mimo = s.A; suena('salta', 0.4, 1.4); son.brillo(); chispas(o.x, y + 0.5, o.z, 16, { c: [0.8, 0.88, 1] }); }]);
 }
 /** El fénix vuela a su lado, aleteando; quieta, se posa. */
 function pintaFenix(o) {

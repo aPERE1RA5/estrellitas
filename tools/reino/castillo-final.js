@@ -4,7 +4,7 @@ const CIELO = { clave: 'reino-prueba-estrellas-nubes', animal: 'dragon', antes: 
 const AMBOS = (r) => new RegExp(`${ESCALERAS.source}|${r.source}`);
 /** Los sitios del castillo, en orden: [qué se hace, sus dibujos]. */
 const SITIOS = [
-  [async (v, n) => { await actoRemiendos(v, n); if (sigue(v)) { await tapa(); await escaleras(v, -0.35, 0.35, 'h28'); } }, AMBOS(/^(salon|b-(conejo|fantasma|unicornio|capitan|sala)$|cn-mira|ge-mira|z-mira|ba-ojo|fe-pie|ella-(mira|duda|rie))/)],
+  [async (v, n) => { await actoRemiendos(v, n); if (sigue(v)) { await tapa(); await escaleras(v, -0.35, 0.35, 'h28'); } }, AMBOS(/^(salon|b-(conejo|fantasma|unicornio|capitan|sala)$|cn-mira|ge-mira|z-mira|ba-ojo|cb-cierra|fe-pie|ella-(mira|duda|rie))/)],
   [async (v, n) => { await actoLetras(v, n); if (sigue(v)) { await tapa(); await escaleras(v, 0.35, 1.05); } }, AMBOS(/^(letras|libro-|mu-|pan$|pez$|ge-mira|nube-1|ella-(mira|duda|ofrece))/)],
   [async (v, n) => { await actoNumeros(v, n); if (sigue(v)) { await tapa(); await escaleras(v, 1.05, -0.35); } }, AMBOS(/^(patio|losa-r|plato|piedra|bola-t|mu-|nube-[123]|ella-(mira|duda|brinca))/)],
   [async (v, n) => { await actoFormas(v, n); }, /^(formas|mu-|rem-|puerta-|ella-(mira|duda|ofrece))/],
@@ -13,10 +13,10 @@ const SITIOS = [
   [actoDuelo, /^(lamparas|pen-a|pen-s1|joya-|l-(corre|mira)|bola|u-g|b-(unicornio|capitan)$|ella-(atras|brinca|ofrece|mira|duda))/],
   [actoSombra, /^(lamparas|rota|pen-(a6|s)|sombra-g|sm-1|garra-3|tiz-[1358]|puerta-a|ella-(atras|mira|duda|abraza|brinca))/],
   [actoHuida, /^(t-|baldosa|cielo-n|nube-|esc-|garra-|sombra-|lam-3|puerta-a|pen-s[34]|tiz-3|ella-(atras|sorpresa))/],
-  [actoLuces, /^(torre|tn-|sombra-g|sm-|pen-(s5|c|b1)|farolp-|rem-|cielo$|dr-|fe-|cn-mira|ge-mira|z-mira|ba-ojo|ella-(pen1|balcon|varita|atras|mira|duda|senala|brinca))/],
+  [actoLuces, /^(torre|tn-|sombra-g|sm-|pen-(s5|c|b1)|farolp-|rem-|cielo$|dr-|fe-|cn-mira|ge-mira|z-mira|ba-ojo|cb-cierra|ella-(pen1|balcon|varita|atras|mira|duda|senala|brinca))/],
   [actoJoyas, /^(fuente|joya-|farolp-e|pen-(b1|b2|b3|b4)|reino-|castillo$|b-(conejo|unicornio|capitan|pulpo|sala|fantasma)|nube-|ella-(mira|rie|senala))/],
   [actoArreglo, /^(camerino|espejo|pen-b[567]|pluma|cuchara|b-raton|ella-(v|cara|ofrece|rie))/],
-  [actoBaile, /^(baile|pen-f|comp-|nino-|b-|dr-alegre|tiz-[67]|sobre|mapa|bebe-(alegre|risa)|mama-canta|pulgas-|rem-4|nube-|ge-mira|cn-mira|z-mira|ba-ojo|fe-pie|ella-(v|b\d))/],
+  [actoBaile, /^(baile|pen-f|comp-|nino-|b-|dr-alegre|tiz-[67]|sobre|mapa|bebe-(alegre|risa)|mama-canta|pulgas-|rem-4|nube-|ge-mira|cn-mira|z-mira|ba-ojo|cb-cierra|fe-pie|ella-(v|b\d))/],
 ];
 const ACTOS = SITIOS.map((q) => q[0]), DE_SITIO = SITIOS.map((q) => q[1]);
 REPITE.test = (n) => /^(t-(muro|suelo|teja|fuera|piedra)|baldosa|teca)$/.test(n);
@@ -35,7 +35,7 @@ window.paseo = { compa: (id) => { COMPA = id; }, get faltan() { return [...FALTA
 try {
   joyasQue(5);
   for (const n of ['sombra', 'punto', 'chispa', ...(E ? [] : ['cuerpo', 'coleta', 'brazo', 'pierna', 'suela'])]) await deSvg(n, ...PIEZAS[n]);
-  await hazCaballito(); await dibujosDe(/^salon$/); hazPortada(); medidas(); cuadro(); calienta(); document.body.dataset.listo = '1'; requestAnimationFrame(bucle);
+  await dibujosDe(/^salon$/); hazPortada(); medidas(); cuadro(); calienta(); document.body.dataset.listo = '1'; requestAnimationFrame(bucle);
 } catch (e) { $('fluidez').textContent = `No se ha podido abrir: ${e.message}`; throw e; }
 
 document.head.insertAdjacentHTML('beforeend', '<style>@media (max-height:640px){#cinto{gap:5px;top:84px}#cinto button{width:64px;height:64px}}</style>');

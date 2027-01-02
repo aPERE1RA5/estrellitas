@@ -13,6 +13,9 @@ import { crearVisual } from './visual.js';
 import { hayEfectos } from './efectos.js';
 import { dibujarAvatar } from './yo.js';
 import { estrellas, estrellasGanadas, avatarGuardado } from '../core/tienda.js';
+import * as bd from '../core/db.js';
+import { opcionDe } from '../core/avatar.js';
+import { quePide } from '../core/barras.js';
 import { coleccion } from '../core/coleccion.js';
 import { urlIcono } from '../core/imagenes.js';
 import { crearMascota, alegrar, estadoMascota } from './mascota.js';
@@ -88,7 +91,7 @@ export async function pantallaInicio(raiz, {
   asignaturas, resumenes = [], bloqueadas = [], abrirAsignatura, abrirRepaso, abrirCuarto, abrirFamilia, abrirAlbum, abrirTaller, abrirMesa, copiaPendiente = false,
   precargar = () => {},
 }) {
-  const [n, ganadas, avatar, col] = await Promise.all([estrellas(), estrellasGanadas(), avatarGuardado(), coleccion()]);
+  const [n, ganadas, avatar, col, cuidados] = await Promise.all([estrellas(), estrellasGanadas(), avatarGuardado(), coleccion(), bd.leer('estado', 'cuidados')]);
   const sugerida = lugarSugerido(resumenes, bloqueadas);
 
   const lugares = [];
@@ -169,6 +172,8 @@ export async function pantallaInicio(raiz, {
   // Ella, entera, con el vestido que lleva y su mascota: anda por el mapa hasta el lugar que se toca (y, al llegar, se abre). Tocarla abre su cuarto.
   const yo = el('button.yo-mapa', { type: 'button', 'aria-label': 'Yo', html: dibujarAvatar(avatar) });
   yo.addEventListener('click', () => { sonar('toque'); animar(yo, 'salta'); abrirCuarto(); });
+  const pide = quePide(cuidados?.[opcionDe('mascota', avatar.mascota).valor]); // su mascota tiene hambre, sueño…: un globo pequeño a su lado (sin voz)
+  if (pide) yo.append(el('span.pide-mapa', { 'aria-hidden': 'true', 'data-pide': pide }, { come: '🥣', bano: '🛁', cepillo: '🪮', pelota: '⚽', duerme: '🌙' }[pide]));
   let dondeYo = Math.max(0, ultimoLugar ?? (sugerida >= 0 ? sugerida + 1 : 0)); // índice en `lugares`
   let sitios = []; // % del mapa junto a cada lugar, del lado del camino (ver colocar)
   const ponYo = () => { const s = sitios[dondeYo] || sitios[0]; if (s) { yo.style.left = `${s[0]}%`; yo.style.top = `${s[1]}%`; } };

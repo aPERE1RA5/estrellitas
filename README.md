@@ -441,6 +441,7 @@ core/                     Lógica sin interfaz
   progreso.js             Aciertos y fallos por ítem
   repaso.js               Repetición espaciada (cajas de Leitner)
   planificador.js         Qué se pregunta en cada sesión
+  barras.js               Las barras de la mascota (bajan con las horas, nunca del todo)
   cuidar.js               Cuidar a la mascota: qué come cada una, adornos, corazones y frases
   avatar.js               Catálogo del avatar: looks, mascotas y compañeros (datos y precios; el dibujo está en ui/yo.js)
   tienda.js               Estrellas y desbloqueos
@@ -811,6 +812,7 @@ Diseño en `docs/disenos/reino-estrellas-perdidas.md`; código en `core/reino.js
 ## Pendiente
 
 - [x] **Su cuarto (2 ene.)**: lo que compra se usa. Contador de estrellas ganadas que nunca baja, ella y su mascota andan por el mapa, cuidar a la mascota, estudio de fotos con álbum.
+- [x] **Barras de la mascota (2 ene.)**: comida, baño, pelo, juego y sueño bajan con las horas, como en los tamagotchis; nunca del todo, y los corazones no se pierden.
 - [ ] **Un juego para cada vestido** (aprobado, para más adelante): cada look abre un juego pequeño suyo (cocinera, astronauta, sirena…).
 - [ ] Dibujos de las mascotas en cada postura y del cuarto (orden AT-2…10 de Gemini): al llegar, conectar `cuarto-armario`, `cuarto-marco` y `cuarto-banera`.
 

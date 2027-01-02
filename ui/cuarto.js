@@ -7,7 +7,8 @@ import { el, boton, animar } from './dom.js';
 import { CATALOGO, imagenesDelAvatarPuesto, imagenesDeOpcion } from '../core/avatar.js';
 import { asegurarYo, asegurarMiniaturas, asegurarFotosSuyas, clavesFotos, urlImagen, urlYo, COSAS_CUARTO } from '../core/imagenes.js';
 import { estrellas, estrellasGanadas, desbloqueados, avatarGuardado, guardarAvatar } from '../core/tienda.js';
-import { MASCOTAS, FRASES_CUARTO, leerCuidados, corazones } from '../core/cuidar.js';
+import { MASCOTAS, FRASES_CUARTO, estrenarBarras, CUIDADOS, corazones } from '../core/cuidar.js';
+import { quePide } from '../core/barras.js';
 import { dibujarAvatar, miniaturaDeCapa } from './yo.js';
 import { confeti } from './efectos.js';
 import { sonar } from '../core/sonidos.js';
@@ -46,9 +47,10 @@ function pintarCielo(lienzo, n) {
 
 export async function pantallaCuarto(raiz, { volver, abrirTienda, abrirCuidar, abrirEstudio, abrirFotos }) {
   let avatar = await avatarGuardado();
-  const [tengo, saldo, ganadas, cuidados] = await Promise.all([desbloqueados(), estrellas(), estrellasGanadas(), leerCuidados(), asegurarMuebles(), asegurarFotosSuyas()]);
+  const [tengo, saldo, ganadas] = await Promise.all([desbloqueados(), estrellas(), estrellasGanadas(), asegurarMuebles(), asegurarFotosSuyas()]);
   const mios = (capa) => CATALOGO[capa].opciones.filter((o) => tengo.has(o.id) && (capa === 'look' || o.archivo));
   const [looks, mascotas, companias] = [mios('look'), mios('mascota'), mios('compania')];
+  const cuidados = await estrenarBarras(mascotas.map((o) => o.valor));
   await Promise.all([asegurarYo(imagenesDelAvatarPuesto(avatar)),
     asegurarMiniaturas([...looks.map((o) => imagenesDeOpcion('look', o.id)[0]), ...[...mascotas, ...companias].map((o) => o.archivo)])]);
 
@@ -107,7 +109,9 @@ export async function pantallaCuarto(raiz, { volver, abrirTienda, abrirCuidar, a
 
   const camitas = el('div.cuarto-camitas', { 'data-cuantas': mascotas.length }, ...mascotas.map((o) => {
     const c = cuidados[o.valor] || {};
+    const pide = quePide(c);
     const b = boton([mueble('cama', () => el('span.camita')), dibujo('mascota', o),
+      pide ? el('span.globo-pide', { 'aria-hidden': 'true', 'data-pide': pide }, CUIDADOS.find((x) => x.id === pide).icono) : null,
       c.lazo ? el('span.lazo', { style: { left: `${MASCOTAS[o.valor].lazo[0]}%`, top: `${MASCOTAS[o.valor].lazo[1]}%` } }, c.lazo) : null,
       corazones(c) ? el('span.corazones', {}, '❤️ ', String(corazones(c))) : null], async () => {
       sonar(MASCOTAS[o.valor].voz || 'pop');

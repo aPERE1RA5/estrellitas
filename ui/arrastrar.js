@@ -10,7 +10,7 @@ const UMBRAL_MOVIMIENTO = 8; // píxeles para considerar que se ha arrastrado (y
 
 /**
  * opciones: { puede(): boolean (¿se puede coger ahora?), alSoltar(ev, { movido }) }
- * No usar `transform` en los contenedores del elemento: rompería `position: fixed`.
+ * No usar `transform`, `translate`, `scale` ni `rotate` en los contenedores del elemento: rompería `position: fixed`.
  */
 export function arrastrable(nodo, { puede = () => true, alSoltar }) {
   nodo.addEventListener('pointerdown', (e) => {

@@ -66,6 +66,16 @@
 /* ---------- Cuidar a la mascota ---------- */
 :where(.cuarto, .cuidar, .estudio) .cuidados { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
 :where(.cuarto, .cuidar, .estudio) .cuidado { width: 88px; height: 88px; font-size: 44px; border-radius: 26px; }
+:where(.cuarto, .cuidar, .estudio) .boton.cuidado { position: relative; height: 100px; padding-bottom: 20px; }
+:where(.cuarto, .cuidar, .estudio) .medidor { position: absolute; left: 10px; right: 10px; bottom: 9px; height: 15px; border-radius: 999px; background: #e6e0ee; overflow: hidden; }
+:where(.cuarto, .cuidar, .estudio) .medidor i { position: absolute; inset: 0; border-radius: 999px; background: #3fbf6b; transform-origin: 0 50%; transform: translateX(calc((var(--nivel) - 1) * 100%)); transition: transform 0.9s ease-out; }
+:where(.cuarto, .cuidar, .estudio) [data-barra="amarilla"] .medidor i { background: #ffc928; }
+:where(.cuarto, .cuidar, .estudio) [data-barra="naranja"] .medidor i { background: #ff9440; }
+:where(.cuarto, .cuidar, .estudio) .cuidado.pedido { outline: 6px solid #ffb35c; }
+:where(.cuarto, .cuidar, .estudio) .cuida-estado { position: absolute; inset: 0; pointer-events: none; }
+.cuidar[data-haciendo] .cuida-estado { display: none; }
+:where(.cuarto, .cuidar, .estudio) .globo-pide { position: absolute; right: -12%; top: -4%; width: 40%; aspect-ratio: 1; display: grid; place-items: center; font-size: clamp(30px, 5vmin, 52px); line-height: 1; background: #fff; border-radius: 50% 50% 50% 8%; box-shadow: var(--sombra); animation: latido 1.4s ease-in-out 3; }
+:where(.cuarto, .cuidar, .estudio) .cuida-estado .globo-pide { width: 30%; font-size: clamp(50px, 10vmin, 92px); }
 :where(.cuarto, .cuidar, .estudio) .cuidado.activo { outline: 7px solid var(--primario); }
 :where(.cuarto, .cuidar, .estudio) .cuida-escena { position: relative; flex: 1; min-height: 0; border-radius: 32px; overflow: hidden; box-shadow: var(--sombra);
   background: linear-gradient(#0000 60%, #c8925f 60%, #e9c195 61.2%, #dcae7e 100%), radial-gradient(circle, rgba(255, 255, 255, 0.6) 0 6px, #0000 7px) 0 0 / 74px 74px, linear-gradient(#d3ecfb, #eef9ff); }
@@ -81,7 +91,7 @@
 :where(.cuarto, .cuidar, .estudio) .cuida-mesa > * { pointer-events: auto; }
 :where(.cuarto, .cuidar, .estudio) .mastica { animation: mastica 0.6s ease-in-out; }
 @keyframes mastica { 0%, 100%, 50% { transform: none; } 25%, 75% { transform: scale(1.04, 0.94); } }
-:where(.cuarto, .cuidar, .estudio) .bandeja { position: absolute; left: 50%; bottom: 3%; translate: -50% 0; display: flex; gap: 22px; background: rgba(255, 255, 255, 0.9); border-radius: 999px; padding: 10px 26px; box-shadow: var(--sombra); }
+:where(.cuarto, .cuidar, .estudio) .bandeja { position: absolute; left: 0; right: 0; width: fit-content; margin: 0 auto; bottom: 3%; /* sin translate: lo que se arrastra es `fixed` */ display: flex; gap: 22px; background: rgba(255, 255, 255, 0.9); border-radius: 999px; padding: 10px 26px; box-shadow: var(--sombra); }
 :where(.cuarto, .cuidar, .estudio) .comida-ficha { width: 104px; height: 104px; font-size: 62px; border: 0; background: none; padding: 0; cursor: grab; touch-action: none; display: grid; place-items: center; line-height: 1; }
 :where(.cuarto, .cuidar, .estudio) .boton.comida-ficha { box-shadow: none; }
 :where(.cuarto, .cuidar, .estudio) .comida-ficha.arrastrando { position: fixed; z-index: 30; cursor: grabbing; }

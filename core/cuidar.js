@@ -1,10 +1,11 @@
 // Cuidar a la mascota que ha comprado: darle de comer, bañarla, cepillarla, jugar a la pelota y acostarla (la pantalla es ui/cuidar.js).
 //
-// La mascota SIEMPRE está bien: no pasa hambre, no se ensucia sola, no se pone triste ni pide nada si un día no se juega. Cada cuidado
-// suma un corazón que no se pierde nunca. No da estrellas: las estrellas son para lo que aprende.
-//   estado/cuidados = { gato: { come: 3, bano: 1, …, lazo: '🎀' } }
+// Sus barras bajan con las horas (core/barras.js) y pide lo que necesita, pero nunca enferma, ni se va, ni pierde nada si no se juega.
+// Cada cuidado suma un corazón que no se pierde nunca. No da estrellas: las estrellas son para lo que aprende.
+//   estado/cuidados = { gato: { come: 3, bano: 1, …, lazo: '🎀', al: { come: <ms>, … } } }
 import * as bd from './db.js';
 import { opcionDe } from './avatar.js';
+import { alLlegar, trasCuidar } from './barras.js';
 
 /** Lo que se puede hacer con ella, en el orden de los botones. */
 export const CUIDADOS = [
@@ -48,13 +49,25 @@ const cambiar = (mascota, f) => bd.enSerie('estado/cuidados', async () => {
   await bd.escribir('estado', nuevo, 'cuidados');
   return nuevo[mascota];
 });
-export const anotarCuidado = (mascota, cual) => cambiar(mascota, (c) => ({ ...c, [cual]: (c[cual] || 0) + 1 }));
+export const anotarCuidado = (mascota, cual) => cambiar(mascota, (c) => ({ ...c, [cual]: (c[cual] || 0) + 1, al: trasCuidar(c, cual) }));
+/** Las barras empiezan a contar la primera vez que se la ve. Devuelve los cuidados de todas. */
+export async function estrenarBarras(mascotas) {
+  let todo = await leerCuidados();
+  for (const m of mascotas) if (!todo[m]?.al) todo = { ...todo, [m]: await cambiar(m, (c) => (c.al ? c : { ...c, al: alLlegar() })) };
+  return todo;
+}
 export const ponerLazo = (mascota, lazo) => cambiar(mascota, (c) => ({ ...c, lazo }));
 /** Corazones: uno por cada vez que la ha cuidado. Función pura. */
 export const corazones = (c = {}) => CUIDADOS.reduce((n, x) => n + (c[x.id] || 0), 0);
 
 export const FRASES_CUIDAR = {
   hola: '¿Qué hacemos con tu mascota?',
+  pideCome: 'Tiene hambre. ¿Le das de comer?',
+  pideBano: 'Está un poco sucia. ¿La bañas?',
+  pideCepillo: 'Está despeinada. ¿La peinas?',
+  pidePelota: 'Tiene ganas de jugar contigo.',
+  pideDuerme: 'Tiene sueño. ¿La acuestas?',
+  todoBien: 'Está muy contenta. ¡Qué bien la cuidas!',
   come: 'Tiene el cuenco preparado. Dale lo que le gusta, tantas veces como diga el número.',
   noSeCome: '¡Eso no lo comen los animales!',
   rico: '¡Qué rico! Ya no quiere más.',

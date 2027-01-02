@@ -2996,17 +2996,29 @@ await paso('mi cuarto: lo comprado está en el armario y las camitas, las estrel
   await p.waitForFunction(() => document.querySelector('.percha[data-look="look-base"]')?.classList.contains('puesto'));
   await p.click('.cuarto-mascota[data-mascota]');
   await p.waitForSelector('.cuida-escena');
+  comprobar((await p.getAttribute('.cuida-estado', 'data-pide')) === 'come' && (await p.getAttribute('[data-cuidado="come"]', 'data-barra')) === 'naranja' && !!(await p.$('.globo-pide')), 'llega con hambre: su barra está baja y lo pide');
   // Comer: lo que no se come no cuenta; lo suyo, tantas veces como dice el número.
   await p.click('[data-cuidado="come"]');
   await p.waitForSelector('[data-buena]');
   const quiere = Number(await p.textContent('.pide b'));
   await p.click('.comida-ficha:not([data-buena])');
   comprobar((await p.$$('.hueco-comida.comida')).length === 0, 'lo que no se come no cuenta (ni castiga)');
+  // Arrastrándola se ve siempre bajo el dedo (un `translate` en la bandeja la mandaba fuera de la pantalla).
+  const ficha = await (await p.$('[data-buena]')).boundingBox();
+  await p.mouse.move(ficha.x + 50, ficha.y + 50);
+  await p.mouse.down();
+  await p.mouse.move(ficha.x + 50, ficha.y - 150, { steps: 4 });
+  // (se compara el centro: al cogerla crece un poco; y se espera a que llegue el último movimiento)
+  await p.waitForFunction(([x, y]) => { const r = document.querySelector('[data-buena]').getBoundingClientRect(); return Math.hypot(r.x + r.width / 2 - x, r.y + r.height / 2 - y) < 12; }, [ficha.x + 50, ficha.y - 150], { timeout: 3000 });
+  await p.mouse.move(ficha.x + 50, 20, { steps: 3 }); // se suelta lejos: no cuenta
+  await p.mouse.up();
+  comprobar((await p.$$('.hueco-comida.comida')).length === 0, 'soltarla lejos no cuenta');
   for (let i = 1; i <= quiere; i++) {
     await p.click('[data-buena]');
     await p.waitForFunction((n) => document.querySelectorAll('.hueco-comida.comida').length === n, i);
   }
   await p.waitForSelector('.cuidar[data-hecho="come"]');
+  comprobar((await p.getAttribute('[data-cuidado="come"]', 'data-barra')) === 'verde' && !(await p.$('.globo-pide')), 'al darle de comer, la barra se llena y deja de pedirlo');
   const centro = async (sel) => { const c = await (await p.$(sel)).boundingBox(); return [c.x + c.width / 2, c.y + c.height / 2]; };
   const frota = async (hasta) => {
     const m = await (await p.$('.cuida-mascota')).boundingBox();
@@ -3070,6 +3082,19 @@ await paso('mi cuarto: lo comprado está en el armario y las camitas, las estrel
   await p.waitForSelector('.fotos-suyas .foto-papel img');
   await p.click('[aria-label="Inicio"]');
   await p.waitForSelector('.cuarto-marco.con-foto');
+  // Dos días después: las barras han bajado, pero no pierde ningún corazón; en el mapa se ve un globo con lo que pide.
+  await p.evaluate(async () => {
+    const bd = await import('./core/db.js');
+    const c = await bd.leer('estado', 'cuidados');
+    for (const k of Object.keys(c.gato.al)) c.gato.al[k] -= 48 * 3600e3;
+    await bd.escribir('estado', c, 'cuidados');
+    await bd.escribir('estado', { ...(await bd.leer('estado', 'avatar')), mascota: 'masc-gato' }, 'avatar');
+  });
+  await p.click('.pantalla.cuarto [aria-label="Inicio"]');
+  await p.waitForSelector('.yo-mapa .pide-mapa');
+  await p.click('.yo-mapa');
+  await p.waitForSelector('.cuarto-mascota .globo-pide');
+  comprobar(/5/.test(await p.textContent('.cuarto-mascota .corazones')), 'los corazones no se pierden');
   await p.click('.pantalla.cuarto [aria-label="Inicio"]');
   await p.waitForSelector('.mapa');
   // Dejar todo como estaba (es la base de datos del navegador de la prueba).

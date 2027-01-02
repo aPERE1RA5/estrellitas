@@ -696,6 +696,8 @@ html, body {
 /* Ella en el mapa, entera y con su mascota: anda por la franja del camino (ui/inicio.js, `caminar`). */
 .yo-mapa { position: absolute; translate: -50% -100%; width: var(--yo, 120px); height: var(--yo, 120px); padding: 0; border: 0; background: none; cursor: pointer;
   transform-origin: 50% 100%; filter: drop-shadow(0 4px 4px rgba(61, 53, 87, 0.28)); }
+.pide-mapa { position: absolute; right: -14%; bottom: 34%; width: 40%; aspect-ratio: 1; display: grid; place-items: center; font-size: calc(var(--yo, 120px) * 0.24); line-height: 1;
+  background: #fff; border-radius: 50% 50% 50% 8%; }
 .yo-mapa svg { width: 100%; height: 100%; display: block; }
 .lugar.baldosa, .lugar.baldosa.repaso { background: none; animation: none; border-radius: 0; max-width: none; aspect-ratio: auto; }
 .lugar .isla { animation: flota 5s ease-in-out infinite; animation-delay: calc(var(--i, 0) * -0.9s); }

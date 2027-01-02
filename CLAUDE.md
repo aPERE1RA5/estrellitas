@@ -507,8 +507,8 @@ La familia pidió que la app tenga **animaciones dinámicas** al usarla, ganar e
 - **Nunca castigan**: al fallar el personaje «ladea la cabeza» y la opción se aparta; no hay rojo ni sacudidas fuertes.
 - **Se pueden apagar**: ajuste `animaciones` (Familia) y `prefers-reduced-motion`; cualquier efecto nuevo debe comprobar
   `hayEfectos()` (JS) y funcionar sin animar (CSS `.sin-animaciones`).
-- No uses `transform` en un contenedor que tenga hijos `position: fixed` (rompe el arrastre de «contar»): usa `translate`,
-  `scale` o `rotate`, y no dejes `animation-fill-mode: forwards` en contenedores.
+- Nada de `transform`, `translate`, `scale` ni `rotate` en un contenedor con hijos que se arrastran (`position: fixed`): lo arrastrado sale de la pantalla (pasó con la comida de la mascota).
+  Céntralo con márgenes, y no dejes `animation-fill-mode: forwards` en contenedores.
 
 ## Recordatorios para la familia (recuérdaselos mientras sigan pendientes)
 
@@ -1010,7 +1010,7 @@ La familia pidió que la app tenga **animaciones dinámicas** al usarla, ganar e
 - **Su cuarto: lo que compra se usa (2 ene., aprobado por la familia; esperando su prueba en la tablet)**: se desanimaba al ver gastadas las estrellas. El botón de su cara en el mapa abre ahora **su cuarto** (`ui/cuarto.js`) y desde él, la tienda.
   - **Estrellas ganadas 🌟** (`estado/estrellasGanadas`, `estrellasGanadas()` en `core/tienda.js`): nunca bajan; lo de antes se calcula con `valorDe` (saldo + lo que valen sus cosas). Se ven en el mapa, en la tienda y en la ventana del cuarto (una estrella por cada una). Al comprar vuelan al dibujo (`vuelan`, `ui/efectos.js`) y su precio se queda dorado.
   - **En el mapa va entera, con su mascota** (`.yo-mapa`, `caminar()` en `ui/inicio.js`): anda hasta el lugar que toca mientras este se carga (0,65 s como mucho); nunca tapa un lugar (hay prueba). En los juegos, la mascota espera a su lado y salta al acertar.
-  - **Cuidar a la mascota** (`core/cuidar.js` = datos y frases; `ui/cuidar.js`): comer (contar), baño, cepillo y adorno, pelota y dormir; cada vez suma un corazón. **Regla: la mascota siempre está bien**, nunca pide nada ni se pone triste si un día no juega. No da estrellas. Una mascota nueva necesita su entrada en `MASCOTAS` (hay prueba).
+  - **Cuidar a la mascota** (`core/cuidar.js` = datos y frases; `ui/cuidar.js`): comer (contar), baño, cepillo y adorno, pelota y dormir; cada vez suma un corazón. **Barras como los tamagotchis (pedido por la familia, 2 ene.; sustituye a «nunca pide nada»)**: `core/barras.js` (`HORAS`: comer 6, pelota 9, sueño 14, pelo 24, baño 36; verde, amarilla, naranja; nunca roja), debajo de cada botón; lo que más le falta sale en un globo sobre ella, en el cuarto y en el mapa (sin voz). **Regla: no bajan de `MINIMO`, no enferma ni se va, y no pierde corazones** aunque pase un mes. Se guarda el momento en que cada barra estaba llena (`al`), no el nivel. No da estrellas. Una mascota nueva necesita su entrada en `MASCOTAS` (hay prueba).
   - **Estudio de fotos** (`ui/estudio.js`): fotos en `foto/<n>` del almacén `imagenes` (base real; no se leen al arrancar: antes, `await asegurarFotosSuyas()`); se ven en el álbum («Mis fotos») y en el marco del cuarto, y se borran en Mis imágenes → Sus fotos.
   - Estilos en `styles/cuarto.css` (bajo demanda). Dibujos que puede subir la familia: `mascota-<id>-come|bano|feliz|corre|duerme`, `fondo-cuarto` y `cuarto-<cosa>` (`COSAS_CUARTO`). Orden de Gemini **AT-2…10** entregada (`fotos-privadas/ORDEN-AT-2-MASCOTAS-Y-CUARTO.md`): `armario`, `marco` y `banera` aún no se pintan, se conectan cuando lleguen. Próximo número libre: AT-11.
   - **Para más adelante (lo pide la familia)**: un juego pequeño distinto para cada vestido.

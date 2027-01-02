@@ -1,9 +1,10 @@
 // Cuidar a la mascota: comer, bañarse, peinarse, jugar a la pelota y dormir (datos y frases, en core/cuidar.js).
-// Todo es para pasarlo bien: no hay fallos, nada se agota y se puede salir en cualquier momento. Cada cuidado terminado suma un corazón.
+// Todo es para pasarlo bien: no hay fallos y se puede salir en cualquier momento. Las barras de los botones dicen qué le hace falta (core/barras.js). Cada cuidado terminado suma un corazón.
 import { el, boton, animar, esperar, barajar } from './dom.js';
 import { CATALOGO } from '../core/avatar.js';
 import { asegurarYo, asegurarMiniaturas, urlYo, urlYoMini, POSTURAS_MASCOTA } from '../core/imagenes.js';
-import { CUIDADOS, MASCOTAS, LAZOS, FRASES_CUIDAR as F, retoComida, leerCuidados, anotarCuidado, ponerLazo, corazones } from '../core/cuidar.js';
+import { CUIDADOS, MASCOTAS, LAZOS, FRASES_CUIDAR as F, retoComida, estrenarBarras, anotarCuidado, ponerLazo, corazones } from '../core/cuidar.js';
+import { nivel, colorBarra, quePide } from '../core/barras.js';
 import { nombreNumero } from '../core/numeros.js';
 import { confeti, mover, hayEfectos } from './efectos.js';
 import { arrastrable, dentroDe } from './arrastrar.js';
@@ -18,13 +19,14 @@ export async function pantallaCuidar(raiz, { mascota, volver }) {
   const datos = MASCOTAS[mascota];
   const opcion = CATALOGO.mascota.opciones.find((o) => o.valor === mascota);
   await Promise.all([asegurarYo([opcion.archivo, ...POSTURAS_MASCOTA.map(([p]) => `${opcion.archivo}-${p}`)]), asegurarMiniaturas([opcion.archivo]), asegurarMuebles()]);
-  let mios = (await leerCuidados())[mascota] || {};
+  let mios = (await estrenarBarras([mascota]))[mascota] || {};
   let control = new AbortController(); // lo que se está haciendo ahora: al cambiar de cuidado o salir, se corta
 
   const figura = el('div.cuida-figura');
   const lazo = el('span.lazo', { style: { left: `${datos.lazo[0]}%`, top: `${datos.lazo[1]}%` } }, mios.lazo || '');
   const encima = el('div.cuida-encima'); // manchas, espuma…: pegado a su cuerpo
-  const bicho = el('div.cuida-mascota', figura, lazo, encima);
+  const estado = el('div.cuida-estado', { 'aria-hidden': 'true' }); // cómo está: manchas si le toca baño y un globo con lo que pide
+  const bicho = el('div.cuida-mascota', figura, estado, lazo, encima);
   bicho.style.setProperty('--pies', datos.pies || 0);
   /** Su dibujo en esa postura; si la familia no la ha subido, el de siempre. */
   const postura = (p) => {
@@ -42,14 +44,31 @@ export async function pantallaCuidar(raiz, { mascota, volver }) {
   const botones = CUIDADOS.map((c) => {
     const b = boton(c.icono, () => empezar(c.id), { clase: 'cuidado', etiqueta: c.nombre });
     b.dataset.cuidado = c.id;
+    b.append(el('span.medidor', { 'aria-hidden': 'true' }, el('i')));
     return b;
   });
+  /** Las barras de ahora mismo y lo que se le nota. */
+  const pintarBarras = () => {
+    const pide = quePide(mios);
+    for (const b of botones) {
+      const n = nivel(mios, b.dataset.cuidado);
+      b.dataset.barra = colorBarra(n);
+      b.style.setProperty('--nivel', n.toFixed(3));
+      b.classList.toggle('pedido', b.dataset.cuidado === pide);
+    }
+    estado.dataset.pide = pide || '';
+    estado.replaceChildren(
+      ...(colorBarra(nivel(mios, 'bano')) === 'naranja' ? MANCHAS.slice(1, 4).map(([x, y], i) => el('span.mancha', { style: { left: `${x}%`, top: `${y}%`, '--r': `${i * 70}deg` } })) : []),
+      ...(pide ? [el('span.globo-pide', {}, CUIDADOS.find((c) => c.id === pide).icono)] : []));
+  };
+  pintarBarras();
   const pantalla = el('div.pantalla.cuidar',
     el('header.barra',
       boton('⬅️', () => { control.abort(); callar(); volver(); }, { clase: 'redondo', etiqueta: 'Volver a mi cuarto' }),
       el('nav.cuidados', ...botones), marcador),
     el('main.cuida-escena', suelo, mesa, el('div.noche', { 'aria-hidden': 'true' })));
   raiz.replaceChildren(pantalla);
+  const reloj = setInterval(() => { if (!pantalla.isConnected) clearInterval(reloj); else pintarBarras(); }, 30000);
 
   const contenta = () => {
     sonar(datos.voz || 'estrella');
@@ -87,6 +106,7 @@ export async function pantallaCuidar(raiz, { mascota, volver }) {
     try { mios = await anotarCuidado(mascota, id); } catch (e) { console.error(e); }
     if (senal.aborted) return;
     cuenta.textContent = corazones(mios);
+    pintarBarras();
     animar(marcador, 'salta');
     sonar('acierto');
     postura('feliz');
@@ -304,5 +324,6 @@ export async function pantallaCuidar(raiz, { mascota, volver }) {
     },
   };
   contenta();
-  decir(F.hola);
+  const pide = quePide(mios);
+  decir(pide ? F[`pide${pide[0].toUpperCase()}${pide.slice(1)}`] : CUIDADOS.every((c) => colorBarra(nivel(mios, c.id)) === 'verde') ? F.todoBien : F.hola);
 }

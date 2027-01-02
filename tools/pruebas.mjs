@@ -1723,7 +1723,7 @@ await prueba('Reino: cada sonido está medido (sonoro.py), para que ninguno tape
 
 await prueba('los estilos del cuarto no tocan otras pantallas (una vez cargados, se quedan)', () => {
   const css = readFileSync(new URL('../styles/cuarto.css', import.meta.url), 'utf8').replace(/\/\*[^]*?\*\//g, '').replace(/@keyframes [^{]+\{(?:[^{}]*\{[^}]*\})*\s*\}/g, '').replace(/@media[^{]*\{/g, '');
-  const sueltas = [...css.matchAll(/([^{}]+)\{[^}]*\}/g)].map((m) => m[1].trim()).filter((s) => !/^(:where\(\.cuarto, \.cuidar, \.estudio\) |\.cuarto[ .]|\.cuidar[ .]|\.estudio[ .]|\.sin-animaciones :is\(\.cuarto-)/.test(s));
+  const sueltas = [...css.matchAll(/([^{}]+)\{[^}]*\}/g)].map((m) => m[1].trim()).filter((s) => !/^(:where\(\.cuarto, \.cuidar, \.estudio\) |\.cuarto[ .]|\.cuidar[ .[]|\.estudio[ .]|\.sin-animaciones :is\(\.cuarto-)/.test(s));
   assert.deepEqual(sueltas, []);
 });
 
@@ -1739,6 +1739,14 @@ await prueba('su cuarto: las estrellas ganadas nunca bajan al comprar, y cada ma
     assert.ok(m.come.length && m.frase && m.lazo.length === 2, id); if (m.voz) assert.ok(NOMBRES_EFECTOS[m.voz], m.voz);
     for (const s of [0, 0.3, 0.6, 0.99]) { const r = c.retoComida(id, () => s); assert.ok(r.quiere >= 2 && r.quiere <= c.MAX_COMIDA && m.come.includes(r.que) && new Set([r.que, ...r.no]).size === 3, `${id} ${JSON.stringify(r)}`); }
   }
+  const b = await import('../core/barras.js'), H = 3600e3, hoy = 1e12;
+  assert.deepEqual(Object.keys(b.HORAS).sort(), c.CUIDADOS.map((x) => x.id).sort(), 'una barra por cuidado');
+  const nueva = { al: b.alLlegar(hoy) }; assert.equal(b.quePide(nueva, hoy), 'come'); assert.equal(b.quePide({}, hoy), null);
+  const comida = { al: b.trasCuidar(nueva, 'come', hoy) }; assert.equal(b.nivel(comida, 'come', hoy), 1); assert.equal(b.quePide(comida, hoy), null);
+  assert.ok(b.nivel(comida, 'come', hoy + 2 * H) < 0.75 && b.nivel(comida, 'come', hoy + 2 * H) > 0.6);
+  assert.equal(b.nivel(comida, 'come', hoy + 900 * H), b.MINIMO, 'un mes sin jugar no la deja peor que un día'); assert.equal(b.nivel(comida, 'come', hoy - 50 * H), 1);
+  const jugada = { al: b.trasCuidar(comida, 'pelota', hoy) }; assert.equal(b.nivel(jugada, 'pelota', hoy), 1); assert.ok(b.nivel(jugada, 'come', hoy) < 1, 'jugar da hambre');
+  for (const id of Object.keys(b.HORAS)) assert.ok(c.FRASES_CUIDAR[`pide${id[0].toUpperCase()}${id.slice(1)}`], id);
   assert.equal(c.mascotaDe('masc-ninguna'), null); assert.equal(c.corazones({}), 0); assert.equal(c.corazones({ come: 2, bano: 1, lazo: '🎀' }), 3);
   assert.ok(c.NO_SE_COME.every((x) => !Object.values(c.MASCOTAS).some((m) => m.come.includes(x))));
 });

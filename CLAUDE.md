@@ -1003,3 +1003,4 @@ La familia pidió que la app tenga **animaciones dinámicas** al usarla, ganar e
   **La 7B, el castillo, montada entera (2 ene., esperando la prueba de la familia en la tablet)**: trece partes, contadas al final de `reino-nubes.md` con sus 99 frases. **Con ella están montadas las siete zonas del Reino.** Próximas voces: C58 y H103.
   `nubes-motor.js` = lo común a la 7A y la 7B: si se toca, volver a jugar las dos. Una lámina en horizontal enseña 525 de las 667 unidades de alto: pisar en `PISO()` y mirar a `YC()`.
   Aprendido: el primer número de `k` en `solido` multiplica el dibujo (con 0 sale de un solo color); en una lámina, tocar algo de `s.toques` no deja puesto `dedo`, así que lo que se arrastra se coge mirando `dedo` y `puntero`.
+- **Repaso de los siete episodios juntos (2 ene.)**: `docs/disenos/reino-repaso.md` (qué se aprende, poderes y 15 cosas que no cuadran; **sin aprobar**). Se arreglan antes de pasar el Reino a la app.

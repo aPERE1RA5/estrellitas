@@ -40,7 +40,7 @@ Las salamandras suben con papel, hilo y una cesta. Al farol grande le faltan tro
 - C1 «¡Mira! Los faroles de Penumbra la llevan volando.»
 - C2 «El aire caliente sube… ¡y se lleva el farol!»
 - C3 «¿Y si hacemos uno para nosotros? ¡Uno muy grande!»
-- C4 «Busca el trozo que encaja en el hueco. Mira también su color.»
+- C4 «Busca el trozo con la forma del hueco. ¡Y del mismo color que su hilo!»
 - C5 «Ese no lo tapa: se escapa el aire. Prueba otro.»
 - C6 «Ahora cóselo. Pasa el dedo por las puntadas.»
 
@@ -202,7 +202,7 @@ Frases tal como suenan (voz de la app hasta que se graben; la próxima libre es 
 - **C1** «¡Mira! Los faroles de Penumbra la llevan volando.»
 - **C2** «El aire caliente sube… ¡y se lleva el farol!»
 - **C3** «¿Y si hacemos uno para nosotros? ¡Uno muy grande!»
-- **C4** «Busca el trozo que encaja en el hueco. Mira también su color.»
+- **C4** «Busca el trozo con la forma del hueco. ¡Y del mismo color que su hilo!»
 - **C5** «Ese no lo tapa: se escapa el aire. Prueba otro.»
 - **C6** «Ahora cóselo. Pasa el dedo por las puntadas.»
 - **C7** «Pon el dedo y el bebé sopla. Quítalo, y bajamos.»
@@ -224,7 +224,7 @@ Frases tal como suenan (voz de la app hasta que se graben; la próxima libre es 
 - **C23** «La escalera del castillo. Está rota, pero llega.»
 - **C24** «¡Ese escalón se mueve! ¡Corre!»
 - **C25** «Una campana… Esto era una escuela.»
-- **C26** «Encaja, pero ese color no toca. Mira los banderines.»
+- **C26** «Encaja, pero no es de su color. Mira el hilo que rodea el hueco.»
 - **C27** «¡Ya está! ¡Todos a la cesta!»
 - **C28** «¡Cuidado con la cascada! Espera a que pare.»
 - **C29** «¡Boing! Por ahí no cabemos.»
@@ -235,3 +235,15 @@ Frases tal como suenan (voz de la app hasta que se graben; la próxima libre es 
 - **C34** «Faltan muchos escalones. ¡Los Zapatitos!»
 - **C35** «¡Caen chispas! Tápate con la Capa.»
 - **C36** «¿Lo has visto? Tizón nos espía desde los faroles.»
+
+## Notas de la primera prueba en la tablet (2 ene.), hechas
+
+Tablet: 57 imágenes por segundo, 0,2 % de tirones, nitidez 1,20; primer minuto 59 y último 49; la peor espera, 117 ms.
+
+1. **Los triángulos de la derecha** (la guirnalda que daba la pista del color) ya no están: cada hueco lleva alrededor un **hilo de su color**, y el parche tiene que ser de ese color y de esa forma. Cambian C4 y C26.
+2. **Nubes del vuelo**: cúmulos pintados, sacados del castillo de la AS-1 (`cumulos.py` → `nube-1…4`). El mar son la malla de siempre con ese dibujo y unos 260 cúmulos clavados en ella (`marCumulos` en `rescate.js`).
+3. **El farol antes de que llegue Mamá Dragón** es el mismo farol pintado que ella ha cosido, con sus parches (`farolP`), y se quema con un agujero de verdad (`farolRoto`). Ninguna nube se pinta delante de él.
+4. **Primera vez que se ve la escalera**: ya no es un dibujo suelto con el castillo pegado detrás. Es la escalera en 3D de la parte siguiente, retratada de lado (`escalera-lejos.mjs` y `nubes-lejos.py` → `escal-l`), que se pierde hacia un castillo pequeño y lejano entre nubes. Si cambia la escalera 3D, hay que volver a retratarla.
+5. **Peldaños**: cada uno es una piedra con los cantos gastados y su cara de arriba, su frente y su lado, sacados de la AS-20 (`peldanos.py` → `losas`): normales, con musgo y agrietados (los que se caen). Algunos llevan raíces colgando.
+
+**Tanda 7 recibida (2 ene.; AS-39…43 y 40 bis)**: valen las seis. Las dos del balcón (a oscuras y con estrellas) calcan (menos de 1 px): se funde una en otra. Al montarlas: a Penumbra, ojos violetas en AS-39, 40, 40 bis y 41; en la AS-39 (privada), pintar marrones los ojos de la niña y quitar las rayitas del suelo; en las AS-40, el cristal del farol grande se apaga aparte; en la AS-43, el cuerno, el ala de detrás de los dibujos 5 y 6 son medio transparentes: reforzarlos.

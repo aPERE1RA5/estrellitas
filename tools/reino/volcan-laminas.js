@@ -2,7 +2,7 @@
 // `lamina(fondo, pinta)` la pone y `pintaLamina` la dibuja. También, lo común a los sitios nuevos: cargar y soltar dibujos, la mano que enseña, tocar y arrastrar.
 const empiezaCapas = () => {}, VOL = {}, trozoVol = () => {}, CINE = hazCine(), COLOR_GEMA = {}, gema = () => {};
 // --- Los dibujos de cada sitio se cargan al entrar y se sueltan al salir
-const SIEMPRE = /^(ella-(?!tobogan|varita|atras|ofrece|abraza|mira|rie|duda|ruega|banco|brinca|senala|v\d|amasa|sopla|galleta|encoge|asoma|vuela|equi|toca)|estrella$|sombra$|punto$|mano$|lava$|bebe-(frente|atras|salta)$)/, REPITE = /^(cristal|roca|cascara|lava|tabla|losa|pared|muro)$/;
+const SIEMPRE = /^(ella-(?!tobogan|varita|atras|ofrece|abraza|mira|rie|duda|ruega|banco|brinca|senala|v\d|amasa|sopla|galleta|encoge|asoma|vuela|equi|toca|balcon|pen|cara|b\d)|estrella$|sombra$|punto$|mano$|lava$|bebe-(frente|atras|salta)$)/, REPITE = /^(cristal|roca|cascara|lava|tabla|losa|pared|muro)$/;
 const foto = async (u) => { const i = new Image(); i.src = u; await i.decode(); return createImageBitmap(i, { premultiplyAlpha: 'premultiply' }); };
 const trae = async (n) => { if (T[n] || !DATOS.img[n]) return; const im = await foto(DATOS.img[n]), rep = REPITE.test(n); if (T[n]) { im.close(); return; } gl.activeTexture(gl.TEXTURE0); textura(n, im, rep); if (rep) gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); im.close(); };
 /** Deja cargado solo lo que necesita este sitio (`vale`: los nombres), y lo prepara para que no dé un tirón al salir. */

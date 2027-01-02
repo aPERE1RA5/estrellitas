@@ -30,7 +30,7 @@ function avanza(dt) {
   } else { s.vel = 0; s.ultimo = A; }
   if (s.cine?.cuarto) mueveCine(s.cine, dt); else if (s.cine) mueveLamina(dt); s.alAvanzar?.(dt); for (const p of s.parts) { p.t += dt; p.vy -= p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; } s.parts = s.parts.filter((p) => p.t < p.vida);
   if (s.camF) { const [p, m] = s.camF, k = s.corte ? 1 : 1 - exp(-dt * s.camK), t = A - s.tiembla, b = QUIETO ? 0 : max(0, 1 - t / 0.9) ** 2 * 0.09; for (let i = 0; i < 3; i++) { cam.p[i] = mez(cam.p[i], p[i], k); cam.m[i] = mez(cam.m[i], m[i], k); } const g = cam.p[0]; cam.p[0] += b * sin(t * 47); ejes(b * 0.12 * sin(t * 39)); cam.p[0] = g; s.corte = false; }
-  recuerda(dt, (s.fase === 'paseo' && s.vel < 0.1) || (s.fase === 'juego' && !dedo)); $('salta').hidden = s.fase !== 'paseo'; $('salta').classList.toggle('late', !!s.pista && s.y === 0); if (!$('destello').hidden) $('destello').hidden = true;
+  recuerda(dt, (s.fase === 'paseo' && s.vel < 0.1) || (s.fase === 'juego' && !dedo)); $('salta').hidden = s.fase !== 'paseo' && !(s.fase === 'huye' && s.conSalto); $('salta').classList.toggle('late', !!s.pista && s.y === 0); if (!$('destello').hidden) $('destello').hidden = true;
 }
 /** La nitidez: `mide` (comun.js) la baja cuando va justa; aquí vuelve a subir si van bien 4 s seguidos, y si subirla la hace ir mal, ese es su tope. */
 res = min(res, 1.1); /* empieza sin apurar: si va suelta, sube sola en unos segundos */ const NI = { t: 0, n: 0, malos: 0, res: 0, tope: min(devicePixelRatio || 1, 1.5), subio: -99, de: 0 };

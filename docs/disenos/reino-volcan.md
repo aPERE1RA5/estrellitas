@@ -283,3 +283,8 @@ Frases nuevas o cambiadas (próxima libre, **V108**):
 - V105 «¡Va a soplar! ¡Cámbiate de lado!»
 - V106 «¡La zarpa! ¡Al otro lado!»
 - V107 «¡Uy! ¡Por los pelos!»
+- V108 «Penumbra le escondió la joya verde dentro. ¡Así no hay quien duerma!»
+- V109 «Cada farol lleva una letra. Cuélgalo en el gancho que tiene la misma.»
+- V110 «Esa letra no es. Mira bien el farol.»
+- V111 «Aquí falta una letra. Di la palabra despacio, y busca la que falta.» (próxima libre, V112)
+- Palabras sueltas: «¡Oso!», «¡Pan!», «¡Pez!», «¡Luna!», «¡Gato!», «¡Casa!», «¡Pato!» (`w-OSO`…)

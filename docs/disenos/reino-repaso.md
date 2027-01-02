@@ -1,4 +1,4 @@
-# Repaso de los siete episodios juntos (2 ene. 2027; cambios propuestos, sin aprobar)
+# Repaso de los siete episodios juntos (2 ene. 2027; aprobados y hechos el mismo día; esperando la prueba de la familia en la tablet)
 
 Hecho leyendo las frases y el código de lo montado, no los guiones. Falta jugarlo seguido: la duración de cada episodio y la fluidez del castillo no están medidas.
 
@@ -30,6 +30,15 @@ Casi todo el que asusta acaba siendo bueno: se puede adivinar. El tiburón es la
 | Cristal | | | | | | gana | | **no: suena solo** |
 
 ## Lo que no cuadra
+**Hechas las quince (2 ene.)**, así:
+- 1 a 7: frases nuevas o cambiadas, con la voz de la app hasta que se graben (las del Jardín y la M11 sustituyen a las de antes).
+- 8: el animal que elige en Remiendos la acompaña por todo el castillo y se guarda (`reino-prueba-companero`); se puede elegir el caballito de mar.
+- 9: en el último cielo salen los seis animales, y se encienden al tocarlos. 10: el Cristal se usa al quedarse a oscuras (se dibuja la gota).
+- 11: cada habitación secreta apunta su recuerdo (`guardaRecuerdo`, `cielo.js`) y ella los pone en la cama de Penumbra (`hazTela`, `castillo-noche.js`).
+- 12: en el baile, **solo quien tiene sentido que esté allí** (lo pide la familia): ni los del mar ni Retumbo, que es un volcán. Vienen los fantasmas y Pulgas.
+- 13: la lucecita, también en el cielo del Mar. 14: los faroles con letra del taller (`unaPalabra`, `volcan-ciudad.js`): tres o cuatro letras, sin letra de sobra en fácil, y en difícil falta el cartel de alguna.
+- 15: la Bahía, de 47 a 33 MB (dibujos aligerados, sin que se note). Partir su descarga se hace al pasar el Reino a la app.
+
 **Frases**
 1. El mismo edificio es «el castillo» en el Jardín y «el palacio» en el Palacio; luego hay otro castillo, el de las Nubes. → «palacio» en las frases del Jardín (están grabadas: repetir).
 2. Nadie dice por qué Retumbo no duerme: en el guion, Penumbra le escondió la joya verde dentro. Sin eso no se entiende que bostece y salga.

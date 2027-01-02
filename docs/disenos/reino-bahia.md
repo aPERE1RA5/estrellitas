@@ -310,7 +310,7 @@ Marrajo se arrodilla, y aun así es más alto que ella. Del abrigo saca **la pol
 - P3 «¡Mi joya! ¡Se hunde!»
 - P4 (bajito) «Ahí abajo… no hay ninguna luz.»
 - N55 «¡La joya amarilla se ha caído al mar! Hay que bajar a buscarla.»
-- M11 «Toma, valiente. Este espejo guarda la luz, y la lleva donde haga falta.»
+- M11 «Toma, valiente. Esta polvera guarda la luz, y la lleva donde haga falta.»
 - M12 «Yo bajaría contigo… ¡pero me da un miedo! ¡Ja, ja! ¡Qué maravilla!»
 - G36 «Era de un buzo muy grande. ¡Te queda enorme!»
 - M13 «El casco va lleno de aire de ballena. No se acaba nunca.»
@@ -345,3 +345,5 @@ Pruebas: peso y equilibrio, disfraz y contraseña de sílabas, huesos, y recta n
 ## La Cinta y la Polvera (28 dic., montado; esperando la prueba de la familia)
 - **El ancla de la casa del pulpo**: está muy honda. Dibuja el arco, la Cinta baja, se ata a la argolla y de ella se tira (el ritmo es el de siempre).
 - **El Espejo es ahora una polvera de concha**, con el espejo dentro: la M11 vale igual. Ella la recibe con las dos manos, dibuja el rayo que rebota y guarda un trocito de sol. Voces `pc5`, `pc6` y `pp1`…`pp4`.
+
+- N140 «Primero guardó en un tarro una nube negra. Y después, los miedos de los demás.» (la estampa de Penumbra, `esc-nina`, en el escondite; próxima libre, N141)

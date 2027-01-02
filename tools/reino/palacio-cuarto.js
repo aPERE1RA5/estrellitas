@@ -5,6 +5,7 @@ const CUARTO = {
   puerta: { id: 'c-puerta', x: 278, y: 490, h: 124, sit: [330, 545], ty: 60, r: 58 }, comoda: { id: 'c-comoda', x: 392, y: 502, h: 112, sit: [318, 552], ty: 42, r: 46 }, caja: { id: 'c-caja', x: 390, y: 407, h: 66, sit: [318, 552], ty: 34, r: 42 },
   casita: { id: 'c-casita', x: 507, y: 505, h: 166, sit: [412, 565], ty: 80, r: 68 }, mesilla: { id: 'c-mesilla', x: 612, y: 510, h: 168, sit: [660, 575], ty: 100, r: 62 }, dibujo: { id: 'c-dibujo', x: 505, y: 310, h: 132, sit: [440, 552], ty: 66, r: 62 },
   baul: { id: 'c-baul', x: 146, y: 585, h: 98, sit: [246, 578], ty: 50, r: 62 }, caballo: { id: 'c-caballo', x: 322, y: 626, h: 112, sit: [425, 600], ty: 55, r: 58 }, conejo: { id: 'c-conejo', x: 690, y: 627, h: 112, sit: [620, 615], ty: 65, r: 54 }, tizon: { id: 'c-tizon', x: 852, y: 566, h: 84, sit: [745, 622], ty: 26, r: 62 },
+  bebe: { id: 'c-bebe', x: 352, y: 268, h: 104, sit: [345, 552], ty: 52, r: 50 }, // la estampa de la cuna (orden AP)
 }, VENTANAS = [[1133, 375], [1232, 375], [1331, 375], [1133, 500], [1331, 500], [1232, 233]].map(([x, y]) => [(x - 1034.4) / 394.2 - 0.5, 1 - (y - 103.4) / 515.2]), JUGUETES = [['trompo', 492, 584, 48], ['pelota', 445, 624, 40], ['sombrero', 562, 622, 34]];
 let vistoCuarto = false; // en la app se guardará en estado/reino (solo se añade)
 
@@ -36,9 +37,10 @@ function pintaCuarto(f, e) {
   // la sombra del conejo, enorme, en la pared
   const tc = t('conejo'), sc = tc < 4.6 ? su(0, 0.7, tc) * su(4.6, 4, tc) : 0; if (sc > 0) trozo('punto', 715, 250, 430, { py: 0.5, emis: 1, al: 0.42 * sc * (1 - 0.6 * lam), tin: [0.75, 0.72, 0.6] }); if (sc > 0) trozo('c-conejo', 750 - 40 * sc, 470, 270 + 90 * sc, { tin: [0.01, 0.01, 0.06], al: 0.78 * sc, rot: 0.13 * sin(A * 3.4) });
   const som = (x, y, w, al = 0.42) => trozo('punto', x, y - 1, w * 0.2, { w, py: 0.5, tin: [0, 0, 0.02], al });
-  const cosa = (k, m = {}) => { const q = o[k], h = m.h ?? q.h; if (k !== 'dibujo' && k !== 'caja') som(q.x, q.y, h * T[m.id || q.id].a * 0.95); trozo(m.id || q.id, q.x + (m.dx || 0), q.y - (m.sube || 0), h, m); }, dt = (k, d = 0.9) => { const q = t(k); return q < d ? sin(q * 18) * (1 - q / d) : 0; };
+  const cosa = (k, m = {}) => { const q = o[k], h = m.h ?? q.h; if (k !== 'dibujo' && k !== 'caja' && k !== 'bebe') som(q.x, q.y, h * T[m.id || q.id].a * 0.95); trozo(m.id || q.id, q.x + (m.dx || 0), q.y - (m.sube || 0), h, m); }, dt = (k, d = 0.9) => { const q = t(k); return q < d ? sin(q * 18) * (1 - q / d) : 0; };
   const brilla = (x, y, h, c = [1, 0.8, 0.4], al = 0.5) => trozo('punto', x, y, h, { py: 0.5, emis: 1, al, tin: c });
   const capas = [[o.dibujo.y - 300, () => cosa('dibujo', { rot: 0.05 * dt('dibujo') + 0.006 * sin(A) })],
+    [o.bebe.y - 260, () => cosa('bebe', { rot: 0.04 + 0.05 * dt('bebe') })],
     [o.puerta.y, () => { cosa('puerta'); brilla(o.puerta.x + 22, o.puerta.y - 55, 34, [1, 0.9, 0.5], f.dada ? 0.5 + 0.2 * sin(A * 3) : 0.2); }],
     [o.comoda.y, () => { const ab = o.comoda.n % 2 === 1; cosa('comoda', { id: ab ? 'c-comoda2' : 'c-comoda' }); }],
     [o.comoda.y + 1, () => {
@@ -58,19 +60,21 @@ function pintaCuarto(f, e) {
   for (const [, d] of capas.sort((a, b) => a[0] - b[0])) d();
   if (f.est) { brilla(f.estx, f.esty, 150 * f.est, [1, 0.88, 0.45], 0.55); trozo('estrella', f.estx, f.esty, 62 * f.est, { py: 0.5, emis: 1, rot: 0.15 * sin(A * 2) }); }
   for (const h of f.humo) { const q = h.t / h.vida; trozo('chispa', h.x, h.y, h.tam * (1 - 0.4 * q), { py: 0.5, al: 1 - q * q, tin: h.c, emis: 1, rot: h.x + q * 3 }); }
+  cromo('c-bebe', f.cro || 0);
 }
 async function cuarto(v) {
-  if (!await monta(v, /^(c-|ella-lado)/, { acto: 'cuarto', z: 0 })) return; const f = s.cine = { ...cine(), cuarto: pintaCuarto, x: 278, y: 333, z: 1, luz: suave ? 1 : 0, sx: 300, sy: 430, ex: 330, ey: 530, eh: 128, cara: 'ella-varita', mira2: 1, anda: 0, va: [430, 600], jug: [], est: 0, estx: 0, esty: 0, dada: false, o: {}, vio: false };
+  if (!await monta(v, /^(c-|ella-lado)/, { acto: 'cuarto', z: 0 })) return; const f = s.cine = { ...cine(), cuarto: pintaCuarto, x: 278, y: 333, z: 1, luz: suave ? 1 : 0, sx: 300, sy: 430, ex: 330, ey: 530, eh: 128, cara: 'ella-varita', mira2: 1, anda: 0, cro: 0, va: [430, 600], jug: [], est: 0, estx: 0, esty: 0, dada: false, o: {}, vio: false };
   for (const k in CUARTO) f.o[k] = { ...CUARTO[k], n: 0, toca: -99, on: [] }; if (suave) f.o.mesilla.n = 1; let salir = false, notas = 0, zoom = 0; const una = s, sigo = () => sigue(v) && s === una;
   const brillos = (x, y, m, c = [1, 0.86, 0.4]) => { for (let i = 0; i < m && f.humo.length < 90; i++) { const a = random() * 6.28, q = 20 + random() * 50; f.humo.push({ x, y, vx: cos(a) * q, vy: sin(a) * q - 15, t: 0, vida: 0.6 + random() * 0.7, tam: 9 + random() * 13, c }); } };
   // la estrella de la nana: cuando ha encendido la lamparita y ha visto el dibujo
-  const regalo = async () => { if (f.dada || !f.vio || !f.o.mesilla.n) return; f.dada = true; await hasta(() => !hablando && !zoom, v); await espera(0.7); if (!sigo()) return; f.va = null; f.cara = 'ella-alegre'; Object.assign(f, { estx: f.ex, esty: 60 }); tocaNana(0, 8, 0.3); lleva2({ est: 1 }, 0.5); await lleva2({ esty: f.ey - f.eh - 34 }, 2.2); if (!sigo()) return; son.brillo(); brillos(f.estx, f.esty, 26); suma(10); await di('se6'); await espera(0.6); if (!sigo()) return; lleva2({ est: 0 }, 0.5); f.cara = 'ella-varita'; vistoCuarto = true; };
+  const regalo = async () => { if (f.dada || !f.vio || !f.o.mesilla.n) return; f.dada = true; await hasta(() => !hablando && !zoom, v); await espera(0.7); if (!sigo()) return; f.va = null; f.cara = 'ella-alegre'; Object.assign(f, { estx: f.ex, esty: 60 }); tocaNana(0, 8, 0.3); lleva2({ est: 1 }, 0.5); await lleva2({ esty: f.ey - f.eh - 34 }, 2.2); if (!sigo()) return; son.brillo(); brillos(f.estx, f.esty, 26); suma(10); guardaRecuerdo('palacio'); await di('se6'); await espera(0.6); if (!sigo()) return; lleva2({ est: 0 }, 0.5); f.cara = 'ella-varita'; vistoCuarto = true; };
   const HACE = {
     puerta: () => { salir = true; }, comoda: (q) => { son.crujido(); son.tela(); if (q.n === 1) di('se3'); },
     caja: (q) => { lleva2({ mani: (f.mani || 0) + 2 * PI }, 1); son.crujido(); if (q.n < 3) tocaNana((q.n - 1) * 4, q.n * 4, 0.3); else { q.n = 3; if (s.A > notas) notas = s.A + tocaNana(0, NANA.length); brillos(q.x, q.y - 60, 14); } },
     casita: (q, x, y) => { const h = q.h, w = h * T['c-casita'].a, libres = VENTANAS.map(([u, a], i) => [hypot(q.x + u * w - x, q.y - a * h - y), i]).filter(([, i]) => !q.on[i]).sort((a, b) => a[0] - b[0]); if (!libres.length) { q.on = []; q.n = 0; son.apaga(3); return; } q.on[libres[0][1]] = 1; q.n = q.on.filter(Boolean).length; cajita([72, 74, 76, 79, 81, 84][q.n - 1]); if (q.n === 6) { [72, 76, 79, 84, 79, 84].forEach((m, i) => cajita(m, 0.5 + i * 0.17)); brillos(q.x, q.y - 90, 24); } },
     mesilla: (q) => { if (!f.dada) q.n = 1; const enc2 = q.n % 2 === 1; lleva2({ luz: enc2 ? 1 : 0 }, 0.8); if (enc2) { son.llama(); brillos(q.x, 385, 12); if (!f.dicho) { f.dicho = 1; di('se7'); } } else son.apaga(2); regalo(); },
     dibujo: async (q) => { if (zoom) return; zoom = 1; f.vio = true; son.brillo(); lleva2({ z: HH > W ? 1.35 : 2.4, x: q.x, y: q.y - 60 }, 1.1); await di('se4'); await espera(1.3); if (!sigo()) return; await lleva2({ z: 1, y: 333, x: HH > W ? f.ex : 500 }, 1); zoom = 0; regalo(); },
+    bebe: async () => { if (zoom) return; zoom = 1; son.brillo(); tocaNana(0, 5, 0.42); await lleva2({ cro: 1 }, 0.7); await di('se8'); await espera(1.6); if (!sigo()) return; await lleva2({ cro: 0 }, 0.6); zoom = 0; },
     baul: (q) => { if (f.jug.length) { son.crujido(); f.jug.forEach((j) => { if (j.id !== 'trompo') j.toca = s.A; }); return; } son.chirrido(); f.jug = JUGUETES.map(([id, x, y, h], i) => ({ id, x, y, h, sale: s.A + 0.4 + i * 0.35, toca: s.A + 1.2 + i * 0.35 })); setTimeout(() => sigo() && son.brinco(), 700 / PRISA); brillos(q.x, q.y - 90, 12, [0.8, 0.75, 0.65]); },
     caballo: () => { for (let i = 0; i < 5; i++) suena('crujido', 0.6, i % 2 ? 0.9 : 1.05, i * 0.78); }, conejo: () => { son.uuh(); setTimeout(() => sigo() && di('se5'), 1700 / PRISA); },
     tizon: (q) => { if (q.n > 3) q.n = 3; if (q.n < 3) { di('ti-bajo'); if (q.n === 1) son.ojos(); } else suena('grunido', 0.35, 1.2); },

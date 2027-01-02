@@ -103,3 +103,6 @@ La historia de fondo **no cambia**: una bruja roba la luz y hay que recuperar ci
 
 **Jardín**: además de la lucecita, que al robar las joyas se las lleve abrazadas, como un peluche (pide un dibujo de Gemini).
 **Coste**: 1 y 2 son frases; 5, un punto de luz en cuatro cielos; 3 y 4, un detalle en dibujos que ya hay que pedir. Nada obliga a rehacer escenas.
+
+## Penumbra de niña, en las habitaciones secretas (orden AP, montado el 2 ene.)
+Tres estampas que se abren en grande al tocarlas (`cromo`, `cielo.js`; recortes con `nina.py`): en el Palacio, de bebé en su cuna (`c-bebe`, se8 «Un bebé con el pelo morado. ¿A quién se parece?»); en el Bosque, cuando salvó a Tizón (`papel-nina`, n99 «Mira: salvó a un cuervo chiquitín que se había caído del nido. ¡Es Tizón!»); en la Bahía, guardando la nube negra en un tarro (`esc-nina`, n140). De la AP-4 se cortaron los lados, por las cuerdas con lazo.

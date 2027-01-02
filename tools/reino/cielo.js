@@ -39,6 +39,11 @@ const LLENA = 25, VACIA = { n: 0, dadas: 0, perdidas: 0, carga: 0, entero: false
 const abreBolsa = () => { try { const b = JSON.parse(localStorage.getItem(CIELO.clave) || '{}'); if (b.gato) b.entero = true; Object.assign(bolsa, VACIA, b); bolsa.visita = !!CIELO.antes && ($('visita') ? $('visita').classList.contains('puesto') : yaEsta(CIELO.antes)); } catch { /* sin memoria: empieza de cero */ } };
 const guardaBolsa = () => { if (!deMentira) try { localStorage.setItem(CIELO.clave, JSON.stringify(bolsa)); } catch { /* igual */ } };
 const encendidas = () => min(CIELO.puntos.length, floor(bolsa.dadas / CIELO.coste));
+/** Los recuerdos de las habitaciones secretas: `palacio`, `bosque`, `bahia`, `mar`. Se guardan al encontrarlos y vuelven a salir en el dormitorio del castillo. */
+/** Una estampa en grande, con lo demás a oscuras (Penumbra de niña, en las habitaciones secretas). */
+const cromo = (n, al) => { if (al < 0.01 || !T[n]) return; const e = enc[4], h = min(HH / e * 0.84, W / e * 0.8 / T[n].a) * (0.9 + 0.1 * al); for (let i = 0; i < 2; i++) trozo('punto', enc[0], enc[1], 2600, { w: 3400, py: 0.5, emis: 1, al: 0.92 * al, tin: [0.03, 0.02, 0.06] }); trozo(n, enc[0], enc[1], h, { py: 0.5, al, rot: -0.02, emis: 1 }); };
+const CLAVE_R = 'reino-prueba-recuerdos', recuerdosQue = () => { try { return JSON.parse(localStorage.getItem(CLAVE_R) || 'null'); } catch { return null; } };
+const guardaRecuerdo = (id) => { const l = recuerdosQue() || []; if (!l.includes(id)) try { localStorage.setItem(CLAVE_R, JSON.stringify([...l, id])); } catch { /* igual */ } };
 /** Prepara la bolsa al empezar: la guardada, o la de los botones de probar. */
 function llenaBolsa(prueba) { deMentira = !!prueba; abreBolsa(); if (prueba) Object.assign(bolsa, VACIA, prueba); s.n = bolsa.n; $('cuenta').textContent = s.n; avisos = 0; flash = -99; ponCarga(); }
 /** Cada vez que coge estrellas. */

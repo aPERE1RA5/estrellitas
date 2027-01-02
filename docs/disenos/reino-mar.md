@@ -613,3 +613,5 @@ El primer minuto (iba a 40 imágenes por segundo): lo pequeño no se pinta de le
 - N152 «¡Viene por un lado! ¡Vete al otro!»
 - N153 «¡Nos pisa la cola! ¡No te pares!»
 - N154 «¡Uy! ¡Casi!»
+- N155 «La joya amarilla cayó hasta aquí, y él la encontró. Ahora no la quiere soltar, porque es su única luz.»
+- P5 (Penumbra) «No tenía que haberla tirado. Me asusté… y la solté.» (próxima libre, N156)

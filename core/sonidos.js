@@ -69,7 +69,8 @@ export function sonarNota(frec, dur = 0.5) {
 }
 
 /** Efectos que se pueden oír uno a uno en Familia → Sonido y voz (nombre en la app → su clave). */
-export const NOMBRES_EFECTOS = { toque: 'Toque', acierto: 'Acierto', casi: 'Casi', estrella: 'Estrella', fin: 'Fin de sesión', compra: 'Compra', pop: 'Pop', bup: 'Bup', campana: 'Campanita', muelle: 'Muelle', puaj: '¡Puaj!' };
+export const NOMBRES_EFECTOS = { toque: 'Toque', acierto: 'Acierto', casi: 'Casi', estrella: 'Estrella', fin: 'Fin de sesión', compra: 'Compra', pop: 'Pop', bup: 'Bup', campana: 'Campanita', muelle: 'Muelle', puaj: '¡Puaj!',
+  come: 'Mordisco', agua: 'Agua', espuma: 'Burbujas', cepillo: 'Cepillo', camara: 'Cámara de fotos', gato: 'Gatito', perro: 'Perrito', pajaro: 'Pajarito' };
 
 /** Suena un efecto aunque «Efectos de sonido» esté apagado (para probarlo desde Familia). */
 export const probarEfecto = efecto;

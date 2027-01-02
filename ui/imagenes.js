@@ -11,7 +11,7 @@ import { recortarImagen, recorteCentrado, imagenMuneco } from './recortar.js';
 import { urlIlustracion } from './ilustraciones.js';
 import {
   huecos, urlImagen, guardarImagen, borrarImagen, nuevoFavorito, clavesFavoritos,
-  dibujosDelContenido, dibujoPorNombre, normalizar, claveDibujo, clavesFamilia, nuevaFotoFamilia, nombreImagen, ponerNombre, clavesCuadros,
+  dibujosDelContenido, dibujoPorNombre, normalizar, claveDibujo, clavesFamilia, nuevaFotoFamilia, nombreImagen, ponerNombre, clavesCuadros, clavesFotos, asegurarFotosSuyas,
   claveLetra, urlLetra, letraDeArchivo, huecoTemaDeArchivo, claveTema, LETRAS_Y_NUMEROS, POSES_YO, claveYo, poseDeArchivo,
 } from '../core/imagenes.js';
 import { seccionImagenesTema } from './imagenes-tema.js';
@@ -360,6 +360,16 @@ export function pantallaImagenes(raiz, { asignaturas, volver }) {
       pintarCuadros();
     }, { clase: 'quitar', etiqueta: 'Borrar cuadro' }))));
   pintarCuadros();
+  // Las fotos de su estudio (álbum → Mis fotos).
+  const rejillaFotos = el('div.rejilla-imagenes');
+  const pintarFotos = () => rejillaFotos.replaceChildren(...clavesFotos().map((clave) => el('div.hueco.con-imagen',
+    el('img', { src: urlImagen(clave), alt: '' }),
+    boton('🗑️', async () => {
+      if (!confirm('¿Borrar esta foto?')) return;
+      await borrarImagen(clave);
+      asegurarFotosSuyas().then(pintarFotos);
+    }, { clase: 'quitar', etiqueta: 'Borrar foto' }))));
+  asegurarFotosSuyas().then(pintarFotos);
 
   const seccion = (id, titulo, textoUsos, ...resto) => el(`section.tarjeta#seccion-${id}`, el('h2', titulo), usos(textoUsos), ...resto);
   const apartados = [
@@ -370,6 +380,7 @@ export function pantallaImagenes(raiz, { asignaturas, volver }) {
     ['dibujos', '📷 Dibujos de la app', 'Una foto vuestra en lugar de un dibujo'],
     ['temas', '🎄 Temas de temporada', 'Navidad, Halloween, verano…'],
     ['cuadros', '🖼️ Sus cuadros', 'Lo que pinta en el taller'],
+    ['fotos', '📸 Sus fotos', 'Las que hace en su estudio'],
     ['sitio', '📍 Un sitio concreto', 'Solo en una pregunta'],
   ];
   const indice = el('section.tarjeta.indice-imagenes',
@@ -405,6 +416,7 @@ export function pantallaImagenes(raiz, { asignaturas, volver }) {
       seccion('cuadros', '🖼️ Sus cuadros',
         'Su álbum (Mis cuadros) · puzle en equipo de Jugamos en familia. Aquí se pueden borrar los que no quiera guardar.',
         rejillaCuadros),
+      seccion('fotos', '📸 Sus fotos', 'Su álbum (Mis fotos) y el marco de su cuarto. Se hacen en su cuarto, con la cámara. Aquí se pueden borrar.', rejillaFotos),
       el('section.tarjeta#seccion-sitio', el('h2', '📍 Solo en un sitio concreto'),
         usos('Solo en esa pregunta de esa asignatura (por ejemplo, la «A» de «abeja» con vuestra foto de una abeja).')),
       ...secciones)));

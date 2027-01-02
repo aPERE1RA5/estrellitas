@@ -1721,4 +1721,26 @@ await prueba('Reino: cada sonido está medido (sonoro.py), para que ninguno tape
   assert.ok(l.length > 100); for (const f of l) { assert.equal(m[f]?.[1], readFileSync(new URL(f, dir)).length, `sin medir: ${f}`); assert.ok(m[f][0] > -40 && m[f][0] < -5, f); }
 });
 
+await prueba('los estilos del cuarto no tocan otras pantallas (una vez cargados, se quedan)', () => {
+  const css = readFileSync(new URL('../styles/cuarto.css', import.meta.url), 'utf8').replace(/\/\*[^]*?\*\//g, '').replace(/@keyframes [^{]+\{(?:[^{}]*\{[^}]*\})*\s*\}/g, '').replace(/@media[^{]*\{/g, '');
+  const sueltas = [...css.matchAll(/([^{}]+)\{[^}]*\}/g)].map((m) => m[1].trim()).filter((s) => !/^(:where\(\.cuarto, \.cuidar, \.estudio\) |\.cuarto[ .]|\.cuidar[ .]|\.estudio[ .]|\.sin-animaciones :is\(\.cuarto-)/.test(s));
+  assert.deepEqual(sueltas, []);
+});
+
+await prueba('su cuarto: las estrellas ganadas nunca bajan al comprar, y cada mascota de la tienda se puede cuidar', async () => {
+  const { valorDe } = await import('../core/tienda.js');
+  const { CATALOGO } = await import('../core/avatar.js');
+  const c = await import('../core/cuidar.js');
+  const { NOMBRES_EFECTOS } = await import('../core/sonidos.js');
+  const look = CATALOGO.look.opciones.find((o) => o.precio), masc = CATALOGO.mascota.opciones.filter((o) => o.archivo);
+  assert.equal(valorDe([]), 0); assert.equal(valorDe([look.id]), look.precio); assert.equal(valorDe([look.id, 'no-existe', masc[0].id]), look.precio + masc[0].precio);
+  for (const o of masc) {
+    const id = c.mascotaDe(o.id), m = c.MASCOTAS[id]; assert.ok(m, `falta cómo se cuida ${o.id}`);
+    assert.ok(m.come.length && m.frase && m.lazo.length === 2, id); if (m.voz) assert.ok(NOMBRES_EFECTOS[m.voz], m.voz);
+    for (const s of [0, 0.3, 0.6, 0.99]) { const r = c.retoComida(id, () => s); assert.ok(r.quiere >= 2 && r.quiere <= c.MAX_COMIDA && m.come.includes(r.que) && new Set([r.que, ...r.no]).size === 3, `${id} ${JSON.stringify(r)}`); }
+  }
+  assert.equal(c.mascotaDe('masc-ninguna'), null); assert.equal(c.corazones({}), 0); assert.equal(c.corazones({ come: 2, bano: 1, lazo: '🎀' }), 3);
+  assert.ok(c.NO_SE_COME.every((x) => !Object.values(c.MASCOTAS).some((m) => m.come.includes(x))));
+});
+
 console.log(`\n${ok} pruebas correctas.`);

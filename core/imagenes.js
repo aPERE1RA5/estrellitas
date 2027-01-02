@@ -13,6 +13,7 @@
 //   letra/A, letra/7  -> otro estilo para esa letra (mayúscula) o número cuando se MUESTRA en los juegos
 //   yo/pie, yo/look-hada-pie, yo/mascota-gato, yo/comp-nube… -> «Mi personaje»: su ilustración (poses, looks, mascotas y compañeros)
 //   mision/xxxx       -> foto de una misión hecha en casa (se lee bajo demanda: álbum y Familia)
+//   foto/xxxx         -> las fotos que hace en su estudio («Mis fotos»)
 //   dibujos/xxxx      -> lo que ella pinta en el taller de pintura («Mis cuadros»)
 import * as bd from './db.js';
 import { idAudio } from './frases.js';
@@ -29,6 +30,7 @@ export const PREFIJO_FAMILIA = 'familia/';
 export const PREFIJO_LETRAS = 'letra/';
 export const PREFIJO_YO = 'yo/';
 export const PREFIJO_MISION = 'mision/'; // fotos de las misiones en casa (core/misiones.js)
+export const PREFIJO_FOTO = 'foto/'; // las fotos que hace ella en su estudio (ui/estudio.js): se leen al abrir el álbum o su cuarto
 const PREFIJO_VOZ = 'voz/'; // la voz de la familia en los cuentos (core/cuentos.js): solo se lee al abrir uno
 export const PREFIJO_CANCION = 'cancion/'; // canciones propias de la familia para la música de ambiente (se guardan como las imágenes)
 
@@ -85,7 +87,7 @@ export async function cargarImagenes() {
   await bd.migrarImagenesDePrueba().catch(() => {}); // modo prueba: las imágenes de la familia viven en la base real
   // Las fotos de las misiones solo se leen al abrir el álbum o Familia (pueden ser muchas).
   // Lo de «Mi personaje» (yo/…, unos 33 KB cada imagen) se carga bajo demanda: al arrancar solo lo que lleva puesto.
-  for (const r of await bd.todosSin('imagenes', PREFIJO_YO, PREFIJO_MISION, PREFIJO_VOZ)) if (r.blob) ponerUrl(r.clave, r.blob);
+  for (const r of await bd.todosSin('imagenes', PREFIJO_YO, PREFIJO_MISION, PREFIJO_VOZ, PREFIJO_FOTO)) if (r.blob) ponerUrl(r.clave, r.blob);
   nombres = (await bd.leer('estado', CLAVE_NOMBRES)) || {};
   if (!(await bd.leer('estado', 'subidasAjustadas'))) enReposo(() => ajustarSubidas()); // una sola vez, sin retrasar el arranque
   await asegurarYo([...imagenesDelAvatarPuesto(avatarValido(await bd.leer('estado', 'avatar'))), ...(temaActual() ? ['tema-' + temaActual()] : []), ...imagenesDeEstrellita()]);
@@ -255,7 +257,7 @@ export const IDS_REINO = [
 ].map((x) => `reino-${x}`);
 export const IDS_FONDOS_REINO = ['inicio', 'mapa', ...PARADAS_REINO, 'castillo'].map((x) => `fondo-reino-${x}`);
 /** Pantallas sin asignatura que también pueden llevar un fondo de la familia (sin él, siguen como siempre). */
-const FONDOS_PANTALLA = { mesa: 'Jugamos en familia', cuentos: 'la librería de cuentos', taller: 'el taller', album: 'el álbum', avatar: 'Mi avatar (la tienda)', dormir: 'la pantalla de «a dormir»' };
+const FONDOS_PANTALLA = { mesa: 'Jugamos en familia', cuentos: 'la librería de cuentos', taller: 'el taller', album: 'el álbum', avatar: 'Mi avatar (la tienda)', cuarto: 'su cuarto', dormir: 'la pantalla de «a dormir»' };
 /** Fondos de pantalla ilustrados: uno por asignatura, el del repaso, el del final de sesión, el del reino y los de las pantallas de arriba. */
 export const IDS_FONDOS = ['vocales', 'letras', 'numeros', 'formas-colores', 'trazos', 'palabras', 'silabas-lectura', 'logica', 'calculo',
   'nociones-espaciales', 'cuerpo-humano', 'cuerpo-emociones', 'repaso', 'fin', 'reino', ...Object.keys(FONDOS_PANTALLA)];
@@ -292,6 +294,11 @@ export const IDS_ESCENAS = ['jardin', 'mar', 'juguetes', 'espacio'].map((e) => `
 export const IDS_TABLEROS = [...['oca', 'puente', 'dados', 'posada', 'pozo', 'carcel', 'laberinto', 'dragon', 'salida', 'jardin'].map((x) => `oca-${x}`),
   ...['castillo', 'salida', 'sube-1', 'sube-2', 'baja-1', 'baja-2'].map((x) => `escaleras-${x}`), ...['casa-1', 'casa-2', 'casa-3', 'casa-4', 'centro'].map((x) => `parchis-${x}`)];
 export const IDS_ADIVINA = Array.from({ length: 24 }, (_, k) => `adivina-p${k + 1}`);
+/** Cuidar a la mascota (ui/cuidar.js): `mascota-<id>-<postura>`, y los muebles de su cuarto, `cuarto-<cosa>`. */
+export const MASCOTAS_CUIDADAS = ['pajaro', 'hamster', 'perro', 'gato', 'conejo', 'tortuga'];
+export const POSTURAS_MASCOTA = [['come', 'comiendo', 'cuando le da de comer'], ['bano', 'mojada y contenta', 'en el baño'], ['feliz', 'riéndose', 'al cepillarla y al acabar'],
+  ['corre', 'corriendo de lado', 'cuando juega a la pelota'], ['duerme', 'dormida', 'en su camita']];
+export const COSAS_CUARTO = [['armario', 'el armario'], ['cama', 'la camita de la mascota'], ['marco', 'el marco de la foto'], ['camara', 'la cámara de fotos'], ['banera', 'la bañera'], ['cuenco', 'el cuenco']];
 export const POSES_YO = [
   { id: 'pie', grupo: 'poses', icono: '🧍', nombre: 'De pie, sonriendo', uso: 'mapa, barra de los juegos, Mi avatar' },
   { id: 'look-base-celebra', grupo: 'poses', icono: '🙌', nombre: 'Brazos arriba (celebra)', uso: 'final de cada sesión, trofeos' },
@@ -326,6 +333,9 @@ export const POSES_YO = [
   ...IDS_FONDOS_REINO.map((id) => ({ id, grupo: 'reino', icono: '🖼️', nombre: `Fondo · ${id.slice(12)}`, uso: 'fondo de esa pantalla del reino (se guarda entero)' })),
   ...IDS_ADIVINA.map((id) => ({ id, grupo: 'premios', icono: '🧒', nombre: `Adivina quién · ${id.slice(8)}`, uso: 'personajes de «Adivina quién»' })),
   ...imagenesDelAvatar(),
+  // Sus posturas mientras la cuida (si faltan, se usa la mascota de siempre).
+  ...MASCOTAS_CUIDADAS.flatMap((m) => POSTURAS_MASCOTA.map(([p, nombre, uso]) => ({ id: `mascota-${m}-${p}`, grupo: 'mascotas', icono: '🐾', nombre: `${m} · ${nombre}`, uso }))),
+  ...COSAS_CUARTO.map(([c, nombre]) => ({ id: `cuarto-${c}`, grupo: 'mascotas', icono: '🛏️', nombre: `Su cuarto · ${nombre}`, uso: 'su cuarto y cuidar a la mascota' })),
 ];
 export const claveYo = (pose) => PREFIJO_YO + pose;
 export const urlYo = (pose) => urls.get(PREFIJO_YO + pose) || null;
@@ -374,6 +384,20 @@ export const clavesCuadros = () => [...urls.keys()].filter((k) => k.startsWith(P
 
 export async function nuevoCuadro(blob) {
   const clave = PREFIJO_CUADROS + Date.now().toString(36);
+  await guardarImagen(clave, blob);
+  return clave;
+}
+
+let fotosLeidas = false;
+/** Las fotos de su estudio, de la más nueva a la más antigua. Antes de enseñarlas: `await asegurarFotosSuyas()`. */
+export const clavesFotos = () => [...urls.keys()].filter((k) => k.startsWith(PREFIJO_FOTO)).sort().reverse();
+export async function asegurarFotosSuyas() {
+  if (fotosLeidas) return;
+  for (const r of await bd.todosCon('imagenes', PREFIJO_FOTO)) if (r.blob && !urls.has(r.clave)) ponerUrl(r.clave, r.blob);
+  fotosLeidas = true;
+}
+export async function nuevaFoto(blob) {
+  const clave = PREFIJO_FOTO + Date.now().toString(36);
   await guardarImagen(clave, blob);
   return clave;
 }

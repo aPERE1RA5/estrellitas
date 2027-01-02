@@ -88,3 +88,25 @@ export function mover(nodo, fotogramas, opciones) {
   if (!nodo?.animate || !hayEfectos()) return;
   nodo.animate(fotogramas, { easing: 'ease-out', ...opciones });
 }
+
+/** Estrellas que vuelan de un sitio a otro (al comprar: de su contador a lo que compra). Se resuelve cuando llega la última. */
+export function vuelan(desde, hasta, { cantidad = 14, emoji = '⭐', alLlegar } = {}) {
+  if (!desde || !hasta || !hayEfectos()) return Promise.resolve();
+  const c = capa();
+  const [x0, y0] = centro(desde);
+  const [x1, y1] = centro(hasta);
+  return Promise.all(Array.from({ length: Math.min(cantidad, MAX_PARTICULAS - c.childElementCount) }, (_, i) => {
+    const p = el('span.particula.vuela', {}, emoji);
+    p.style.cssText = `left:${x0}px;top:${y0}px;font-size:34px;animation:none;opacity:0`;
+    c.append(p);
+    const alto = -90 - Math.random() * 90;
+    const lado = (Math.random() - 0.5) * 120;
+    const a = p.animate([
+      { translate: '-50% -50%', scale: 0.6, opacity: 1 },
+      { translate: `calc(-50% + ${(x1 - x0) * 0.5 + lado}px) calc(-50% + ${(y1 - y0) * 0.5 + alto}px)`, scale: 1.3, opacity: 1, offset: 0.5 },
+      { translate: `calc(-50% + ${x1 - x0}px) calc(-50% + ${y1 - y0}px)`, scale: 0.7, opacity: 1 },
+    ], { duration: 850, delay: i * 70, easing: 'ease-in-out', fill: 'backwards' });
+    // Con la pantalla tapada la animación puede no avisar: nunca se espera más de la cuenta.
+    return Promise.race([a.finished.catch(() => {}), new Promise((ok) => setTimeout(ok, 1100 + i * 70))]).then(() => { p.remove(); alLlegar?.(i); });
+  }));
+}

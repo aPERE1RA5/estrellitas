@@ -15,9 +15,21 @@ export async function estrellas() {
   return (await bd.leer('estado', 'estrellas')) || 0;
 }
 
+/** Lo que valen las cosas que ya ha conseguido: esas estrellas no se han ido, brillan en ellas. Función pura. */
+export const valorDe = (ids) => Object.values(CATALOGO).flatMap((c) => c.opciones).reduce((n, o) => n + (ids.includes(o.id) ? o.precio || 0 : 0), 0);
+
+/**
+ * Todas las estrellas que ha ganado desde el principio: no baja nunca (comprar no las quita). Lo ganado antes de que existiera esta
+ * cuenta sale de lo que tiene más lo que valen sus cosas.
+ */
+export async function estrellasGanadas() {
+  const [saldo, guardadas, mias] = await Promise.all([estrellas(), bd.leer('estado', 'estrellasGanadas'), bd.leer('estado', 'desbloqueados')]);
+  return Math.max(guardadas || 0, saldo + valorDe(mias || []));
+}
+
 export const sumarEstrellas = (n = 1) => bd.enSerie('estrellas', async () => {
-  const total = (await estrellas()) + n;
-  await bd.escribir('estado', total, 'estrellas');
+  const [total, ganadas] = [(await estrellas()) + n, (await estrellasGanadas()) + Math.max(0, n)];
+  await bd.escribirVarios([['estrellas', total], ['estrellasGanadas', ganadas]]);
   oyentes.forEach((fn) => fn(total));
   return total;
 });

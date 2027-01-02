@@ -6,6 +6,7 @@ import { TROFEOS } from './trofeos.js';
 import { PREGUNTAS_ADIVINA } from './mesa.js';
 import { frasesReino } from './reino.js';
 import { frasesCuentos, PAGINA_CUENTOS } from './cuentos.js';
+import { frasesCuidar } from './cuidar.js';
 import { fraseCerrado, rellenar, contraer } from './frases.js';
 
 /** Todos los grupos posibles (sin vacío) de una lista corta, en su orden. */
@@ -15,7 +16,7 @@ const grupos = (l) => l.reduce((r, x) => [...r, ...r.map((g) => [...g, x])], [[]
 export function frasesApp(asignaturas, comun, { juegosMesa = [], gruposMesa = [], fichas = [], colores = [] } = {}) {
   const f = [];
   const anadir = (origen, ...textos) => textos.filter(Boolean).forEach((texto) => f.push({ texto, origen }));
-  anadir('Álbum', 'Mis personajes', 'Mi familia', 'Mis cuadros', 'Mis misiones', 'Mis trofeos', ...[...PAGINAS, PAGINA_AVENTURAS, PAGINA_CUENTOS].flatMap((p) => [p.titulo, ...p.pegatinas.map((x) => x.nombre)]));
+  anadir('Álbum', 'Mis personajes', 'Mi familia', 'Mis cuadros', 'Mis fotos', 'Mis misiones', 'Mis trofeos', ...[...PAGINAS, PAGINA_AVENTURAS, PAGINA_CUENTOS].flatMap((p) => [p.titulo, ...p.pegatinas.map((x) => x.nombre)]));
   const activas = asignaturas.filter((a) => a.estado === 'activa');
   anadir('Trofeos', ...activas.flatMap((a) => [...Object.values(TROFEOS).map((t) => `${t.nombre} de ${a.titulo}`),
     ...['trofeoMedalla', 'trofeoCopa'].filter((k) => comun[k]).map((k) => rellenar(comun[k], { asignatura: a.titulo }))]));
@@ -23,6 +24,7 @@ export function frasesApp(asignaturas, comun, { juegosMesa = [], gruposMesa = []
   anadir('Mapa', ...activas.flatMap((a) => grupos((a.requiere || []).map((id) => titulo.get(id))).map(fraseCerrado)));
   anadir('Taller', ...colores);
   anadir('El Reino de las Estrellas Perdidas', ...frasesReino());
+  anadir('Su cuarto y su mascota', ...frasesCuidar());
   anadir('Cuentos', ...frasesCuentos());
   anadir('Jugamos en familia', ...gruposMesa, 'La tablet juega fácil.', 'La tablet juega muy bien.',
     ...['la tablet', ...fichas.map((x) => x.nombre)].map((nombre) => contraer(rellenar(comun.mesaTurno, { nombre }))),

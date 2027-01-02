@@ -12,7 +12,7 @@ import { el, boton, esperar, svg, animar, esClaro } from './dom.js';
 import { crearVisual } from './visual.js';
 import { hayEfectos } from './efectos.js';
 import { dibujarAvatar } from './yo.js';
-import { estrellas, avatarGuardado } from '../core/tienda.js';
+import { estrellas, estrellasGanadas, avatarGuardado } from '../core/tienda.js';
 import { coleccion } from '../core/coleccion.js';
 import { urlIcono } from '../core/imagenes.js';
 import { crearMascota, alegrar, estadoMascota } from './mascota.js';
@@ -82,11 +82,13 @@ function caminoSuave(p) {
 }
 
 
+let ultimoLugar = null; // dónde se quedó ella la última vez (desde allí vuelve a echar a andar)
+
 export async function pantallaInicio(raiz, {
-  asignaturas, resumenes = [], bloqueadas = [], abrirAsignatura, abrirRepaso, abrirAvatar, abrirFamilia, abrirAlbum, abrirTaller, abrirMesa, copiaPendiente = false,
+  asignaturas, resumenes = [], bloqueadas = [], abrirAsignatura, abrirRepaso, abrirCuarto, abrirFamilia, abrirAlbum, abrirTaller, abrirMesa, copiaPendiente = false,
   precargar = () => {},
 }) {
-  const [n, avatar, col] = await Promise.all([estrellas(), avatarGuardado(), coleccion()]);
+  const [n, ganadas, avatar, col] = await Promise.all([estrellas(), estrellasGanadas(), avatarGuardado(), coleccion()]);
   const sugerida = lugarSugerido(resumenes, bloqueadas);
 
   const lugares = [];
@@ -97,7 +99,7 @@ export async function pantallaInicio(raiz, {
     const b = ev?.currentTarget;
     if (b) animar(b, 'pulsa-lugar');
     if (mascota) alegrar(mascota);
-    if (hayEfectos()) await esperar(180);
+    await Promise.all([hayEfectos() ? esperar(180) : null, b ? caminar(b) : null]);
     accion();
   };
   const repaso = boton(isla('repaso', crearVisual({ tipo: 'emoji', valor: '✨' })), entrar(abrirRepaso), {
@@ -139,8 +141,8 @@ export async function pantallaInicio(raiz, {
         b.classList.remove('nublado');
         b.classList.add('despejando');
         sonar('estrella');
-        if (hayEfectos()) await esperar(220);
-      } else if (hayEfectos()) await esperar(180);
+        await Promise.all([hayEfectos() ? esperar(220) : null, caminar(b)]);
+      } else await Promise.all([hayEfectos() ? esperar(180) : null, caminar(b)]);
       abrirAsignatura(a);
     }, { clase: `lugar baldosa${nube ? ' nublado' : ''}${cierre ? ' bloqueado' : ''}${dominado ? ' dominado' : ''}`, etiqueta: a.titulo });
     b.style.setProperty('--color', a.color || '#90caf9');
@@ -148,10 +150,7 @@ export async function pantallaInicio(raiz, {
     const juguete = JUGUETES[a.id];
     if (juguete) adornos.push(() => b.append(el(`span.juguete.j-${juguete[1]}`, { 'aria-hidden': 'true' }, crearVisual({ tipo: 'emoji', valor: juguete[0] }))));
     b.dataset.dominado = r.porcentaje; // lo usa la prueba automática
-    if (i === sugerida) {
-      b.classList.add('sugerida');
-      b.append(el('span.pin-avatar', { 'aria-hidden': 'true', html: dibujarAvatar(avatar, { recorte: 'cabeza' }) }));
-    }
+    if (i === sugerida) b.classList.add('sugerida'); // ella va andando hasta allí (ver `caminar`)
     lugares.push(b);
   });
 
@@ -167,9 +166,37 @@ export async function pantallaInicio(raiz, {
   }
   lugares.forEach((b, i) => b.style.setProperty('--i', i + 1));
 
+  // Ella, entera, con el vestido que lleva y su mascota: anda por el mapa hasta el lugar que se toca (y, al llegar, se abre). Tocarla abre su cuarto.
+  const yo = el('button.yo-mapa', { type: 'button', 'aria-label': 'Yo', html: dibujarAvatar(avatar) });
+  yo.addEventListener('click', () => { sonar('toque'); animar(yo, 'salta'); abrirCuarto(); });
+  let dondeYo = Math.max(0, ultimoLugar ?? (sugerida >= 0 ? sugerida + 1 : 0)); // índice en `lugares`
+  let sitios = []; // % del mapa junto a cada lugar, del lado del camino (ver colocar)
+  const ponYo = () => { const s = sitios[dondeYo] || sitios[0]; if (s) { yo.style.left = `${s[0]}%`; yo.style.top = `${s[1]}%`; } };
+  /** Va andando hasta ese lugar: como mucho 0,65 s, mientras se carga lo que se va a abrir. */
+  async function caminar(b) {
+    const k = lugares.indexOf(b);
+    if (k < 0 || k === dondeYo || !sitios.length) { ultimoLugar = k < 0 ? ultimoLugar : k; return; }
+    const r = mapa.getBoundingClientRect();
+    const actual = yo.getBoundingClientRect();
+    const a = [((actual.left + actual.width / 2 - r.left) / r.width) * 100, ((actual.bottom - r.top) / r.height) * 100];
+    yo.getAnimations().forEach((x) => x.cancel());
+    dondeYo = ultimoLugar = k;
+    ponYo();
+    if (!hayEfectos()) return;
+    const [dx, dy] = [((a[0] - sitios[k][0]) * r.width) / 100, ((a[1] - sitios[k][1]) * r.height) / 100];
+    const duracion = Math.max(260, Math.min(650, Math.hypot(dx, dy) * 1.3));
+    const pasos = Math.max(2, Math.round(duracion / 130));
+    yo.animate(Array.from({ length: pasos + 1 }, (_, i) => {
+      const q = 1 - i / pasos;
+      return { translate: `calc(-50% + ${dx * q}px) calc(-100% + ${dy * q - (i % 2 ? 12 : 0)}px)`, rotate: `${i === 0 || i === pasos ? 0 : i % 2 ? 4 : -4}deg` };
+    }), { duration: duracion, easing: 'linear' });
+    await esperar(duracion);
+  }
+
   const camino = svg('svg', { class: 'camino-mapa', viewBox: '0 0 100 100', preserveAspectRatio: 'none', 'aria-hidden': 'true' });
   const mapa = el('main.mapa',
     camino,
+    yo,
     ...lugares);
   adornos.unshift(() => {
     const visita = visitaDelMapa();
@@ -211,6 +238,11 @@ export async function pantallaInicio(raiz, {
       b.classList.toggle('lado-izq', !horizontal && pos[i][0] < 50);
       b.classList.toggle('lado-der', !horizontal && pos[i][0] >= 50);
     });
+    // Ella se queda en la franja del centro, por donde va el camino: nunca encima de un lugar ni de su nombre.
+    const alto = Math.round(Math.max(76, Math.min(170, anchoPx * 0.42 - tam - (horizontal ? 42 : 12))));
+    mapa.style.setProperty('--yo', `${alto}px`);
+    sitios = pos.map(([x, y]) => (horizontal ? [Math.max(6, Math.min(94, x)), 50 + (alto / 2 / r.height) * 100 + (y < 50 ? 2.2 : -1)] : [50, Math.min(99, y + (alto / 2 / r.height) * 100)]));
+    ponYo();
     camino.innerHTML = `<path class="camino-borde" d="${caminoSuave(pos)}"/><path class="camino-tierra" d="${caminoSuave(pos)}"/>`
       + `<path class="camino-puntos" d="${caminoSuave(pos)}"/>`;
   }
@@ -228,11 +260,15 @@ export async function pantallaInicio(raiz, {
 
   raiz.replaceChildren(el('div.pantalla.inicio',
     el('header.barra',
-      boton(el('span.avatar-mini', { html: dibujarAvatar(avatar, { recorte: 'cabeza' }) }), abrirAvatar, { clase: 'redondo avatar-boton', etiqueta: 'Mi avatar' }),
-      el('div.centro-barra', rincon, el('span.contador-estrellas', {}, '⭐ ', el('b', {}, String(n)))),
+      boton(el('span.avatar-mini', { html: dibujarAvatar(avatar, { recorte: 'cabeza' }) }), abrirCuarto, { clase: 'redondo avatar-boton', etiqueta: 'Mi cuarto' }),
+      // ⭐ las que tiene para gastar y 🌟 todas las que ha ganado (esas no bajan nunca: las gastadas brillan en lo que se compró).
+      el('div.centro-barra', rincon, el('span.contador-estrellas', {}, '⭐ ', el('b', {}, String(n))),
+        ganadas > n ? el('span.contador-estrellas.ganadas-total', {}, '🌟 ', el('b', {}, String(ganadas))) : null),
       el('div.derecha', album, boton(['👪', copiaPendiente ? el('span.punto-aviso', { 'aria-hidden': 'true' }) : null], abrirFamilia, { clase: 'redondo discreto', etiqueta: 'Familia (adultos)' }))),
     mapa));
   colocar();
+  // Al volver, se ve cómo va desde donde estuvo hasta el lugar que se sugiere.
+  if (sugerida >= 0 && dondeYo !== sugerida + 1) setTimeout(() => { if (mapa.isConnected && !mapa.querySelector('.pulsa-lugar, .despejando')) { const antes = ultimoLugar; caminar(lugares[sugerida + 1]); ultimoLugar = antes; } }, 1100);
   // Primero se pinta el mapa con sus lugares (ya se pueden tocar); en el fotograma siguiente, los adornos.
   requestAnimationFrame(() => setTimeout(() => { if (mapa.isConnected) adornos.forEach((poner) => poner()); }));
   const vigia = new ResizeObserver(() => colocar());

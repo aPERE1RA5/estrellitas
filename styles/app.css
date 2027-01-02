@@ -312,6 +312,10 @@ html, body {
   position: absolute; right: 6px; bottom: 6px;
   background: var(--amarillo); border-radius: 999px; padding: 2px 10px; font-size: 20px; font-weight: 800;
 }
+/* Lo que ya es suyo: sus estrellas siguen ahí, doradas. Y el contador de todas las que ha ganado, que nunca baja. */
+.precio.brilla { background: linear-gradient(135deg, #fff3b8, #ffd54f); color: #5b4300; box-shadow: 0 0 10px 2px rgba(255, 200, 40, 0.6); }
+.ganadas-total { background: linear-gradient(135deg, #fff8d9, #ffe48a); }
+.con-brillo { box-shadow: 0 0 0 6px #ffe48a, 0 0 26px 10px rgba(255, 200, 40, 0.55); }
 @media (orientation: portrait) {
   .tienda-cuerpo { flex-direction: column; }
   .tienda-vista { flex: none; }
@@ -426,6 +430,10 @@ html, body {
 /* Compañero en la barra de la sesión: celebra con ella y se anima si falla. */
 .derecha { display: flex; align-items: center; gap: 12px; }
 .avatar-companero { width: 72px; height: 72px; border-radius: 50%; background: #e8f4ff; overflow: hidden; flex: none; box-shadow: var(--sombra); }
+.equipo { position: relative; display: flex; align-items: flex-end; flex: none; }
+.mascota-companera { width: 58px; height: 58px; object-fit: contain; margin-left: -16px; margin-bottom: -4px; pointer-events: none; transform-origin: 50% 100%; }
+.brinca { animation: brinca 0.7s ease-out; }
+@keyframes brinca { 0%, 100% { transform: none; } 20% { transform: scale(1.06, 0.9); } 48% { transform: translateY(-22%) scale(0.97, 1.05); } 78% { transform: scale(1.04, 0.94); } }
 .ladea { animation: ladea 0.6s ease; }
 @keyframes ladea { 0%, 100% { rotate: 0deg; } 30% { rotate: -9deg; } 65% { rotate: 7deg; } }
 .baila { animation: baile 1.3s ease-in-out infinite; }
@@ -685,13 +693,10 @@ html, body {
 .lugar.despejando .nube { opacity: 0; translate: 10% -110%; scale: 1.3; }
 .lugar.nublado .isla > .visual { filter: saturate(0.6) blur(0.5px); opacity: 0.85; }
 .lugar.sugerida .isla { box-shadow: 0 0 0 8px rgba(255, 201, 40, 0.55), var(--sombra); }
-.pin-avatar {
-  position: absolute; width: calc(var(--tam) * 0.5); height: calc(var(--tam) * 0.5); right: calc(var(--tam) * -0.28); top: calc(var(--tam) * -0.18);
-  border-radius: 50%; background: #e8f4ff; border: 3px solid #fff; overflow: hidden; box-shadow: var(--sombra);
-  animation: salto-pin 1.6s ease-in-out infinite;
-}
-.pin-avatar svg { width: 100%; height: 100%; display: block; }
-@keyframes salto-pin { 0%, 100% { translate: 0 0; } 50% { translate: 0 -8px; } }
+/* Ella en el mapa, entera y con su mascota: anda por la franja del camino (ui/inicio.js, `caminar`). */
+.yo-mapa { position: absolute; translate: -50% -100%; width: var(--yo, 120px); height: var(--yo, 120px); padding: 0; border: 0; background: none; cursor: pointer;
+  transform-origin: 50% 100%; filter: drop-shadow(0 4px 4px rgba(61, 53, 87, 0.28)); }
+.yo-mapa svg { width: 100%; height: 100%; display: block; }
 .lugar.baldosa, .lugar.baldosa.repaso { background: none; animation: none; border-radius: 0; max-width: none; aspect-ratio: auto; }
 .lugar .isla { animation: flota 5s ease-in-out infinite; animation-delay: calc(var(--i, 0) * -0.9s); }
 .lugar .isla .emoji-img { width: 1.25em; height: 1.25em; }

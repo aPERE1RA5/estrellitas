@@ -143,7 +143,7 @@ async function irInicio() {
     abrirTaller: () => irTaller(),
     abrirMesa: () => irMesa(),
     abrirRepaso,
-    abrirAvatar: () => abrirAvatar(),
+    abrirCuarto: irCuarto,
     abrirFamilia: () => retoAdulto(raiz, { superado: irFamilia, volver: irInicio }),
   });
   precargarEnReposo(datos.asignaturas);
@@ -201,7 +201,7 @@ function precargarEnReposo(delCurso) {
       await prepararAsignatura(a);
       prepararDibujos(juegosDe(a).map((j) => urlIcono(`juego-${j.id}`) || j.icono));
     }),
-    () => cargar.avatar(), () => cargar.taller(), () => cargar.aprende(), () => cargar.reino(),
+    () => cargar.cuarto(), () => cargar.avatar(), () => cargar.taller(), () => cargar.aprende(), () => cargar.reino(),
   ];
   const cuandoPueda = (fn) => ('requestIdleCallback' in self ? requestIdleCallback(fn, { timeout: 3000 }) : setTimeout(fn, 300));
   const siguiente = () => {
@@ -218,18 +218,21 @@ async function prepararAlbum() {
   prepararDibujos(album.dibujosDelAlbum(PAGINAS.slice(0, 1)));
 }
 
-async function irAlbum(pagina) {
+async function irAlbum(pagina, volver = irInicio) {
   callar();
   sonar('toque');
   const [album] = await Promise.all([cargar.album(), cargarEstilos('album'), asegurarPegatinas(), asegurarFondos(['album'])]);
   aplicarFondo('album');
-  album.pantallaAlbum(raiz, { comun, volver: irInicio, pagina, asignaturas: jugables });
+  album.pantallaAlbum(raiz, { comun, volver, pagina, asignaturas: jugables });
 }
 
 // Pantallas poco usadas (y pesadas): se descargan y se leen solo cuando se abren, para que el mapa arranque antes.
 const cargar = {
   album: () => import('./ui/album.js'),
   avatar: () => import('./ui/avatar.js'),
+  cuarto: () => import('./ui/cuarto.js'),
+  cuidar: () => import('./ui/cuidar.js'),
+  estudio: () => import('./ui/estudio.js'),
   saludo: () => import('./ui/saludo.js'),
   dormir: () => import('./ui/dormir.js'),
   taller: () => import('./ui/taller.js'),
@@ -258,7 +261,33 @@ async function irTaller() {
 async function abrirAvatar(preseleccion) {
   const [{ pantallaAvatar }] = await Promise.all([cargar.avatar(), asegurarFondos(['avatar'])]);
   aplicarFondo('avatar');
-  pantallaAvatar(raiz, { comun, volver: irInicio, ...(preseleccion ? { preseleccion } : {}) });
+  pantallaAvatar(raiz, { comun, volver: irInicio, abrirCuarto: irCuarto, ...(preseleccion ? { preseleccion } : {}) });
+}
+
+// Su cuarto: lo que se ha comprado, para jugar con ello (armario, mascotas que se cuidan, estudio de fotos). Cuenta en el tiempo del día.
+async function irCuarto() {
+  if (agotado()) return irInicio();
+  callar();
+  sonar('toque');
+  const [{ pantallaCuarto }] = await Promise.all([cargar.cuarto(), cargarEstilos('cuarto'), asegurarFondos(['cuarto'])]);
+  aplicarFondo('base');
+  await pantallaCuarto(raiz, {
+    volver: irInicio,
+    abrirTienda: (capa) => abrirAvatar(capa ? { capa } : undefined),
+    abrirCuidar: irCuidar,
+    abrirEstudio: irEstudio,
+    abrirFotos: () => irAlbum('fotos', irCuarto),
+  });
+}
+async function irCuidar(mascota) {
+  if (agotado()) return irInicio();
+  const [{ pantallaCuidar }] = await Promise.all([cargar.cuidar(), cargarEstilos('cuarto')]);
+  await pantallaCuidar(raiz, { mascota, volver: irCuarto });
+}
+async function irEstudio() {
+  if (agotado()) return irInicio();
+  const [{ pantallaEstudio }] = await Promise.all([cargar.estudio(), cargarEstilos('cuarto')]);
+  await pantallaEstudio(raiz, { volver: irCuarto, abrirFotos: () => irAlbum('fotos', irCuarto) });
 }
 // Jugamos en familia: por defecto sin límite (se juega con un adulto); la familia puede hacer que cuente en el tiempo del día.
 async function irMesa(volver = irInicio) {

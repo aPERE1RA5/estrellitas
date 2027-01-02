@@ -228,6 +228,13 @@ export async function todosSin(nombre, ...prefijos) {
   return (await Promise.all(tramos.map((t) => aPromesa(a.getAll(t))))).flat();
 }
 
+/** Todos los valores cuya clave empieza por ese prefijo. */
+export async function todosCon(nombre, prefijo) {
+  const a = await almacen(nombre, 'readonly');
+  if (!a) return [...memoria[nombre].entries()].filter(([k]) => String(k).startsWith(prefijo)).map(([, v]) => structuredClone(v));
+  return aPromesa(a.getAll(IDBKeyRange.bound(prefijo, `${prefijo}\uffff`)));
+}
+
 /** Lee varios valores por su clave, en una sola transacción (los que no existan salen como undefined). */
 export async function leerVarios(nombre, claves) {
   const a = await almacen(nombre, 'readonly');

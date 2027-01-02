@@ -2,24 +2,27 @@
 import { el, boton, animar } from './dom.js';
 import { CATALOGO, CAPAS, opcionDe, imagenesDeOpcion, imagenesDelAvatarPuesto } from '../core/avatar.js';
 import { asegurarYo, asegurarMiniaturas } from '../core/imagenes.js';
-import { estrellas, desbloqueados, comprar, avatarGuardado, guardarAvatar } from '../core/tienda.js';
+import { estrellas, estrellasGanadas, desbloqueados, comprar, avatarGuardado, guardarAvatar } from '../core/tienda.js';
 import { sonar } from '../core/sonidos.js';
 import { decir } from '../core/audio.js';
-import { confeti } from './efectos.js';
+import { confeti, vuelan } from './efectos.js';
+import { FRASES_CUARTO } from '../core/cuidar.js';
 import { dibujarAvatar, miniaturaDeCapa } from './yo.js';
 
 /** preseleccion: { capa, id } para llegar con un elemento ya puesto (p. ej. el premio al terminar). */
-export async function pantallaAvatar(raiz, { comun, volver, preseleccion }) {
+export async function pantallaAvatar(raiz, { comun, volver, preseleccion, abrirCuarto }) {
   let guardado = await avatarGuardado();
   let prueba = { ...guardado }; // lo que se ve (puede incluir algo aún sin comprar)
   let capa = preseleccion?.capa || 'look';
-  if (preseleccion) prueba = { ...prueba, [preseleccion.capa]: preseleccion.id };
+  if (preseleccion?.id) prueba = { ...prueba, [preseleccion.capa]: preseleccion.id };
   let tengo = await desbloqueados();
   let saldo = await estrellas();
+  const ganadas = await estrellasGanadas(); // comprar no las quita
 
   let celebrando = false; // un momento tras comprar: ella celebra con los brazos arriba
   const vista = el('div.avatar-grande');
   const contador = el('b', {}, String(saldo));
+  const monedero = el('span.contador-estrellas', {}, '⭐ ', contador);
   const pestanas = el('nav.pestanas');
   const rejilla = el('div.rejilla-tienda');
   const barraCompra = el('div.barra-compra');
@@ -49,7 +52,9 @@ export async function pantallaAvatar(raiz, { comun, volver, preseleccion }) {
         etiqueta: op.nombre,
         clase: `elemento${prueba[capa] === op.id ? ' elegido' : ''}${bloqueado ? ' bloqueado' : ''}`,
       });
+      b.dataset.id = op.id;
       if (bloqueado) b.append(el('span.precio', {}, `⭐${op.precio}`));
+      else if (op.precio) b.append(el('span.precio.brilla', { 'aria-hidden': 'true' }, `🌟${op.precio}`)); // sus estrellas siguen aquí
       return b;
     }));
     pintarCompra();
@@ -93,11 +98,16 @@ export async function pantallaAvatar(raiz, { comun, volver, preseleccion }) {
       guardado = { ...prueba };
       await guardarAvatar(guardado);
       sonar('compra');
+      decir(FRASES_CUARTO.comprado);
+      barraCompra.replaceChildren();
+      contador.textContent = saldo;
+      await vuelan(monedero, vista, { cantidad: 16, alLlegar: (i) => { if (i % 3 === 0) sonar('pop'); } });
+      if (!vista.isConnected) return;
       confeti(vista, { cantidad: 24 });
-      decir(comun.comprado);
       celebrando = true;
       pintar();
       animar(vista, 'salta');
+      vista.classList.add('con-brillo');
       setTimeout(() => { celebrando = false; if (vista.isConnected) pintar(); }, 2200);
     }
   }
@@ -105,7 +115,10 @@ export async function pantallaAvatar(raiz, { comun, volver, preseleccion }) {
   raiz.replaceChildren(el('div.pantalla.tienda',
     el('header.barra',
       boton('🏠', volver, { clase: 'redondo', etiqueta: 'Inicio' }),
-      el('span.contador-estrellas', {}, '⭐ ', contador)),
+      el('div.derecha',
+        abrirCuarto ? boton('🛏️', abrirCuarto, { clase: 'redondo', etiqueta: 'Mi cuarto' }) : null,
+        el('span.contador-estrellas.ganadas-total', { title: 'Todas las que ha ganado' }, '🌟 ', el('b', {}, String(ganadas))),
+        monedero)),
     el('main.tienda-cuerpo',
       el('div.tienda-vista', vista, barraCompra),
       el('div.tienda-catalogo', pestanas, rejilla))));

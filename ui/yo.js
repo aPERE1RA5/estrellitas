@@ -47,6 +47,9 @@ function reserva(look, recorte) {
     + (look.valor === 'base' ? '</svg>' : `<text x="256" y="450" font-size="110" text-anchor="middle">${look.icono}</text></svg>`);
 }
 
+/** El dibujo de reserva como imagen suelta (para el estudio de fotos). */
+export const urlDeReserva = (look) => `data:image/svg+xml,${encodeURIComponent(reserva(look, 'entera').replace('<svg ', '<svg width="512" height="512" '))}`;
+
 /**
  * Su avatar: `config` = { look, mascota, compania } (ids de core/avatar.js).
  * pose: 'pie' | 'celebra' | 'saluda' | 'duerme' | 'mochila' | 'tobogan'. recorte: 'entera' | 'cabeza' (la cabeza no lleva acompañantes).

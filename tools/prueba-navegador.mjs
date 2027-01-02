@@ -171,6 +171,14 @@ async function entrarFamilia(id) {
 }
 
 /** Abre una pestaña de Familia: progreso, tiempo, sonido, imagenes, copias o ajustes. */
+/** La tienda se abre desde su cuarto (el botón de su cara en el mapa). */
+async function abrirTienda() {
+  await p.click('.avatar-boton');
+  await p.waitForSelector('.pantalla.cuarto .cuarto-escena');
+  await p.click('.pantalla.cuarto [aria-label="Mi avatar"]');
+  await p.waitForSelector('.rejilla-tienda');
+}
+
 async function pestana(id) {
   await p.click(`[data-pestana="${id}"]`);
   await p.waitForSelector(`[data-panel="${id}"]:not([hidden])`);
@@ -369,9 +377,9 @@ await paso('mapa y álbum: los adornos llegan tras los lugares, y en reposo qued
   await p.waitForSelector('.inicio .lugar');
   await p.waitForSelector('.mapa .juguete', { state: 'attached' });
   const orden = await p.$eval('.mapa', (m) => [...m.children].map((n) => (n.matches('.lugar') ? 'L' : n.matches('.decorado, .bicho') ? 'd' : 'c')).join(''));
-  comprobar(/^cd*L+$/.test(orden), `los adornos van detrás de los lugares (${orden})`);
+  comprobar(/^c[cd]*L+$/.test(orden), `los adornos van detrás de los lugares (${orden})`);
   await p.waitForSelector('link[data-estilos="album"]', { state: 'attached', timeout: 15000 });
-  await p.click('[aria-label="Mi avatar"]');
+  await abrirTienda();
   await p.waitForSelector('.pestanas .pestana.activa');
   const [ancho, fondo, primario] = await p.$eval('.pestanas .pestana.activa', (b) => {
     const m = document.body.appendChild(Object.assign(document.createElement('i'), { style: 'background: var(--primario)' }));
@@ -1636,7 +1644,7 @@ await paso('mapa de aventura: lugares con nubes que se abren al tocarlas, camino
   const info = await p.evaluate(() => ({
     lugares: document.querySelectorAll('.mapa .lugar').length,
     camino: document.querySelector('.camino-tierra')?.getAttribute('d')?.length || 0,
-    sugeridas: document.querySelectorAll('.lugar.sugerida .pin-avatar').length,
+    sugeridas: document.querySelectorAll('.mapa .lugar.sugerida').length && document.querySelectorAll('.mapa .yo-mapa').length,
     fuera: [...document.querySelectorAll('.mapa .lugar')].filter((b) => {
       const r = b.getBoundingClientRect();
       return r.left < -2 || r.top < -2 || r.right > innerWidth + 2 || r.bottom > innerHeight + 2;
@@ -1796,8 +1804,8 @@ await paso('Mi personaje: sus poses se suben por el nombre del archivo y ella sa
   await p.click('[aria-label="Inicio"]');
   await p.waitForSelector('.mapa');
   comprobar(!!(await p.$('.avatar-boton image')), 'con su ilustración, el botón de Mi avatar la muestra');
-  comprobar(!!(await p.$('.pin-avatar image')), 'con su ilustración, ella marca en el mapa dónde toca jugar');
-  await p.click('[aria-label="Mi avatar"]');
+  comprobar(!!(await p.$('.yo-mapa image')), 'con su ilustración, ella sale entera en el mapa');
+  await abrirTienda();
   await p.waitForSelector('.avatar-grande image');
   const pie = await p.evaluate(async () => {
     const { dibujarAvatar } = await import('./ui/yo.js');
@@ -2898,7 +2906,7 @@ await paso('tienda: con sus imágenes subidas, compra un look, una mascota y un 
     return { pie: !!im.urlYo('pie'), hada: !!im.urlYo('look-hada-pie'), gato: !!im.urlYo('mascota-gato') };
   });
   comprobar(carga.pie && !carga.hada && !carga.gato, `al arrancar solo debe cargarse lo puesto: ${JSON.stringify(carga)}`);
-  await p.click('[aria-label="Mi avatar"]');
+  await abrirTienda();
   await p.waitForSelector('.rejilla-tienda .elemento');
   await p.waitForSelector('.elemento[aria-label="Hada"] img');
   // La rejilla usa miniaturas: se crean la primera vez que se ve la pestaña y se guardan (yo/mini/…).
@@ -2909,7 +2917,7 @@ await paso('tienda: con sus imágenes subidas, compra un look, una mascota y un 
   }), null, { timeout: 8000 }).catch(() => { throw new Error('no se creó la miniatura yo/mini/look-hada-pie'); });
   await p.click('[aria-label="Inicio"]');
   await p.waitForSelector('.mapa');
-  await p.click('[aria-label="Mi avatar"]');
+  await abrirTienda();
   await p.waitForSelector('.rejilla-tienda .elemento');
   await p.click('.elemento[aria-label="Hada"]');
   await p.click('.tienda .comprar');
@@ -2929,7 +2937,7 @@ await paso('tienda: con sus imágenes subidas, compra un look, una mascota y un 
   comprobar(guardado.look === 'look-hada' && guardado.mascota === 'masc-gato' && guardado.compania === 'compa-nube', `avatar guardado: ${JSON.stringify(guardado)}`);
   // Con el look puesto, el mapa la muestra con él y no hay animaciones infinitas dentro de ningún SVG.
   await p.click('[aria-label="Inicio"]');
-  await p.waitForSelector('.mapa .pin-avatar image');
+  await p.waitForSelector('.mapa .yo-mapa .av-mascota');
   const infinitas = await p.evaluate(() => document.getAnimations().filter((a) => a.effect?.target?.closest?.('svg') && a.effect.getComputedTiming().iterations === Infinity).length);
   comprobar(infinitas === 0, `animaciones infinitas dentro de un SVG: ${infinitas}`);
   // Dormir: usa «duerme» o, si falta, su pose de pie.
@@ -2947,8 +2955,139 @@ await paso('tienda: con sus imágenes subidas, compra un look, una mascota y un 
   await p.waitForSelector('.baldosa');
 });
 
+await paso('mi cuarto: lo comprado está en el armario y las camitas, las estrellas ganadas no bajan y a la mascota se la cuida', async () => {
+  const antes = await p.evaluate(async () => { const bd = await import('./core/db.js'); return Object.fromEntries(await Promise.all(['estrellas', 'estrellasGanadas', 'desbloqueados', 'avatar', 'cuidados'].map(async (k) => [k, await bd.leer('estado', k)]))); });
+  await p.evaluate(async () => {
+    const bd = await import('./core/db.js');
+    await bd.escribir('estado', 0, 'estrellasGanadas');
+    await bd.escribir('estado', {}, 'cuidados');
+    await bd.escribir('estado', 9, 'estrellas');
+    await bd.escribir('estado', ['look-princesa', 'masc-gato'], 'desbloqueados');
+    await bd.escribir('estado', { look: 'look-princesa', mascota: 'masc-gato', compania: 'compa-ninguno' }, 'avatar');
+  });
+  const valor = await p.evaluate(async () => (await import('./core/tienda.js')).valorDe(['look-princesa', 'masc-gato']));
+  await p.reload();
+  await p.click('.empezar');
+  await p.waitForSelector('.mapa');
+  comprobar(Number(await p.textContent('.contador-estrellas.ganadas-total b')) === valor + 9, 'el mapa enseña también todas las estrellas que ha ganado');
+  for (const vp of [{ width: 1180, height: 820 }, { width: 820, height: 1180 }, { width: 1024, height: 640 }]) {
+    await p.setViewportSize(vp);
+    await p.waitForTimeout(150);
+    const pisa = await p.evaluate(() => {
+      const y = document.querySelector('.yo-mapa').getBoundingClientRect();
+      return [...document.querySelectorAll('.mapa .lugar')].filter((b) => {
+        const c = b.getBoundingClientRect();
+        return Math.hypot(c.left + c.width / 2 - (y.left + y.width / 2), c.top + c.height / 2 - (y.top + y.height / 2)) < c.width * 0.4;
+      }).length;
+    });
+    comprobar(pisa === 0, `ella no puede tapar un lugar del mapa (${vp.width}×${vp.height})`);
+  }
+  await p.setViewportSize({ width: 1180, height: 820 });
+  await p.click('.yo-mapa');
+  await p.waitForSelector('.cuarto-escena');
+  comprobar((await p.$$('.percha')).length === 2 && !!(await p.$('.percha.puesto[data-look="look-princesa"]')), 'en el armario están su ropa de siempre y la comprada, con la puesta marcada');
+  comprobar(Number(await p.getAttribute('.cuarto-ventana', 'data-ganadas')) === valor + 9, 'la ventana tiene una estrella por cada una ganada');
+  for (const vp of [{ width: 820, height: 1180 }, { width: 1180, height: 820 }]) {
+    await p.setViewportSize(vp);
+    const chicos = await p.$$eval('.pantalla.cuarto button', (l) => l.filter((b) => b.offsetWidth < 64 || b.offsetHeight < 64).map((b) => b.className));
+    comprobar(chicos.length === 0, `botones pequeños en su cuarto: ${chicos}`);
+  }
+  await p.click('.percha:not(.puesto)');
+  await p.waitForFunction(() => document.querySelector('.percha[data-look="look-base"]')?.classList.contains('puesto'));
+  await p.click('.cuarto-mascota[data-mascota]');
+  await p.waitForSelector('.cuida-escena');
+  // Comer: lo que no se come no cuenta; lo suyo, tantas veces como dice el número.
+  await p.click('[data-cuidado="come"]');
+  await p.waitForSelector('[data-buena]');
+  const quiere = Number(await p.textContent('.pide b'));
+  await p.click('.comida-ficha:not([data-buena])');
+  comprobar((await p.$$('.hueco-comida.comida')).length === 0, 'lo que no se come no cuenta (ni castiga)');
+  for (let i = 1; i <= quiere; i++) {
+    await p.click('[data-buena]');
+    await p.waitForFunction((n) => document.querySelectorAll('.hueco-comida.comida').length === n, i);
+  }
+  await p.waitForSelector('.cuidar[data-hecho="come"]');
+  const centro = async (sel) => { const c = await (await p.$(sel)).boundingBox(); return [c.x + c.width / 2, c.y + c.height / 2]; };
+  const frota = async (hasta) => {
+    const m = await (await p.$('.cuida-mascota')).boundingBox();
+    for (let v = 0; v < 4 && !(await p.$(hasta)); v++) {
+      await p.mouse.move(m.x + m.width * 0.2, m.y + m.height * 0.3);
+      await p.mouse.down();
+      for (let y = 0.3; y < 0.85; y += 0.1) {
+        await p.mouse.move(m.x + m.width * 0.8, m.y + m.height * y, { steps: 6 });
+        await p.mouse.move(m.x + m.width * 0.2, m.y + m.height * (y + 0.05), { steps: 6 });
+      }
+      await p.mouse.up();
+    }
+    await p.waitForSelector(hasta);
+  };
+  // Baño: esponja y ducha (toques de verdad: la mesa no puede quedarse con el dedo después de frotar).
+  await p.click('[data-cuidado="bano"]');
+  await p.waitForSelector('.mancha');
+  await frota('.ducha');
+  await p.mouse.click(...(await centro('.ducha')));
+  await p.waitForSelector('.cuidar[data-hecho="bano"]');
+  await p.click('[data-cuidado="cepillo"]');
+  await frota('.lazo-opcion');
+  await p.mouse.click(...(await centro('.lazo-opcion')));
+  await p.waitForSelector('.cuidar[data-hecho="cepillo"]');
+  await p.click('[data-cuidado="pelota"]');
+  for (let i = 0; i < 20 && !(await p.$('.cuidar[data-hecho="pelota"]')); i++) {
+    const s = await (await p.$('.cuida-suelo')).boundingBox();
+    await p.mouse.click(s.x + s.width * (i % 2 ? 0.2 : 0.8), s.y + s.height * 0.92);
+    await p.waitForTimeout(350);
+  }
+  await p.waitForSelector('.cuidar[data-hecho="pelota"]');
+  await p.click('[data-cuidado="duerme"]');
+  await p.waitForSelector('.luz');
+  await p.mouse.click(...(await centro('.luz')));
+  await p.waitForSelector('.cuida-mascota.dormida');
+  for (let i = 0; i < 20 && !(await p.$('.cuidar[data-hecho="duerme"]')); i++) {
+    await p.mouse.click(...(await centro('.cuida-mascota')));
+    await p.waitForTimeout(300);
+  }
+  await p.waitForSelector('.cuidar[data-hecho="duerme"]');
+  await p.click('[aria-label="Volver a mi cuarto"]');
+  await p.waitForSelector('.cuarto-mascota .corazones');
+  comprobar(/5/.test(await p.textContent('.cuarto-mascota .corazones')) && !!(await p.$('.cuarto-mascota .lazo')), 'cinco cuidados = cinco corazones, y se queda con su adorno');
+  // El estudio: elige sitio, coloca y hace la foto; queda en el álbum y en el marco.
+  await p.click('[aria-label="Hacer una foto"]');
+  await p.waitForSelector('.foto-marco[data-sitio="prado"]');
+  await p.click('.ficha-foto[data-cosa="playa"]');
+  await p.waitForSelector('.foto-marco[data-sitio="playa"]');
+  const pieza = async () => p.$eval('.pieza-foto[data-tipo="ella"]', (n) => parseFloat(n.style.left));
+  const x0 = await pieza();
+  const [cx, cy] = await centro('.pieza-foto[data-tipo="ella"]');
+  await p.mouse.move(cx, cy);
+  await p.mouse.down();
+  await p.mouse.move(cx - 120, cy, { steps: 5 });
+  await p.mouse.up();
+  comprobar((await pieza()) < x0 - 5, 'se coloca a ella con el dedo');
+  await p.click('.foto-mandos [aria-label="Más grande"]');
+  await p.click('[aria-label="Hacer la foto"]');
+  await p.waitForSelector('.foto-revelada');
+  await p.click('[aria-label="Ver mis fotos"]');
+  await p.waitForSelector('.fotos-suyas .foto-papel img');
+  await p.click('[aria-label="Inicio"]');
+  await p.waitForSelector('.cuarto-marco.con-foto');
+  await p.click('.pantalla.cuarto [aria-label="Inicio"]');
+  await p.waitForSelector('.mapa');
+  // Dejar todo como estaba (es la base de datos del navegador de la prueba).
+  await p.evaluate(async (a) => {
+    const bd = await import('./core/db.js');
+    const im = await import('./core/imagenes.js');
+    await im.asegurarFotosSuyas();
+    if (!im.clavesFotos().length) throw new Error('la foto no se guardó');
+    for (const k of im.clavesFotos()) await im.borrarImagen(k);
+    for (const [k, v] of Object.entries(a)) await bd.escribir('estado', v, k);
+  }, antes);
+  await p.reload();
+  await p.click('.empezar');
+  await p.waitForSelector('.baldosa');
+});
+
 await paso('la tienda del avatar se abre y cambia de pestaña', async () => {
-  await p.click('[aria-label="Mi avatar"]');
+  await abrirTienda();
   await p.waitForSelector('.rejilla-tienda .elemento');
   comprobar((await p.$$('.pestana')).length === 3, 'la tienda tiene tres pestañas: looks, mascotas y compañeros');
   comprobar((await p.$$('.rejilla-tienda .elemento')).length >= 13, 'debería haber al menos 13 looks (el primero, el de siempre)');

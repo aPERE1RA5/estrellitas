@@ -29,3 +29,7 @@ body[data-fondo="album"] .pantalla.album { background: none; } /* se ve el fondo
 .trofeo-balda.vacia { filter: grayscale(1) brightness(1.15) opacity(0.35); }
 .trofeo-balda.ganado { filter: drop-shadow(0 4px 10px rgba(255, 180, 0, 0.55)); }
 .trofeo-familia { font-family: var(--emoji); }
+
+/* Las fotos de su estudio: papel blanco, como las de verdad. */
+.fotos-suyas .foto-papel { background: #fff; border: 0; padding: 8px 8px 26px; border-radius: 8px; box-shadow: var(--sombra); cursor: pointer; }
+.fotos-suyas .foto-papel img { width: 100%; aspect-ratio: 1.5; object-fit: cover; display: block; border-radius: 4px; }

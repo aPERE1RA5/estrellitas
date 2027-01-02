@@ -6,7 +6,7 @@ import { crearVisual } from './visual.js';
 import { prepararDibujos } from './ilustraciones.js';
 import { PAGINAS, PAGINA_AVENTURAS, pegatinasDeAventura, coleccion, personajesGanados } from '../core/coleccion.js';
 import { TROFEOS, trofeos as leerTrofeos, trofeosDe } from '../core/trofeos.js';
-import { clavesCuadros, clavesFavoritos, clavesFamilia, nombreImagen, urlImagen, urlPremio, urlIcono, asegurarYo } from '../core/imagenes.js';
+import { clavesCuadros, clavesFotos, asegurarFotosSuyas, clavesFavoritos, clavesFamilia, nombreImagen, urlImagen, urlPremio, urlIcono, asegurarYo } from '../core/imagenes.js';
 import { PAGINA_CUENTOS, pegatinasDeCuentos } from '../core/cuentos.js';
 import { leerReino } from '../core/reino.js';
 import { leerMisiones, asegurarFotos } from '../core/misiones.js';
@@ -31,6 +31,8 @@ export async function pantallaAlbum(raiz, { comun, volver, pagina: inicial, asig
   const favs = clavesFavoritos();
   const ganados = new Set(personajesGanados(estadoColeccion, favs));
   const cuadros = clavesCuadros();
+  await asegurarFotosSuyas();
+  const fotos = clavesFotos(); // las de su estudio
   const familia = clavesFamilia();
   const misiones = (await leerMisiones()).reverse(); // la última, la primera
   await asegurarFotos(misiones);
@@ -40,6 +42,7 @@ export async function pantallaAlbum(raiz, { comun, volver, pagina: inicial, asig
   if (favs.length) paginas.push({ id: 'personajes', icono: '🦸', titulo: 'Mis personajes' });
   if (familia.length) paginas.push({ id: 'familia', icono: '👪', titulo: 'Mi familia' });
   if (cuadros.length) paginas.push({ id: 'cuadros', icono: '🖼️', titulo: 'Mis cuadros' });
+  if (fotos.length) paginas.push({ id: 'fotos', icono: '📸', titulo: 'Mis fotos' });
   if (misiones.length) paginas.push({ id: 'misiones', icono: '📷', titulo: 'Mis misiones' });
   // Trofeos: la página aparece con el primero (medalla o copa de una asignatura).
   if (Object.keys(misTrofeos).length) paginas.push({ id: 'trofeos', icono: '🏆', titulo: 'Mis trofeos' });
@@ -50,7 +53,7 @@ export async function pantallaAlbum(raiz, { comun, volver, pagina: inicial, asig
 
   function pintar() {
     pestanas.replaceChildren(...paginas.map((p) => {
-      const conseguidas = p.id === 'personajes' ? ganados.size : p.id === 'familia' ? familia.length : p.id === 'misiones' ? misiones.length : p.pegatinas ? p.pegatinas.filter((x) => tengo.has(x.id)).length : p.id === 'trofeos' ? Object.keys(misTrofeos).length : cuadros.length;
+      const conseguidas = p.id === 'personajes' ? ganados.size : p.id === 'familia' ? familia.length : p.id === 'misiones' ? misiones.length : p.id === 'fotos' ? fotos.length : p.pegatinas ? p.pegatinas.filter((x) => tengo.has(x.id)).length : p.id === 'trofeos' ? Object.keys(misTrofeos).length : cuadros.length;
       const b = boton([p.icono, el('small', {}, p.pegatinas ? `${conseguidas}/${p.pegatinas.length}` : p.id === 'personajes' ? `${conseguidas}/${favs.length}` : String(conseguidas))], () => {
         sonar('toque');
         actual = p;
@@ -112,6 +115,15 @@ export async function pantallaAlbum(raiz, { comun, volver, pagina: inicial, asig
           const b = el('button.mision-album.rebota', { type: 'button', style: { '--i': Math.min(i, 12) }, 'aria-label': m.texto, 'data-mision': m.id }, imagenMision(m));
           b.addEventListener('click', () => { sonar('estrella'); ampliar(el('div.mision-grande', {}, imagenMision(m)), m.texto); decir(comun.misionAlbum); });
           return b;
+        })));
+      return;
+    }
+    if (actual.id === 'fotos') {
+      hoja.replaceChildren(el('div.rejilla-album.cuadros.fotos-suyas',
+        ...fotos.map((k, i) => {
+          const c = el('button.foto-papel.rebota', { type: 'button', 'aria-label': 'Foto', 'data-foto': k, style: { '--i': Math.min(i, 12) } }, el('img', { src: urlImagen(k), alt: '', loading: 'lazy', decoding: 'async' }));
+          c.addEventListener('click', () => { sonar('estrella'); ampliar(el('img', { src: urlImagen(k), alt: '' })); });
+          return c;
         })));
       return;
     }

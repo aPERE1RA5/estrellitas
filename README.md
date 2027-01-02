@@ -95,7 +95,7 @@ una tablet. Es una PWA: se instala como una app y funciona sin conexión.
      si le cuesta, una menos (mínimo 2). Nunca se adelantan contenidos de otros cursos.
    - **Confusiones**: si suele confundir dos cosas (el 6 y el 9, la M y la N), se ponen juntas
      como opciones para que aprenda a distinguirlas.
-4. Tocando su avatar entra en la tienda, donde gasta las estrellas en **looks** (disfraces completos suyos: princesa, hada, astronauta, pirata, cocinera, pintora, bailarina, sirena, conejita, unicornio, invierno, superheroína), **mascotas** (pájaro, hámster, perro, gato, conejo, tortuga) y **compañeros que flotan** a su lado (mariposa, hadita, globo, nube, dragón, pájaro de la estrella). Todo cuesta entre 80 y 140 estrellas. Ella es el avatar: su ilustración (la sube la familia, ver «Mi personaje»); el avatar de dibujos antiguo ya no existe.
+4. Tocando su avatar entra en **su cuarto**: el armario con sus vestidos, sus mascotas (se les da de comer, se bañan, se peinan, juegan y duermen), la ventana con todas las estrellas que ha ganado y un estudio para hacerse fotos. Desde ahí entra en la tienda, donde gasta las estrellas en **looks** (disfraces completos suyos: princesa, hada, astronauta, pirata, cocinera, pintora, bailarina, sirena, conejita, unicornio, invierno, superheroína), **mascotas** (pájaro, hámster, perro, gato, conejo, tortuga) y **compañeros que flotan** a su lado (mariposa, hadita, globo, nube, dragón, pájaro de la estrella). Todo cuesta entre 80 y 140 estrellas. Ella es el avatar: su ilustración (la sube la familia, ver «Mi personaje»); el avatar de dibujos antiguo ya no existe.
    **Al terminar cada sesión** se ve el premio al que se acerca, puesto en su personaje y con una fila de estrellas
    (llenas = las que tiene). Cuando ya le alcanza, aparece un 🎁 que la lleva a la tienda con el premio ya puesto,
    listo para desbloquear.
@@ -441,6 +441,7 @@ core/                     Lógica sin interfaz
   progreso.js             Aciertos y fallos por ítem
   repaso.js               Repetición espaciada (cajas de Leitner)
   planificador.js         Qué se pregunta en cada sesión
+  cuidar.js               Cuidar a la mascota: qué come cada una, adornos, corazones y frases
   avatar.js               Catálogo del avatar: looks, mascotas y compañeros (datos y precios; el dibujo está en ui/yo.js)
   tienda.js               Estrellas y desbloqueos
   imagenes.js             Dibujos y fotos propios guardados en la tablet (y su uso en los juegos)
@@ -808,6 +809,10 @@ Diseño en `docs/disenos/reino-estrellas-perdidas.md`; código en `core/reino.js
 `fondo-reino-*` (Mis imágenes → «El Reino…»; ORDEN P de Gemini); sin ellas, dibujos de la app.
 
 ## Pendiente
+
+- [x] **Su cuarto (2 ene.)**: lo que compra se usa. Contador de estrellas ganadas que nunca baja, ella y su mascota andan por el mapa, cuidar a la mascota, estudio de fotos con álbum.
+- [ ] **Un juego para cada vestido** (aprobado, para más adelante): cada look abre un juego pequeño suyo (cocinera, astronauta, sirena…).
+- [ ] Dibujos de las mascotas en cada postura y del cuarto (orden AT-2…10 de Gemini): al llegar, conectar `cuarto-armario`, `cuarto-marco` y `cuarto-banera`.
 
 - [x] **Caperucita, más larga** (29 dic.): 15 escenas y 91 frases; cuatro escenas nuevas, movimiento por secuencias de dibujos y puente de cuerdas. Falta la voz de la familia de las frases 61-91 y su prueba en la tablet.
 - [x] **Los tres cerditos, más largo** (30 dic.): 15 escenas y 97 frases; se puede soplar de verdad con el micrófono (se enciende en Familia → Sonido y voz; no se graba nada). Falta la voz de la familia de las frases 59-97 y su prueba en la tablet.

@@ -8,7 +8,7 @@ import { crearMascota } from './mascota.js';
 import { crearVisual } from './visual.js';
 import { aplicarFondo } from './fondos.js';
 import { asegurarFondos, asegurarPegatinas, urlPremio, urlIcono, asegurarYo, IDS_CUERPO, IDS_CARAS } from '../core/imagenes.js';
-import { dibujarAvatar } from './yo.js';
+import { dibujarAvatar, imagenDeCapa } from './yo.js';
 import { juegosDe, juegoPorId, cargarJuegosDe } from '../games/indice.js';
 import { decir, callar } from '../core/audio.js';
 import { sonar } from '../core/sonidos.js';
@@ -40,8 +40,12 @@ export async function ejecutarSesion(raiz, { plan, juegoId, comun, alSalir, pres
     animar(contador, 'salta');
   });
   // Su personaje, en la barra, celebra con ella y se anima si falla (nunca se enfada).
-  const companero = el('span.avatar-companero', { html: dibujarAvatar(await avatarGuardado(), { recorte: 'cabeza' }) });
-  const reaccionar = (tipo) => animar(companero, tipo === 'bien' ? 'salta' : 'ladea');
+  const avatar = await avatarGuardado();
+  const companero = el('span.avatar-companero', { html: dibujarAvatar(avatar, { recorte: 'cabeza' }) });
+  // Su mascota la espera al lado y salta con ella cuando acierta (si falla, no hace nada: solo está).
+  const deMascota = imagenDeCapa('mascota', avatar.mascota);
+  const mascota = deMascota ? el('img.mascota-companera', { src: deMascota, alt: '', draggable: 'false' }) : null;
+  const reaccionar = (tipo) => { animar(companero, tipo === 'bien' ? 'salta' : 'ladea'); if (mascota && tipo === 'bien') animar(mascota, 'brinca'); };
   const sonarYReaccionar = (nombre) => {
     sonar(nombre);
     if (nombre === 'acierto') reaccionar('bien');
@@ -71,7 +75,7 @@ export async function ejecutarSesion(raiz, { plan, juegoId, comun, alSalir, pres
 
   const zona = el('main.zona-juego');
   raiz.replaceChildren(el('div.pantalla.sesion',
-    el('header.barra', salir, nivelSesion, el('div.puntos', puntos), el('div.derecha', companero, contador)),
+    el('header.barra', salir, nivelSesion, el('div.puntos', puntos), el('div.derecha', el('span.equipo', companero, mascota), contador)),
     zona));
 
   const resultados = [];

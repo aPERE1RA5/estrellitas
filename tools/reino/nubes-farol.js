@@ -1,11 +1,4 @@
 // Zona 7 del Reino, las Nubes: la subida (7A). Guion en docs/disenos/reino-nubes.md. El motor y las láminas son los del Volcán (volcan.js, volcan-laminas.js); aquí, lo común a la subida y 🧵 coser el farol.
-const vertical = () => HH > W * 1.05, hzV = (m) => 440 * 2 ** ((m - 69) / 12), TONADA = [67, 71, 69, 74, 72, 71, 67, 69, 71, 76, 74, 71, 67, 71, 69, 62];
-/** Lleva la cámara de una lámina a [x, y, z], con otro encuadre en vertical. */
-const miraL = (f, a, b, t = 0) => { const [x, y, z] = vertical() ? b : a; if (!t) Object.assign(f, { x, y, z }); else return lleva3(f, { x, y, z }, t); };
-/** Lleva `o` a (x, y) de un salto de `al` de alto. */
-const arcoL = (o, x, y, t, al = 90) => { const k = { q: 0 }, x0 = o.x, y0 = o.y, sg = () => { const q = k.q; o.x = mez(x0, x, q); o.y = mez(y0, y, q) - 4 * al * q * (1 - q); }; s.sigueA = [...(s.sigueA || []), sg]; suena('salta', 0.5); return lleva3(k, { q: 1 }, t, true).then(() => { sg(); s.sigueA = (s.sigueA || []).filter((w) => w !== sg); }); };
-/** Una frase sin esperarla, y su promesa por si luego hay que esperar. */
-const dice = (e, n) => { const d = e.di(n); d.catch(() => {}); return d; };
 const imagen = (n) => { const i = new Image(); i.src = DATOS.img[n]; return i.decode().then(() => i); }, lona = (w, h) => Object.assign(document.createElement('canvas'), { width: w, height: h });
 
 // --- El farol grande: el papel, el aro con sus cuerdas y la cesta, medidos sobre el dibujo (1 = lo que mide entero). Los parches que ella cose se quedan en toda la subida

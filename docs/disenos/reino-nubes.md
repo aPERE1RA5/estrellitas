@@ -247,3 +247,49 @@ Tablet: 57 imágenes por segundo, 0,2 % de tirones, nitidez 1,20; primer minuto 
 5. **Peldaños**: cada uno es una piedra con los cantos gastados y su cara de arriba, su frente y su lado, sacados de la AS-20 (`peldanos.py` → `losas`): normales, con musgo y agrietados (los que se caen). Algunos llevan raíces colgando.
 
 **Tanda 7 recibida (2 ene.; AS-39…43 y 40 bis)**: valen las seis. Las dos del balcón (a oscuras y con estrellas) calcan (menos de 1 px): se funde una en otra. Al montarlas: a Penumbra, ojos violetas en AS-39, 40, 40 bis y 41; en la AS-39 (privada), pintar marrones los ojos de la niña y quitar las rayitas del suelo; en las AS-40, el cristal del farol grande se apaga aparte; en la AS-43, el cuerno, el ala de detrás de los dibujos 5 y 6 son medio transparentes: reforzarlos.
+
+## Cuatro mejoras de la subida, montadas (2 ene., esperando la prueba de la familia en la tablet)
+
+- **Mar de nubes en la escalera** (`nubes-mar.js`): el mismo del vuelo, 13 m por debajo del primer escalón: aguadas suaves y, encima, los cúmulos pintados. Lo que está a más de 100 m de la cámara no se pinta.
+- **Nubes de plastilina en acuarela** (`copos.py`, `pintaNube` en `nubes-plastilina.js`): línea fina de tinta, aguadas de la AS-1 y la luz según la altura de cada copo. `copos.py` va después de `nubes.py`.
+- **Escalones de colores**: cada uno se enciende al pisarlo, con su nota. Dos **series de colores** (AB, AAB, ABC, ABB… según el nivel; `coloresE`) y un tramo para **contar los huecos** (3 a 5; en difícil se encienden de uno en uno y se apagan; `huecosE`). Al fallar se repite la serie o el conteo; a los dos fallos brilla la buena; si no toca, se ayuda sola.
+  En las series no sale el naranja (al lado del rojo o del amarillo se confunde) y las piedras van sin musgo. Mientras se pregunta, la cámara va de lado y desde arriba y ella se aparta, para que no tape nada.
+- **El gusano, la tortuga y el caracol** la esperan arriba. Se retratan una vez al entrar (`retrataAmigas`): cada uno es un solo dibujo.
+- Si la escalera cambia, se rehace su retrato de lejos (`escalera-lejos.mjs`). Medido: 80 MB en la gráfica; la subida entera, 104 como mucho.
+
+Frases nuevas (con la voz de la app hasta que se graben; próxima libre, **C56**):
+
+- **C37** «¡Se encienden al pisarlos! Cada escalón, de un color.»
+- **C38** «Mira los escalones: los colores se repiten siempre en el mismo orden. ¿De qué color es el que falta?»
+- **C39** «¡Otros de colores! Di los colores en voz alta. ¿Cuál falta?»
+- **C40** «¿Y el siguiente?»
+- **C41** «Casi. Mira otra vez cómo se repiten.»
+- **C42** «Aquí faltan escalones. Cuenta los huecos. ¿Cuántos hacen falta?»
+- **C43** «Aquí faltan escalones. Mira cómo se encienden los huecos y cuéntalos. ¿Cuántos hacen falta?»
+- **C44** «Casi. Con esos no llegamos.»
+- **C45** «Casi. Nos sobraría alguno.»
+- **C46** «¡Mira quiénes han subido hasta aquí! El gusano, la tortuga y el caracol. ¡Han venido a animarte!»
+- **C50** «¡Rojo!»
+- **C51** «¡Naranja!»
+- **C52** «¡Amarillo!»
+- **C53** «¡Verde!»
+- **C54** «¡Azul!»
+- **C55** «¡Morado!»
+- Los números del uno al cinco son los de siempre (`n81`…`n85`): no hay que grabarlos otra vez.
+
+## Tandas 8 y 9 recibidas (2 ene.): la orden AS está completa
+
+Valen todas (AS-44 a AS-55, en `fotos-privadas/reino-nubes/` y en el repositorio privado). Las AS-47, 48 y 49 son ella: privadas. Calcan a menos de 0,6 px las cuatro caras (AS-47, 47b ojos cerrados, 47c trenzas, 47d moño), los vestidos (48 con 48 bis, 49 con 49 bis) y el mapa (54 con 54 bis). Al montarlas:
+
+- AS-44: el dibujo de las joyas son huecos; las cinco entran ahí. El agua de la fuente, aparte para que se mueva.
+- AS-45: ojos violetas (salen grises), quitar el halo de la joya del dibujo 2; en el 6, peine y mechón van con ella.
+- AS-46: dentro del espejo va ella (AS-47), recortada por el marco.
+- AS-47: los mechones finos de fuera, semitransparentes; el maquillaje se pinta encima de la cara de ojos cerrados y de la de abiertos.
+- AS-48 y 49: quitar la sombra del suelo. El vestido de arcoíris es semitransparente por abajo.
+- AS-51: ojos violetas (salen azules) y quitar los destellos sueltos.
+- AS-52: la niña de las trenzas lleva un colgante: quitarlo si se ve raro.
+- AS-53: **el capitán salió con garfio y Marrajo lleva una argolla con su ancla**: se le pone la suya (AH-1). Quitar las rayitas del pie.
+- AS-54: la mitad izquierda calca; las tierras nuevas aparecen fundiendo la derecha.
+- AS-55: quitar los rótulos escritos debajo; la luz del sobre abierto, aparte.
+
+**Con esto ya se puede montar la 7B (el castillo) entera.**

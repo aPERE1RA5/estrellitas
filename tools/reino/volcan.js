@@ -109,7 +109,7 @@ function sombra(x, z, r, al = 1) { pintaM('sombra', enRuta(x, 0.025, z), r * 2, 
 function pintaTodo(ref) { // ref: lo que se ve en el agua
   cuenta++; usa3 = null; LUCE.n = 0; gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.depthFunc(gl.LEQUAL); gl.disable(gl.CULL_FACE); gl.clear(gl.DEPTH_BUFFER_BIT); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, T[MUNDO.fondo].t);
   gl.disable(gl.BLEND); MUNDO.duros(ref); if (!ref && MUNDO.agua) { con(P_AGUA); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, REF.t); gl.uniform1i(usa3.u('uRef'), 2); gl.uniform2f(usa3.u('uPa'), lienzo.width, lienzo.height); gl.bindVertexArray(V_CUAD); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
-  con(P_FON); gl.bindVertexArray(V_CUAD); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); // el fondo, lo último: solo donde no hay nada delante
+  if (MUNDO.mar) MUNDO.mar(); else { con(P_FON); gl.bindVertexArray(V_CUAD); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); } // el fondo, lo último: solo donde no hay nada delante
   gl.enable(gl.BLEND); gl.depthMask(false); const l = MUNDO.dibujos(ref); for (const o of l) o.d ??= pto(mas(o.p, cam.p, -1), cam.F); l.sort((a, b) => b.d - a.d); for (const o of l) if (o.d > 0.5 && o.d < 90) o.f();
   for (const p of s.parts) { const q = p.t / p.vida; luce([p.x, p.y, p.z], p.tam * (1.4 - q), p.c, 1 - q * q, true); }
   if (LUCE.n) { con(P_LUZ); gl.bindVertexArray(LUCE.v); gl.bindBuffer(gl.ARRAY_BUFFER, LUCE.b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, LUCE.d, 0, LUCE.n * 8); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, LUCE.n); } gl.bindVertexArray(null); gl.depthMask(true);

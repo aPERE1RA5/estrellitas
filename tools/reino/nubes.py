@@ -87,10 +87,8 @@ for e, yy, osc, des in [(1.5, .665, .86, .31), (2.3, .80, .62, .62)]:
     g = cv2.resize(np.roll(mar, int(des * W_), 1)[:, :int(W_ / e) + 1], None, fx=e, fy=e, interpolation=cv2.INTER_CUBIC)[:, :W_] * osc * np.array([1.10, .98, .86]); y_ = int(yy * H_); h = min(H_ - y_, len(g)); m = su(0, 46, np.arange(h))[:, None, None]; t[y_:y_ + h] = t[y_:y_ + h] * (1 - m) + g[:h] * m; t[y_ + h:] = t[y_ + h - 1].mean(0)
 b = t[int(.53 * H_):int(.70 * H_), 0:int(.27 * W_)].copy(); pega(cv2.resize(b, None, fx=1.35, fy=1.35), int(.37 * W_), int(.545 * H_), 60)
 guarda('cielo-n', np.clip(t, 0, 255), 84)
-# --- Nubes pintadas, sacadas de las láminas: el borde se deshace (más por abajo). `bola-1…3` = copos sueltos, para modelar las nubes de plastilina
+# --- Nubes pintadas, sacadas de las láminas: el borde se deshace (más por abajo). los copos de las nubes de plastilina salen de copos.py
 def nube(im, n, P, ancho, f=(26, 90)):
     m = np.zeros(im.shape[:2], U); cv2.fillPoly(m, [np.int32(cv2.approxPolyDP(np.int32(P), 1, True))], 1); m = (cv2.GaussianBlur(m.astype(np.float32), (0, 0), 16) > .5).astype(U); m[:, :3] = m[:, -3:] = 0; d = cv2.distanceTransform(m, cv2.DIST_L2, 5); yy, xx = np.where(m); y0, y1, x0, x1 = yy.min(), yy.max() + 1, xx.min(), xx.max() + 1; q = np.linspace(0, 1, y1 - y0)[:, None]; a = su(0, 1, d[y0:y1, x0:x1] / (f[0] + (f[1] - f[0]) * q)); z = im[y0:y1, x0:x1]; k = ancho / (x1 - x0); guarda(n, cv2.resize(np.dstack([z, a * 255]), None, fx=k, fy=k, interpolation=cv2.INTER_AREA), 80)
 a1 = lee(1).astype(np.float32); s19 = lambda l: [(x * 2.438, y * 2.438 + 640) for x, y in l]
-for i, (x, y, r) in enumerate(((68, 82, 30), (28, 90, 27), (190, 104, 15))):
-    X, Y, R = x * 2.438, y * 2.438 + 640, r * 2.438; X = max(X, R); q = cv2.resize(a19[int(Y - R):int(Y + R), int(X - R):int(X + R)], (160, 160), interpolation=cv2.INTER_CUBIC); yy, xx = np.mgrid[:160, :160] / 79.5 - 1; an = np.arctan2(yy, xx); rr = np.hypot(xx, yy) + .05 * np.sin(an * 5 + i) + .03 * np.sin(an * 9 + 2 * i); q = q * (1.25 - .42 * su(-.6, 1, yy)[..., None]) ; guarda(f'bola-{i + 1}', np.dstack([q, su(.95, .62, rr) * 255]), 84)
 json.dump(MED, open(O + '/nubes.json', 'w')); print()
